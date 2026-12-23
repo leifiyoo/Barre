@@ -1,8 +1,8 @@
 use barre_mime::Headers;
 use rusqlite::{Transaction, params};
 
+use super::line::{LONGEST_NAME, address_key, start};
 use super::look::{look, shows_other_address};
-use super::messages::{LONGEST_NAME, address_key, start};
 use super::{Store, StoreError};
 use crate::protocol::MessageId;
 

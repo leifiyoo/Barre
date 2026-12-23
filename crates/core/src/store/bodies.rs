@@ -2,7 +2,7 @@ use barre_mime::{Headers, Message};
 use rusqlite::{OptionalExtension, Transaction, params};
 
 use super::accounts::to_json;
-use super::messages::{line_of, start};
+use super::line::{line_of, start};
 use super::people::add_contacts;
 use super::threads::thread_of;
 use super::{FolderPlace, Store, StoreError};

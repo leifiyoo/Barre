@@ -8,6 +8,7 @@ mod files;
 mod folders;
 mod gone;
 mod key;
+mod line;
 mod lock;
 mod look;
 mod messages;
