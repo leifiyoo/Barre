@@ -6,6 +6,7 @@ use gpui_component::h_flex;
 
 use super::Shell;
 use crate::keys;
+use crate::motion;
 use crate::theme::ActiveLook;
 use crate::ui::pill_button;
 
@@ -41,7 +42,7 @@ impl Shell {
                 .left_0()
                 .right_0()
                 .justify_center()
-                .child(
+                .child(motion::open(
                     h_flex()
                         .id("undo-pill")
                         .role(Role::Status)
@@ -59,7 +60,8 @@ impl Shell {
                         .child(pill_button("undo", "Undo").on_click(|_, window, cx| {
                             window.dispatch_action(Box::new(keys::Undo), cx);
                         })),
-                ),
+                    "undo-pill-opens",
+                )),
         )
     }
 }

@@ -1,19 +1,22 @@
 use std::ops::Range;
+use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use barre_core::protocol::{AccountState, Command, MessageId, View};
+use barre_core::protocol::{AccountState, Command, MessageId, Row, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, ClickEvent, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
     ParentElement, Render, Role, ScrollStrategy, StatefulInteractiveElement, Styled, Subscription,
-    UniformListScrollHandle, Window, div, px, uniform_list,
+    Task, UniformListScrollHandle, Window, div, px, uniform_list,
 };
 use gpui_component::{h_flex, v_flex};
 use jiff::tz::TimeZone;
 
 use super::head::Search;
+use super::leave::{Leaving, gap};
 use super::{row, short_date};
 use crate::model::Model;
+use crate::motion;
 use crate::theme::ActiveLook;
 use crate::ui::pill_button;
 
@@ -23,6 +26,11 @@ pub struct ListPane {
     pub(super) focus: FocusHandle,
     scroll: UniformListScrollHandle,
     zone: TimeZone,
+    /// The rows of the last frame, to see which ones left.
+    before: (View, Rc<Vec<Row>>),
+    leaving: Option<Leaving>,
+    /// Ends the motion. Rows that scroll in later must not move.
+    gap_closed: Option<Task<()>>,
     _model: Subscription,
 }
 
@@ -36,13 +44,79 @@ pub fn now() -> i64 {
 impl ListPane {
     pub fn new(model: Entity<Model>, focus: FocusHandle, cx: &mut Context<Self>) -> Self {
         Self {
-            _model: cx.observe(&model, |_, _, cx| cx.notify()),
+            _model: cx.observe(&model, |this, _, cx| {
+                this.close_gap(cx);
+                cx.notify();
+            }),
+            before: (View::AllInboxes, Rc::default()),
+            leaving: None,
+            gap_closed: None,
             model,
             search: None,
             focus,
             scroll: UniformListScrollHandle::new(),
             zone: TimeZone::system(),
         }
+    }
+
+    fn close_gap(&mut self, cx: &mut Context<Self>) {
+        let model = self.model.read(cx);
+        if Rc::ptr_eq(&model.rows, &self.before.1) {
+            return;
+        }
+        let now = (model.view.clone(), model.rows.clone());
+        let (view, before) = std::mem::replace(&mut self.before, now);
+        let turn = self.leaving.as_ref().map_or(0, |leaving| leaving.turn + 1);
+        self.leaving = None;
+        if view != self.before.0 {
+            return;
+        }
+        let Some((place, count)) = gap(&before, &self.before.1) else {
+            return;
+        };
+        let Some(first) = before.get(place).cloned() else {
+            return;
+        };
+        self.leaving = Some(Leaving {
+            turn,
+            place,
+            count,
+            first,
+        });
+        self.gap_closed = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(motion::SWAP).await;
+            // Fails only when the window is gone.
+            let _ = this.update(cx, |this, cx| {
+                this.leaving = None;
+                cx.notify();
+            });
+        }));
+    }
+
+    /// Lets a row glide into the gap, and fades the one that was there.
+    fn moved(&self, place: usize, row: AnyElement, cx: &mut Context<Self>) -> AnyElement {
+        let Some(leaving) = self.leaving.clone() else {
+            return row;
+        };
+        if place < leaving.place {
+            return row;
+        }
+        let height = row::height(cx.look());
+        let id = ("glide", leaving.turn * 1000 + place % 1000);
+        let row = motion::glide(div().child(row), id, height * leaving.count as f32);
+        if place > leaving.place {
+            return row.into_any_element();
+        }
+        let date = short_date(leaving.first.date, now(), &self.zone);
+        let ghost = row::row(&leaving.first, date, false, (place, 1), cx);
+        div()
+            .relative()
+            .child(motion::close(
+                div().absolute().top_0().left_0().right_0().child(ghost),
+                ("leave", leaving.turn),
+            ))
+            .child(row)
+            .into_any_element()
     }
 
     /// Opens the next or the previous message.
@@ -100,11 +174,12 @@ impl ListPane {
                 let id = message.id;
                 let selected = self.model.read(cx).selection.contains(id);
                 let date = short_date(message.date, now, &self.zone);
-                row::row(message, date, selected, (place, rows.len()), cx)
+                let row = row::row(message, date, selected, (place, rows.len()), cx)
                     .on_click(cx.listener(move |this, event, window, cx| {
                         this.click(id, event, window, cx);
                     }))
-                    .into_any_element()
+                    .into_any_element();
+                self.moved(place, row, cx)
             })
             .collect()
     }

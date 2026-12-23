@@ -24,6 +24,7 @@ use crate::layout::{Panes, panes_for};
 use crate::list::ListPane;
 use crate::lock::LockScreen;
 use crate::model::Model;
+use crate::motion;
 use crate::reader::ReaderPane;
 use crate::sidebar;
 use crate::theme::ActiveLook;
@@ -118,7 +119,10 @@ impl Shell {
             .min_w_0()
             .bg(look.canvas)
             .map(|pane| match &self.writing {
-                Some(writing) => pane.child(writing.composer.clone()),
+                Some(writing) => pane.child(motion::open(
+                    div().size_full().child(writing.composer.clone()),
+                    ("composer", writing.composer.entity_id()),
+                )),
                 None => pane.child(self.reader.clone()),
             });
         let collapsed = sidebar::is_collapsed(panes, self.sidebar_hidden);

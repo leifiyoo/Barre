@@ -9,6 +9,7 @@ mod layout;
 mod list;
 mod lock;
 mod model;
+mod motion;
 mod reader;
 mod settings;
 mod setup;

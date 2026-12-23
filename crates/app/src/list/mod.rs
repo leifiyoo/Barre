@@ -2,6 +2,7 @@
 
 mod date;
 mod head;
+mod leave;
 mod pane;
 mod row;
 mod selection;

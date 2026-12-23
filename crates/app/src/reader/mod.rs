@@ -20,6 +20,7 @@ use gpui_component::{h_flex, v_flex};
 
 use crate::keys;
 use crate::model::Model;
+use crate::motion;
 use crate::theme::ActiveLook;
 use crate::ui::primary_button;
 
@@ -138,7 +139,10 @@ impl Render for ReaderPane {
                             .size_full()
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
-                            .child(h_flex().w_full().justify_center().child(text)),
+                            .child(motion::swap(
+                                h_flex().w_full().justify_center().child(text),
+                                ("message", self.shown.map_or(0, |id| id.0 as u64)),
+                            )),
                     )
                     .vertical_scrollbar(&self.scroll),
             )
