@@ -27,7 +27,10 @@ fn check_chunks(mut rest: &[u8], most: u64, outside: bool) -> Result<(), ImageEr
                 check_chunks(inner, most, false)?;
                 Some(0)
             }
-            _ => Some(0),
+            b"ALPH" => Some(0),
+            _ if outside => Some(0),
+            // The decoder would read it as a picture, whatever its name is.
+            _ => None,
         };
         if pixels.ok_or(ImageError::Damaged)? > most {
             return Err(ImageError::TooLarge);
@@ -50,4 +53,23 @@ fn lossless(content: &[u8]) -> Option<u64> {
     let bits = u32::from_le_bytes(*content.get(1..)?.first_chunk()?);
     let side = |bits: u32| u64::from(bits & 0x3fff) + 1;
     Some(side(bits) * side(bits >> 14))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// After the transparency the decoder expects a picture and does not look at
+    /// the name of the chunk.
+    #[test]
+    fn a_picture_under_another_name_is_refused() {
+        let mut picture = vec![0x10, 0, 0, 0x9d, 0x01, 0x2a, 0xff, 0x3f, 0xff, 0x3f];
+        let mut frame = vec![0; 16];
+        frame.extend(b"ALPH\x02\0\0\0xxXXXX\x0a\0\0\0");
+        frame.append(&mut picture);
+        let mut file = b"RIFF\0\0\0\0WEBPANMF".to_vec();
+        file.extend((frame.len() as u32).to_le_bytes());
+        file.extend(frame);
+        assert_eq!(check(&file, 1_000), Err(ImageError::Damaged));
+    }
 }
