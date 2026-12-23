@@ -16,7 +16,10 @@ use args::Args;
 use shell::Shell;
 
 fn main() -> ExitCode {
-    let args = match args::parse_args(std::env::args().skip(1)) {
+    // `args()` panics on text that is not Unicode. No flag of ours has any, so
+    // replaced characters end up in the "does not know" sentence.
+    let given = std::env::args_os().map(|arg| arg.to_string_lossy().into_owned());
+    let args = match args::parse_args(given.skip(1)) {
         Ok(args) => args,
         Err(message) => {
             eprintln!("{message}");
