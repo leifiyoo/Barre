@@ -8,7 +8,7 @@ use tokio::time::timeout;
 use tokio_rustls::TlsConnector;
 
 use crate::tls::handshake_error;
-use crate::{NetError, Server, tls_config};
+use crate::{NetError, Security, Server, starttls, tls_config};
 
 pub type TlsStream = tokio_rustls::client::TlsStream<TcpStream>;
 
@@ -24,7 +24,10 @@ pub async fn open(server: &Server) -> Result<TlsStream, NetError> {
 
 pub async fn open_within(server: &Server, patience: Duration) -> Result<TlsStream, NetError> {
     let opening = async {
-        let stream = reach(server).await?;
+        let mut stream = reach(server).await?;
+        if server.security == Security::StartTls {
+            starttls::imap(&mut stream).await?;
+        }
         encrypt(stream, server).await
     };
     timeout(patience, opening)
