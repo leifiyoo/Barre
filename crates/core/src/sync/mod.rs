@@ -1,5 +1,6 @@
 //! Keeps the local copy of a mailbox like the one on the server.
 
+mod bodies;
 mod flags;
 mod folder;
 mod headers;
@@ -16,6 +17,7 @@ use crate::protocol::{AccountId, MessageId, Role};
 use crate::sandbox::Reader;
 use crate::store::{FolderPlace, MailFiles, Store, StoreError};
 
+pub use bodies::{LARGEST_BODY, offline_since};
 pub use schedule::Backoff;
 
 #[derive(Debug, Error)]
