@@ -255,10 +255,7 @@ impl Model {
     }
 
     pub fn account_of(&self, email: &str) -> Option<&Account> {
-        self.accounts.iter().find(|account| {
-            let mut all = std::iter::once(&account.address).chain(&account.aliases);
-            all.any(|own| own.eq_ignore_ascii_case(email))
-        })
+        Account::owner(&self.accounts, email)
     }
 
     /// Sends a message from the outbox again.

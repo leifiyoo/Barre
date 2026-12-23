@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 
-use barre_mime::{Address, Draft, DraftFile, Message, ParseOptions, build, mailbox};
+use barre_mime::{Draft, DraftFile, Message, ParseOptions, build, mailbox};
 
 use super::changes::Undo;
 use super::connect::Connect;
@@ -73,7 +73,7 @@ impl<C: Connect> Core<C> {
         };
         let queued = self.views.run(move |views| {
             let accounts = views.store().accounts()?;
-            let Some(account) = account_of(&accounts, &mail.draft.from) else {
+            let Some(account) = Account::owner(&accounts, &mail.draft.from.email) else {
                 return Ok(Err("Choose the address to send from.".to_owned()));
             };
             let mut draft = mail.draft;
@@ -155,7 +155,7 @@ impl<C: Connect> Core<C> {
         let known = saved.map(|saved| saved.parts.clone()).unwrap_or_default();
         let stored = self.views.run(move |views| {
             let accounts = views.store().accounts()?;
-            let sender = account_of(&accounts, &mail.draft.from);
+            let sender = Account::owner(&accounts, &mail.draft.from.email);
             let Some(account) = sender.or(accounts.first()) else {
                 return Ok(Err("Add an account to keep drafts.".to_owned()));
             };
@@ -205,13 +205,6 @@ impl<C: Connect> Core<C> {
             Err(error) => self.fail(&error),
         }
     }
-}
-
-fn account_of<'a>(accounts: &'a [Account], from: &Address) -> Option<&'a Account> {
-    let same = |address: &String| address.eq_ignore_ascii_case(&from.email);
-    accounts
-        .iter()
-        .find(|account| same(&account.address) || account.aliases.iter().any(same))
 }
 
 fn people_of(draft: &Draft) -> People {
