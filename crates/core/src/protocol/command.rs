@@ -27,10 +27,10 @@ pub enum Command {
     Spam(Vec<MessageId>),
     /// Takes back the last move, archive, delete, spam or send.
     Undo,
-    Send(Draft),
+    Send(Outgoing),
     /// Sends a message from the outbox again.
     Retry(MessageId),
-    SaveDraft(Draft),
+    SaveDraft(Outgoing),
     SaveAttachment {
         id: MessageId,
         part: u32,
@@ -55,6 +55,18 @@ pub enum Command {
     Trust(String),
     SearchServer(String),
     TrustCertificate(AccountId, [u8; 32]),
+}
+
+/// A mail on its way out, or into the drafts.
+#[derive(Clone, Default)]
+pub struct Outgoing {
+    pub draft: Draft,
+    /// Attachments of stored messages to take along, by message and part. The
+    /// app never holds their content.
+    pub parts: Vec<(MessageId, u32)>,
+    /// The saved draft this one replaces. When sending, it is deleted only once
+    /// undo is over.
+    pub replaces: Option<MessageId>,
 }
 
 #[derive(Clone)]

@@ -3,6 +3,7 @@
 mod engine;
 mod fixtures;
 mod mails;
+mod outgoing;
 #[cfg(test)]
 mod tests;
 mod tricky;

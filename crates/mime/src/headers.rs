@@ -23,6 +23,8 @@ pub struct Headers {
     pub from: Vec<Address>,
     pub to: Vec<Address>,
     pub cc: Vec<Address>,
+    /// Only drafts have it. It is never sent.
+    pub bcc: Vec<Address>,
     pub reply_to: Vec<Address>,
     pub subject: String,
     /// Seconds since 1970, if the header could be read.

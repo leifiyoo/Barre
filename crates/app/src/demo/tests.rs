@@ -1,5 +1,6 @@
+use barre_core::mime::{Address, Draft};
 use barre_core::protocol::{
-    AccountState, Command, Engine, Event, Flag, MessageId, Notice, Role, Row, View,
+    AccountState, Command, Engine, Event, Flag, MessageId, Notice, Outgoing, Role, Row, View,
 };
 
 use super::fixtures::{ICLOUD, folder};
@@ -180,5 +181,64 @@ fn unknown_ids_change_nothing() {
         events(&engine)
             .iter()
             .all(|event| !matches!(event, Event::Opened(..)))
+    );
+}
+
+fn outgoing(subject: &str) -> Outgoing {
+    Outgoing {
+        draft: Draft {
+            from: Address {
+                name: None,
+                email: "me@example.com".into(),
+            },
+            subject: subject.into(),
+            ..Draft::default()
+        },
+        ..Outgoing::default()
+    }
+}
+
+#[test]
+fn a_saved_draft_replaces_the_one_before() {
+    let engine = engine(DemoState::Normal);
+    let drafts = View::Folder(folder(ICLOUD, Role::Drafts));
+    let before = rows(&engine, Command::Show(drafts.clone())).len();
+    let first = rows(&engine, Command::SaveDraft(outgoing("One")));
+    assert_eq!(first.len(), before + 1);
+    let id = first.iter().find(|row| row.subject == "One").unwrap().id;
+    let second = rows(
+        &engine,
+        Command::SaveDraft(Outgoing {
+            replaces: Some(id),
+            ..outgoing("Two")
+        }),
+    );
+    assert_eq!(second.len(), before + 1);
+    assert!(second.iter().all(|row| row.subject != "One"));
+
+    // Sending it empties the folder, and undo brings it back.
+    let id = second.iter().find(|row| row.subject == "Two").unwrap().id;
+    let sent = Outgoing {
+        replaces: Some(id),
+        ..outgoing("Two")
+    };
+    assert_eq!(rows(&engine, Command::Send(sent)).len(), before);
+    assert_eq!(rows(&engine, Command::Undo).len(), before + 1);
+}
+
+#[test]
+fn a_forwarded_message_takes_its_files_along() {
+    let engine = engine(DemoState::Normal);
+    let all = rows(&engine, Command::Show(View::AllInboxes));
+    let source = all.iter().find(|row| row.attachments).unwrap().id;
+    let mail = Outgoing {
+        parts: vec![(source, 2)],
+        ..outgoing("Fwd")
+    };
+    engine.send(Command::Send(mail));
+    let sent = rows(&engine, Command::Show(View::AllSent));
+    assert!(
+        sent.iter()
+            .any(|row| row.subject == "Fwd" && row.attachments)
     );
 }

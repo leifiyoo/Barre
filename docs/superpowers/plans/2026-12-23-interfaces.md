@@ -31,7 +31,7 @@ pub struct Address { pub name: Option<String>, pub email: String }
 pub struct Headers {
     pub message_id: Option<String>, pub in_reply_to: Option<String>,
     pub references: Vec<String>, pub from: Vec<Address>, pub to: Vec<Address>,
-    pub cc: Vec<Address>, pub reply_to: Vec<Address>, pub subject: String,
+    pub cc: Vec<Address>, pub bcc: Vec<Address>, pub reply_to: Vec<Address>, pub subject: String,
     pub date: Option<i64>, pub unsubscribe: Option<Unsubscribe>,
     pub auth: AuthResults,
 }
@@ -148,7 +148,7 @@ pub enum Command {
     Set { ids: Vec<MessageId>, flag: Flag, on: bool },
     Move { ids: Vec<MessageId>, to: FolderId }, Archive(Vec<MessageId>),
     Delete(Vec<MessageId>), Spam(Vec<MessageId>), Undo,
-    Send(Draft), SaveDraft(Draft), SaveAttachment { id: MessageId, part: u32, to: PathBuf },
+    Send(Outgoing), SaveDraft(Outgoing), SaveAttachment { id: MessageId, part: u32, to: PathBuf },
     Retry(MessageId), Unsubscribe(MessageId),
     AddAccount(NewAccount), UpdateAccount(Account), RemoveAccount(AccountId),
     Sync(AccountId), SetSettings(Settings), Lock, Unlock(SecretString), DeleteAllData,

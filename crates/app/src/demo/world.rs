@@ -1,5 +1,4 @@
 use async_channel::Sender;
-use barre_core::mime::Draft;
 use barre_core::protocol::{
     Account, AccountId, AccountState, Command, Event, Flag, FolderId, KeepOffline, MessageId,
     Notice, Role, Settings, View,
@@ -17,7 +16,7 @@ pub(super) const OUTBOX: FolderId = FolderId(-1);
 /// Everything the demo knows.
 pub struct World {
     state: DemoState,
-    now: i64,
+    pub(super) now: i64,
     events: Sender<Event>,
     pub(super) accounts: Vec<Account>,
     pub(super) mails: Vec<(MessageId, Mail)>,
@@ -25,7 +24,7 @@ pub struct World {
     pub(super) settings: Settings,
     passphrase: Option<SecretString>,
     /// Where the last moved messages were. `None` for one that was new.
-    undo: Vec<(MessageId, Option<FolderId>)>,
+    pub(super) undo: Vec<(MessageId, Option<FolderId>)>,
 }
 
 impl World {
@@ -113,8 +112,8 @@ impl World {
             Command::Spam(ids) => self.relocate_to(&ids, "Moved to spam", Role::Spam),
             Command::Delete(ids) => self.delete(&ids),
             Command::Undo => self.undo(),
-            Command::Send(draft) => self.send(draft, Role::Sent),
-            Command::SaveDraft(draft) => self.send(draft, Role::Drafts),
+            Command::Send(mail) => self.send(mail, Role::Sent),
+            Command::SaveDraft(mail) => self.send(mail, Role::Drafts),
             Command::Retry(id) => {
                 self.change(&[id], |mail| mail.folder = folder(ICLOUD, Role::Sent));
                 self.emit(Event::Notice(Notice::Sent));
@@ -179,7 +178,7 @@ impl World {
     }
 
     /// Reports accounts, folders and the current view again.
-    fn refresh(&self) {
+    pub(super) fn refresh(&self) {
         self.emit(Event::Accounts(self.accounts.clone()));
         for account in &self.accounts {
             self.emit(Event::Folders(account.id, self.folders(account.id)));
@@ -187,7 +186,7 @@ impl World {
         self.emit(Event::Rows(self.view.clone(), self.rows()));
     }
 
-    fn change(&mut self, ids: &[MessageId], change: impl Fn(&mut Mail)) {
+    pub(super) fn change(&mut self, ids: &[MessageId], change: impl Fn(&mut Mail)) {
         for (id, mail) in &mut self.mails {
             if ids.contains(id) {
                 change(mail);
@@ -234,26 +233,6 @@ impl World {
                 Some(place) => self.change(&[id], |mail| mail.folder = place),
                 None => self.mails.retain(|(other, _)| *other != id),
             }
-        }
-        self.refresh();
-    }
-
-    fn send(&mut self, draft: Draft, role: Role) {
-        let account = self
-            .accounts
-            .iter()
-            .find(|account| account.address == draft.from.email)
-            .map_or(ICLOUD, |account| account.id);
-        let body: Vec<_> = draft.text.lines().map(p).collect();
-        let mut new = mail(draft.from, &draft.subject, self.now, body).at(account, role);
-        new.message.headers.to = draft.to;
-        new.message.headers.cc = draft.cc;
-        let id = MessageId(self.mails.iter().map(|(id, _)| id.0).max().unwrap_or(0) + 1);
-        self.mails.push((id, new));
-        if role == Role::Sent {
-            self.undo = vec![(id, None)];
-            self.emit(Event::Notice(Notice::Sent));
-            self.emit(Event::Undoable("Sent".into()));
         }
         self.refresh();
     }

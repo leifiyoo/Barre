@@ -52,7 +52,7 @@ impl World {
         }
     }
 
-    fn find(&self, id: MessageId) -> Option<&Mail> {
+    pub(super) fn find(&self, id: MessageId) -> Option<&Mail> {
         self.mails
             .iter()
             .find(|(other, _)| *other == id)
