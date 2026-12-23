@@ -1,7 +1,7 @@
 use barre_mime::Message;
 use rusqlite::{OptionalExtension, params};
 
-use super::messages::{address_key, start};
+use super::messages::{address_key, name_key, start};
 use super::{FolderPlace, Store, StoreError};
 use crate::protocol::{AccountId, FolderId, MessageId};
 
@@ -148,28 +148,27 @@ impl Store {
             return Ok(false);
         };
         let address = address_key(&facts.from_address);
-        let yes = |sql: &str, name: &str| -> Result<bool, StoreError> {
-            let mut one = self.db.prepare_cached(sql)?;
-            Ok(one.exists(params![address, name, id.0])?)
-        };
-        if yes(
-            "SELECT 1 FROM contact WHERE address = ?1 AND ?2 = '' AND ?3 > 0",
-            "",
-        )? {
+        let written = "SELECT 1 FROM contact WHERE address = ?1";
+        if self.db.prepare_cached(written)?.exists([&address])? {
             return Ok(true);
         }
-        let borrowed = yes(
-            "SELECT 1 FROM contact WHERE name = ?2 COLLATE NOCASE AND address <> ?1 AND ?3 > 0",
-            &facts.from_name,
-        )?;
-        let earlier = yes(
-            "SELECT 1 FROM message m WHERE m.from_address = ?1 AND m.id <> ?3 AND ?2 = ''
-                AND m.date < (SELECT date FROM message WHERE id = ?3)
+        // The name can also be the address of somebody else.
+        let borrowed = "SELECT 1 FROM contact
+            WHERE (name_key = ?1 AND ?1 <> '') OR address = ?2";
+        let names = [name_key(&facts.from_name), address_key(&facts.from_name)];
+        if facts.from_name != facts.from_address
+            && self.db.prepare_cached(borrowed)?.exists(names)?
+        {
+            return Ok(false);
+        }
+        let earlier = "SELECT 1 FROM message m
+            WHERE m.from_address = ?1 AND m.id <> ?2
+                AND m.date < (SELECT date FROM message WHERE id = ?2)
                 AND EXISTS (SELECT 1 FROM placement p JOIN folder f ON f.id = p.folder
-                    WHERE p.message = m.id AND f.role IS NOT '\"Spam\"')",
-            "",
-        )?;
-        Ok(earlier && !borrowed)
+                    WHERE p.message = m.id AND p.deleted = 0
+                        AND (f.role IS NULL OR f.role NOT IN ('\"Trash\"', '\"Spam\"')))";
+        let mut earlier = self.db.prepare_cached(earlier)?;
+        Ok(earlier.exists(params![address, id.0])?)
     }
 }
 

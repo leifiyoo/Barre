@@ -1,7 +1,9 @@
 use barre_mime::{Address, Headers};
 use barre_net::Flags;
 use rusqlite::{OptionalExtension, Transaction, params};
+use unicode_normalization::UnicodeNormalization;
 
+use super::accounts::to_json;
 use super::threads::thread_of;
 use super::{Store, StoreError};
 use crate::protocol::{AccountId, FolderId, MessageId, Role};
@@ -37,12 +39,7 @@ impl Store {
         messages: &[NewMessage],
     ) -> Result<Vec<MessageId>, StoreError> {
         let step = self.db.transaction()?;
-        let (account, role): (i64, Option<String>) = step.query_row(
-            "SELECT account, role FROM folder WHERE id = ?1",
-            [folder.0],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )?;
-        let sent = role == Some(super::accounts::to_json(&Role::Sent)?);
+        let (account, sent) = about(&step, folder)?;
         let mut new = Vec::new();
         for message in messages {
             let id = match find(&step, account, &message.key)? {
@@ -70,14 +67,13 @@ impl Store {
         messages: &[(u32, Flags, MessageKey)],
     ) -> Result<Vec<u32>, StoreError> {
         let step = self.db.transaction()?;
-        let account = step.query_row(
-            "SELECT account FROM folder WHERE id = ?1",
-            [folder.0],
-            |row| row.get(0),
-        )?;
+        let (account, sent) = about(&step, folder)?;
         let mut unknown = Vec::new();
         for (uid, flags, key) in messages {
             match find(&step, account, key)? {
+                // Gmail lists sent mail in "All mail" too. Its recipients still
+                // have to be read.
+                Some(id) if sent && !has_contacts(&step, id)? => unknown.push(*uid),
                 Some(id) => put(&step, folder, *uid, id, *flags)?,
                 None => unknown.push(*uid),
             }
@@ -170,6 +166,20 @@ impl Store {
     }
 }
 
+/// The account of a folder, and whether it holds sent mail.
+fn about(step: &Transaction<'_>, folder: FolderId) -> Result<(i64, bool), StoreError> {
+    let sent = to_json(&Role::Sent)?;
+    let mut one = step.prepare_cached("SELECT account, role IS ?2 FROM folder WHERE id = ?1")?;
+    Ok(one.query_row(params![folder.0, sent], |row| {
+        Ok((row.get(0)?, row.get(1)?))
+    })?)
+}
+
+fn has_contacts(step: &Transaction<'_>, id: i64) -> Result<bool, StoreError> {
+    let mut one = step.prepare_cached("SELECT 1 FROM contact WHERE message = ?1")?;
+    Ok(one.exists([id])?)
+}
+
 fn find(step: &Transaction<'_>, account: i64, key: &MessageKey) -> Result<Option<i64>, StoreError> {
     let mut one = step.prepare_cached("SELECT id FROM message WHERE account = ?1 AND key = ?2")?;
     Ok(one
@@ -238,14 +248,12 @@ fn put(
 fn add_contacts(step: &Transaction<'_>, id: i64, headers: &Headers) -> Result<(), StoreError> {
     let all = headers.to.iter().chain(&headers.cc).chain(&headers.bcc);
     for to in all.take(MOST_RECIPIENTS) {
+        let name = start(to.name.as_deref().unwrap_or_default(), LONGEST_NAME);
         step.prepare_cached(
-            "INSERT OR IGNORE INTO contact(message, address, name) VALUES (?1, ?2, ?3)",
+            "INSERT OR IGNORE INTO contact(message, address, name, name_key)
+            VALUES (?1, ?2, ?3, ?4)",
         )?
-        .execute(params![
-            id,
-            address_key(&to.email),
-            start(to.name.as_deref().unwrap_or_default(), LONGEST_NAME)
-        ])?;
+        .execute(params![id, address_key(&to.email), name, name_key(&name)])?;
     }
     Ok(())
 }
@@ -253,6 +261,13 @@ fn add_contacts(step: &Transaction<'_>, id: i64, headers: &Headers) -> Result<()
 /// Two ways to write one address compare as equal.
 pub(super) fn address_key(address: &str) -> String {
     start(address.trim(), LONGEST_ADDRESS).to_lowercase()
+}
+
+/// Two names that look the same on screen compare as equal: no case, no spaces,
+/// no accents that are written in another way, nothing invisible.
+pub(super) fn name_key(name: &str) -> String {
+    let name = name.nfkc().flat_map(char::to_lowercase);
+    name.filter(|c| c.is_alphanumeric()).collect()
 }
 
 pub(super) fn start(text: &str, most: usize) -> String {
@@ -273,6 +288,20 @@ fn date_of(written: Option<i64>, received: i64) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_that_look_the_same_are_the_same() {
+        let same = [
+            "Mia Berger",
+            "mia  berger",
+            "M\u{200B}ia Berger",
+            "Ｍia Berger",
+        ];
+        for name in same {
+            assert_eq!(name_key(name), "miaberger", "{name:?}");
+        }
+        assert_eq!(name_key("Zoe\u{308}"), name_key("ZOË"));
+    }
 
     #[test]
     fn a_mail_from_the_future_does_not_stay_on_top() {

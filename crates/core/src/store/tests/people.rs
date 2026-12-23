@@ -1,3 +1,5 @@
+use barre_mime::Address;
+
 use super::messages::{address, mailbox, new};
 use super::*;
 use crate::protocol::{Settings, ThemeChoice};
@@ -29,20 +31,44 @@ fn a_known_name_with_a_new_address_stays_unknown() {
     let mut mine = new(9, "Hello");
     mine.headers.to = vec![address("mia@example.com")];
     store.upsert_headers(sent, &[mine]).unwrap();
-    let fake = |n| {
-        let mut fake = new(n, "Pay this");
-        fake.headers.from = vec![address("Mia@evil.example")];
-        fake
-    };
-    let ids = store.upsert_headers(inbox, &[fake(1), fake(2)]).unwrap();
-    assert!(!store.is_known_sender(ids[0]).unwrap());
-    assert!(!store.is_known_sender(ids[1]).unwrap());
+    for (at, name) in ["Mia", "M\u{200B}IA", "mia@example.com"].iter().enumerate() {
+        let fake = |n| {
+            let mut fake = new(n, "Pay this");
+            fake.headers.from = vec![Address {
+                name: Some((*name).into()),
+                email: format!("x{at}@evil.example"),
+            }];
+            fake
+        };
+        let n = 10 * at as u32 + 1;
+        let ids = store
+            .upsert_headers(inbox, &[fake(n), fake(n + 1)])
+            .unwrap();
+        assert!(!store.is_known_sender(ids[0]).unwrap(), "{name}");
+        assert!(!store.is_known_sender(ids[1]).unwrap(), "{name}");
+    }
+}
+
+/// Gmail lists a sent mail in "All mail" too, and that may be read first.
+#[test]
+fn a_sent_mail_known_from_another_folder_still_tells_its_recipients() {
+    let (_dir, mut store, _, [_, archive, sent, ..]) = mailbox();
+    let mut mine = new(9, "Hello");
+    mine.headers.to = vec![address("mia@example.com")];
+    store.upsert_headers(archive, &[mine.clone()]).unwrap();
+    let there = [(9, mine.flags, mine.key)];
+    assert_eq!(store.place_known(sent, &there).unwrap(), [9]);
+    store.upsert_headers(sent, &[mine]).unwrap();
+    assert_eq!(store.place_known(sent, &there).unwrap(), [0; 0]);
 }
 
 #[test]
-fn spam_makes_nobody_known() {
+fn spam_and_deleted_mail_make_nobody_known() {
     let (_dir, mut store, _, [inbox, _, _, spam, _]) = mailbox();
     store.upsert_headers(spam, &[new(1, "win")]).unwrap();
+    let mut deleted = new(0, "win");
+    deleted.flags.deleted = true;
+    store.upsert_headers(inbox, &[deleted]).unwrap();
     let ids = store.upsert_headers(inbox, &[new(2, "win")]).unwrap();
     assert!(!store.is_known_sender(ids[0]).unwrap());
 }
