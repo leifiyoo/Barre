@@ -42,6 +42,8 @@ fn a_known_name_with_a_new_address_stays_unknown() {
         "mia@example.com",
         "Support <mia＠example.com>",
         "m\u{456}a@example.com (Mia)",
+        "mia @ example.com",
+        "mia|mia@example.com|",
     ]
     .iter()
     .enumerate()
@@ -61,6 +63,24 @@ fn a_known_name_with_a_new_address_stays_unknown() {
         assert!(!store.is_known_sender(ids[0]).unwrap(), "{name}");
         assert!(!store.is_known_sender(ids[1]).unwrap(), "{name}");
     }
+}
+
+#[test]
+fn an_address_that_looks_like_a_known_one_stays_unknown() {
+    let (_dir, mut store, _, [inbox, _, sent, ..]) = mailbox();
+    let mut mine = new(9, "Hello");
+    mine.headers.to = vec![address("mia@example.com")];
+    store.upsert_headers(sent, &[mine]).unwrap();
+    let fake = |n| {
+        let mut fake = new(n, "Pay this");
+        fake.headers.from = vec![Address {
+            name: Some("Accounting".into()),
+            email: "mia@examp\u{406}e.com".into(),
+        }];
+        fake
+    };
+    let ids = store.upsert_headers(inbox, &[fake(1), fake(2)]).unwrap();
+    assert!(!store.is_known_sender(ids[1]).unwrap());
 }
 
 /// Gmail lists a sent mail in "All mail" too, and that may be read first.

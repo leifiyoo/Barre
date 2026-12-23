@@ -16,13 +16,16 @@ pub(super) fn look(text: &str) -> String {
         .collect()
 }
 
-/// The looks of all addresses in a name, such as "Mia <mia@example.com>".
-pub(super) fn addresses_in(name: &str) -> Vec<String> {
-    let name: String = name.nfkc().collect();
-    name.split(|c: char| c.is_whitespace() || "<>()[]\"',;:".contains(c))
-        .filter(|word| word.contains('@'))
-        .map(look)
-        .collect()
+/// Whether a name shows an address that is not the one behind it, such as
+/// "mia@example.com" before `x@evil.example`.
+pub(super) fn shows_other_address(name: &str, address: &str) -> bool {
+    let name: String = name.nfkc().filter(|c| !c.is_whitespace()).collect();
+    let mut hosts = name.split('@').skip(1);
+    // "Luca @ Notion" is no address.
+    if !hosts.any(|host| host.contains(['.', '。'])) {
+        return false;
+    }
+    name.matches('@').count() > 1 || !look(&name).contains(&look(address))
 }
 
 #[cfg(test)]
@@ -48,15 +51,23 @@ mod tests {
     }
 
     #[test]
-    fn addresses_are_found_inside_a_name() {
-        let expected = [look("mia@example.com")];
+    fn an_address_in_a_name_has_to_be_the_real_one() {
+        let real = "mia@example.com";
         for name in [
             "mia@example.com",
             "Mia <mia@example.com>",
-            "\"mia＠example.com\"",
+            "Mia",
+            "Mia @ Work",
         ] {
-            assert_eq!(addresses_in(name), expected, "{name}");
+            assert!(!shows_other_address(name, real), "{name}");
         }
-        assert!(addresses_in("Mia").is_empty());
+        let others = [
+            "b@bank.example",
+            "b＠bank.example",
+            "b @ bank.example (Mia)",
+        ];
+        for name in others.into_iter().chain(["mia@example.com b@bank.example"]) {
+            assert!(shows_other_address(name, real), "{name}");
+        }
     }
 }

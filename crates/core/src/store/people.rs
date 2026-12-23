@@ -1,7 +1,7 @@
 use barre_mime::Headers;
 use rusqlite::{Transaction, params};
 
-use super::look::{addresses_in, look};
+use super::look::{look, shows_other_address};
 use super::messages::{LONGEST_NAME, address_key, start};
 use super::{Store, StoreError};
 use crate::protocol::MessageId;
@@ -21,7 +21,7 @@ impl Store {
         if self.db.prepare_cached(written)?.exists([&address])? {
             return Ok(true);
         }
-        if facts.from_name != facts.from_address && self.is_borrowed(&facts.from_name)? {
+        if self.is_borrowed(&facts.from_name, &facts.from_address)? {
             return Ok(false);
         }
         let earlier = "SELECT 1 FROM message m
@@ -34,20 +34,16 @@ impl Store {
         Ok(earlier.exists(params![address, id.0])?)
     }
 
-    /// Whether a name is that of somebody the user wrote to, or their address.
-    fn is_borrowed(&self, name: &str) -> Result<bool, StoreError> {
-        let of_name = "SELECT 1 FROM contact WHERE name_look = ?1 AND ?1 <> ''";
-        if self.db.prepare_cached(of_name)?.exists([look(name)])? {
-            return Ok(true);
-        }
-        let of_address = "SELECT 1 FROM contact WHERE address_look = ?1";
-        let mut of_address = self.db.prepare_cached(of_address)?;
-        for address in addresses_in(name) {
-            if of_address.exists([address])? {
-                return Ok(true);
-            }
-        }
-        Ok(false)
+    /// Whether a sender looks like somebody else. Asked only for addresses that
+    /// the user never wrote to.
+    fn is_borrowed(&self, name: &str, address: &str) -> Result<bool, StoreError> {
+        let known = "SELECT 1 FROM contact
+            WHERE (name_look = ?1 AND ?1 <> '') OR address_look = ?2";
+        Ok(shows_other_address(name, address)
+            || self
+                .db
+                .prepare_cached(known)?
+                .exists([look(name), look(address)])?)
     }
 }
 
