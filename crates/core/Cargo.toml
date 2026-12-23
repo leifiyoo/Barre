@@ -12,6 +12,8 @@ workspace = true
 [dependencies]
 async-channel = "2.5.0"
 barre-mime.workspace = true
+barre-platform.workspace = true
+barre-worker.workspace = true
 getrandom = "0.4.4"
 keyring = "4.2.0"
 rusqlite = { version = "0.44.0", features = ["bundled-sqlcipher-vendored-openssl"] }

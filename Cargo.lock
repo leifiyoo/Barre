@@ -507,6 +507,8 @@ version = "0.1.0"
 dependencies = [
  "async-channel",
  "barre-mime",
+ "barre-platform",
+ "barre-worker",
  "getrandom 0.4.4",
  "keyring",
  "rusqlite",
@@ -546,10 +548,13 @@ dependencies = [
 name = "barre-worker"
 version = "0.1.0"
 dependencies = [
+ "barre-core",
  "barre-mime",
+ "keyring",
  "postcard",
  "serde",
  "serde_bytes",
+ "tempfile",
  "thiserror 2.0.23",
 ]
 
