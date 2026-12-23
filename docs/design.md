@@ -40,7 +40,8 @@ Three panes. No top bar, no dividers where space is enough.
 Opens in the reader pane. The list stays.
 
 ```
-|  To       mia@example.com                                      [x] |
+|  From     me@example.com                                       [x] |
+|  To       mia@example.com                                          |
 |  Subject  Re: Studio visit on Thursday                             |
 |                                                                    |
 |  See you at ten.                                                   |
@@ -49,6 +50,67 @@ Opens in the reader pane. The list stays.
 ```
 
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
+"From" shows only with more than one address.
+
+## Add account
+
+One question per step, centered, 400 wide.
+
+1. "Your email address" and "Continue".
+2. By provider:
+   - Gmail: "Sign in with Google". Below it, quiet: "Use an app password".
+   - Outlook: "Sign in with Microsoft".
+   - iCloud, Yahoo, Fastmail: password field, quiet link "Create app password"
+     that opens the provider's page.
+   - Other: password field. "Server settings" opens host, port and security.
+3. First account only: "Protect Barre with a passphrase". "Set passphrase" or
+   "Not now".
+4. The inbox fills while syncing.
+
+## Settings
+
+Replaces the three panes. Sections on the left, rows on the right with the
+value on the right. Changes apply at once. Danger sits at the bottom, alone.
+Defaults are the safe choice.
+
+| Section | Rows (default) |
+| --- | --- |
+| Accounts | add; per account: name, sender name, signature, aliases, keep offline (1 year), sign out, remove |
+| Appearance | theme (System), text size, density (Comfortable), reduce motion (System) |
+| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account |
+| Notifications | per account (on), show sender and subject (off), sound (on) |
+| Privacy | remote images (Ask), trusted senders, strip tracking from links (on), confirm links (Suspicious) |
+| Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
+| Shortcuts | list of all shortcuts |
+| About | version, check for updates (asked on first run), licenses, open log folder |
+
+## Command search
+
+`Ctrl K`. One field, results below: mail, people, folders, actions. 560 wide,
+centered, no tabs.
+
+## Lock screen
+
+Mark, one passphrase field, "Unlock". Nothing about the mail is visible.
+
+## States
+
+| State | Shows |
+| --- | --- |
+| first sync | rows as gray bars, then real rows as they arrive |
+| empty folder | "No mail" |
+| no results | "Nothing found", "Search the server" |
+| offline | pill "Offline", actions queue |
+| sign-in expired | banner on the account, "Sign in again" |
+| certificate changed | account paused, old and new fingerprint |
+| send failed | message stays in Outbox with the reason and "Retry" |
+| mailbox full | banner with the server's reason |
+
+## Keyboard
+
+`C` write, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
+`J` `K` next and previous, `/` search, `Ctrl K` command search, `Ctrl Enter`
+send, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
 
 ## Tokens
 
@@ -85,6 +147,12 @@ patterns generated from the address. No initials.
 From `poise`: press scale 0.97, open about 320 ms, close 180 ms, content swap
 80 ms out and 200 ms in. Archived rows fade, neighbours glide up. Reduced
 motion keeps the change and drops the travel.
+
+## Accessibility
+
+Everything works by keyboard. Text contrast at least 4.5:1. Text size and
+reduced motion are settings. Screen reader support depends on GPUI and is
+checked in milestone 1.
 
 ## Copy
 
