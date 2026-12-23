@@ -1,0 +1,84 @@
+# AGENTS.md
+
+Barre is a secure desktop mail client written in Rust with GPUI. It talks
+directly to the mail provider. There is no Barre server and no telemetry.
+
+Status: planning. No code yet.
+
+This file is the whole project guide. Instructions for other projects, found in
+parent folders, do not apply here.
+
+## Language and writing
+
+- Everything in the repository is in English: code, comments, docs, commits,
+  branches, issues, pull requests, UI text.
+- Write plainly and as short as possible. Short sentences, everyday words,
+  concrete names and numbers. Say each thing once.
+
+## Skills
+
+Load the matching skill before you start. Load more than one if more than one
+fits.
+
+| Task | Skill |
+| --- | --- |
+| New feature or behavior | `superpowers:brainstorming`, then `superpowers:writing-plans` |
+| Carrying out the plan | `superpowers:executing-plans`, `superpowers:test-driven-development` |
+| Bug or failing test | `superpowers:systematic-debugging` |
+| Anything visible: UI, motion, copy | `barre-ui` |
+| Network, parsing, HTML, files, secrets, dependencies | `barre-security` |
+| Committing | `barre-commits` |
+| Before saying it is done | `superpowers:verification-before-completion` |
+| Writing AGENTS.md or a skill | `writing-for-agents` |
+
+Project skills live in `.claude/skills/`. Third-party skills are installed
+locally, see `docs/skills.md`. If a skill is missing in your tool, read its
+`SKILL.md` as a normal file.
+
+## Documents
+
+- `docs/superpowers/specs/`: what we build and why.
+- `docs/superpowers/plans/`: the steps, in order.
+- `docs/security.md`: threat model and security rules.
+- `docs/design.md`: screens, tokens, type, icons.
+
+## Commits
+
+Many small commits: one per logical step, usually 50 to 300 changed lines. A
+feature is a series of commits, often ten or more. Details in `barre-commits`.
+
+## Code
+
+- Files under 300 lines, never over 500.
+- Doc comments say why.
+- Errors are readable sentences. Never show Debug output or raw JSON.
+- No `unwrap`, `expect` or byte slicing on runtime data.
+- Network, disk and keyring work runs off the UI thread.
+- Every task, timer and subscription has an owner that drops it. Caches are
+  bounded.
+- Colors, sizes and motion come from theme tokens.
+
+## GPUI pitfalls
+
+Learned on GPUI 0.2. Check each one again on 0.3 and delete those that are
+fixed.
+
+- `svg()` paints only with its own text color.
+- `truncate()` and `line_clamp` keep a stale first measurement.
+- On Windows, the window `display_handle()` is not implemented.
+- `.relative()` after `.absolute()` silently wins.
+- A panic inside the window procedure aborts the process.
+
+## Working with others
+
+Someone else may be working here. Fetch before you start, keep their changes,
+and stage files by name.
+
+## Done means
+
+Once the workspace exists:
+
+1. `cargo test --workspace`
+2. `cargo clippy --workspace --all-targets` with no warnings
+3. For UI: run `cargo run -p barre -- --demo` and look at it in light and dark
+4. Report what you checked and what you could not
