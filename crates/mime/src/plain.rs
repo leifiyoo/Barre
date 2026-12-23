@@ -255,6 +255,15 @@ mod tests {
         );
     }
 
+    /// Looking for the end of an address must not take quadratic time.
+    #[test]
+    fn a_long_word_is_read_once() {
+        let word = format!("a{}", ")".repeat(300_000));
+        assert_eq!(plain(&word), [text(&word)]);
+        let many = format!("https://a.example/{} ", ")".repeat(8_000)).repeat(200);
+        assert_eq!(plain(&many).len(), 1);
+    }
+
     #[test]
     fn blocks_become_text_again() {
         let list = Block::List {

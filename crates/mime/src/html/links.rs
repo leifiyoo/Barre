@@ -5,7 +5,7 @@ use url::{Host, Url};
 use crate::{Link, LinkWarning};
 
 /// Browsers accept more, but no honest mail needs it.
-const LONGEST: usize = 8 * 1024;
+pub const LONGEST: usize = 8 * 1024;
 
 /// `None` if the address is nothing Barre opens. The text stays then, without a
 /// link.

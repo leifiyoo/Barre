@@ -35,6 +35,9 @@ pub fn with_links(text: &str, strip_tracking: bool) -> Vec<Span> {
 
 /// Where a word holds an address, and what it leads to.
 fn address_in(word: &str) -> Option<(Range<usize>, String)> {
+    if word.len() > links::LONGEST {
+        return None;
+    }
     let lower = word.to_ascii_lowercase();
     let web = ["https://", "http://"];
     let web = web.iter().filter_map(|scheme| lower.find(scheme)).min();
@@ -60,15 +63,14 @@ fn address_in(word: &str) -> Option<(Range<usize>, String)> {
 /// Punctuation behind an address belongs to the sentence. A closing bracket
 /// belongs to the address if it was opened there.
 fn without_punctuation(mut word: &str) -> &str {
+    let open = word.matches('(').count();
+    let mut closed = word.matches(')').count();
     while let Some(last) = word.chars().last() {
-        let open = word.matches('(').count() >= word.matches(')').count();
-        let part = match last {
-            ')' => open,
-            '.' | ',' | ';' | ':' | '!' | '?' | '\'' | ']' | '}' | '*' => false,
-            _ => !last.is_whitespace(),
-        };
-        if part {
-            break;
+        match last {
+            ')' if closed > open => closed -= 1,
+            '.' | ',' | ';' | ':' | '!' | '?' | '\'' | ']' | '}' | '*' => {}
+            _ if last.is_whitespace() => {}
+            _ => break,
         }
         word = word.strip_suffix(last).unwrap_or_default();
     }
