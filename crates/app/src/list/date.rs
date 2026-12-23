@@ -1,0 +1,81 @@
+use jiff::tz::TimeZone;
+use jiff::{Timestamp, ZonedDateTime};
+
+/// A date as short as it can be: `9:12` today, `Mon` this week, `3 Mar` this
+/// year, `3 Mar 2025` before that. Empty if the number is not a date.
+pub fn short_date(unix: i64, now: i64, zone: &TimeZone) -> String {
+    let (Some(date), Some(now)) = (zoned(unix, zone), zoned(now, zone)) else {
+        return String::new();
+    };
+    let days = (now.date() - date.date()).get_days();
+    let format = match days {
+        0 => "%-H:%M",
+        1..=6 => "%a",
+        _ if date.year() == now.year() => "%-d %b",
+        _ => "%-d %b %Y",
+    };
+    date.strftime(format).to_string()
+}
+
+/// Date and time for the head of a message: `Wed, 23 Dec 2026, 9:12`.
+pub fn long_date(unix: i64, zone: &TimeZone) -> String {
+    zoned(unix, zone).map_or_else(String::new, |date| {
+        date.strftime("%a, %-d %b %Y, %-H:%M").to_string()
+    })
+}
+
+fn zoned(unix: i64, zone: &TimeZone) -> Option<ZonedDateTime> {
+    Some(
+        Timestamp::from_second(unix)
+            .ok()?
+            .to_zoned_datetime(zone.clone()),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Wednesday, 23 December 2026, 14:00 in UTC.
+    const NOW: i64 = 1_798_034_400;
+    const DAY: i64 = 86_400;
+
+    fn short(unix: i64) -> String {
+        short_date(unix, NOW, &TimeZone::UTC)
+    }
+
+    #[test]
+    fn a_date_is_as_short_as_it_can_be() {
+        assert_eq!(short(NOW - 4 * 3600 - 48 * 60), "9:12");
+        assert_eq!(short(NOW - 2 * DAY), "Mon");
+        assert_eq!(short(NOW - 6 * DAY), "Thu");
+        assert_eq!(short(NOW - 7 * DAY), "16 Dec");
+        assert_eq!(short(NOW - 295 * DAY), "3 Mar");
+        assert_eq!(short(NOW - 660 * DAY), "3 Mar 2025");
+    }
+
+    #[test]
+    fn yesterday_evening_is_not_today() {
+        assert_eq!(short(NOW - 15 * 3600), "Tue");
+    }
+
+    #[test]
+    fn a_wrong_clock_does_not_hide_the_date() {
+        assert_eq!(short(NOW + 40 * DAY), "1 Feb 2027");
+        assert_eq!(short(NOW + 2 * DAY), "25 Dec");
+        assert_eq!(short(i64::MAX), "");
+        assert_eq!(short(i64::MIN), "");
+    }
+
+    #[test]
+    fn the_zone_decides_what_today_is() {
+        let tokyo = TimeZone::fixed(jiff::tz::offset(9));
+        assert_eq!(short_date(NOW - 3600 * 14, NOW, &tokyo), "9:00");
+        assert_eq!(short_date(NOW + 3600 * 2, NOW, &tokyo), "24 Dec");
+    }
+
+    #[test]
+    fn the_long_date_names_day_and_time() {
+        assert_eq!(long_date(NOW, &TimeZone::UTC), "Wed, 23 Dec 2026, 14:00");
+    }
+}
