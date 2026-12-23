@@ -2,6 +2,7 @@
 
 mod blocks;
 mod frames;
+mod hosts;
 pub mod links;
 mod pieces;
 mod sanitize;
