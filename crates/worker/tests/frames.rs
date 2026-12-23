@@ -3,7 +3,7 @@
 
 use std::io::Cursor;
 
-use barre_mime::{Bitmap, Block, ImageError, Message, ParseError, ParseOptions, Span};
+use barre_mime::{Address, Bitmap, Block, ImageError, Message, ParseError, ParseOptions, Span};
 use barre_worker::{
     FrameError, LARGEST_FRAME, LARGEST_MESSAGE, Request, Response, read, serve, write,
 };
@@ -109,6 +109,42 @@ fn endless_nesting_is_refused() {
     let evil = [&(evil.len() as u32).to_le_bytes()[..], &evil].concat();
     let refused = read::<Response>(&mut Cursor::new(evil), LARGEST_MESSAGE);
     assert!(matches!(refused, Err(FrameError::Damaged)));
+}
+
+/// A small frame must not become a huge message.
+#[test]
+fn a_flood_of_empty_parts_is_refused() {
+    let many = 1_000_000;
+    let floods = [
+        vec![Block::Rule; many],
+        vec![Block::Paragraph(vec![Span::default(); many])],
+        vec![Block::Table(vec![vec![Vec::new(); many]])],
+        vec![Block::Table(vec![Vec::new(); many])],
+        vec![Block::List {
+            ordered: false,
+            items: vec![Vec::new(); many],
+        }],
+    ];
+    let mut messages = floods.map(|body| Message {
+        body,
+        ..Message::default()
+    });
+    messages[0].body.truncate(10);
+    messages[0].headers.to = vec![Address::default(); many];
+    for message in messages {
+        let bytes = frame(&Response::Message(Box::new(message)));
+        let read = read::<Response>(&mut bytes.as_slice(), LARGEST_MESSAGE);
+        assert!(matches!(read, Err(FrameError::Damaged)));
+    }
+    // The count starts again with each message.
+    let fine = Response::Message(Box::new(Message {
+        body: vec![Block::Rule; 150_000],
+        ..Message::default()
+    }));
+    for _ in 0..3 {
+        let bytes = frame(&fine);
+        assert!(read::<Response>(&mut bytes.as_slice(), LARGEST_MESSAGE).is_ok());
+    }
 }
 
 #[test]

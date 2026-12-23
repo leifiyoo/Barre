@@ -6,6 +6,7 @@
 mod auth;
 mod autolink;
 mod body;
+mod bounded;
 mod build;
 mod content;
 mod draft;

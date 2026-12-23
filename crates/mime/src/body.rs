@@ -1,76 +1,63 @@
-use std::cell::Cell;
-
-use serde::de::Error;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::Headers;
+use crate::bounded::{self, few, few_lists, few_tables};
 
 /// A parsed mail. The body is plain blocks: no HTML gets past the parser.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(remote = "Self")]
 pub struct Message {
     pub headers: Headers,
+    #[serde(deserialize_with = "few")]
     pub body: Vec<Block>,
     /// The body as plain text, for search and replies.
     pub text: String,
+    #[serde(deserialize_with = "few")]
     pub attachments: Vec<Attachment>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(remote = "Self")]
-pub enum Block {
-    Paragraph(Vec<Span>),
-    /// Level 1 to 6.
-    Heading(u8, Vec<Span>),
-    List {
-        ordered: bool,
-        items: Vec<Vec<Block>>,
-    },
-    Quote(Vec<Block>),
-    Code(String),
-    Image(ImageRef),
-    Table(Vec<TableRow>),
-    Rule,
-}
-
-impl Serialize for Block {
+impl Serialize for Message {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         // The derived function. Because of `remote` it is no trait method.
         Self::serialize(self, serializer)
     }
 }
 
-/// Counts how deep blocks are nested while they are read. Blocks come from the
-/// worker, and one that was taken over could send a million levels to overflow
-/// the stack.
-impl<'de> Deserialize<'de> for Block {
+impl<'de> Deserialize<'de> for Message {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let level = Level::enter();
-        if level.0 > DEEPEST {
-            return Err(D::Error::custom("blocks are nested too deep"));
-        }
+        bounded::start();
         Self::deserialize(deserializer)
     }
 }
 
-/// `to_blocks` stays below this.
-const DEEPEST: usize = 32;
-
-thread_local! {
-    static DEPTH: Cell<usize> = const { Cell::new(0) };
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(remote = "Self")]
+pub enum Block {
+    Paragraph(#[serde(deserialize_with = "few")] Vec<Span>),
+    /// Level 1 to 6.
+    Heading(u8, #[serde(deserialize_with = "few")] Vec<Span>),
+    List {
+        ordered: bool,
+        #[serde(deserialize_with = "few_lists")]
+        items: Vec<Vec<Block>>,
+    },
+    Quote(#[serde(deserialize_with = "few")] Vec<Block>),
+    Code(String),
+    Image(ImageRef),
+    Table(#[serde(deserialize_with = "few_tables")] Vec<TableRow>),
+    Rule,
 }
 
-struct Level(usize);
-
-impl Level {
-    fn enter() -> Self {
-        DEPTH.set(DEPTH.get() + 1);
-        Self(DEPTH.get())
+impl Serialize for Block {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        Self::serialize(self, serializer)
     }
 }
 
-impl Drop for Level {
-    fn drop(&mut self) {
-        DEPTH.set(DEPTH.get().saturating_sub(1));
+impl<'de> Deserialize<'de> for Block {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let _level = bounded::go_deeper()?;
+        Self::deserialize(deserializer)
     }
 }
 

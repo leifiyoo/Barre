@@ -1,6 +1,7 @@
 use mail_parser::{AddressList, DateTime, TextList};
 use serde::{Deserialize, Serialize};
 
+use crate::bounded::few;
 use crate::text::one_line;
 use crate::{auth, unsubscribe};
 
@@ -25,12 +26,18 @@ impl Address {
 pub struct Headers {
     pub message_id: Option<String>,
     pub in_reply_to: Option<String>,
+    #[serde(deserialize_with = "few")]
     pub references: Vec<String>,
+    #[serde(deserialize_with = "few")]
     pub from: Vec<Address>,
+    #[serde(deserialize_with = "few")]
     pub to: Vec<Address>,
+    #[serde(deserialize_with = "few")]
     pub cc: Vec<Address>,
     /// Only drafts have it. It is never sent.
+    #[serde(deserialize_with = "few")]
     pub bcc: Vec<Address>,
+    #[serde(deserialize_with = "few")]
     pub reply_to: Vec<Address>,
     pub subject: String,
     /// Seconds since 1970, if the header could be read.
