@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use barre_core::protocol::{FolderId, View};
-use gpui::{TestAppContext, VisualTestContext};
+use barre_core::protocol::{FolderId, TextSize, View};
+use gpui::{TestAppContext, VisualTestContext, px, size};
 
 use super::*;
 use crate::demo::DemoState;
@@ -149,4 +149,36 @@ fn forwarding_takes_the_files_and_each_can_be_removed(cx: &mut TestAppContext) {
             Some("\"gone.txt\" could not be read.")
         );
     });
+}
+
+#[gpui::test]
+fn everything_stays_reachable_in_the_smallest_window(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    model.read_with(cx, |model, _| {
+        let mut settings = model.settings.clone();
+        settings.text_size = TextSize::Largest;
+        model.send(Command::SetSettings(Box::new(settings)));
+    });
+    cx.simulate_resize(size(px(480.0), px(480.0)));
+    cx.simulate_keystrokes("c");
+    let composer = composer(&shell, cx).unwrap();
+    composer.update(cx, |composer, cx| {
+        composer.copies = true;
+        composer.error = Some("\"mia\" is not a mail address.".into());
+        composer.files = vec![
+            DraftFile {
+                name: "a.txt".into(),
+                mime: "text/plain".into(),
+                bytes: vec![0; 3],
+            };
+            6
+        ];
+        cx.notify();
+    });
+    cx.run_until_parked();
+    let actions = cx.debug_bounds("composer-actions").unwrap();
+    assert!(actions.bottom() <= px(480.0), "{actions:?}");
+    let text = cx.debug_bounds("composer-text").unwrap();
+    assert!(text.size.height >= px(48.0), "{text:?}");
 }

@@ -13,6 +13,9 @@ use crate::keys;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{icon_button, primary_button};
 
+/// The text never gets lower than this.
+const TEXT_HEIGHT: f32 = 96.0;
+
 impl Composer {
     /// A label with its field.
     fn row(&self, label: &'static str, cx: &Context<Self>) -> gpui::Div {
@@ -135,6 +138,7 @@ impl Render for Composer {
                     .ml(px(-6.0))
                     .on_click(cx.listener(|this, _, _, cx| this.choose_files(cx))),
             )
+            .debug_selector(|| "composer-actions".into())
             .child(self.send_button(cx));
         v_flex()
             .key_context("Composer")
@@ -165,25 +169,40 @@ impl Render for Composer {
                     .min_h_0()
                     .w_full()
                     .max_w(look.size(crate::reader::TEXT_WIDTH))
-                    .px_6()
                     .pb_6()
                     .gap_3()
-                    .child(fields)
                     .child(
-                        // The text field keeps 10 px to itself. This lines it
-                        // up with the labels.
-                        div().flex_1().min_h_0().mx(px(-10.0)).child(
-                            Textarea::new(&self.text)
-                                .appearance(false)
-                                .aria_label("Message")
-                                .h_full()
-                                .px_0()
-                                .text_size(look.text_body()),
-                        ),
+                        // With large text or many files this is higher than a
+                        // small window. "Send" stays in place below it.
+                        v_flex()
+                            .id("composer-content")
+                            .flex_1()
+                            .min_h_0()
+                            .overflow_y_scroll()
+                            .px_6()
+                            .gap_3()
+                            .child(fields.flex_none())
+                            .child(
+                                // The text field keeps 10 px to itself. This
+                                // lines it up with the labels.
+                                div()
+                                    .debug_selector(|| "composer-text".into())
+                                    .flex_1()
+                                    .min_h(look.size(TEXT_HEIGHT))
+                                    .mx(px(-10.0))
+                                    .child(
+                                        Textarea::new(&self.text)
+                                            .appearance(false)
+                                            .aria_label("Message")
+                                            .h_full()
+                                            .px_0()
+                                            .text_size(look.text_body()),
+                                    ),
+                            )
+                            .children(self.file_rows(cx))
+                            .children(error),
                     )
-                    .children(self.file_rows(cx))
-                    .children(error)
-                    .child(actions),
+                    .child(actions.px_6()),
             )
     }
 }
