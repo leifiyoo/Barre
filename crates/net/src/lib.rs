@@ -4,6 +4,7 @@ mod error;
 mod imap;
 mod metered;
 mod server;
+mod session;
 mod starttls;
 mod stream;
 mod tls;
@@ -11,5 +12,8 @@ mod tls;
 pub use error::NetError;
 pub use imap::{ImapSession, connect};
 pub use server::{Login, Security, Server};
+pub use session::{
+    Flags, FolderState, IdleEvent, MailSession, RemoteFolder, RemoteHeader, Role, UidRange,
+};
 pub use stream::{TlsStream, open, open_within};
 pub use tls::tls_config;

@@ -10,7 +10,7 @@ use zeroize::Zeroizing;
 use super::command::{Limit, convert};
 use super::{Abilities, ImapSession, Stream};
 use crate::metered::Metered;
-use crate::{Login, NetError, Security, Server, open};
+use crate::{FolderState, Login, NetError, Security, Server, open};
 
 const LIMIT: Limit = Limit {
     bytes: 256 * 1024,
@@ -33,6 +33,7 @@ pub async fn connect(server: &Server, login: &Login) -> Result<ImapSession, NetE
         let mut session = ImapSession {
             session,
             abilities: Abilities::default(),
+            folder: FolderState::default(),
             broken: false,
         };
         // Most servers offer more after the sign-in.

@@ -11,7 +11,7 @@ use tokio::io::AsyncWriteExt;
 use tokio::time::timeout;
 
 use super::ImapSession;
-use crate::NetError;
+use crate::{NetError, UidRange};
 
 /// How much the server may send and how long it may take.
 #[derive(Debug, Clone, Copy)]
@@ -205,9 +205,54 @@ pub(super) fn convert(error: async_imap::error::Error) -> NetError {
     }
 }
 
+/// A name between quotes. `None` if it cannot be written that way.
+pub(super) fn quoted(text: &str) -> Result<String, NetError> {
+    if text.contains(['\r', '\n', '\0']) {
+        return Err(NetError::Protocol);
+    }
+    let text = text.replace('\\', "\\\\").replace('"', "\\\"");
+    Ok(format!("\"{text}\""))
+}
+
+/// `1,2,3,7` becomes `1:3,7`.
+pub(super) fn set(uids: &UidRange) -> String {
+    let mut list = match uids {
+        UidRange::From(first) => return format!("{first}:*"),
+        UidRange::List(list) => list.clone(),
+    };
+    list.sort_unstable();
+    list.dedup();
+    let mut runs: Vec<(u32, u32)> = Vec::new();
+    for uid in list {
+        match runs.last_mut() {
+            Some((_, last)) if last.checked_add(1) == Some(uid) => *last = uid,
+            _ => runs.push((uid, uid)),
+        }
+    }
+    let runs = runs.iter().map(|(first, last)| match first == last {
+        true => first.to_string(),
+        false => format!("{first}:{last}"),
+    });
+    runs.collect::<Vec<_>>().join(",")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn neighbours_become_ranges() {
+        let list = |uids: &[u32]| set(&UidRange::List(uids.to_vec()));
+        assert_eq!(list(&[7, 1, 3, 2, 3]), "1:3,7");
+        assert_eq!(list(&[u32::MAX, u32::MAX - 1]), "4294967294:4294967295");
+        assert_eq!(set(&UidRange::From(5)), "5:*");
+    }
+
+    #[test]
+    fn a_name_cannot_end_the_command() {
+        assert_eq!(quoted(r#"a"b\c"#).unwrap(), r#""a\"b\\c""#);
+        assert!(quoted("a\r\nb DELETE INBOX").is_err());
+    }
 
     #[test]
     fn a_reason_is_one_short_line() {

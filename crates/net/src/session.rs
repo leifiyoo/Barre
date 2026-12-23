@@ -1,0 +1,82 @@
+use std::time::Duration;
+
+use crate::NetError;
+
+/// A signed-in connection to a mailbox. `core` syncs through this, so its tests
+/// need no server.
+pub trait MailSession: Send {
+    fn folders(&mut self) -> impl Future<Output = Result<Vec<RemoteFolder>, NetError>> + Send;
+    /// Opens a folder. Everything below works on the open one.
+    fn select(&mut self, path: &str) -> impl Future<Output = Result<FolderState, NetError>> + Send;
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UidRange {
+    /// This one and all newer ones.
+    From(u32),
+    List(Vec<u32>),
+}
+
+/// What a folder is for, whatever the server calls it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Role {
+    Inbox,
+    Sent,
+    Drafts,
+    Archive,
+    Trash,
+    Spam,
+    All,
+    Flagged,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteFolder {
+    /// As the server wrote it. Every command needs it in this form.
+    pub path: String,
+    /// For people.
+    pub name: String,
+    pub role: Option<Role>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct FolderState {
+    /// If it changes, all UIDs of the folder mean other messages.
+    pub uid_validity: u32,
+    pub uid_next: u32,
+    /// Grows with every change. `None` if the server does not count.
+    pub highest_modseq: Option<u64>,
+    pub exists: u32,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Flags {
+    pub seen: bool,
+    pub flagged: bool,
+    pub answered: bool,
+    pub draft: bool,
+    pub deleted: bool,
+}
+
+/// What the list needs of a message.
+#[derive(Clone, PartialEq, Eq)]
+pub struct RemoteHeader {
+    pub uid: u32,
+    pub flags: Flags,
+    /// Of the whole message, in bytes.
+    pub size: u32,
+    /// Seconds since 1970.
+    pub received: i64,
+    /// Some of the header lines, as they are. Only the worker reads them.
+    pub raw: Vec<u8>,
+    /// The same in every folder. Only Gmail has it.
+    pub gmail_id: Option<u64>,
+    /// The conversation. Only Gmail has it.
+    pub gmail_thread: Option<u64>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IdleEvent {
+    Changed,
+    TimedOut,
+}

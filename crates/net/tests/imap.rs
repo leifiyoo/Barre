@@ -2,7 +2,7 @@
 
 mod common;
 
-use barre_net::{ImapSession, Login, NetError, connect};
+use barre_net::{FolderState, ImapSession, Login, MailSession, NetError, Role, connect};
 use common::imap::{FakeImap, Script, password};
 
 async fn session(script: Script) -> (FakeImap, ImapSession) {
@@ -68,3 +68,55 @@ const LIST: &str = r#"* LIST (\HasNoChildren) "/" "INBOX"
 * LIST (\HasNoChildren) "/" "B&APw-cher/K&APY-ln"
 {tag} OK done
 "#;
+
+#[tokio::test]
+async fn folders_have_roles_and_readable_names() {
+    let (_fake, mut session) = session(Script::new().on("LIST", LIST)).await;
+    let folders = session.folders().await.unwrap();
+    let found: Vec<_> = folders
+        .iter()
+        .map(|folder| (folder.path.as_str(), folder.name.as_str(), folder.role))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("INBOX", "Inbox", Some(Role::Inbox)),
+            ("[Gmail]/All Mail", "All mail", Some(Role::All)),
+            ("[Gmail]/Spam", "Spam", Some(Role::Spam)),
+            ("[Gmail]/Sent Mail", "Sent", Some(Role::Sent)),
+            // The server named another one, so this is a normal folder.
+            ("Sent", "Sent", None),
+            ("B&APw-cher/K&APY-ln", "Bücher / Köln", None),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn folders_without_marks_are_known_by_name() {
+    let list = "* LIST () \"/\" INBOX\n* LIST () \"/\" \"Sent Messages\"\n\
+        * LIST () \"/\" \"Deleted Messages\"\n* LIST () \"/\" Junk\n* LIST () \"/\" Archive\n\
+        * LIST () \"/\" Drafts\n* LIST () \"/\" Trips\n{tag} OK done\n";
+    let (_fake, mut session) = session(Script::new().on("LIST", list)).await;
+    let folders = session.folders().await.unwrap();
+    let roles: Vec<_> = folders.iter().map(|folder| folder.role).collect();
+    let known = [Role::Inbox, Role::Sent, Role::Trash, Role::Spam];
+    let known = known.into_iter().chain([Role::Archive, Role::Drafts]);
+    let expected: Vec<_> = known.map(Some).chain([None]).collect();
+    assert_eq!(roles, expected);
+}
+
+#[tokio::test]
+async fn a_selected_folder_tells_its_state() {
+    let answer = "* 42 EXISTS\n* OK [UIDVALIDITY 7] ok\n* OK [UIDNEXT 99] ok\n\
+        * OK [HIGHESTMODSEQ 1234] ok\n{tag} OK [READ-WRITE] done\n";
+    let (fake, mut session) = session(Script::new().on("SELECT", answer)).await;
+    let state = session.select("a \"b\"").await.unwrap();
+    let expected = FolderState {
+        uid_validity: 7,
+        uid_next: 99,
+        highest_modseq: Some(1234),
+        exists: 42,
+    };
+    assert_eq!(state, expected);
+    assert!(fake.saw(r#"SELECT "a \"b\"" (CONDSTORE)"#));
+}
