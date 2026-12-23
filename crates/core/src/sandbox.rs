@@ -102,11 +102,21 @@ impl Worker {
 /// Reads mail. Tests use one that needs no process.
 pub trait Reader: Send + Sync {
     fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError>;
+    fn attachment(&self, raw: Vec<u8>, part: u32) -> Result<Vec<u8>, WorkerError>;
+    fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError>;
 }
 
 impl Reader for Worker {
     fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError> {
         self.parse(raw, options)
+    }
+
+    fn attachment(&self, raw: Vec<u8>, part: u32) -> Result<Vec<u8>, WorkerError> {
+        self.attachment(raw, part)
+    }
+
+    fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
+        self.image(bytes)
     }
 }
 

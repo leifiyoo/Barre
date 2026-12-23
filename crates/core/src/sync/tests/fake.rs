@@ -41,6 +41,8 @@ pub struct Server {
 pub struct Fake {
     pub server: Arc<Mutex<Server>>,
     open: String,
+    /// Kept as long as this connection is.
+    _guard: Option<Arc<dyn Send + Sync>>,
 }
 
 pub fn raw(n: u32) -> Vec<u8> {
@@ -67,6 +69,15 @@ impl Fake {
             fake.lock().folders.insert(path.into(), folder);
         }
         fake
+    }
+
+    /// Another connection to the same mailbox.
+    pub fn counted(&self, guard: Arc<dyn Send + Sync>) -> Self {
+        Self {
+            server: self.server.clone(),
+            open: String::new(),
+            _guard: Some(guard),
+        }
     }
 
     pub fn lock(&self) -> MutexGuard<'_, Server> {
@@ -233,7 +244,14 @@ impl MailSession for Fake {
     }
 
     async fn idle(&mut self, timeout: Duration) -> Result<IdleEvent, NetError> {
-        tokio::time::sleep(timeout).await;
+        let before = self.lock().modseq;
+        let end = tokio::time::Instant::now() + timeout;
+        while tokio::time::Instant::now() < end {
+            if self.lock().modseq != before {
+                return Ok(IdleEvent::Changed);
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
         Ok(IdleEvent::TimedOut)
     }
 

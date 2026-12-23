@@ -1,9 +1,9 @@
 mod bodies;
-mod fake;
+pub(crate) mod fake;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use barre_mime::{Message, ParseOptions, parse};
+use barre_mime::{Bitmap, Message, ParseOptions, parse};
 use barre_net::Flags;
 use tempfile::TempDir;
 
@@ -17,7 +17,7 @@ const NOW: i64 = 1_800_000_000;
 
 /// Reads without a sandbox. The mails here are our own.
 #[derive(Default)]
-struct Plain {
+pub(crate) struct Plain {
     asked: AtomicUsize,
 }
 
@@ -28,6 +28,14 @@ impl Reader for Plain {
             return Err(WorkerError::TooSlow);
         }
         Ok(parse(&raw, &options)?)
+    }
+
+    fn attachment(&self, raw: Vec<u8>, part: u32) -> Result<Vec<u8>, WorkerError> {
+        Ok(barre_mime::attachment(&raw, part)?)
+    }
+
+    fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
+        Ok(barre_mime::decode_image(&bytes)?)
     }
 }
 

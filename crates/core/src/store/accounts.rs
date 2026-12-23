@@ -104,6 +104,13 @@ impl Store {
         Ok(())
     }
 
+    pub fn is_synced(&self, id: AccountId) -> Result<bool, StoreError> {
+        let mut one = self
+            .db
+            .prepare_cached("SELECT 1 FROM account WHERE id = ?1 AND synced = 1")?;
+        Ok(one.exists([id.0])?)
+    }
+
     pub fn servers(&self, id: AccountId) -> Result<Option<Servers>, StoreError> {
         let mut one = self
             .db
