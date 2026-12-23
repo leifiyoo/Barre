@@ -135,8 +135,10 @@ impl ReaderPane {
             let (this, name) = (this.clone(), name.clone());
             dialog
                 .confirm()
-                .title(format!("Save the program {name}?"))
-                .description("It can change or read everything on this computer when it is opened.")
+                .title(format!("Save {name}?"))
+                .description(
+                    "Opening this kind of file can run a program. Save it only if you expected it.",
+                )
                 .ok_text("Save")
                 .ok_variant(ButtonVariant::Danger)
                 .on_ok(move |_, _, cx| {
