@@ -1,0 +1,14 @@
+/target/
+/dist/
+node_modules/
+*.log
+.env
+.env.*
+*.db
+*.db-*
+
+# Third-party skills without a redistribution license. See docs/skills.md.
+.claude/skills/poise/
+.claude/skills/product-design-rules/
+
+.claude/settings.local.json
