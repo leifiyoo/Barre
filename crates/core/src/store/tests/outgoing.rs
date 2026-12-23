@@ -93,7 +93,7 @@ fn a_sent_mail_moves_from_the_outbox_to_the_sent_folder() {
 fn undo_takes_a_waiting_mail_back() {
     let (_dir, mut store, account, _) = with_drafts();
     let draft = write(&mut store, account, "Draft");
-    store.place_draft(draft, NOW).unwrap();
+    store.place_draft(draft, Some(NOW)).unwrap();
     let id = write(&mut store, account, "Mail");
     store
         .queue(id, "me@example.com", NOW, Some(draft), None)
@@ -107,7 +107,7 @@ fn undo_takes_a_waiting_mail_back() {
 fn the_draft_goes_when_its_mail_was_sent() {
     let (_dir, mut store, account, [_, drafts, _]) = with_drafts();
     let draft = write(&mut store, account, "Draft");
-    store.place_draft(draft, NOW).unwrap();
+    store.place_draft(draft, Some(NOW)).unwrap();
     assert_eq!(subjects(&store, &View::Folder(drafts)), ["Draft"]);
     let id = write(&mut store, account, "Mail");
     store
@@ -162,7 +162,7 @@ fn a_mail_in_the_outbox_survives_the_sweep() {
 fn a_draft_waits_here_until_the_server_has_a_folder_for_it() {
     let (_dir, mut store, account, _) = mailbox();
     let id = write(&mut store, account, "Draft");
-    store.place_draft(id, NOW).unwrap();
+    store.place_draft(id, Some(NOW)).unwrap();
     let folder = |store: &Store| {
         let folders = store.folders(account).unwrap();
         let mut drafts = folders
@@ -197,4 +197,16 @@ fn a_mail_thrown_out_of_the_outbox_is_not_sent() {
     let other = store.upsert_headers(inbox, &[new(1, "one")]).unwrap()[0];
     assert_eq!(store.trash_outgoing(&[id, other]).unwrap(), [other]);
     assert_eq!(store.next_outgoing(account).unwrap(), None);
+}
+
+/// Its sender is not known, so no provider may get it.
+#[test]
+fn a_draft_can_stay_on_this_computer() {
+    let (_dir, mut store, account, [_, drafts, _]) = with_drafts();
+    let id = write(&mut store, account, "Draft");
+    store.place_draft(id, None).unwrap();
+    assert_eq!(store.next_change(account, i64::MAX - 1).unwrap(), None);
+    assert_eq!(store.next_change_at(account).unwrap(), None);
+    store.drop_unconfirmed(drafts).unwrap();
+    assert_eq!(subjects(&store, &View::Folder(drafts)), ["Draft"]);
 }

@@ -20,6 +20,9 @@ pub struct People {
     pub bcc: Vec<Address>,
 }
 
+/// A change that only this computer knows.
+pub(super) const NEVER: i64 = i64::MAX;
+
 impl Store {
     /// Adds a mail of the user. It is in no folder yet.
     pub fn add_written(
@@ -64,8 +67,9 @@ impl Store {
         Ok(people.optional()?)
     }
 
-    /// Puts a written mail into the drafts. The server gets it when it is `due`.
-    pub fn place_draft(&mut self, id: MessageId, due: i64) -> Result<(), StoreError> {
+    /// Puts a written mail into the drafts. The server gets it when it is `due`,
+    /// or never.
+    pub fn place_draft(&mut self, id: MessageId, due: Option<i64>) -> Result<(), StoreError> {
         let step = self.db.transaction()?;
         let folder = drafts_folder(&step, id.0)?;
         place_before(&step, id.0, folder, None)?;
@@ -73,7 +77,7 @@ impl Store {
             "UPDATE placement SET draft = 1 WHERE message = ?1 AND folder = ?2",
             [id.0, folder],
         )?;
-        upload(&step, id.0, folder, due)?;
+        upload(&step, id.0, folder, due.unwrap_or(NEVER))?;
         Ok(step.commit()?)
     }
 

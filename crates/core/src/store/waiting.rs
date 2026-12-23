@@ -87,9 +87,9 @@ impl Store {
     pub fn next_change_at(&self, account: AccountId) -> Result<Option<i64>, StoreError> {
         let mut one = self.db.prepare_cached(
             "SELECT min(a.due) FROM action a JOIN folder f ON f.id = a.folder
-            WHERE f.account = ?1 AND f.path <> ''",
+            WHERE f.account = ?1 AND f.path <> '' AND a.due < ?2",
         )?;
-        Ok(one.query_row([account.0], |row| row.get(0))?)
+        Ok(one.query_row([account.0, super::written::NEVER], |row| row.get(0))?)
     }
 
     /// Nobody knows how far these came when the connection ended.

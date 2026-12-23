@@ -17,6 +17,8 @@ use crate::sync::{SyncError, Vault};
 const GRACE: i64 = 2;
 /// The composer saves every few seconds. The server gets a draft after this.
 const UPLOAD_AFTER: i64 = 10;
+/// Stands for the sender in a draft that has none. No account can have it.
+const NOT_CHOSEN: &str = "nobody@sender.invalid";
 /// Composers whose drafts are remembered. There is one at a time, and one more
 /// that undo can bring back.
 const MOST_WRITING: usize = 4;
@@ -150,15 +152,17 @@ impl<C: Connect> Core<C> {
         let known = saved.map(|saved| saved.parts.clone()).unwrap_or_default();
         let stored = self.views.run(move |views| {
             let accounts = views.store().accounts()?;
-            let account = account_of(&accounts, &mail.draft.from);
-            // An address that is gone. The user picks another one later.
-            let Some(account) = account.or(accounts.first()) else {
+            let sender = account_of(&accounts, &mail.draft.from);
+            let Some(account) = sender.or(accounts.first()) else {
                 return Ok(Err("Add an account to keep drafts.".to_owned()));
             };
             let mut draft = mail.draft;
             if mailbox(&draft.from).is_err() {
-                draft.from = account.as_sender();
+                draft.from.email = NOT_CHOSEN.into();
             }
+            // The user has to choose the address first. Until then no provider
+            // gets the draft: it could be the wrong one.
+            let due = sender.map(|_| now() + UPLOAD_AFTER);
             let people = people_of(&draft);
             for list in [&mut draft.to, &mut draft.cc] {
                 list.retain(|one| mailbox(one).is_ok());
@@ -176,7 +180,7 @@ impl<C: Connect> Core<C> {
             };
             let id = store(views, finished)?;
             let mut store = views.store();
-            store.place_draft(id, now() + UPLOAD_AFTER)?;
+            store.place_draft(id, due)?;
             if let Some(before) = before {
                 store.drop_written(before)?;
             }
