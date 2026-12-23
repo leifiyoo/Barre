@@ -1,0 +1,109 @@
+//! What the user does to messages: it shows at once, and the server hears later.
+
+use super::connect::Connect;
+use super::run::Core;
+use crate::protocol::{Event, Flag, FolderId, MessageId, Role, View};
+use crate::store::{Moved, Moves, Target};
+use crate::sync::Job;
+
+/// What `Command::Undo` takes back.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum Undo {
+    Move(Vec<Moved>),
+}
+
+impl<C: Connect> Core<C> {
+    pub async fn set_flag(&mut self, ids: Vec<MessageId>, flag: Flag, on: bool) {
+        let done = self.write(move |views| Ok(views.store().flag(&ids, flag, on)?));
+        if done.await {
+            self.push();
+            self.refresh_soon();
+        }
+    }
+
+    /// `what` it is called afterwards, such as "Archived".
+    pub async fn relocate(&mut self, ids: Vec<MessageId>, target: Target, what: &str) {
+        let shown = self.shown();
+        let moves = self
+            .views
+            .run(move |views| Ok(views.store().shift(&ids, shown, target)?));
+        match moves.await {
+            Ok(moves) => self.relocated(moves, target, what).await,
+            Err(error) => self.fail(&error),
+        }
+    }
+
+    /// Into the trash. What is there already is deleted for good.
+    pub async fn delete(&mut self, ids: Vec<MessageId>) {
+        let shown = self.shown();
+        let target = Target::Role(Role::Trash);
+        let moves = self.views.run(move |views| {
+            let mut store = views.store();
+            let trashed = store.with_role(&ids, Role::Trash)?;
+            for (id, folder) in &trashed {
+                store.remove_messages(&[*id], *folder)?;
+            }
+            let others = ids.into_iter();
+            let others: Vec<_> = others
+                .filter(|id| !trashed.iter().any(|(trashed, _)| trashed == id))
+                .collect();
+            Ok(store.shift(&others, shown, target)?)
+        });
+        match moves.await {
+            Ok(moves) => self.relocated(moves, target, "Deleted").await,
+            Err(error) => self.fail(&error),
+        }
+    }
+
+    async fn relocated(&mut self, moves: Moves, target: Target, what: &str) {
+        if moves.without_folder {
+            self.say(match target {
+                Target::Role(Role::Archive) => "This account has no archive folder.",
+                Target::Role(Role::Trash) => {
+                    "This account has no trash folder, so nothing was deleted."
+                }
+                Target::Role(Role::Spam) => "This account has no spam folder.",
+                _ => "A message cannot move to a folder of another account.",
+            });
+        }
+        if !moves.moved.is_empty() {
+            self.undo = Some(Undo::Move(moves.moved));
+            self.emit(Event::Undoable {
+                what: what.into(),
+                sent: None,
+            });
+        }
+        self.push();
+        self.refresh().await;
+    }
+
+    pub async fn undo(&mut self) {
+        let done = match self.undo.take() {
+            None => return,
+            Some(Undo::Move(moved)) => {
+                self.write(move |views| Ok(views.store().shift_back(&moved)?))
+                    .await
+            }
+        };
+        if done {
+            self.push();
+            self.refresh().await;
+        }
+    }
+
+    /// The folder that is open, if it is one.
+    fn shown(&self) -> Option<FolderId> {
+        match self.view {
+            View::Folder(id) => Some(id),
+            _ => None,
+        }
+    }
+
+    /// Lets every account look for something to tell its server. Whatever does
+    /// not get through is found again when the connection is back.
+    pub fn push(&self) {
+        for one in self.running.values() {
+            let _ = one.jobs.try_send(Job::Push);
+        }
+    }
+}

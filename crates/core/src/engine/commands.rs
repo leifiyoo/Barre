@@ -1,9 +1,9 @@
 use super::connect::Connect;
 use super::run::Core;
 use crate::protocol::{
-    Account, AccountId, AccountState, Command, Event, NewLogin, PinnedCertificate, Settings,
+    Account, AccountId, AccountState, Command, Event, NewLogin, PinnedCertificate, Role, Settings,
 };
-use crate::store::StoredLogin;
+use crate::store::{StoredLogin, Target};
 use crate::sync::{Job, SyncError, Vault};
 
 impl<C: Connect> Core<C> {
@@ -23,15 +23,19 @@ impl<C: Connect> Core<C> {
             // Pictures in the mail are shown anyway, and those on a server come
             // with milestone 8.
             Command::LoadImages(_) => {}
-            // Reading a message marks it, and an error each time would only be
-            // noise until changes reach the server in milestone 5.
-            Command::Set { .. } => {}
-            Command::Move { .. }
-            | Command::Archive(_)
-            | Command::Delete(_)
-            | Command::Spam(_)
-            | Command::Undo
-            | Command::Send(..)
+            Command::Set { ids, flag, on } => self.set_flag(ids, flag, on).await,
+            Command::Move { ids, to } => self.relocate(ids, Target::Folder(to), "Moved").await,
+            Command::Archive(ids) => {
+                let archive = Target::Role(Role::Archive);
+                self.relocate(ids, archive, "Archived").await;
+            }
+            Command::Spam(ids) => {
+                let spam = Target::Role(Role::Spam);
+                self.relocate(ids, spam, "Moved to spam").await;
+            }
+            Command::Delete(ids) => self.delete(ids).await,
+            Command::Undo => self.undo().await,
+            Command::Send(..)
             | Command::Retry(_)
             | Command::SaveDraft(_)
             | Command::SaveAttachment { .. }
@@ -47,7 +51,7 @@ impl<C: Connect> Core<C> {
     }
 
     /// Writes something for the user. False if it failed, and then they know.
-    async fn write(
+    pub async fn write(
         &self,
         work: impl FnOnce(&Vault) -> Result<(), SyncError> + Send + 'static,
     ) -> bool {

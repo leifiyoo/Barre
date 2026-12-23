@@ -1,6 +1,7 @@
 //! Does the mail work behind the window, on a Tokio runtime of its own.
 
 mod account;
+mod changes;
 mod commands;
 mod connect;
 mod open;
