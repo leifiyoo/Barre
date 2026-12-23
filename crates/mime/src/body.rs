@@ -1,4 +1,7 @@
-use serde::{Deserialize, Serialize};
+use std::cell::Cell;
+
+use serde::de::Error;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::Headers;
 
@@ -13,6 +16,7 @@ pub struct Message {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(remote = "Self")]
 pub enum Block {
     Paragraph(Vec<Span>),
     /// Level 1 to 6.
@@ -26,6 +30,48 @@ pub enum Block {
     Image(ImageRef),
     Table(Vec<TableRow>),
     Rule,
+}
+
+impl Serialize for Block {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        // The derived function. Because of `remote` it is no trait method.
+        Self::serialize(self, serializer)
+    }
+}
+
+/// Counts how deep blocks are nested while they are read. Blocks come from the
+/// worker, and one that was taken over could send a million levels to overflow
+/// the stack.
+impl<'de> Deserialize<'de> for Block {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let level = Level::enter();
+        if level.0 > DEEPEST {
+            return Err(D::Error::custom("blocks are nested too deep"));
+        }
+        Self::deserialize(deserializer)
+    }
+}
+
+/// `to_blocks` stays below this.
+const DEEPEST: usize = 32;
+
+thread_local! {
+    static DEPTH: Cell<usize> = const { Cell::new(0) };
+}
+
+struct Level(usize);
+
+impl Level {
+    fn enter() -> Self {
+        DEPTH.set(DEPTH.get() + 1);
+        Self(DEPTH.get())
+    }
+}
+
+impl Drop for Level {
+    fn drop(&mut self) {
+        DEPTH.set(DEPTH.get().saturating_sub(1));
+    }
 }
 
 /// The cells of one table row.
@@ -100,5 +146,6 @@ pub enum Risk {
 pub struct Bitmap {
     pub width: u32,
     pub height: u32,
+    #[serde(with = "serde_bytes")]
     pub rgba: Vec<u8>,
 }

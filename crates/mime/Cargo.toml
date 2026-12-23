@@ -17,5 +17,6 @@ image = { version = "0.25.10", default-features = false, features = ["bmp", "gif
 mail-builder = { version = "2.0.2", default-features = false }
 mail-parser = { version = "1.0.6", features = ["full_encoding"] }
 serde = { version = "1.0.230", features = ["derive"] }
+serde_bytes = "0.11.19"
 thiserror = "2.0.23"
 url = "2.5.9"
