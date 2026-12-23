@@ -30,6 +30,8 @@ Barre connects only to:
 - the update server, if checks are on
 - what you click: a link, "Load images", "Unsubscribe"
 
+Windows checks the certificates. It may ask the issuer whether one was revoked.
+
 A test records every connection and fails on any other.
 
 ### Connections

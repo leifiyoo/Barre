@@ -17,7 +17,7 @@ Checked on Windows with throwaway builds and the library sources. Use Rust
 | An `ImageSource` made from a path reads that file | never build a path or image URL from mail |
 | SQLCipher builds with Strawberry Perl; FTS5 works; first build takes about 7 minutes | `OPENSSL_SRC_PERL` must point to it, cache it in CI |
 | SQLCipher prints to stderr on a wrong key | `PRAGMA cipher_log_level = NONE` before the key |
-| `async-imap` 0.12 has `gmail_labels`, `gmail_msg_id`, no thread id | group conversations by `References` |
+| `async-imap` 0.12 parses Gmail's message and thread ids | group by the thread id on Gmail, by `References` elsewhere |
 | `lettre` 0.11 has `Mechanism::Xoauth2` | one SMTP path for passwords and OAuth |
 | `rustls` builds with `aws-lc-rs` without extra tools | use it everywhere, `lettre` feature `aws-lc-rs`, no `ring` |
 | `keyring` 4.2 has `v1::Entry::{new, set_secret, get_secret, delete_credential}` | used by `SystemSecrets` |
@@ -81,16 +81,21 @@ pub enum Login { Password { user: String, password: SecretString }, OAuth { user
 pub enum NetError {
     Unreachable, BadCertificate { fingerprint: [u8; 32] }, CertificateChanged { fingerprint: [u8; 32] },
     NoEncryption, SignInRejected, SignInExpired, Protocol, TooLarge, Timeout,
+    Refused(String), MailboxFull(String), Gone,
 }
+pub enum UidRange { From(u32), List(Vec<u32>) }
+pub struct Flags { pub seen: bool, pub flagged: bool, pub answered: bool, pub draft: bool, pub deleted: bool }
 
 pub trait MailSession: Send {
     async fn folders(&mut self) -> Result<Vec<RemoteFolder>, NetError>;
     async fn select(&mut self, path: &str) -> Result<FolderState, NetError>;
+    async fn uids(&mut self) -> Result<Vec<u32>, NetError>;
     async fn headers(&mut self, uids: UidRange) -> Result<Vec<RemoteHeader>, NetError>;
     async fn flags(&mut self, uids: UidRange, changed_since: Option<u64>) -> Result<Vec<(u32, Flags)>, NetError>;
     async fn body(&mut self, uid: u32) -> Result<Vec<u8>, NetError>;
     async fn set_flags(&mut self, uids: &[u32], flags: Flags, on: bool) -> Result<(), NetError>;
     async fn move_to(&mut self, uids: &[u32], path: &str) -> Result<(), NetError>;
+    async fn expunge(&mut self, uids: &[u32]) -> Result<(), NetError>;
     async fn append(&mut self, path: &str, raw: &[u8], flags: Flags) -> Result<(), NetError>;
     async fn idle(&mut self, timeout: Duration) -> Result<IdleEvent, NetError>;
     async fn search(&mut self, text: &str) -> Result<Vec<u32>, NetError>;
@@ -99,7 +104,7 @@ pub struct RemoteFolder { pub path: String, pub name: String, pub role: Option<R
 pub struct FolderState { pub uid_validity: u32, pub uid_next: u32, pub highest_modseq: Option<u64>, pub exists: u32 }
 pub struct RemoteHeader {
     pub uid: u32, pub flags: Flags, pub size: u32, pub received: i64,
-    pub raw: Vec<u8>, pub gmail_labels: Vec<String>, pub gmail_id: Option<u64>,
+    pub raw: Vec<u8>, pub gmail_id: Option<u64>, pub gmail_thread: Option<u64>,
 }
 pub enum IdleEvent { Changed, TimedOut }
 
