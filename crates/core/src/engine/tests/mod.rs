@@ -28,6 +28,8 @@ struct ToFake {
     /// Certificates that were accepted.
     pins: Arc<Mutex<Vec<Option<[u8; 32]>>>>,
     open: Arc<AtomicUsize>,
+    /// How many connections the server accepts at a time.
+    most: usize,
 }
 
 /// Counts the connections that are open.
@@ -46,6 +48,9 @@ impl Connect for ToFake {
         self.pins.lock().unwrap().push(server.pinned);
         if let Some(error) = self.refuse.lock().unwrap().clone() {
             return Err(error);
+        }
+        if self.open.load(Ordering::SeqCst) >= self.most {
+            return Err(NetError::Unreachable);
         }
         self.open.fetch_add(1, Ordering::SeqCst);
         Ok(self.fake.counted(Arc::new(Counted(self.open.clone()))))
@@ -93,6 +98,7 @@ impl Setup {
                 refuse: Arc::default(),
                 pins: Arc::default(),
                 open: Arc::default(),
+                most: usize::MAX,
             },
         }
     }
