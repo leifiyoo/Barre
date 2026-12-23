@@ -1,0 +1,181 @@
+use std::path::PathBuf;
+
+use barre_core::mime::{Attachment, Risk};
+use barre_core::protocol::{Command, MessageId, Opened};
+use gpui::{
+    Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
+    StatefulInteractiveElement, Styled, Window, div, px,
+};
+use gpui_component::button::ButtonVariant;
+use gpui_component::{Icon, Sizable, WindowExt, h_flex, v_flex};
+
+use super::ReaderPane;
+use crate::theme::{ActiveLook, IconName};
+use crate::ui::icon_button;
+
+/// `240 KB`, in steps of 1024 like Windows.
+pub fn size_label(bytes: u64) -> String {
+    const UNITS: [&str; 4] = ["KB", "MB", "GB", "TB"];
+    if bytes < 1024 {
+        return format!("{bytes} B");
+    }
+    let mut value = bytes as f64 / 1024.0;
+    let mut unit = 0;
+    while value >= 1023.5 && unit + 1 < UNITS.len() {
+        value /= 1024.0;
+        unit += 1;
+    }
+    let unit = UNITS.get(unit).copied().unwrap_or("TB");
+    if value < 9.95 {
+        format!("{value:.1} {unit}")
+    } else {
+        format!("{value:.0} {unit}")
+    }
+}
+
+impl ReaderPane {
+    pub(super) fn attachments(
+        &self,
+        opened: &Opened,
+        cx: &mut Context<Self>,
+    ) -> Option<impl IntoElement + use<>> {
+        let id = self.model.read(cx).open?;
+        let files = &opened.message.attachments;
+        if files.is_empty() {
+            return None;
+        }
+        let rows: Vec<_> = files
+            .iter()
+            .map(|file| self.attachment(id, file, cx))
+            .collect();
+        Some(v_flex().w_full().pt_2().gap_1().children(rows))
+    }
+
+    fn attachment(
+        &self,
+        id: MessageId,
+        file: &Attachment,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let look = *cx.look();
+        let risky = file.risk == Risk::Executable;
+        let (icon, color) = if risky {
+            (IconName::Warning, look.negative)
+        } else {
+            (IconName::File, look.ink_secondary)
+        };
+        let detail = if risky {
+            format!("Program, {}", size_label(file.size))
+        } else {
+            size_label(file.size)
+        };
+        let name = crate::list::one_line(&file.name);
+        let clicked = file.clone();
+        h_flex()
+            .id(("attachment", u64::from(file.part)))
+            .role(Role::ListItem)
+            .aria_label(format!("{name}, {detail}"))
+            .w_full()
+            .h(look.size(40.0))
+            .pl_3()
+            .pr_1p5()
+            .gap_2()
+            .rounded(px(12.0))
+            .bg(look.sidebar)
+            .text_size(look.text())
+            .child(
+                Icon::new(icon)
+                    .size(look.size(16.0))
+                    .flex_none()
+                    .text_color(color),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .font_weight(FontWeight::MEDIUM)
+                    .child(name),
+            )
+            .child(
+                div()
+                    .flex_none()
+                    .text_color(look.ink_secondary)
+                    .child(detail),
+            )
+            .child(
+                icon_button(("save", u64::from(file.part)), IconName::Download, "Save")
+                    .small()
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.save(id, &clicked, window, cx);
+                    })),
+            )
+    }
+
+    /// Asks where to put the file. A program needs a second yes first.
+    fn save(
+        &mut self,
+        id: MessageId,
+        file: &Attachment,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if file.risk == Risk::Normal {
+            return self.choose_place(id, file.part, file.name.clone(), cx);
+        }
+        let (part, name) = (file.part, file.name.clone());
+        let this = cx.entity().downgrade();
+        window.open_alert_dialog(cx, move |dialog, _, _| {
+            let (this, name) = (this.clone(), name.clone());
+            dialog
+                .confirm()
+                .title("Save a program?")
+                .description("It can change or read everything on this computer when it is opened.")
+                .ok_text("Save")
+                .ok_variant(ButtonVariant::Danger)
+                .on_ok(move |_, _, cx| {
+                    // Fails only when the window is gone.
+                    let _ = this.update(cx, |this, cx| {
+                        this.choose_place(id, part, name.clone(), cx);
+                    });
+                    true
+                })
+        });
+    }
+
+    fn choose_place(&mut self, id: MessageId, part: u32, name: String, cx: &mut Context<Self>) {
+        let folder = std::env::home_dir().map_or_else(PathBuf::new, |home| home.join("Downloads"));
+        let choice = cx.prompt_for_new_path(&folder, Some(&name));
+        cx.spawn(async move |this, cx| {
+            if let Ok(Ok(Some(to))) = choice.await {
+                // Fails only when the window is gone.
+                let _ = this.update(cx, |this, cx| {
+                    let command = Command::SaveAttachment { id, part, to };
+                    this.model.read(cx).send(command);
+                });
+            }
+        })
+        .detach();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sizes_read_like_in_the_explorer() {
+        for (bytes, label) in [
+            (0, "0 B"),
+            (1023, "1023 B"),
+            (1024, "1.0 KB"),
+            (245_760, "240 KB"),
+            (1_887_436, "1.8 MB"),
+            (1_048_575, "1.0 MB"),
+            (5 << 30, "5.0 GB"),
+            (u64::MAX, "16777216 TB"),
+        ] {
+            assert_eq!(size_label(bytes), label);
+        }
+    }
+}
