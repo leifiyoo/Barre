@@ -15,32 +15,49 @@ use crate::ui::icon_button;
 impl Composer {
     /// Asks which files to attach.
     pub(super) fn choose_files(&mut self, cx: &mut Context<Self>) {
+        if self.choosing.is_some() {
+            return;
+        }
         let choice = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
             multiple: true,
             prompt: Some("Attach".into()),
         });
-        self.task = Some(cx.spawn(async move |this, cx| {
-            if let Ok(Ok(Some(paths))) = choice.await {
-                // Fails only when the composer is gone.
-                let _ = this.update(cx, |this, cx| this.attach(paths, cx));
-            }
+        self.choosing = Some(cx.spawn(async move |this, cx| {
+            let chosen = choice.await;
+            // Fails only when the composer is gone.
+            let _ = this.update(cx, |this, cx| {
+                this.choosing = None;
+                if let Ok(Ok(Some(paths))) = chosen {
+                    this.attach(paths, cx);
+                }
+            });
         }));
     }
 
+    /// Reads files, one choice after the other, so that none stops another and
+    /// each knows how much room is left.
     pub(super) fn attach(&mut self, paths: Vec<PathBuf>, cx: &mut Context<Self>) {
-        let own = self.files.iter().map(|file| file.bytes.len() as u64);
-        let kept = self.start.kept.iter().map(|file| file.size);
-        let used = own.chain(kept).fold(0, u64::saturating_add);
-        self.task = Some(cx.spawn(async move |this, cx| {
+        self.reading += 1;
+        let before = self.reads.take();
+        self.reads = Some(cx.spawn(async move |this, cx| {
+            if let Some(before) = before {
+                before.await;
+            }
+            // Fails only when the composer is gone.
+            let Ok(used) = this.read_with(cx, |this, _| this.used()) else {
+                return;
+            };
             let read = cx
                 .background_spawn(async move { attach::read_files(&paths, used) })
                 .await;
             // Fails only when the composer is gone.
             let _ = this.update(cx, |this, cx| {
+                this.reading -= 1;
                 match read {
                     Ok(files) => {
+                        this.files_changed = true;
                         this.files.extend(files);
                         this.error = None;
                     }
@@ -49,6 +66,13 @@ impl Composer {
                 cx.notify();
             });
         }));
+    }
+
+    /// The size of all files so far.
+    fn used(&self) -> u64 {
+        let own = self.files.iter().map(|file| file.bytes.len() as u64);
+        let kept = self.start.kept.iter().map(|file| file.size);
+        own.chain(kept).fold(0, u64::saturating_add)
     }
 
     /// The attached files. Those of a stored message come first.
@@ -116,6 +140,7 @@ impl Composer {
     }
 
     pub(super) fn remove_file(&mut self, place: usize) {
+        self.files_changed = true;
         let kept = self.start.kept.len();
         if place < kept {
             self.start.kept.remove(place);

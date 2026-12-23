@@ -74,6 +74,7 @@ impl World {
         let opened = Opened {
             account: owner(mail.folder),
             message: mail.message.clone(),
+            draft: folder(owner(mail.folder), Role::Drafts) == mail.folder,
             known_sender: mail.known_sender,
             images_allowed: trusted,
         };

@@ -105,6 +105,9 @@ impl Shell {
                 cx.observe_window_appearance(window, |this, window, cx| this.restyle(window, cx)),
                 cx.observe(&model, |this, _, cx| {
                     this.leave_composer(cx);
+                    if this.model.read(cx).error.is_some() && this.error_timer.is_none() {
+                        this.start_error_timer(cx);
+                    }
                     let view = &this.model.read(cx).view;
                     if *view != this.view {
                         this.view = view.clone();

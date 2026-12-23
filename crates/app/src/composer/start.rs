@@ -69,8 +69,9 @@ pub fn start(kind: Kind, id: MessageId, opened: &Opened, me: &Me, date: &str) ->
             };
         }
         Kind::Edit => {
-            // It was the user who chose this one.
-            draft.from = own_address(headers, &me.all);
+            // It was the user who chose this one. If it is gone, nobody else can.
+            let from = |own: &&Address| headers.from.iter().any(|one| same(own, one));
+            draft.from = me.all.iter().find(from).cloned().unwrap_or_default();
             draft.to = headers.to.clone();
             draft.cc = headers.cc.clone();
             draft.bcc = headers.bcc.clone();
@@ -192,6 +193,7 @@ mod tests {
                     risk: Risk::Normal,
                 }],
             },
+            draft: false,
             known_sender: true,
             images_allowed: false,
         }
@@ -246,6 +248,16 @@ mod tests {
         message.message.headers.from = vec![person("private@me.com")];
         let mail = begin(Kind::Edit, &message);
         assert_eq!(mail.draft.from.email, "private@me.com");
+    }
+
+    /// The user chooses then. Another account must not step in unnoticed.
+    #[test]
+    fn a_draft_of_an_unknown_sender_gets_none() {
+        for from in [vec![], vec![person("old@me.com")]] {
+            let mut message = opened();
+            message.message.headers.from = from;
+            assert_eq!(begin(Kind::Edit, &message).draft.from, Address::default());
+        }
     }
 
     #[test]

@@ -2,7 +2,7 @@ use barre_core::mime::{Address, is_bidi_control};
 
 /// Reads what the user typed into "To": addresses with or without a name, with
 /// commas, semicolons or line breaks between them. An entry that is no address
-/// becomes a sentence that names it.
+/// is handed back as it is.
 pub fn parse_recipients(text: &str) -> Vec<Result<Address, String>> {
     split(text)
         .into_iter()
@@ -53,8 +53,13 @@ fn split(text: &str) -> Vec<String> {
     entries
 }
 
+/// What to say about an entry that is no address.
+pub fn not_an_address(entry: &str) -> String {
+    format!("\"{entry}\" is not a mail address.")
+}
+
 fn parse(entry: &str) -> Result<Address, String> {
-    let error = || format!("\"{entry}\" is not a mail address.");
+    let error = || entry.to_owned();
     let (name, email) = match entry.split_once('<') {
         Some((name, rest)) => {
             let email = rest.trim().strip_suffix('>').ok_or_else(error)?;
@@ -122,7 +127,7 @@ mod tests {
     #[test]
     fn a_word_that_is_no_address_is_named() {
         let found = parse_recipients("a@x.com, mia");
-        assert_eq!(found[1], Err("\"mia\" is not a mail address.".into()));
+        assert_eq!(found[1], Err("mia".into()));
         for wrong in [
             "@x.com",
             "a@",

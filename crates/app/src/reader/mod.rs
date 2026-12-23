@@ -9,7 +9,7 @@ mod spans;
 #[cfg(test)]
 mod tests;
 
-use barre_core::protocol::{Flag, MessageId, Role as FolderRole};
+use barre_core::protocol::{Flag, MessageId};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
@@ -105,7 +105,6 @@ impl Render for ReaderPane {
         let Some(opened) = self.model.read(cx).opened.clone() else {
             return self.nothing_open(cx);
         };
-        let draft = self.model.read(cx).in_folder(FolderRole::Drafts);
         let text = v_flex()
             .w_full()
             .max_w(cx.look().size(TEXT_WIDTH))
@@ -118,7 +117,7 @@ impl Render for ReaderPane {
             .child(self.body(&opened, window, cx))
             .children(self.attachments(&opened, cx))
             .child(h_flex().pt_2().child(
-                primary_button("reply", if draft { "Edit" } else { "Reply" }).on_click(
+                primary_button("reply", if opened.draft { "Edit" } else { "Reply" }).on_click(
                     |_, window, cx| {
                         window.dispatch_action(Box::new(keys::Reply), cx);
                     },

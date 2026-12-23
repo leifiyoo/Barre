@@ -278,16 +278,6 @@ impl Model {
             .or(self.accounts.first())
     }
 
-    /// True if the list shows a folder with this role.
-    pub fn in_folder(&self, role: Role) -> bool {
-        match &self.view {
-            View::Folder(id) => self
-                .folder(*id)
-                .is_some_and(|folder| folder.role == Some(role)),
-            _ => false,
-        }
-    }
-
     /// The name above the list.
     pub fn title(&self) -> String {
         match &self.view {

@@ -1,4 +1,4 @@
-use barre_core::protocol::{Command, Role, Ticket};
+use barre_core::protocol::{Command, Ticket};
 use gpui::{AppContext, Context, Entity, Subscription, Window};
 use jiff::tz::TimeZone;
 
@@ -124,11 +124,7 @@ impl Shell {
             self.answer_later = Some((id, kind));
             return;
         };
-        let kind = if model.in_folder(Role::Drafts) {
-            Kind::Edit
-        } else {
-            kind
-        };
+        let kind = if opened.draft { Kind::Edit } else { kind };
         let date = opened.message.headers.date.unwrap_or_default();
         let date = long_date(date, &TimeZone::system());
         let me = Me {

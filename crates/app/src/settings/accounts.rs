@@ -8,7 +8,7 @@ use gpui_component::input::{Input, InputEvent, InputState, Textarea, TextareaSta
 use gpui_component::{WindowExt, h_flex, v_flex};
 
 use super::page::{picker, quiet, row};
-use crate::composer::parse_recipients;
+use crate::composer::{not_an_address, parse_recipients};
 use crate::model::Model;
 use crate::theme::ActiveLook;
 use crate::ui::pill_button;
@@ -35,7 +35,11 @@ pub struct AccountForm {
 /// Aliases without names, or a sentence about the first one that is wrong.
 fn read_aliases(text: &str) -> Result<Vec<String>, String> {
     let read = parse_recipients(text).into_iter();
-    read.map(|one| one.map(|alias| alias.email)).collect()
+    read.map(|one| match one {
+        Ok(alias) => Ok(alias.email),
+        Err(entry) => Err(not_an_address(&entry)),
+    })
+    .collect()
 }
 
 impl AccountForm {

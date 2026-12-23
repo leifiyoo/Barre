@@ -70,6 +70,8 @@ pub struct Row {
 pub struct Opened {
     pub account: AccountId,
     pub message: Message,
+    /// The user's own unfinished mail.
+    pub draft: bool,
     /// The user wrote to this address before or trusts it.
     pub known_sender: bool,
     pub images_allowed: bool,

@@ -1,6 +1,8 @@
 //! Writing a mail. Opens in place of the reader.
 
 mod attach;
+#[cfg(test)]
+mod draft_tests;
 mod fields;
 mod files;
 mod recipients;
@@ -17,13 +19,16 @@ use barre_core::protocol::{Command, Outgoing, Ticket};
 use gpui::{AppContext, Context, Entity, EventEmitter, SharedString, Subscription, Task, Window};
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 
-pub use recipients::{format_recipients, is_address, parse_recipients};
+pub use recipients::{format_recipients, is_address, not_an_address, parse_recipients};
 pub use start::{Kind, Me, start};
 
 use crate::model::Model;
 
 /// How long the check stays before the composer closes.
 const CHECK_STAYS: Duration = Duration::from_millis(600);
+
+const CLOSED_TOO_EARLY: &str =
+    "You closed the mail before its files were attached. The draft does not have them.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Phase {
@@ -62,12 +67,18 @@ pub struct Composer {
     /// Attachments of stored messages.
     start: Start,
     files: Vec<DraftFile>,
+    files_changed: bool,
+    /// How many choices of files are still being read.
+    reading: usize,
+    reads: Option<Task<()>>,
+    /// The file dialog is open.
+    choosing: Option<Task<()>>,
     /// What the fields held at first, to notice changes.
     before: Vec<SharedString>,
     error: Option<String>,
     phase: Phase,
-    /// Reading files or showing the check. Dropped with the composer.
-    task: Option<Task<()>>,
+    /// Shows the check for a moment.
+    check: Option<Task<()>>,
     _keys: [Subscription; 2],
 }
 
@@ -125,11 +136,15 @@ impl Composer {
             text,
             copies: !draft.cc.is_empty() || !draft.bcc.is_empty(),
             files: draft.files.clone(),
+            files_changed: false,
+            reading: 0,
+            reads: None,
+            choosing: None,
             start,
             before: Vec::new(),
             error: None,
             phase: Phase::Writing,
-            task: None,
+            check: None,
             model,
         };
         composer.before = composer.values(cx);
@@ -142,12 +157,12 @@ impl Composer {
             .map(|field| field.read(cx).value())
             .collect();
         values.push(self.text.read(cx).value());
-        values.push(self.file_count().to_string().into());
+        values.push(self.from.email.clone().into());
         values
     }
 
-    fn file_count(&self) -> usize {
-        self.files.len() + self.start.kept.len()
+    fn is_changed(&self, cx: &Context<Self>) -> bool {
+        self.files_changed || self.values(cx) != self.before
     }
 
     /// Everything that was written, and the first thing that is wrong with it.
@@ -155,9 +170,17 @@ impl Composer {
         let mut error = None;
         let mut people = |field: &Entity<InputState>| -> Vec<Address> {
             let read = parse_recipients(&field.read(cx).value());
-            read.into_iter()
-                .filter_map(|one| one.map_err(|wrong| error.get_or_insert(wrong).len()).ok())
-                .collect()
+            let read = read.into_iter().map(|one| {
+                one.unwrap_or_else(|entry| {
+                    error.get_or_insert_with(|| not_an_address(&entry));
+                    // It cannot be sent like this, but a draft keeps it.
+                    Address {
+                        name: None,
+                        email: entry,
+                    }
+                })
+            });
+            read.collect()
         };
         let (to, cc, bcc) = (people(&self.to), people(&self.cc), people(&self.bcc));
         if to.is_empty() && cc.is_empty() && bcc.is_empty() {
@@ -192,15 +215,31 @@ impl Composer {
             return;
         }
         let (mail, error) = self.collect(cx);
-        self.error = error;
+        self.error = match self.reading {
+            0 => error,
+            _ => Some("The files are still being attached. Send again in a moment.".into()),
+        };
         if self.error.is_none() {
             let ticket = self.model.update(cx, |model, _| model.next_ticket());
             self.phase = Phase::Sending(ticket);
             self.start.mail = mail.clone();
             cx.emit(ComposerEvent::Sending(ticket, Box::new(self.start.clone())));
-            self.model.read(cx).send(Command::Send(ticket, mail));
+            self.hand_over(Command::Send(ticket, mail), cx);
         }
         cx.notify();
+    }
+
+    /// The draft this mail replaces is about to go, so the reader lets go of
+    /// it. Otherwise it could be continued with its old text.
+    fn hand_over(&self, command: Command, cx: &mut Context<Self>) {
+        let old = self.start.mail.replaces;
+        self.model.update(cx, |model, cx| {
+            model.send(command);
+            if old.is_some() && model.open == old {
+                model.close();
+                cx.notify();
+            }
+        });
     }
 
     /// The engine took the mail. Shows the check for a moment.
@@ -209,7 +248,7 @@ impl Composer {
             return;
         }
         self.phase = Phase::Sent;
-        self.task = Some(cx.spawn(async move |this, cx| {
+        self.check = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(CHECK_STAYS).await;
             // Fails only when the composer is gone.
             let _ = this.update(cx, |_, cx| cx.emit(ComposerEvent::Closed));
@@ -232,9 +271,15 @@ impl Composer {
     /// Closes. What was written goes to the drafts.
     pub fn close(&mut self, cx: &mut Context<Self>) {
         // Once it is with the engine, a draft would be a second copy.
-        if self.phase == Phase::Writing && self.values(cx) != self.before {
+        if self.phase == Phase::Writing && self.is_changed(cx) {
             let (mail, _) = self.collect(cx);
-            self.model.read(cx).send(Command::SaveDraft(mail));
+            self.hand_over(Command::SaveDraft(mail), cx);
+        }
+        if self.phase == Phase::Writing && self.reading > 0 {
+            self.model.update(cx, |model, cx| {
+                model.error = Some(CLOSED_TOO_EARLY.into());
+                cx.notify();
+            });
         }
         cx.emit(ComposerEvent::Closed);
     }
