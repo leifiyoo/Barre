@@ -7,6 +7,7 @@ mod key;
 mod lock;
 mod migrate;
 mod schema;
+mod settings;
 #[cfg(test)]
 mod tests;
 
