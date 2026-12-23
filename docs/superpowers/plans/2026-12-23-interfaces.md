@@ -79,7 +79,7 @@ pub struct Server { pub host: String, pub port: u16, pub security: Security, pub
 pub enum Security { Tls, StartTls }
 pub enum Login { Password { user: String, password: SecretString }, OAuth { user: String, token: SecretString } }
 pub enum NetError {
-    Unreachable, BadCertificate { fingerprint: [u8; 32] }, CertificateChanged { fingerprint: [u8; 32] },
+    Unreachable, Busy, BadCertificate { fingerprint: [u8; 32] }, CertificateChanged { fingerprint: [u8; 32] },
     NoEncryption, SignInRejected, SignInExpired, Protocol, TooLarge, Timeout,
     Refused(String), MailboxFull(String), Gone,
 }
@@ -92,7 +92,7 @@ pub trait MailSession: Send {
     async fn uids(&mut self) -> Result<Vec<u32>, NetError>;
     async fn headers(&mut self, uids: UidRange) -> Result<Vec<RemoteHeader>, NetError>;
     async fn flags(&mut self, uids: UidRange, changed_since: Option<u64>) -> Result<Vec<(u32, Flags)>, NetError>;
-    async fn body(&mut self, uid: u32) -> Result<Vec<u8>, NetError>;
+    async fn body_part(&mut self, uid: u32, start: u32, length: u32) -> Result<BodyPart, NetError>;
     async fn set_flags(&mut self, uids: &[u32], flags: Flags, on: bool) -> Result<(), NetError>;
     async fn move_to(&mut self, uids: &[u32], path: &str) -> Result<(), NetError>;
     async fn expunge(&mut self, uids: &[u32]) -> Result<(), NetError>;
@@ -100,6 +100,7 @@ pub trait MailSession: Send {
     async fn idle(&mut self, timeout: Duration) -> Result<IdleEvent, NetError>;
     async fn search(&mut self, text: &str) -> Result<Vec<u32>, NetError>;
 }
+pub struct BodyPart { pub bytes: Vec<u8>, pub last: bool }
 pub struct RemoteFolder { pub path: String, pub name: String, pub role: Option<Role> }
 pub struct FolderState { pub uid_validity: u32, pub uid_next: u32, pub highest_modseq: Option<u64>, pub exists: u32 }
 pub struct RemoteHeader {

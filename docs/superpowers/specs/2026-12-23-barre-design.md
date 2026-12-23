@@ -239,16 +239,30 @@ Decided in milestone 4:
   week older.
 - Limits: 2 MiB for a line, 64 KB of headers and 50 MB for a message. Headers
   come in batches of 200, lists of ids in ranges of 100,000.
-- A message that the server refuses or that cannot be read is tried once, and
-  again when the user opens it.
+- Messages come in parts of 1 MiB. New mail and what the user opens go between
+  two parts.
+- A message that fails three times in the background is left alone until Barre
+  starts again or the user opens it. One that cannot be read is tried once.
+  After three refusals in a row Barre pauses until the next check of all
+  folders.
+- If the headers of a mail cannot be read, the whole message fills them in.
+- A message is deleted here after two checks in a row found it in no folder. It
+  could have moved into a folder that was checked a moment before.
+- A folder list without an inbox is an error. It must not look like a mailbox
+  whose folders were deleted.
 - Spam and trash are fetched only when opened. Search and Flagged leave them out.
 - Each account has two connections, one that works and one that waits for new
   mail. If the server allows only one, or has no `IDLE`, Barre asks every 60
-  seconds. All folders are checked every 10 minutes.
+  seconds and tries the second one again after 1, 3, 7 and then every 15
+  minutes. All folders are checked every 10 minutes.
+- During a long first sync, new mail shows up only at its end.
 - A server without `UIDPLUS` keeps deleted messages marked as deleted. Barre
   hides them.
 - A rejected sign-in or a changed certificate stops the account until the user
   acts. Repeated wrong tries could lock it at the provider.
+- A server that says it is busy gets at least 2 minutes. Its words decide only if
+  it sent no code for a wrong password.
+- At most three opened messages are read at a time.
 - A sender is known after the user wrote to them, or after an earlier mail
   outside of spam and trash. A name or address that looks like one the user
   wrote to, or a name that shows another address, makes them a stranger. So
