@@ -6,6 +6,7 @@
 mod auth;
 mod autolink;
 mod body;
+mod build;
 mod content;
 mod draft;
 mod headers;
@@ -20,6 +21,7 @@ mod unsubscribe;
 pub use body::{
     Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, Message, Risk, Span, TableRow,
 };
+pub use build::{BuildError, build};
 pub use draft::{Draft, DraftFile};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
 pub use html::{HtmlOptions, to_blocks};
