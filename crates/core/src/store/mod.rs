@@ -5,16 +5,19 @@ mod error;
 mod folders;
 mod key;
 mod lock;
+mod messages;
 mod migrate;
 mod schema;
 mod settings;
 #[cfg(test)]
 mod tests;
+mod threads;
 
 pub use accounts::{NewStoredAccount, StoredLogin};
 pub use error::StoreError;
 pub use folders::{FolderPlace, SyncState};
 pub use key::DbKey;
+pub use messages::{MessageKey, NewMessage};
 
 use std::fs;
 use std::path::Path;
