@@ -6,6 +6,8 @@ mod shell;
 mod theme;
 
 use std::process::ExitCode;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use gpui::{App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, px, size};
 use gpui_component::Root;
@@ -21,11 +23,17 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    gpui_platform::application().run(move |cx| start(args, cx));
-    ExitCode::SUCCESS
+    let failed = Arc::new(AtomicBool::new(false));
+    let failed_to_start = failed.clone();
+    gpui_platform::application().run(move |cx| start(args, failed_to_start, cx));
+    if failed.load(Ordering::Relaxed) {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    }
 }
 
-fn start(args: Args, cx: &mut App) {
+fn start(args: Args, failed: Arc<AtomicBool>, cx: &mut App) {
     gpui_component::init(cx);
     cx.on_window_closed(|cx, _| {
         if cx.windows().is_empty() {
@@ -54,6 +62,7 @@ fn start(args: Args, cx: &mut App) {
     cx.spawn(async move |cx| {
         if let Err(error) = window.await {
             eprintln!("Barre could not open its window: {error}");
+            failed.store(true, Ordering::Relaxed);
             cx.update(|cx| cx.quit());
         }
     })
