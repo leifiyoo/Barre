@@ -1,10 +1,12 @@
 //! Small secrets, such as the database key, kept in the system keyring.
 
 mod memory;
+mod system;
 #[cfg(test)]
 mod tests;
 
 pub use memory::MemorySecrets;
+pub use system::SystemSecrets;
 
 use thiserror::Error;
 use zeroize::Zeroizing;

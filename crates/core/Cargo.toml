@@ -11,6 +11,7 @@ workspace = true
 
 [dependencies]
 getrandom = "0.4.4"
+keyring = "4.2.0"
 rusqlite = { version = "0.44.0", features = ["bundled-sqlcipher-vendored-openssl"] }
 thiserror = "2.0.23"
 zeroize = { version = "1.9.2", features = ["derive"] }
