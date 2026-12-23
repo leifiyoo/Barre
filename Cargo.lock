@@ -476,6 +476,8 @@ dependencies = [
 name = "barre"
 version = "0.1.0"
 dependencies = [
+ "async-channel",
+ "barre-core",
  "gpui",
  "gpui-component",
  "gpui_platform",

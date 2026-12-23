@@ -10,6 +10,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+async-channel = "2.5.0"
+barre-core.workspace = true
 gpui = "0.3.0"
 gpui-component = "1.1.0"
 gpui_platform = "0.3.0"

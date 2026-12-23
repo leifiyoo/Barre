@@ -1,6 +1,8 @@
 //! The Barre desktop app.
 
 mod args;
+#[allow(dead_code, unused_imports, reason = "the window uses it next")]
+mod demo;
 mod layout;
 mod shell;
 mod theme;

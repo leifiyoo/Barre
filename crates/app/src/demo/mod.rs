@@ -1,0 +1,44 @@
+//! An engine with invented mail. It needs no network and no files.
+
+mod engine;
+mod fixtures;
+mod mails;
+#[cfg(test)]
+mod tests;
+mod tricky;
+mod view;
+mod world;
+
+pub use engine::DemoEngine;
+
+/// A situation to look at, chosen with `--state`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum DemoState {
+    #[default]
+    Normal,
+    FirstSync,
+    Empty,
+    NoResults,
+    Offline,
+    SignInExpired,
+    CertificateChanged,
+    SendFailed,
+    MailboxFull,
+    /// 100,000 messages, to check the speed of the list.
+    Many,
+}
+
+impl DemoState {
+    pub const ALL: [(&str, Self); 10] = [
+        ("normal", Self::Normal),
+        ("first-sync", Self::FirstSync),
+        ("empty", Self::Empty),
+        ("no-results", Self::NoResults),
+        ("offline", Self::Offline),
+        ("sign-in-expired", Self::SignInExpired),
+        ("certificate-changed", Self::CertificateChanged),
+        ("send-failed", Self::SendFailed),
+        ("mailbox-full", Self::MailboxFull),
+        ("many", Self::Many),
+    ];
+}
