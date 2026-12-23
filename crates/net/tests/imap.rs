@@ -2,7 +2,9 @@
 
 mod common;
 
-use barre_net::{FolderState, ImapSession, Login, MailSession, NetError, Role, connect};
+use barre_net::{
+    Flags, FolderState, ImapSession, Login, MailSession, NetError, Role, UidRange, connect,
+};
 use common::imap::{FakeImap, Script, password};
 
 async fn session(script: Script) -> (FakeImap, ImapSession) {
@@ -119,4 +121,120 @@ async fn a_selected_folder_tells_its_state() {
     };
     assert_eq!(state, expected);
     assert!(fake.saw(r#"SELECT "a \"b\"" (CONDSTORE)"#));
+}
+
+#[tokio::test]
+async fn headers_carry_flags_size_and_date() {
+    let raw = "From: Mia <mia@example.com>\r\nSubject: Hi\r\n\r\n";
+    let answer = format!(
+        "* 3 FETCH (UID 12 FLAGS (\\Seen $Junk) RFC822.SIZE 900 \
+         INTERNALDATE \" 5-Jan-2026 10:20:30 +0100\" X-GM-MSGID 77 X-GM-THRID 78 \
+         BODY[HEADER.FIELDS (FROM SUBJECT)] {{{}}}\n{raw})\n* 4 EXISTS\n{{tag}} OK done\n",
+        raw.len()
+    );
+    let answer = answer.replace("\r\n", "\n");
+    let script = Script::new()
+        .capabilities("IMAP4rev1 AUTH=PLAIN X-GM-EXT-1")
+        .on("UID FETCH", &answer);
+    let (fake, mut session) = session(script).await;
+    let headers = session
+        .headers(UidRange::List(vec![9, 10, 11, 12, 20]))
+        .await
+        .unwrap();
+    assert_eq!(headers.len(), 1);
+    let header = &headers[0];
+    assert_eq!((header.uid, header.size), (12, 900));
+    assert!(header.flags.seen && !header.flags.flagged);
+    assert_eq!(header.received, 1_767_604_830);
+    assert_eq!((header.gmail_id, header.gmail_thread), (Some(77), Some(78)));
+    assert_eq!(header.raw, raw.as_bytes());
+    assert!(fake.saw("UID FETCH 9:12,20 (UID FLAGS"));
+    assert!(fake.saw("X-GM-MSGID"));
+}
+
+/// Otherwise a folder would look empty, and Barre would drop its mail.
+#[tokio::test]
+async fn a_refused_or_cut_answer_is_never_an_empty_one() {
+    let refused = Script::new().on("UID SEARCH", "{tag} NO [LIMIT] too many commands\n");
+    let (_fake, mut session_) = session(refused).await;
+    let error = session_.uids().await.unwrap_err();
+    assert_eq!(error, NetError::Refused("too many commands".into()));
+
+    let cut = Script::new().drop_on("UID SEARCH", "* SEARCH 1 2\n");
+    let (_fake, mut session_) = session(cut).await;
+    assert_eq!(session_.uids().await.unwrap_err(), NetError::Unreachable);
+
+    let nothing = Script::new().on("UID SEARCH", "{tag} OK done\n");
+    let (_fake, mut session_) = session(nothing).await;
+    assert_eq!(session_.uids().await.unwrap_err(), NetError::Protocol);
+}
+
+#[tokio::test]
+async fn uids_are_sorted() {
+    let script = Script::new().on("UID SEARCH", "* SEARCH 5 3\n* SEARCH 9\n{tag} OK done\n");
+    let (_fake, mut session) = session(script).await;
+    assert_eq!(session.uids().await.unwrap(), [3, 5, 9]);
+}
+
+#[tokio::test]
+async fn only_changed_flags_are_asked_for() {
+    let answer = "* 1 FETCH (UID 3 FLAGS (\\Flagged \\Deleted) MODSEQ (9))\n{tag} OK done\n";
+    let (fake, mut session) = session(Script::new().on("UID FETCH", answer)).await;
+    let flags = session.flags(UidRange::From(1), Some(8)).await.unwrap();
+    let expected = Flags {
+        flagged: true,
+        deleted: true,
+        ..Flags::default()
+    };
+    assert_eq!(flags, [(3, expected)]);
+    assert!(fake.saw("UID FETCH 1:* (UID FLAGS) (CHANGEDSINCE 8)"));
+}
+
+#[tokio::test]
+async fn a_body_is_read_whole() {
+    let script = Script::new().on(
+        "UID FETCH 5 ",
+        "* 1 FETCH (UID 5 BODY[] {7}\n12345\n)\n{tag} OK done\n",
+    );
+    let (_fake, mut session) = session(script).await;
+    assert_eq!(session.body(5).await.unwrap(), b"12345\r\n");
+    assert_eq!(session.body(6).await.unwrap_err(), NetError::Gone);
+}
+
+#[tokio::test]
+async fn a_body_over_50_mb_is_refused_before_it_is_read() {
+    let script = Script::new().on("UID FETCH", "* 1 FETCH (UID 5 BODY[] {60000000}\nabc");
+    let (_fake, mut session) = session(script).await;
+    assert_eq!(session.body(5).await.unwrap_err(), NetError::TooLarge);
+    // The rest of the answer is still on its way.
+    assert_eq!(session.uids().await.unwrap_err(), NetError::Unreachable);
+}
+
+#[tokio::test]
+async fn a_large_folder_is_listed_in_parts() {
+    let script = Script::new()
+        .on(
+            "SELECT",
+            "* 150000 EXISTS\n* OK [UIDVALIDITY 7] ok\n* OK [UIDNEXT 150001] ok\n{tag} OK done\n",
+        )
+        .on("UID SEARCH UID 1:100000", "* SEARCH 4 9\n{tag} OK done\n")
+        .on(
+            "UID SEARCH UID 100001:200000",
+            "* SEARCH 150000\n{tag} OK done\n",
+        )
+        // `150001:*` holds the last message even if there is no newer one.
+        .on(
+            "UID SEARCH UID 150001:*",
+            "* SEARCH 150000\n{tag} OK done\n",
+        );
+    let (_fake, mut session) = session(script).await;
+    session.select("INBOX").await.unwrap();
+    assert_eq!(session.uids().await.unwrap(), [4, 9, 150_000]);
+}
+
+#[tokio::test]
+async fn an_endless_line_ends_at_a_limit() {
+    let line = format!("* OK {}", "a".repeat(20_000_000));
+    let (_fake, mut session) = session(Script::new().on("UID SEARCH", &line)).await;
+    assert_eq!(session.uids().await.unwrap_err(), NetError::TooLarge);
 }

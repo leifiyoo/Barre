@@ -8,6 +8,20 @@ pub trait MailSession: Send {
     fn folders(&mut self) -> impl Future<Output = Result<Vec<RemoteFolder>, NetError>> + Send;
     /// Opens a folder. Everything below works on the open one.
     fn select(&mut self, path: &str) -> impl Future<Output = Result<FolderState, NetError>> + Send;
+    /// All messages of the folder, in ascending order.
+    fn uids(&mut self) -> impl Future<Output = Result<Vec<u32>, NetError>> + Send;
+    fn headers(
+        &mut self,
+        uids: UidRange,
+    ) -> impl Future<Output = Result<Vec<RemoteHeader>, NetError>> + Send;
+    /// With `changed_since`, only messages that changed after that state.
+    fn flags(
+        &mut self,
+        uids: UidRange,
+        changed_since: Option<u64>,
+    ) -> impl Future<Output = Result<Vec<(u32, Flags)>, NetError>> + Send;
+    /// The whole message.
+    fn body(&mut self, uid: u32) -> impl Future<Output = Result<Vec<u8>, NetError>> + Send;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

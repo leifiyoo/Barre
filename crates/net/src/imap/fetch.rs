@@ -1,0 +1,202 @@
+use async_imap::imap_proto::{AttributeValue, MailboxDatum, MessageSection, Response, SectionPath};
+
+use super::ImapSession;
+use super::command::{Limit, set};
+use crate::{Flags, NetError, RemoteHeader, UidRange};
+
+/// What the list and the conversations need. All headers of a message are often
+/// ten times as long.
+const LINES: &str = "DATE FROM TO CC SUBJECT MESSAGE-ID IN-REPLY-TO REFERENCES CONTENT-TYPE";
+
+/// So many UIDs fit in one line without trouble.
+const PART: u32 = 100_000;
+
+pub(super) async fn all_uids(session: &mut ImapSession) -> Result<Vec<u32>, NetError> {
+    let folder = session.folder;
+    if folder.exists <= PART || folder.uid_next == 0 {
+        return uids(session, "UID SEARCH ALL").await;
+    }
+    let mut all = Vec::new();
+    let mut first = 1_u32;
+    while first < folder.uid_next {
+        let last = first.saturating_add(PART - 1);
+        all.append(&mut uids(session, &format!("UID SEARCH UID {first}:{last}")).await?);
+        first = last.saturating_add(1);
+    }
+    // What arrived since the folder was opened.
+    let mut new = uids(session, &format!("UID SEARCH UID {}:*", folder.uid_next)).await?;
+    new.retain(|uid| all.last().is_none_or(|last| uid > last));
+    all.append(&mut new);
+    Ok(all)
+}
+
+async fn uids(session: &mut ImapSession, command: &str) -> Result<Vec<u32>, NetError> {
+    let mut found = Vec::new();
+    let mut answered = false;
+    session
+        .run(command, Limit::LIST, &mut |answer| {
+            answered |= take_uids(answer, &mut found);
+        })
+        .await?;
+    if !answered {
+        // An empty folder says so. Silence must not look like one.
+        return Err(NetError::Protocol);
+    }
+    found.sort_unstable();
+    found.dedup();
+    Ok(found)
+}
+
+/// True if this was the list of a search.
+pub(super) fn take_uids(answer: &Response<'_>, found: &mut Vec<u32>) -> bool {
+    match answer {
+        Response::MailboxData(MailboxDatum::Search(uids)) => {
+            found.extend(uids);
+            true
+        }
+        _ => false,
+    }
+}
+
+pub(super) async fn headers(
+    session: &mut ImapSession,
+    uids: &UidRange,
+) -> Result<Vec<RemoteHeader>, NetError> {
+    let gmail = match session.abilities.gmail {
+        true => " X-GM-MSGID X-GM-THRID",
+        false => "",
+    };
+    let command = format!(
+        "UID FETCH {} (UID FLAGS RFC822.SIZE INTERNALDATE{gmail} BODY.PEEK[HEADER.FIELDS ({LINES})])",
+        set(uids)
+    );
+    let mut found = Vec::new();
+    session
+        .run(&command, Limit::LIST, &mut |answer| {
+            found.extend(header(answer).filter(|header| wanted(uids, header.uid)));
+        })
+        .await?;
+    Ok(found)
+}
+
+pub(super) async fn flags(
+    session: &mut ImapSession,
+    uids: &UidRange,
+    changed_since: Option<u64>,
+) -> Result<Vec<(u32, Flags)>, NetError> {
+    let since = match changed_since.filter(|_| session.abilities.condstore) {
+        Some(state) => format!(" (CHANGEDSINCE {state})"),
+        None => String::new(),
+    };
+    let command = format!("UID FETCH {} (UID FLAGS){since}", set(uids));
+    let mut found = Vec::new();
+    session
+        .run(&command, Limit::LIST, &mut |answer| {
+            let Response::Fetch(_, values) = answer else {
+                return;
+            };
+            let flags = values.iter().find_map(|value| match value {
+                AttributeValue::Flags(names) => Some(read_flags(names)),
+                _ => None,
+            });
+            found.extend(uid(values).zip(flags));
+        })
+        .await?;
+    found.retain(|(uid, _)| wanted(uids, *uid));
+    Ok(found)
+}
+
+pub(super) async fn body(session: &mut ImapSession, wanted: u32) -> Result<Vec<u8>, NetError> {
+    let command = format!("UID FETCH {wanted} (UID BODY.PEEK[])");
+    let mut found = None;
+    session
+        .run(&command, Limit::MESSAGE, &mut |answer| {
+            let Response::Fetch(_, values) = answer else {
+                return;
+            };
+            if uid(values) != Some(wanted) {
+                return;
+            }
+            found = values.iter().find_map(|value| match value {
+                AttributeValue::BodySection {
+                    section: None,
+                    data: Some(data),
+                    ..
+                } => Some(data.to_vec()),
+                _ => None,
+            });
+        })
+        .await?;
+    found.ok_or(NetError::Gone)
+}
+
+/// `9:*` always returns the last message, even if it is older. And a server can
+/// send what nobody asked for.
+fn wanted(uids: &UidRange, uid: u32) -> bool {
+    match uids {
+        UidRange::From(first) => uid >= *first,
+        UidRange::List(list) => list.contains(&uid),
+    }
+}
+
+fn uid(values: &[AttributeValue<'_>]) -> Option<u32> {
+    values.iter().find_map(|value| match value {
+        AttributeValue::Uid(uid) => Some(*uid),
+        _ => None,
+    })
+}
+
+fn header(answer: &Response<'_>) -> Option<RemoteHeader> {
+    let Response::Fetch(_, values) = answer else {
+        return None;
+    };
+    let mut header = RemoteHeader {
+        uid: uid(values)?,
+        flags: Flags::default(),
+        size: 0,
+        received: 0,
+        raw: Vec::new(),
+        gmail_id: None,
+        gmail_thread: None,
+    };
+    let mut whole = false;
+    for value in values {
+        match value {
+            AttributeValue::Flags(names) => header.flags = read_flags(names),
+            AttributeValue::Rfc822Size(size) => header.size = *size,
+            AttributeValue::InternalDate(date) => header.received = read_date(date).unwrap_or(0),
+            AttributeValue::GmailMsgId(id) => header.gmail_id = Some(*id),
+            AttributeValue::GmailThrId(id) => header.gmail_thread = Some(*id),
+            AttributeValue::BodySection {
+                section: Some(SectionPath::Full(MessageSection::Header)),
+                data,
+                ..
+            } => {
+                whole = true;
+                header.raw = data.as_deref().unwrap_or_default().to_vec();
+            }
+            _ => {}
+        }
+    }
+    // Without them it is only news about flags.
+    whole.then_some(header)
+}
+
+fn read_flags(names: &[impl AsRef<str>]) -> Flags {
+    let has = |wanted: &str| {
+        let mut names = names.iter().map(AsRef::as_ref);
+        names.any(|name| name.eq_ignore_ascii_case(wanted))
+    };
+    Flags {
+        seen: has("\\Seen"),
+        flagged: has("\\Flagged"),
+        answered: has("\\Answered"),
+        draft: has("\\Draft"),
+        deleted: has("\\Deleted"),
+    }
+}
+
+fn read_date(date: &str) -> Option<i64> {
+    let parts = jiff::fmt::strtime::parse("%d-%b-%Y %H:%M:%S %z", date.trim()).ok()?;
+    Some(parts.to_timestamp().ok()?.as_second())
+}

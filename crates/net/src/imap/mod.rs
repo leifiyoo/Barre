@@ -1,6 +1,7 @@
 //! Reads and changes a mailbox on the server.
 
 mod command;
+mod fetch;
 mod folders;
 mod login;
 mod utf7;
@@ -55,5 +56,25 @@ impl MailSession for ImapSession {
     async fn select(&mut self, path: &str) -> Result<FolderState, NetError> {
         self.folder = folders::select(self, path).await?;
         Ok(self.folder)
+    }
+
+    async fn uids(&mut self) -> Result<Vec<u32>, NetError> {
+        fetch::all_uids(self).await
+    }
+
+    async fn headers(&mut self, uids: UidRange) -> Result<Vec<RemoteHeader>, NetError> {
+        fetch::headers(self, &uids).await
+    }
+
+    async fn flags(
+        &mut self,
+        uids: UidRange,
+        changed_since: Option<u64>,
+    ) -> Result<Vec<(u32, Flags)>, NetError> {
+        fetch::flags(self, &uids, changed_since).await
+    }
+
+    async fn body(&mut self, uid: u32) -> Result<Vec<u8>, NetError> {
+        fetch::body(self, uid).await
     }
 }
