@@ -631,6 +631,7 @@ dependencies = [
  "chacha20poly1305",
  "getrandom 0.4.4",
  "hkdf",
+ "jiff 1.1.1",
  "keyring",
  "rusqlite",
  "secrecy",
