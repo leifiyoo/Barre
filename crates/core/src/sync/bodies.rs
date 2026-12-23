@@ -4,7 +4,7 @@ use barre_net::{MailSession, NetError};
 use super::{Mailbox, SyncError, Vault};
 use crate::protocol::{KeepOffline, MessageId};
 use crate::sandbox::WorkerError;
-use crate::store::Location;
+use crate::store::{BodyState, Location};
 
 /// Providers accept at most 50 MB, and the connection stops there too.
 pub const LARGEST_BODY: u32 = 50 * 1024 * 1024;
@@ -34,19 +34,7 @@ impl<S: MailSession> Mailbox<S> {
         if from.size > LARGEST_BODY {
             return self.note(id, TOO_LARGE).await;
         }
-        if self.open.as_ref() != Some(&from.folder.path) {
-            let now = self.select(&from.folder.path).await?;
-            let folder = from.folder.id;
-            let known = self
-                .vault
-                .run(move |vault| Ok(vault.store().sync_state(folder)?))
-                .await?;
-            if known.uid_validity != now.uid_validity {
-                // The UID means another message now. The next sync finds out.
-                self.open = None;
-                return Err(NetError::Gone.into());
-            }
-        }
+        self.reopen(&from.folder).await?;
         match self.session.body(from.uid).await {
             Ok(raw) => {
                 self.vault
@@ -103,7 +91,10 @@ impl Vault {
             Err(error) => return Err(error.into()),
         };
         let Some(raw) = raw else {
-            self.store().forget_body(id)?;
+            let store = self.store();
+            if store.body_state(id)? == BodyState::Stored {
+                store.forget_body(id)?;
+            }
             return Ok(None);
         };
         Ok(Some(self.reader.parse(raw, options)))

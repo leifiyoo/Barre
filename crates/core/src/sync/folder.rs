@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use barre_net::{MailSession, UidRange};
+use barre_net::{MailSession, NetError, UidRange};
 
 use super::{Changes, Mailbox, Progress, SyncError};
 use crate::store::{FolderPlace, SyncState};
@@ -68,6 +68,25 @@ impl<S: MailSession> Mailbox<S> {
         Ok(changes)
     }
 
+    /// Goes back to a folder after something else was done in between.
+    pub(super) async fn reopen(&mut self, place: &FolderPlace) -> Result<(), SyncError> {
+        if self.open.as_ref() == Some(&place.path) {
+            return Ok(());
+        }
+        let now = self.select(&place.path).await?;
+        let folder = place.id;
+        let known = self
+            .vault
+            .run(move |vault| Ok(vault.store().sync_state(folder)?))
+            .await?;
+        if known.uid_validity == now.uid_validity {
+            return Ok(());
+        }
+        // Everything read so far is outdated. The next pass starts over.
+        self.open = None;
+        Err(NetError::Gone.into())
+    }
+
     /// Compares the whole folder, then fetches what is missing, newest first.
     async fn compare(
         &mut self,
@@ -99,6 +118,8 @@ impl<S: MailSession> Mailbox<S> {
             let news = self.session.headers(UidRange::List(batch.to_vec())).await?;
             self.store_headers(place, news, changes).await?;
             progress();
+            self.serve_jobs().await?;
+            self.reopen(place).await?;
         }
         Ok(())
     }

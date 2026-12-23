@@ -4,12 +4,14 @@ mod bodies;
 mod flags;
 mod folder;
 mod headers;
+mod jobs;
 mod schedule;
 #[cfg(test)]
 mod tests;
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use async_channel::Receiver;
 use barre_net::{FolderState, MailSession, NetError};
 use thiserror::Error;
 
@@ -18,6 +20,7 @@ use crate::sandbox::Reader;
 use crate::store::{FolderPlace, MailFiles, Store, StoreError};
 
 pub use bodies::{LARGEST_BODY, offline_since};
+pub use jobs::Job;
 pub use schedule::Backoff;
 
 #[derive(Debug, Error)]
@@ -83,17 +86,20 @@ pub struct Mailbox<S> {
     vault: Arc<Vault>,
     /// The folder that is open on the server.
     open: Option<String>,
+    /// What the user waits for. It goes before everything else.
+    jobs: Receiver<Job>,
     /// Folders whose flags were all compared since the connection was made.
     compared: Vec<String>,
 }
 
 impl<S: MailSession> Mailbox<S> {
-    pub fn new(session: S, account: AccountId, vault: Arc<Vault>) -> Self {
+    pub fn new(session: S, account: AccountId, vault: Arc<Vault>, jobs: Receiver<Job>) -> Self {
         Self {
             session,
             account,
             vault,
             open: None,
+            jobs,
             compared: Vec::new(),
         }
     }
@@ -118,6 +124,7 @@ impl<S: MailSession> Mailbox<S> {
         let mut all = Changes::default();
         let mut whole = true;
         for place in in_order(places) {
+            self.serve_jobs().await?;
             match self.sync_folder(&place, progress).await {
                 Ok(changes) => {
                     all.any |= changes.any;
@@ -141,6 +148,22 @@ impl<S: MailSession> Mailbox<S> {
             })
             .await?;
         Ok(all)
+    }
+
+    /// Fetches what arrived in the inbox.
+    pub async fn sync_inbox(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError> {
+        let account = self.account;
+        let places = self
+            .vault
+            .run(move |vault| Ok(vault.store().places(account)?))
+            .await?;
+        let inbox = places
+            .into_iter()
+            .find(|place| place.role == Some(Role::Inbox));
+        match inbox {
+            Some(inbox) => self.sync_folder(&inbox, progress).await,
+            None => Ok(Changes::default()),
+        }
     }
 
     async fn select(&mut self, path: &str) -> Result<FolderState, SyncError> {

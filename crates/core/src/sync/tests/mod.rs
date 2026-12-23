@@ -73,7 +73,11 @@ impl Setup {
     }
 
     fn mailbox(&self) -> Mailbox<Fake> {
-        Mailbox::new(self.fake.clone(), self.account, self.vault.clone())
+        self.mailbox_with(async_channel::unbounded().1)
+    }
+
+    fn mailbox_with(&self, jobs: Receiver<Job>) -> Mailbox<Fake> {
+        Mailbox::new(self.fake.clone(), self.account, self.vault.clone(), jobs)
     }
 
     fn rows(&self) -> Vec<Row> {
@@ -243,4 +247,30 @@ async fn a_refused_folder_does_not_stop_the_others() {
     setup.mailbox().sync_all(&nothing).await.unwrap();
     assert_eq!(setup.subjects(), ["mail 3", "mail 1"]);
     assert_eq!(setup.vault.store().find("mail 2").unwrap().len(), 1);
+}
+
+/// The first sync of a large mailbox takes minutes.
+#[tokio::test]
+async fn an_opened_message_does_not_wait_for_the_sync() {
+    let setup = Setup::new();
+    for n in 1..=450 {
+        setup.fake.deliver("INBOX", raw(n));
+    }
+    let (send, jobs) = async_channel::unbounded();
+    let (done, answer) = tokio::sync::oneshot::channel();
+    let first = Mutex::new(Some(done));
+    let progress = || {
+        let Some(row) = setup.rows().into_iter().next() else {
+            return;
+        };
+        if let Some(done) = first.lock().unwrap().take() {
+            send.try_send(Job::Fetch(row.id, done)).unwrap();
+        }
+    };
+    let mut mailbox = setup.mailbox_with(jobs);
+    mailbox.sync_all(&progress).await.unwrap();
+    assert_eq!(answer.await, Ok(()));
+    let log = setup.fake.lock().log.clone();
+    assert_eq!(log[3], "body INBOX 450");
+    assert_eq!(setup.rows().len(), 450);
 }
