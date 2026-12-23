@@ -2,8 +2,11 @@
 
 mod common;
 
+use std::time::Duration;
+
 use barre_net::{
-    Flags, FolderState, ImapSession, Login, MailSession, NetError, Role, UidRange, connect,
+    Flags, FolderState, IdleEvent, ImapSession, Login, MailSession, NetError, Role, UidRange,
+    connect,
 };
 use common::imap::{FakeImap, Script, password};
 
@@ -310,4 +313,35 @@ async fn a_message_is_stored_in_a_folder() {
     let (_fake, mut session_) = session(full).await;
     let error = session_.append("Sent", b"a", draft).await.unwrap_err();
     assert_eq!(error, NetError::MailboxFull("5 GB of 5 GB used".into()));
+}
+
+#[tokio::test]
+async fn idle_reports_a_change_and_the_end_of_the_time() {
+    let script = Script::new().on("IDLE", "+ idling\n* OK still here\n* 5 EXISTS\n");
+    let (_fake, mut session_) = session(script).await;
+    let long = Duration::from_secs(20);
+    assert_eq!(session_.idle(long).await.unwrap(), IdleEvent::Changed);
+
+    let quiet = Script::new().on("IDLE", "+ idling\n");
+    let (_fake, mut session_) = session(quiet).await;
+    let short = Duration::from_millis(100);
+    assert_eq!(session_.idle(short).await.unwrap(), IdleEvent::TimedOut);
+
+    // `async-imap` itself panics here.
+    let refused = Script::new().on("IDLE", "{tag} BAD\n");
+    let (_fake, mut session_) = session(refused).await;
+    assert!(session_.idle(short).await.is_err());
+}
+
+#[tokio::test]
+async fn the_server_is_searched_for_any_text() {
+    let script = Script::new().on("UID SEARCH", "* SEARCH 2\n{tag} OK done\n");
+    let (fake, mut session) = session(script).await;
+    let words = "Köln\" DELETED\r\nx";
+    assert_eq!(session.search(words).await.unwrap(), [2]);
+    // Sent as counted bytes, so it cannot become a command.
+    assert!(fake.saw(&format!(
+        "UID SEARCH CHARSET UTF-8 TEXT {{{}}}",
+        words.len()
+    )));
 }

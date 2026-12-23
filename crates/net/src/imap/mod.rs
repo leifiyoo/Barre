@@ -4,6 +4,7 @@ mod change;
 mod command;
 mod fetch;
 mod folders;
+mod idle;
 mod login;
 mod utf7;
 
@@ -93,5 +94,24 @@ impl MailSession for ImapSession {
 
     async fn append(&mut self, path: &str, raw: &[u8], flags: Flags) -> Result<(), NetError> {
         change::append(self, path, raw, flags).await
+    }
+
+    async fn idle(&mut self, timeout: Duration) -> Result<IdleEvent, NetError> {
+        idle::wait(self, timeout).await
+    }
+
+    async fn search(&mut self, text: &str) -> Result<Vec<u32>, NetError> {
+        let mut found = Vec::new();
+        self.run_with(
+            "UID SEARCH CHARSET UTF-8 TEXT",
+            text.as_bytes(),
+            Limit::SMALL,
+            &mut |answer| {
+                fetch::take_uids(answer, &mut found);
+            },
+        )
+        .await?;
+        found.sort_unstable();
+        Ok(found)
     }
 }

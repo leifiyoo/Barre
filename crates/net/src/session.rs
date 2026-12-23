@@ -42,6 +42,12 @@ pub trait MailSession: Send {
         raw: &[u8],
         flags: Flags,
     ) -> impl Future<Output = Result<(), NetError>> + Send;
+    /// Waits until something in the folder changes.
+    fn idle(
+        &mut self,
+        timeout: Duration,
+    ) -> impl Future<Output = Result<IdleEvent, NetError>> + Send;
+    fn search(&mut self, text: &str) -> impl Future<Output = Result<Vec<u32>, NetError>> + Send;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
