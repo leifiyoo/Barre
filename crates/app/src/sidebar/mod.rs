@@ -47,7 +47,7 @@ pub fn sidebar(
         .w(cx.look().size(WIDTH))
         .header(header(collapsed, window, cx))
         .children(sections(model, cx))
-        .footer(footer(collapsed, cx))
+        .footer(div().w_full().pt_2().child(footer(collapsed, cx)))
 }
 
 fn header(collapsed: bool, _: &mut Window, cx: &mut App) -> impl IntoElement {
