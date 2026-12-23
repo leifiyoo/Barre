@@ -12,17 +12,18 @@ pub fn cut_note() -> Block {
 }
 
 /// One line without control characters, so that a header value cannot start a
-/// new line anywhere later.
+/// new line anywhere later, and without those that turn text around.
 pub fn one_line(text: &str) -> String {
     let mut line = String::new();
     for word in text.split(|c: char| c.is_control() || c.is_whitespace()) {
+        let word: String = word.chars().filter(|c| !is_invisible(*c)).collect();
         if word.is_empty() {
             continue;
         }
         if !line.is_empty() {
             line.push(' ');
         }
-        line.push_str(word);
+        line.push_str(&word);
     }
     match line.char_indices().nth(LONGEST_LINE) {
         Some((end, _)) => {
@@ -135,12 +136,12 @@ fn is_space(c: char) -> bool {
 
 /// Control characters, and characters that turn text around or fill space
 /// without being seen. A right-to-left mark is kept: Hebrew and Arabic need it.
-fn is_invisible(c: char) -> bool {
+pub fn is_invisible(c: char) -> bool {
     c.is_control() && !is_space(c)
         || matches!(
             c,
-            '\u{00AD}' | '\u{034F}' | '\u{200B}' | '\u{202A}'
-                ..='\u{202E}' | '\u{2060}' | '\u{FEFF}'
+            '\u{00AD}' | '\u{034F}' | '\u{200B}' | '\u{202A}'..='\u{202E}'
+                | '\u{2060}'..='\u{2069}' | '\u{FEFF}'
         )
 }
 
@@ -152,5 +153,7 @@ mod tests {
     fn a_line_stays_one_line_and_short() {
         assert_eq!(one_line(" a\r\n\tb\0c  "), "a b c");
         assert_eq!(one_line(&"ü".repeat(5_000)).chars().count(), 1_001);
+        // Text that is turned around would show another address.
+        assert_eq!(one_line("a\u{202E}b\u{2066}c \u{2069} d\u{200B}"), "abc d");
     }
 }
