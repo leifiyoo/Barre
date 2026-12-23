@@ -70,6 +70,8 @@ pub fn parse(raw: &[u8], options: &ParseOptions) -> Result<Message, ParseError>;
 pub fn attachment(raw: &[u8], part: u32) -> Result<Vec<u8>, ParseError>;
 pub fn decode_image(bytes: &[u8]) -> Result<Bitmap, ImageError>;
 pub fn build(draft: &Draft) -> Result<Vec<u8>, BuildError>;
+pub fn mailbox(address: &Address) -> Result<String, BuildError>; // checked, for the envelope
+pub fn to_html(text: &str) -> Option<String>; // `None` without marks
 ```
 
 ## `barre-net`
@@ -140,7 +142,7 @@ pub enum NewLogin { Password(SecretString), Browser }
 pub struct Servers { pub imap: ServerAddress, pub smtp: ServerAddress }
 pub struct ServerAddress { pub host: String, pub port: u16, pub start_tls: bool }
 pub enum Notice {
-    Offline, Online, SendFailed { id: MessageId, reason: String }, Sent(Option<Ticket>),
+    Offline, Online, Sent(Option<Ticket>),
     NotSent { ticket: Ticket, reason: String }, UnlockFailed,
     Error(String),
 }
@@ -161,11 +163,12 @@ pub enum Command {
     AddAccount(NewAccount), UpdateAccount(Account), RemoveAccount(AccountId),
     Sync(AccountId), SetSettings(Settings), Lock, Unlock(SecretString), DeleteAllData,
     SignIn(AccountId, NewLogin), SignOut(AccountId), SetPassphrase(Option<SecretString>),
-    Block(String), Trust(String), SearchServer(String), Find(String),
+    Block(String), Trust(String), SearchServer(String), Find(String), Suggest(String),
     TrustCertificate(AccountId, [u8; 32]),
 }
 pub enum Event {
     Accounts(Vec<Account>), Folders(AccountId, Vec<Folder>), Rows(View, Vec<Row>), Found(String, Vec<Row>),
+    Suggested(String, Vec<Address>), Failures(Vec<(MessageId, String)>),
     Opened(MessageId, Box<Opened>), Image(MessageId, String, Arc<Bitmap>),
     NewMail(Vec<Row>), Undoable { what: String, sent: Option<Ticket> }, Settings(Settings), Locked, Unlocked,
     Notice(Notice),
@@ -174,6 +177,11 @@ pub struct Opened { pub account: AccountId, pub message: Message, pub known_send
 pub trait Engine: Send + Sync {
     fn send(&self, command: Command);
     fn events(&self) -> Receiver<Event>;
+    fn finish(&self) {} // does what was asked for, before Barre ends
+}
+pub struct Outgoing {
+    pub draft: Draft, pub parts: Vec<(MessageId, u32)>, pub replaces: Option<MessageId>,
+    pub writing: Option<Ticket>, // the composer, so that each save replaces the one before
 }
 ```
 
@@ -222,7 +230,7 @@ impl Vault { // the store, the files and the reader of one or more accounts
     pub fn new(store: Store, files: MailFiles, reader: Arc<dyn Reader>) -> Vault;
     pub async fn run<T>(..) -> Result<T, SyncError>; // blocking work off the async threads
 }
-pub enum Job { Fetch(MessageId, oneshot::Sender<()>), SyncNow }
+pub enum Job { Fetch(MessageId, oneshot::Sender<()>), SyncNow, Push }
 impl<S: MailSession> Mailbox<S> { // one account on one connection
     pub fn new(session: S, account: AccountId, vault: Arc<Vault>, jobs: Receiver<Job>) -> Mailbox<S>;
     pub async fn sync_all(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError>;
