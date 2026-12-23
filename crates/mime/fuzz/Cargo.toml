@@ -1,0 +1,47 @@
+# Runs only with nightly Rust, so it is no member of the workspace.
+[workspace]
+
+[package]
+name = "barre-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+barre-mime = { path = ".." }
+barre-worker = { path = "../../worker" }
+libfuzzer-sys = "0.4.13"
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "mail"
+path = "targets/mail.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "html"
+path = "targets/html.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "picture"
+path = "targets/picture.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "frame"
+path = "targets/frame.rs"
+test = false
+doc = false
+bench = false
