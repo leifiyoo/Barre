@@ -1,0 +1,153 @@
+# Shared interfaces
+
+Names and signatures that more than one milestone uses. Change them here first.
+
+## Verified library facts (2026-12-23)
+
+Checked on Windows with throwaway builds and the library sources. Use Rust
+1.100.1.
+
+| Fact | Consequence |
+| --- | --- |
+| `gpui` 0.3.0 does not build on Rust 1.99 | pin the toolchain first |
+| `gpui-component` 1.1.0 and `gpui` 0.3.0 resolve to one `gpui` and open a window | use both |
+| `open_window` returns a `Task` | await it to see the error |
+| `gpui-component` ships sidebar, settings, command palette, dialog and input | theme them, do not rebuild them |
+| GPUI's default HTTP client refuses every request | never set one |
+| An `ImageSource` made from a path reads that file | never build a path or image URL from mail |
+| SQLCipher builds with Strawberry Perl; FTS5 works; first build takes about 7 minutes | `OPENSSL_SRC_PERL` must point to it, cache it in CI |
+| SQLCipher prints to stderr on a wrong key | `PRAGMA cipher_log_level = NONE` before the key |
+| `async-imap` 0.12 has `gmail_labels`, `gmail_msg_id`, no thread id | group conversations by `References` |
+| `lettre` 0.11 has `Mechanism::Xoauth2` | one SMTP path for passwords and OAuth |
+| `rustls` builds with `aws-lc-rs` without extra tools | use it everywhere, `lettre` feature `aws-lc-rs`, no `ring` |
+| `keyring` 4.2 has `v1::Entry::{new, set_secret, get_secret, delete_credential}` | used by `SystemSecrets` |
+| `rappct` 0.13 offers AppContainer start with pipes and job limits (read in source, not run) | prove it in milestone 3 |
+| No known vulnerabilities; 7 unmaintained notices, all on indirect libraries | `deny.toml` checks maintenance for direct ones |
+
+## `barre-mime`
+
+```rust
+pub struct Address { pub name: Option<String>, pub email: String }
+pub struct Headers {
+    pub message_id: Option<String>, pub in_reply_to: Option<String>,
+    pub references: Vec<String>, pub from: Vec<Address>, pub to: Vec<Address>,
+    pub cc: Vec<Address>, pub reply_to: Vec<Address>, pub subject: String,
+    pub date: Option<i64>, pub unsubscribe: Option<Unsubscribe>,
+    pub auth: AuthResults,
+}
+pub enum Unsubscribe { OneClick(String), Mail(Address), Page(String) }
+pub struct AuthResults { pub spf: Verdict, pub dkim: Verdict, pub dmarc: Verdict }
+pub enum Verdict { Pass, Fail, Unknown }
+pub enum Block {
+    Paragraph(Vec<Span>), Heading(u8, Vec<Span>),
+    List { ordered: bool, items: Vec<Vec<Block>> }, Quote(Vec<Block>),
+    Code(String), Image(ImageRef), Table(Vec<Vec<Vec<Block>>>), Rule,
+}
+pub struct Span {
+    pub text: String, pub bold: bool, pub italic: bool, pub underline: bool,
+    pub strike: bool, pub code: bool, pub link: Option<Link>,
+}
+pub struct Link { pub url: String, pub host: String, pub warning: Option<LinkWarning> }
+pub enum LinkWarning { TextNamesOtherHost, LookAlike, IpAddress }
+pub enum ImageRef { Inline { part: u32 }, Remote { url: String, alt: String } }
+pub struct Attachment { pub part: u32, pub name: String, pub mime: String, pub size: u64, pub risk: Risk }
+pub enum Risk { Normal, Executable }
+pub struct Message {
+    pub headers: Headers, pub body: Vec<Block>, pub text: String,
+    pub attachments: Vec<Attachment>,
+}
+pub struct Bitmap { pub width: u32, pub height: u32, pub rgba: Vec<u8> }
+pub struct Draft {
+    pub from: Address, pub to: Vec<Address>, pub cc: Vec<Address>,
+    pub bcc: Vec<Address>, pub subject: String, pub text: String,
+    pub html: Option<String>, pub in_reply_to: Option<String>,
+    pub references: Vec<String>, pub files: Vec<DraftFile>,
+}
+pub struct DraftFile { pub name: String, pub mime: String, pub bytes: Vec<u8> }
+
+pub fn parse(raw: &[u8], trusted_authserv: Option<&str>) -> Result<Message, ParseError>;
+pub fn attachment(raw: &[u8], part: u32) -> Result<Vec<u8>, ParseError>;
+pub fn decode_image(bytes: &[u8]) -> Result<Bitmap, ImageError>;
+pub fn build(draft: &Draft) -> Result<Vec<u8>, BuildError>;
+```
+
+## `barre-net`
+
+```rust
+pub struct Server { pub host: String, pub port: u16, pub security: Security, pub pinned: Option<[u8; 32]> }
+pub enum Security { Tls, StartTls }
+pub enum Login { Password { user: String, password: SecretString }, OAuth { user: String, token: SecretString } }
+pub enum NetError {
+    Unreachable, BadCertificate { fingerprint: [u8; 32] }, CertificateChanged { fingerprint: [u8; 32] },
+    NoEncryption, SignInRejected, SignInExpired, Protocol, TooLarge, Timeout,
+}
+
+pub trait MailSession: Send {
+    async fn folders(&mut self) -> Result<Vec<RemoteFolder>, NetError>;
+    async fn select(&mut self, path: &str) -> Result<FolderState, NetError>;
+    async fn headers(&mut self, uids: UidRange) -> Result<Vec<RemoteHeader>, NetError>;
+    async fn flags(&mut self, uids: UidRange, changed_since: Option<u64>) -> Result<Vec<(u32, Flags)>, NetError>;
+    async fn body(&mut self, uid: u32) -> Result<Vec<u8>, NetError>;
+    async fn set_flags(&mut self, uids: &[u32], flags: Flags, on: bool) -> Result<(), NetError>;
+    async fn move_to(&mut self, uids: &[u32], path: &str) -> Result<(), NetError>;
+    async fn append(&mut self, path: &str, raw: &[u8], flags: Flags) -> Result<(), NetError>;
+    async fn idle(&mut self, timeout: Duration) -> Result<IdleEvent, NetError>;
+    async fn search(&mut self, text: &str) -> Result<Vec<u32>, NetError>;
+}
+pub struct RemoteFolder { pub path: String, pub name: String, pub role: Option<Role> }
+pub enum Role { Inbox, Sent, Drafts, Archive, Trash, Spam, All, Flagged }
+pub struct FolderState { pub uid_validity: u32, pub uid_next: u32, pub highest_modseq: Option<u64>, pub exists: u32 }
+pub struct RemoteHeader {
+    pub uid: u32, pub flags: Flags, pub size: u32, pub received: i64,
+    pub raw: Vec<u8>, pub gmail_labels: Vec<String>, pub gmail_id: Option<u64>,
+}
+pub enum IdleEvent { Changed, TimedOut }
+
+pub async fn connect(server: &Server, login: &Login) -> Result<ImapSession, NetError>;
+pub async fn send(server: &Server, login: &Login, from: &str, to: &[String], raw: &[u8]) -> Result<(), NetError>;
+pub fn discover(domain: &str, http: &dyn Http) -> Option<Discovered>;
+pub fn authorize(provider: &OAuthProvider, open: &dyn Fn(&str)) -> Result<Tokens, OAuthError>;
+pub fn refresh(provider: &OAuthProvider, refresh: &SecretString) -> Result<Tokens, OAuthError>;
+pub fn revoke(provider: &OAuthProvider, token: &SecretString) -> Result<(), OAuthError>;
+```
+
+## `barre-core`
+
+```rust
+pub struct AccountId(pub i64);
+pub struct FolderId(pub i64);
+pub struct MessageId(pub i64);
+pub enum View { AllInboxes, Flagged, AllSent, Outbox, Folder(FolderId), Search(String) }
+pub enum Flag { Seen, Flagged, Answered }
+pub struct Row {
+    pub id: MessageId, pub from: String, pub address: String, pub subject: String,
+    pub preview: String, pub date: i64, pub unread: bool, pub flagged: bool,
+    pub attachments: bool, pub count: u32,
+}
+pub enum Command {
+    Show(View), Open(MessageId), LoadImages(MessageId),
+    Set { ids: Vec<MessageId>, flag: Flag, on: bool },
+    Move { ids: Vec<MessageId>, to: FolderId }, Archive(Vec<MessageId>),
+    Delete(Vec<MessageId>), Spam(Vec<MessageId>), Undo,
+    Send(Draft), SaveDraft(Draft), SaveAttachment { id: MessageId, part: u32, to: PathBuf },
+    Unsubscribe(MessageId), AddAccount(NewAccount), RemoveAccount(AccountId),
+    Sync(AccountId), SetSettings(Settings), Lock, Unlock(SecretString), DeleteAllData,
+    Block(String), Trust(String), SearchServer(String),
+    TrustCertificate(AccountId, [u8; 32]),
+}
+pub enum Event {
+    Accounts(Vec<Account>), Folders(AccountId, Vec<Folder>), Rows(View, Vec<Row>),
+    Opened(MessageId, Box<Opened>), Image(MessageId, String, Arc<Bitmap>),
+    NewMail(Vec<Row>), Undoable(String), Settings(Settings), Locked, Unlocked,
+    Notice(Notice),
+}
+pub struct Opened { pub message: Message, pub known_sender: bool, pub images_allowed: bool }
+pub trait Engine: Send + Sync {
+    fn send(&self, command: Command);
+    fn events(&self) -> Receiver<Event>;
+}
+```
+
+`Settings` has one field per row in `docs/design.md`, with those defaults.
+
+`barre-app` knows only `barre-core`. Demo mode is a second `Engine`.
