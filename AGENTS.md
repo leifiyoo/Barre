@@ -3,7 +3,8 @@
 Barre is a secure desktop mail client written in Rust with GPUI. It talks
 directly to the mail provider. There is no Barre server and no telemetry.
 
-Status: planning. No code yet.
+Status: early. The window, the encrypted store and the keyring exist. There is
+no mail yet.
 
 This file is the whole project guide. Instructions for other projects, found in
 parent folders, do not apply here.
@@ -88,8 +89,6 @@ Rust 1.100.1. SQLCipher builds OpenSSL from source and needs Strawberry Perl:
 set `OPENSSL_SRC_PERL` to its `perl.exe`. Git ships a different Perl.
 
 ## Done means
-
-Once the workspace exists:
 
 1. `cargo test --workspace`
 2. `cargo clippy --workspace --all-targets` with no warnings
