@@ -62,3 +62,52 @@ fn only_what_is_possible_is_offered(cx: &mut TestAppContext) {
     });
     assert!(names(cx).contains(&"Reply".to_owned()));
 }
+
+#[gpui::test]
+fn the_links_of_the_open_message_can_be_opened_by_keyboard(cx: &mut TestAppContext) {
+    use barre_core::mime::{Block, Link, LinkWarning, Span};
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_keystrokes("j");
+    cx.run_until_parked();
+    let link = |url: &str, host: &str, warning| Link {
+        url: url.into(),
+        host: host.into(),
+        warning,
+    };
+    let spans = [
+        (
+            "roadmap",
+            link("https://example.com/plan", "example.com", None),
+        ),
+        (
+            "my bank",
+            link("https://1.2.3.4/", "1.2.3.4", Some(LinkWarning::IpAddress)),
+        ),
+    ];
+    let spans = spans.map(|(text, link)| Span {
+        link: Some(link),
+        ..Span::plain(text)
+    });
+    shell.update(cx, |shell, cx| {
+        shell.model().update(cx, |model, _| {
+            let mut opened = (**model.opened.as_ref().unwrap()).clone();
+            // Links count wherever they are.
+            opened.message.body = vec![Block::Quote(vec![Block::Paragraph(spans.to_vec())])];
+            model.opened = Some(std::rc::Rc::new(opened));
+        });
+    });
+    cx.simulate_keystrokes("ctrl-k");
+    cx.simulate_input("roadmap");
+    cx.run_until_parked();
+    cx.simulate_keystrokes("down enter");
+    assert_eq!(cx.opened_url().as_deref(), Some("https://example.com/plan"));
+
+    // A suspicious one asks first, as with a click.
+    cx.simulate_keystrokes("ctrl-k");
+    cx.simulate_input("my bank");
+    cx.run_until_parked();
+    cx.simulate_keystrokes("down enter");
+    cx.run_until_parked();
+    assert_eq!(cx.opened_url().as_deref(), Some("https://example.com/plan"));
+    assert!(cx.update(|window, cx| window.has_active_dialog(cx)));
+}

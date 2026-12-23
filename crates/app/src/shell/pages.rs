@@ -9,6 +9,7 @@ use super::Shell;
 use crate::command::{Chosen, CommandSearch, Target};
 use crate::keys;
 use crate::lock::LockScreen;
+use crate::reader::click_link;
 use crate::settings::{Section, SettingsEvent, SettingsPane, ask_passphrase};
 use crate::setup::{Setup, SetupDone};
 use crate::theme::ActiveLook;
@@ -210,6 +211,10 @@ impl Shell {
                 model.show(view);
                 cx.notify();
             }),
+            Target::Link(link) => {
+                let confirm = self.model.read(cx).settings.confirm_links;
+                click_link(&link, confirm, window, cx);
+            }
             Target::Open(id) => self.model.update(cx, |model, cx| {
                 model.open(id);
                 cx.notify();

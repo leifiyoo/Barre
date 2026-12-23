@@ -1,9 +1,11 @@
 //! `Ctrl K`: one field that finds mail, people, folders and actions.
 
+mod links;
 mod rank;
 #[cfg(test)]
 mod tests;
 
+use barre_core::mime::Link;
 use barre_core::protocol::{Command, MessageId, Row, View};
 use gpui::{
     Action, AppContext, Context, Entity, EventEmitter, FontWeight, IntoElement, ParentElement,
@@ -25,6 +27,8 @@ pub enum Target {
     Action(fn() -> Box<dyn Action>),
     Show(View),
     Open(MessageId),
+    /// Asks first where a click would.
+    Link(Link),
 }
 
 #[derive(Clone)]
@@ -152,6 +156,9 @@ impl CommandSearch {
             groups.push(("People", people.into_iter().map(person).collect()));
         }
         groups.push(("Folders", best(words, folders(model), 4, texts)));
+        let links = model.opened.iter();
+        let links = links.flat_map(|opened| links::links(&opened.message.body));
+        groups.push(("Links", best(words, links.map(link), 5, texts_of_link)));
         let open = model.open.is_some();
         let actions = ACTIONS
             .iter()
@@ -170,6 +177,29 @@ impl CommandSearch {
 
 fn texts(found: &Found) -> Vec<String> {
     vec![found.text.to_string()]
+}
+
+fn link((text, link): (String, Link)) -> Found {
+    let text = one_line(&text);
+    Found {
+        icon: IconName::External,
+        text: match text.trim().is_empty() {
+            true => "Link".into(),
+            false => text.into(),
+        },
+        // The real one, whatever the text claims.
+        more: link.host.clone().into(),
+        target: Target::Link(link),
+    }
+}
+
+/// "link" finds all of them.
+fn texts_of_link(found: &Found) -> Vec<String> {
+    vec![
+        found.text.to_string(),
+        found.more.to_string(),
+        "Link".to_owned(),
+    ]
 }
 
 fn message(row: &Row) -> Found {
