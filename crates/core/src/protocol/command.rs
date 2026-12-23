@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use barre_mime::Draft;
 use secrecy::SecretString;
+use serde::{Deserialize, Serialize};
 
 use super::event::{Account, Flag, View};
 use super::{AccountId, FolderId, MessageId, Settings, Ticket};
@@ -88,14 +89,14 @@ pub enum NewLogin {
     Browser,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Servers {
     pub imap: ServerAddress,
     pub smtp: ServerAddress,
 }
 
 /// There is no choice without encryption.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ServerAddress {
     pub host: String,
     pub port: u16,

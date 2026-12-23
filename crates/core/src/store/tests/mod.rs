@@ -1,3 +1,4 @@
+mod accounts;
 
 use std::path::PathBuf;
 use std::sync::Barrier;

@@ -1,6 +1,8 @@
 //! The encrypted mail database.
 
+mod accounts;
 mod error;
+mod folders;
 mod key;
 mod lock;
 mod migrate;
@@ -8,7 +10,9 @@ mod schema;
 #[cfg(test)]
 mod tests;
 
+pub use accounts::{NewStoredAccount, StoredLogin};
 pub use error::StoreError;
+pub use folders::{FolderPlace, SyncState};
 pub use key::DbKey;
 
 use std::fs;
