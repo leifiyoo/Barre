@@ -1,4 +1,4 @@
-use barre_core::mime::{Link, LinkWarning};
+use barre_core::mime::{Link, LinkWarning, is_bidi_control};
 use barre_core::protocol::ConfirmLinks;
 use gpui::{App, ParentElement, Styled, Window, div};
 use gpui_component::{WindowExt, v_flex};
@@ -15,21 +15,36 @@ pub enum Verdict {
     Refuse,
 }
 
-/// Web pages only. Everything else could start a program: `file:` and network
-/// paths open files, and other schemes belong to other apps.
-fn is_web(url: &str) -> bool {
-    let rest = ["https://", "http://"].iter().find_map(|scheme| {
+/// Splits a web address into scheme with host, and the rest. `None` for
+/// everything that is not a plain web address.
+///
+/// Everything else could start a program: `file:` and network paths open files,
+/// and other schemes belong to other apps.
+fn split(url: &str) -> Option<(&str, &str)> {
+    /// 253 for the longest name, a colon and a port.
+    const LONGEST_HOST: usize = 259;
+    let odd = |c: char| c.is_control() || c.is_whitespace() || c == '\\' || is_bidi_control(c);
+    if url.contains(odd) {
+        return None;
+    }
+    let host = ["https://", "http://"].iter().find_map(|scheme| {
         let head = url.get(..scheme.len())?;
         head.eq_ignore_ascii_case(scheme)
             .then(|| url.get(scheme.len()..))?
-    });
-    let has_host =
-        rest.is_some_and(|rest| rest.starts_with(|c: char| c.is_alphanumeric() || c == '['));
-    has_host && !url.contains(|c: char| c.is_control() || c.is_whitespace() || c == '\\')
+    })?;
+    let host = host.split(['/', '?', '#']).next()?;
+    // In `https://bank.example@evil.example` the part before the `@` is a user
+    // name that only looks like the host. No honest link needs that.
+    let plain = host.starts_with(|c: char| c.is_alphanumeric() || c == '[') && !host.contains('@');
+    if !plain || host.len() > LONGEST_HOST {
+        return None;
+    }
+    let end = url.find("://")? + "://".len() + host.len();
+    Some((url.get(..end)?, url.get(end..)?))
 }
 
 pub fn judge(link: &Link, setting: ConfirmLinks) -> Verdict {
-    if !is_web(&link.url) {
+    if split(&link.url).is_none() {
         return Verdict::Refuse;
     }
     let reason = link.warning.map(|warning| match warning {
@@ -64,10 +79,11 @@ fn ask(link: &Link, reason: Option<&'static str>, window: &mut Window, cx: &mut 
     window
         .open_alert_dialog(cx, move |dialog, _, cx| {
             let look = *cx.look();
+            let (host, _) = split(&link.url).unwrap_or_default();
             let url = link.url.clone();
             dialog
                 .confirm()
-                .title(format!("Open {}?", link.host))
+                .title(format!("Open {host}?"))
                 .description(
                     v_flex()
                         .gap_2()
@@ -88,11 +104,12 @@ fn ask(link: &Link, reason: Option<&'static str>, window: &mut Window, cx: &mut 
         .discard();
 }
 
-/// Enough of the address to judge it. The host is always part of it.
+/// Enough of the address to judge it. The host is never cut.
 pub fn shorten(url: &str) -> String {
-    const MOST: usize = 160;
-    let mut short: String = url.chars().take(MOST).collect();
-    if url.chars().count() > MOST {
+    const MOST: usize = 120;
+    let (host, rest) = split(url).unwrap_or(("", url));
+    let mut short: String = host.chars().chain(rest.chars().take(MOST)).collect();
+    if rest.chars().count() > MOST {
         short.push('…');
     }
     short
@@ -100,7 +117,7 @@ pub fn shorten(url: &str) -> String {
 
 /// The only place that hands an address to the system browser.
 pub fn open_link(url: &str, cx: &App) {
-    if is_web(url) {
+    if split(url).is_some() {
         cx.open_url(url);
     }
 }
@@ -135,6 +152,9 @@ mod tests {
             "//server/share",
             r"https:\\server\share",
             r"https://example.com\@evil.example",
+            "https://bank.example@evil.example/",
+            "https://bank.example/\u{202E}moc",
+            "https://bank.example:443@evil.example?a",
             "ms-settings:privacy",
             "data:text/html,hello",
             "https://",
@@ -153,6 +173,7 @@ mod tests {
         }
         for url in [
             "https://example.com/a?b=c#d",
+            "https://example.com/@mia?to=a@b.example",
             "HTTP://example.com",
             "https://[::1]/",
         ] {
@@ -176,6 +197,8 @@ mod tests {
     #[test]
     fn a_long_address_is_cut_between_characters() {
         assert_eq!(shorten("https://example.com"), "https://example.com");
-        assert_eq!(shorten(&"ü".repeat(500)).chars().count(), 161);
+        assert_eq!(shorten(&"ü".repeat(500)).chars().count(), 121);
+        let host = format!("https://{}.example.com", "a.".repeat(100));
+        assert!(shorten(&format!("{host}/{}", "b".repeat(500))).starts_with(&host));
     }
 }
