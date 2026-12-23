@@ -1,0 +1,24 @@
+# Barre
+
+A secure desktop mail client for iCloud, Gmail, Outlook and any IMAP server,
+written in Rust with [GPUI](https://crates.io/crates/gpui).
+
+**Status:** planning. There is nothing to run yet.
+
+- Your mail stays on your computer and at your provider. No Barre server, no
+  telemetry.
+- Encrypted local storage. Passwords and tokens in the system keyring.
+- Remote images and trackers are blocked by default.
+- Windows first. macOS and Linux later.
+
+## Docs
+
+- [Design spec](docs/superpowers/specs/2026-12-23-barre-design.md)
+- [Plan](docs/superpowers/plans/2026-12-23-barre-plan.md)
+- [Security](docs/security.md)
+- [UI](docs/design.md)
+- [Contributing with agents](AGENTS.md)
+
+## License
+
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your choice.
