@@ -13,38 +13,81 @@ is safe by default and looks and moves better than the usual mail app.
 - iCloud, Gmail, Outlook and Microsoft 365, Yahoo, Fastmail, GMX, WEB.DE,
   Proton (through Bridge) and any IMAP/SMTP server.
 - Adding an account takes an address and one sign-in.
-- Read, search, write, send, organize. Works offline on synced mail.
+- Works offline on synced mail.
 - Hostile mail cannot run code, phone home or leak secrets.
-
-## Not in version 1
-
-Calendar, contacts sync, POP3, Exchange (EWS), mobile, a Barre server, PGP,
-AI features.
+- Mail data never passes through a server of ours.
 
 It fails if it works but is slow on a large mailbox, shows a tracker pixel, or
 looks like a generic component demo.
+
+## Version 1
+
+| Area | What |
+| --- | --- |
+| Accounts | several at once, aliases, signature and sender name per account |
+| Reading | unified inbox, conversations, attachments, safe links, unsubscribe |
+| Writing | plain and simple rich text, drafts synced to the server, drag and drop, outbox that retries, undo send |
+| Organizing | archive, delete, move, flag, mark as spam, block sender, folders and Gmail labels |
+| Finding | local full-text search, server search for older mail |
+| System | notifications, `mailto:` links, open `.eml` files, updates |
+| Settings | see `docs/design.md` |
+| Keyboard | every action, plus a command search |
+
+**Later:** PGP and a sandboxed "Show original" view (1.1), JMAP, macOS and
+Linux, filters, snooze.
+
+**Never or not planned:** calendar, contacts sync, POP3, Exchange (EWS),
+mobile, AI features, telemetry.
+
+Version 1 has no end-to-end encryption. The README must say so.
+
+## Quality targets
+
+Measured with a 100,000 message mailbox: inbox visible within 1 s of start,
+search results within 200 ms, scrolling at the display's refresh rate, typing
+never waits on network or disk.
 
 ## Providers
 
 | Provider | Receive | Send | Sign-in |
 | --- | --- | --- | --- |
 | iCloud | `imap.mail.me.com:993` TLS | `smtp.mail.me.com:587` STARTTLS | app-specific password |
-| Gmail | `imap.gmail.com:993` TLS | `smtp.gmail.com:465` TLS | OAuth, or app password |
-| Outlook, Microsoft 365 | `outlook.office365.com:993` TLS | `smtp.office365.com:587` STARTTLS | OAuth only |
+| Gmail | `imap.gmail.com:993` TLS | `smtp.gmail.com:465` TLS | Sign in with Google, or app password |
+| Outlook.com, Microsoft 365 | `outlook.office365.com:993` TLS | `smtp-mail.outlook.com:587` / `smtp.office365.com:587` STARTTLS | Sign in with Microsoft |
 | Yahoo, AOL | IMAP | SMTP | app password |
-| Fastmail | IMAP (JMAP later) | SMTP | app password |
+| Fastmail | IMAP | SMTP | app password |
 | GMX, WEB.DE | IMAP, switched on in their settings | SMTP | password |
-| Proton | Bridge on localhost | Bridge on localhost | Bridge password |
+| Proton | Bridge on localhost | Bridge on localhost | Bridge password, paid plan |
 | Other | autoconfig or manual | autoconfig or manual | password |
 
-### Limits we do not control
+## Gmail sign-in
 
-- **Gmail OAuth** needs a Google Cloud client. While that client is in
-  "Testing", sign-ins expire after 7 days. A public release needs Google's
-  verification, and possibly a yearly security assessment. Until then app
-  passwords work.
-- **Microsoft** needs an app registration in Entra ID.
-- **Proton** Bridge requires a paid Proton plan.
+The user clicks "Sign in with Google", allows access in the browser and is
+done. Servers and settings are filled in. This is OAuth with Barre's own
+client; there is no password to copy.
+
+What Google asks of us:
+
+| Who uses it | Needed |
+| --- | --- |
+| Up to 100 people | Nothing. They click past an "unverified app" warning once. |
+| More than 100 | Free verification: home page, privacy policy, domain, demo video. |
+
+The yearly paid security assessment applies to apps that can reach the data
+from or through a third-party server. Barre cannot, so by Google's current
+pages it does not apply. Google decides at verification time.
+Sources: [restricted scopes](https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification),
+[when verification is not needed](https://support.google.com/cloud/answer/13464323).
+
+The Google client must be published "In production". In "Testing", sign-ins
+expire after 7 days. Setup steps: `docs/google-login.md`.
+
+**Fallback:** an app password, for people who do not want the warning or whose
+account blocks unverified apps. It needs 2-Step Verification.
+
+**Rejected:** using another mail app's client ID (that is posing as that app,
+and Google can block it at any time), and signing in inside an embedded browser
+to reuse its cookies (Google blocks it, and it hands us the whole account).
 
 ## Approaches
 
@@ -76,16 +119,23 @@ GPUI cannot render HTML.
 ## Architecture
 
 ```
-crates/core    accounts, store, search, sync scheduling. No network, no UI.
-crates/net     TLS, IMAP, SMTP, OAuth, autoconfig
-crates/mime    parse, sanitize and build messages
-crates/app     GPUI app, binary `barre`
+crates/app       GPUI app, binary `barre`
+crates/core      accounts, store, search, sync, secrets
+crates/net       TLS, IMAP, SMTP, OAuth, autoconfig
+crates/mime      parse, sanitize and build messages
+crates/worker    binary `barre-worker`: runs `mime` and image decoding in a sandbox
+crates/platform  Windows calls: sandbox, lock events, screen capture
 ```
 
+- `app` talks to `core`. `core` uses `net`, and reaches `mime` through the
+  worker.
 - The engine runs on its own Tokio runtime. The UI sends commands and receives
   events over channels.
 - Sync: newest headers first, bodies on demand and in the background, IMAP IDLE
-  for new mail.
+  for new mail, CONDSTORE where the server has it, reconnect after sleep and
+  network changes.
+- Gmail: read labels and conversation ids (`X-GM-EXT-1`) and store each message
+  once.
 - Store: one SQLCipher database with FTS5 search. Its key is in the system
   keyring. Attachments are encrypted files.
 - OAuth tokens live in the encrypted database: Windows Credential Manager
@@ -94,4 +144,4 @@ crates/app     GPUI app, binary `barre`
 ## Left to the builder
 
 Exact schema, sync batch sizes, crate versions, module layout inside each
-crate.
+crate. Small decisions are made while building and written down here.
