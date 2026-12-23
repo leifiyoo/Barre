@@ -1,0 +1,28 @@
+[package]
+name = "barre-worker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+barre-mime.workspace = true
+postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_bytes = "0.11.19"
+thiserror = "2.0.23"
+
+[dev-dependencies]
+barre-core.workspace = true
+keyring = "4.2.0"
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+tempfile = "3.27.0"
+
+# Starts itself in the sandbox, so it needs its own `main`.
+[[test]]
+name = "sandbox"
+harness = false

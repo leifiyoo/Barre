@@ -70,9 +70,23 @@ A test records every connection and fails on any other.
 ### Sandbox
 
 Parsing mail, sanitizing HTML and decoding images run in `barre-worker`, a
-Windows AppContainer process without network, files or keyring. A job object
-limits its memory and time. If it crashes, that message shows an error and the
-app keeps running.
+Windows process without network, user files or keyring.
+
+- It is a less privileged AppContainer (LPAC) without capabilities. Barre checks
+  that before the process runs, and ends it if it is anything else.
+- Each mail, file and picture gets a new process, so one mail cannot change how
+  the next one is shown.
+- A job allows 512 MB and one process, and ends it together with Barre. After 10
+  seconds Barre ends it too.
+- Only Barre may open the process. Two workers cannot reach each other.
+- It gets two pipes and none of our environment variables. It can still read the
+  files of Windows itself.
+- Barre does not trust the answer: its size, the number of its parts and their
+  nesting are limited, and a bitmap must have as many bytes as its size says.
+- If it crashes, that message shows an error and the app keeps running.
+
+`crates/worker/tests/sandbox.rs` and `crates/platform/tests/attack.rs` prove the
+limits on Windows. `crates/platform` is the only crate with `unsafe` code.
 
 ### Process
 

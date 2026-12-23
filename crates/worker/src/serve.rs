@@ -1,0 +1,45 @@
+use std::io::{Read, Write};
+
+use barre_mime::{ParseError, attachment, decode_image, parse};
+
+use crate::protocol::{read, write_up_to};
+use crate::{FrameError, LARGEST_FRAME, LARGEST_MESSAGE, Request, Response};
+
+/// Answers requests until Barre closes the pipe.
+///
+/// Nothing is kept between two requests, and a panic ends the process. Barre
+/// starts a new one then.
+pub fn serve(mut input: impl Read, mut output: impl Write) -> Result<(), FrameError> {
+    while let Some(request) = read(&mut input, LARGEST_FRAME)? {
+        let response = answer(request);
+        let most = match response {
+            Response::Message(_) => LARGEST_MESSAGE,
+            _ => LARGEST_FRAME,
+        };
+        match write_up_to(&mut output, &response, most) {
+            Err(FrameError::TooLarge) => {
+                let refused = Response::ParseFailed(ParseError::TooLarge);
+                write_up_to(&mut output, &refused, most)?;
+            }
+            written => written?,
+        }
+    }
+    Ok(())
+}
+
+fn answer(request: Request) -> Response {
+    match request {
+        Request::Parse { raw, options } => match parse(&raw, &options) {
+            Ok(message) => Response::Message(Box::new(message)),
+            Err(error) => Response::ParseFailed(error),
+        },
+        Request::Attachment { raw, part } => match attachment(&raw, part) {
+            Ok(bytes) => Response::File(bytes),
+            Err(error) => Response::ParseFailed(error),
+        },
+        Request::Image(bytes) => match decode_image(&bytes) {
+            Ok(bitmap) => Response::Bitmap(bitmap),
+            Err(error) => Response::ImageFailed(error),
+        },
+    }
+}

@@ -1,36 +1,71 @@
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
 use crate::Headers;
+use crate::bounded::{self, few, few_lists, few_tables};
 
 /// A parsed mail. The body is plain blocks: no HTML gets past the parser.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(remote = "Self")]
 pub struct Message {
     pub headers: Headers,
+    #[serde(deserialize_with = "few")]
     pub body: Vec<Block>,
     /// The body as plain text, for search and replies.
     pub text: String,
+    #[serde(deserialize_with = "few")]
     pub attachments: Vec<Attachment>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+impl Serialize for Message {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        // The derived function. Because of `remote` it is no trait method.
+        Self::serialize(self, serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for Message {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        bounded::start();
+        Self::deserialize(deserializer)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(remote = "Self")]
 pub enum Block {
-    Paragraph(Vec<Span>),
+    Paragraph(#[serde(deserialize_with = "few")] Vec<Span>),
     /// Level 1 to 6.
-    Heading(u8, Vec<Span>),
+    Heading(u8, #[serde(deserialize_with = "few")] Vec<Span>),
     List {
         ordered: bool,
+        #[serde(deserialize_with = "few_lists")]
         items: Vec<Vec<Block>>,
     },
-    Quote(Vec<Block>),
+    Quote(#[serde(deserialize_with = "few")] Vec<Block>),
     Code(String),
     Image(ImageRef),
-    Table(Vec<TableRow>),
+    Table(#[serde(deserialize_with = "few_tables")] Vec<TableRow>),
     Rule,
+}
+
+impl Serialize for Block {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        Self::serialize(self, serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for Block {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let _level = bounded::go_deeper()?;
+        Self::deserialize(deserializer)
+    }
 }
 
 /// The cells of one table row.
 pub type TableRow = Vec<Vec<Block>>;
 
 /// A run of text with one look.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Span {
     pub text: String,
     pub bold: bool,
@@ -50,7 +85,7 @@ impl Span {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Link {
     pub url: String,
     /// The host the link really leads to.
@@ -59,7 +94,7 @@ pub struct Link {
 }
 
 /// Why a link needs a second look before it is opened.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LinkWarning {
     /// The text shows another host than the link opens.
     TextNamesOtherHost,
@@ -69,7 +104,7 @@ pub enum LinkWarning {
     IpAddress,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ImageRef {
     /// Part of the mail itself.
     Inline { part: u32 },
@@ -77,7 +112,7 @@ pub enum ImageRef {
     Remote { url: String, alt: String },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Attachment {
     pub part: u32,
     pub name: String,
@@ -86,7 +121,7 @@ pub struct Attachment {
     pub risk: Risk,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Risk {
     Normal,
     /// Windows would run it.
@@ -94,9 +129,10 @@ pub enum Risk {
 }
 
 /// A decoded picture, four bytes per pixel.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Bitmap {
     pub width: u32,
     pub height: u32,
+    #[serde(with = "serde_bytes")]
     pub rgba: Vec<u8>,
 }

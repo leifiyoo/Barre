@@ -1,0 +1,29 @@
+name: Fuzz
+
+# Feeds random input to everything that reads mail. Too slow for each push.
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [mail, html, picture, frame]
+    defaults:
+      run:
+        working-directory: crates/mime
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup toolchain install nightly --profile minimal
+      - run: cargo +nightly install cargo-fuzz --version 0.13.2 --locked
+      - name: Start from the mails of the tests
+        run: mkdir -p fuzz/corpus/mail && cp tests/mails/*.eml fuzz/corpus/mail/
+      - run: cargo +nightly fuzz run ${{ matrix.target }} -- -max_total_time=1800 -timeout=10 -rss_limit_mb=2048

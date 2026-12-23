@@ -1,0 +1,19 @@
+Received: from out.news.example by mx.google.com; Wed, 23 Dec 2026 08:00:01 +0000
+Authentication-Results: mx.google.com; dkim=pass header.i=@news.example; spf=pass; dmarc=pass header.from=news.example
+Authentication-Results: mx.google.com; dkim=fail; spf=fail; dmarc=fail
+Message-ID: <one@news.example>
+In-Reply-To: <zero@news.example>
+References: <a@news.example> <zero@news.example>
+From: =?UTF-8?B?RsO8bmYgR8OkcnRlbg==?= <hello@news.example>
+Reply-To: answers@news.example
+To: "Hale, Robin" <robin@example.com>, team@example.com,
+ Friends: ada@example.com, "Mia" <mia@example.com>;
+Cc: undisclosed-recipients:;
+Subject: =?iso-8859-1?Q?Gr=FC=DFe?= from
+	the =?UTF-8?Q?garden=0D=0ABcc:_x=40y.example?=
+Date: Wed, 23 Dec 2026 09:00:00 +0100
+List-Unsubscribe: <https://news.example/leave?id=7>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+Content-Type: text/plain; charset=utf-8
+
+Hello.

@@ -21,7 +21,7 @@ Checked on Windows with throwaway builds and the library sources. Use Rust
 | `lettre` 0.11 has `Mechanism::Xoauth2` | one SMTP path for passwords and OAuth |
 | `rustls` builds with `aws-lc-rs` without extra tools | use it everywhere, `lettre` feature `aws-lc-rs`, no `ring` |
 | `keyring` 4.2 has `v1::Entry::{new, set_secret, get_secret, delete_credential}` | used by `SystemSecrets` |
-| `rappct` 0.13 offers AppContainer start with pipes and job limits (read in source, not run) | prove it in milestone 3 |
+| `rappct` 0.13.3 cannot start a process without capabilities | own launch code in `barre-platform` |
 | No known vulnerabilities; 7 unmaintained notices, all on indirect libraries | `deny.toml` checks maintenance for direct ones |
 
 ## `barre-mime`
@@ -35,7 +35,7 @@ pub struct Headers {
     pub date: Option<i64>, pub unsubscribe: Option<Unsubscribe>,
     pub auth: AuthResults,
 }
-pub enum Unsubscribe { OneClick(String), Mail(Address), Page(String) }
+pub enum Unsubscribe { OneClick(String), Mail { to: String, subject: String }, Page(String) }
 pub struct AuthResults { pub spf: Verdict, pub dkim: Verdict, pub dmarc: Verdict }
 pub enum Verdict { Pass, Fail, Unknown }
 pub enum Block {
@@ -65,7 +65,8 @@ pub struct Draft {
 }
 pub struct DraftFile { pub name: String, pub mime: String, pub bytes: Vec<u8> }
 
-pub fn parse(raw: &[u8], trusted_authserv: Option<&str>) -> Result<Message, ParseError>;
+pub struct ParseOptions { pub trusted_authserv: Vec<String>, pub strip_tracking: bool }
+pub fn parse(raw: &[u8], options: &ParseOptions) -> Result<Message, ParseError>;
 pub fn attachment(raw: &[u8], part: u32) -> Result<Vec<u8>, ParseError>;
 pub fn decode_image(bytes: &[u8]) -> Result<Bitmap, ImageError>;
 pub fn build(draft: &Draft) -> Result<Vec<u8>, BuildError>;
@@ -179,5 +180,21 @@ Per-account rows live in `Account` and change through `UpdateAccount`.
 `Receiver` is `async_channel::Receiver`, so the UI can await it. `SecretString`
 is from `secrecy`. `Role` moves to `barre-core`; `barre-net` gets its own type
 or `core` converts. `barre-core` re-exports the `barre-mime` types.
+
+## `barre-core::sandbox`
+
+```rust
+pub struct Worker { /* the program and the time limit */ }
+impl Worker {
+    pub fn new(exe: PathBuf) -> Self;
+    pub fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError>;
+    pub fn attachment(&self, raw: Vec<u8>, part: u32) -> Result<Vec<u8>, WorkerError>;
+    pub fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError>;
+}
+pub enum WorkerError { Start(String), Crashed, TooSlow, TooLarge, Parse(ParseError), Image(ImageError) }
+```
+
+Each call starts a new process. The calls block, so they never run on the UI
+thread.
 
 `barre-app` knows only `barre-core`. Demo mode is a second `Engine`.

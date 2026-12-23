@@ -8,3 +8,18 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+ammonia = "4.2.7"
+getrandom = "0.4.4"
+html5ever = "0.40.1"
+image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
+mail-builder = { version = "2.0.2", default-features = false }
+mail-parser = { version = "1.0.6", features = ["full_encoding"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_bytes = "0.11.19"
+thiserror = "2.0.23"
+url = "2.5.9"
+
+[dev-dependencies]
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }

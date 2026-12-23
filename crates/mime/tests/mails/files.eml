@@ -1,0 +1,57 @@
+From: Mia <mia@example.com>
+Subject: Files
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary=out
+
+--out
+Content-Type: multipart/alternative; boundary=alt
+
+--alt
+Content-Type: text/plain; charset=utf-8
+
+Plain Grüße
+--alt
+Content-Type: multipart/related; boundary=rel
+
+--rel
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>Gr=C3=BC=C3=9Fe</p><img src=3D"cid:logo%40mail">
+--rel
+Content-Type: image/png; name=logo.png
+Content-ID: <logo@mail>
+Content-Disposition: inline
+Content-Transfer-Encoding: base64
+
+YWJj
+--rel--
+--alt--
+--out
+Content-Type: application/octet-stream
+Content-Disposition: attachment; filename="..\\..\\run.exe"
+
+MZ
+--out
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="invoice.pdf .exe"
+
+abc
+--out
+Content-Type: application/pdf
+Content-Disposition: attachment; filename*=utf-8''%C3%9Cbersicht.pdf
+Content-Transfer-Encoding: base64
+
+YWJj
+--out
+Content-Type: application/pdf; name=letter.pdf
+Content-Disposition: attachment
+
+MZx
+--out
+Content-Type: message/rfc822
+
+Subject: Inner
+
+Hi there
+--out--

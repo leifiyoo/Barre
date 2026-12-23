@@ -12,6 +12,8 @@ publish = false
 [workspace.dependencies]
 barre-core = { path = "crates/core" }
 barre-mime = { path = "crates/mime" }
+barre-platform = { path = "crates/platform" }
+barre-worker = { path = "crates/worker" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -27,3 +29,10 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# The tests feed these with huge mails. Without this they take minutes.
+[profile.dev.package.ammonia]
+opt-level = 3
+
+[profile.dev.package.html5ever]
+opt-level = 3
