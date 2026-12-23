@@ -261,3 +261,19 @@ fn mail_that_no_server_has_survives_the_end_of_its_folder() {
         assert_eq!(uploads, wanted);
     }
 }
+
+#[test]
+fn a_replaced_draft_does_not_come_back_after_a_refusal() {
+    let (_dir, mut store, account, [_, drafts, _]) = with_drafts();
+    let id = write(&mut store, account, "Old");
+    store.place_draft(id, Some(NOW)).unwrap();
+    let upload = store.next_change(account, NOW).unwrap().unwrap();
+    // The server is still busy with it when a new version takes its place.
+    store.drop_written(id).unwrap();
+    store.put_off(&upload, NOW + 600).unwrap();
+    while let Some(next) = store.next_change(account, NOW + 600).unwrap() {
+        assert_ne!(next.change, Change::Append);
+        store.change_done(&next).unwrap();
+    }
+    assert_eq!(subjects(&store, &View::Folder(drafts)), [""; 0]);
+}

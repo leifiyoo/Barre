@@ -145,10 +145,21 @@ impl Store {
     /// The server has no room or no wish for it now. It is tried again later.
     pub fn put_off(&self, waiting: &Waiting, until: i64) -> Result<(), StoreError> {
         for one in &waiting.messages {
-            self.db.execute(
-                "UPDATE action SET doing = 0, due = ?2 WHERE id = ?1",
-                [one.action, until],
+            // A draft can be replaced while the server is busy with it. Nobody
+            // needs the old one then.
+            let dropped = self.db.execute(
+                "DELETE FROM action WHERE id = ?1 AND kind = 'Append'
+                    AND EXISTS (SELECT 1 FROM action a
+                        WHERE a.message = action.message AND a.folder = action.folder
+                            AND a.kind = 'Remove')",
+                [one.action],
             )?;
+            if dropped == 0 {
+                self.db.execute(
+                    "UPDATE action SET doing = 0, due = ?2 WHERE id = ?1",
+                    [one.action, until],
+                )?;
+            }
         }
         Ok(())
     }
@@ -245,7 +256,16 @@ fn waiting(row: &rusqlite::Row<'_>) -> rusqlite::Result<(Affected, FolderPlace, 
         "Answered" => Change::Flag(Flag::Answered, row.get(7)?),
         "Move" => Change::Move(FolderId(row.get(8)?)),
         "Append" => Change::Append,
-        _ => Change::Remove,
+        "Remove" => Change::Remove,
+        // Deleting is not a guess.
+        _ => {
+            let error = format!("unknown change {kind}").into();
+            return Err(rusqlite::Error::FromSqlConversionFailure(
+                6,
+                rusqlite::types::Type::Text,
+                error,
+            ));
+        }
     };
     let affected = Affected {
         action: row.get(0)?,

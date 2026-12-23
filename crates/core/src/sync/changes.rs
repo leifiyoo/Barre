@@ -111,7 +111,11 @@ impl<S: MailSession> Mailbox<S> {
         let done = match (waiting.change, target) {
             (Change::Flag(flag, on), _) => session.set_flags(&uids, only(flag), on).await,
             (Change::Move(_), Some(target)) => session.move_to(&uids, &target.path).await,
-            _ => session.expunge(&uids).await,
+            // The folder went away a moment ago. Nothing is deleted for that.
+            (Change::Move(_), None) => Err(NetError::Refused("The folder is gone.".into())),
+            (Change::Remove, _) => session.expunge(&uids).await,
+            // It was uploaded above.
+            (Change::Append, _) => Ok(()),
         };
         match done {
             // Somebody else deleted them.
