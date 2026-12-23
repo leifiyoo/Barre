@@ -27,6 +27,7 @@ use crate::ui::primary_button;
 pub const TEXT_WIDTH: f32 = 680.0;
 
 pub use attachments::size_label;
+pub use links::open_link;
 
 pub struct ReaderPane {
     model: Entity<Model>,

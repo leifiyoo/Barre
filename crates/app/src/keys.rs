@@ -32,7 +32,6 @@ actions!(
 const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
-#[allow(dead_code, reason = "the settings list them next")]
 pub const SHORTCUTS: [(&str, &str); 19] = [
     ("Write", "C"),
     ("Reply", "R"),

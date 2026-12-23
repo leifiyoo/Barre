@@ -33,6 +33,28 @@ impl Shell {
         &self.model
     }
 
+    pub fn is_locked(&self) -> bool {
+        self.lock.is_some()
+    }
+
+    pub fn setup(&self) -> Option<&Entity<crate::setup::Setup>> {
+        match &self.page {
+            Page::Setup(setup, _) => Some(setup),
+            _ => None,
+        }
+    }
+
+    pub fn settings(&self) -> Option<&Entity<crate::settings::SettingsPane>> {
+        match &self.page {
+            Page::Settings(pane, _) => Some(pane),
+            _ => None,
+        }
+    }
+
+    pub fn holds_mail(&self) -> bool {
+        self.writing.is_some() || self.undo_start.is_some() || self.answer_later.is_some()
+    }
+
     pub fn composer(&self) -> Option<&Entity<crate::composer::Composer>> {
         Some(&self.writing.as_ref()?.composer)
     }

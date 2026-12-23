@@ -15,7 +15,7 @@ use barre_core::protocol::{Command, Outgoing};
 use gpui::{AppContext, Context, Entity, EventEmitter, SharedString, Subscription, Task, Window};
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 
-pub use recipients::{format_recipients, parse_recipients};
+pub use recipients::{format_recipients, is_address, parse_recipients};
 pub use start::{Kind, Me, start};
 
 use crate::model::Model;

@@ -1,12 +1,15 @@
 use std::sync::Arc;
 
 use barre_core::mime::Bitmap;
-use barre_core::protocol::{Engine, Event, Notice};
+use barre_core::protocol::{Command, Engine, Event, Notice};
 use gpui::{AppContext, Context, RenderImage, Task, Window};
 use image::{Frame, RgbaImage};
 
 use super::Shell;
+use super::pages::Page;
 use crate::args::Screen;
+use crate::keys;
+use crate::settings::Section;
 use crate::theme;
 
 impl Shell {
@@ -47,10 +50,16 @@ impl Shell {
         let settings_changed = matches!(event, Event::Settings(_));
         let rows = matches!(event, Event::Rows(..));
         let undoable = matches!(event, Event::Undoable(_));
+        let locks = matches!(event, Event::Locked);
+        let unlocks = matches!(event, Event::Unlocked);
+        let accounts = matches!(event, Event::Accounts(_));
         if undoable {
             // A newer step is on offer. Only a mail that is being sent keeps
             // its text, and it hands that over when it closes.
             self.undo_start = None;
+        }
+        if let (Page::Setup(setup, _), Event::Notice(notice)) = (&self.page, &event) {
+            setup.update(cx, |setup, cx| setup.notice(notice, cx));
         }
         if let Some(writing) = &self.writing {
             writing.composer.update(cx, |composer, cx| match &event {
@@ -76,6 +85,14 @@ impl Shell {
         if settings_changed {
             self.restyle(window, cx);
         }
+        if locks {
+            self.cover(window, cx);
+        } else if unlocks {
+            self.uncover(window, cx);
+        }
+        if accounts {
+            self.accounts_changed(window, cx);
+        }
         if rows && let Some(screen) = self.start.take() {
             self.start_with(screen, window, cx);
         }
@@ -90,8 +107,12 @@ impl Shell {
     fn start_with(&mut self, screen: Screen, window: &mut Window, cx: &mut Context<Self>) {
         match screen {
             Screen::Message => self.step(true, cx),
-            Screen::Composer => window.dispatch_action(Box::new(crate::keys::Write), cx),
-            _ => {}
+            Screen::Composer => self.on_write(&keys::Write, window, cx),
+            Screen::Settings => self.open_settings(Section::Accounts, window, cx),
+            Screen::Setup => self.open_setup(window, cx),
+            Screen::Search => self.on_search_all(&keys::SearchAll, window, cx),
+            Screen::Lock => self.model.read(cx).send(Command::Lock),
+            Screen::Mail => {}
         }
     }
 

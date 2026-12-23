@@ -3,6 +3,7 @@
 mod actions;
 mod compose;
 mod events;
+mod pages;
 #[cfg(test)]
 pub mod tests;
 mod undo;
@@ -21,11 +22,13 @@ use crate::composer::{Kind, Start};
 use crate::keys;
 use crate::layout::{Panes, panes_for};
 use crate::list::ListPane;
+use crate::lock::LockScreen;
 use crate::model::Model;
 use crate::reader::ReaderPane;
 use crate::sidebar;
 use crate::theme::ActiveLook;
 use compose::Writing;
+use pages::Page;
 
 const LIST_WIDTH: f32 = 360.0;
 
@@ -35,6 +38,9 @@ pub struct Shell {
     reader: Entity<ReaderPane>,
     /// Has the focus when no field has it, so that shortcuts work.
     focus: FocusHandle,
+    page: Page,
+    /// Covers everything while the app is locked.
+    lock: Option<Entity<LockScreen>>,
     writing: Option<Writing>,
     /// An answer to a message whose content is still on its way.
     answer_later: Option<(MessageId, Kind)>,
@@ -46,6 +52,8 @@ pub struct Shell {
     /// From the command line. Wins over the setting.
     theme: Option<ThemeChoice>,
     system_scale: f32,
+    /// Listens to the command search while it is open.
+    search: Option<Subscription>,
     /// Hides the undo pill after a while.
     undo_timer: Option<Task<()>>,
     _events: Task<()>,
@@ -67,6 +75,8 @@ impl Shell {
             list: cx.new(|cx| ListPane::new(model.clone(), focus.clone(), cx)),
             reader: cx.new(|cx| ReaderPane::new(model.clone(), cx)),
             focus,
+            page: Page::Mail,
+            lock: None,
             writing: None,
             answer_later: None,
             undo_start: None,
@@ -74,6 +84,7 @@ impl Shell {
             start: Some(args.screen),
             theme: args.theme,
             system_scale,
+            search: None,
             undo_timer: None,
             _events: Self::listen(&engine, window, cx),
             _subscriptions: [
@@ -127,9 +138,13 @@ impl Shell {
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
-        let content = self.mail(window, cx);
+        let content = self.content(window, cx);
         div()
-            .key_context("Barre Mail")
+            // Letters are shortcuts only where mail is on screen.
+            .key_context(match self.shows_mail() {
+                true => "Barre Mail",
+                false => "Barre",
+            })
             .track_focus(&self.focus)
             .size_full()
             .bg(look.canvas)
@@ -142,6 +157,9 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_undo))
             .on_action(cx.listener(Self::on_close))
             .on_action(cx.listener(Self::on_write))
+            .on_action(cx.listener(Self::on_settings))
+            .on_action(cx.listener(Self::on_lock))
+            .on_action(cx.listener(Self::on_search_all))
             .on_action(cx.listener(|this, _: &keys::Reply, window, cx| {
                 this.answer(Kind::Reply, window, cx);
             }))

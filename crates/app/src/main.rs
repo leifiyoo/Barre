@@ -1,13 +1,17 @@
 //! The Barre desktop app.
 
 mod args;
+mod command;
 mod composer;
 mod demo;
 mod keys;
 mod layout;
 mod list;
+mod lock;
 mod model;
 mod reader;
+mod settings;
+mod setup;
 mod shell;
 mod sidebar;
 mod theme;

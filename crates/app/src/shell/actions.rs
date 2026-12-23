@@ -69,6 +69,9 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.close_page(window, cx) {
+            return;
+        }
         if self.list.update(cx, |list, cx| list.end_search(window, cx)) {
             return;
         }
