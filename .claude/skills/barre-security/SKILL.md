@@ -16,6 +16,8 @@ change is done when each answer is "yes" or the line does not apply.
 - TLS 1.2 or newer, certificate checked, no plaintext fallback?
 - STARTTLS: abort if it is missing, and drop bytes buffered before TLS?
 - Every read bounded in size and time?
+- New destination? It is listed under "Network" in `docs/security.md`, and no
+  mail data reaches a server of ours.
 
 ## Login and secrets
 
