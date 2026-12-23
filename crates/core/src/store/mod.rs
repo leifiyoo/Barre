@@ -1,6 +1,7 @@
 //! The encrypted mail database.
 
 mod accounts;
+mod bodies;
 mod error;
 mod folders;
 mod key;
@@ -16,6 +17,7 @@ mod tests;
 mod threads;
 
 pub use accounts::{NewStoredAccount, StoredLogin};
+pub use bodies::{BodyState, Location, MessageFacts};
 pub use error::StoreError;
 pub use folders::{FolderPlace, SyncState};
 pub use key::DbKey;
