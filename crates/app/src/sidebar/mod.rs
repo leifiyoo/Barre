@@ -13,6 +13,7 @@ use gpui_component::{Icon, Sizable, h_flex, v_flex};
 
 use crate::keys;
 use crate::layout::Panes;
+use crate::list::one_line;
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{by_keyboard, icon_button};
@@ -159,7 +160,7 @@ fn sections(model: &Entity<Model>, cx: &App) -> Vec<Section> {
             entry(
                 model,
                 View::Folder(folder.id),
-                &folder.name,
+                &one_line(&folder.name),
                 icon,
                 filled,
                 unread,

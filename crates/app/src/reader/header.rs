@@ -14,7 +14,7 @@ use crate::keys;
 use crate::layout::{Panes, panes_for};
 use crate::list::{long_date, now, one_line, short_date};
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{avatar, icon_button};
+use crate::ui::{avatar, icon_button, short_host};
 
 /// The names of `people`, at most five of them.
 fn names(people: &[Address]) -> String {
@@ -181,22 +181,33 @@ impl ReaderPane {
                 .text_size(look.text())
                 .text_color(look.ink_secondary)
         };
+        let (before, domain) = match from.email.rsplit_once('@') {
+            Some((before, domain)) => (before, format!("@{}", short_host(domain))),
+            None => (from.email.as_str(), String::new()),
+        };
         // Always with the address: the name alone can say anything.
         let who = h_flex()
             .w_full()
             .min_w_0()
             .gap_2()
-            .child(
-                div()
-                    .flex_shrink_0()
-                    .max_w_1_2()
-                    .truncate()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(one_line(from.label())),
-            )
             .when(from.name.is_some(), |who| {
-                who.child(quiet().flex_1().min_w_0().child(one_line(&from.email)))
-            });
+                who.child(
+                    div()
+                        .min_w_0()
+                        .max_w_1_2()
+                        .truncate()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(one_line(from.label())),
+                )
+            })
+            .child(
+                // A long first part may be cut, the domain may not.
+                h_flex()
+                    .min_w_0()
+                    .text_color(look.ink_secondary)
+                    .child(div().min_w_0().truncate().child(one_line(before)))
+                    .child(div().flex_none().child(domain)),
+            );
         let to = names(&[headers.to.as_slice(), headers.cc.as_slice()].concat());
         v_flex()
             .w_full()

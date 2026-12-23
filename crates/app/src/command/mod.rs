@@ -7,6 +7,7 @@ mod tests;
 
 use barre_core::mime::Link;
 use barre_core::protocol::{Command, MessageId, Row, View};
+use gpui::prelude::FluentBuilder;
 use gpui::{
     Action, AppContext, Context, Entity, EventEmitter, FontWeight, IntoElement, ParentElement,
     Render, SharedString, Styled, Subscription, Window, div, px,
@@ -19,6 +20,7 @@ use crate::list::one_line;
 use crate::model::Model;
 use crate::sidebar::folder_icon;
 use crate::theme::{ActiveLook, IconName};
+use crate::ui::short_host;
 use rank::best;
 
 /// What a result does.
@@ -188,7 +190,7 @@ fn link((text, link): (String, Link)) -> Found {
             false => text.into(),
         },
         // The real one, whatever the text claims.
-        more: link.host.clone().into(),
+        more: short_host(&link.host).into(),
         target: Target::Link(link),
     }
 }
@@ -241,7 +243,7 @@ fn folders(model: &Model) -> Vec<Found> {
             all.push(place(
                 folder_icon(folder.role).0,
                 one_line(&folder.name),
-                &account.name,
+                &one_line(&account.name),
                 View::Folder(folder.id),
             ));
         }
@@ -278,8 +280,12 @@ impl Render for CommandSearch {
                             )
                             .child(
                                 div()
-                                    .max_w(look.size(180.0))
-                                    .truncate()
+                                    // A host is short already, and cutting
+                                    // its end would hide whose it is.
+                                    .map(|more| match shown.target {
+                                        Target::Link(_) => more.flex_none(),
+                                        _ => more.max_w(look.size(180.0)).truncate(),
+                                    })
                                     .text_color(look.ink_secondary)
                                     .child(shown.more.clone()),
                             )

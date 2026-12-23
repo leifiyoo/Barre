@@ -11,7 +11,7 @@ use barre_core::protocol::{
 };
 use gpui::RenderImage;
 
-use crate::list::Selection;
+use crate::list::{Selection, one_line};
 
 mod aim;
 
@@ -285,10 +285,10 @@ impl Model {
             View::Flagged => "Flagged".into(),
             View::AllSent => "Sent".into(),
             View::Outbox => "Outbox".into(),
-            View::Search(words) => words.clone(),
+            View::Search(words) => one_line(words),
             View::Folder(id) => self
                 .folder(*id)
-                .map_or_else(String::new, |folder| folder.name.clone()),
+                .map_or_else(String::new, |folder| one_line(&folder.name)),
         }
     }
 }
