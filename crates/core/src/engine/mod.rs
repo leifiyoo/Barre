@@ -19,9 +19,9 @@ mod view;
 use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use async_channel::{Receiver, Sender, unbounded};
+use async_channel::{Receiver, Sender, bounded, unbounded};
 use tokio::runtime::{Builder, Runtime};
 
 use crate::protocol::{Command, Engine, Event};
@@ -29,6 +29,9 @@ use crate::sandbox::{Reader, Worker};
 use crate::secrets::SecretStore;
 use connect::{Connect, OverTls};
 use run::Core;
+
+/// How long the last draft may take when the window is closed already.
+const LAST_WORK: Duration = Duration::from_secs(5);
 
 /// Where the engine finds what it needs.
 pub struct Places {
@@ -43,6 +46,8 @@ pub struct MailEngine {
     commands: Sender<Command>,
     events: Receiver<Event>,
     runtime: Option<Runtime>,
+    /// Closed when the last command is done.
+    done: Receiver<()>,
 }
 
 impl MailEngine {
@@ -68,7 +73,9 @@ impl MailEngine {
         // come quickly after each other into one event.
         let (commands, orders) = unbounded();
         let (events, answers) = unbounded();
+        let (working, done) = bounded(1);
         runtime.spawn(async move {
+            let _working = working;
             if let Some(core) = Core::open(data, secrets, reader, connect, events).await {
                 core.run(orders).await;
             }
@@ -77,6 +84,7 @@ impl MailEngine {
             commands,
             events: answers,
             runtime: Some(runtime),
+            done,
         })
     }
 }
@@ -91,10 +99,19 @@ impl Engine for MailEngine {
     fn events(&self) -> Receiver<Event> {
         self.events.clone()
     }
+
+    fn finish(&self) {
+        self.commands.close();
+        let end = Instant::now() + LAST_WORK;
+        while !self.done.is_closed() && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
 }
 
 impl Drop for MailEngine {
     fn drop(&mut self) {
+        self.finish();
         if let Some(runtime) = self.runtime.take() {
             // Long enough to finish a write. A worker process that is still
             // reading a mail ends with Barre.

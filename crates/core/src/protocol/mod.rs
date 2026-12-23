@@ -24,6 +24,8 @@ pub trait Engine: Send + Sync {
     /// The answers. Every event goes to one receiver only, so there is one
     /// reader: the main window.
     fn events(&self) -> Receiver<Event>;
+    /// Does what was asked for so far, before Barre ends. Takes no new command.
+    fn finish(&self) {}
 }
 
 macro_rules! ids {

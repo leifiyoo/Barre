@@ -301,3 +301,36 @@ fn each_save_of_a_composer_replaces_the_one_before() {
     until("sent", || setup.sent().len() == 1);
     run.drafts(0);
 }
+
+#[test]
+fn the_last_draft_is_saved_when_barre_ends() {
+    let setup = Setup::new(0);
+    let run = setup.ready();
+    run.engine.send(Command::SaveDraft(mail("Last words")));
+    run.engine.finish();
+    drop(run);
+    let store = setup.store();
+    let folders = store.folders(crate::protocol::AccountId(1)).unwrap();
+    let is_drafts =
+        |one: &&crate::protocol::Folder| one.role == Some(crate::protocol::Role::Drafts);
+    let drafts = folders.iter().find(is_drafts).unwrap().id;
+    let rows = store.rows(&View::Folder(drafts), 10, 0).unwrap();
+    assert_eq!(rows.len(), 1);
+}
+
+#[test]
+fn a_draft_without_a_sender_goes_to_no_provider() {
+    let setup = Setup::new(0);
+    let run = setup.ready();
+    for (place, from) in ["", "old@example.com"].into_iter().enumerate() {
+        let mut mail = mail("Whose?");
+        mail.draft.from = person(from);
+        run.engine.send(Command::SaveDraft(mail));
+        let id = run.drafts(place + 1)[0].id;
+        // None of the user's addresses, so they have to choose one.
+        let from = run.opened(id).message.headers.from;
+        assert_ne!(from[0].email, "me@example.com");
+    }
+    let next = setup.store().next_change_at(crate::protocol::AccountId(1));
+    assert_eq!(next.unwrap(), None);
+}
