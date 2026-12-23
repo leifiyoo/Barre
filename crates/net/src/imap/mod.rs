@@ -1,5 +1,6 @@
 //! Reads and changes a mailbox on the server.
 
+mod change;
 mod command;
 mod fetch;
 mod folders;
@@ -76,5 +77,21 @@ impl MailSession for ImapSession {
 
     async fn body(&mut self, uid: u32) -> Result<Vec<u8>, NetError> {
         fetch::body(self, uid).await
+    }
+
+    async fn set_flags(&mut self, uids: &[u32], flags: Flags, on: bool) -> Result<(), NetError> {
+        change::set_flags(self, uids, flags, on).await
+    }
+
+    async fn move_to(&mut self, uids: &[u32], path: &str) -> Result<(), NetError> {
+        change::move_to(self, uids, path).await
+    }
+
+    async fn expunge(&mut self, uids: &[u32]) -> Result<(), NetError> {
+        change::expunge(self, uids).await
+    }
+
+    async fn append(&mut self, path: &str, raw: &[u8], flags: Flags) -> Result<(), NetError> {
+        change::append(self, path, raw, flags).await
     }
 }

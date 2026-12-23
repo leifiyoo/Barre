@@ -238,3 +238,76 @@ async fn an_endless_line_ends_at_a_limit() {
     let (_fake, mut session) = session(Script::new().on("UID SEARCH", &line)).await;
     assert_eq!(session.uids().await.unwrap_err(), NetError::TooLarge);
 }
+
+#[tokio::test]
+async fn messages_move() {
+    let (fake, mut session) = session(Script::new()).await;
+    session.move_to(&[4, 5], "Archive").await.unwrap();
+    assert!(fake.saw("UID MOVE 4:5 \"Archive\""));
+    session.expunge(&[6]).await.unwrap();
+    assert!(fake.saw("UID STORE 6 +FLAGS.SILENT (\\Deleted)"));
+    assert!(fake.saw("UID EXPUNGE 6"));
+}
+
+#[tokio::test]
+async fn without_move_they_are_copied_and_removed() {
+    let script = Script::new().capabilities("IMAP4rev1 UIDPLUS");
+    let (fake, mut session) = session(script).await;
+    session.move_to(&[4], "Archive").await.unwrap();
+    let seen = fake.seen();
+    let expected = [
+        "UID COPY 4 \"Archive\"",
+        "UID STORE 4 +FLAGS.SILENT (\\Deleted)",
+        "UID EXPUNGE 4",
+    ];
+    assert_eq!(seen[seen.len() - 3..], expected);
+}
+
+#[tokio::test]
+async fn a_failed_copy_removes_nothing() {
+    let script = Script::new()
+        .capabilities("IMAP4rev1 UIDPLUS")
+        .on("UID COPY", "{tag} NO [TRYCREATE] no such folder\n");
+    let (fake, mut session) = session(script).await;
+    let error = session.move_to(&[4], "Archive").await.unwrap_err();
+    assert_eq!(error, NetError::Refused("no such folder".into()));
+    assert!(!fake.saw("STORE") && !fake.saw("EXPUNGE"));
+}
+
+/// A plain `EXPUNGE` would also remove what another program marked.
+#[tokio::test]
+async fn without_uidplus_nothing_else_is_removed() {
+    let (fake, mut session) = session(Script::new().capabilities("IMAP4rev1")).await;
+    session.expunge(&[4]).await.unwrap();
+    assert!(fake.saw("STORE") && !fake.saw("EXPUNGE"));
+}
+
+#[tokio::test]
+async fn flags_are_set_and_removed() {
+    let (fake, mut session) = session(Script::new()).await;
+    let flags = Flags {
+        seen: true,
+        flagged: true,
+        ..Flags::default()
+    };
+    session.set_flags(&[1, 2], flags, true).await.unwrap();
+    session.set_flags(&[7], flags, false).await.unwrap();
+    assert!(fake.saw("UID STORE 1:2 +FLAGS.SILENT (\\Seen \\Flagged)"));
+    assert!(fake.saw("UID STORE 7 -FLAGS.SILENT (\\Seen \\Flagged)"));
+}
+
+#[tokio::test]
+async fn a_message_is_stored_in_a_folder() {
+    let draft = Flags {
+        draft: true,
+        ..Flags::default()
+    };
+    let (fake, mut session_) = session(Script::new()).await;
+    session_.append("Drafts", b"a\r\nb", draft).await.unwrap();
+    assert!(fake.saw("APPEND \"Drafts\" (\\Draft) {4}a\r\nb"));
+
+    let full = Script::new().on("APPEND", "{tag} NO [OVERQUOTA] 5 GB of 5 GB used\n");
+    let (_fake, mut session_) = session(full).await;
+    let error = session_.append("Sent", b"a", draft).await.unwrap_err();
+    assert_eq!(error, NetError::MailboxFull("5 GB of 5 GB used".into()));
+}

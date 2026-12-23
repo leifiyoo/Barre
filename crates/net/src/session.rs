@@ -22,6 +22,26 @@ pub trait MailSession: Send {
     ) -> impl Future<Output = Result<Vec<(u32, Flags)>, NetError>> + Send;
     /// The whole message.
     fn body(&mut self, uid: u32) -> impl Future<Output = Result<Vec<u8>, NetError>> + Send;
+    /// Adds the set flags, or removes them. The others stay.
+    fn set_flags(
+        &mut self,
+        uids: &[u32],
+        flags: Flags,
+        on: bool,
+    ) -> impl Future<Output = Result<(), NetError>> + Send;
+    fn move_to(
+        &mut self,
+        uids: &[u32],
+        path: &str,
+    ) -> impl Future<Output = Result<(), NetError>> + Send;
+    /// Deletes for good.
+    fn expunge(&mut self, uids: &[u32]) -> impl Future<Output = Result<(), NetError>> + Send;
+    fn append(
+        &mut self,
+        path: &str,
+        raw: &[u8],
+        flags: Flags,
+    ) -> impl Future<Output = Result<(), NetError>> + Send;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
