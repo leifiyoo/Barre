@@ -109,48 +109,34 @@ async fn a_lost_answer_does_not_move_a_message_twice() {
     assert_eq!(setup.subjects(), ["mail 2"]);
 }
 
-/// A server without `MOVE` copies, and the connection can drop before it
-/// deletes.
-#[tokio::test]
-async fn a_message_that_was_only_copied_is_not_copied_again() {
-    let (setup, ids) = Setup::synced(1).await;
-    setup.shift(&ids, Role::Archive);
-    setup.fake.lock().drop_on = Some("move".into());
-    setup.mailbox().push(&nothing).await.unwrap_err();
-    setup.fake.lock().drop_on = None;
-    let copy = setup.fake.lock().folders["INBOX"].mails[&1].clone();
-    let uid = setup.fake.deliver("Archive", raw(1));
-    setup
-        .fake
-        .lock()
-        .folders
-        .get_mut("Archive")
-        .unwrap()
-        .mails
-        .insert(uid, copy);
-    setup.vault.store().restart_changes(setup.account).unwrap();
-    setup.mailbox().push(&nothing).await.unwrap();
-    assert_eq!(setup.told(), ["expunge INBOX [1]"]);
-    assert_eq!(
-        (setup.on_server("INBOX"), setup.on_server("Archive")),
-        (0, 1)
-    );
-}
-
 #[tokio::test]
 async fn new_numbers_on_the_server_do_not_hit_the_wrong_message() {
-    let (setup, ids) = Setup::synced(2).await;
-    setup.shift(&ids[..1], Role::Archive);
+    let (setup, ids) = Setup::synced(3).await;
+    setup.shift(&ids[..2], Role::Archive);
     {
         let mut server = setup.fake.lock();
         let inbox = server.folders.get_mut("INBOX").unwrap();
         inbox.validity = 2;
-        let (one, two) = (inbox.mails[&1].clone(), inbox.mails[&2].clone());
-        inbox.mails = [(1, two), (2, one)].into();
+        let mails = std::mem::take(&mut inbox.mails);
+        inbox.mails = mails
+            .into_iter()
+            .map(|(uid, mail)| (4 - uid, mail))
+            .collect();
     }
     setup.mailbox().push(&nothing).await.unwrap();
-    assert_eq!(setup.told(), ["move INBOX [2] Archive"]);
-    assert_eq!(setup.subjects(), ["mail 2"]);
+    assert_eq!(setup.told(), ["move INBOX [3, 2] Archive"]);
+    assert_eq!(setup.subjects(), ["mail 3"]);
+}
+
+#[tokio::test]
+async fn a_full_mailbox_says_so_and_mail_still_arrives() {
+    let (setup, ids) = Setup::synced(1).await;
+    setup.shift(&ids, Role::Archive);
+    setup.fake.lock().full_on = Some("move".into());
+    setup.fake.deliver("INBOX", raw(2));
+    let changes = setup.mailbox().sync_all(&nothing).await.unwrap();
+    assert_eq!(changes.refused, ["The mailbox is full: 5 GB of 5 GB used"]);
+    assert_eq!(setup.subjects(), ["mail 2", "mail 1"]);
 }
 
 #[tokio::test]

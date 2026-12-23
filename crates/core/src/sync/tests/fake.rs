@@ -35,6 +35,7 @@ pub struct Server {
     /// The connection drops when it is asked for this.
     pub drop_on: Option<String>,
     pub refuse: Option<String>,
+    pub full_on: Option<String>,
     /// The connection drops after the server did this.
     pub drop_after: Option<String>,
 }
@@ -147,6 +148,13 @@ impl Fake {
             .is_some_and(|on| what.starts_with(on))
         {
             return Err(NetError::Refused("not today".into()));
+        }
+        if server
+            .full_on
+            .as_ref()
+            .is_some_and(|on| what.starts_with(on))
+        {
+            return Err(NetError::MailboxFull("5 GB of 5 GB used".into()));
         }
         server.log.push(what);
         let condstore = server.condstore;

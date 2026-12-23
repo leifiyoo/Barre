@@ -54,7 +54,7 @@ impl Store {
                     WHERE p.message = a.message AND p.folder = a.folder AND uid > 0),
                     a.doing
                 FROM action a JOIN folder f ON f.id = a.folder
-                WHERE f.account = ?1 AND a.due <= ?2 ORDER BY a.id LIMIT ?3",
+                WHERE f.account = ?1 AND f.path <> '' AND a.due <= ?2 ORDER BY a.id LIMIT ?3",
             )?
             .query_map(params![account.0, now, BATCH], waiting)?
             .collect::<Result<_, _>>()?;
@@ -86,7 +86,8 @@ impl Store {
     /// When something is due that is not yet.
     pub fn next_change_at(&self, account: AccountId) -> Result<Option<i64>, StoreError> {
         let mut one = self.db.prepare_cached(
-            "SELECT min(a.due) FROM action a JOIN folder f ON f.id = a.folder WHERE f.account = ?1",
+            "SELECT min(a.due) FROM action a JOIN folder f ON f.id = a.folder
+            WHERE f.account = ?1 AND f.path <> ''",
         )?;
         Ok(one.query_row([account.0], |row| row.get(0))?)
     }
@@ -126,24 +127,19 @@ impl Store {
         Ok(step.commit()?)
     }
 
-    /// Where the message of a change is on the server, as far as it is known: in
-    /// its folder, and whether it is in the target already.
-    pub fn look_again(&self, waiting: &Waiting) -> Result<(Option<u32>, bool), StoreError> {
+    /// Under which numbers the server has the messages of a change now. One that
+    /// is gone there is left out.
+    pub fn look_again(&self, waiting: &Waiting) -> Result<Vec<u32>, StoreError> {
         let mut one = self.db.prepare_cached(
             "SELECT uid FROM placement WHERE message = ?1 AND folder = ?2 AND uid > 0",
         )?;
-        let Some(first) = waiting.messages.first() else {
-            return Ok((None, false));
-        };
-        let mut uid_in = |folder: FolderId| {
-            one.query_row([first.message.0, folder.0], |row| row.get(0))
-                .optional()
-        };
-        let uid = uid_in(waiting.folder.id)?;
-        Ok(match waiting.change {
-            Change::Move(to) => (uid, uid_in(to)?.is_some()),
-            _ => (uid, false),
-        })
+        let mut uids = Vec::new();
+        for affected in &waiting.messages {
+            let place = [affected.message.0, waiting.folder.id.0];
+            let uid: Option<u32> = one.query_row(place, |row| row.get(0)).optional()?;
+            uids.extend(uid);
+        }
+        Ok(uids)
     }
 
     /// The server has no room or no wish for it now. It is tried again later.

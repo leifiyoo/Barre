@@ -36,35 +36,10 @@ pub struct Moves {
 
 impl Store {
     /// Sets a flag wherever the messages are.
-    pub fn flag(&mut self, ids: &[MessageId], flag: Flag, on: bool) -> Result<(), StoreError> {
-        let (kind, column) = names(flag);
+    pub fn flag(&mut self, ids: &[MessageId], which: Flag, on: bool) -> Result<(), StoreError> {
         let step = self.db.transaction()?;
         for id in ids {
-            let places: Vec<i64> = step
-                .prepare_cached(&format!(
-                    "SELECT folder FROM placement WHERE message = ?1 AND {column} <> ?2"
-                ))?
-                .query_map(params![id.0, on], |row| row.get(0))?
-                .collect::<Result<_, _>>()?;
-            step.prepare_cached(&format!(
-                "UPDATE placement SET {column} = ?2 WHERE message = ?1"
-            ))?
-            .execute(params![id.0, on])?;
-            for folder in places {
-                // There and back is nothing.
-                let taken_back = step
-                    .prepare_cached(
-                        "DELETE FROM action
-                        WHERE message = ?1 AND folder = ?2 AND kind = ?3 AND doing = 0",
-                    )?
-                    .execute(params![id.0, folder, kind])?;
-                if taken_back == 0 {
-                    step.prepare_cached(
-                        "INSERT INTO action(message, folder, kind, is_on) VALUES (?1, ?2, ?3, ?4)",
-                    )?
-                    .execute(params![id.0, folder, kind, on])?;
-                }
-            }
+            flag(&step, *id, which, on)?;
         }
         Ok(step.commit()?)
     }
@@ -162,6 +137,41 @@ impl Store {
     }
 }
 
+pub(super) fn flag(
+    step: &Transaction<'_>,
+    id: MessageId,
+    flag: Flag,
+    on: bool,
+) -> Result<(), StoreError> {
+    let (kind, column) = names(flag);
+    let places: Vec<i64> = step
+        .prepare_cached(&format!(
+            "SELECT folder FROM placement WHERE message = ?1 AND {column} <> ?2"
+        ))?
+        .query_map(params![id.0, on], |row| row.get(0))?
+        .collect::<Result<_, _>>()?;
+    step.prepare_cached(&format!(
+        "UPDATE placement SET {column} = ?2 WHERE message = ?1"
+    ))?
+    .execute(params![id.0, on])?;
+    for folder in places {
+        // There and back is nothing.
+        let taken_back = step
+            .prepare_cached(
+                "DELETE FROM action
+                WHERE message = ?1 AND folder = ?2 AND kind = ?3 AND doing = 0",
+            )?
+            .execute(params![id.0, folder, kind])?;
+        if taken_back == 0 {
+            step.prepare_cached(
+                "INSERT INTO action(message, folder, kind, is_on) VALUES (?1, ?2, ?3, ?4)",
+            )?
+            .execute(params![id.0, folder, kind, on])?;
+        }
+    }
+    Ok(())
+}
+
 /// Puts a message into a folder before the server did.
 pub(super) fn place_before(
     step: &Transaction<'_>,
@@ -187,14 +197,16 @@ pub(super) fn place_before(
 /// Takes a message out of a folder for good. If only this computer has it there,
 /// nobody else has to know.
 pub(super) fn remove(step: &Transaction<'_>, message: i64, folder: i64) -> Result<(), StoreError> {
-    let uploading = "SELECT 1 FROM action
-        WHERE message = ?1 AND folder = ?2 AND kind = 'Append' AND doing > 0";
-    let known = "SELECT 1 FROM placement WHERE message = ?1 AND folder = ?2 AND uid > 0";
-    let there = step.prepare_cached(uploading)?.exists([message, folder])?
-        || step.prepare_cached(known)?.exists([message, folder])?;
+    let not_uploaded = "SELECT 1 FROM action
+        WHERE message = ?1 AND folder = ?2 AND kind = 'Append' AND doing = 0
+            AND NOT EXISTS (SELECT 1 FROM placement
+                WHERE message = ?1 AND folder = ?2 AND uid > 0)";
+    let only_here = step
+        .prepare_cached(not_uploaded)?
+        .exists([message, folder])?;
     step.prepare_cached("DELETE FROM action WHERE message = ?1 AND folder = ?2 AND doing = 0")?
         .execute([message, folder])?;
-    if !there {
+    if only_here {
         step.prepare_cached("DELETE FROM placement WHERE message = ?1 AND folder = ?2")?
             .execute([message, folder])?;
         return Ok(());

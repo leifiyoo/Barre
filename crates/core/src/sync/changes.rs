@@ -32,7 +32,9 @@ impl<S: MailSession> Mailbox<S> {
             let done = self.change(&waiting, place.as_ref(), progress).await;
             let reason = match done {
                 Ok(()) => None,
-                Err(SyncError::Net(NetError::Refused(reason))) => Some(reason),
+                Err(SyncError::Net(error @ (NetError::Refused(_) | NetError::MailboxFull(_)))) => {
+                    Some(error.to_string())
+                }
                 Err(error) => return Err(error),
             };
             let refusal = reason.is_some();
@@ -77,7 +79,6 @@ impl<S: MailSession> Mailbox<S> {
         progress: Progress<'_>,
     ) -> Result<(), SyncError> {
         let mut uids: Vec<u32> = waiting.messages.iter().filter_map(|one| one.uid).collect();
-        let mut arrived = false;
         let mut lost = false;
         if waiting.change != Change::Append {
             // The server may have given all messages other numbers.
@@ -89,16 +90,9 @@ impl<S: MailSession> Mailbox<S> {
         }
         if waiting.again || lost {
             self.sync_folder(&waiting.folder, progress).await?;
-            if let Some(target) = target.filter(|target| target.id != waiting.folder.id) {
-                self.sync_folder(target, progress).await?;
-            }
             let asked = waiting.clone();
             let look = move |vault: &super::Vault| Ok(vault.store().look_again(&asked)?);
-            let (uid, there) = self.vault.run(look).await?;
-            uids = uid.into_iter().collect();
-            // On Gmail everything is in "All mail" already, and moving a message
-            // there takes it out of the inbox.
-            arrived = there && target.is_some_and(|target| target.role != Some(Role::All));
+            uids = self.vault.run(look).await?;
         }
         if waiting.change == Change::Append {
             if !uids.is_empty() {
@@ -110,12 +104,12 @@ impl<S: MailSession> Mailbox<S> {
             return Ok(());
         }
         self.reopen(&waiting.folder).await?;
+        // The connection may have ended after the server did it. Everything here
+        // can be done twice. At worst a server without `MOVE` has a second copy.
         let session = &mut self.session;
         let done = match (waiting.change, target) {
             (Change::Flag(flag, on), _) => session.set_flags(&uids, only(flag), on).await,
-            (Change::Move(_), Some(target)) if !arrived => {
-                session.move_to(&uids, &target.path).await
-            }
+            (Change::Move(_), Some(target)) => session.move_to(&uids, &target.path).await,
             _ => session.expunge(&uids).await,
         };
         match done {
