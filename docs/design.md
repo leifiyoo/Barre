@@ -152,7 +152,7 @@ motion keeps the change and drops the travel.
 
 Everything works by keyboard. Text contrast at least 4.5:1. Text size and
 reduced motion are settings. Screen reader support depends on GPUI and is
-checked in milestone 1.
+checked in milestone 2.
 
 ## Copy
 
