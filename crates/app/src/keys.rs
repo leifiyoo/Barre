@@ -1,0 +1,83 @@
+//! Every action and its key. The list in the settings comes from here too.
+
+use gpui::{App, KeyBinding, actions};
+
+actions!(
+    barre,
+    [
+        Write,
+        Reply,
+        ReplyAll,
+        Forward,
+        Archive,
+        Delete,
+        Next,
+        Previous,
+        SearchMail,
+        SearchAll,
+        Send,
+        Undo,
+        OpenSettings,
+        Lock,
+        Close,
+        ToggleFlag,
+        ToggleRead,
+        Spam,
+        ToggleSidebar,
+    ]
+);
+
+/// Where single letters are shortcuts: the mail screen, unless a text field has
+/// the focus.
+const LETTERS: &str = "Mail && !Input";
+
+/// The shortcuts as the settings show them.
+#[allow(dead_code, reason = "the settings list them next")]
+pub const SHORTCUTS: [(&str, &str); 19] = [
+    ("Write", "C"),
+    ("Reply", "R"),
+    ("Reply all", "A"),
+    ("Forward", "F"),
+    ("Archive", "E"),
+    ("Delete", "Del"),
+    ("Spam", "!"),
+    ("Flag", "S"),
+    ("Mark as read or unread", "U"),
+    ("Next message", "J"),
+    ("Previous message", "K"),
+    ("Undo", "Z"),
+    ("Search mail", "/"),
+    ("Search everything", "Ctrl K"),
+    ("Send", "Ctrl Enter"),
+    ("Show or hide the sidebar", "Ctrl B"),
+    ("Settings", "Ctrl ,"),
+    ("Lock", "Ctrl L"),
+    ("Close", "Esc"),
+];
+
+pub fn bind(cx: &mut App) {
+    let letters = Some(LETTERS);
+    cx.bind_keys([
+        KeyBinding::new("c", Write, letters),
+        KeyBinding::new("r", Reply, letters),
+        KeyBinding::new("a", ReplyAll, letters),
+        KeyBinding::new("f", Forward, letters),
+        KeyBinding::new("e", Archive, letters),
+        KeyBinding::new("delete", Delete, letters),
+        KeyBinding::new("!", Spam, letters),
+        KeyBinding::new("s", ToggleFlag, letters),
+        KeyBinding::new("u", ToggleRead, letters),
+        KeyBinding::new("j", Next, letters),
+        KeyBinding::new("k", Previous, letters),
+        KeyBinding::new("down", Next, letters),
+        KeyBinding::new("up", Previous, letters),
+        KeyBinding::new("z", Undo, letters),
+        KeyBinding::new("/", SearchMail, letters),
+        KeyBinding::new("ctrl-k", SearchAll, Some("Barre")),
+        KeyBinding::new("ctrl-,", OpenSettings, Some("Barre")),
+        KeyBinding::new("ctrl-l", Lock, Some("Barre")),
+        KeyBinding::new("ctrl-b", ToggleSidebar, Some("Mail")),
+        KeyBinding::new("ctrl-enter", Send, Some("Composer")),
+        KeyBinding::new("escape", Close, Some("Barre")),
+    ]);
+}
