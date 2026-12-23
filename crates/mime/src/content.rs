@@ -142,20 +142,25 @@ fn find_pictures(blocks: &[Block], found: &mut HashSet<u32>) {
     }
 }
 
+/// About the memory that a block takes. Even an empty one costs something, and
+/// a mail can have millions of them.
 fn weight(block: &Block) -> usize {
-    let all = |blocks: &[Block]| blocks.iter().map(weight).sum::<usize>();
-    match block {
+    const EMPTY: usize = 64;
+    let all = |blocks: &[Block]| EMPTY + blocks.iter().map(weight).sum::<usize>();
+    let inner = match block {
         Block::Paragraph(spans) | Block::Heading(_, spans) => {
             let link = |span: &crate::Span| span.link.as_ref().map_or(0, |link| link.url.len());
-            spans.iter().map(|span| span.text.len() + link(span)).sum()
+            let span = |span| EMPTY + link(span) + span.text.len();
+            spans.iter().map(span).sum()
         }
         Block::List { items, .. } => items.iter().map(|item| all(item)).sum(),
         Block::Quote(inner) => all(inner),
         Block::Code(text) => text.len(),
         Block::Image(ImageRef::Remote { url, alt }) => url.len() + alt.len(),
         Block::Table(rows) => rows.iter().flatten().map(|cell| all(cell)).sum(),
-        Block::Image(_) | Block::Rule => 1,
-    }
+        Block::Image(_) | Block::Rule => 0,
+    };
+    EMPTY + inner
 }
 
 fn describe(part: &MessagePart<'_>) -> Attachment {

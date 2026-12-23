@@ -83,3 +83,17 @@ fn thousands_of_parts_end_with_a_note() {
     assert_eq!(mail.body.last(), Some(&note));
     assert!(mail.body.len() < 1_100);
 }
+
+/// Each part stays below its own limits, and each block has only one letter.
+#[test]
+fn many_small_blocks_end_with_a_note() {
+    let mut raw = b"Content-Type: multipart/mixed; boundary=x\r\n\r\n".to_vec();
+    for _ in 0..200 {
+        raw.extend_from_slice(b"--x\r\n\r\n");
+        raw.extend_from_slice(&b"> a\n\nb\n\n".repeat(1_000));
+    }
+    let mail = parse(&raw, &options()).unwrap();
+    let note = text("The rest of this message is too long to show.");
+    assert_eq!(mail.body.last(), Some(&note));
+    assert!(mail.body.len() < 50_000, "{}", mail.body.len());
+}
