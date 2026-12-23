@@ -184,6 +184,7 @@ impl<C: Connect> Core<C> {
             Report::Online(id) => {
                 self.offline.remove(&id);
                 self.tell_offline();
+                self.send_waiting(id).await;
             }
             Report::Offline(id, reason) => {
                 // Said once, not after each try.
@@ -211,6 +212,17 @@ impl<C: Connect> Core<C> {
                 self.tell_offline();
                 self.refresh_soon();
             }
+        }
+    }
+
+    /// What waited for the network goes out now.
+    async fn send_waiting(&self, id: AccountId) {
+        let back = self
+            .views
+            .run(move |views| Ok(views.store().network_back(id)?));
+        match back.await {
+            Ok(()) => self.wake_outboxes(),
+            Err(error) => self.fail(&error),
         }
     }
 

@@ -2,6 +2,7 @@ use barre_mime::{Address, Draft, DraftFile};
 
 use super::*;
 use crate::protocol::{Outgoing, Ticket, UndoSend};
+use crate::store::Delay;
 
 fn person(email: &str) -> Address {
     Address {
@@ -177,7 +178,7 @@ fn a_mail_that_waits_for_undo_is_sent_after_a_restart() {
         // The undo time is over.
         let store = setup.store();
         let next = store.next_outgoing(crate::protocol::AccountId(1)).unwrap();
-        store.send_later(next.unwrap().0, 0).unwrap();
+        store.send_later(next.unwrap().0, 0, Delay::Server).unwrap();
     }
     let _run = setup.start();
     until("sent", || setup.sent().len() == 1);
@@ -355,8 +356,12 @@ fn a_mail_is_tried_again_until_the_server_had_enough_time() {
         };
         until("it waits for the next try", || waits().is_some());
         let (id, _) = waits().unwrap();
+        // The network does not count.
         for _ in 0..8 {
-            store.send_later(id, 0).unwrap();
+            store.send_later(id, 0, Delay::Network).unwrap();
+        }
+        for _ in 0..if gives_up { 8 } else { 0 } {
+            store.send_later(id, 0, Delay::Server).unwrap();
         }
         // Another mail wakes the outbox.
         run.engine.send(Command::Send(Ticket(2), mail("Wake up")));
@@ -369,4 +374,22 @@ fn a_mail_is_tried_again_until_the_server_had_enough_time() {
             assert_eq!(store.failures().unwrap(), []);
         }
     }
+}
+
+#[test]
+fn a_mail_goes_out_as_soon_as_the_network_is_back() {
+    let setup = Setup::new(0);
+    {
+        let run = setup.ready();
+        setup.answer_sending_with(Some(NetError::Unreachable.into()));
+        run.engine.send(Command::Send(Ticket(1), mail("Visit")));
+        run.taken();
+        let store = setup.store();
+        let next = || store.next_outgoing(crate::protocol::AccountId(1)).unwrap();
+        until("a next try", || next().is_some_and(|(_, due)| due > 0));
+    }
+    setup.answer_sending_with(None);
+    let _run = setup.start();
+    // Not after the half minute that it had to wait.
+    until("sent", || setup.sent().len() == 1);
 }

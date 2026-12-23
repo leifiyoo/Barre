@@ -11,7 +11,7 @@ use super::connect::Connect;
 use super::report::Report;
 use crate::log;
 use crate::protocol::{AccountId, MessageId};
-use crate::store::{Copy, Envelope};
+use crate::store::{Copy, Delay, Envelope};
 use crate::sync::changes::now;
 use crate::sync::{Job, SyncError, Vault};
 
@@ -110,20 +110,27 @@ impl<C: Connect> Outbox<C> {
                 self.ask(Job::SyncNow);
                 Ok(())
             }
-            Err(error) if passes(&error) => {
-                log::note("a mail could not be sent yet");
-                if envelope.tries >= MOST_TRIES && matches!(error, SendError::Later(_)) {
-                    return self.failed(id, error.to_string()).await;
+            Err(error) => match delay(&error) {
+                Some(Delay::Server) if envelope.tries >= MOST_TRIES => {
+                    log::note("a mail was put off too often");
+                    self.failed(id, error.to_string()).await
                 }
-                let due = now() + pause(envelope.tries);
-                self.vault
-                    .run(move |vault| Ok(vault.store().send_later(id, due)?))
-                    .await
-            }
-            Err(error) => {
-                log::note("a mail was refused");
-                self.failed(id, error.to_string()).await
-            }
+                Some(why) => {
+                    log::note("a mail could not be sent yet");
+                    let due = now()
+                        + pause(match why {
+                            Delay::Server => envelope.tries,
+                            Delay::Network => envelope.offline,
+                        });
+                    self.vault
+                        .run(move |vault| Ok(vault.store().send_later(id, due, why)?))
+                        .await
+                }
+                None => {
+                    log::note("a mail was refused");
+                    self.failed(id, error.to_string()).await
+                }
+            },
         }
     }
 
@@ -166,13 +173,13 @@ fn recipients(envelope: &Envelope) -> Vec<String> {
     all
 }
 
-/// Trying again later can help.
-fn passes(error: &SendError) -> bool {
-    matches!(
-        error,
-        SendError::Later(_)
-            | SendError::Net(NetError::Unreachable | NetError::Timeout | NetError::Busy)
-    )
+/// Whether trying again later can help.
+fn delay(error: &SendError) -> Option<Delay> {
+    match error {
+        SendError::Later(_) | SendError::Net(NetError::Busy) => Some(Delay::Server),
+        SendError::Net(NetError::Unreachable | NetError::Timeout) => Some(Delay::Network),
+        _ => None,
+    }
 }
 
 /// Seconds until the next try: half a minute at first, 15 minutes at most.

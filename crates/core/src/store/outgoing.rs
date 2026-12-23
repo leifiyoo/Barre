@@ -22,8 +22,19 @@ use crate::protocol::{AccountId, Flag, MessageId, Role};
 pub struct Envelope {
     pub from: String,
     pub people: People,
-    /// How often it did not work.
+    /// How often the server put it off.
     pub tries: u32,
+    /// How often the server could not be reached since then.
+    pub offline: u32,
+}
+
+/// Why a mail has to wait.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Delay {
+    /// The server does not take it now.
+    Server,
+    /// There is no way to the server.
+    Network,
 }
 
 /// Who puts a mail into the sent folder of the server.
@@ -78,7 +89,7 @@ impl Store {
             return Ok(None);
         }
         let mut one = self.db.prepare_cached(
-            "SELECT o.sender, w.people, o.tries FROM outgoing o
+            "SELECT o.sender, w.people, o.tries, o.offline FROM outgoing o
             JOIN written w ON w.message = o.message WHERE o.message = ?1",
         )?;
         let envelope = one.query_row([id.0], |row| {
@@ -86,17 +97,31 @@ impl Store {
                 from: row.get(0)?,
                 people: from_json(row, 1)?,
                 tries: row.get(2)?,
+                offline: row.get(3)?,
             })
         });
         Ok(envelope.optional()?)
     }
 
     /// It was not sent, and is tried again.
-    pub fn send_later(&self, id: MessageId, due: i64) -> Result<(), StoreError> {
+    pub fn send_later(&self, id: MessageId, due: i64, why: Delay) -> Result<(), StoreError> {
+        let count = match why {
+            Delay::Server => "tries = tries + 1, offline = 0",
+            Delay::Network => "offline = offline + 1",
+        };
         self.db.execute(
-            "UPDATE outgoing SET state = 'Waiting', due = ?2, tries = tries + 1
-            WHERE message = ?1",
+            &format!("UPDATE outgoing SET state = 'Waiting', due = ?2, {count} WHERE message = ?1"),
             [id.0, due],
+        )?;
+        Ok(())
+    }
+
+    /// The server can be reached again, so nothing waits for that any longer.
+    pub fn network_back(&self, account: AccountId) -> Result<(), StoreError> {
+        self.db.execute(
+            "UPDATE outgoing SET due = 0, offline = 0 WHERE state = 'Waiting' AND offline > 0
+                AND message IN (SELECT id FROM message WHERE account = ?1)",
+            [account.0],
         )?;
         Ok(())
     }
@@ -130,7 +155,8 @@ impl Store {
     /// The user wants to send it again.
     pub fn send_again(&self, id: MessageId, due: i64) -> Result<bool, StoreError> {
         let again = self.db.execute(
-            "UPDATE outgoing SET state = 'Waiting', due = ?2, tries = 0, reason = ''
+            "UPDATE outgoing SET state = 'Waiting', due = ?2, tries = 0, offline = 0,
+                reason = ''
             WHERE message = ?1 AND state = 'Failed'",
             [id.0, due],
         )?;
