@@ -105,7 +105,7 @@ impl Opening {
         let trusts = |address: &str| trusted.iter().any(|one| one.eq_ignore_ascii_case(address));
         // What is known belongs to the sender in the list. The window shows the
         // one in the whole message.
-        let same = is_from(&message, &facts.from_address);
+        let same = is_from(&message, &facts.from_name, &facts.from_address);
         let trusted = same && trusts(&facts.from_address);
         let pictures = pictures_in(&message);
         self.emit(Event::Opened(
@@ -184,10 +184,12 @@ impl Opening {
     }
 }
 
-fn is_from(message: &Message, address: &str) -> bool {
+fn is_from(message: &Message, name: &str, address: &str) -> bool {
     let from = message.headers.from.first();
     !address.is_empty()
-        && from.is_some_and(|from| from.email.trim().to_lowercase() == address.to_lowercase())
+        && from.is_some_and(|from| {
+            from.label() == name && from.email.trim().to_lowercase() == address.to_lowercase()
+        })
 }
 
 fn pictures_in(message: &Message) -> Vec<u32> {
@@ -236,8 +238,10 @@ mod tests {
     fn a_message_from_somebody_else_than_the_list_says_is_not_trusted() {
         let mail = b"From: Mia <MIA@example.com>\r\n\r\nHi";
         let message = barre_mime::parse(mail, &ParseOptions::default()).unwrap();
-        assert!(is_from(&message, "mia@example.com"));
-        assert!(!is_from(&message, "boss@example.com"));
-        assert!(!is_from(&Message::default(), ""));
+        assert!(is_from(&message, "Mia", "mia@example.com"));
+        assert!(!is_from(&message, "Mia", "boss@example.com"));
+        // The list keeps the start of a long name, and only that was checked.
+        assert!(!is_from(&message, "Mi", "mia@example.com"));
+        assert!(!is_from(&Message::default(), "", ""));
     }
 }

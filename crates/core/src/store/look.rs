@@ -19,12 +19,12 @@ pub(super) fn look(text: &str) -> String {
 /// Whether a name shows an address that is not the one behind it, such as
 /// "mia@example.com" before `x@evil.example`.
 pub(super) fn shows_other_address(name: &str, address: &str) -> bool {
-    let name: String = name.nfkc().collect();
+    let name = name.nfkc().collect::<String>().replace('。', ".");
     let shape: String = name.chars().filter(|c| !c.is_whitespace()).collect();
     let shape: String = skeleton(&shape).collect();
     let mut hosts = shape.split('@').skip(1);
     // "Luca @ Notion" is no address.
-    if !hosts.any(|host| host.contains(['.', '。'])) {
+    if !hosts.any(|host| host.contains('.')) {
         return false;
     }
     let address: String = address.nfkc().flat_map(char::to_lowercase).collect();
@@ -77,7 +77,7 @@ mod tests {
         ];
         assert!(shows_other_address("mia@example.com", "e@xample.com"));
         // Letters that look like a dot.
-        for dot in ['\u{A4F8}', '\u{660}'] {
+        for dot in ['\u{A4F8}', '\u{660}', '。', '｡'] {
             assert!(shows_other_address(&format!("b@bank{dot}example"), real));
         }
         for name in others.into_iter().chain(["mia@example.com b@bank.example"]) {
