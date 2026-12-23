@@ -120,8 +120,9 @@ fn key_of(folder: &FolderPlace, header: &RemoteHeader) -> MessageKey {
         let name = line.get(..11);
         name.is_some_and(|name| name.eq_ignore_ascii_case(b"message-id:"))
     });
-    if !named {
-        // Two unfinished drafts can be the same in every other line.
+    // Two unfinished drafts can be the same in every other line. And without a
+    // time of arrival, a sender could make two mails the same.
+    if !named || header.received == 0 {
         hash.update(folder.id.0.to_le_bytes());
         hash.update(header.uid.to_le_bytes());
     }

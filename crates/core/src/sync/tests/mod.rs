@@ -308,3 +308,16 @@ async fn a_twin_that_arrived_at_another_time_is_a_message_of_its_own() {
     setup.mailbox().sync_all(&nothing).await.unwrap();
     assert_eq!(setup.vault.store().find("mail 9").unwrap().len(), 2);
 }
+
+#[tokio::test]
+async fn without_a_time_of_arrival_nothing_is_taken_for_the_same() {
+    let setup = Setup::new();
+    for path in ["INBOX", "Archive"] {
+        setup.fake.deliver(path, raw(9));
+        let mut server = setup.fake.lock();
+        let folder = server.folders.get_mut(path).unwrap();
+        folder.mails.get_mut(&1).unwrap().received = 0;
+    }
+    setup.mailbox().sync_all(&nothing).await.unwrap();
+    assert_eq!(setup.vault.store().find("mail 9").unwrap().len(), 2);
+}
