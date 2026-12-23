@@ -218,3 +218,27 @@ fn an_account_takes_everything_along() {
         assert_eq!(count, 1, "{table}");
     }
 }
+
+#[test]
+fn files_go_with_their_message() {
+    let (dir, mut store, account, [inbox, ..]) = mailbox();
+    let files = MailFiles::new(dir.path().join("mail"), &key(1)).unwrap();
+    let ids = store
+        .upsert_headers(inbox, &[new(1, "one"), new(2, "two")])
+        .unwrap();
+    for id in &ids {
+        files.write(*id, b"mail").unwrap();
+    }
+    let half = fs::File::create(dir.path().join("mail/01/1.new")).unwrap();
+    assert_eq!(files.sweep(&store).unwrap(), 0);
+    half.set_modified(std::time::SystemTime::now() - Duration::from_secs(4_000))
+        .unwrap();
+    drop(half);
+    store.remove_uids(inbox, &[1]).unwrap();
+    store.sweep_messages(account).unwrap();
+    assert_eq!(files.sweep(&store).unwrap(), 2);
+    assert!(files.read(ids[0]).unwrap().is_none());
+    assert!(files.read(ids[1]).unwrap().is_some());
+    store.remove_account(account).unwrap();
+    assert_eq!(files.sweep(&store).unwrap(), 1);
+}

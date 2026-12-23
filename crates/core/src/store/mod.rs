@@ -3,6 +3,7 @@
 mod accounts;
 mod bodies;
 mod error;
+mod files;
 mod folders;
 mod key;
 mod lock;
@@ -19,6 +20,7 @@ mod threads;
 pub use accounts::{NewStoredAccount, StoredLogin};
 pub use bodies::{BodyState, Location, MessageFacts};
 pub use error::StoreError;
+pub use files::MailFiles;
 pub use folders::{FolderPlace, SyncState};
 pub use key::DbKey;
 pub use messages::{MessageKey, NewMessage};

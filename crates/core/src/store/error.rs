@@ -17,6 +17,8 @@ pub enum StoreError {
     Secret(#[from] SecretError),
     #[error("The mail database cannot be opened: {0}")]
     Io(#[from] std::io::Error),
+    #[error("A stored message is damaged.")]
+    FileDamaged,
     #[error("The mail database reported an error: {0}")]
     Database(#[source] rusqlite::Error),
     #[error("Windows did not provide random numbers for a new key.")]

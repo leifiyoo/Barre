@@ -143,6 +143,13 @@ impl Store {
         Ok(())
     }
 
+    pub(super) fn has_message(&self, id: MessageId) -> Result<bool, StoreError> {
+        let mut one = self
+            .db
+            .prepare_cached("SELECT 1 FROM message WHERE id = ?1")?;
+        Ok(one.exists([id.0])?)
+    }
+
     /// Deletes messages that are in no folder any more.
     pub fn sweep_messages(&mut self, account: AccountId) -> Result<usize, StoreError> {
         let step = self.db.transaction()?;
