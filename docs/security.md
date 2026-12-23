@@ -8,15 +8,29 @@ Passwords, tokens, mail content, contacts, and the fact that a mail was opened.
 
 | Attacker | Tries |
 | --- | --- |
-| A sender | tracking pixels, phishing links, fake names, malicious HTML and attachments |
+| A sender | tracking pixels, phishing links, fake names, malicious HTML, images and attachments |
 | Someone on the network | downgrade to plaintext, fake certificates, STARTTLS injection |
 | A broken or hostile server | oversized or malformed data |
 | Someone with the disk | reading the local mail store |
+| Someone at your desk | reading mail on an unlocked computer |
 | A bad dependency | code in our build |
 
-Out of scope: malware already running as the signed-in user.
+Out of scope: malware already running as the signed-in user. It can read what
+you can read.
 
 ## Rules
+
+### Network
+
+Barre connects only to:
+
+- your mail servers
+- Google or Microsoft sign-in
+- autoconfig, while adding an account
+- the update server, if checks are on
+- what you click: a link, "Load images", "Unsubscribe"
+
+A test records every connection and fails on any other.
 
 ### Connections
 
@@ -25,6 +39,7 @@ Out of scope: malware already running as the signed-in user.
   dropped before the handshake.
 - No "ignore certificate errors" switch. A self-signed server (Proton Bridge,
   self-hosting) gets one pinned certificate per account, confirmed by the user.
+  A changed certificate stops the account and says so.
 
 ### Login
 
@@ -35,34 +50,64 @@ Out of scope: malware already running as the signed-in user.
 ### Storage
 
 - Database and attachments encrypted. The key is in the system keyring.
+- An opened attachment is written to a private temporary folder, emptied on
+  exit and on start.
 - Secrets are wiped from memory after use (`zeroize`, `secrecy`).
-- Logs contain no mail content, addresses or secrets.
+- No crash dumps. Logs contain no mail content, addresses or secrets.
+- "Delete all data" removes database, files, keys and tokens.
+
+### App lock
+
+- Optional passphrase. Argon2id derives a key that wraps the database key.
+- Locked means the database is closed and the key is wiped. Sync and
+  notifications stop.
+- Locks after idle time and when Windows locks.
+- Windows Hello may unlock later. A forgotten passphrase means reset and sync
+  again; the mail is still on the server.
+
+### Sandbox
+
+Parsing mail, sanitizing HTML and decoding images run in `barre-worker`, a
+Windows AppContainer process without network, files or keyring. A job object
+limits its memory and time. If it crashes, that message shows an error and the
+app keeps running.
+
+### Process
+
+- DLLs load from system and program folders only.
+- One instance at a time.
+- Optional: hide the window from screen capture.
 
 ### Reading mail
 
-- Opening a mail causes no network request. Remote images load only on click,
-  per sender if wanted.
+- Opening a mail causes no network request.
+- Images load on click, without cookies or referrer. The sender's server then
+  sees your IP address, and Barre says so.
 - HTML passes an allow-list sanitizer. No scripts, forms, frames or external
   CSS.
-- Links show their real domain. Flag a mismatch with the link text and
-  look-alike (punycode) domains.
-- Show SPF, DKIM and DMARC results from the provider's
-  `Authentication-Results` header.
+- Links show their real domain. A dialog opens first if the text names another
+  domain or the domain is a look-alike (punycode).
+- Tracking parameters are stripped. Only `https`, `http` and `mailto` open.
+- SPF, DKIM and DMARC results come only from the header your own provider
+  added. Headers the sender added are ignored.
+- A first mail from an address, or a known name with a new address, is marked.
 - Attachments are never opened automatically. Saved files get a safe name and
   the Windows "from the internet" mark. Programs and scripts need a second
   confirmation.
+- "Unsubscribe" uses the `List-Unsubscribe` header and only runs on click.
 
-### Sender avatars
+### Privacy
 
-Generated locally from the address. No Gravatar or favicon lookups.
+- No telemetry, no accounts with us.
+- Avatars are generated locally. No Gravatar or favicon lookups.
+- Autoconfig sends only the domain of the address, over HTTPS, to the domain
+  itself and then to the Mozilla database. The setup screen says so.
+- Notifications can hide sender and subject.
 
-### Autoconfig
-
-Only the domain of the address is sent, over HTTPS, to the domain itself and
-then to the Mozilla database. The setup screen says so.
-
-### Build
+### Build and release
 
 - `Cargo.lock` is committed. CI runs `cargo deny` and `cargo audit`.
 - Parsers that see mail or server data are fuzzed.
 - Releases and updates are signed.
+- Before a public release: an independent security review. Until then the
+  README says Barre is not audited.
