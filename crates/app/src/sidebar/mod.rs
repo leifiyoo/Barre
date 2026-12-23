@@ -16,7 +16,8 @@ use crate::layout::Panes;
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::icon_button;
-use item::{Section, entry, folder_icon};
+pub use item::folder_icon;
+use item::{Section, entry};
 
 pub const WIDTH: f32 = 220.0;
 

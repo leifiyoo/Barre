@@ -7,7 +7,7 @@ mod tests;
 use barre_core::protocol::{Command, MessageId, Row, View};
 use gpui::{
     Action, AppContext, Context, Entity, EventEmitter, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Window, div,
+    Render, SharedString, Styled, Subscription, Window, div, px,
 };
 use gpui_component::command::{Command as Palette, CommandGroup, CommandItem, CommandState};
 use gpui_component::{Icon, h_flex};
@@ -15,6 +15,7 @@ use gpui_component::{Icon, h_flex};
 use crate::keys;
 use crate::list::one_line;
 use crate::model::Model;
+use crate::sidebar::folder_icon;
 use crate::theme::{ActiveLook, IconName};
 use rank::best;
 
@@ -208,7 +209,7 @@ fn folders(model: &Model) -> Vec<Found> {
     for account in &model.accounts {
         for folder in model.folders.get(&account.id).into_iter().flatten() {
             all.push(place(
-                IconName::Folder,
+                folder_icon(folder.role).0,
                 one_line(&folder.name),
                 &account.name,
                 View::Folder(folder.id),
@@ -229,7 +230,7 @@ impl Render for CommandSearch {
                     .child(move |_, _| {
                         h_flex()
                             .w_full()
-                            .h(look.size(32.0))
+                            .h(look.size(20.0))
                             .gap_3()
                             .child(
                                 Icon::new(shown.icon)
@@ -279,6 +280,12 @@ impl Render for CommandSearch {
         for group in groups {
             palette = palette.group(group);
         }
-        div().w_full().text_size(look.text()).child(palette)
+        // The palette is square, so the dialog's corners are cut here.
+        div()
+            .w_full()
+            .rounded(px(16.0))
+            .overflow_hidden()
+            .text_size(look.text())
+            .child(palette.rounded(px(16.0)))
     }
 }
