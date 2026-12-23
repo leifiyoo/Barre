@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use barre_core::mime::{Attachment, Risk};
+use barre_core::mime::{Attachment, Risk, safe_file_name};
 use barre_core::protocol::{Command, MessageId, Opened};
 use gpui::{
     Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
@@ -69,7 +69,7 @@ impl ReaderPane {
         } else {
             size_label(file.size)
         };
-        let name = crate::list::one_line(&file.name);
+        let name = safe_file_name(&file.name);
         let clicked = file.clone();
         h_flex()
             .id(("attachment", u64::from(file.part)))
@@ -121,15 +121,15 @@ impl ReaderPane {
         cx: &mut Context<Self>,
     ) {
         if file.risk == Risk::Normal {
-            return self.choose_place(id, file.part, file.name.clone(), cx);
+            return self.choose_place(id, file.part, safe_file_name(&file.name), cx);
         }
-        let (part, name) = (file.part, file.name.clone());
+        let (part, name) = (file.part, safe_file_name(&file.name));
         let this = cx.entity().downgrade();
         window.open_alert_dialog(cx, move |dialog, _, _| {
             let (this, name) = (this.clone(), name.clone());
             dialog
                 .confirm()
-                .title("Save a program?")
+                .title(format!("Save the program {name}?"))
                 .description("It can change or read everything on this computer when it is opened.")
                 .ok_text("Save")
                 .ok_variant(ButtonVariant::Danger)

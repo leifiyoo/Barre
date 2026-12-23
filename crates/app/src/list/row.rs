@@ -1,3 +1,4 @@
+use barre_core::mime::is_bidi_control;
 use barre_core::protocol::{Density, Row};
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -158,10 +159,11 @@ fn spoken(row: &Row, date: &str) -> String {
     words.join(", ")
 }
 
-/// Text for one line: no line breaks, and no more characters than a line can
+/// Text for one line: no line breaks, nothing that turns the line around, and no more characters than a line can
 /// ever show, so that a subject of a megabyte costs nothing.
 pub fn one_line(text: &str) -> String {
     text.chars()
+        .filter(|c| !is_bidi_control(*c))
         .take(300)
         .map(|c| if c.is_control() { ' ' } else { c })
         .collect()
@@ -177,5 +179,7 @@ mod tests {
         assert_eq!(line.chars().count(), 300);
         assert!(!line.contains('\n'));
         assert_eq!(one_line("Tab\there"), "Tab here");
+        // These would turn the rest of the line around.
+        assert_eq!(one_line("Mia\u{202E}gro.live\u{2066}"), "Miagro.live");
     }
 }
