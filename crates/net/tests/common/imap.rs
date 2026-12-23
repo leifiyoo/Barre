@@ -131,14 +131,25 @@ pub async fn talk(
 ) -> std::io::Result<()> {
     let mut client = BufStream::new(client);
     client.flush().await?;
+    let mut idle = String::new();
     loop {
         let mut line = String::new();
         if client.read_line(&mut line).await? == 0 {
             return Ok(());
         }
         let line = line.trim_end();
+        if line == "DONE" {
+            client
+                .write_all(format!("{idle} OK done\r\n").as_bytes())
+                .await?;
+            client.flush().await?;
+            continue;
+        }
         let (tag, command) = line.split_once(' ').unwrap_or((line, ""));
         let mut command = command.to_owned();
+        if command == "IDLE" {
+            idle = tag.to_owned();
+        }
         let literal = command
             .strip_suffix('}')
             .and_then(|start| start.rsplit_once('{'))

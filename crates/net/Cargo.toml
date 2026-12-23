@@ -10,6 +10,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+async-channel = "2.5.0"
+async-imap = { version = "0.12.0", default-features = false, features = ["runtime-tokio"] }
+jiff = "1.1.1"
 rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 rustls-platform-verifier = "0.7.1"
 secrecy = "0.10.3"
@@ -18,6 +21,7 @@ socket2 = "0.6"
 thiserror = "2.0.23"
 tokio = { version = "1.55.0", features = ["io-util", "net", "rt", "time"] }
 tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws_lc_rs", "tls12"] }
+zeroize = "1.9.2"
 
 [dev-dependencies]
 rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs"] }
