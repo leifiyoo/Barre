@@ -8,7 +8,7 @@
 runs on its own runtime and talks to the UI over channels. Hostile input is
 parsed in a sandboxed worker. Mail is stored in one encrypted database.
 
-**Tech Stack:** Rust 1.100, `gpui` 0.3.0, `gpui-component` 1.1.0, `rusqlite`
+**Tech Stack:** Rust 1.100.1, `gpui` 0.3.0, `gpui-component` 1.1.0, `rusqlite`
 0.44 with SQLCipher and FTS5, `keyring` 4.2, later `async-imap` 0.12, `lettre`
 0.11, `mail-parser` 1.0, `ammonia` 4.2, `oauth2` 5.0, `rustls` 0.23.
 
@@ -27,29 +27,36 @@ parsed in a sandboxed worker. Mail is stored in one encrypted database.
 - Small commits, see `barre-commits`.
 - A crate is created by the first task that needs it.
 
+These apply to every milestone file. Shared names and verified library facts:
+[interfaces](2026-12-23-interfaces.md).
+
 ## Milestones
 
-Each one ends in something you can run or test. Milestone 1 is planned below.
-Each later one gets its own plan file before it starts.
+Each one ends in something you can run or test. Milestone 1 is below.
 
 | # | Milestone | Done when |
 | --- | --- | --- |
 | 1 | Foundation | Window opens, encrypted store and keyring work, CI is green |
-| 2 | UI with demo data | `--demo` shows every screen in `docs/design.md`, light and dark |
-| 3 | Messages and sandbox | Mail is parsed and sanitized in `barre-worker`; fuzzed |
-| 4 | Receive | IMAP over TLS: folders, headers, bodies, IDLE, Gmail labels |
-| 5 | Send | SMTP, drafts, outbox, undo send |
-| 6 | Accounts and lock | iCloud, app passwords, autoconfig, app lock |
-| 7 | Sign-in | Google and Microsoft |
-| 8 | Daily use | Search, conversations, command search, shortcuts, notifications, unsubscribe |
-| 9 | Hardening | Network test, process rules, quality targets, accessibility |
-| 10 | Release | Installer, signed updates, security review |
+| 2 | [UI with demo data](2026-12-23-m02-ui.md) | `--demo` shows every screen in `docs/design.md`, light and dark |
+| 3 | [Messages and sandbox](2026-12-23-m03-messages.md) | Mail is parsed and sanitized in `barre-worker`; fuzzed |
+| 4 | [Receive](2026-12-23-m04-receive.md) | IMAP over TLS: folders, headers, bodies, IDLE, Gmail labels |
+| 5 | [Send](2026-12-23-m05-send.md) | SMTP, drafts, outbox, undo send |
+| 6 | [Accounts and lock](2026-12-23-m06-accounts.md) | iCloud, app passwords, autoconfig, app lock |
+| 7 | [Sign-in](2026-12-23-m07-signin.md) | Google and Microsoft |
+| 8 | [Daily use](2026-12-23-m08-daily-use.md) | Search, conversations, notifications, unsubscribe |
+| 9 | [Hardening](2026-12-23-m09-hardening.md) | Network test, process rules, quality targets, accessibility |
+| 10 | [Release](2026-12-23-m10-release.md) | Installer, signed updates, security review |
+
+## Build requirements
+
+Rust 1.100.1, the Visual Studio C++ build tools, Strawberry Perl with
+`OPENSSL_SRC_PERL` set to its `perl.exe`, `cargo-deny`, `cargo-audit`.
 
 ## Needed from the owner
 
 | When | What |
 | --- | --- |
-| Milestone 1 | Strawberry Perl (to build SQLCipher), `cargo-audit`, a GitHub repository for CI |
+| Milestone 1 | A GitHub repository for CI |
 | Milestone 7 | Google client (`docs/google-login.md`), Microsoft Entra app registration |
 | Milestone 10 | Code signing certificate (costs money), final name |
 
@@ -85,9 +92,30 @@ Each later one gets its own plan file before it starts.
 - [ ] Pin toolchain `1.100.1` with `rustfmt` and `clippy`.
 - [ ] `cargo test --workspace && cargo clippy --workspace --all-targets`:
       both pass with no warnings. Commit.
-- [ ] Add `deny.toml`: allow MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC,
-      Zlib, Unicode-3.0; deny unknown registries and git sources.
+- [ ] Add `deny.toml` as below (tested against the planned libraries).
       `cargo deny check` passes. Commit.
+
+```toml
+[graph]
+targets = ["x86_64-pc-windows-msvc"]
+
+[advisories]
+unmaintained = "workspace"
+
+[licenses]
+allow = [
+    "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib",
+    "Unicode-3.0", "0BSD", "CC0-1.0", "BSL-1.0", "MPL-2.0",
+    "CDLA-Permissive-2.0",
+]
+exceptions = [{ name = "sqlcipher-src", allow = ["blessing", "WTFPL"] }]
+private = { ignore = true }
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+```
+
 - [ ] Add CI on `windows-latest`: `cargo fmt --check`, clippy with
       `-D warnings`, tests, `cargo deny check`, `cargo audit`. Commit.
 
@@ -150,9 +178,10 @@ fn panes_follow_the_window_width() {
       220, 360 and the rest, following `panes_for`.
 - [ ] `cargo run -p barre -- --theme light`, then `dark`: screenshot both and
       resize across 1000 and 720. Commit.
-- [ ] Spike, not committed: add `gpui-component` 1.1.0, show one text input,
-      type umlauts and use an input method. `cargo tree -d` lists one `gpui`.
-      Write the result into the spec under "Components" and commit that.
+- [ ] Add `gpui-component` 1.1.0: call `gpui_component::init`, wrap the view in
+      `Root`, show one text input. `open_window` returns a `Task`; await it.
+- [ ] Type umlauts and use an input method. Write the result into the spec
+      under "Components" and commit that.
 
 ### Task 4: Encrypted store
 
@@ -167,16 +196,15 @@ fn panes_follow_the_window_width() {
   `Store::open(path: &Path, key: &DbKey) -> Result<Store, StoreError>`;
   `StoreError::{NotReadable, Io, Database, Random}`.
 
-- [ ] Spike: build `rusqlite` with `bundled-sqlcipher-vendored-openssl` on
-      Windows. It needs Perl. If it is too painful, stop and ask the owner
-      before choosing another encryption.
+- [ ] Depend on `rusqlite` with `bundled-sqlcipher-vendored-openssl` (checked:
+      builds with Strawberry Perl, FTS5 works).
 - [ ] Write failing tests: `reopens_with_the_same_key`,
       `wrong_key_is_not_readable`, `foreign_file_is_not_readable_and_kept`,
       `content_is_not_on_disk_in_clear` (the written marker string and the
       `SQLite format 3` header are absent from the file bytes),
       `opens_in_a_folder_with_spaces_and_umlauts`, `fts5_finds_a_word`,
       `second_writer_waits` (busy timeout 5 s).
-- [ ] Implement `Store::open`: raw key pragma, WAL, `foreign_keys`, busy
+- [ ] Implement `Store::open`: `cipher_log_level = NONE`, raw key pragma, WAL, `foreign_keys`, busy
       timeout, then read one page to check the key.
 - [ ] `cargo test -p barre-core`: passes. Commit key, store and search check
       separately.
