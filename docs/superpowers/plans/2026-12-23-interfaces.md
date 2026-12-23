@@ -65,7 +65,7 @@ pub struct Draft {
 }
 pub struct DraftFile { pub name: String, pub mime: String, pub bytes: Vec<u8> }
 
-pub struct ParseOptions { pub trusted_authserv: Option<String>, pub strip_tracking: bool }
+pub struct ParseOptions { pub trusted_authserv: Vec<String>, pub strip_tracking: bool }
 pub fn parse(raw: &[u8], options: &ParseOptions) -> Result<Message, ParseError>;
 pub fn attachment(raw: &[u8], part: u32) -> Result<Vec<u8>, ParseError>;
 pub fn decode_image(bytes: &[u8]) -> Result<Bitmap, ImageError>;

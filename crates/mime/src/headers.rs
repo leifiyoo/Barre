@@ -69,18 +69,19 @@ pub enum Verdict {
     Unknown,
 }
 
-pub(crate) fn read(headers: &mail_parser::Headers<'_>, trusted: Option<&str>) -> Headers {
+pub(crate) fn read(headers: &mail_parser::Headers<'_>, trusted: &[String]) -> Headers {
     let raw = |name: &'static str| headers.all(name).map(|header| header.raw_value());
     let ids = |list: Option<TextList<'_>>| -> Vec<String> {
         let list = list.into_iter().flat_map(|list| list.iter());
         list.map(one_line).filter(|id| !id.is_empty()).collect()
     };
+    // All of them: some servers check another sender than we would show.
+    let from: Vec<_> = headers.all_from().flat_map(people).collect();
+    let results = raw("Authentication-Results");
     Headers {
         message_id: headers.message_id().map(one_line),
         in_reply_to: ids(headers.in_reply_to()).into_iter().next(),
         references: ids(headers.references()),
-        // All of them: some servers check another sender than we would show.
-        from: headers.all_from().flat_map(people).collect(),
         to: headers.all_to().flat_map(people).collect(),
         cc: headers.all_cc().flat_map(people).collect(),
         bcc: headers.all_bcc().flat_map(people).collect(),
@@ -93,7 +94,8 @@ pub(crate) fn read(headers: &mail_parser::Headers<'_>, trusted: Option<&str>) ->
         unsubscribe: raw("List-Unsubscribe")
             .next()
             .and_then(|list| unsubscribe::read(list, raw("List-Unsubscribe-Post").next())),
-        auth: auth::read(raw("Authentication-Results"), trusted),
+        auth: auth::read(results, trusted, &from),
+        from,
     }
 }
 

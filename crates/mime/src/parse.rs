@@ -9,8 +9,9 @@ pub const LARGEST_MAIL: usize = 60 * 1024 * 1024;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ParseOptions {
-    /// The name of the account's own provider in `Authentication-Results`.
-    pub trusted_authserv: Option<String>,
+    /// The names under which the account's own provider writes
+    /// `Authentication-Results`.
+    pub trusted_authserv: Vec<String>,
     /// Remove what marketing tools add to links to recognize the reader.
     pub strip_tracking: bool,
 }
@@ -28,7 +29,7 @@ pub enum ParseError {
 pub fn parse(raw: &[u8], options: &ParseOptions) -> Result<Message, ParseError> {
     let mail = read(raw)?;
     Ok(Message {
-        headers: headers::read(&mail.headers(), options.trusted_authserv.as_deref()),
+        headers: headers::read(&mail.headers(), &options.trusted_authserv),
         ..Message::default()
     })
 }

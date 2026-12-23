@@ -2,7 +2,7 @@ use barre_mime::{Address, ParseError, ParseOptions, Unsubscribe, Verdict, parse}
 
 fn options() -> ParseOptions {
     ParseOptions {
-        trusted_authserv: Some("mx.google.com".into()),
+        trusted_authserv: vec!["mx.google.com".into()],
         strip_tracking: true,
     }
 }
