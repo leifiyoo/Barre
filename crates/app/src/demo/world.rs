@@ -116,11 +116,11 @@ impl World {
             Command::Spam(ids) => self.relocate_to(&ids, "Moved to spam", Role::Spam),
             Command::Delete(ids) => self.delete(&ids),
             Command::Undo => self.undo(),
-            Command::Send(mail) => self.send(mail, Role::Sent),
-            Command::SaveDraft(mail) => self.send(mail, Role::Drafts),
+            Command::Send(ticket, mail) => self.send(mail, Some(ticket)),
+            Command::SaveDraft(mail) => self.send(mail, None),
             Command::Retry(id) => {
                 self.change(&[id], |mail| mail.folder = folder(ICLOUD, Role::Sent));
-                self.emit(Event::Notice(Notice::Sent));
+                self.emit(Event::Notice(Notice::Sent(None)));
                 self.refresh();
             }
             Command::AddAccount(new) => self.add_account(new.address),
@@ -219,7 +219,10 @@ impl World {
         }
         if !moved.is_empty() {
             self.undo = moved;
-            self.emit(Event::Undoable(done.into()));
+            self.emit(Event::Undoable {
+                what: done.into(),
+                sent: None,
+            });
         }
         self.refresh();
     }

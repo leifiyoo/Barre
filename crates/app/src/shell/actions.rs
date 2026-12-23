@@ -52,7 +52,7 @@ impl Shell {
             self.model.read(cx).send(Command::Undo);
             let start = self.undo_start.take();
             self.hide_undo(cx);
-            if let Some(start) = start {
+            if let Some((_, start)) = start {
                 self.write(*start, window, cx);
             }
         }

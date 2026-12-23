@@ -1,5 +1,5 @@
 use barre_core::mime::Risk;
-use barre_core::protocol::{Event, FolderId, MessageId, Notice, Outgoing, Role};
+use barre_core::protocol::{Event, FolderId, MessageId, Notice, Outgoing, Role, Ticket};
 
 use super::fixtures::{ICLOUD, mail, p};
 use super::world::World;
@@ -9,7 +9,13 @@ const REPLACED: FolderId = FolderId(-2);
 
 impl World {
     /// Puts a mail into the sent folder or the drafts.
-    pub(super) fn send(&mut self, outgoing: Outgoing, role: Role) {
+    /// Only a mail that is sent has a ticket.
+    pub(super) fn send(&mut self, outgoing: Outgoing, ticket: Option<Ticket>) {
+        let role = if ticket.is_some() {
+            Role::Sent
+        } else {
+            Role::Drafts
+        };
         let Outgoing {
             draft,
             parts,
@@ -54,12 +60,15 @@ impl World {
         if let Some((old, _)) = before {
             self.change(&[old], |mail| mail.folder = REPLACED);
         }
-        if role == Role::Sent {
+        if ticket.is_some() {
             self.undo = vec![(id, None)];
             self.undo
                 .extend(before.map(|(old, place)| (old, Some(place))));
-            self.emit(Event::Notice(Notice::Sent));
-            self.emit(Event::Undoable("Sent".into()));
+            self.emit(Event::Notice(Notice::Sent(ticket)));
+            self.emit(Event::Undoable {
+                what: "Sent".into(),
+                sent: ticket,
+            });
         }
         self.refresh();
     }

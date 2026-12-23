@@ -1,6 +1,7 @@
 use barre_core::mime::{Address, Draft};
 use barre_core::protocol::{
-    AccountState, Command, Engine, Event, Flag, MessageId, Notice, Outgoing, Role, Row, View,
+    AccountState, Command, Engine, Event, Flag, MessageId, Notice, Outgoing, Role, Row, Ticket,
+    View,
 };
 
 use super::fixtures::{ICLOUD, folder};
@@ -50,7 +51,7 @@ fn archive_removes_the_row_and_undo_restores_it() {
     assert!(
         events
             .iter()
-            .any(|event| matches!(event, Event::Undoable(text) if text == "Archived"))
+            .any(|event| matches!(event, Event::Undoable { what, .. } if what == "Archived"))
     );
     let after = rows(&engine, Command::Show(View::AllInboxes));
     assert!(after.iter().all(|row| row.id != id));
@@ -222,7 +223,7 @@ fn a_saved_draft_replaces_the_one_before() {
         replaces: Some(id),
         ..outgoing("Two")
     };
-    assert_eq!(rows(&engine, Command::Send(sent)).len(), before);
+    assert_eq!(rows(&engine, Command::Send(Ticket(1), sent)).len(), before);
     assert_eq!(rows(&engine, Command::Undo).len(), before + 1);
 }
 
@@ -235,7 +236,7 @@ fn a_forwarded_message_takes_its_files_along() {
         parts: vec![(source, 2)],
         ..outgoing("Fwd")
     };
-    engine.send(Command::Send(mail));
+    engine.send(Command::Send(Ticket(1), mail));
     let sent = rows(&engine, Command::Show(View::AllSent));
     assert!(
         sent.iter()

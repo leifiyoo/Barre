@@ -1,4 +1,4 @@
-use barre_core::protocol::Role;
+use barre_core::protocol::{Command, Role, Ticket};
 use gpui::{AppContext, Context, Entity, Subscription, Window};
 use jiff::tz::TimeZone;
 
@@ -27,10 +27,10 @@ impl Shell {
         let composer = cx.new(|cx| Composer::new(model, start, window, cx));
         self.writing = Some(Writing {
             _events: cx.subscribe_in(&composer, window, |this, _, event, window, cx| {
-                this.undo_start = match event {
-                    ComposerEvent::Sent(start) => Some(start.clone()),
-                    ComposerEvent::Closed => None,
-                };
+                if let ComposerEvent::Sending(ticket, start) = event {
+                    this.sending.push((*ticket, start.clone()));
+                    return;
+                }
                 this.writing = None;
                 window.focus(&this.focus, cx);
                 cx.notify();
@@ -39,6 +39,39 @@ impl Shell {
             over: self.model.read(cx).open,
         });
         cx.notify();
+    }
+
+    /// The engine took a mail. Keeps it for undo.
+    pub(super) fn sent(&mut self, ticket: Ticket, cx: &mut Context<Self>) {
+        self.undo_start = self.take_sending(ticket);
+        if let Some(writing) = &self.writing {
+            let composer = writing.composer.clone();
+            composer.update(cx, |composer, cx| composer.sent(ticket, cx));
+        }
+    }
+
+    /// The engine did not take a mail. The composer says why. If it is closed
+    /// already, the mail goes to the drafts.
+    pub(super) fn not_sent(&mut self, ticket: Ticket, reason: &str, cx: &mut Context<Self>) {
+        let Some((_, start)) = self.take_sending(ticket) else {
+            return;
+        };
+        let composer = self.writing.as_ref().map(|open| open.composer.clone());
+        let shown = composer.is_some_and(|composer| {
+            composer.update(cx, |composer, cx| composer.failed(ticket, reason, cx))
+        });
+        if !shown {
+            self.model.update(cx, |model, _| {
+                model.send(Command::SaveDraft(start.mail));
+                model.error = Some(format!("{reason} The mail is in the drafts."));
+            });
+            self.start_error_timer(cx);
+        }
+    }
+
+    fn take_sending(&mut self, ticket: Ticket) -> Option<(Ticket, Box<Start>)> {
+        let place = self.sending.iter().position(|(one, _)| *one == ticket)?;
+        Some(self.sending.remove(place))
     }
 
     /// Opening a message while writing puts the mail into the drafts.

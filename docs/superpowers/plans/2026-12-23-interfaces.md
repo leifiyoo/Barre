@@ -133,7 +133,8 @@ pub enum NewLogin { Password(SecretString), Browser }
 pub struct Servers { pub imap: ServerAddress, pub smtp: ServerAddress }
 pub struct ServerAddress { pub host: String, pub port: u16, pub start_tls: bool }
 pub enum Notice {
-    Offline, Online, SendFailed { id: MessageId, reason: String }, Sent, UnlockFailed,
+    Offline, Online, SendFailed { id: MessageId, reason: String }, Sent(Option<Ticket>),
+    NotSent { ticket: Ticket, reason: String }, UnlockFailed,
     Error(String),
 }
 pub enum View { AllInboxes, Flagged, AllSent, Outbox, Folder(FolderId), Search(String) }
@@ -148,7 +149,7 @@ pub enum Command {
     Set { ids: Vec<MessageId>, flag: Flag, on: bool },
     Move { ids: Vec<MessageId>, to: FolderId }, Archive(Vec<MessageId>),
     Delete(Vec<MessageId>), Spam(Vec<MessageId>), Undo,
-    Send(Outgoing), SaveDraft(Outgoing), SaveAttachment { id: MessageId, part: u32, to: PathBuf },
+    Send(Ticket, Outgoing), SaveDraft(Outgoing), SaveAttachment { id: MessageId, part: u32, to: PathBuf },
     Retry(MessageId), Unsubscribe(MessageId),
     AddAccount(NewAccount), UpdateAccount(Account), RemoveAccount(AccountId),
     Sync(AccountId), SetSettings(Settings), Lock, Unlock(SecretString), DeleteAllData,
@@ -159,7 +160,7 @@ pub enum Command {
 pub enum Event {
     Accounts(Vec<Account>), Folders(AccountId, Vec<Folder>), Rows(View, Vec<Row>), Found(String, Vec<Row>),
     Opened(MessageId, Box<Opened>), Image(MessageId, String, Arc<Bitmap>),
-    NewMail(Vec<Row>), Undoable(String), Settings(Settings), Locked, Unlocked,
+    NewMail(Vec<Row>), Undoable { what: String, sent: Option<Ticket> }, Settings(Settings), Locked, Unlocked,
     Notice(Notice),
 }
 pub struct Opened { pub account: AccountId, pub message: Message, pub known_sender: bool, pub images_allowed: bool }

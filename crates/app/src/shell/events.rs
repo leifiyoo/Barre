@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use barre_core::mime::Bitmap;
-use barre_core::protocol::{Command, Engine, Event, Notice};
+use barre_core::protocol::{Command, Engine, Event, Notice, UndoSend};
 use gpui::{AppContext, Context, RenderImage, Task, Window};
 use image::{Frame, RgbaImage};
 
@@ -40,7 +40,7 @@ impl Shell {
         })
     }
 
-    pub(super) fn take(
+    pub(crate) fn take(
         &mut self,
         event: Event,
         picture: Option<Arc<RenderImage>>,
@@ -49,32 +49,31 @@ impl Shell {
     ) {
         let settings_changed = matches!(event, Event::Settings(_));
         let rows = matches!(event, Event::Rows(..));
-        let undoable = matches!(event, Event::Undoable(_));
         let locks = matches!(event, Event::Locked);
         let unlocks = matches!(event, Event::Unlocked);
         let accounts = matches!(event, Event::Accounts(_));
-        if undoable {
-            // A newer step is on offer. Only a mail that is being sent keeps
-            // its text, and it hands that over when it closes.
-            self.undo_start = None;
+        let undoable = matches!(event, Event::Undoable { .. });
+        if let Event::Undoable { sent, .. } = &event {
+            if sent.is_some() && self.model.read(cx).settings.undo_send == UndoSend::Off {
+                // Undo would now stop the mail, not the step before it.
+                self.hide_undo(cx);
+                return;
+            }
+            // A newer step is on offer, so an older mail cannot come back.
+            self.undo_start
+                .take_if(|(ticket, _)| Some(*ticket) != *sent);
         }
-        if let Event::Notice(Notice::Sent) = &event
-            && let Some(writing) = &self.writing
-        {
-            writing
-                .composer
-                .update(cx, |composer, cx| composer.sent(cx));
+        match &event {
+            Event::Notice(Notice::Sent(Some(ticket))) => self.sent(*ticket, cx),
+            Event::Notice(Notice::NotSent { ticket, reason }) => {
+                self.not_sent(*ticket, reason, cx);
+            }
+            _ => {}
         }
         if let Event::Notice(Notice::Error(reason)) = &event {
             // Where the user is waiting for it. Otherwise a pill shows it.
-            let taken = match (&self.page, &self.writing) {
-                (Page::Setup(setup, _), _) => {
-                    setup.update(cx, |setup, cx| setup.failed(reason, cx))
-                }
-                (_, Some(writing)) => {
-                    let composer = &writing.composer;
-                    composer.update(cx, |composer, cx| composer.failed(reason, cx))
-                }
+            let taken = match &self.page {
+                Page::Setup(setup, _) => setup.update(cx, |setup, cx| setup.failed(reason, cx)),
                 _ => false,
             };
             if taken {

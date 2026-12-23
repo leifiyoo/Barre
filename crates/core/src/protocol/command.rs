@@ -4,7 +4,7 @@ use barre_mime::Draft;
 use secrecy::SecretString;
 
 use super::event::{Account, Flag, View};
-use super::{AccountId, FolderId, MessageId, Settings};
+use super::{AccountId, FolderId, MessageId, Settings, Ticket};
 
 /// Something the user wants done. It has no `Debug`: it can hold passwords and
 /// mail text, and neither may end up in a log.
@@ -27,7 +27,8 @@ pub enum Command {
     Spam(Vec<MessageId>),
     /// Takes back the last move, archive, delete, spam or send.
     Undo,
-    Send(Outgoing),
+    /// Answered by `Notice::Sent` or `Notice::NotSent` with the same ticket.
+    Send(Ticket, Outgoing),
     /// Sends a message from the outbox again.
     Retry(MessageId),
     SaveDraft(Outgoing),

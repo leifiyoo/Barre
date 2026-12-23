@@ -12,7 +12,7 @@ use crate::shell::tests::open;
 /// The iCloud drafts and sent folders of the demo.
 const DRAFTS: FolderId = FolderId(12);
 
-fn composer(shell: &Entity<Shell>, cx: &VisualTestContext) -> Option<Entity<Composer>> {
+pub fn composer(shell: &Entity<Shell>, cx: &VisualTestContext) -> Option<Entity<Composer>> {
     shell.read_with(cx, |shell, _| shell.composer().cloned())
 }
 
@@ -29,7 +29,7 @@ fn subjects(shell: &Entity<Shell>, cx: &mut VisualTestContext, view: View) -> Ve
     })
 }
 
-fn drafts(shell: &Entity<Shell>, cx: &mut VisualTestContext) -> Vec<String> {
+pub fn drafts(shell: &Entity<Shell>, cx: &mut VisualTestContext) -> Vec<String> {
     let folder = shell.read_with(cx, |shell, cx| {
         let model = shell.model().read(cx);
         let mut all = model.folders.values().flatten();

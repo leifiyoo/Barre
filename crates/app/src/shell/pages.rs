@@ -161,6 +161,7 @@ impl Shell {
     pub(super) fn cover(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         window.close_all_dialogs(cx);
         self.writing = None;
+        self.sending.clear();
         self.answer_later = None;
         self.hide_undo(cx);
         self.hide_error(cx);

@@ -34,6 +34,10 @@ macro_rules! ids {
 }
 ids!(AccountId, FolderId, MessageId);
 
+/// Names one `Send`, so that its answer cannot be taken for that of another.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Ticket(pub u64);
+
 /// How far back mail is stored on this computer.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum KeepOffline {

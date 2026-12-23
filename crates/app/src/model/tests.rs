@@ -71,7 +71,10 @@ fn locking_drops_all_mail_and_late_answers_stay_out() {
     let id = open_first(&mut model);
     let rows = (*model.rows).clone();
     let opened = (*model.opened.clone().unwrap()).clone();
-    model.apply(Event::Undoable("Archived".into()));
+    model.apply(Event::Undoable {
+        what: "Archived".into(),
+        sent: None,
+    });
     model.send(Command::Lock);
     settle(&mut model);
     model.apply(Event::Rows(View::AllInboxes, rows));

@@ -11,7 +11,7 @@ mod undo;
 
 use std::sync::Arc;
 
-use barre_core::protocol::{Engine, MessageId, ThemeChoice, View};
+use barre_core::protocol::{Engine, MessageId, ThemeChoice, Ticket, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
@@ -47,7 +47,9 @@ pub struct Shell {
     /// An answer to a message whose content is still on its way.
     answer_later: Option<(MessageId, Kind)>,
     /// The mail that undo brings back.
-    undo_start: Option<Box<Start>>,
+    undo_start: Option<(Ticket, Box<Start>)>,
+    /// Mails that the engine has not answered yet.
+    sending: Vec<(Ticket, Box<Start>)>,
     sidebar_hidden: bool,
     /// In a narrow window the full sidebar lies over the mail.
     sidebar_over: bool,
@@ -88,6 +90,7 @@ impl Shell {
             writing: None,
             answer_later: None,
             undo_start: None,
+            sending: Vec::new(),
             sidebar_hidden: false,
             sidebar_over: false,
             error_timer: None,

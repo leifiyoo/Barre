@@ -3,7 +3,7 @@ use std::sync::Arc;
 use barre_mime::{Address, Bitmap, Message};
 use serde::{Deserialize, Serialize};
 
-use super::{AccountId, FolderId, KeepOffline, MessageId, Settings};
+use super::{AccountId, FolderId, KeepOffline, MessageId, Settings, Ticket};
 
 /// Something the engine reports. No `Debug`, for the same reason as `Command`.
 #[derive(Clone)]
@@ -18,8 +18,13 @@ pub enum Event {
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),
     NewMail(Vec<Row>),
-    /// The last command can be taken back. The text says what it did.
-    Undoable(String),
+    /// The last command can be taken back.
+    Undoable {
+        /// What it did, such as "Archived".
+        what: String,
+        /// Set if it sent a mail.
+        sent: Option<Ticket>,
+    },
     Settings(Box<Settings>),
     Locked,
     Unlocked,
@@ -136,7 +141,13 @@ pub enum Role {
 pub enum Notice {
     Offline,
     Online,
-    Sent,
+    /// A mail was taken over for sending. Without a ticket after `Retry`.
+    Sent(Option<Ticket>),
+    /// The mail was not taken over and is stored nowhere.
+    NotSent {
+        ticket: Ticket,
+        reason: String,
+    },
     /// The message stays in the outbox.
     SendFailed {
         id: MessageId,

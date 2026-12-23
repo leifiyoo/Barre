@@ -73,7 +73,7 @@ impl Composer {
             .on_click(cx.listener(|this, _, _, cx| this.send(cx)));
         match self.phase {
             Phase::Writing => button,
-            Phase::Sending => button.loading(true),
+            Phase::Sending(_) => button.loading(true),
             Phase::Sent => button
                 .icon(Icon::new(IconName::Check))
                 .label("Sent")

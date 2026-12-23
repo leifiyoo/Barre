@@ -7,11 +7,13 @@ mod recipients;
 mod start;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod undo_tests;
 
 use std::time::Duration;
 
 use barre_core::mime::{Address, Attachment, Draft, DraftFile};
-use barre_core::protocol::{Command, Outgoing};
+use barre_core::protocol::{Command, Outgoing, Ticket};
 use gpui::{AppContext, Context, Entity, EventEmitter, SharedString, Subscription, Task, Window};
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 
@@ -26,13 +28,14 @@ const CHECK_STAYS: Duration = Duration::from_millis(600);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Phase {
     Writing,
-    Sending,
+    Sending(Ticket),
     Sent,
 }
 
 pub enum ComposerEvent {
-    /// The mail is on its way. It is handed back so that undo can reopen it.
-    Sent(Box<Start>),
+    /// Handed to the engine, with a copy so that nothing is lost if the
+    /// composer is gone before the answer comes.
+    Sending(Ticket, Box<Start>),
     Closed,
 }
 
@@ -191,33 +194,33 @@ impl Composer {
         let (mail, error) = self.collect(cx);
         self.error = error;
         if self.error.is_none() {
-            self.phase = Phase::Sending;
+            let ticket = self.model.update(cx, |model, _| model.next_ticket());
+            self.phase = Phase::Sending(ticket);
             self.start.mail = mail.clone();
-            self.model.read(cx).send(Command::Send(mail));
+            cx.emit(ComposerEvent::Sending(ticket, Box::new(self.start.clone())));
+            self.model.read(cx).send(Command::Send(ticket, mail));
         }
         cx.notify();
     }
 
     /// The engine took the mail. Shows the check for a moment.
-    pub fn sent(&mut self, cx: &mut Context<Self>) {
-        if self.phase != Phase::Sending {
+    pub fn sent(&mut self, ticket: Ticket, cx: &mut Context<Self>) {
+        if self.phase != Phase::Sending(ticket) {
             return;
         }
         self.phase = Phase::Sent;
         self.task = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(CHECK_STAYS).await;
             // Fails only when the composer is gone.
-            let _ = this.update(cx, |this, cx| {
-                cx.emit(ComposerEvent::Sent(Box::new(this.start.clone())));
-            });
+            let _ = this.update(cx, |_, cx| cx.emit(ComposerEvent::Closed));
         }));
         cx.notify();
     }
 
     /// The engine could not take the mail. Nothing written is lost.
-    /// False if this was not about the mail.
-    pub fn failed(&mut self, reason: &str, cx: &mut Context<Self>) -> bool {
-        let about_this = self.phase == Phase::Sending;
+    /// False if this was about another one.
+    pub fn failed(&mut self, ticket: Ticket, reason: &str, cx: &mut Context<Self>) -> bool {
+        let about_this = self.phase == Phase::Sending(ticket);
         if about_this {
             self.phase = Phase::Writing;
             self.error = Some(reason.to_owned());
@@ -228,18 +231,11 @@ impl Composer {
 
     /// Closes. What was written goes to the drafts.
     pub fn close(&mut self, cx: &mut Context<Self>) {
-        match self.phase {
-            Phase::Writing => {
-                if self.values(cx) != self.before {
-                    let (mail, _) = self.collect(cx);
-                    self.model.read(cx).send(Command::SaveDraft(mail));
-                }
-                cx.emit(ComposerEvent::Closed);
-            }
-            // Already with the engine: a draft would be a second copy.
-            Phase::Sending | Phase::Sent => {
-                cx.emit(ComposerEvent::Sent(Box::new(self.start.clone())));
-            }
+        // Once it is with the engine, a draft would be a second copy.
+        if self.phase == Phase::Writing && self.values(cx) != self.before {
+            let (mail, _) = self.collect(cx);
+            self.model.read(cx).send(Command::SaveDraft(mail));
         }
+        cx.emit(ComposerEvent::Closed);
     }
 }

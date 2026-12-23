@@ -33,6 +33,10 @@ impl Shell {
         &self.model
     }
 
+    pub fn push_sending(&mut self, ticket: Ticket, start: Box<Start>) {
+        self.sending.push((ticket, start));
+    }
+
     pub fn is_locked(&self) -> bool {
         self.lock.is_some()
     }
@@ -52,7 +56,10 @@ impl Shell {
     }
 
     pub fn holds_mail(&self) -> bool {
-        self.writing.is_some() || self.undo_start.is_some() || self.answer_later.is_some()
+        self.writing.is_some()
+            || !self.sending.is_empty()
+            || self.undo_start.is_some()
+            || self.answer_later.is_some()
     }
 
     pub fn composer(&self) -> Option<&Entity<crate::composer::Composer>> {

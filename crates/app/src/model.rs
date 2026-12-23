@@ -7,7 +7,7 @@ use std::sync::Arc;
 use barre_core::mime::Address;
 use barre_core::protocol::{
     Account, AccountId, Command, Engine, Event, Folder, FolderId, MessageId, Notice, Opened, Role,
-    Row, Settings, View,
+    Row, Settings, Ticket, View,
 };
 use gpui::RenderImage;
 
@@ -42,6 +42,8 @@ pub struct Model {
     pub settings: Settings,
     /// What the last command did, while it can be taken back.
     pub undoable: Option<String>,
+    /// The number of the last mail that was sent.
+    tickets: u64,
     pub offline: bool,
     /// Why messages in the outbox were not sent.
     pub failures: HashMap<MessageId, String>,
@@ -71,6 +73,7 @@ impl Model {
             unused: Vec::new(),
             settings: Settings::default(),
             undoable: None,
+            tickets: 0,
             offline: false,
             failures: HashMap::new(),
             error: None,
@@ -81,6 +84,11 @@ impl Model {
 
     pub fn send(&self, command: Command) {
         self.engine.send(command);
+    }
+
+    pub fn next_ticket(&mut self) -> Ticket {
+        self.tickets += 1;
+        Ticket(self.tickets)
     }
 
     pub fn apply(&mut self, event: Event) {
@@ -124,7 +132,7 @@ impl Model {
             Event::Rows(..) | Event::Opened(..) | Event::Image(..) => {}
             Event::Found(words, rows) => self.found = Some((words, rows)),
             Event::NewMail(_) => {}
-            Event::Undoable(what) => self.undoable = Some(what),
+            Event::Undoable { what, .. } => self.undoable = Some(what),
             Event::Settings(settings) => self.settings = *settings,
             Event::Locked => self.lock(),
             Event::Unlocked => {
@@ -140,7 +148,8 @@ impl Model {
         match notice {
             Notice::Offline => self.offline = true,
             Notice::Online => self.offline = false,
-            Notice::Sent => {}
+            // The window has the mail and deals with it.
+            Notice::Sent(_) | Notice::NotSent { .. } => {}
             Notice::SendFailed { id, reason } => {
                 self.failures.insert(id, reason);
             }
@@ -159,6 +168,8 @@ impl Model {
             settings,
             unused,
             locked: true,
+            // A late answer must not match a new mail.
+            tickets: self.tickets,
             ..Self::new(engine)
         };
     }
