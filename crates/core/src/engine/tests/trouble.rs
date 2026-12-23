@@ -1,4 +1,7 @@
+use barre_mime::{Bitmap, Message, ParseOptions};
+
 use super::*;
+use crate::sandbox::WorkerError;
 
 /// Some servers close the second connection without a word.
 #[test]
@@ -61,4 +64,54 @@ fn a_busy_server_is_left_alone_for_a_while() {
         while !run.error().contains("not on this computer") {}
     }
     assert_eq!(sign_ins(), 1);
+}
+
+/// Notes how many read at the same time.
+#[derive(Default)]
+struct Slow {
+    now: AtomicUsize,
+    most: AtomicUsize,
+}
+
+impl Reader for Slow {
+    fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError> {
+        let now = self.now.fetch_add(1, Ordering::SeqCst) + 1;
+        self.most.fetch_max(now, Ordering::SeqCst);
+        std::thread::sleep(Duration::from_millis(60));
+        self.now.fetch_sub(1, Ordering::SeqCst);
+        Plain::default().parse(raw, options)
+    }
+
+    fn attachment(&self, raw: Vec<u8>, part: u32) -> Result<Vec<u8>, WorkerError> {
+        Plain::default().attachment(raw, part)
+    }
+
+    fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
+        Plain::default().image(bytes)
+    }
+}
+
+/// Holding the arrow key opens many messages a second.
+#[test]
+fn going_through_the_list_starts_only_a_few_readers() {
+    let setup = Setup::new(20);
+    let run = setup.start();
+    let rows = run.wait("all previews", |event| match event {
+        Event::Rows(_, rows) => {
+            (rows.len() == 20 && rows.iter().all(|row| !row.preview.is_empty())).then_some(rows)
+        }
+        _ => None,
+    });
+    drop(run);
+    setup.refuse(Some(NetError::Unreachable));
+    let reader = Arc::new(Slow::default());
+    let run = setup.start_reading_with(reader.clone());
+    run.rows(20);
+    for row in &rows[..19] {
+        run.engine.send(Command::Open(row.id));
+        std::thread::sleep(Duration::from_millis(3));
+    }
+    run.opened(rows[19].id);
+    let most = reader.most.load(Ordering::SeqCst);
+    assert!((1..=3).contains(&most), "{most} at the same time");
 }

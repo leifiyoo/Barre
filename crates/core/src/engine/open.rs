@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use async_channel::Sender;
 use barre_mime::{Block, ImageRef, Message, ParseOptions};
-use tokio::sync::oneshot;
+use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot};
 
 use super::connect::Connect;
 use super::run::Core;
@@ -16,6 +16,8 @@ use crate::sync::{Job, SyncError, Vault};
 
 /// Each picture is read by a process of its own.
 const MOST_PICTURES: usize = 100;
+/// Processes that read for the window at the same time.
+pub(super) const MOST_READERS: usize = 3;
 const NOT_HERE: &str =
     "This message is not on this computer yet, and the mail server cannot be reached.";
 
@@ -34,6 +36,7 @@ impl<C: Connect> Core<C> {
                 .collect(),
             settings: self.settings.clone(),
             events: self.events.clone(),
+            readers: self.readers.clone(),
         };
         self.opening = Some(tokio::spawn(opening.run()));
     }
@@ -45,6 +48,7 @@ struct Opening {
     jobs: HashMap<AccountId, Sender<Job>>,
     settings: Settings,
     events: Sender<Event>,
+    readers: Arc<Semaphore>,
 }
 
 impl Opening {
@@ -128,8 +132,10 @@ impl Opening {
         options: ParseOptions,
     ) -> Result<Option<Result<Message, String>>, SyncError> {
         let id = self.id;
+        let turn = self.turn().await?;
         self.views
             .run(move |views| {
+                let _turn = turn;
                 let read = views.read_body(id, options)?;
                 if let Some(Ok(message)) = &read {
                     let mut store = views.store();
@@ -141,6 +147,13 @@ impl Opening {
                 Ok(read.map(|read| read.map_err(|error| error.to_string())))
             })
             .await
+    }
+
+    /// A process that started goes on after another message was opened. Going
+    /// through the list quickly would start dozens at once.
+    async fn turn(&self) -> Result<OwnedSemaphorePermit, SyncError> {
+        let turn = self.readers.clone().acquire_owned().await;
+        turn.map_err(|_| SyncError::Stopped)
     }
 
     /// Why the message is still not here after it was fetched.
@@ -170,7 +183,9 @@ impl Opening {
         };
         for part in parts {
             let raw = raw.clone();
+            let turn = self.turn().await?;
             let picture = self.views.run(move |views| {
+                let _turn = turn;
                 let reader = &views.reader;
                 let picture = reader.attachment(raw.to_vec(), part);
                 // One that is damaged stays an empty frame.

@@ -4,11 +4,13 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use async_channel::{Receiver, Sender, unbounded};
+use tokio::sync::Semaphore;
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
 
 use super::account::{Report, Runner};
 use super::connect::{Connect, server};
+use super::open::MOST_READERS;
 use super::restart::keep_running;
 use crate::log;
 use crate::protocol::{AccountId, AccountState, Command, Event, Notice, Settings, View};
@@ -56,6 +58,7 @@ pub(super) struct Core<C> {
     trouble: Option<String>,
     /// The message that is being opened. A newer one replaces it.
     pub opening: Option<JoinHandle<()>>,
+    pub readers: Arc<Semaphore>,
     /// When to show changes, if there are any.
     refresh_at: Option<Instant>,
     /// How long showing them took the last time.
@@ -99,6 +102,7 @@ impl<C: Connect> Core<C> {
             said_offline: false,
             trouble: None,
             opening: None,
+            readers: Arc::new(Semaphore::new(MOST_READERS)),
             refresh_at: None,
             effort: Duration::ZERO,
         })
