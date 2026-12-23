@@ -10,6 +10,7 @@ mod list;
 mod lock;
 mod model;
 mod motion;
+mod places;
 mod reader;
 mod settings;
 mod setup;
@@ -19,6 +20,7 @@ mod states;
 mod theme;
 mod ui;
 
+use std::io;
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -27,7 +29,10 @@ use gpui::{App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions
 use gpui_component::Root;
 
 use args::Args;
+use barre_core::engine::MailEngine;
+use barre_core::log;
 use barre_core::protocol::{Engine, Settings};
+use barre_core::secrets::SystemSecrets;
 use demo::DemoEngine;
 use shell::Shell;
 use theme::{Assets, Mode, fonts};
@@ -61,7 +66,15 @@ fn start(args: Args, failed: Arc<AtomicBool>, cx: &mut App) {
     keys::bind(cx);
     // Until the engine reports the settings.
     theme::apply(Mode::Light, &Settings::default(), 1.0, cx);
-    let engine: Arc<dyn Engine> = Arc::new(DemoEngine::new(args.state, list::now()));
+    let engine = match engine(&args) {
+        Ok(engine) => engine,
+        Err(error) => {
+            eprintln!("Barre could not start: {error}");
+            failed.store(true, Ordering::Relaxed);
+            cx.quit();
+            return;
+        }
+    };
     cx.on_window_closed(|cx, _| {
         if cx.windows().is_empty() {
             cx.quit();
@@ -95,4 +108,21 @@ fn start(args: Args, failed: Arc<AtomicBool>, cx: &mut App) {
     })
     .detach();
     cx.activate(true);
+}
+
+fn engine(args: &Args) -> io::Result<Arc<dyn Engine>> {
+    if args.demo {
+        return Ok(Arc::new(DemoEngine::new(args.state, list::now())));
+    }
+    let missing = || io::Error::other("Windows does not name a folder for its data.");
+    let places = places::places().ok_or_else(missing)?;
+    // Mail works without a log.
+    if let Some(folder) = places::log() {
+        let _ = log::start(&folder);
+    }
+    log::note(concat!("Barre ", env!("CARGO_PKG_VERSION"), " starts"));
+    Ok(Arc::new(MailEngine::start(
+        places,
+        Arc::new(SystemSecrets::new()),
+    )?))
 }
