@@ -215,12 +215,15 @@ impl Composer {
     }
 
     /// The engine could not take the mail. Nothing written is lost.
-    pub fn failed(&mut self, reason: String, cx: &mut Context<Self>) {
-        if self.phase == Phase::Sending {
+    /// False if this was not about the mail.
+    pub fn failed(&mut self, reason: &str, cx: &mut Context<Self>) -> bool {
+        let about_this = self.phase == Phase::Sending;
+        if about_this {
             self.phase = Phase::Writing;
-            self.error = Some(reason);
+            self.error = Some(reason.to_owned());
             cx.notify();
         }
+        about_this
     }
 
     /// Closes. What was written goes to the drafts.

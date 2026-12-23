@@ -3,6 +3,7 @@
 mod actions;
 mod compose;
 mod events;
+mod overlay;
 mod pages;
 #[cfg(test)]
 pub mod tests;
@@ -10,7 +11,7 @@ mod undo;
 
 use std::sync::Arc;
 
-use barre_core::protocol::{Engine, MessageId, ThemeChoice};
+use barre_core::protocol::{Engine, MessageId, ThemeChoice, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
@@ -48,6 +49,12 @@ pub struct Shell {
     /// The mail that undo brings back.
     undo_start: Option<Box<Start>>,
     sidebar_hidden: bool,
+    /// In a narrow window the full sidebar lies over the mail.
+    sidebar_over: bool,
+    /// Ends the message about an error.
+    error_timer: Option<Task<()>>,
+    /// The view the list showed, to notice a choice in the sidebar.
+    view: View,
     /// What to show once the first mail is here. From the command line.
     start: Option<Screen>,
     /// From the command line. Wins over the setting.
@@ -82,6 +89,9 @@ impl Shell {
             answer_later: None,
             undo_start: None,
             sidebar_hidden: false,
+            sidebar_over: false,
+            error_timer: None,
+            view: View::AllInboxes,
             start: Some(args.screen),
             theme: args.theme,
             system_scale,
@@ -92,6 +102,11 @@ impl Shell {
                 cx.observe_window_appearance(window, |this, window, cx| this.restyle(window, cx)),
                 cx.observe(&model, |this, _, cx| {
                     this.leave_composer(cx);
+                    let view = &this.model.read(cx).view;
+                    if *view != this.view {
+                        this.view = view.clone();
+                        this.sidebar_over = false;
+                    }
                     cx.notify();
                 }),
             ],
@@ -134,6 +149,7 @@ impl Shell {
             .child(sidebar::sidebar(&self.model, collapsed, window, cx))
             .when(panes != Panes::One || !reading, |row| row.child(list))
             .when(panes != Panes::One || reading, |row| row.child(reader))
+            .children(self.sidebar_overlay(panes, window, cx))
             .children(undo)
             .into_any_element()
     }
@@ -179,10 +195,8 @@ impl Render for Shell {
                 this.list
                     .update(cx, |list, cx| list.start_search(window, cx));
             }))
-            .on_action(cx.listener(|this, _: &keys::ToggleSidebar, _, cx| {
-                this.sidebar_hidden = !this.sidebar_hidden;
-                cx.notify();
-            }))
+            .on_action(cx.listener(Self::on_toggle_sidebar))
             .child(content)
+            .children(self.error_pill(cx))
     }
 }

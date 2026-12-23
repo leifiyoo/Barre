@@ -40,7 +40,7 @@ impl Shell {
         })
     }
 
-    fn take(
+    pub(super) fn take(
         &mut self,
         event: Event,
         picture: Option<Arc<RenderImage>>,
@@ -58,15 +58,30 @@ impl Shell {
             // its text, and it hands that over when it closes.
             self.undo_start = None;
         }
-        if let (Page::Setup(setup, _), Event::Notice(notice)) = (&self.page, &event) {
-            setup.update(cx, |setup, cx| setup.notice(notice, cx));
+        if let Event::Notice(Notice::Sent) = &event
+            && let Some(writing) = &self.writing
+        {
+            writing
+                .composer
+                .update(cx, |composer, cx| composer.sent(cx));
         }
-        if let Some(writing) = &self.writing {
-            writing.composer.update(cx, |composer, cx| match &event {
-                Event::Notice(Notice::Sent) => composer.sent(cx),
-                Event::Notice(Notice::Error(reason)) => composer.failed(reason.clone(), cx),
-                _ => {}
-            });
+        if let Event::Notice(Notice::Error(reason)) = &event {
+            // Where the user is waiting for it. Otherwise a pill shows it.
+            let taken = match (&self.page, &self.writing) {
+                (Page::Setup(setup, _), _) => {
+                    setup.update(cx, |setup, cx| setup.failed(reason, cx))
+                }
+                (_, Some(writing)) => {
+                    let composer = &writing.composer;
+                    composer.update(cx, |composer, cx| composer.failed(reason, cx))
+                }
+                _ => false,
+            };
+            if taken {
+                cx.notify();
+                return;
+            }
+            self.start_error_timer(cx);
         }
         self.model.update(cx, |model, cx| {
             match event {

@@ -78,7 +78,7 @@ fn a_refused_sign_in_keeps_the_password(cx: &mut TestAppContext) {
     let page = setup(&shell, cx).unwrap();
     page.update(cx, |page, cx| {
         page.waiting = true;
-        page.notice(&Notice::Error("The password is wrong.".into()), cx);
+        assert!(page.failed("The password is wrong.", cx));
         assert!(!page.waiting);
         assert_eq!(page.error.as_deref(), Some("The password is wrong."));
         assert_eq!(page.password.read(cx).value(), "secret");

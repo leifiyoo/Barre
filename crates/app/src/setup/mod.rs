@@ -5,7 +5,7 @@ mod servers;
 #[cfg(test)]
 mod tests;
 
-use barre_core::protocol::{Command, NewAccount, NewLogin, Notice, Servers};
+use barre_core::protocol::{Command, NewAccount, NewLogin, Servers};
 use barre_core::secrecy::SecretString;
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -183,14 +183,15 @@ impl Setup {
         cx.notify();
     }
 
-    pub fn notice(&mut self, notice: &Notice, cx: &mut Context<Self>) {
-        if self.waiting
-            && let Notice::Error(reason) = notice
-        {
+    /// False if this was not about the sign-in.
+    pub fn failed(&mut self, reason: &str, cx: &mut Context<Self>) -> bool {
+        let about_this = self.waiting;
+        if about_this {
             self.waiting = false;
-            self.error = Some(reason.clone());
+            self.error = Some(reason.to_owned());
             cx.notify();
         }
+        about_this
     }
 
     /// One step back. Leaves on the first one, if there is mail to go back to.

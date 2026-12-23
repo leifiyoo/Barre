@@ -75,6 +75,7 @@ impl Shell {
         cx: &mut Context<Self>,
     ) {
         if self.shows_mail() {
+            self.sidebar_over = false;
             self.put_away_composer(cx);
             self.open_settings(Section::Accounts, window, cx);
             window.focus(&self.focus, cx);
@@ -84,6 +85,10 @@ impl Shell {
     pub fn open_setup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let model = self.model.clone();
         let page = cx.new(|cx| Setup::new(model, window, cx));
+        self.show_setup(page, window, cx);
+    }
+
+    fn show_setup(&mut self, page: Entity<Setup>, window: &mut Window, cx: &mut Context<Self>) {
         let done = cx.subscribe_in(&page, window, |this, _, _: &SetupDone, window, cx| {
             this.show_mail(window, cx);
         });
@@ -143,6 +148,8 @@ impl Shell {
         self.writing = None;
         self.answer_later = None;
         self.hide_undo(cx);
+        self.hide_error(cx);
+        self.sidebar_over = false;
         self.page = Page::Mail;
         self.list.update(cx, |list, cx| list.end_search(window, cx));
         let model = self.model.clone();

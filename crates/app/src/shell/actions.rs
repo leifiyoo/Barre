@@ -69,6 +69,10 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if std::mem::take(&mut self.sidebar_over) {
+            cx.notify();
+            return;
+        }
         if self.close_page(window, cx) {
             return;
         }
