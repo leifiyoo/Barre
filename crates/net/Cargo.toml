@@ -12,7 +12,9 @@ workspace = true
 [dependencies]
 async-channel = "2.5.0"
 async-imap = { version = "0.12.0", default-features = false, features = ["runtime-tokio"] }
+base64 = "0.22"
 jiff = "1.1.1"
+lettre = { version = "0.11.26", default-features = false, features = ["smtp-transport", "tokio1"] }
 rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 rustls-platform-verifier = "0.7.1"
 secrecy = "0.10.3"
