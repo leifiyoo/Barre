@@ -89,6 +89,10 @@ icons! {
     Write => "note-pencil",
     XCircle => "x-circle",
     At => "at",
+    Bold => "text-b",
+    Italic => "text-italic",
+    List => "list-bullets",
+    Link => "link-simple",
 }
 
 const FOLDER: &str = "barre/";

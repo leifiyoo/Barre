@@ -5,6 +5,7 @@ mod attach;
 mod draft_tests;
 mod fields;
 mod files;
+mod marks;
 mod recipients;
 mod save;
 #[cfg(test)]
@@ -17,7 +18,7 @@ mod undo_tests;
 
 use std::time::Duration;
 
-use barre_core::mime::{Address, Attachment, Draft, DraftFile};
+use barre_core::mime::{Address, Attachment, Draft, DraftFile, to_html};
 use barre_core::protocol::{Command, Outgoing, Ticket};
 use gpui::{AppContext, Context, Entity, EventEmitter, SharedString, Subscription, Task, Window};
 use gpui_component::input::{InputEvent, InputState, TextareaState};
@@ -199,14 +200,15 @@ impl Composer {
             error = Some("Choose the address to send from.".into());
         }
         let old = &self.start.mail;
+        let text = self.text.read(cx).value().to_string();
         let draft = Draft {
             from: self.from.clone(),
             to,
             cc,
             bcc,
             subject: start::clean_subject(&self.subject.read(cx).value()),
-            text: self.text.read(cx).value().to_string(),
-            html: None,
+            html: to_html(&text),
+            text,
             in_reply_to: old.draft.in_reply_to.clone(),
             references: old.draft.references.clone(),
             files: self.files.clone(),

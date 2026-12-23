@@ -37,6 +37,10 @@ impl Shell {
         self.sending.push((ticket, start));
     }
 
+    pub fn sidebar_hidden(&self) -> bool {
+        self.sidebar_hidden
+    }
+
     pub fn is_locked(&self) -> bool {
         self.lock.is_some()
     }

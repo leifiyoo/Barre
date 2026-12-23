@@ -8,6 +8,7 @@ use gpui_component::input::{Input, InputState, Textarea};
 use gpui_component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_component::{Disableable, Icon, Sizable, h_flex, v_flex};
 
+use super::marks::Mark;
 use super::{Composer, Phase};
 use crate::keys;
 use crate::theme::{ActiveLook, IconName};
@@ -135,9 +136,14 @@ impl Render for Composer {
             .flex_none()
             .justify_between()
             .child(
-                icon_button("attach", IconName::Plus, "Attach files")
+                h_flex()
                     .ml(px(-6.0))
-                    .on_click(cx.listener(|this, _, _, cx| this.choose_files(cx))),
+                    .gap_2()
+                    .child(
+                        icon_button("attach", IconName::Plus, "Attach files")
+                            .on_click(cx.listener(|this, _, _, cx| this.choose_files(cx))),
+                    )
+                    .child(self.mark_buttons(cx)),
             )
             .debug_selector(|| "composer-actions".into())
             .child(self.send_button(cx));
@@ -188,6 +194,13 @@ impl Render for Composer {
                                 // lines it up with the labels.
                                 div()
                                     .debug_selector(|| "composer-text".into())
+                                    .key_context("MailText")
+                                    .on_action(cx.listener(|this, _: &keys::Bold, window, cx| {
+                                        this.mark(Mark::Bold, window, cx);
+                                    }))
+                                    .on_action(cx.listener(|this, _: &keys::Italic, window, cx| {
+                                        this.mark(Mark::Italic, window, cx);
+                                    }))
                                     .flex_1()
                                     .min_h(look.size(TEXT_HEIGHT))
                                     .mx(px(-10.0))
