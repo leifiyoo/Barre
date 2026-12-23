@@ -177,13 +177,26 @@ fn header(answer: &Response<'_>) -> Option<RemoteHeader> {
                 ..
             } => {
                 whole = true;
-                header.raw = data.as_deref().unwrap_or_default().to_vec();
+                header.raw = whole_lines(data.as_deref().unwrap_or_default()).to_vec();
             }
             _ => {}
         }
     }
     // Without them it is only news about flags.
     whole.then_some(header)
+}
+
+/// Without the last header if the end was cut off. Half an address is the address
+/// of somebody else.
+fn whole_lines(raw: &[u8]) -> &[u8] {
+    if raw.len() < LONGEST as usize {
+        return raw;
+    }
+    // A line that starts with a space belongs to the one before.
+    let starts = raw.windows(2).rposition(|pair| {
+        pair.first() == Some(&b'\n') && !matches!(pair.last(), Some(b' ' | b'\t'))
+    });
+    starts.and_then(|at| raw.get(..=at)).unwrap_or_default()
 }
 
 fn read_flags(names: &[impl AsRef<str>]) -> Flags {

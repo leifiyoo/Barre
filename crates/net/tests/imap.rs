@@ -157,6 +157,27 @@ async fn headers_carry_flags_size_and_date() {
     assert!(fake.saw("]<0.65536>)"));
 }
 
+/// `mia@example.com.evil.example` would look like `mia@example.com` if the cut
+/// went through the address.
+#[tokio::test]
+async fn a_line_that_was_cut_is_left_out() {
+    let start = "Subject: Hi\nTo: ";
+    let end = ",\n\tb@example.com\nFrom: Mia\n\t<mia@example.com";
+    let raw = format!(
+        "{start}{}{end}",
+        "a".repeat(64 * 1024 - start.len() - end.len())
+    );
+    let answer = format!(
+        "* 3 FETCH (UID 12 FLAGS () BODY[HEADER.FIELDS (FROM)]<0> {{{}}}\n{raw})\n{{tag}} OK done\n",
+        raw.len() + raw.matches('\n').count()
+    );
+    let (_fake, mut session) = session(Script::new().on("UID FETCH", &answer)).await;
+    let headers = session.headers(UidRange::From(1)).await.unwrap();
+    let raw = String::from_utf8(headers[0].raw.clone()).unwrap();
+    assert!(raw.starts_with("Subject: Hi") && raw.ends_with("b@example.com\r\n"));
+    assert!(!raw.contains("From"));
+}
+
 /// Otherwise a folder would look empty, and Barre would drop its mail.
 #[tokio::test]
 async fn a_refused_or_cut_answer_is_never_an_empty_one() {
