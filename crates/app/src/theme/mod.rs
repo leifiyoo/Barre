@@ -1,4 +1,11 @@
-//! Color tokens from `docs/design.md`.
+//! The look from `docs/design.md`: colors, type, icons.
+
+mod apply;
+pub mod fonts;
+mod icons;
+
+pub use apply::{ActiveLook, Look, apply, resolve};
+pub use icons::{Assets, IconName};
 
 /// Light or dark, after the system setting has been resolved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
