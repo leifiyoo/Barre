@@ -1,0 +1,89 @@
+//! What the engine shows: accounts, folders and the list.
+
+use super::connect::Connect;
+use super::run::Core;
+use crate::protocol::{Event, MessageId, Row, View};
+use crate::sync::SyncError;
+
+/// More than fits on a screen. A long list takes a moment to read, so its start
+/// comes first.
+const FIRST: usize = 200;
+
+impl<C: Connect> Core<C> {
+    pub async fn show_accounts(&mut self) {
+        let read = self.views.run(|views| {
+            let store = views.store();
+            let accounts = store.accounts()?;
+            let folders = accounts.iter().map(|account| store.folders(account.id));
+            let folders = folders.collect::<Result<Vec<_>, _>>()?;
+            Ok((accounts, folders))
+        });
+        match read.await {
+            Ok((mut accounts, folders)) => {
+                for account in &mut accounts {
+                    if let Some(problem) = self.problems.get(&account.id) {
+                        account.state = problem.clone();
+                    }
+                }
+                let ids: Vec<_> = accounts.iter().map(|account| account.id).collect();
+                self.emit(Event::Accounts(accounts));
+                for (id, folders) in ids.into_iter().zip(folders) {
+                    self.emit(Event::Folders(id, folders));
+                }
+            }
+            Err(error) => self.fail(&error),
+        }
+    }
+
+    /// Another view was chosen.
+    pub async fn show(&mut self, view: View) {
+        self.view = view;
+        match self.read_rows(FIRST).await {
+            Ok(rows) => {
+                // Two placements of one message count as one line, so this can
+                // be shorter than asked for without being the end.
+                let more = rows.len() >= FIRST / 2;
+                self.emit(Event::Rows(self.view.clone(), rows));
+                if more {
+                    self.show_rows().await;
+                }
+            }
+            Err(error) => self.fail(&error),
+        }
+    }
+
+    /// The whole view.
+    pub async fn show_rows(&self) {
+        match self.read_rows(usize::MAX >> 1).await {
+            Ok(rows) => self.emit(Event::Rows(self.view.clone(), rows)),
+            Err(error) => self.fail(&error),
+        }
+    }
+
+    async fn read_rows(&self, limit: usize) -> Result<Vec<Row>, SyncError> {
+        let view = self.view.clone();
+        self.views
+            .run(move |views| Ok(views.store().rows(&view, limit, 0)?))
+            .await
+    }
+
+    pub async fn find(&self, words: String) {
+        let asked = words.clone();
+        let found = self.views.run(move |views| Ok(views.store().find(&asked)?));
+        match found.await {
+            Ok(rows) => self.emit(Event::Found(words, rows)),
+            Err(error) => self.fail(&error),
+        }
+    }
+
+    pub async fn announce(&self, new: Vec<MessageId>) {
+        let rows = self
+            .views
+            .run(move |views| Ok(views.store().rows_of(&new)?));
+        match rows.await {
+            Ok(rows) if rows.is_empty() => {}
+            Ok(rows) => self.emit(Event::NewMail(rows)),
+            Err(error) => self.fail(&error),
+        }
+    }
+}

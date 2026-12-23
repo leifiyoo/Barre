@@ -60,7 +60,7 @@ impl<S: MailSession> Mailbox<S> {
         }
     }
 
-    async fn note(&self, id: MessageId, problem: &str) -> Result<(), SyncError> {
+    async fn note(&mut self, id: MessageId, problem: &str) -> Result<(), SyncError> {
         let problem = problem.to_owned();
         self.vault
             .run(move |vault| Ok(vault.store().set_body_problem(id, &problem)?))
