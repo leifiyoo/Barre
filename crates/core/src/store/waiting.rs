@@ -25,6 +25,8 @@ pub enum Change {
 pub struct Waiting {
     pub folder: FolderPlace,
     pub change: Change,
+    /// The connection ended the last time, so the server may have done it.
+    pub again: bool,
     pub messages: Vec<Affected>,
 }
 
@@ -44,26 +46,27 @@ impl Store {
         now: i64,
     ) -> Result<Option<Waiting>, StoreError> {
         let step = self.db.transaction()?;
-        let all: Vec<(Affected, FolderPlace, Change)> = step
+        let all: Vec<(Affected, FolderPlace, Change, bool)> = step
             .prepare_cached(
                 "SELECT a.id, a.message, f.id, f.account, f.path, f.role, a.kind, a.is_on,
                     a.target,
                     (SELECT uid FROM placement p
-                    WHERE p.message = a.message AND p.folder = a.folder AND uid > 0)
+                    WHERE p.message = a.message AND p.folder = a.folder AND uid > 0),
+                    a.doing
                 FROM action a JOIN folder f ON f.id = a.folder
                 WHERE f.account = ?1 AND a.due <= ?2 ORDER BY a.id LIMIT ?3",
             )?
             .query_map(params![account.0, now, BATCH], waiting)?
             .collect::<Result<_, _>>()?;
         let mut all = all.into_iter();
-        let Some((first, folder, change)) = all.next() else {
+        let Some((first, folder, change, again)) = all.next() else {
             return Ok(None);
         };
         let mut messages = vec![first];
-        // One draft at a time, and one whose place is unknown needs a look first.
-        if change != Change::Append && first.uid.is_some() {
-            let same = all.take_while(|(one, other, what)| {
-                *other == folder && *what == change && one.uid.is_some()
+        // One draft at a time, and others need a look first.
+        if change != Change::Append && first.uid.is_some() && !again {
+            let same = all.take_while(|(one, other, what, again)| {
+                *other == folder && *what == change && !again && one.uid.is_some()
             });
             messages.extend(same.map(|(one, ..)| one));
         }
@@ -75,6 +78,7 @@ impl Store {
         Ok(Some(Waiting {
             folder,
             change,
+            again,
             messages,
         }))
     }
@@ -87,11 +91,10 @@ impl Store {
         Ok(one.query_row([account.0], |row| row.get(0))?)
     }
 
-    /// Nobody knows how far these came when the connection ended. All of them
-    /// can be done twice.
+    /// Nobody knows how far these came when the connection ended.
     pub fn restart_changes(&self, account: AccountId) -> Result<(), StoreError> {
         self.db.execute(
-            "UPDATE action SET doing = 0
+            "UPDATE action SET doing = 2
             WHERE doing = 1 AND folder IN (SELECT id FROM folder WHERE account = ?1)",
             [account.0],
         )?;
@@ -121,6 +124,37 @@ impl Store {
             restore(&step, one.action)?;
         }
         Ok(step.commit()?)
+    }
+
+    /// Where the message of a change is on the server, as far as it is known: in
+    /// its folder, and whether it is in the target already.
+    pub fn look_again(&self, waiting: &Waiting) -> Result<(Option<u32>, bool), StoreError> {
+        let mut one = self.db.prepare_cached(
+            "SELECT uid FROM placement WHERE message = ?1 AND folder = ?2 AND uid > 0",
+        )?;
+        let Some(first) = waiting.messages.first() else {
+            return Ok((None, false));
+        };
+        let mut uid_in = |folder: FolderId| {
+            one.query_row([first.message.0, folder.0], |row| row.get(0))
+                .optional()
+        };
+        let uid = uid_in(waiting.folder.id)?;
+        Ok(match waiting.change {
+            Change::Move(to) => (uid, uid_in(to)?.is_some()),
+            _ => (uid, false),
+        })
+    }
+
+    /// The server has no room or no wish for it now. It is tried again later.
+    pub fn put_off(&self, waiting: &Waiting, until: i64) -> Result<(), StoreError> {
+        for one in &waiting.messages {
+            self.db.execute(
+                "UPDATE action SET doing = 0, due = ?2 WHERE id = ?1",
+                [one.action, until],
+            )?;
+        }
+        Ok(())
     }
 
     /// Forgets places that the server did not confirm although it was asked.
@@ -197,7 +231,7 @@ pub(super) fn restore(step: &Transaction<'_>, action: i64) -> Result<(), StoreEr
     Ok(())
 }
 
-fn waiting(row: &rusqlite::Row<'_>) -> rusqlite::Result<(Affected, FolderPlace, Change)> {
+fn waiting(row: &rusqlite::Row<'_>) -> rusqlite::Result<(Affected, FolderPlace, Change, bool)> {
     let role = match row.get_ref(5)? {
         rusqlite::types::ValueRef::Null => None,
         _ => Some(from_json(row, 5)?),
@@ -222,5 +256,5 @@ fn waiting(row: &rusqlite::Row<'_>) -> rusqlite::Result<(Affected, FolderPlace, 
         message: MessageId(row.get(1)?),
         uid: row.get(9)?,
     };
-    Ok((affected, place, change))
+    Ok((affected, place, change, row.get::<_, u8>(10)? != 0))
 }

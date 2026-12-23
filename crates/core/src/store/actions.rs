@@ -188,7 +188,7 @@ pub(super) fn place_before(
 /// nobody else has to know.
 pub(super) fn remove(step: &Transaction<'_>, message: i64, folder: i64) -> Result<(), StoreError> {
     let uploading = "SELECT 1 FROM action
-        WHERE message = ?1 AND folder = ?2 AND kind = 'Append' AND doing = 1";
+        WHERE message = ?1 AND folder = ?2 AND kind = 'Append' AND doing > 0";
     let known = "SELECT 1 FROM placement WHERE message = ?1 AND folder = ?2 AND uid > 0";
     let there = step.prepare_cached(uploading)?.exists([message, folder])?
         || step.prepare_cached(known)?.exists([message, folder])?;
@@ -230,7 +230,8 @@ fn shown_in(
     let mut one = step.prepare_cached(
         "SELECT f.id, f.account FROM placement p JOIN folder f ON f.id = p.folder
         WHERE p.message = ?1 AND p.deleted = 0
-        ORDER BY f.id IS NOT ?2, f.role IS NOT '\"Inbox\"', f.role IS '\"All\"', f.id LIMIT 1",
+        ORDER BY f.id IS NOT ?2, f.role IS NOT '\"Inbox\"',
+            f.role IS '\"All\"' OR f.role IS '\"Flagged\"', f.id LIMIT 1",
     )?;
     let place = one.query_row(params![id.0, shown.map(|folder| folder.0)], |row| {
         Ok((FolderId(row.get(0)?), row.get(1)?))

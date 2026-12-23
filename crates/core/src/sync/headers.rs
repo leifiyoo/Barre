@@ -48,6 +48,7 @@ fn store_headers(
         .zip(keys)
         .filter(|(header, _)| unknown.contains(&header.uid))
         .collect();
+    let contents: Vec<_> = new.iter().map(|(header, _)| content_of(header)).collect();
     let raw = new
         .iter_mut()
         .map(|(header, _)| std::mem::take(&mut header.raw));
@@ -55,10 +56,12 @@ fn store_headers(
     let new: Vec<_> = new
         .into_iter()
         .zip(read)
-        .map(|((header, (.., key)), headers)| NewMessage {
+        .zip(contents)
+        .map(|(((header, (.., key)), headers), content)| NewMessage {
             uid: header.uid,
             flags: header.flags,
             key,
+            content: Some(content),
             headers,
             received: header.received,
             size: header.size,
@@ -108,6 +111,14 @@ fn read_all(reader: &dyn Reader, raw: Vec<Vec<u8>>) -> Result<Vec<Headers>, Sync
     Ok(results.into_inner().unwrap_or_else(PoisonError::into_inner))
 }
 
+/// The same when the mail moved, even if the server changed its time of arrival.
+fn content_of(header: &RemoteHeader) -> MessageKey {
+    let hash = Sha256::new().chain_update(&header.raw);
+    hash.chain_update(header.size.to_le_bytes())
+        .finalize()
+        .into()
+}
+
 /// The same for the same mail in every folder. Gmail has a number for that,
 /// elsewhere the headers with their `Message-ID`, the size and the time of
 /// arrival do. A sender can repeat the first two, but not the last.
@@ -118,8 +129,7 @@ fn key_of(folder: &FolderPlace, header: &RemoteHeader) -> MessageKey {
         hash.update(id.to_le_bytes());
         return hash.finalize().into();
     }
-    hash.update(&header.raw);
-    hash.update(header.size.to_le_bytes());
+    hash.update(content_of(header));
     hash.update(header.received.to_le_bytes());
     let mut lines = header.raw.split(|byte| *byte == b'\n');
     let named = lines.any(|line| {

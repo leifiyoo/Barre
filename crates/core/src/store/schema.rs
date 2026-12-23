@@ -138,6 +138,11 @@ UPDATE account SET user = coalesce((SELECT user FROM login WHERE account = accou
 
 /// What the user wrote and did, and the server does not know yet.
 const WRITING: &str = "
+-- Made of the headers and the size as the server sent them. NULL for a mail
+-- that Barre wrote itself and no server has confirmed.
+ALTER TABLE message ADD COLUMN content BLOB;
+ALTER TABLE contact ADD COLUMN name TEXT NOT NULL DEFAULT '';
+
 -- A change to one message in one folder.
 CREATE TABLE action(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -147,7 +152,8 @@ CREATE TABLE action(
     is_on INTEGER NOT NULL DEFAULT 1,
     target INTEGER REFERENCES folder ON DELETE CASCADE,
     due INTEGER NOT NULL DEFAULT 0,
-    -- The server was asked and has not answered.
+    -- 0 waits, 1 the server was asked and has not answered, 2 it was asked and
+    -- the connection ended.
     doing INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX action_message ON action(message);
@@ -157,9 +163,7 @@ CREATE INDEX action_folder ON action(folder);
 CREATE TABLE written(
     message INTEGER PRIMARY KEY REFERENCES message ON DELETE CASCADE,
     -- All recipients as they were typed.
-    people TEXT NOT NULL,
-    -- The composer it comes from.
-    ticket INTEGER
+    people TEXT NOT NULL
 );
 
 CREATE TABLE outgoing(

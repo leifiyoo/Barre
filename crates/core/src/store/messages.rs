@@ -21,6 +21,9 @@ pub struct NewMessage {
     pub uid: u32,
     pub flags: Flags,
     pub key: MessageKey,
+    /// Its headers and size, without the time of arrival. `None` if Barre wrote
+    /// it and no server has it yet.
+    pub content: Option<MessageKey>,
     pub headers: Headers,
     /// When the server got it, in seconds since 1970.
     pub received: i64,
@@ -47,8 +50,15 @@ impl Store {
             let id = match known {
                 Some(id) => id,
                 None if let Some(id) = expected(&step, folder, message)? => {
-                    step.prepare_cached("UPDATE message SET key = ?2, size = ?3 WHERE id = ?1")?
-                        .execute(params![id, key, message.size])?;
+                    step.prepare_cached(
+                        "UPDATE message SET key = ?2, content = ?3, size = ?4 WHERE id = ?1",
+                    )?
+                    .execute(params![
+                        id,
+                        key,
+                        message.content,
+                        message.size
+                    ])?;
                     id
                 }
                 None => {
@@ -171,8 +181,12 @@ fn find(
     Ok((by_key(step, account, &own)?, own))
 }
 
-/// The message that Barre put into this folder itself, if this is the one. The
-/// server can give it another time of arrival.
+/// The message that Barre moved or wrote into this folder, if this is the one.
+/// The server can give it another time of arrival.
+///
+/// The `Message-ID` alone says nothing, because everyone who got the mail can
+/// send another one with it. It counts only for a mail of our own that is not
+/// on the server yet: its id is random and nobody has seen it.
 fn expected(
     step: &Transaction<'_>,
     folder: FolderId,
@@ -180,12 +194,22 @@ fn expected(
 ) -> Result<Option<i64>, StoreError> {
     let mut one = step.prepare_cached(
         "SELECT m.id FROM placement p JOIN message m ON m.id = p.message
-        WHERE p.folder = ?1 AND p.uid < 0 AND m.message_id = ?2",
+        WHERE p.folder = ?1 AND p.uid < 0
+            AND (m.content = ?2 OR (m.content IS NULL AND m.message_id = ?3
+                AND EXISTS (SELECT 1 FROM written WHERE message = m.id)))
+            AND NOT EXISTS (SELECT 1 FROM action a WHERE a.message = m.id AND a.doing = 0
+                AND (a.target = ?1 OR (a.folder = ?1 AND a.kind = 'Append')))
+        LIMIT 2",
     )?;
-    let found = one.query_row(params![folder.0, message.headers.message_id], |row| {
-        row.get(0)
-    });
-    Ok(found.optional()?)
+    let asked = params![folder.0, message.content, message.headers.message_id];
+    let found: Vec<i64> = one
+        .query_map(asked, |row| row.get(0))?
+        .collect::<Result<_, _>>()?;
+    // Of two, nobody knows which one it is.
+    Ok(match found.as_slice() {
+        [one] => Some(*one),
+        _ => None,
+    })
 }
 
 fn by_key(
@@ -209,8 +233,9 @@ fn insert(
     let (name, address, subject) = line_of(headers);
     step.prepare_cached(
         "INSERT INTO message(
-            account, key, thread, message_id, from_name, from_address, subject, date, size
-        ) VALUES (?1, ?2, 0, ?3, ?4, ?5, ?6, ?7, ?8)",
+            account, key, thread, message_id, from_name, from_address, subject, date, size,
+            content
+        ) VALUES (?1, ?2, 0, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
     )?
     .execute(params![
         account,
@@ -220,7 +245,8 @@ fn insert(
         address,
         subject,
         date_of(headers.date, new.received),
-        new.size
+        new.size,
+        new.content
     ])?;
     let id = step.last_insert_rowid();
     let thread = thread_of(step, account, id, headers, new.gmail_thread)?;

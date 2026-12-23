@@ -86,7 +86,7 @@ fn a_moved_message_stays_moved_while_the_server_does_not_know() {
 
 /// Some servers change the time of arrival when they move a message.
 #[test]
-fn a_moved_message_is_recognized_by_its_id() {
+fn a_moved_message_is_recognized_with_another_time_of_arrival() {
     let (_dir, mut store, account, [inbox, archive, ..]) = mailbox();
     let ids = store.upsert_headers(inbox, &[new(1, "one")]).unwrap();
     store.shift(&ids, None, ARCHIVE).unwrap();
@@ -96,9 +96,27 @@ fn a_moved_message_is_recognized_by_its_id() {
     (there.uid, there.key) = (9, [7; 32]);
     assert_eq!(store.upsert_headers(archive, &[there.clone()]).unwrap(), []);
     assert_eq!(subjects(&store, archive), ["one"]);
-    // A second one with this id is another message.
+    // A second one is another message.
     (there.uid, there.key) = (10, [8; 32]);
     assert_eq!(store.upsert_headers(archive, &[there]).unwrap().len(), 1);
+}
+
+/// Everyone who got a mail knows its `Message-ID`.
+#[test]
+fn a_mail_that_borrows_the_id_of_a_moved_one_stays_another_mail() {
+    let (_dir, mut store, account, [inbox, archive, ..]) = mailbox();
+    let ids = store.upsert_headers(inbox, &[new(1, "one")]).unwrap();
+    store.shift(&ids, None, ARCHIVE).unwrap();
+    let mut other = new(1, "Pay this");
+    (other.uid, other.key, other.content) = (9, [7; 32], Some([7; 32]));
+    // The same text, but nothing was moved yet.
+    let mut early = new(1, "one");
+    (early.uid, early.key) = (8, [6; 32]);
+    let all = [early, other];
+    assert_eq!(store.upsert_headers(archive, &all).unwrap().len(), 2);
+    let waiting = next(&mut store, account).unwrap();
+    store.change_done(&waiting).unwrap();
+    assert_eq!(subjects(&store, archive).len(), 3);
 }
 
 #[test]
