@@ -59,6 +59,10 @@ impl<C: Connect> Core<C> {
     }
 
     async fn sync_now(&mut self, id: AccountId) {
+        // It waits for the user. The same password again could lock the account.
+        if self.problems.contains_key(&id) {
+            return;
+        }
         let running = self.running.get(&id);
         if !running.is_some_and(|one| one.jobs.try_send(Job::SyncNow).is_ok()) {
             self.start(id).await;

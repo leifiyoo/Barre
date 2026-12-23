@@ -38,13 +38,15 @@ pub(super) enum Report {
     Offline(AccountId, Option<NetError>),
     /// Something on this computer keeps failing, as a sentence.
     Trouble(String),
-    /// The account stops until the user did something.
-    Stopped(AccountId, AccountState),
+    /// The account stops until the user did something. With the number of the
+    /// run.
+    Stopped(AccountId, u64, AccountState),
 }
 
 #[derive(Clone)]
 pub(super) struct Runner<C> {
     pub id: AccountId,
+    pub run: u64,
     pub server: Server,
     pub login: Login,
     /// Whole messages since then are stored.
@@ -79,7 +81,7 @@ impl<C: Connect> Runner<C> {
             }
             log::note(&format!("account {}: {}", self.id.0, log::describe(&error)));
             if let Some(state) = self.stops_with(&error) {
-                self.report(Report::Stopped(self.id, state));
+                self.report(Report::Stopped(self.id, self.run, state));
                 return;
             }
             if !matches!(error, SyncError::Net(_)) {

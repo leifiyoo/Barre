@@ -24,6 +24,8 @@ const PAUSE: Duration = Duration::from_millis(250);
 pub(super) struct Running {
     pub task: JoinHandle<()>,
     pub jobs: Sender<Job>,
+    /// Tells it apart from the tasks of this account before.
+    run: u64,
 }
 
 impl Drop for Running {
@@ -45,6 +47,7 @@ pub(super) struct Core<C> {
     pub settings: Settings,
     pub view: View,
     pub running: HashMap<AccountId, Running>,
+    runs: u64,
     /// Accounts that cannot go on without the user.
     pub problems: HashMap<AccountId, AccountState>,
     offline: HashSet<AccountId>,
@@ -90,6 +93,7 @@ impl<C: Connect> Core<C> {
             settings,
             view: View::AllInboxes,
             running: HashMap::new(),
+            runs: 0,
             problems: HashMap::new(),
             offline: HashSet::new(),
             said_offline: false,
@@ -181,7 +185,10 @@ impl<C: Connect> Core<C> {
                     self.trouble = Some(sentence);
                 }
             }
-            Report::Stopped(id, state) => {
+            // It can come late, from before the user signed in again.
+            Report::Stopped(id, run, _)
+                if self.running.get(&id).is_none_or(|one| one.run != run) => {}
+            Report::Stopped(id, _, state) => {
                 self.running.remove(&id);
                 self.offline.remove(&id);
                 self.problems.insert(id, state);
@@ -238,8 +245,11 @@ impl<C: Connect> Core<C> {
             return;
         };
         let (jobs, orders) = unbounded();
+        self.runs += 1;
+        let run = self.runs;
         let runner = Runner {
             id,
+            run,
             server: server(&servers.imap, &self.settings),
             login: login.into(),
             since: offline_since(account.keep_offline, now()),
@@ -256,7 +266,7 @@ impl<C: Connect> Core<C> {
                 let _ = reports.try_send(Report::Offline(id, None));
             },
         ));
-        self.running.insert(id, Running { task, jobs });
+        self.running.insert(id, Running { task, jobs, run });
     }
 
     pub fn stop(&mut self, id: AccountId) {

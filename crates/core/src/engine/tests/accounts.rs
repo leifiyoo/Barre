@@ -98,3 +98,14 @@ fn signing_in_again_uses_the_same_user_name() {
     }
     assert_eq!(setup.to.users.lock().unwrap()[0], "mia-login");
 }
+
+#[test]
+fn looking_for_mail_does_not_try_a_rejected_password_again() {
+    let setup = Setup::new(1);
+    setup.refuse(Some(NetError::SignInRejected));
+    let run = setup.start();
+    let account = run.state(|state| *state == AccountState::SignInExpired);
+    run.engine.send(Command::Sync(account.id));
+    std::thread::sleep(Duration::from_millis(500));
+    assert_eq!(setup.to.pins.lock().unwrap().len(), 1);
+}
