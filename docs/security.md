@@ -49,7 +49,9 @@ A test records every connection and fails on any other.
 
 ### Storage
 
-- Database and attachments encrypted. The key is in the system keyring.
+- Database and attachments encrypted. The key is in the system keyring. On a
+  work PC with a roaming profile, Windows copies that entry to the domain
+  server.
 - An opened attachment is written to a private temporary folder, emptied on
   exit and on start.
 - Secrets are wiped from memory after use (`zeroize`, `secrecy`).

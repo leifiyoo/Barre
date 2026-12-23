@@ -148,3 +148,13 @@ crates/platform  Windows calls: sandbox, lock events, screen capture
 
 Exact schema, sync batch sizes, crate versions, module layout inside each
 crate. Small decisions are made while building and written down here.
+
+Decided in milestone 1:
+
+- Store tests live inside `crates/core`, so no raw database connection has to be
+  public.
+- The database is opened through `Store::open_with_keyring`. A lock file beside
+  it (`<name>.lock`) lets one start at a time look for the key, create it and
+  create the database.
+- The keyring entry uses the default persistence of Windows Credential Manager,
+  "Enterprise".
