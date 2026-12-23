@@ -37,6 +37,8 @@ pub struct ReaderPane {
     shown: Option<MessageId>,
     /// Runs while an unread message is open. Another message replaces it.
     mark_read: Option<Task<()>>,
+    /// The dialog that asks where to save a file.
+    saving: Option<Task<()>>,
     _model: Subscription,
 }
 
@@ -51,6 +53,7 @@ impl ReaderPane {
             scroll: ScrollHandle::new(),
             shown: None,
             mark_read: None,
+            saving: None,
         }
     }
 
