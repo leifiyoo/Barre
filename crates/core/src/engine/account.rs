@@ -10,8 +10,9 @@ use tokio::sync::Notify;
 use tokio::time::{Instant, sleep, sleep_until};
 
 use super::connect::Connect;
+use super::report::Report;
 use crate::log;
-use crate::protocol::{AccountId, AccountState, MessageId, Role};
+use crate::protocol::{AccountId, AccountState, Role};
 use crate::store::FolderPlace;
 use crate::sync::{Backoff, Changes, Job, Mailbox, SyncError, Vault};
 
@@ -27,23 +28,6 @@ const ASK: Duration = Duration::from_secs(60);
 
 /// A busy server gets at least this long before the next sign-in.
 const BUSY: Duration = Duration::from_secs(2 * 60);
-
-/// What an account reports to the engine.
-pub(super) enum Report {
-    /// The lists changed.
-    Changed,
-    New(Vec<MessageId>),
-    /// The server did not want a change, with its reason.
-    Refused(String),
-    Online(AccountId),
-    /// With the reason, if the user can do something about it.
-    Offline(AccountId, Option<NetError>),
-    /// Something on this computer keeps failing, as a sentence.
-    Trouble(String),
-    /// The account stops until the user did something. With the number of the
-    /// run.
-    Stopped(AccountId, u64, AccountState),
-}
 
 #[derive(Clone)]
 pub(super) struct Runner<C> {
@@ -183,6 +167,9 @@ impl<C: Connect> Runner<C> {
     fn take(&self, changes: &Changes, announce: bool) {
         if announce && !changes.new.is_empty() {
             self.report(Report::New(changes.new.clone()));
+        }
+        for (id, reason) in &changes.unsent {
+            self.report(Report::SendFailed(*id, reason.clone()));
         }
         for reason in &changes.refused {
             self.report(Report::Refused(reason.clone()));

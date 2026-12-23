@@ -8,18 +8,16 @@ use tokio::sync::Semaphore;
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
 
-use super::account::{Report, Runner};
 use super::changes::Undo;
-use super::connect::{Connect, server};
+use super::connect::Connect;
 use super::open::MOST_READERS;
-use super::restart::keep_running;
+use super::report::Report;
 use super::vaults::vaults;
 use crate::log;
 use crate::protocol::{AccountId, AccountState, Command, Event, Notice, Settings, View};
 use crate::sandbox::Reader;
 use crate::secrets::SecretStore;
-use crate::sync::changes::now;
-use crate::sync::{Job, SyncError, Vault, offline_since};
+use crate::sync::{Job, SyncError, Vault};
 
 /// Changes that come quickly after each other are shown together.
 const PAUSE: Duration = Duration::from_millis(250);
@@ -28,8 +26,10 @@ const PAUSE: Duration = Duration::from_millis(250);
 pub(super) struct Running {
     pub task: JoinHandle<()>,
     pub jobs: Sender<Job>,
+    /// Closing it ends the task that sends, once it is done with a mail.
+    pub outbox: Sender<()>,
     /// Tells it apart from the tasks of this account before.
-    run: u64,
+    pub run: u64,
 }
 
 impl Drop for Running {
@@ -46,15 +46,15 @@ pub(super) struct Core<C> {
     pub views: Arc<Vault>,
     pub connect: C,
     pub events: Sender<Event>,
-    reports: Sender<Report>,
+    pub reports: Sender<Report>,
     heard: Receiver<Report>,
     pub settings: Settings,
     pub view: View,
     pub running: HashMap<AccountId, Running>,
-    runs: u64,
+    pub runs: u64,
     /// Accounts that cannot go on without the user.
     pub problems: HashMap<AccountId, AccountState>,
-    offline: HashSet<AccountId>,
+    pub offline: HashSet<AccountId>,
     said_offline: bool,
     /// The last trouble that the user heard of.
     trouble: Option<String>,
@@ -117,6 +117,7 @@ impl<C: Connect> Core<C> {
         self.refresh().await;
         self.start_all().await;
         self.refresh().await;
+        self.tell_failures().await;
         self.clean_up();
         loop {
             let refresh_at = self.refresh_at;
@@ -174,6 +175,10 @@ impl<C: Connect> Core<C> {
             Report::Changed => self.refresh_soon(),
             Report::New(new) => self.announce(new).await,
             Report::Refused(reason) => self.say(reason),
+            Report::SendFailed(id, reason) => {
+                self.emit(Event::Notice(Notice::SendFailed { id, reason }));
+                self.refresh_soon();
+            }
             Report::Online(id) => {
                 self.offline.remove(&id);
                 self.tell_offline();
@@ -218,69 +223,6 @@ impl<C: Connect> Core<C> {
                 false => Notice::Online,
             }));
         }
-    }
-
-    pub async fn start_all(&mut self) {
-        match self.views.run(|views| Ok(views.store().accounts()?)).await {
-            Ok(accounts) => {
-                for account in accounts {
-                    self.start(account.id).await;
-                }
-            }
-            Err(error) => self.fail(&error),
-        }
-    }
-
-    /// Starts the task of an account, or starts it again.
-    pub async fn start(&mut self, id: AccountId) {
-        self.stop(id);
-        self.problems.remove(&id);
-        let known = self
-            .views
-            .run(move |views| {
-                let store = views.store();
-                let mut accounts = store.accounts()?.into_iter();
-                let account = accounts.find(|account| account.id == id);
-                Ok((account, store.servers(id)?, store.login(id)?))
-            })
-            .await;
-        let (account, servers, login) = match known {
-            Ok((Some(account), Some(servers), login)) => (account, servers, login),
-            Ok(_) => return,
-            Err(error) => return self.fail(&error),
-        };
-        let Some(login) = login else {
-            self.problems.insert(id, AccountState::SignInExpired);
-            return;
-        };
-        let (jobs, orders) = unbounded();
-        self.runs += 1;
-        let run = self.runs;
-        let runner = Runner {
-            id,
-            run,
-            server: server(&servers.imap, &self.settings),
-            login: login.into(),
-            since: offline_since(account.keep_offline, now()),
-            vault: self.vault.clone(),
-            connect: self.connect.clone(),
-            jobs: orders,
-            reports: self.reports.clone(),
-        };
-        let reports = self.reports.clone();
-        let task = tokio::spawn(keep_running(
-            move || runner.clone().run(),
-            move || {
-                log::note("an account task ended unexpectedly, starting it again");
-                let _ = reports.try_send(Report::Offline(id, None));
-            },
-        ));
-        self.running.insert(id, Running { task, jobs, run });
-    }
-
-    pub fn stop(&mut self, id: AccountId) {
-        self.running.remove(&id);
-        self.offline.remove(&id);
     }
 
     /// Something on this computer went wrong.

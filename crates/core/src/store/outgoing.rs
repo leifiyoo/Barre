@@ -157,17 +157,19 @@ impl Store {
     }
 
     /// The server has it. The mail moves to the sent folder, and the draft that
-    /// it was goes.
-    pub fn sent(&mut self, id: MessageId, copy: Copy) -> Result<(), StoreError> {
+    /// it was goes. False if the account has no folder for a copy.
+    pub fn sent(&mut self, id: MessageId, copy: Copy) -> Result<bool, StoreError> {
         let step = self.db.transaction()?;
         finish(&step, id.0)?;
-        if let Some(folder) = folder_of(&step, id.0, Role::Sent)? {
+        let folder = folder_of(&step, id.0, Role::Sent)?;
+        if let Some(folder) = folder {
             place_before(&step, id.0, folder, None)?;
             if copy == Copy::Ours {
                 upload(&step, id.0, folder, 0)?;
             }
         }
-        Ok(step.commit()?)
+        step.commit()?;
+        Ok(folder.is_some())
     }
 
     pub fn unsure(&self, account: AccountId) -> Result<Vec<MessageId>, StoreError> {

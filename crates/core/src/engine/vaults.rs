@@ -20,6 +20,7 @@ pub fn vaults(
     let again = Store::open(&database, &key)?;
     let settings = store.settings()?;
     store.forget_tries()?;
+    store.interrupt_sending()?;
     let vault = Vault::new(store, files()?, reader.clone());
     let views = Vault::new(again, files()?, reader);
     Ok((Arc::new(vault), Arc::new(views), settings))

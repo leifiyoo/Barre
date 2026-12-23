@@ -38,6 +38,9 @@ pub enum SyncError {
     Stopped,
 }
 
+const UNSURE: &str =
+    "The connection was lost at the last moment. Barre cannot tell whether this mail was sent.";
+
 /// Everything on this computer that a sync works with.
 pub struct Vault {
     store: Mutex<Store>,
@@ -89,6 +92,8 @@ pub struct Changes {
     pub new: Vec<MessageId>,
     /// Why the server refused something that the user did.
     pub refused: Vec<String>,
+    /// Mails that may or may not have been sent, with what to tell the user.
+    pub unsent: Vec<(MessageId, String)>,
 }
 
 /// Hears about every batch, so the list fills while a sync is running.
@@ -137,12 +142,12 @@ impl<S: MailSession> Mailbox<S> {
     /// is really gone: it could have moved into one that was read earlier.
     pub async fn sync_all(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError> {
         let (account, folders) = (self.account, self.session.folders().await?);
-        let places = self
+        let (places, unsure) = self
             .vault
             .run(move |vault| {
                 let mut store = vault.store();
                 store.set_folders(account, &folders)?;
-                Ok(store.places(account)?)
+                Ok((store.places(account)?, store.unsure(account)?))
             })
             .await?;
         progress();
@@ -166,15 +171,23 @@ impl<S: MailSession> Mailbox<S> {
                 Err(error) => return Err(error),
             }
         }
-        self.vault
+        all.unsent = self
+            .vault
             .run(move |vault| {
                 let mut store = vault.store();
+                let mut unsent = Vec::new();
                 if whole {
+                    for id in unsure {
+                        if !store.settle(id, UNSURE)? {
+                            unsent.push((id, UNSURE.to_owned()));
+                        }
+                    }
                     for gone in store.sweep_messages(account)? {
                         vault.files.remove(gone);
                     }
                 }
-                Ok(store.set_synced(account)?)
+                store.set_synced(account)?;
+                Ok(unsent)
             })
             .await?;
         Ok(all)

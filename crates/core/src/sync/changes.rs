@@ -40,12 +40,13 @@ impl<S: MailSession> Mailbox<S> {
             let refusal = reason.is_some();
             let settle = move |vault: &super::Vault| {
                 let mut store = vault.store();
-                Ok(match (refusal, waiting.change) {
+                match (refusal, waiting.change) {
                     (false, _) => store.change_done(&waiting)?,
                     // What the user wrote stays here until the server has it.
                     (true, Change::Append) => store.put_off(&waiting, now() + LATER)?,
                     (true, _) => store.change_refused(&waiting)?,
-                })
+                }
+                Ok(())
             };
             self.vault.run(settle).await?;
             if let Some(reason) = reason {

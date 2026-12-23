@@ -5,8 +5,11 @@ mod changes;
 mod commands;
 mod connect;
 mod open;
+mod outbox;
+mod report;
 mod restart;
 mod run;
+mod start;
 #[cfg(test)]
 mod tests;
 mod vaults;
