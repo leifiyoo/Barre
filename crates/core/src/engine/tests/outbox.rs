@@ -334,3 +334,39 @@ fn a_draft_without_a_sender_goes_to_no_provider() {
     let next = setup.store().next_change_at(crate::protocol::AccountId(1));
     assert_eq!(next.unwrap(), None);
 }
+
+/// The server may be busy for a while, but not forever. Without a network Barre
+/// just waits.
+#[test]
+fn a_mail_is_tried_again_until_the_server_had_enough_time() {
+    for (error, gives_up) in [
+        (SendError::Later("Come back later.".into()), true),
+        (SendError::Net(NetError::Unreachable), false),
+    ] {
+        let setup = Setup::new(0);
+        let run = setup.ready();
+        setup.answer_sending_with(Some(error));
+        run.engine.send(Command::Send(Ticket(1), mail("Patience")));
+        run.taken();
+        let store = setup.store();
+        let waits = || {
+            let next = store.next_outgoing(crate::protocol::AccountId(1)).unwrap();
+            next.filter(|(_, due)| *due > crate::sync::changes::now())
+        };
+        until("it waits for the next try", || waits().is_some());
+        let (id, _) = waits().unwrap();
+        for _ in 0..8 {
+            store.send_later(id, 0).unwrap();
+        }
+        // Another mail wakes the outbox.
+        run.engine.send(Command::Send(Ticket(2), mail("Wake up")));
+        if gives_up {
+            let (failed, reason) = run.failure();
+            assert_eq!(failed, id);
+            assert!(reason.contains("Come back later."), "{reason}");
+        } else {
+            until("it waits again", || waits().is_some());
+            assert_eq!(store.failures().unwrap(), []);
+        }
+    }
+}
