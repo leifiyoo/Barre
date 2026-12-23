@@ -3,9 +3,11 @@
 mod apply;
 pub mod fonts;
 mod icons;
+mod text_scale;
 
 pub use apply::{ActiveLook, Look, apply, resolve};
 pub use icons::{Assets, IconName};
+pub use text_scale::system_text_scale;
 
 /// Light or dark, after the system setting has been resolved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

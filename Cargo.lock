@@ -486,6 +486,7 @@ dependencies = [
  "jiff 1.1.1",
  "serde_json",
  "tempfile",
+ "windows-registry",
 ]
 
 [[package]]

@@ -81,7 +81,7 @@ fn start(args: Args, failed: Arc<AtomicBool>, cx: &mut App) {
         ..Default::default()
     };
     let window = cx.open_window(options, move |window, cx| {
-        let shell = cx.new(|cx| Shell::new(engine, args, 1.0, window, cx));
+        let shell = cx.new(|cx| Shell::new(engine, args, theme::system_text_scale(), window, cx));
         cx.new(|cx| Root::new(shell, window, cx))
     });
     cx.spawn(async move |cx| {
