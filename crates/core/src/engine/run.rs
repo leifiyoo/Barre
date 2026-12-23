@@ -12,11 +12,11 @@ use super::account::{Report, Runner};
 use super::connect::{Connect, server};
 use super::open::MOST_READERS;
 use super::restart::keep_running;
+use super::vaults::vaults;
 use crate::log;
 use crate::protocol::{AccountId, AccountState, Command, Event, Notice, Settings, View};
 use crate::sandbox::Reader;
 use crate::secrets::SecretStore;
-use crate::store::{MailFiles, Store};
 use crate::sync::{Job, SyncError, Vault, offline_since};
 
 /// Changes that come quickly after each other are shown together.
@@ -74,7 +74,7 @@ impl<C: Connect> Core<C> {
         connect: C,
         events: Sender<Event>,
     ) -> Option<Self> {
-        let opened = tokio::task::spawn_blocking(move || open(data, &*secrets, reader));
+        let opened = tokio::task::spawn_blocking(move || vaults(data, &*secrets, reader));
         let opened = opened.await.unwrap_or(Err(SyncError::Stopped));
         let (vault, views, settings) = match opened {
             Ok(opened) => opened,
@@ -283,22 +283,6 @@ impl<C: Connect> Core<C> {
         log::note(&log::describe(error));
         self.say(error);
     }
-}
-
-fn open(
-    data: PathBuf,
-    secrets: &dyn SecretStore,
-    reader: Arc<dyn Reader>,
-) -> Result<(Arc<Vault>, Arc<Vault>, Settings), SyncError> {
-    let database = data.join("mail.db");
-    let (store, key) = Store::open_with_keyring(&database, secrets)?;
-    let files = || MailFiles::new(data.join("mail"), &key);
-    let again = Store::open(&database, &key)?;
-    let settings = store.settings()?;
-    store.forget_tries()?;
-    let vault = Vault::new(store, files()?, reader.clone());
-    let views = Vault::new(again, files()?, reader);
-    Ok((Arc::new(vault), Arc::new(views), settings))
 }
 
 pub(super) fn now() -> i64 {

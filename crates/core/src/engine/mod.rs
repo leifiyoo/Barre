@@ -8,6 +8,7 @@ mod restart;
 mod run;
 #[cfg(test)]
 mod tests;
+mod vaults;
 mod view;
 
 use std::io;
