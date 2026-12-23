@@ -1,0 +1,99 @@
+use super::*;
+use crate::demo::{DemoEngine, DemoState};
+
+fn model(state: DemoState) -> Model {
+    let mut model = Model::new(Arc::new(DemoEngine::new(state, 1_798_000_000)));
+    settle(&mut model);
+    model
+}
+
+fn settle(model: &mut Model) {
+    let events = model.engine.events();
+    while let Ok(event) = events.try_recv() {
+        model.apply(event);
+    }
+}
+
+fn open_first(model: &mut Model) -> MessageId {
+    let id = model.rows[0].id;
+    model.selection.click(id);
+    model.open(id);
+    settle(model);
+    id
+}
+
+#[test]
+fn the_first_view_is_all_inboxes_with_its_unread_count() {
+    let model = model(DemoState::Normal);
+    assert_eq!(model.title(), "All inboxes");
+    let unread = model.rows.iter().filter(|row| row.unread).count();
+    assert_eq!(model.unread() as usize, unread);
+}
+
+#[test]
+fn archiving_opens_the_next_message() {
+    let mut model = model(DemoState::Normal);
+    let first = open_first(&mut model);
+    let second = model.rows[1].id;
+    model.move_selection(Command::Archive);
+    settle(&mut model);
+    assert!(model.row(first).is_none());
+    assert_eq!(model.open, Some(second));
+    assert!(model.opened.is_some());
+    assert_eq!(model.undoable.as_deref(), Some("Archived"));
+}
+
+#[test]
+fn archiving_nothing_sends_nothing() {
+    let mut model = model(DemoState::Normal);
+    model.move_selection(Command::Archive);
+    settle(&mut model);
+    assert_eq!(model.undoable, None);
+}
+
+#[test]
+fn answers_for_another_view_or_message_are_ignored() {
+    let mut model = model(DemoState::Normal);
+    let id = open_first(&mut model);
+    let opened = model.opened.clone();
+    model.show(View::Flagged);
+    settle(&mut model);
+    let rows = model.rows.clone();
+    model.apply(Event::Rows(View::AllInboxes, Vec::new()));
+    assert_eq!(model.rows, rows);
+    model.apply(Event::Opened(id, Box::new((*opened.unwrap()).clone())));
+    assert!(model.opened.is_none());
+}
+
+#[test]
+fn locking_drops_all_mail_and_late_answers_stay_out() {
+    let mut model = model(DemoState::Normal);
+    let id = open_first(&mut model);
+    let rows = (*model.rows).clone();
+    let opened = (*model.opened.clone().unwrap()).clone();
+    model.apply(Event::Undoable("Archived".into()));
+    model.send(Command::Lock);
+    settle(&mut model);
+    model.apply(Event::Rows(View::AllInboxes, rows));
+    model.open = Some(id);
+    model.apply(Event::Opened(id, Box::new(opened)));
+    assert!(model.locked && model.rows.is_empty() && model.opened.is_none());
+    assert!(model.accounts.is_empty() && model.folders.is_empty());
+    assert!(model.undoable.is_none());
+    model.open = None;
+
+    model.send(Command::Unlock("".into()));
+    settle(&mut model);
+    assert!(model.locked && model.unlock_failed);
+    model.send(Command::Unlock("invented".into()));
+    settle(&mut model);
+    assert!(!model.locked && !model.unlock_failed && !model.rows.is_empty());
+}
+
+#[test]
+fn a_failed_send_keeps_its_reason() {
+    let mut model = model(DemoState::SendFailed);
+    model.show(View::Outbox);
+    settle(&mut model);
+    assert!(model.failures.contains_key(&model.rows[0].id));
+}
