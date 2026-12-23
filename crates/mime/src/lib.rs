@@ -17,6 +17,7 @@ mod parse;
 mod plain;
 mod text;
 mod unsubscribe;
+mod webp;
 
 pub use body::{
     Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, Message, Risk, Span, TableRow,

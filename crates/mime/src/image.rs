@@ -3,11 +3,11 @@
 use std::io::Cursor;
 
 use image::metadata::Orientation;
-use image::{DynamicImage, ImageDecoder, ImageReader, Limits};
+use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use crate::Bitmap;
+use crate::{Bitmap, webp};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error, Serialize, Deserialize)]
 pub enum ImageError {
@@ -34,6 +34,9 @@ pub fn decode_image(bytes: &[u8]) -> Result<Bitmap, ImageError> {
         return Err(ImageError::TooLarge);
     }
     let format = image::guess_format(bytes).map_err(|_| ImageError::Unknown)?;
+    if format == ImageFormat::WebP {
+        webp::check(bytes, MOST_PIXELS)?;
+    }
     let mut reader = ImageReader::with_format(Cursor::new(bytes), format);
     let mut limits = Limits::default();
     limits.max_alloc = Some(320 * 1024 * 1024);
@@ -73,7 +76,7 @@ fn explain(error: &image::ImageError) -> ImageError {
 
 #[cfg(test)]
 mod tests {
-    use image::{ImageFormat, Rgb, RgbImage};
+    use image::{Rgb, RgbImage};
 
     use super::*;
 
@@ -112,6 +115,37 @@ mod tests {
         assert_eq!(decode_image(&bomb).err(), Some(ImageError::TooLarge));
         let huge = vec![0; 31 * 1024 * 1024];
         assert_eq!(decode_image(&huge).err(), Some(ImageError::TooLarge));
+    }
+
+    fn chunk(name: &[u8; 4], size: u32, content: &[u8]) -> Vec<u8> {
+        [name, &size.to_le_bytes()[..], content].concat()
+    }
+
+    /// A WebP file with a header for a picture of one pixel.
+    fn webp(chunks: &[Vec<u8>]) -> Vec<u8> {
+        let header = chunk(b"VP8X", 10, &[8, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        let content = [b"WEBP".to_vec(), header, chunks.concat()].concat();
+        chunk(b"RIFF", content.len() as u32, &content)
+    }
+
+    /// WebP names the size of a picture and of its parts more than once.
+    #[test]
+    fn a_webp_file_cannot_lie_about_its_size() {
+        let mut frame = vec![0x10, 0, 0, 0x9d, 0x01, 0x2a, 0xff, 0x3f, 0xff, 0x3f];
+        frame.resize(64, 0);
+        let lossy = webp(&[chunk(b"VP8 ", 64, &frame)]);
+        assert_eq!(decode_image(&lossy).err(), Some(ImageError::TooLarge));
+        let lossless = chunk(b"VP8L", 6, &[0x2f, 0xff, 0xff, 0xff, 0x0f, 0]);
+        let large = webp(std::slice::from_ref(&lossless));
+        assert_eq!(decode_image(&large).err(), Some(ImageError::TooLarge));
+        let moving = [vec![0; 16], lossless].concat();
+        let moving = webp(&[chunk(b"ANMF", moving.len() as u32, &moving)]);
+        assert_eq!(decode_image(&moving).err(), Some(ImageError::TooLarge));
+
+        let whole = picture(1, 1, ImageFormat::WebP);
+        let extra = chunk(b"EXIF", 600 * 1024 * 1024, b"x");
+        let long = webp(&[whole[12..].to_vec(), extra]);
+        assert_eq!(decode_image(&long).err(), Some(ImageError::Damaged));
     }
 
     #[test]
