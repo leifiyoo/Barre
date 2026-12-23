@@ -7,7 +7,9 @@ use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::thread;
 use std::time::Duration;
 
-use barre_mime::{Bitmap, ImageError, Message, ParseError, ParseOptions};
+use barre_mime::{
+    Bitmap, ImageError, Message, ParseError, ParseOptions, Risk, name_risk, safe_file_name,
+};
 use barre_platform::sandbox::{Pipes, Sandboxed};
 use barre_worker::{FrameError, LARGEST_FRAME, LARGEST_MESSAGE, Request, Response, read, write};
 use thiserror::Error;
@@ -57,7 +59,7 @@ impl Worker {
 
     pub fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError> {
         match self.ask(Request::Parse { raw, options })? {
-            Response::Message(message) => Ok(*message),
+            Response::Message(message) => Ok(check_files(*message)),
             other => Err(refusal(other)),
         }
     }
@@ -97,6 +99,29 @@ impl Worker {
     }
 }
 
+/// Reads mail. Tests use one that needs no process.
+pub trait Reader: Send + Sync {
+    fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError>;
+}
+
+impl Reader for Worker {
+    fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError> {
+        self.parse(raw, options)
+    }
+}
+
+/// The worker judged the names already. A mail that took it over could claim
+/// that a program is a picture.
+fn check_files(mut message: Message) -> Message {
+    for file in &mut message.attachments {
+        file.name = safe_file_name(&file.name);
+        if name_risk(&file.name) == Risk::Executable {
+            file.risk = Risk::Executable;
+        }
+    }
+    message
+}
+
 /// An answer that does not fit the question is as bad as none.
 fn refusal(answer: Response) -> WorkerError {
     match answer {
@@ -121,4 +146,31 @@ fn talk(pipes: Pipes, request: Request) -> Result<Response, FrameError> {
     // The mail can be large, and the worker has it now.
     drop(request);
     read(&mut output, most)?.ok_or(FrameError::Damaged)
+}
+
+#[cfg(test)]
+mod tests {
+    use barre_mime::Attachment;
+
+    use super::*;
+
+    #[test]
+    fn names_from_the_worker_are_checked_again() {
+        let file = |name: &str| Attachment {
+            part: 1,
+            name: name.into(),
+            mime: "image/png".into(),
+            size: 1,
+            risk: Risk::Normal,
+        };
+        let message = check_files(Message {
+            attachments: vec![file("..\\start\\run.exe"), file("photo.png")],
+            ..Message::default()
+        });
+        let [bad, good] = message.attachments.as_slice() else {
+            panic!("a file is missing");
+        };
+        assert_eq!((bad.name.as_str(), bad.risk), ("run.exe", Risk::Executable));
+        assert_eq!((good.name.as_str(), good.risk), ("photo.png", Risk::Normal));
+    }
 }
