@@ -127,6 +127,7 @@ fn a_mail_that_was_cut_off_is_never_sent_twice() {
     let lost = send(&mut store, account, "lost");
     for id in [found, lost] {
         store.begin_sending(id).unwrap();
+        store.send_started(id).unwrap();
     }
     // Barre ends here.
     store.interrupt_sending().unwrap();
@@ -276,6 +277,49 @@ fn a_replaced_draft_does_not_come_back_after_a_refusal() {
         store.change_done(&next).unwrap();
     }
     assert_eq!(subjects(&store, &View::Folder(drafts)), [""; 0]);
+}
+
+/// The copy can show up late in the sent folder.
+#[test]
+fn a_mail_that_was_sent_after_all_leaves_the_outbox_later() {
+    let (_dir, mut store, account, [_, _, sent]) = with_drafts();
+    let id = send(&mut store, account, "late");
+    store.begin_sending(id).unwrap();
+    store.send_started(id).unwrap();
+    store.interrupt_sending().unwrap();
+    assert!(!store.settle(id, "Nobody knows.").unwrap());
+    let mut copy = new(5, "late");
+    copy.headers.message_id = Some("late@me.example".into());
+    store.upsert_headers(sent, &[copy]).unwrap();
+    // The next sync looks again, and so does a click on "Retry".
+    assert_eq!(store.unsure(account).unwrap(), [id]);
+    assert!(store.send_again(id, NOW).unwrap());
+    assert_eq!(store.next_outgoing(account).unwrap(), None);
+    assert_eq!(subjects(&store, &View::Outbox), [""; 0]);
+    assert_eq!(subjects(&store, &View::AllSent), ["late"]);
+}
+
+#[test]
+fn a_mail_whose_text_never_left_is_simply_sent_later() {
+    let (_dir, mut store, account, _) = with_drafts();
+    let id = send(&mut store, account, "Mail");
+    store.begin_sending(id).unwrap();
+    store.interrupt_sending().unwrap();
+    assert_eq!(store.unsure(account).unwrap(), []);
+    assert_eq!(store.next_outgoing(account).unwrap(), Some((id, NOW)));
+}
+
+#[test]
+fn an_unsure_mail_can_be_thrown_away() {
+    let (_dir, mut store, account, _) = with_drafts();
+    let id = send(&mut store, account, "Mail");
+    store.begin_sending(id).unwrap();
+    store.send_unsure(id).unwrap();
+    assert_eq!(store.trash_outgoing(&[id]).unwrap(), []);
+    assert_eq!(subjects(&store, &View::Outbox), [""; 0]);
+    // A sync that looked before does not bring it back.
+    assert!(!store.settle(id, "Nobody knows.").unwrap());
+    assert_eq!(store.failures().unwrap(), []);
 }
 
 /// Otherwise it could be opened there and sent a second time.

@@ -47,6 +47,9 @@ pub enum SendError {
     /// server answered.
     #[error("The connection was lost at the last moment. The mail may have been sent.")]
     Unsure,
+    /// The caller did not want it to go on.
+    #[error("Barre stopped before this mail was sent.")]
+    Stopped,
 }
 
 fn megabytes(bytes: u64) -> String {
@@ -56,12 +59,16 @@ fn megabytes(bytes: u64) -> String {
 
 /// Sends a finished mail to everybody in `to`, or to nobody. Blind copies are
 /// only in `to`.
+///
+/// `begin` runs before the server gets the text. If the caller stops after that,
+/// nobody knows whether the mail was sent. If it returns false, it is not sent.
 pub async fn send(
     server: &Server,
     login: &Login,
     from: &str,
     to: &[String],
     raw: &[u8],
+    begin: impl Future<Output = bool>,
 ) -> Result<(), SendError> {
     let recipients: Vec<_> = to.iter().map(|to| address(to)).collect::<Result<_, _>>()?;
     let from = address(from)?;
@@ -89,6 +96,9 @@ pub async fn send(
             },
             other => other,
         })?;
+    }
+    if !begin.await {
+        return Err(SendError::Stopped);
     }
     let ready = step(STEP, connection.command(Data)).await?;
     if !ready.has_code(354) {

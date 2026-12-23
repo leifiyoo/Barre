@@ -63,10 +63,12 @@ impl<C: Connect> Core<C> {
             reports: self.reports.clone(),
         };
         // It ends by itself after `outbox` is dropped.
-        drop(tokio::spawn(keep_running(
-            move || sender.clone().run(),
-            || log::note("the outbox ended unexpectedly, starting it again"),
-        )));
+        let busy = self.busy.clone();
+        drop(tokio::spawn(async move {
+            let broke = || log::note("the outbox ended unexpectedly, starting it again");
+            keep_running(move || sender.clone().run(), broke).await;
+            drop(busy);
+        }));
         self.runs += 1;
         let run = self.runs;
         let runner = Runner {

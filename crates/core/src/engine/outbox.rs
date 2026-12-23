@@ -86,7 +86,14 @@ impl<C: Connect> Outbox<C> {
         let to = recipients(&envelope);
         let sent = self
             .connect
-            .smtp(&self.server, &self.login, &envelope.from, &to, &raw)
+            .smtp(
+                &self.server,
+                &self.login,
+                &envelope.from,
+                &to,
+                &raw,
+                self.begin(id),
+            )
             .await;
         let copy = self.copy;
         match sent {
@@ -134,6 +141,19 @@ impl<C: Connect> Outbox<C> {
         }
     }
 
+    /// Writes down that the server gets the text now. False if that did not work:
+    /// then it must not get it.
+    async fn begin(&self, id: MessageId) -> bool {
+        let noted = self
+            .vault
+            .run(move |vault| Ok(vault.store().send_started(id)?))
+            .await;
+        if let Err(error) = &noted {
+            self.trouble(error);
+        }
+        noted.is_ok()
+    }
+
     async fn failed(&self, id: MessageId, reason: String) -> Result<(), SyncError> {
         self.vault
             .run(move |vault| Ok(vault.store().send_failed(id, &reason)?))
@@ -177,7 +197,9 @@ fn recipients(envelope: &Envelope) -> Vec<String> {
 fn delay(error: &SendError) -> Option<Delay> {
     match error {
         SendError::Later(_) | SendError::Net(NetError::Busy) => Some(Delay::Server),
-        SendError::Net(NetError::Unreachable | NetError::Timeout) => Some(Delay::Network),
+        SendError::Net(NetError::Unreachable | NetError::Timeout) | SendError::Stopped => {
+            Some(Delay::Network)
+        }
         _ => None,
     }
 }

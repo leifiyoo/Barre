@@ -44,6 +44,8 @@ struct Outbox {
     refuse: Option<SendError>,
     /// It keeps a copy even if the answer gets lost.
     keeps: bool,
+    /// How long it takes until it wants the text, and until it answers.
+    slow: [Duration; 2],
 }
 
 /// Counts the connections that are open.
@@ -80,8 +82,13 @@ impl Connect for ToFake {
         from: &str,
         to: &[String],
         raw: &[u8],
+        begin: impl Future<Output = bool> + Send,
     ) -> Result<(), SendError> {
         assert_eq!(from, "me@example.com");
+        let [before, after] = self.outbox.lock().unwrap().slow;
+        tokio::time::sleep(before).await;
+        assert!(begin.await);
+        tokio::time::sleep(after).await;
         let mut outbox = self.outbox.lock().unwrap();
         if let Some(error) = outbox.refuse.clone() {
             if outbox.keeps {

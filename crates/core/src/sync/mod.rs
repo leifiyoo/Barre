@@ -140,7 +140,7 @@ impl<S: MailSession> Mailbox<S> {
     /// is really gone: it could have moved into one that was read earlier.
     pub async fn sync_all(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError> {
         let (account, folders) = (self.account, self.session.folders().await?);
-        let (places, unsure) = self
+        let (places, mut unsure) = self
             .vault
             .run(move |vault| {
                 let mut store = vault.store();
@@ -168,14 +168,16 @@ impl<S: MailSession> Mailbox<S> {
                 Err(SyncError::Net(NetError::Refused(_))) => whole = false,
                 Err(error) => return Err(error),
             }
+            // Whatever happens to the other folders, the copy would be here.
+            if place.role == Some(Role::Sent) {
+                self.settle(std::mem::take(&mut unsure)).await?;
+            }
         }
+        self.settle(unsure).await?;
         self.vault
             .run(move |vault| {
                 let mut store = vault.store();
                 if whole {
-                    for id in unsure {
-                        store.settle(id, UNSURE)?;
-                    }
                     for gone in store.sweep_messages(account)? {
                         vault.files.remove(gone);
                     }
@@ -184,6 +186,18 @@ impl<S: MailSession> Mailbox<S> {
             })
             .await?;
         Ok(all)
+    }
+
+    /// Finds out what became of mails that may have been sent.
+    async fn settle(&mut self, mails: Vec<MessageId>) -> Result<(), SyncError> {
+        let settle = move |vault: &Vault| {
+            let mut store = vault.store();
+            for id in mails {
+                store.settle(id, UNSURE)?;
+            }
+            Ok(())
+        };
+        self.vault.run(settle).await
     }
 
     /// Fetches what arrived in the inbox.

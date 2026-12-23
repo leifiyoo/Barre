@@ -2,6 +2,8 @@
 
 mod common;
 
+use std::future::ready;
+
 use barre_net::{Login, NetError, Security, SendError, send};
 use common::imap::password;
 use common::smtp::{FakeSmtp, Script};
@@ -14,7 +16,15 @@ async fn fake(script: Script) -> FakeSmtp {
 
 async fn send_to(fake: &FakeSmtp, to: &[&str]) -> Result<(), SendError> {
     let to: Vec<_> = to.iter().map(|one| (*one).to_owned()).collect();
-    send(&fake.server, &password(), "mia@example.com", &to, MAIL).await
+    send(
+        &fake.server,
+        &password(),
+        "mia@example.com",
+        &to,
+        MAIL,
+        ready(true),
+    )
+    .await
 }
 
 #[tokio::test]
@@ -57,9 +67,16 @@ async fn a_token_and_an_old_server_sign_in_too() {
     };
     let to = ["jonas@example.com".to_owned()];
     let one = fake(Script::default()).await;
-    send(&one.server, &token, "mia@example.com", &to, MAIL)
-        .await
-        .unwrap();
+    send(
+        &one.server,
+        &token,
+        "mia@example.com",
+        &to,
+        MAIL,
+        ready(true),
+    )
+    .await
+    .unwrap();
     // user=mia@example.com^Aauth=Bearer abc^A^A
     let sign_in = "AUTH XOAUTH2 dXNlcj1taWFAZXhhbXBsZS5jb20BYXV0aD1CZWFyZXIgYWJjAQE=";
     assert!(one.saw(sign_in));
@@ -95,7 +112,15 @@ async fn a_wrong_password_is_not_a_broken_network() {
     };
     let one = fake(expired).await;
     let to = ["jonas@example.com".to_owned()];
-    let result = send(&one.server, &token, "mia@example.com", &to, MAIL).await;
+    let result = send(
+        &one.server,
+        &token,
+        "mia@example.com",
+        &to,
+        MAIL,
+        ready(true),
+    )
+    .await;
     assert_eq!(result, Err(SendError::Net(NetError::SignInExpired)));
 }
 
@@ -155,6 +180,31 @@ async fn an_address_cannot_carry_a_second_command() {
     let result = send_to(&fake, &[evil]).await;
     assert!(matches!(result, Err(SendError::Recipient { .. })));
     assert!(!fake.saw("RCPT"));
+}
+
+/// Whoever sends writes down first that the mail may be with the server.
+#[tokio::test]
+async fn the_server_gets_no_text_before_the_caller_is_ready() {
+    let fake = fake(Script::default()).await;
+    let to = ["jonas@example.com".to_owned()];
+    let seen = std::sync::Mutex::new(Vec::new());
+    let begin = async {
+        *seen.lock().unwrap() = fake.seen();
+        false
+    };
+    let result = send(
+        &fake.server,
+        &password(),
+        "mia@example.com",
+        &to,
+        MAIL,
+        begin,
+    )
+    .await;
+    assert_eq!(result, Err(SendError::Stopped));
+    let seen = seen.into_inner().unwrap();
+    assert!(seen.last().unwrap().starts_with("RCPT"), "{seen:?}");
+    assert!(!fake.saw("DATA"));
 }
 
 /// Such a server greets with a reason to come back later, before any encryption.

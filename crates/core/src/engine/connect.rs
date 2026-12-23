@@ -13,6 +13,7 @@ pub(super) trait Connect: Clone + Send + Sync + 'static {
         login: Login,
     ) -> impl Future<Output = Result<Self::Session, NetError>> + Send;
 
+    /// `begin` runs before the server gets the text.
     fn smtp(
         &self,
         server: &Server,
@@ -20,6 +21,7 @@ pub(super) trait Connect: Clone + Send + Sync + 'static {
         from: &str,
         to: &[String],
         raw: &[u8],
+        begin: impl Future<Output = bool> + Send,
     ) -> impl Future<Output = Result<(), SendError>> + Send;
 }
 
@@ -40,8 +42,9 @@ impl Connect for OverTls {
         from: &str,
         to: &[String],
         raw: &[u8],
+        begin: impl Future<Output = bool> + Send,
     ) -> Result<(), SendError> {
-        barre_net::send(server, login, from, to, raw).await
+        barre_net::send(server, login, from, to, raw, begin).await
     }
 }
 

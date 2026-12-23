@@ -2,7 +2,8 @@
 //!
 //! - `Waiting`: it is sent when it is due.
 //! - `Sending`: the server is getting it right now.
-//! - `Unsure`: the connection or Barre ended before the server answered.
+//! - `Unsure`: the connection or Barre ended before the server answered, see
+//!   `unsure.rs`.
 //! - `Failed`: only the user can send it again.
 //!
 //! A mail that was sent is a normal message in the sent folder.
@@ -10,7 +11,7 @@
 use barre_mime::Headers;
 use rusqlite::{OptionalExtension, Transaction, params};
 
-use super::accounts::{from_json, to_json};
+use super::accounts::from_json;
 use super::actions::{flag, place_before};
 use super::people::add_contacts;
 use super::written::{People, drop_written, folder_of, upload};
@@ -82,7 +83,8 @@ impl Store {
     /// From here on undo is over. `None` if it was taken back a moment before.
     pub fn begin_sending(&self, id: MessageId) -> Result<Option<Envelope>, StoreError> {
         let begun = self.db.execute(
-            "UPDATE outgoing SET state = 'Sending' WHERE message = ?1 AND state = 'Waiting'",
+            "UPDATE outgoing SET state = 'Sending', started = 0
+            WHERE message = ?1 AND state = 'Waiting'",
             [id.0],
         )?;
         if begun == 0 {
@@ -129,38 +131,10 @@ impl Store {
     /// It was not sent, and trying again would not help.
     pub fn send_failed(&self, id: MessageId, reason: &str) -> Result<(), StoreError> {
         self.db.execute(
-            "UPDATE outgoing SET state = 'Failed', reason = ?2 WHERE message = ?1",
+            "UPDATE outgoing SET state = 'Failed', started = 0, reason = ?2 WHERE message = ?1",
             params![id.0, reason],
         )?;
         Ok(())
-    }
-
-    pub fn send_unsure(&self, id: MessageId) -> Result<(), StoreError> {
-        self.db.execute(
-            "UPDATE outgoing SET state = 'Unsure' WHERE message = ?1",
-            [id.0],
-        )?;
-        Ok(())
-    }
-
-    /// Once when Barre starts: nobody knows what became of these.
-    pub fn interrupt_sending(&self) -> Result<(), StoreError> {
-        self.db.execute(
-            "UPDATE outgoing SET state = 'Unsure' WHERE state = 'Sending'",
-            [],
-        )?;
-        Ok(())
-    }
-
-    /// The user wants to send it again.
-    pub fn send_again(&self, id: MessageId, due: i64) -> Result<bool, StoreError> {
-        let again = self.db.execute(
-            "UPDATE outgoing SET state = 'Waiting', due = ?2, tries = 0, offline = 0,
-                reason = ''
-            WHERE message = ?1 AND state = 'Failed'",
-            [id.0, due],
-        )?;
-        Ok(again > 0)
     }
 
     /// Undo. False if the mail is on its way already.
@@ -198,42 +172,6 @@ impl Store {
         Ok(folder.is_some())
     }
 
-    pub fn unsure(&self, account: AccountId) -> Result<Vec<MessageId>, StoreError> {
-        let mut all = self.db.prepare_cached(
-            "SELECT o.message FROM outgoing o JOIN message m ON m.id = o.message
-            WHERE m.account = ?1 AND o.state = 'Unsure'",
-        )?;
-        let all = all.query_map([account.0], |row| Ok(MessageId(row.get(0)?)))?;
-        Ok(all.collect::<Result<_, _>>()?)
-    }
-
-    /// Looks for a mail in the sent folder, after that was read. If it is not
-    /// there, the user has to decide: a second copy cannot be taken back.
-    pub fn settle(&mut self, id: MessageId, reason: &str) -> Result<bool, StoreError> {
-        let step = self.db.transaction()?;
-        let there = step
-            .prepare_cached(
-                "SELECT 1 FROM placement p JOIN folder f ON f.id = p.folder
-                JOIN message other ON other.id = p.message
-                JOIN message own ON own.id = ?1
-                WHERE f.role = ?2 AND p.uid > 0 AND f.account = own.account
-                    AND other.message_id = own.message_id",
-            )?
-            .exists(params![id.0, to_json(&Role::Sent)?])?;
-        if there {
-            finish(&step, id.0)?;
-            step.execute("DELETE FROM message WHERE id = ?1", [id.0])?;
-        } else {
-            step.execute(
-                "UPDATE outgoing SET state = 'Failed', reason = ?2
-                WHERE message = ?1 AND state = 'Unsure'",
-                params![id.0, reason],
-            )?;
-        }
-        step.commit()?;
-        Ok(there)
-    }
-
     /// Throws away mails that are not sent yet. They go to the trash if there is
     /// one. Returns the other messages.
     pub fn trash_outgoing(&mut self, ids: &[MessageId]) -> Result<Vec<MessageId>, StoreError> {
@@ -241,7 +179,7 @@ impl Store {
         let mut others = Vec::new();
         for id in ids {
             let gone = step.execute(
-                "DELETE FROM outgoing WHERE message = ?1 AND state IN ('Waiting', 'Failed')",
+                "DELETE FROM outgoing WHERE message = ?1 AND state <> 'Sending'",
                 [id.0],
             )?;
             if gone == 0 {
@@ -257,7 +195,7 @@ impl Store {
 }
 
 /// What else changes once a mail was sent.
-fn finish(step: &Transaction<'_>, message: i64) -> Result<(), StoreError> {
+pub(super) fn finish(step: &Transaction<'_>, message: i64) -> Result<(), StoreError> {
     let known: Option<(Option<i64>, Option<i64>, People)> = step
         .prepare_cached(
             "SELECT o.replaces, o.answers, w.people FROM outgoing o

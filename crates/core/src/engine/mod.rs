@@ -30,7 +30,8 @@ use crate::secrets::SecretStore;
 use connect::{Connect, OverTls};
 use run::Core;
 
-/// How long the last draft may take when the window is closed already.
+/// How long the last draft, or a mail that is being sent, may take when the window
+/// is closed already.
 const LAST_WORK: Duration = Duration::from_secs(5);
 
 /// Where the engine finds what it needs.
@@ -46,7 +47,7 @@ pub struct MailEngine {
     commands: Sender<Command>,
     events: Receiver<Event>,
     runtime: Option<Runtime>,
-    /// Closed when the last command is done.
+    /// Closed when the last command is done and no mail is on its way.
     done: Receiver<()>,
 }
 
@@ -73,10 +74,9 @@ impl MailEngine {
         // come quickly after each other into one event.
         let (commands, orders) = unbounded();
         let (events, answers) = unbounded();
-        let (working, done) = bounded(1);
+        let (busy, done) = bounded(1);
         runtime.spawn(async move {
-            let _working = working;
-            if let Some(core) = Core::open(data, secrets, reader, connect, events).await {
+            if let Some(core) = Core::open(data, secrets, reader, connect, events, busy).await {
                 core.run(orders).await;
             }
         });

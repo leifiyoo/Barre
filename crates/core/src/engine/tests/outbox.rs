@@ -376,6 +376,50 @@ fn a_mail_is_tried_again_until_the_server_had_enough_time() {
     }
 }
 
+/// A folder that the server does not let us read is no reason to leave the
+/// user without an answer.
+#[test]
+fn an_unsure_mail_is_settled_even_if_a_folder_cannot_be_read() {
+    for folder in ["select Archive", "select Sent"] {
+        let setup = Setup::new(0);
+        setup.to.fake.lock().refuse = Some(folder.into());
+        let run = setup.ready();
+        setup.answer_sending_with(Some(SendError::Unsure));
+        run.engine.send(Command::Send(Ticket(1), mail("Visit")));
+        assert!(run.failure().1.contains("cannot tell"), "{folder}");
+    }
+}
+
+#[test]
+fn closing_barre_waits_for_a_mail_that_is_on_its_way() {
+    let setup = Setup::new(0);
+    let run = setup.ready();
+    setup.to.outbox.lock().unwrap().slow = [Duration::ZERO, Duration::from_millis(600)];
+    run.engine.send(Command::Send(Ticket(1), mail("Visit")));
+    run.taken();
+    drop(run);
+    assert_eq!(setup.sent().len(), 1);
+    let rows = setup.store().rows(&View::AllSent, 10, 0).unwrap();
+    assert_eq!(rows.len(), 1);
+}
+
+/// The server never answered, so it is clear that it has nothing.
+#[test]
+fn a_mail_that_never_got_to_the_server_is_sent_after_a_restart() {
+    let setup = Setup::new(0);
+    let run = setup.ready();
+    setup.to.outbox.lock().unwrap().slow[0] = Duration::from_secs(60);
+    run.engine.send(Command::Send(Ticket(1), mail("Visit")));
+    run.taken();
+    let start = Instant::now();
+    drop(run);
+    assert!(start.elapsed() < Duration::from_secs(8));
+    assert_eq!(setup.sent().len(), 0);
+    setup.to.outbox.lock().unwrap().slow[0] = Duration::ZERO;
+    let _run = setup.start();
+    until("sent", || setup.sent().len() == 1);
+}
+
 #[test]
 fn a_mail_goes_out_as_soon_as_the_network_is_back() {
     let setup = Setup::new(0);

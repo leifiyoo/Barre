@@ -176,6 +176,8 @@ CREATE TABLE outgoing(
     tries INTEGER NOT NULL DEFAULT 0,
     -- How often the server could not be reached.
     offline INTEGER NOT NULL DEFAULT 0,
+    -- 1 once the server may have got the text.
+    started INTEGER NOT NULL DEFAULT 0,
     reason TEXT NOT NULL DEFAULT '',
     -- The draft that goes when this is sent.
     replaces INTEGER REFERENCES message ON DELETE SET NULL,

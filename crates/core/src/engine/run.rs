@@ -48,6 +48,8 @@ pub(super) struct Core<C> {
     pub connect: C,
     pub events: Sender<Event>,
     pub reports: Sender<Report>,
+    /// Held by everything that has to end before Barre does.
+    pub busy: Sender<()>,
     heard: Receiver<Report>,
     pub settings: Settings,
     pub view: View,
@@ -80,6 +82,7 @@ impl<C: Connect> Core<C> {
         reader: Arc<dyn Reader>,
         connect: C,
         events: Sender<Event>,
+        busy: Sender<()>,
     ) -> Option<Self> {
         let opened = tokio::task::spawn_blocking(move || vaults(data, &*secrets, reader));
         let opened = opened.await.unwrap_or(Err(SyncError::Stopped));
@@ -99,6 +102,7 @@ impl<C: Connect> Core<C> {
             connect,
             events,
             reports,
+            busy,
             heard,
             settings,
             view: View::AllInboxes,
