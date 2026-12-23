@@ -1,5 +1,5 @@
 use barre_core::protocol::ThemeChoice;
-use gpui::{TestAppContext, px, size};
+use gpui::{KeyUpEvent, Keystroke, TestAppContext, VisualTestContext, px, size};
 
 use super::*;
 use crate::demo::DemoState;
@@ -17,6 +17,31 @@ fn every_section_draws_at_every_size(cx: &mut TestAppContext) {
             cx.run_until_parked();
         }
     }
+}
+
+/// A focused row is clicked when the key goes up again.
+fn press_enter(cx: &mut VisualTestContext) {
+    let keystroke = Keystroke::parse("enter").unwrap();
+    cx.simulate_keystrokes("enter");
+    cx.simulate_event(KeyUpEvent { keystroke });
+}
+
+#[gpui::test]
+fn sections_and_accounts_open_by_keyboard(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_keystrokes("ctrl-,");
+    let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
+    // "Back to mail" and "Accounts" come first.
+    cx.simulate_keystrokes("tab tab tab");
+    press_enter(cx);
+    assert!(pane.read_with(cx, |pane, _| pane.section == Section::Appearance));
+
+    pane.update(cx, |pane, cx| pane.show(Section::Accounts, cx));
+    cx.run_until_parked();
+    let rest = vec!["tab"; Section::ALL.len() - 1].join(" ");
+    cx.simulate_keystrokes(&rest);
+    press_enter(cx);
+    assert!(pane.read_with(cx, |pane, _| pane.account.is_some()));
 }
 
 #[gpui::test]

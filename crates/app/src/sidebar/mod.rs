@@ -15,7 +15,7 @@ use crate::keys;
 use crate::layout::Panes;
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::icon_button;
+use crate::ui::{by_keyboard, icon_button};
 pub use item::folder_icon;
 use item::{Section, entry};
 
@@ -58,8 +58,7 @@ fn header(collapsed: bool, _: &mut Window, cx: &mut App) -> impl IntoElement {
     let mark = Icon::new(IconName::Mark)
         .size(look.size(22.0))
         .text_color(look.ink);
-    let search = h_flex()
-        .id("search-everything")
+    let search = by_keyboard(h_flex().id("search-everything"), &look)
         .role(gpui::Role::Button)
         .aria_label("Search everything")
         .h(look.size(28.0))
@@ -87,8 +86,7 @@ fn header(collapsed: bool, _: &mut Window, cx: &mut App) -> impl IntoElement {
 
 fn footer(collapsed: bool, cx: &mut App) -> impl IntoElement {
     let look = *cx.look();
-    h_flex()
-        .id("open-settings")
+    by_keyboard(h_flex().id("open-settings"), &look)
         .role(gpui::Role::Button)
         .aria_label("Settings")
         .h(look.size(28.0))

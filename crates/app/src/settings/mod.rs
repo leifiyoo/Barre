@@ -23,7 +23,7 @@ use crate::layout::{Panes, panes_for};
 use crate::model::Model;
 use crate::sidebar;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{avatar, icon_button, pill_button};
+use crate::ui::{avatar, by_keyboard, icon_button, pill_button};
 use accounts::AccountForm;
 
 /// Rows wider than this are hard to follow from title to value.
@@ -114,8 +114,7 @@ impl SettingsPane {
         let look = *cx.look();
         let entries = Section::ALL.map(|(section, name, icon)| {
             let active = section == self.section;
-            h_flex()
-                .id(name)
+            by_keyboard(h_flex().id(name), &look)
                 .role(Role::Tab)
                 .aria_label(name)
                 .aria_selected(active)
@@ -175,8 +174,7 @@ impl SettingsPane {
             .into_iter()
             .map(|account| {
                 let id = account.id;
-                h_flex()
-                    .id(("account", id.0 as usize))
+                by_keyboard(h_flex().id(("account", id.0 as usize)), &look)
                     .role(Role::Button)
                     .aria_label(format!("{}, {}", account.name, account.address))
                     .h(look.size(56.0))
