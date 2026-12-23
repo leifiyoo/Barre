@@ -114,7 +114,8 @@ GPUI cannot render HTML.
 
 1. Everything on plain GPUI. A good text editor is months of work.
 2. **Own primitives, plus `gpui-component` for text input and the composer.**
-   **Picked**, after a spike confirms it matches our GPUI version.
+   **Picked.** Checked: `gpui-component` 1.1.0 and `gpui` 0.3.0 build together
+   and open a window. Umlauts and input methods are not tested yet.
 
 ## Architecture
 
