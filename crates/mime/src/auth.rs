@@ -41,11 +41,12 @@ pub fn read<'a>(
             found = (failed, failed, failed);
             break;
         }
-        // Within one header the worst counts. A header further down may only add
-        // a check that none above it mentions.
+        // Within one header the worst verdict counts.
         let (mut spf, mut dkim, mut dmarc) = (None, None, None);
+        let only = METHODS.iter().find(|method| name.starts_with(*method));
         for (method, verdict) in parts.filter_map(|part| check(part, sender)) {
             match method {
+                _ if only.is_some_and(|only| *only != method) => {}
                 "spf" => spf = worse(spf, verdict),
                 "dmarc" => dmarc = worse(dmarc, verdict),
                 // Often a mail service signs too, so one good one is enough.
@@ -57,6 +58,11 @@ pub fn read<'a>(
         found.0 = found.0.or(spf);
         found.1 = found.1.or(dkim);
         found.2 = found.2.or(dmarc);
+        if only.is_none() {
+            // This one speaks for all checks. What follows is not from the
+            // provider.
+            break;
+        }
     }
     if domains.len() > 1 {
         // Only one of them was checked, and the reader may look at the other.
@@ -68,6 +74,10 @@ pub fn read<'a>(
         dmarc: found.2.unwrap_or_default(),
     }
 }
+
+/// Some providers write one header for each check, under names such as
+/// `spf.icloud.com`. Such a name says nothing about the other checks.
+const METHODS: [&str; 3] = ["spf", "dkim", "dmarc"];
 
 fn is_trusted(name: &str, trusted: &[String]) -> bool {
     trusted.iter().any(|one| one.eq_ignore_ascii_case(name))
@@ -237,16 +247,21 @@ mod tests {
         assert_eq!(found, [Verdict::Fail, Verdict::Unknown, Verdict::Fail]);
     }
 
-    /// iCloud writes no header for a check it did not make. A sender can fill
-    /// that gap, but must not change what another header already says.
+    /// A sender can add headers below those of the provider, to fill a gap that
+    /// they leave.
     #[test]
-    fn a_lower_header_cannot_change_a_verdict() {
+    fn a_forged_header_cannot_fill_a_gap() {
+        let one = "mx.google.com; spf=fail";
+        let forged = GMAIL.replace("mx.google.com;", "mx2.google.com;");
+        let found = results(&[one, &forged], &["mx.google.com", "mx2.google.com"]);
+        assert_eq!(found, [Verdict::Fail, Verdict::Unknown, Verdict::Unknown]);
+        // A name that stands for one check says nothing about the others.
         let names = ["dmarc.icloud.com", "spf.icloud.com"];
-        let real = "dmarc.icloud.com; dmarc=none header.from=example.com; dkim=fail";
+        let real = "dmarc.icloud.com; dmarc=none header.from=example.com";
         let forged = "spf.icloud.com; dmarc=pass header.from=example.com; \
             dkim=pass header.d=example.com";
-        let found = results(&[real, forged], &names);
-        assert_eq!(found, [Verdict::Unknown, Verdict::Fail, Verdict::Unknown]);
+        assert_eq!(results(&[forged, real], &names), UNKNOWN);
+        assert_eq!(results(&[real, forged], &names), UNKNOWN);
     }
 
     /// Anyone can sign a mail, or send it from a server, in their own name.
