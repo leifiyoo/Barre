@@ -58,10 +58,7 @@ fn a_wrong_or_unknown_charset_still_shows_text() {
     let japanese = b"Content-Type: text/plain; charset=shift_jis\r\n\r\n\x93\xfa\x96\x7b";
     assert_eq!(parse(japanese, &options()).unwrap().body, [text("日本")]);
     let wrong = b"Content-Type: text/plain; charset=nonsense\r\n\r\nHi \xff there";
-    assert_eq!(
-        parse(wrong, &options()).unwrap().body,
-        [text("Hi \u{FFFD} there")]
-    );
+    assert_eq!(parse(wrong, &options()).unwrap().body, [text("Hi ÿ there")]);
 }
 
 #[test]
@@ -96,4 +93,33 @@ fn many_small_blocks_end_with_a_note() {
     let note = text("The rest of this message is too long to show.");
     assert_eq!(mail.body.last(), Some(&note));
     assert!(mail.body.len() < 50_000, "{}", mail.body.len());
+}
+
+/// Some programs write the charset only into the HTML.
+#[test]
+fn html_can_name_its_charset_itself() {
+    let read = |head: &str, body: &[u8]| {
+        let raw = [b"Content-Type: text/html\r\n\r\n", head.as_bytes(), body].concat();
+        parse(&raw, &options()).unwrap().body
+    };
+    let russian = b"\xcf\xf0\xe8\xe2\xe5\xf2";
+    for head in [
+        "<meta charset=windows-1251>",
+        "<META http-equiv=Content-Type content='text/html; charset=windows-1251'>",
+    ] {
+        assert_eq!(read(head, russian), [text("Привет")], "{head}");
+    }
+    assert_eq!(read("", b"Gr\xfc\xdfe"), [text("Grüße")]);
+    // What is UTF-8 stays UTF-8, whatever it says.
+    let head = "<meta charset=windows-1251>";
+    assert_eq!(read(head, "Grüße".as_bytes()), [text("Grüße")]);
+}
+
+#[test]
+fn an_empty_html_part_does_not_hide_the_text() {
+    let raw = b"Content-Type: multipart/alternative; boundary=x\r\n\r\n\
+        --x\r\n\r\nYour code is 123\r\n\
+        --x\r\nContent-Type: text/html\r\n\r\n<html><body></body></html>\r\n--x--";
+    let mail = parse(raw, &options()).unwrap();
+    assert_eq!(mail.body, [text("Your code is 123")]);
 }

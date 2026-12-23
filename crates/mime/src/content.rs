@@ -7,8 +7,8 @@ use mail_parser::{MessagePart, PartFlags, PartKind};
 use crate::plain::{self, Flow};
 use crate::text::{cut_note, one_line};
 use crate::{
-    Attachment, Block, HtmlOptions, ImageRef, ParseOptions, Risk, name_risk, safe_file_name,
-    to_blocks,
+    Attachment, Block, HtmlOptions, ImageRef, ParseOptions, Risk, charset, name_risk,
+    safe_file_name, to_blocks,
 };
 
 pub struct Content {
@@ -40,7 +40,7 @@ pub fn read(mail: &mail_parser::Message<'_>, options: &ParseOptions) -> Content 
             cut = true;
             break;
         }
-        let blocks = match (part.kind(), part.text()) {
+        let blocks = match (part.kind(), charset::text(&part)) {
             (PartKind::Html, Some(text)) => {
                 pages += 1;
                 let blocks = to_blocks(&text, &html);
@@ -53,6 +53,16 @@ pub fn read(mail: &mail_parser::Message<'_>, options: &ParseOptions) -> Content 
         };
         size += blocks.iter().map(weight).sum::<usize>();
         body.extend(blocks);
+    }
+    if body.is_empty() && !cut {
+        // Some programs send an empty HTML part next to the real text.
+        let parts = mail
+            .text_body()
+            .filter(|part| matches!(part.kind(), PartKind::Text));
+        let texts = parts.filter_map(|part| Some((flow(&part), charset::text(&part)?)));
+        let mut all =
+            texts.map(|(flow, text)| plain::to_blocks(&text, flow, options.strip_tracking));
+        body = all.find(|blocks| !blocks.is_empty()).unwrap_or_default();
     }
     let mut text = plain_text(mail).unwrap_or_else(|| plain::from_blocks(&body));
     text.truncate(text.floor_char_boundary(MOST_TEXT));
@@ -82,7 +92,7 @@ fn plain_text(mail: &mail_parser::Message<'_>) -> Option<String> {
         if matches!(part.kind(), PartKind::Html) {
             return None;
         }
-        let text = part.text()?;
+        let text = charset::text(&part)?;
         texts.push(plain::from_blocks(&plain::to_blocks(
             &text,
             flow(&part),

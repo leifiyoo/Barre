@@ -8,6 +8,7 @@ mod autolink;
 mod body;
 mod bounded;
 mod build;
+mod charset;
 mod content;
 mod draft;
 mod headers;
