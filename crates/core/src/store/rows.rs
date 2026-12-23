@@ -40,8 +40,12 @@ impl Store {
                     Some(Box::new(words)),
                 )
             }
-            // Comes with sending.
-            View::Outbox => return Ok(Vec::new()),
+            View::Outbox => (
+                "SELECT o.message, m.date, 1 AS seen, 0 AS flagged
+                FROM outgoing o JOIN message m ON m.id = o.message"
+                    .into(),
+                None,
+            ),
         };
         let mut all = self.db.prepare_cached(&format!(
             "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, p.date, p.seen,

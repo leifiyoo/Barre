@@ -223,7 +223,7 @@ fn by_key(
         .optional()?)
 }
 
-fn insert(
+pub(super) fn insert(
     step: &Transaction<'_>,
     account: i64,
     new: &NewMessage,

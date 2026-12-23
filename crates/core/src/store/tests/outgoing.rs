@@ -1,0 +1,200 @@
+use barre_mime::Headers;
+
+use super::messages::{NOW, address, mailbox, new};
+use super::*;
+use crate::protocol::{AccountId, FolderId, MessageId, Role, View};
+use crate::store::{Change, Copy, People};
+
+fn write(store: &mut Store, account: AccountId, subject: &str) -> MessageId {
+    let headers = Headers {
+        message_id: Some(format!("{subject}@me.example")),
+        from: vec![address("me@example.com")],
+        subject: subject.into(),
+        ..Headers::default()
+    };
+    let people = People {
+        to: vec![address("mia@example.com")],
+        bcc: vec![address("ada@example.com")],
+        ..People::default()
+    };
+    store
+        .add_written(account, &headers, 100, &people, NOW)
+        .unwrap()
+}
+
+fn send(store: &mut Store, account: AccountId, subject: &str) -> MessageId {
+    let id = write(store, account, subject);
+    store.queue(id, "me@example.com", NOW, None, None).unwrap();
+    id
+}
+
+fn subjects(store: &Store, view: &View) -> Vec<String> {
+    let rows = store.rows(view, 10, 0).unwrap();
+    rows.into_iter().map(|row| row.subject).collect()
+}
+
+/// A mailbox with a folder for drafts. Returns inbox, drafts and sent.
+fn with_drafts() -> (tempfile::TempDir, Store, AccountId, [FolderId; 3]) {
+    let (dir, mut store, account, [inbox, _, sent, ..]) = mailbox();
+    let mut folders: Vec<_> = store.places(account).unwrap();
+    folders.retain(|place| place.path != "Bills");
+    let role = |path: &str| match path {
+        "INBOX" => barre_net::Role::Inbox,
+        "Sent" => barre_net::Role::Sent,
+        "Spam" => barre_net::Role::Spam,
+        _ => barre_net::Role::Archive,
+    };
+    let mut remote: Vec<_> = folders
+        .iter()
+        .map(|place| super::accounts::remote(&place.path, Some(role(&place.path))))
+        .collect();
+    remote.push(super::accounts::remote(
+        "Drafts",
+        Some(barre_net::Role::Drafts),
+    ));
+    store.set_folders(account, &remote).unwrap();
+    let places = store.places(account).unwrap();
+    let drafts = places
+        .iter()
+        .find(|place| place.path == "Drafts")
+        .unwrap()
+        .id;
+    (dir, store, account, [inbox, drafts, sent])
+}
+
+#[test]
+fn a_sent_mail_moves_from_the_outbox_to_the_sent_folder() {
+    let (_dir, mut store, account, [inbox, _, sent]) = with_drafts();
+    let asked = store.upsert_headers(inbox, &[new(1, "Question")]).unwrap();
+    let id = write(&mut store, account, "Answer");
+    let answers = Some("1@example.com");
+    store
+        .queue(id, "me@example.com", NOW, None, answers)
+        .unwrap();
+    assert_eq!(subjects(&store, &View::Outbox), ["Answer"]);
+    assert_eq!(store.next_outgoing(account).unwrap(), Some((id, NOW)));
+    let envelope = store.begin_sending(id).unwrap().unwrap();
+    assert_eq!(envelope.from, "me@example.com");
+    assert_eq!(envelope.people.bcc[0].email, "ada@example.com");
+    assert_eq!(store.next_outgoing(account).unwrap(), None);
+    assert!(!store.take_back(id).unwrap());
+    store.sent(id, Copy::Ours).unwrap();
+    assert_eq!(subjects(&store, &View::Outbox), [""; 0]);
+    assert_eq!(subjects(&store, &View::AllSent), ["Answer"]);
+    // The mail that was answered is marked, and the copy goes to the server.
+    let first = store.next_change(account, NOW).unwrap().unwrap();
+    assert_eq!(first.messages[0].message, asked[0]);
+    store.change_done(&first).unwrap();
+    let second = store.next_change(account, NOW).unwrap().unwrap();
+    assert_eq!((second.folder.id, second.change), (sent, Change::Append));
+}
+
+#[test]
+fn undo_takes_a_waiting_mail_back() {
+    let (_dir, mut store, account, _) = with_drafts();
+    let draft = write(&mut store, account, "Draft");
+    store.place_draft(draft, NOW).unwrap();
+    let id = write(&mut store, account, "Mail");
+    store
+        .queue(id, "me@example.com", NOW, Some(draft), None)
+        .unwrap();
+    assert!(store.take_back(id).unwrap());
+    assert!(!store.has_message(id).unwrap());
+    assert!(store.facts(draft).unwrap().unwrap().draft);
+}
+
+#[test]
+fn the_draft_goes_when_its_mail_was_sent() {
+    let (_dir, mut store, account, [_, drafts, _]) = with_drafts();
+    let draft = write(&mut store, account, "Draft");
+    store.place_draft(draft, NOW).unwrap();
+    assert_eq!(subjects(&store, &View::Folder(drafts)), ["Draft"]);
+    let id = write(&mut store, account, "Mail");
+    store
+        .queue(id, "me@example.com", NOW, Some(draft), None)
+        .unwrap();
+    store.begin_sending(id).unwrap();
+    store.sent(id, Copy::Theirs).unwrap();
+    assert_eq!(subjects(&store, &View::Folder(drafts)), [""; 0]);
+    // The server never had the draft, and it keeps the copy of the mail itself.
+    assert_eq!(store.next_change(account, NOW).unwrap(), None);
+}
+
+#[test]
+fn a_mail_that_was_cut_off_is_never_sent_twice() {
+    let (_dir, mut store, account, [_, _, sent]) = with_drafts();
+    let found = send(&mut store, account, "found");
+    let lost = send(&mut store, account, "lost");
+    for id in [found, lost] {
+        store.begin_sending(id).unwrap();
+    }
+    // Barre ends here.
+    store.interrupt_sending().unwrap();
+    assert_eq!(store.next_outgoing(account).unwrap(), None);
+    assert_eq!(store.unsure(account).unwrap(), [found, lost]);
+    let mut copy = new(5, "found");
+    copy.headers.message_id = Some("found@me.example".into());
+    store.upsert_headers(sent, &[copy]).unwrap();
+    assert!(store.settle(found, "Nobody knows.").unwrap());
+    assert!(!store.settle(lost, "Nobody knows.").unwrap());
+    assert_eq!(subjects(&store, &View::AllSent), ["found"]);
+    let failures = store.failures().unwrap();
+    assert_eq!(failures, [(lost, "Nobody knows.".to_owned())]);
+    // Only the user sends it again, or goes on writing it.
+    assert_eq!(store.next_outgoing(account).unwrap(), None);
+    assert!(store.facts(lost).unwrap().unwrap().draft);
+    assert!(store.send_again(lost, NOW).unwrap());
+    assert_eq!(store.next_outgoing(account).unwrap(), Some((lost, NOW)));
+}
+
+#[test]
+fn a_mail_in_the_outbox_survives_the_sweep() {
+    let (_dir, mut store, account, _) = with_drafts();
+    let id = send(&mut store, account, "Mail");
+    for _ in 0..3 {
+        store.sweep_messages(account).unwrap();
+    }
+    assert!(store.has_message(id).unwrap());
+}
+
+/// A new account can be used before its folders are known.
+#[test]
+fn a_draft_waits_here_until_the_server_has_a_folder_for_it() {
+    let (_dir, mut store, account, _) = mailbox();
+    let id = write(&mut store, account, "Draft");
+    store.place_draft(id, NOW).unwrap();
+    let folder = |store: &Store| {
+        let folders = store.folders(account).unwrap();
+        let mut drafts = folders
+            .into_iter()
+            .filter(|one| one.role == Some(Role::Drafts));
+        let found = drafts.next().unwrap().id;
+        assert!(drafts.next().is_none());
+        found
+    };
+    assert_eq!(subjects(&store, &View::Folder(folder(&store))), ["Draft"]);
+    assert_eq!(store.next_change(account, NOW).unwrap(), None);
+    let remote = |path: &str, role| super::accounts::remote(path, Some(role));
+    let inbox = remote("INBOX", barre_net::Role::Inbox);
+    store
+        .set_folders(account, std::slice::from_ref(&inbox))
+        .unwrap();
+    assert_eq!(subjects(&store, &View::Folder(folder(&store))), ["Draft"]);
+    let drafts = remote("Drafts", barre_net::Role::Drafts);
+    store.set_folders(account, &[inbox, drafts]).unwrap();
+    assert_eq!(subjects(&store, &View::Folder(folder(&store))), ["Draft"]);
+    let next = store.next_change(account, NOW).unwrap().unwrap();
+    assert_eq!(
+        (next.folder.path.as_str(), next.change),
+        ("Drafts", Change::Append)
+    );
+}
+
+#[test]
+fn a_mail_thrown_out_of_the_outbox_is_not_sent() {
+    let (_dir, mut store, account, [inbox, ..]) = with_drafts();
+    let id = send(&mut store, account, "Mail");
+    let other = store.upsert_headers(inbox, &[new(1, "one")]).unwrap()[0];
+    assert_eq!(store.trash_outgoing(&[id, other]).unwrap(), [other]);
+    assert_eq!(store.next_outgoing(account).unwrap(), None);
+}

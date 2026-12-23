@@ -65,10 +65,10 @@ pub(super) fn add_contacts(
         let name = start(to.name.as_deref().unwrap_or_default(), LONGEST_NAME);
         let address = address_key(&to.email);
         step.prepare_cached(
-            "INSERT OR IGNORE INTO contact(message, address, address_look, name_look)
-            VALUES (?1, ?2, ?3, ?4)",
+            "INSERT OR IGNORE INTO contact(message, address, address_look, name_look, name)
+            VALUES (?1, ?2, ?3, ?4, ?5)",
         )?
-        .execute(params![id, address, look(&address), look(&name)])?;
+        .execute(params![id, address, look(&address), look(&name), name])?;
     }
     Ok(())
 }

@@ -169,10 +169,13 @@ CREATE TABLE written(
 CREATE TABLE outgoing(
     message INTEGER PRIMARY KEY REFERENCES message ON DELETE CASCADE,
     state TEXT NOT NULL,
+    -- The address it is sent from.
+    sender TEXT NOT NULL,
     due INTEGER NOT NULL,
     tries INTEGER NOT NULL DEFAULT 0,
     reason TEXT NOT NULL DEFAULT '',
     -- The draft that goes when this is sent.
-    replaces INTEGER REFERENCES message ON DELETE SET NULL
+    replaces INTEGER REFERENCES message ON DELETE SET NULL,
+    answers INTEGER REFERENCES message ON DELETE SET NULL
 );
 ";

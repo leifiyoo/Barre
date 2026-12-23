@@ -24,7 +24,7 @@ mod webp;
 pub use body::{
     Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, Message, Risk, Span, TableRow,
 };
-pub use build::{BuildError, build};
+pub use build::{BuildError, build, mailbox};
 pub use draft::{Draft, DraftFile};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
 pub use html::{HtmlOptions, to_blocks};

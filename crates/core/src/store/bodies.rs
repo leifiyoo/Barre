@@ -41,6 +41,7 @@ pub struct MessageFacts {
     pub account: AccountId,
     pub from_name: String,
     pub from_address: String,
+    /// The user can go on writing it.
     pub draft: bool,
 }
 
@@ -158,6 +159,8 @@ impl Store {
             "SELECT account, from_name, from_address,
                 EXISTS (SELECT 1 FROM placement p JOIN folder f ON f.id = p.folder
                     WHERE p.message = message.id AND f.role = '\"Drafts\"')
+                OR EXISTS (SELECT 1 FROM outgoing
+                    WHERE message = message.id AND state = 'Failed')
             FROM message WHERE id = ?1",
         )?;
         let facts = one.query_row([id.0], |row| {

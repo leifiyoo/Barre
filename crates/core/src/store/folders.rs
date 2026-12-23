@@ -4,6 +4,7 @@ use barre_net::RemoteFolder;
 use rusqlite::{OptionalExtension, params};
 
 use super::accounts::{from_json, to_json};
+use super::written::settle_drafts;
 use super::{Store, StoreError};
 use crate::protocol::{AccountId, Folder, FolderId, Role};
 
@@ -58,6 +59,9 @@ impl Store {
                 ],
             )?;
         }
+        settle_drafts(&step, account)?;
+        // The folder for drafts that only this computer has.
+        known.remove("");
         for path in known {
             step.execute(
                 "DELETE FROM folder WHERE account = ?1 AND path = ?2",
@@ -90,7 +94,8 @@ impl Store {
 
     pub fn places(&self, account: AccountId) -> Result<Vec<FolderPlace>, StoreError> {
         let mut all = self.db.prepare_cached(
-            "SELECT id, account, path, role FROM folder WHERE account = ?1 ORDER BY position",
+            "SELECT id, account, path, role FROM folder
+            WHERE account = ?1 AND path <> '' ORDER BY position",
         )?;
         let all = all.query_map([account.0], place)?;
         Ok(all.collect::<Result<_, _>>()?)

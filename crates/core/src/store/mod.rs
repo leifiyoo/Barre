@@ -12,6 +12,7 @@ mod lock;
 mod look;
 mod messages;
 mod migrate;
+mod outgoing;
 mod people;
 mod rows;
 mod schema;
@@ -21,6 +22,7 @@ mod settings;
 mod tests;
 mod threads;
 mod waiting;
+mod written;
 
 pub use accounts::{NewStoredAccount, StoredLogin};
 pub use actions::{Moved, Moves, Target};
@@ -30,7 +32,9 @@ pub use files::MailFiles;
 pub use folders::{FolderPlace, SyncState};
 pub use key::DbKey;
 pub use messages::{MessageKey, NewMessage};
+pub use outgoing::{Copy, Envelope};
 pub use waiting::{Affected, Change, Waiting};
+pub use written::People;
 
 use std::fs;
 use std::path::Path;
