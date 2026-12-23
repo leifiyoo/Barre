@@ -42,8 +42,10 @@ pub(crate) async fn imap(stream: &mut TcpStream) -> Result<(), NetError> {
 /// The same for an SMTP server.
 pub(crate) async fn smtp(stream: &mut TcpStream) -> Result<(), NetError> {
     let mut talk = Talk::new(stream);
-    if talk.reply().await?.code != 220 {
-        return Err(NetError::Protocol);
+    match talk.reply().await?.code {
+        220 => {}
+        400..500 => return Err(NetError::Busy),
+        _ => return Err(NetError::Protocol),
     }
     talk.say(HELLO).await?;
     let offered = talk.reply().await?;

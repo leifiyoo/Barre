@@ -156,3 +156,30 @@ async fn an_address_cannot_carry_a_second_command() {
     assert!(matches!(result, Err(SendError::Recipient { .. })));
     assert!(!fake.saw("RCPT"));
 }
+
+/// Such a server greets with a reason to come back later, before any encryption.
+#[tokio::test]
+async fn a_busy_server_is_not_a_broken_one() {
+    for (greeting, error) in [
+        ("421 4.3.2 too many connections\r\n", NetError::Busy),
+        ("554 5.7.1 go away\r\n", NetError::Protocol),
+    ] {
+        let port = common::once(async move |mut client| {
+            use tokio::io::AsyncWriteExt;
+            client.write_all(greeting.as_bytes()).await.unwrap();
+        })
+        .await;
+        let server = common::server(port, Security::StartTls, None);
+        let to = ["jonas@example.com".to_owned()];
+        let result = send(
+            &server,
+            &password(),
+            "mia@example.com",
+            &to,
+            MAIL,
+            ready(true),
+        )
+        .await;
+        assert_eq!(result, Err(SendError::Net(error)));
+    }
+}
