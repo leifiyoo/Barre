@@ -1,0 +1,203 @@
+use std::ops::Range;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use barre_core::protocol::{AccountState, Command, MessageId, View};
+use gpui::prelude::FluentBuilder;
+use gpui::{
+    AnyElement, ClickEvent, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
+    ParentElement, Render, Role, ScrollStrategy, StatefulInteractiveElement, Styled, Subscription,
+    UniformListScrollHandle, Window, div, px, uniform_list,
+};
+use gpui_component::{h_flex, v_flex};
+use jiff::tz::TimeZone;
+
+use super::head::Search;
+use super::{row, short_date};
+use crate::model::Model;
+use crate::theme::ActiveLook;
+use crate::ui::pill_button;
+
+pub struct ListPane {
+    pub(super) model: Entity<Model>,
+    pub(super) search: Option<Search>,
+    pub(super) focus: FocusHandle,
+    scroll: UniformListScrollHandle,
+    zone: TimeZone,
+    _model: Subscription,
+}
+
+/// Seconds since 1970.
+pub fn now() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |time| i64::try_from(time.as_secs()).unwrap_or(0))
+}
+
+impl ListPane {
+    pub fn new(model: Entity<Model>, focus: FocusHandle, cx: &mut Context<Self>) -> Self {
+        Self {
+            _model: cx.observe(&model, |_, _, cx| cx.notify()),
+            model,
+            search: None,
+            focus,
+            scroll: UniformListScrollHandle::new(),
+            zone: TimeZone::system(),
+        }
+    }
+
+    /// Opens the next or the previous message.
+    pub fn step(&mut self, down: bool, cx: &mut Context<Self>) {
+        let place = self.model.update(cx, |model, cx| {
+            let rows = model.rows.clone();
+            let place = if down {
+                model.selection.next(&rows)
+            } else {
+                model.selection.prev(&rows)
+            }?;
+            model.open(rows.get(place)?.id);
+            cx.notify();
+            Some(place)
+        });
+        if let Some(place) = place {
+            self.scroll.scroll_to_item(place, ScrollStrategy::Nearest);
+        }
+    }
+
+    fn click(
+        &mut self,
+        id: MessageId,
+        event: &ClickEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        window.focus(&self.focus, cx);
+        let keys = event.modifiers();
+        self.model.update(cx, |model, cx| {
+            let rows = model.rows.clone();
+            if keys.shift {
+                model.selection.shift_click(id, &rows);
+            } else if keys.secondary(cx) {
+                model.selection.ctrl_click(id);
+            } else {
+                model.selection.click(id);
+                model.open(id);
+            }
+            cx.notify();
+        });
+    }
+
+    fn rows(
+        &mut self,
+        range: Range<usize>,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Vec<AnyElement> {
+        let rows = self.model.read(cx).rows.clone();
+        let now = now();
+        range
+            .filter_map(|place| Some((place, rows.get(place)?)))
+            .map(|(place, message)| {
+                let id = message.id;
+                let selected = self.model.read(cx).selection.contains(id);
+                let date = short_date(message.date, now, &self.zone);
+                row::row(message, date, selected, (place, rows.len()), cx)
+                    .on_click(cx.listener(move |this, event, window, cx| {
+                        this.click(id, event, window, cx);
+                    }))
+                    .into_any_element()
+            })
+            .collect()
+    }
+
+    /// Shown in place of the rows when there are none.
+    fn empty(&self, cx: &mut Context<Self>) -> AnyElement {
+        let look = *cx.look();
+        let model = self.model.read(cx);
+        let syncing = model
+            .accounts
+            .iter()
+            .any(|account| account.state == AccountState::FirstSync);
+        if !model.loaded || (syncing && !matches!(model.view, View::Search(_))) {
+            return self.placeholders(cx);
+        }
+        let quiet = div().text_size(look.text()).text_color(look.ink_secondary);
+        let place = v_flex().size_full().pt_16().items_center().gap_3();
+        if let View::Search(words) = model.view.clone() {
+            return place
+                .child(quiet.child("Nothing found"))
+                .child(
+                    pill_button("search-server", "Search the server").on_click(cx.listener(
+                        move |this, _, _, cx| {
+                            this.model
+                                .read(cx)
+                                .send(Command::SearchServer(words.clone()));
+                        },
+                    )),
+                )
+                .into_any_element();
+        }
+        place.child(quiet.child("No mail")).into_any_element()
+    }
+
+    /// Gray bars where rows will be.
+    fn placeholders(&self, cx: &mut Context<Self>) -> AnyElement {
+        let look = *cx.look();
+        let bar = |width: f32| {
+            div()
+                .h(look.size(9.0))
+                .w(gpui::relative(width))
+                .rounded_full()
+                .bg(look.selected)
+        };
+        v_flex()
+            .id("loading")
+            .role(Role::Group)
+            .aria_label("Loading mail")
+            .size_full()
+            .overflow_hidden()
+            .children((0..12).map(|place| {
+                let long = [0.9, 0.7, 0.8][place % 3];
+                h_flex()
+                    .h(row::height(&look))
+                    .flex_none()
+                    .pl_4()
+                    .pr_3()
+                    .gap_2p5()
+                    .child(
+                        div()
+                            .size(look.size(32.0))
+                            .flex_none()
+                            .rounded_full()
+                            .bg(look.selected),
+                    )
+                    .child(v_flex().flex_1().gap_2().child(bar(0.4)).child(bar(long)))
+            }))
+            .into_any_element()
+    }
+}
+
+impl Render for ListPane {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let count = self.model.read(cx).rows.len();
+        v_flex().size_full().child(self.head(cx)).child(
+            div()
+                .id("messages")
+                .role(Role::List)
+                .aria_label("Messages")
+                .flex_1()
+                .min_h_0()
+                .px_2()
+                .map(|place| {
+                    if count == 0 {
+                        return place.child(self.empty(cx));
+                    }
+                    place.child(
+                        uniform_list("rows", count, cx.processor(Self::rows))
+                            .track_scroll(&self.scroll)
+                            .size_full()
+                            .pb(px(12.0)),
+                    )
+                }),
+        )
+    }
+}
