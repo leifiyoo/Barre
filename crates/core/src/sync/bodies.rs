@@ -53,13 +53,17 @@ impl<S: MailSession> Mailbox<S> {
                 self.note(id, TOO_LARGE).await?;
                 Err(NetError::TooLarge.into())
             }
+            // Asking again and again would only be refused again. Opening the
+            // message still tries.
+            Err(error @ NetError::Refused(_)) => self.note(id, &error.to_string()).await,
             Err(error) => Err(error.into()),
         }
     }
 
-    async fn note(&self, id: MessageId, problem: &'static str) -> Result<(), SyncError> {
+    async fn note(&self, id: MessageId, problem: &str) -> Result<(), SyncError> {
+        let problem = problem.to_owned();
         self.vault
-            .run(move |vault| Ok(vault.store().set_body_problem(id, problem)?))
+            .run(move |vault| Ok(vault.store().set_body_problem(id, &problem)?))
             .await
     }
 }
