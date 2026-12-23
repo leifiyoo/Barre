@@ -202,4 +202,39 @@ pub enum WorkerError { Start(String), Crashed, TooSlow, TooLarge, Parse(ParseErr
 Each call starts a new process. The calls block, so they never run on the UI
 thread.
 
+`trait Reader: Send + Sync` has the same three calls. `Worker` implements it, and
+sync tests use one without a process.
+
+## `barre-core::store`, `sync` and `engine`
+
+```rust
+impl Store {
+    pub fn open_with_keyring(path: &Path, secrets: &dyn SecretStore) -> Result<(Store, DbKey), StoreError>;
+}
+impl MailFiles {
+    pub fn new(folder: PathBuf, key: &DbKey) -> Result<MailFiles, StoreError>;
+    pub fn write(&self, id: MessageId, raw: &[u8]) -> Result<(), StoreError>;
+    pub fn read(&self, id: MessageId) -> Result<Option<Vec<u8>>, StoreError>;
+}
+pub enum SyncError { Net(NetError), Store(StoreError), Worker, Stopped }
+impl Vault { // the store, the files and the reader of one or more accounts
+    pub fn new(store: Store, files: MailFiles, reader: Arc<dyn Reader>) -> Vault;
+    pub async fn run<T>(..) -> Result<T, SyncError>; // blocking work off the async threads
+}
+pub enum Job { Fetch(MessageId, oneshot::Sender<()>), SyncNow }
+impl<S: MailSession> Mailbox<S> { // one account on one connection
+    pub fn new(session: S, account: AccountId, vault: Arc<Vault>, jobs: Receiver<Job>) -> Mailbox<S>;
+    pub async fn sync_all(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError>;
+    pub async fn sync_inbox(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError>;
+    pub async fn serve(&mut self, job: Job) -> Result<bool, SyncError>;
+}
+pub struct Places { pub data: PathBuf, pub worker: PathBuf }
+impl MailEngine { // implements Engine
+    pub fn start(places: Places, secrets: Arc<dyn SecretStore>) -> io::Result<MailEngine>;
+}
+```
+
+`log::note` writes one line to the log. Pass it no address, no mail and no text
+from a server. `log::describe` turns a `SyncError` into a line that is safe.
+
 `barre-app` knows only `barre-core`. Demo mode is a second `Engine`.
