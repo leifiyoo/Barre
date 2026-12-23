@@ -9,7 +9,7 @@ const MOST: usize = 8 * 1024 * 1024;
 
 /// Everything that has a meaning in `blocks`. The rest loses its tag and keeps
 /// its text.
-const TAGS: [&str; 57] = [
+const TAGS: [&str; 62] = [
     "a",
     "address",
     "article",
@@ -24,14 +24,17 @@ const TAGS: [&str; 57] = [
     "code",
     "dd",
     "del",
+    "details",
     "div",
     "dl",
     "dt",
     "em",
+    "fieldset",
     "figcaption",
     "figure",
     "font",
     "footer",
+    "form",
     "h1",
     "h2",
     "h3",
@@ -44,6 +47,7 @@ const TAGS: [&str; 57] = [
     "img",
     "ins",
     "kbd",
+    "legend",
     "li",
     "main",
     "ol",
@@ -57,6 +61,7 @@ const TAGS: [&str; 57] = [
     "strike",
     "strong",
     "sub",
+    "summary",
     "sup",
     "table",
     "tbody",

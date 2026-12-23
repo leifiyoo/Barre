@@ -132,7 +132,7 @@ fn pictures_are_named_but_never_loaded() {
         [remote(url, "A photo")]
     );
     assert_eq!(
-        blocks("<img src='cid:logo@mail'><img src='cid:unknown'>"),
+        blocks("<img src='CID:logo@mail'><img src='cid:unknown'>"),
         [Block::Image(ImageRef::Inline { part: 4 })]
     );
     // Gmail sends emoji as small pictures.
@@ -242,4 +242,75 @@ fn a_hostile_size_ends_at_a_limit() {
         panic!("no text")
     };
     assert!(spans[0].text.len() <= 2 * 1024 * 1024);
+}
+
+/// The first link in these blocks, or the picture behind it.
+fn warning(inside: &str) -> Option<crate::LinkWarning> {
+    let found = blocks(&format!("<a href='https://evil.example/'>{inside}</a>"));
+    let spans = found.iter().find_map(|block| match block {
+        Block::Paragraph(spans) => spans.iter().find_map(|span| span.link.clone()),
+        _ => None,
+    });
+    spans.unwrap().warning
+}
+
+#[test]
+fn a_link_is_judged_by_what_is_shown() {
+    let other = Some(crate::LinkWarning::TextNamesOtherHost);
+    for inside in [
+        "<img src='https://evil.example/b.png' alt='https://paypal.com'>",
+        "<img src='https://evil.example/b.png' alt='paypal.com'> Log in",
+        "<img src='https://evil.example/b.png' width=20 alt='paypal.com'>",
+        "pay<img src='x' width=20 alt='pal'>.com",
+        "paypal<span style='font-size:0'> </span>.com",
+        "paypal.com<span style='font-size:0'>:x</span>",
+        "paypal.com<br>Log in",
+        "<p>paypal.com</p><p>Log in</p>",
+        "<b style='visibility:hidden'>x <i style='visibility:visible'>paypal.com</i></b>",
+    ] {
+        assert_eq!(warning(inside), other, "{inside}");
+    }
+    for inside in [
+        "Go<span style='font-size:0'> paypal.com</span>",
+        "Go<img src='x' width=1 height=1 alt='paypal.com'>",
+        "<img src='https://evil.example/b.png' alt='Shop'>",
+    ] {
+        assert_eq!(warning(inside), None, "{inside}");
+    }
+}
+
+/// Newsletters set the size to zero around columns, against gaps between them.
+#[test]
+fn text_with_a_short_font_style_is_shown() {
+    let html = "<table><tr><td style='font-size:0'><div style='font:normal 14px/20px Arial'>\
+                Your invoice</div></td></tr></table>";
+    assert_eq!(blocks(html), [text("Your invoice")]);
+}
+
+#[test]
+fn addresses_in_preformatted_text_stay() {
+    let found = blocks("<pre>a\n  <a href='https://a.example/x'>here</a>\nb</pre>");
+    assert_eq!(
+        found,
+        [Block::Code("a\n  here <https://a.example/x>\nb".into())]
+    );
+    let same = blocks("<pre><a href='https://a.example/x'>https://a.example/x</a></pre>");
+    assert_eq!(same, [Block::Code("https://a.example/x".into())]);
+}
+
+#[test]
+fn neighbours_do_not_run_together() {
+    for html in [
+        "<form>a</form><form>b</form>",
+        "<details><summary>a</summary>b</details>",
+        "<fieldset><legend>a</legend>b</fieldset>",
+    ] {
+        assert_eq!(blocks(html), [text("a"), text("b")], "{html}");
+    }
+}
+
+#[test]
+fn breaks_that_a_style_keeps_are_shown() {
+    let html = "<div style='white-space:pre-wrap'>one\ntwo\n\nthree</div>";
+    assert_eq!(blocks(html), [text("one\ntwo\n\nthree")]);
 }

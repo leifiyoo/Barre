@@ -5,6 +5,7 @@ mod frames;
 pub mod links;
 mod pieces;
 mod sanitize;
+mod shown;
 mod style;
 mod table;
 #[cfg(test)]

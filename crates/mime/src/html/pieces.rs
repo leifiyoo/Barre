@@ -7,9 +7,6 @@ use html5ever::tokenizer::{
     BufferQueue, Tag, TagKind, Token, TokenSink, TokenSinkResult, Tokenizer,
 };
 
-use super::style;
-use crate::text::one_line;
-
 #[derive(Debug)]
 pub enum Piece {
     Open(Tag),
@@ -102,38 +99,6 @@ pub fn attribute<'a>(tag: &'a Tag, name: &str) -> Option<&'a str> {
     let mut all = tag.attrs.iter();
     all.find(|one| &*one.name.local == name)
         .map(|one| &*one.value)
-}
-
-/// The text of a link up to its end, and the description of a picture in it.
-pub fn visible_text(inside: &[Piece]) -> (String, Option<String>) {
-    let mut text = String::new();
-    let mut picture = None;
-    let mut depth = 0_usize;
-    // The tag in which everything is hidden.
-    let mut hidden = None;
-    for piece in inside {
-        match piece {
-            Piece::Close if depth == 0 => break,
-            Piece::Close => {
-                depth -= 1;
-                hidden = hidden.filter(|from| *from < depth);
-            }
-            Piece::Open(tag) => {
-                let style = style::read(attribute(tag, "style").unwrap_or_default());
-                if style.hidden || attribute(tag, "hidden").is_some() {
-                    hidden = hidden.or(Some(depth));
-                }
-                depth += 1;
-            }
-            Piece::Text(more) if hidden.is_none() => text.push_str(more),
-            Piece::Single(tag) if hidden.is_none() && &*tag.name == "img" => {
-                let alt = one_line(attribute(tag, "alt").unwrap_or_default());
-                picture = picture.or(Some(alt));
-            }
-            _ => {}
-        }
-    }
-    (text, picture)
 }
 
 pub fn is_block(name: &str) -> bool {

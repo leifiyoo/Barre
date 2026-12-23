@@ -2,6 +2,7 @@
 
 use url::{Host, Url};
 
+use crate::text::is_invisible;
 use crate::{Link, LinkWarning};
 
 /// Browsers accept more, but no honest mail needs it.
@@ -40,33 +41,70 @@ pub fn link(href: &str, text: &str, strip: bool) -> Option<Link> {
 
 fn names_other_host(text: &str, host: &str) -> bool {
     let host = without_www(host);
-    text.split_whitespace().filter_map(host_in).any(|named| {
+    // Whatever cannot be seen cannot separate two parts of a name either.
+    let text: String = text.chars().filter(|c| !is_unseen(*c)).collect();
+    text.split_whitespace().flat_map(hosts_in).any(|named| {
         let rest = host.strip_suffix(without_www(&named));
         !rest.is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
     })
+}
+
+/// Emoji and some scripts need joiners and selectors, so the text keeps them.
+fn is_unseen(c: char) -> bool {
+    is_invisible(c)
+        || matches!(c, '\u{200C}'..='\u{200F}' | '\u{FE00}'..='\u{FE0F}' | '\u{E0000}'..='\u{E0FFF}')
 }
 
 fn without_www(host: &str) -> &str {
     host.strip_prefix("www.").unwrap_or(host)
 }
 
-/// The host that a word of the text names: `paypal.com`, `mia@paypal.com` and
-/// `https://paypal.com/login` all name `paypal.com`.
-fn host_in(word: &str) -> Option<String> {
-    let word = word.trim_matches(|c: char| !c.is_alphanumeric());
-    let (sure, word) = match word.split_once("://") {
-        Some((_, rest)) => (true, rest),
-        None => (word.to_lowercase().starts_with("www."), word),
-    };
-    let word = word.split(['/', '?', '#', '\\']).next()?;
-    let word = word.rsplit('@').next()?;
-    let word = match word.rsplit_once(':') {
-        Some((host, port)) if port.chars().all(|c| c.is_ascii_digit()) => host,
-        _ => word,
-    };
-    // Parsing removes invisible characters and turns look-alike dots into dots.
-    let Ok(Host::Domain(name)) = Host::parse(word) else {
+/// The hosts that a word of the text names: `paypal.com`, `mia@paypal.com` and
+/// `https://paypal.com/login` all name `paypal.com`. What follows a host as a
+/// path is no host.
+fn hosts_in(word: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut rest = word;
+    while let Some(start) = rest.find(can_be_in_host) {
+        let (between, after) = rest.split_at_checked(start).unwrap_or((rest, ""));
+        if !found.is_empty() && between.contains(['/', '?', '#', '\\']) {
+            break;
+        }
+        let end = after.find(|c| !can_be_in_host(c)).unwrap_or(after.len());
+        let (name, next) = after.split_at_checked(end).unwrap_or((after, ""));
+        rest = next;
+        let in_url = between.ends_with("://");
+        // The user of a mail address. In a web address it is a trick.
+        if !next.starts_with('@') || in_url {
+            found.extend(host_in(name, in_url));
+        }
+    }
+    found
+}
+
+/// Letters, their accents, and everything that is read as a dot.
+fn can_be_in_host(c: char) -> bool {
+    c.is_alphanumeric()
+        || matches!(
+            c,
+            '-' | '_' | '.' | '\u{2024}' | '\u{3002}' | '\u{FF0E}' | '\u{FF61}'
+        )
+        || matches!(c, '\u{0300}'..='\u{036F}')
+}
+
+fn host_in(name: &str, sure: bool) -> Option<String> {
+    let name = name.replace('\u{2024}', ".").to_lowercase();
+    let name = name.trim_matches(['.', '-', '_']);
+    // No host is longer, and `more...now` is a sentence.
+    if name.len() > 1_000 || name.contains("..") {
         return None;
+    }
+    let sure = sure || name.starts_with("www.");
+    let name = match Host::parse(name) {
+        Ok(Host::Domain(name)) => name,
+        Ok(_) => return None,
+        // It looks like a host and is none, so it cannot be the target.
+        Err(_) => name.to_owned(),
     };
     let (_, ending) = name.trim_end_matches('.').rsplit_once('.')?;
     let ending_fits = ending.len() >= 2 && !ending.contains(|c: char| c.is_ascii_digit())
@@ -158,6 +196,16 @@ mod tests {
             "paypal\u{FF0E}com",
             "https://evil.example.paypal.com",
             "bank.de/konto",
+            "paypal\u{200D}.com",
+            "paypal\u{200C}.com",
+            "paypal.com\u{FE0F}",
+            "paypal.com:login",
+            "paypal.com|login",
+            "Login/paypal.com",
+            "evil.example|paypal.com",
+            "https://paypal.com@evil.example/",
+            "paypal\u{2024}com",
+            "paypa\u{0142}\u{0301}.com",
         ] {
             assert_eq!(warning("https://evil.example/", text), other, "{text}");
         }
@@ -182,6 +230,13 @@ mod tests {
             ("https://a.example/", "14.30 Uhr"),
             ("https://a.example/", ""),
             ("mailto:mia@example.com", "mia@example.com"),
+            ("mailto:mia@example.com", "mia.berger@example.com"),
+            ("https://a.example/", "a.example:8080/x=paypal.com"),
+            (
+                "https://a.example/",
+                "https://a.example/?to=https://b.example",
+            ),
+            ("https://a.example/", "»a.example«, more...now"),
         ] {
             assert_eq!(warning(href, text), None, "{text}");
         }

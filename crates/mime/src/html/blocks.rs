@@ -3,17 +3,17 @@
 use html5ever::tokenizer::Tag;
 
 use super::frames::{Frames, Kind};
-use super::pieces::{self, Piece, attribute, is_block, visible_text};
+use super::pieces::{self, Piece, attribute, is_block};
+use super::shown::{self, Picture, Shown};
+use super::style::Style;
 use super::table::Table;
 use super::{HtmlOptions, links, style};
-use crate::text::{Line, cut_note, one_line};
+use crate::text::{Line, cut_note};
 use crate::{Block, ImageRef, Link, Span};
 
 /// A link is repeated for each change of the look inside it. Links beyond this
 /// many bytes stay text.
 const MOST_LINKS: usize = 1024 * 1024;
-/// Smaller pictures with a description are emoji and icons.
-const ICON: f32 = 32.0;
 
 /// How text looks at one place.
 #[derive(Debug, Clone, Default)]
@@ -23,9 +23,10 @@ struct Look {
     underline: bool,
     strike: bool,
     code: bool,
-    hidden: bool,
-    tiny: bool,
+    shown: Shown,
     preformatted: bool,
+    /// Keeps the line breaks of the text.
+    breaks: bool,
     heading: Option<u8>,
     link: Option<Link>,
 }
@@ -37,6 +38,8 @@ struct Open {
     block: bool,
     /// The text for a link that has only a picture.
     instead: Option<String>,
+    /// Goes behind a link in preformatted text, which has no links.
+    address: Option<String>,
 }
 
 struct Builder<'a> {
@@ -103,24 +106,29 @@ impl Builder<'_> {
         }
         if let Some(style) = attribute(tag, "style") {
             let style = style::read(style);
-            look.hidden |= style.hidden;
-            look.tiny = style.tiny.unwrap_or(look.tiny);
+            look.shown.enter(tag, &style);
+            look.breaks = style.breaks.unwrap_or(look.breaks);
             look.bold = style.bold.unwrap_or(look.bold);
             look.italic = style.italic.unwrap_or(look.italic);
             look.underline |= style.underline;
             look.strike |= style.strike;
+        } else {
+            look.shown.enter(tag, &Style::default());
         }
-        look.hidden |= attribute(tag, "hidden").is_some();
         let mut instead = None;
+        let mut address = None;
         if name == "a" {
-            let (text, picture) = visible_text(inside);
+            let inside = shown::inside(inside, self.look.shown);
             let href = attribute(tag, "href").unwrap_or_default();
-            self.look.link = links::link(href, &text, self.options.strip_tracking);
-            if let Some(link) = &self.look.link
-                && text.trim().is_empty()
-            {
-                let named = picture.filter(|alt| !alt.is_empty());
-                instead = Some(named.unwrap_or_else(|| link.host.clone()));
+            self.look.link = links::link(href, &inside.words, self.options.strip_tracking);
+            if let Some(link) = &self.look.link {
+                if !inside.has_text {
+                    let named = inside.picture.filter(|alt| !alt.is_empty());
+                    instead = Some(named.unwrap_or_else(|| link.host.clone()));
+                }
+                let known = link.url.trim_start_matches("mailto:").trim_end_matches('/');
+                let named = inside.words.contains(known);
+                address = (self.look.preformatted && !named).then(|| format!(" <{}>", link.url));
             }
         }
         let kind = match name {
@@ -146,6 +154,7 @@ impl Builder<'_> {
             frame,
             block,
             instead,
+            address,
         });
     }
 
@@ -154,11 +163,16 @@ impl Builder<'_> {
             return;
         };
         if let Some(text) = tag.instead
-            && !self.look.hidden
+            && self.look.shown.has_pictures()
         {
             self.flush();
             self.push_text(&text);
             self.flush();
+        }
+        if let Some(address) = tag.address
+            && self.look.shown.has_text()
+        {
+            self.push_text(&address);
         }
         if tag.block {
             self.flush();
@@ -171,7 +185,7 @@ impl Builder<'_> {
 
     fn single(&mut self, tag: &Tag) {
         match &*tag.name {
-            _ if self.look.hidden => {}
+            _ if !self.look.shown.has_pictures() => {}
             "br" if self.look.preformatted => self.line.push_exact("\n", &Span::default()),
             "br" if self.line.ends_with_break() => self.flush(),
             "br" => self.line.push_break(),
@@ -184,30 +198,15 @@ impl Builder<'_> {
     }
 
     fn picture(&mut self, tag: &Tag) {
-        let style = style::read(attribute(tag, "style").unwrap_or_default());
-        let size = |name| attribute(tag, name).and_then(style::pixels);
-        let (width, height) = (
-            style.width.or(size("width")),
-            style.height.or(size("height")),
-        );
-        // Nobody can see it, so it is there to report that the mail was opened.
-        let pixel = [width, height]
-            .into_iter()
-            .flatten()
-            .any(|size| size <= 2.0);
-        if pixel || style.hidden || attribute(tag, "hidden").is_some() {
-            return;
-        }
-        let alt = one_line(attribute(tag, "alt").unwrap_or_default());
-        let icon = width.or(height).is_some_and(|size| size <= ICON);
-        if icon && !alt.is_empty() {
-            let look = std::mem::take(&mut self.look.tiny);
-            self.push_text(&alt);
-            self.look.tiny = look;
-            return;
-        }
+        let alt = match shown::picture(tag) {
+            Some(Picture::Icon(alt)) => return self.push_text(&alt),
+            Some(Picture::Large { alt }) => alt,
+            None => return,
+        };
         let source = attribute(tag, "src").unwrap_or_default();
-        let image = if let Some(id) = source.strip_prefix("cid:") {
+        let scheme = source.split_once(':');
+        let own = scheme.filter(|(scheme, _)| scheme.eq_ignore_ascii_case("cid"));
+        let image = if let Some((_, id)) = own {
             let part = self.options.parts.get(&id.replace("%40", "@"));
             part.map(|part| ImageRef::Inline { part: *part })
         } else {
@@ -222,7 +221,7 @@ impl Builder<'_> {
     }
 
     fn text(&mut self, text: &str) {
-        if !self.look.hidden && !self.look.tiny {
+        if self.look.shown.has_text() {
             self.push_text(text);
         }
     }
@@ -242,7 +241,7 @@ impl Builder<'_> {
             code: look.code,
             link,
         };
-        if look.preformatted {
+        if look.preformatted || look.breaks {
             self.line.push_exact(text, &span);
         } else {
             self.line.push(text, &span);
