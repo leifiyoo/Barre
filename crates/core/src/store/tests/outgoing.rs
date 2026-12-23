@@ -3,7 +3,7 @@ use barre_mime::Headers;
 use super::messages::{NOW, address, mailbox, new};
 use super::*;
 use crate::protocol::{AccountId, FolderId, MessageId, Role, View};
-use crate::store::{Change, Copy, People};
+use crate::store::{Change, Copy, People, Target};
 
 fn write(store: &mut Store, account: AccountId, subject: &str) -> MessageId {
     let headers = Headers {
@@ -202,9 +202,15 @@ fn a_mail_thrown_out_of_the_outbox_is_not_sent() {
 /// Its sender is not known, so no provider may get it.
 #[test]
 fn a_draft_can_stay_on_this_computer() {
-    let (_dir, mut store, account, [_, drafts, _]) = with_drafts();
+    let (_dir, mut store, account, [inbox, drafts, _]) = with_drafts();
     let id = write(&mut store, account, "Draft");
     store.place_draft(id, None).unwrap();
+    // Not even if it is moved, and back.
+    let moves = store.shift(&[id], None, Target::Folder(inbox)).unwrap();
+    assert_eq!(subjects(&store, &View::Folder(inbox)), ["Draft"]);
+    assert_eq!(store.next_change(account, i64::MAX - 1).unwrap(), None);
+    store.shift_back(&moves.moved).unwrap();
+    assert_eq!(subjects(&store, &View::Folder(inbox)), [""; 0]);
     assert_eq!(store.next_change(account, i64::MAX - 1).unwrap(), None);
     assert_eq!(store.next_change_at(account).unwrap(), None);
     store.drop_unconfirmed(drafts).unwrap();

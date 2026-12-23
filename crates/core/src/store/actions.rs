@@ -8,6 +8,7 @@ use rusqlite::{OptionalExtension, Transaction, params};
 
 use super::accounts::to_json;
 use super::waiting::restore;
+use super::written::NEVER;
 use super::{Store, StoreError};
 use crate::protocol::{Flag, FolderId, MessageId, Role};
 
@@ -221,6 +222,18 @@ pub(super) fn remove(step: &Transaction<'_>, message: i64, folder: i64) -> Resul
 fn shift(step: &Transaction<'_>, moved: Moved) -> Result<(), StoreError> {
     let (message, from, to) = (moved.message.0, moved.from.0, moved.to.0);
     place_before(step, message, to, Some(from))?;
+    // No server may get this one, so it moves only here.
+    let kept_here = step
+        .prepare_cached(
+            "UPDATE action SET folder = ?3
+            WHERE message = ?1 AND folder = ?2 AND kind = 'Append' AND due = ?4",
+        )?
+        .execute([message, from, to, NEVER])?;
+    if kept_here > 0 {
+        step.prepare_cached("DELETE FROM placement WHERE message = ?1 AND folder = ?2")?
+            .execute([message, from])?;
+        return Ok(());
+    }
     step.prepare_cached("UPDATE placement SET deleted = 1 WHERE message = ?1 AND folder = ?2")?
         .execute([message, from])?;
     // A draft has to be there before it can move.
