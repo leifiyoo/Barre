@@ -17,7 +17,7 @@ use gpui::{
 use gpui_component::{Icon, Sizable, h_flex, v_flex};
 
 pub use lists::{ask_passphrase, fingerprint};
-pub use page::picker;
+pub use page::{change, picker};
 
 use crate::layout::{Panes, panes_for};
 use crate::model::Model;

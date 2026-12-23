@@ -49,7 +49,20 @@ fn without_accounts_setup_opens_and_leads_to_the_passphrase(cx: &mut TestAppCont
     page.read_with(cx, |page, _| {
         assert!(matches!(page.step, Step::Passphrase(_)))
     });
-    page.update(cx, |_, cx| cx.emit(SetupDone));
+    // Without a passphrase, the question about updates still comes.
+    page.update(cx, |page, cx| page.after_passphrase(cx));
+    page.read_with(cx, |page, _| assert!(matches!(page.step, Step::Updates)));
+    page.update(cx, |page, cx| page.check_updates(true, cx));
+    cx.run_until_parked();
+    assert!(setup(&shell, cx).is_none());
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let answer = model.read_with(cx, |model, _| model.settings.check_updates);
+    assert_eq!(answer, Some(true));
+
+    // An answer is asked for only once.
+    shell.update_in(cx, |shell, window, cx| shell.open_setup(window, cx));
+    let page = setup(&shell, cx).unwrap();
+    page.update(cx, |page, cx| page.after_passphrase(cx));
     cx.run_until_parked();
     assert!(setup(&shell, cx).is_none());
 }

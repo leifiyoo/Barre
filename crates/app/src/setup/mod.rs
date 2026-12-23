@@ -19,6 +19,7 @@ use gpui_component::{Icon, Sizable, h_flex, v_flex};
 use crate::composer::is_address;
 use crate::lock::{PassphraseForm, PassphraseSet};
 use crate::model::Model;
+use crate::settings::change;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::icon_button;
 use provider::Provider;
@@ -29,6 +30,8 @@ enum Step {
     SignIn,
     /// Only after the first account.
     Passphrase(Entity<PassphraseForm>),
+    /// Asked once, because it is a connection the user did not start.
+    Updates,
 }
 
 pub struct SetupDone;
@@ -130,7 +133,7 @@ impl Setup {
             }
             Step::SignIn if self.asks_password() => self.with_password(cx),
             Step::SignIn => self.sign_in(NewLogin::Browser, None, cx),
-            Step::Passphrase(_) => {}
+            Step::Passphrase(_) | Step::Updates => {}
         }
         cx.notify();
     }
@@ -208,9 +211,27 @@ impl Setup {
         }
         let model = self.model.clone();
         let form = cx.new(|cx| PassphraseForm::new(model, window, cx));
-        self._form = Some(cx.subscribe(&form, |_, _, _: &PassphraseSet, cx| cx.emit(SetupDone)));
+        self._form = Some(cx.subscribe(&form, |this, _, _: &PassphraseSet, cx| {
+            this.after_passphrase(cx)
+        }));
         self.step = Step::Passphrase(form);
         cx.notify();
+    }
+
+    fn after_passphrase(&mut self, cx: &mut Context<Self>) {
+        if self.model.read(cx).settings.check_updates.is_some() {
+            cx.emit(SetupDone);
+            return;
+        }
+        self.step = Step::Updates;
+        cx.notify();
+    }
+
+    fn check_updates(&mut self, on: bool, cx: &mut Context<Self>) {
+        change(&self.model, cx, |settings| {
+            settings.check_updates = Some(on)
+        });
+        cx.emit(SetupDone);
     }
 
     /// False if this was not about the sign-in.
@@ -236,7 +257,7 @@ impl Setup {
                 self.error = None;
             }
             Step::Address if self.can_leave => cx.emit(SetupDone),
-            Step::Address | Step::Passphrase(_) => {}
+            Step::Address | Step::Passphrase(_) | Step::Updates => {}
         }
         cx.notify();
     }
@@ -249,7 +270,7 @@ impl Render for Setup {
         let can_go_back = match self.step {
             Step::Address => self.can_leave,
             Step::SignIn => true,
-            Step::Passphrase(_) => false,
+            Step::Passphrase(_) | Step::Updates => false,
         };
         let error = self.error.clone().map(|error| {
             div()

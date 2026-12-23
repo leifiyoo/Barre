@@ -65,7 +65,8 @@ One question per step, centered, 400 wide.
    - Other: password field. "Server settings" opens host, port and security.
 3. First account only: "Protect Barre with a passphrase". "Set passphrase" or
    "Not now".
-4. The inbox fills while syncing.
+4. Once: "Look for new versions of Barre?". "Check for updates" or "Not now".
+5. The inbox fills while syncing.
 
 ## Settings
 

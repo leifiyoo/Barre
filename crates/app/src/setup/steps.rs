@@ -7,7 +7,7 @@ use gpui_component::{Icon, Sizable};
 
 use super::provider::Provider;
 use super::servers::ServerForm;
-use super::{Setup, SetupDone, Step};
+use super::{Setup, Step};
 use crate::reader::open_link;
 use crate::theme::IconName;
 use crate::ui::primary_button;
@@ -28,9 +28,18 @@ impl Setup {
                 let title = self.address.read(cx).value().trim().to_owned();
                 (title, self.sign_in_step(cx))
             }
+            Step::Updates => {
+                let yes = primary_button("check-updates", "Check for updates")
+                    .w_full()
+                    .on_click(cx.listener(|this, _, _, cx| this.check_updates(true, cx)));
+                let no = Self::quiet_button("no-updates", "Not now")
+                    .on_click(cx.listener(|this, _, _, cx| this.check_updates(false, cx)));
+                let parts = vec![yes.into_any_element(), no.into_any_element()];
+                ("Look for new versions of Barre?".to_owned(), parts)
+            }
             Step::Passphrase(form) => {
                 let later = Self::quiet_button("not-now", "Not now")
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(SetupDone)));
+                    .on_click(cx.listener(|this, _, _, cx| this.after_passphrase(cx)));
                 let parts = vec![form.clone().into_any_element(), later.into_any_element()];
                 ("Protect Barre with a passphrase".to_owned(), parts)
             }
