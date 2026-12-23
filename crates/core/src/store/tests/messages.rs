@@ -170,18 +170,15 @@ fn a_stored_body_fills_the_preview_and_the_search() {
     let batch = [new(1, "one"), new(2, "two"), large];
     let ids = store.upsert_headers(inbox, &batch).unwrap();
     store.upsert_headers(spam, &[new(5, "win")]).unwrap();
-    let missing = |store: &Store| -> Vec<u32> {
-        let missing = store.missing_bodies(account, NOW, 50_000_000, 10).unwrap();
-        missing.iter().map(|one| one.uid).collect()
-    };
-    assert_eq!(missing(&store), [2, 1]);
+    let missing = |store: &Store| store.missing_bodies(account, NOW, 50_000_000, 10).unwrap();
+    assert_eq!(missing(&store), [ids[1], ids[0]]);
     let message = Message {
         text: "The  Münster\nkeys are here".into(),
         ..Message::default()
     };
     store.set_body(ids[0], &message).unwrap();
     store.set_body_problem(ids[1], "It is damaged.").unwrap();
-    assert_eq!(missing(&store), [0; 0]);
+    assert_eq!(missing(&store), []);
     let found = store.find("munst key").unwrap();
     assert_eq!(found[0].preview, "The Münster keys are here");
     assert_eq!(store.body_state(ids[0]).unwrap(), BodyState::Stored);

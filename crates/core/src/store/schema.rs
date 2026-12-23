@@ -1,6 +1,6 @@
 /// One entry for each version of the database. Released entries never change:
 /// a later version adds a new one at the end.
-pub(super) const VERSIONS: &[&str] = &[MAIL];
+pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
 /// named by it, so an old file could otherwise turn up under a new message.
@@ -117,4 +117,10 @@ CREATE VIRTUAL TABLE message_search USING fts5(
 CREATE TRIGGER message_gone AFTER DELETE ON message BEGIN
     DELETE FROM message_search WHERE rowid = old.id;
 END;
+";
+
+/// How often the whole message was asked for in the background.
+const TRIES: &str = "
+ALTER TABLE message ADD COLUMN tries INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX message_tries ON message(tries) WHERE tries > 0;
 ";

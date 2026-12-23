@@ -275,6 +275,7 @@ fn open(
     let files = || MailFiles::new(data.join("mail"), &key);
     let again = Store::open(&database, &key)?;
     let settings = store.settings()?;
+    store.forget_tries()?;
     let vault = Vault::new(store, files()?, reader.clone());
     vault.files.sweep(&vault.store())?;
     let views = Vault::new(again, files()?, reader);

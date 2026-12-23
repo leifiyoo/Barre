@@ -9,6 +9,10 @@ const LONGEST_PREVIEW: usize = 200;
 /// Longer mails are found by their beginning.
 const LONGEST_SEARCH_TEXT: usize = 200_000;
 
+/// After so many failures a message is left alone in the background. One could
+/// end the connection each time.
+const MOST_TRIES: u32 = 3;
+
 /// Where to get a message from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Location {
@@ -42,24 +46,47 @@ const LOCATION: &str = "SELECT p.message, f.id, f.account, f.path, p.uid, m.size
 
 impl Store {
     /// The next messages to store for offline use: those since `since`, the
-    /// inbox first, then the newest. Spam and trash are read only when opened.
+    /// inbox first, then the newest. One that failed comes after all others.
+    /// Spam and trash are read only when opened.
     pub fn missing_bodies(
         &self,
         account: AccountId,
         since: i64,
         largest: u32,
         limit: usize,
-    ) -> Result<Vec<Location>, StoreError> {
+    ) -> Result<Vec<MessageId>, StoreError> {
         let mut all = self.db.prepare_cached(&format!(
-            "{LOCATION}
+            "SELECT p.message
+            FROM placement p JOIN folder f ON f.id = p.folder JOIN message m ON m.id = p.message
             WHERE f.account = ?1 AND p.date >= ?2 AND p.deleted = 0 AND m.size <= ?3
+                AND m.tries < {MOST_TRIES}
                 AND (f.role IS NULL OR f.role NOT IN ('\"Trash\"', '\"Spam\"'))
                 AND NOT EXISTS (SELECT 1 FROM body WHERE message = p.message)
             GROUP BY p.message
-            ORDER BY f.role IS NOT '\"Inbox\"', p.date DESC LIMIT ?4"
+            ORDER BY m.tries, f.role IS NOT '\"Inbox\"', p.date DESC LIMIT ?4"
         ))?;
-        let all = all.query_map(params![account.0, since, largest, limit], location)?;
+        let edges = params![account.0, since, largest, limit];
+        let all = all.query_map(edges, |row| Ok(MessageId(row.get(0)?)))?;
         Ok(all.collect::<Result<_, _>>()?)
+    }
+
+    /// Counts a try to get a message in the background, and tells where it is.
+    /// `None` if it came here meanwhile, or is in no folder any more.
+    pub fn try_body(&self, id: MessageId) -> Result<Option<Location>, StoreError> {
+        if self.body_state(id)? != BodyState::Missing {
+            return Ok(None);
+        }
+        self.db
+            .prepare_cached("UPDATE message SET tries = tries + 1 WHERE id = ?1")?
+            .execute([id.0])?;
+        self.location(id)
+    }
+
+    /// Gives every message a new chance.
+    pub fn forget_tries(&self) -> Result<(), StoreError> {
+        self.db
+            .execute("UPDATE message SET tries = 0 WHERE tries > 0", [])?;
+        Ok(())
     }
 
     /// `None` if the message is in no folder any more.

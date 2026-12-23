@@ -19,6 +19,7 @@ use crate::protocol::{AccountId, MessageId, Role};
 use crate::sandbox::Reader;
 use crate::store::{FolderPlace, MailFiles, Store, StoreError};
 
+use bodies::Background;
 pub use bodies::{LARGEST_BODY, offline_since};
 pub use jobs::Job;
 pub use schedule::Backoff;
@@ -90,6 +91,7 @@ pub struct Mailbox<S> {
     jobs: Receiver<Job>,
     /// Folders whose flags were all compared since the connection was made.
     compared: Vec<String>,
+    background: Background,
 }
 
 impl<S: MailSession> Mailbox<S> {
@@ -101,6 +103,7 @@ impl<S: MailSession> Mailbox<S> {
             open: None,
             jobs,
             compared: Vec::new(),
+            background: Background::default(),
         }
     }
 

@@ -65,6 +65,8 @@ impl<S: MailSession> Mailbox<S> {
                 .await?;
         }
         if changes.any {
+            // Something newer could come first now.
+            self.background.start_over();
             progress();
         }
         Ok(changes)

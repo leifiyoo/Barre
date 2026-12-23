@@ -1,3 +1,5 @@
+use std::collections::VecDeque;
+
 use barre_mime::{Message, ParseOptions};
 use barre_net::{MailSession, NetError};
 
@@ -10,54 +12,171 @@ use crate::store::{BodyState, Location};
 pub const LARGEST_BODY: u32 = 50 * 1024 * 1024;
 const TOO_LARGE: &str = "This message is larger than 50 MB and cannot be shown.";
 
+/// So much of a message is asked for at once. New mail and what the user opens
+/// come between two parts.
+pub(super) const PART: u32 = 1024 * 1024;
+/// So many messages are looked up at once.
+const AHEAD: usize = 100;
+/// After so many refusals in a row it is not about the messages.
+const MOST_REFUSED: usize = 3;
+
+/// The download of the messages that should be here offline.
+#[derive(Default)]
+pub(super) struct Background {
+    queue: VecDeque<MessageId>,
+    /// The start of a message.
+    begun: Option<Download>,
+    /// Refusals in a row.
+    refused: usize,
+}
+
+impl Background {
+    pub fn start_over(&mut self) {
+        self.queue.clear();
+    }
+}
+
+struct Download {
+    from: Location,
+    bytes: Vec<u8>,
+}
+
+impl Download {
+    fn new(from: Location) -> Self {
+        Self {
+            from,
+            bytes: Vec::new(),
+        }
+    }
+}
+
+/// How far a download is after one more part.
+enum Step {
+    More,
+    Whole,
+    /// The message is not on the server any more.
+    Gone,
+    /// Its size was a lie.
+    TooLarge,
+}
+
 impl<S: MailSession> Mailbox<S> {
-    /// Fetches the next message that should be here offline. False if there is
-    /// none left.
+    /// Fetches a part of the next message that should be here offline. False if
+    /// there is none left, or if the server wants to be left alone for a while.
     pub async fn fetch_next_body(&mut self, since: i64) -> Result<bool, SyncError> {
-        let account = self.account;
-        let next = self
-            .vault
-            .run(move |vault| {
-                let store = vault.store();
-                let mut next = store.missing_bodies(account, since, LARGEST_BODY, 1)?;
-                Ok(next.pop())
-            })
-            .await?;
-        let Some(next) = next else { return Ok(false) };
-        self.fetch_body(&next).await?;
+        let begun = self.background.begun.take();
+        let next = match begun {
+            Some(begun) => Some(begun),
+            None => self.next_body(since).await?.map(Download::new),
+        };
+        let Some(mut next) = next else {
+            return Ok(false);
+        };
+        match self.load(&mut next).await {
+            Ok(Step::More) => self.background.begun = Some(next),
+            Ok(step) => self.finish(next, step).await?,
+            Err(SyncError::Net(NetError::Refused(_))) => {
+                self.background.refused += 1;
+                if self.background.refused >= MOST_REFUSED {
+                    self.background = Background::default();
+                    return Ok(false);
+                }
+                return Ok(true);
+            }
+            Err(error) => return Err(self.explain(&next.from, error).await?),
+        }
+        self.background.refused = 0;
         Ok(true)
     }
 
-    /// Fetches one message and stores it.
+    async fn next_body(&mut self, since: i64) -> Result<Option<Location>, SyncError> {
+        let account = self.account;
+        let mut queue = std::mem::take(&mut self.background.queue);
+        let (next, queue) = self
+            .vault
+            .run(move |vault| {
+                let store = vault.store();
+                if queue.is_empty() {
+                    queue = store
+                        .missing_bodies(account, since, LARGEST_BODY, AHEAD)?
+                        .into();
+                }
+                while let Some(id) = queue.pop_front() {
+                    if let Some(next) = store.try_body(id)? {
+                        return Ok((Some(next), queue));
+                    }
+                }
+                Ok((None, queue))
+            })
+            .await?;
+        self.background.queue = queue;
+        Ok(next)
+    }
+
+    /// Fetches one message that the user waits for, and stores it.
     pub async fn fetch_body(&mut self, from: &Location) -> Result<(), SyncError> {
-        let id = from.message;
         if from.size > LARGEST_BODY {
-            return self.note(id, TOO_LARGE).await;
+            return self.note(from.message, TOO_LARGE).await;
         }
-        self.reopen(&from.folder).await?;
-        match self.session.body(from.uid).await {
-            Ok(raw) => {
-                self.vault
-                    .run(move |vault| store_body(vault, id, raw))
-                    .await
+        let mut begun = self.background.begun.take();
+        let mut download = match begun.take_if(|begun| begun.from == *from) {
+            Some(begun) => begun,
+            None => Download::new(from.clone()),
+        };
+        self.background.begun = begun;
+        loop {
+            match self.load(&mut download).await {
+                Ok(Step::More) => {}
+                Ok(step) => return self.finish(download, step).await,
+                Err(SyncError::Net(error @ NetError::Refused(_))) => {
+                    return self.note(from.message, &error.to_string()).await;
+                }
+                Err(error) => return Err(self.explain(from, error).await?),
             }
-            Err(NetError::Gone) => {
+        }
+    }
+
+    async fn load(&mut self, download: &mut Download) -> Result<Step, SyncError> {
+        self.reopen(&download.from.folder).await?;
+        let start = u32::try_from(download.bytes.len()).unwrap_or(u32::MAX);
+        let part = self.session.body_part(download.from.uid, start, PART).await;
+        let part = match part {
+            Err(NetError::Gone) => return Ok(Step::Gone),
+            part => part?,
+        };
+        download.bytes.extend(part.bytes);
+        Ok(match part.last {
+            _ if download.bytes.len() > LARGEST_BODY as usize => Step::TooLarge,
+            true => Step::Whole,
+            false => Step::More,
+        })
+    }
+
+    async fn finish(&mut self, download: Download, step: Step) -> Result<(), SyncError> {
+        let Download { from, bytes } = download;
+        let id = from.message;
+        match step {
+            Step::More => Ok(()),
+            Step::Whole => {
+                let store = move |vault: &Vault| store_body(vault, id, bytes);
+                self.vault.run(store).await
+            }
+            Step::Gone => {
                 let (folder, uid) = (from.folder.id, from.uid);
                 self.vault
                     .run(move |vault| Ok(vault.store().remove_uids(folder, &[uid])?))
                     .await
             }
-            // Its size was a lie. Without this note the sync would fail on it
-            // again and again.
-            Err(NetError::TooLarge) => {
-                self.note(id, TOO_LARGE).await?;
-                Err(NetError::TooLarge.into())
-            }
-            // Asking again and again would only be refused again. Opening the
-            // message still tries.
-            Err(error @ NetError::Refused(_)) => self.note(id, &error.to_string()).await,
-            Err(error) => Err(error.into()),
+            Step::TooLarge => self.note(id, TOO_LARGE).await,
         }
+    }
+
+    /// Notes what the user should know about an error that ends the connection.
+    async fn explain(&mut self, from: &Location, error: SyncError) -> Result<SyncError, SyncError> {
+        if matches!(error, SyncError::Net(NetError::TooLarge)) {
+            self.note(from.message, TOO_LARGE).await?;
+        }
+        Ok(error)
     }
 
     async fn note(&mut self, id: MessageId, problem: &str) -> Result<(), SyncError> {

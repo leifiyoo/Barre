@@ -1,5 +1,6 @@
 use super::*;
 use crate::store::BodyState;
+use crate::sync::bodies::PART;
 
 #[tokio::test]
 async fn bodies_arrive_in_the_background_newest_first() {
@@ -107,4 +108,106 @@ async fn a_damaged_file_is_fetched_again() {
     let read = setup.vault.read_body(id, ParseOptions::default()).unwrap();
     assert!(read.is_none());
     assert!(mailbox.fetch_next_body(0).await.unwrap());
+}
+
+/// `n` with a text that needs three parts.
+fn large(n: u32) -> Vec<u8> {
+    let mut mail = raw(n);
+    mail.resize(PART as usize * 2 + 10, b'x');
+    mail
+}
+
+/// On a slow line a large message takes minutes. New mail must not wait.
+#[tokio::test]
+async fn between_two_parts_the_connection_is_free() {
+    let setup = Setup::new();
+    setup.fake.deliver("INBOX", large(1));
+    let mut mailbox = setup.mailbox();
+    mailbox.sync_all(&nothing).await.unwrap();
+    let id = setup.rows()[0].id;
+    assert!(mailbox.fetch_next_body(0).await.unwrap());
+    let state = |id| setup.vault.store().body_state(id).unwrap();
+    assert_eq!(state(id), BodyState::Missing);
+    setup.fake.deliver("INBOX", raw(2));
+    mailbox.sync_inbox(&nothing).await.unwrap();
+    while state(id) == BodyState::Missing {
+        assert!(mailbox.fetch_next_body(0).await.unwrap());
+    }
+    let read = setup.vault.read_body(id, ParseOptions::default());
+    let text = read.unwrap().unwrap().unwrap().text;
+    assert!(text.starts_with("Text of 1xxx"));
+    // Nothing was read twice.
+    assert_eq!(setup.fake.asked("body INBOX 1"), 1);
+}
+
+/// Otherwise the account would connect and fail for ever, and no other message
+/// would arrive.
+#[tokio::test]
+async fn a_message_that_ends_the_connection_does_not_hold_up_the_others() {
+    let setup = Setup::new();
+    for n in 1..=2 {
+        setup.fake.deliver("INBOX", raw(n));
+    }
+    setup.mailbox().sync_all(&nothing).await.unwrap();
+    setup.fake.lock().drop_on = Some("body INBOX 2".into());
+    let mut errors = 0;
+    for _ in 0..10 {
+        // Each error ends the connection.
+        let mut mailbox = setup.mailbox();
+        loop {
+            match mailbox.fetch_next_body(0).await {
+                Ok(true) => {}
+                Ok(false) => break,
+                Err(_) => {
+                    errors += 1;
+                    break;
+                }
+            }
+        }
+        if errors == 1 {
+            // The other one comes next.
+            assert!(setup.mailbox().fetch_next_body(0).await.unwrap());
+            assert_eq!(setup.fake.asked("body INBOX 1"), 1);
+        }
+    }
+    assert_eq!(errors, 3);
+    // The next start of Barre tries again.
+    setup.fake.lock().drop_on = None;
+    setup.vault.store().forget_tries().unwrap();
+    assert!(setup.mailbox().fetch_next_body(0).await.unwrap());
+    assert_eq!(setup.fake.asked("body INBOX 2"), 1);
+}
+
+#[tokio::test]
+async fn a_server_that_refuses_everything_for_a_while_marks_nothing() {
+    let setup = Setup::new();
+    for n in 1..=10 {
+        setup.fake.deliver("INBOX", raw(n));
+    }
+    let mut mailbox = setup.mailbox();
+    mailbox.sync_all(&nothing).await.unwrap();
+    setup.fake.lock().refuse = Some("body".into());
+    let mut steps = 0;
+    while mailbox.fetch_next_body(0).await.unwrap() {
+        steps += 1;
+    }
+    assert!(steps < 5, "it asked {steps} times");
+    setup.fake.lock().refuse = None;
+    while mailbox.fetch_next_body(0).await.unwrap() {}
+    assert_eq!(setup.fake.asked("body"), 10);
+}
+
+/// The user opened it, so they hear why it does not come.
+#[tokio::test]
+async fn a_refused_message_that_was_opened_says_why() {
+    let setup = Setup::new();
+    setup.fake.deliver("INBOX", raw(1));
+    let mut mailbox = setup.mailbox();
+    mailbox.sync_all(&nothing).await.unwrap();
+    setup.fake.lock().refuse = Some("body".into());
+    let id = setup.rows()[0].id;
+    let from = setup.vault.store().location(id).unwrap().unwrap();
+    mailbox.fetch_body(&from).await.unwrap();
+    let state = setup.vault.store().body_state(id).unwrap();
+    assert!(matches!(state, BodyState::Problem(why) if why.contains("not today")));
 }

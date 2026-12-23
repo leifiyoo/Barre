@@ -217,21 +217,13 @@ async fn only_changed_flags_are_asked_for() {
 }
 
 #[tokio::test]
-async fn a_body_is_read_whole() {
-    let script = Script::new().on(
-        "UID FETCH 5 ",
-        "* 1 FETCH (UID 5 BODY[] {7}\n12345\n)\n{tag} OK done\n",
-    );
-    let (_fake, mut session) = session(script).await;
-    assert_eq!(session.body(5).await.unwrap(), b"12345\r\n");
-    assert_eq!(session.body(6).await.unwrap_err(), NetError::Gone);
-}
-
-#[tokio::test]
 async fn a_body_over_50_mb_is_refused_before_it_is_read() {
     let script = Script::new().on("UID FETCH", "* 1 FETCH (UID 5 BODY[] {60000000}\nabc");
     let (_fake, mut session) = session(script).await;
-    assert_eq!(session.body(5).await.unwrap_err(), NetError::TooLarge);
+    assert_eq!(
+        session.body_part(5, 0, 1_000).await.map(drop).unwrap_err(),
+        NetError::TooLarge
+    );
     // The rest of the answer is still on its way.
     assert_eq!(session.uids().await.unwrap_err(), NetError::Unreachable);
 }

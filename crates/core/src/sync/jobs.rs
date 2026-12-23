@@ -27,6 +27,8 @@ impl<S: MailSession> Mailbox<S> {
     pub async fn serve(&mut self, job: Job) -> Result<bool, SyncError> {
         match job {
             Job::SyncNow => Ok(true),
+            // Another message was opened meanwhile.
+            Job::Fetch(_, done) if done.is_closed() => Ok(false),
             Job::Fetch(id, done) => {
                 let place = self
                     .vault
@@ -40,7 +42,7 @@ impl<S: MailSession> Mailbox<S> {
                         fetched => fetched?,
                     }
                 }
-                // Nobody waits any more if another message was opened.
+                // Fails if nobody waits any more.
                 let _ = done.send(());
                 Ok(false)
             }

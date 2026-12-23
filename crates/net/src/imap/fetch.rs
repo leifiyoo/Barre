@@ -2,7 +2,7 @@ use async_imap::imap_proto::{AttributeValue, MailboxDatum, MessageSection, Respo
 
 use super::ImapSession;
 use super::command::{Limit, set};
-use crate::{Flags, NetError, RemoteHeader, UidRange};
+use crate::{BodyPart, Flags, NetError, RemoteHeader, UidRange};
 
 /// What the list and the conversations need. All headers of a message are often
 /// ten times as long.
@@ -127,8 +127,13 @@ fn in_parts(uids: &UidRange) -> Vec<UidRange> {
     }
 }
 
-pub(super) async fn body(session: &mut ImapSession, wanted: u32) -> Result<Vec<u8>, NetError> {
-    let command = format!("UID FETCH {wanted} (UID BODY.PEEK[])");
+pub(super) async fn body_part(
+    session: &mut ImapSession,
+    wanted: u32,
+    start: u32,
+    length: u32,
+) -> Result<BodyPart, NetError> {
+    let command = format!("UID FETCH {wanted} (UID BODY.PEEK[]<{start}.{length}>)");
     let mut found = None;
     session
         .run(&command, Limit::MESSAGE, &mut |answer| {
@@ -138,17 +143,33 @@ pub(super) async fn body(session: &mut ImapSession, wanted: u32) -> Result<Vec<u
             if uid(values) != Some(wanted) {
                 return;
             }
-            found = values.iter().find_map(|value| match value {
+            let part = values.iter().find_map(|value| match value {
                 AttributeValue::BodySection {
                     section: None,
-                    data: Some(data),
-                    ..
-                } => Some(data.to_vec()),
+                    index,
+                    data,
+                } => Some((*index, data.as_deref().map(<[u8]>::to_vec))),
                 _ => None,
             });
+            found = part.or(found.take());
         })
         .await?;
-    found.ok_or(NetError::Gone)
+    let (index, bytes) = found.ok_or(NetError::Gone)?;
+    let bytes = match bytes {
+        Some(bytes) => bytes,
+        // Behind the end there is nothing.
+        None if start > 0 => Vec::new(),
+        None => return Err(NetError::Gone),
+    };
+    let whole = index.is_none() && start == 0;
+    let fits = index.is_none_or(|index| index == start) && bytes.len() <= length as usize;
+    if !whole && !fits {
+        return Err(NetError::Protocol);
+    }
+    Ok(BodyPart {
+        last: whole || bytes.len() < length as usize,
+        bytes,
+    })
 }
 
 /// `9:*` always returns the last message, even if it is older. And a server can

@@ -113,6 +113,47 @@ async fn news_around_the_waiting_is_not_lost() {
     assert_eq!(after.idle(short).await.unwrap(), IdleEvent::Changed);
 }
 
+#[tokio::test]
+async fn a_large_message_comes_in_parts() {
+    let script = Script::new()
+        .on(
+            "UID FETCH 5 (UID BODY.PEEK[]<0.4>)",
+            "* 1 FETCH (UID 5 BODY[]<0> {4}\nabcd)\n{tag} OK done\n",
+        )
+        .on(
+            "UID FETCH 5 (UID BODY.PEEK[]<4.4>)",
+            "* 1 FETCH (UID 5 BODY[]<4> {2}\nef)\n{tag} OK done\n",
+        )
+        .on(
+            "UID FETCH 6 (UID BODY.PEEK[]<4.4>)",
+            "* 1 FETCH (UID 6 BODY[]<4> NIL)\n{tag} OK done\n",
+        )
+        .on(
+            "UID FETCH 7 ",
+            "* 1 FETCH (UID 7 BODY[] {6}\nabcdef)\n{tag} OK done\n",
+        )
+        .on(
+            "UID FETCH 8 ",
+            "* 1 FETCH (UID 8 BODY[]<9> {2}\nab)\n{tag} OK done\n",
+        );
+    let (_fake, mut session) = session(script).await;
+    let first = session.body_part(5, 0, 4).await.unwrap();
+    assert_eq!((first.bytes, first.last), (b"abcd".to_vec(), false));
+    let second = session.body_part(5, 4, 4).await.unwrap();
+    assert_eq!((second.bytes, second.last), (b"ef".to_vec(), true));
+    // The message ends exactly where the part does.
+    let nothing = session.body_part(6, 4, 4).await.unwrap();
+    assert_eq!((nothing.bytes, nothing.last), (Vec::new(), true));
+    // A server that does not know parts sends all of it.
+    let whole = session.body_part(7, 0, 4).await.unwrap();
+    assert_eq!((whole.bytes, whole.last), (b"abcdef".to_vec(), true));
+    // Not the part that was asked for.
+    let other = session.body_part(8, 0, 4).await.map(drop).unwrap_err();
+    assert_eq!(other, NetError::Protocol);
+    let gone = session.body_part(9, 0, 4).await.map(drop);
+    assert_eq!(gone, Err(NetError::Gone));
+}
+
 /// Some servers refuse a line that is too long.
 #[tokio::test]
 async fn many_scattered_messages_are_asked_for_in_several_commands() {

@@ -5,8 +5,8 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use barre_net::{
-    Flags, FolderState, IdleEvent, MailSession, NetError, RemoteFolder, RemoteHeader, Role,
-    UidRange,
+    BodyPart, Flags, FolderState, IdleEvent, MailSession, NetError, RemoteFolder, RemoteHeader,
+    Role, UidRange,
 };
 
 #[derive(Clone)]
@@ -219,11 +219,19 @@ impl MailSession for Fake {
         })
     }
 
-    async fn body(&mut self, uid: u32) -> Result<Vec<u8>, NetError> {
-        let path = self.open.clone();
-        self.ask(format!("body {path} {uid}"), |folder, _| {
+    async fn body_part(&mut self, uid: u32, start: u32, length: u32) -> Result<BodyPart, NetError> {
+        let what = match start {
+            0 => format!("body {} {uid}", self.open),
+            _ => format!("more {} {uid} from {start}", self.open),
+        };
+        self.ask(what, |folder, _| {
             let mail = folder.mails.get(&uid).ok_or(NetError::Gone)?;
-            Ok(mail.raw.clone())
+            let rest = mail.raw.iter().skip(start as usize);
+            let bytes: Vec<u8> = rest.take(length as usize).copied().collect();
+            Ok(BodyPart {
+                last: bytes.len() < length as usize,
+                bytes,
+            })
         })?
     }
 

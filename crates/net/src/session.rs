@@ -20,8 +20,14 @@ pub trait MailSession: Send {
         uids: UidRange,
         changed_since: Option<u64>,
     ) -> impl Future<Output = Result<Vec<(u32, Flags)>, NetError>> + Send;
-    /// The whole message.
-    fn body(&mut self, uid: u32) -> impl Future<Output = Result<Vec<u8>, NetError>> + Send;
+    /// `length` bytes of a message from `start` on. A large message takes long,
+    /// and between two parts the connection is free for something else.
+    fn body_part(
+        &mut self,
+        uid: u32,
+        start: u32,
+        length: u32,
+    ) -> impl Future<Output = Result<BodyPart, NetError>> + Send;
     /// Adds the set flags, or removes them. The others stay.
     fn set_flags(
         &mut self,
@@ -113,6 +119,14 @@ pub struct RemoteHeader {
     pub gmail_id: Option<u64>,
     /// The conversation. Only Gmail has it.
     pub gmail_thread: Option<u64>,
+}
+
+/// No `Debug`: it holds mail.
+#[derive(Clone, PartialEq, Eq)]
+pub struct BodyPart {
+    pub bytes: Vec<u8>,
+    /// Nothing comes after it.
+    pub last: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

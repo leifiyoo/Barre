@@ -16,8 +16,8 @@ use async_imap::Session;
 
 use crate::metered::Metered;
 use crate::{
-    Flags, FolderState, IdleEvent, MailSession, NetError, RemoteFolder, RemoteHeader, TlsStream,
-    UidRange,
+    BodyPart, Flags, FolderState, IdleEvent, MailSession, NetError, RemoteFolder, RemoteHeader,
+    TlsStream, UidRange,
 };
 use command::Limit;
 
@@ -76,8 +76,8 @@ impl MailSession for ImapSession {
         fetch::flags(self, &uids, changed_since).await
     }
 
-    async fn body(&mut self, uid: u32) -> Result<Vec<u8>, NetError> {
-        fetch::body(self, uid).await
+    async fn body_part(&mut self, uid: u32, start: u32, length: u32) -> Result<BodyPart, NetError> {
+        fetch::body_part(self, uid, start, length).await
     }
 
     async fn set_flags(&mut self, uids: &[u32], flags: Flags, on: bool) -> Result<(), NetError> {
