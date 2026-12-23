@@ -19,6 +19,7 @@ use super::container::Container;
 use super::job::Job;
 use super::raw;
 use super::rules::Rules;
+use super::token;
 
 /// Things the program does not need, and that attacks like to use. The numbers
 /// are `PROCESS_CREATION_MITIGATION_POLICY_*` from `winbase.h`.
@@ -42,7 +43,7 @@ const LESS_PRIVILEGED: u32 = 1;
 /// `PROCESS_CREATION_CHILD_PROCESS_RESTRICTED`
 const NO_CHILDREN: u32 = 1;
 
-/// Only we and Windows may touch the process. All workers have the same identity,
+/// Only we and Windows may touch the process and its threads. All workers have the same identity,
 /// and by default Windows lets one open the other.
 const OURS_ALONE: &str = "D:P(A;;GA;;;OW)(A;;GA;;;SY)";
 
@@ -138,6 +139,9 @@ pub fn suspended(
     let process = unsafe { OwnedHandle::from_raw_handle(made.hProcess.0) };
     // SAFETY: As above.
     let thread = unsafe { OwnedHandle::from_raw_handle(made.hThread.0) };
+    // The rules above are only for the process and its first thread. If this
+    // fails, dropping the job ends the process before it ran.
+    token::set_default_rules(&process, &rules)?;
     Ok(Suspended { process, thread })
 }
 

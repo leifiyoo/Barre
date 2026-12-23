@@ -203,6 +203,9 @@ impl Builder<'_> {
             Some(Picture::Large { alt }) => alt,
             None => return,
         };
+        // Also without a picture to show, because links are judged as if it ended
+        // the line.
+        self.flush();
         let source = attribute(tag, "src").unwrap_or_default();
         let scheme = source.split_once(':');
         let own = scheme.filter(|(scheme, _)| scheme.eq_ignore_ascii_case("cid"));
@@ -215,7 +218,6 @@ impl Builder<'_> {
                 .map(|link| ImageRef::Remote { url: link.url, alt })
         };
         if let Some(image) = image {
-            self.flush();
             self.frames.push(Block::Image(image));
         }
     }

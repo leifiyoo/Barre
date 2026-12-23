@@ -103,8 +103,9 @@ pub fn inside(pieces: &[Piece], mut shown: Shown) -> Inside {
                 found.has_text |= !text.trim().is_empty();
                 found.words.push_str(text);
             }
+            Piece::Single(_) if !shown.has_pictures() => {}
             Piece::Single(tag) if &*tag.name != "img" => found.words.push('\n'),
-            Piece::Single(tag) if shown.has_pictures() => match picture(tag) {
+            Piece::Single(tag) => match picture(tag) {
                 Some(Picture::Icon(alt)) => {
                     found.has_text = true;
                     found.words.push_str(&alt);

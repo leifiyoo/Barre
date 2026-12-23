@@ -265,6 +265,8 @@ fn a_link_is_judged_by_what_is_shown() {
         "paypal<span style='font-size:0'> </span>.com",
         "paypal.com<span style='font-size:0'>:x</span>",
         "paypal.com<br>Log in",
+        "paypal<b style='display:none'><br></b>.com",
+        "paypal<b style='visibility:hidden'><br></b>.com",
         "<p>paypal.com</p><p>Log in</p>",
         "<b style='visibility:hidden'>x <i style='visibility:visible'>paypal.com</i></b>",
     ] {
@@ -276,6 +278,15 @@ fn a_link_is_judged_by_what_is_shown() {
         "<img src='https://evil.example/b.png' alt='Shop'>",
     ] {
         assert_eq!(warning(inside), None, "{inside}");
+    }
+}
+
+/// Else the parts around it would read as one word that nobody judged.
+#[test]
+fn a_picture_that_cannot_be_shown_still_ends_the_line() {
+    for source in ["", "src='cid:unknown'", "src='file:///x'"] {
+        let html = format!("paypal<img {source}>.com");
+        assert_eq!(blocks(&html), [text("paypal"), text(".com")], "{source}");
     }
 }
 

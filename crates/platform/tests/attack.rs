@@ -41,7 +41,7 @@ struct Program {
     _running: Sandboxed,
     input: std::io::PipeWriter,
     output: BufReader<std::io::PipeReader>,
-    /// The numbers of its process and its first thread.
+    /// The numbers of its process and of the thread that works.
     ids: String,
 }
 
@@ -89,6 +89,11 @@ fn main() {
 
 /// The part in the sandbox.
 fn act() {
+    // The worker reads mail in a thread of its own, not in the first one.
+    std::thread::spawn(serve).join().unwrap();
+}
+
+fn serve() {
     // SAFETY: It only returns a number.
     let thread = unsafe { windows::Win32::System::Threading::GetCurrentThreadId() };
     println!("{} {thread}", process::id());
