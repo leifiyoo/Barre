@@ -211,3 +211,34 @@ fn a_message_deleted_for_good_is_gone_at_once() {
     store.change_done(&waiting).unwrap();
     assert_eq!(store.uids(spam).unwrap(), [0; 0]);
 }
+
+/// Only the place that the user sees counts.
+#[test]
+fn a_message_is_deleted_for_good_only_out_of_the_trash() {
+    let (_dir, mut store, account, [inbox, ..]) = mailbox();
+    let mut folders: Vec<_> = ["INBOX", "Archive", "Trash"]
+        .into_iter()
+        .zip([
+            barre_net::Role::Inbox,
+            barre_net::Role::Archive,
+            barre_net::Role::Trash,
+        ])
+        .map(|(path, role)| super::accounts::remote(path, Some(role)))
+        .collect();
+    folders.reverse();
+    store.set_folders(account, &folders).unwrap();
+    let places = store.places(account).unwrap();
+    let trash = places.iter().find(|one| one.path == "Trash").unwrap().id;
+    let ids = store.upsert_headers(inbox, &[new(1, "one")]).unwrap();
+    let copy = crate::store::NewMessage {
+        uid: 7,
+        ..new(1, "one")
+    };
+    assert_eq!(store.upsert_headers(trash, &[copy]).unwrap(), []);
+    assert_eq!(store.in_trash(&ids, None).unwrap(), []);
+    assert_eq!(store.in_trash(&ids, Some(inbox)).unwrap(), []);
+    assert_eq!(
+        store.in_trash(&ids, Some(trash)).unwrap(),
+        [(ids[0], trash)]
+    );
+}

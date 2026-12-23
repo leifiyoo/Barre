@@ -41,7 +41,7 @@ impl<C: Connect> Core<C> {
         let moves = self.views.run(move |views| {
             let mut store = views.store();
             let ids = store.trash_outgoing(&ids)?;
-            let trashed = store.with_role(&ids, Role::Trash)?;
+            let trashed = store.in_trash(&ids, shown)?;
             for (id, folder) in &trashed {
                 store.remove_messages(&[*id], *folder)?;
             }

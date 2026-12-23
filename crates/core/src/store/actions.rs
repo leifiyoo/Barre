@@ -118,21 +118,24 @@ impl Store {
         Ok(step.commit()?)
     }
 
-    /// Which of the messages are in a folder with this role.
-    pub fn with_role(
-        &self,
+    /// Which of the messages the user sees in the trash. What is in another
+    /// folder as well counts only when it is `shown` there.
+    pub fn in_trash(
+        &mut self,
         ids: &[MessageId],
-        role: Role,
+        shown: Option<FolderId>,
     ) -> Result<Vec<(MessageId, FolderId)>, StoreError> {
-        let mut one = self.db.prepare_cached(
-            "SELECT p.folder FROM placement p JOIN folder f ON f.id = p.folder
-            WHERE p.message = ?1 AND p.deleted = 0 AND f.role = ?2",
-        )?;
-        let role = to_json(&role)?;
+        let step = self.db.transaction()?;
+        let trash = to_json(&Role::Trash)?;
         let mut found = Vec::new();
         for id in ids {
-            let folder = one.query_row(params![id.0, role], |row| row.get(0));
-            found.extend(folder.optional()?.map(|folder| (*id, FolderId(folder))));
+            let Some((folder, _)) = shown_in(&step, *id, shown)? else {
+                continue;
+            };
+            let is_trash = step
+                .prepare_cached("SELECT 1 FROM folder WHERE id = ?1 AND role = ?2")?
+                .exists(params![folder.0, trash])?;
+            found.extend(is_trash.then_some((*id, folder)));
         }
         Ok(found)
     }
