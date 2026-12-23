@@ -6,6 +6,9 @@ mod draft_tests;
 mod fields;
 mod files;
 mod recipients;
+mod save;
+#[cfg(test)]
+mod save_tests;
 mod start;
 #[cfg(test)]
 mod tests;
@@ -50,6 +53,8 @@ pub struct Start {
     pub mail: Outgoing,
     /// The attachments that `mail.parts` points to, to show them.
     pub kept: Vec<Attachment>,
+    /// The drafts do not have all of it yet, though it was not changed since.
+    pub unsaved: bool,
 }
 
 pub struct Composer {
@@ -77,9 +82,11 @@ pub struct Composer {
     before: Vec<SharedString>,
     error: Option<String>,
     phase: Phase,
+    /// Waits for a pause in the writing.
+    saving: Option<Task<()>>,
     /// Shows the check for a moment.
     check: Option<Task<()>>,
-    _keys: [Subscription; 2],
+    _fields: [Subscription; 5],
 }
 
 impl EventEmitter<ComposerEvent> for Composer {}
@@ -87,10 +94,14 @@ impl EventEmitter<ComposerEvent> for Composer {}
 impl Composer {
     pub fn new(
         model: Entity<Model>,
-        start: Start,
+        mut start: Start,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        // By this the engine knows which draft the next save replaces.
+        if start.mail.writing.is_none() {
+            start.mail.writing = Some(model.update(cx, |model, _| model.next_ticket()));
+        }
         let draft = &start.mail.draft;
         let mut field =
             |value: String| cx.new(|cx| InputState::new(window, cx).default_value(value));
@@ -104,24 +115,25 @@ impl Composer {
         } else {
             text.update(cx, |text, cx| text.focus(window, cx));
         }
-        // The text field takes `Ctrl Enter` for itself, so it never gets to
-        // the shortcut.
-        let send = |this: &mut Self, event: &InputEvent, cx: &mut Context<Self>| {
-            if matches!(
-                event,
-                InputEvent::PressEnter {
-                    secondary: true,
-                    ..
-                }
-            ) {
-                this.send(cx);
-            }
+        let on_input = |this: &mut Self, event: &InputEvent, cx: &mut Context<Self>| match event {
+            InputEvent::Change => this.save_soon(cx),
+            // The fields take `Ctrl Enter` for themselves, so it never gets to
+            // the shortcut.
+            InputEvent::PressEnter {
+                secondary: true, ..
+            } => this.send(cx),
+            _ => {}
         };
         let own = model.read(cx).own_addresses();
         let mut composer = Self {
-            _keys: [
-                cx.subscribe(&text, move |this, _, event, cx| send(this, event, cx)),
-                cx.subscribe(&subject, move |this, _, event, cx| send(this, event, cx)),
+            _fields: [
+                cx.subscribe(&to, move |this, _, event, cx| on_input(this, event, cx)),
+                cx.subscribe(&cc, move |this, _, event, cx| on_input(this, event, cx)),
+                cx.subscribe(&bcc, move |this, _, event, cx| on_input(this, event, cx)),
+                cx.subscribe(&subject, move |this, _, event, cx| {
+                    on_input(this, event, cx)
+                }),
+                cx.subscribe(&text, move |this, _, event, cx| on_input(this, event, cx)),
             ],
             // Empty if the account is gone. Then the user has to choose.
             from: match own.iter().any(|own| own.email == draft.from.email) {
@@ -144,6 +156,7 @@ impl Composer {
             before: Vec::new(),
             error: None,
             phase: Phase::Writing,
+            saving: None,
             check: None,
             model,
         };
@@ -159,10 +172,6 @@ impl Composer {
         values.push(self.text.read(cx).value());
         values.push(self.from.email.clone().into());
         values
-    }
-
-    fn is_changed(&self, cx: &Context<Self>) -> bool {
-        self.files_changed || self.values(cx) != self.before
     }
 
     /// Everything that was written, and the first thing that is wrong with it.
@@ -223,6 +232,8 @@ impl Composer {
         if self.error.is_none() {
             let ticket = self.model.update(cx, |model, _| model.next_ticket());
             self.phase = Phase::Sending(ticket);
+            // Undo opens it again, and closing it then has to keep it.
+            self.start.unsaved = self.is_changed(cx);
             self.start.mail = mail.clone();
             cx.emit(ComposerEvent::Sending(ticket, Box::new(self.start.clone())));
             self.hand_over(Command::Send(ticket, mail), cx);
@@ -264,6 +275,7 @@ impl Composer {
         if about_this {
             self.phase = Phase::Writing;
             self.error = Some(reason.to_owned());
+            self.save_soon(cx);
             cx.notify();
         }
         about_this
@@ -271,11 +283,7 @@ impl Composer {
 
     /// Closes. What was written goes to the drafts.
     pub fn close(&mut self, cx: &mut Context<Self>) {
-        // Once it is with the engine, a draft would be a second copy.
-        if self.phase == Phase::Writing && self.is_changed(cx) {
-            let (mail, _) = self.collect(cx);
-            self.hand_over(Command::SaveDraft(mail), cx);
-        }
+        self.save(cx);
         if self.phase == Phase::Writing && self.reading > 0 {
             self.model.update(cx, |model, cx| {
                 model.error = Some(CLOSED_TOO_EARLY.into());

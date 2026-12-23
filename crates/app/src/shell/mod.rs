@@ -119,6 +119,12 @@ impl Shell {
             model,
         };
         shell.restyle(window, cx);
+        let this = cx.entity().downgrade();
+        window.on_window_should_close(cx, move |_, cx| {
+            // Fails only when the window is gone already.
+            let _ = this.update(cx, |this, cx| this.keep_writing(cx));
+            true
+        });
         shell
     }
 

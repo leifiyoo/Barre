@@ -1,7 +1,7 @@
 use async_channel::Sender;
 use barre_core::protocol::{
     Account, AccountId, AccountState, Command, Event, Flag, FolderId, KeepOffline, MessageId,
-    Notice, Role, Settings, View,
+    Notice, Role, Settings, Ticket, View,
 };
 use barre_core::secrecy::{ExposeSecret, SecretString};
 
@@ -25,6 +25,8 @@ pub struct World {
     passphrase: Option<SecretString>,
     /// Where the last moved messages were. `None` for one that was new.
     pub(super) undo: Vec<(MessageId, Option<FolderId>)>,
+    /// The draft of the composer that saved last.
+    pub(super) writing: Option<(Ticket, MessageId)>,
 }
 
 impl World {
@@ -70,6 +72,7 @@ impl World {
             settings: Settings::default(),
             passphrase: None,
             undo: Vec::new(),
+            writing: None,
         }
     }
 

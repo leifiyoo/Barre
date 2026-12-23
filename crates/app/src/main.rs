@@ -22,8 +22,8 @@ mod ui;
 
 use std::io;
 use std::process::ExitCode;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
 
 use gpui::{App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, px, size};
 use gpui_component::Root;
@@ -50,9 +50,15 @@ fn main() -> ExitCode {
     };
     let failed = Arc::new(AtomicBool::new(false));
     let failed_to_start = failed.clone();
+    let running = Arc::new(OnceLock::new());
+    let started = running.clone();
     gpui_platform::application()
         .with_assets(Assets)
-        .run(move |cx| start(args, failed_to_start, cx));
+        .run(move |cx| start(args, failed_to_start, &started, cx));
+    // The last draft was handed over while the window closed.
+    if let Some(engine) = running.get() {
+        engine.finish();
+    }
     if failed.load(Ordering::Relaxed) {
         ExitCode::FAILURE
     } else {
@@ -60,7 +66,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn start(args: Args, failed: Arc<AtomicBool>, cx: &mut App) {
+fn start(args: Args, failed: Arc<AtomicBool>, running: &OnceLock<Arc<dyn Engine>>, cx: &mut App) {
     gpui_component::init(cx);
     fonts::load(cx);
     keys::bind(cx);
@@ -75,6 +81,7 @@ fn start(args: Args, failed: Arc<AtomicBool>, cx: &mut App) {
             return;
         }
     };
+    let _ = running.set(engine.clone());
     cx.on_window_closed(|cx, _| {
         if cx.windows().is_empty() {
             cx.quit();

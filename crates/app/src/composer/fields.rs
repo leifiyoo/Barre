@@ -61,6 +61,7 @@ impl Composer {
                         // Fails only when the composer is gone.
                         let _ = this.update(cx, |this, cx| {
                             this.from = address.clone();
+                            this.save_soon(cx);
                             cx.notify();
                         });
                     }),

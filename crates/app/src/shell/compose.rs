@@ -41,6 +41,14 @@ impl Shell {
         cx.notify();
     }
 
+    /// The window closes, and with it the composer.
+    pub(super) fn keep_writing(&mut self, cx: &mut Context<Self>) {
+        if let Some(writing) = &self.writing {
+            let composer = writing.composer.clone();
+            composer.update(cx, |composer, cx| composer.save(cx));
+        }
+    }
+
     /// The engine took a mail. Keeps it for undo.
     pub(super) fn sent(&mut self, ticket: Ticket, cx: &mut Context<Self>) {
         self.undo_start = self.take_sending(ticket);
@@ -143,6 +151,11 @@ impl Shell {
             true => Vec::new(),
             false => opened.message.attachments.clone(),
         };
-        self.write(Start { mail, kept }, window, cx);
+        let start = Start {
+            mail,
+            kept,
+            unsaved: false,
+        };
+        self.write(start, window, cx);
     }
 }
