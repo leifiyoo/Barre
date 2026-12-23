@@ -1,0 +1,181 @@
+use barre_core::mime::{Link, LinkWarning};
+use barre_core::protocol::ConfirmLinks;
+use gpui::{App, ParentElement, Styled, Window, div};
+use gpui_component::{WindowExt, v_flex};
+
+use crate::theme::ActiveLook;
+
+/// What a click on a link may do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Verdict {
+    Open,
+    /// Ask first. The text says why, if there is a reason besides the setting.
+    Ask(Option<&'static str>),
+    /// Never opened, whatever the user wants.
+    Refuse,
+}
+
+/// Web pages only. Everything else could start a program: `file:` and network
+/// paths open files, and other schemes belong to other apps.
+fn is_web(url: &str) -> bool {
+    let rest = ["https://", "http://"].iter().find_map(|scheme| {
+        let head = url.get(..scheme.len())?;
+        head.eq_ignore_ascii_case(scheme)
+            .then(|| url.get(scheme.len()..))?
+    });
+    let has_host =
+        rest.is_some_and(|rest| rest.starts_with(|c: char| c.is_alphanumeric() || c == '['));
+    has_host && !url.contains(|c: char| c.is_control() || c.is_whitespace() || c == '\\')
+}
+
+pub fn judge(link: &Link, setting: ConfirmLinks) -> Verdict {
+    if !is_web(&link.url) {
+        return Verdict::Refuse;
+    }
+    let reason = link.warning.map(|warning| match warning {
+        LinkWarning::TextNamesOtherHost => "The text of the link names another site.",
+        LinkWarning::LookAlike => "The address imitates another one with similar letters.",
+        LinkWarning::IpAddress => "The link leads to a number instead of a name.",
+    });
+    match setting {
+        ConfirmLinks::Always => Verdict::Ask(reason),
+        ConfirmLinks::Suspicious if reason.is_some() => Verdict::Ask(reason),
+        ConfirmLinks::Suspicious | ConfirmLinks::Never => Verdict::Open,
+    }
+}
+
+/// A click on a link in a message.
+pub fn click(link: &Link, setting: ConfirmLinks, window: &mut Window, cx: &mut App) {
+    match judge(link, setting) {
+        Verdict::Open => open_link(&link.url, cx),
+        Verdict::Ask(reason) => ask(link, reason, window, cx),
+        Verdict::Refuse => window
+            .open_alert_dialog(cx, |dialog, _, _| {
+                dialog
+                    .title("Barre does not open this link")
+                    .description("It does not lead to a web page.")
+            })
+            .discard(),
+    }
+}
+
+fn ask(link: &Link, reason: Option<&'static str>, window: &mut Window, cx: &mut App) {
+    let link = link.clone();
+    window
+        .open_alert_dialog(cx, move |dialog, _, cx| {
+            let look = *cx.look();
+            let url = link.url.clone();
+            dialog
+                .confirm()
+                .title(format!("Open {}?", link.host))
+                .description(
+                    v_flex()
+                        .gap_2()
+                        .children(reason.map(|reason| div().child(reason)))
+                        .child(
+                            div()
+                                .text_size(look.text())
+                                .text_color(look.ink_secondary)
+                                .child(shorten(&link.url)),
+                        ),
+                )
+                .ok_text("Open")
+                .on_ok(move |_, _, cx| {
+                    open_link(&url, cx);
+                    true
+                })
+        })
+        .discard();
+}
+
+/// Enough of the address to judge it. The host is always part of it.
+pub fn shorten(url: &str) -> String {
+    const MOST: usize = 160;
+    let mut short: String = url.chars().take(MOST).collect();
+    if url.chars().count() > MOST {
+        short.push('…');
+    }
+    short
+}
+
+/// The only place that hands an address to the system browser.
+pub fn open_link(url: &str, cx: &App) {
+    if is_web(url) {
+        cx.open_url(url);
+    }
+}
+
+/// `open_dialog` returns an id that nobody needs here.
+trait Discard {
+    fn discard(self);
+}
+
+impl<T> Discard for T {
+    fn discard(self) {}
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn link(url: &str, warning: Option<LinkWarning>) -> Link {
+        Link {
+            url: url.into(),
+            host: "example.com".into(),
+            warning,
+        }
+    }
+
+    #[test]
+    fn only_web_pages_can_be_opened() {
+        for url in [
+            "file:///C:/Windows/System32/calc.exe",
+            "javascript:alert(1)",
+            r"\\server\share",
+            "//server/share",
+            r"https:\\server\share",
+            r"https://example.com\@evil.example",
+            "ms-settings:privacy",
+            "data:text/html,hello",
+            "https://",
+            "https:///share",
+            "https://exa mple.com",
+            "https://example.com/\n--flag",
+            " https://example.com",
+            "",
+            "ü",
+        ] {
+            assert_eq!(
+                judge(&link(url, None), ConfirmLinks::Never),
+                Verdict::Refuse,
+                "{url}"
+            );
+        }
+        for url in [
+            "https://example.com/a?b=c#d",
+            "HTTP://example.com",
+            "https://[::1]/",
+        ] {
+            assert_eq!(judge(&link(url, None), ConfirmLinks::Never), Verdict::Open);
+        }
+    }
+
+    #[test]
+    fn the_setting_decides_when_to_ask() {
+        let plain = link("https://example.com", None);
+        let odd = link("https://example.com", Some(LinkWarning::IpAddress));
+        assert_eq!(judge(&plain, ConfirmLinks::Always), Verdict::Ask(None));
+        assert_eq!(judge(&plain, ConfirmLinks::Suspicious), Verdict::Open);
+        assert!(matches!(
+            judge(&odd, ConfirmLinks::Suspicious),
+            Verdict::Ask(Some(_))
+        ));
+        assert_eq!(judge(&odd, ConfirmLinks::Never), Verdict::Open);
+    }
+
+    #[test]
+    fn a_long_address_is_cut_between_characters() {
+        assert_eq!(shorten("https://example.com"), "https://example.com");
+        assert_eq!(shorten(&"ü".repeat(500)).chars().count(), 161);
+    }
+}
