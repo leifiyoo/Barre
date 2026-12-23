@@ -147,15 +147,24 @@ impl Store {
         Ok(one.exists([id.0])?)
     }
 
-    /// Deletes messages that are in no folder any more.
-    pub fn sweep_messages(&mut self, account: AccountId) -> Result<usize, StoreError> {
+    /// Deletes messages that were in no folder the last time either. Once is not
+    /// enough: a message can move into a folder that was read a moment before.
+    pub fn sweep_messages(&mut self, account: AccountId) -> Result<Vec<MessageId>, StoreError> {
+        const NOWHERE: &str = "NOT EXISTS (SELECT 1 FROM placement WHERE message = message.id)";
         let step = self.db.transaction()?;
-        let gone = step.execute(
-            "DELETE FROM message WHERE account = ?1
-                AND NOT EXISTS (SELECT 1 FROM placement WHERE message = message.id)",
+        let gone: Vec<_> = step
+            .prepare(&format!(
+                "DELETE FROM message WHERE account = ?1 AND lost = 1 AND {NOWHERE} RETURNING id"
+            ))?
+            .query_map([account.0], |row| Ok(MessageId(row.get(0)?)))?
+            .collect::<Result<_, _>>()?;
+        step.execute(
+            &format!(
+                "UPDATE message SET lost = {NOWHERE} WHERE account = ?1 AND lost <> {NOWHERE}"
+            ),
             [account.0],
         )?;
-        if gone > 0 {
+        if !gone.is_empty() {
             step.execute(
                 "DELETE FROM mention WHERE account = ?1
                     AND NOT EXISTS (SELECT 1 FROM message WHERE thread = mention.thread)",

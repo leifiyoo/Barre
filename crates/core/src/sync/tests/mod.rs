@@ -1,5 +1,6 @@
 mod bodies;
 pub(crate) mod fake;
+mod moves;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 

@@ -39,21 +39,25 @@ impl<S: MailSession> Mailbox<S> {
         if !here.is_empty() {
             changes.any |= self.sync_flags(place, before, now, &here).await?;
         }
-        let mut count = here.len();
+        let mut news = Vec::new();
         // More than that come in batches below.
         let few = now.uid_next.saturating_sub(before.uid_next) as usize <= BATCH;
         if before.uid_next > 0 && now.uid_next != before.uid_next && few {
-            let news = self
+            news = self
                 .session
                 .headers(UidRange::From(before.uid_next))
                 .await?;
-            count += news.len();
-            self.store_headers(place, news, &mut changes).await?;
         }
-        // Something is missing here, or was removed there.
-        if before.uid_next == 0 || !few || count != now.exists as usize {
-            self.compare(place, &mut changes, progress).await?;
+        // Something is missing here, or was removed there. What was removed goes
+        // first: a message that went away and came back would be two otherwise.
+        let mut missing = Vec::new();
+        if before.uid_next == 0 || !few || here.len() + news.len() != now.exists as usize {
+            missing = self.compare(place, &mut changes).await?;
+            missing.retain(|uid| !news.iter().any(|one| one.uid == *uid));
         }
+        self.store_headers(place, news, &mut changes).await?;
+        self.fetch_headers(place, missing, &mut changes, progress)
+            .await?;
         let after = SyncState {
             uid_validity: now.uid_validity,
             uid_next: now.uid_next,
@@ -91,16 +95,16 @@ impl<S: MailSession> Mailbox<S> {
         Err(NetError::Gone.into())
     }
 
-    /// Compares the whole folder, then fetches what is missing, newest first.
+    /// Compares the whole folder and forgets what was removed there. Returns
+    /// what is missing here.
     async fn compare(
         &mut self,
         place: &FolderPlace,
         changes: &mut Changes,
-        progress: Progress<'_>,
-    ) -> Result<(), SyncError> {
+    ) -> Result<Vec<u32>, SyncError> {
         let there = self.session.uids().await?;
         let folder = place.id;
-        let (mut missing, removed) = self
+        let (missing, removed) = self
             .vault
             .run(move |vault| {
                 let mut store = vault.store();
@@ -117,6 +121,17 @@ impl<S: MailSession> Mailbox<S> {
             })
             .await?;
         changes.any |= removed;
+        Ok(missing)
+    }
+
+    /// Fetches the headers of these messages, newest first.
+    async fn fetch_headers(
+        &mut self,
+        place: &FolderPlace,
+        mut missing: Vec<u32>,
+        changes: &mut Changes,
+        progress: Progress<'_>,
+    ) -> Result<(), SyncError> {
         missing.sort_unstable();
         for batch in missing.rchunks(BATCH) {
             let news = self.session.headers(UidRange::List(batch.to_vec())).await?;

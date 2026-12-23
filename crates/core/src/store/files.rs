@@ -87,6 +87,12 @@ impl MailFiles {
             .map_err(|_| StoreError::FileDamaged)
     }
 
+    /// Deletes the file of a message. One that is in use right now is deleted by
+    /// a later `sweep`.
+    pub fn remove(&self, id: MessageId) {
+        let _ = fs::remove_file(self.path(id));
+    }
+
     /// Deletes all files whose message is gone, and those a crash left half
     /// written. Messages can go in many ways, and no other place has to
     /// remember their files this way. Returns how many could not be deleted.

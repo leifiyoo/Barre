@@ -155,7 +155,9 @@ impl<S: MailSession> Mailbox<S> {
             .run(move |vault| {
                 let mut store = vault.store();
                 if whole {
-                    store.sweep_messages(account)?;
+                    for gone in store.sweep_messages(account)? {
+                        vault.files.remove(gone);
+                    }
                 }
                 Ok(store.set_synced(account)?)
             })

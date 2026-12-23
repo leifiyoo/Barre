@@ -106,9 +106,10 @@ fn a_message_in_two_folders_is_stored_once() {
     assert_eq!(store.rows(&View::Flagged, 10, 0).unwrap().len(), 1);
     // Taken out of one folder, it is still in the other.
     store.remove_uids(inbox, &[1]).unwrap();
-    assert_eq!(store.sweep_messages(account).unwrap(), 0);
+    assert_eq!(store.sweep_messages(account).unwrap(), []);
     store.clear_folder(bills).unwrap();
-    assert_eq!(store.sweep_messages(account).unwrap(), 1);
+    assert_eq!(store.sweep_messages(account).unwrap(), []);
+    assert_eq!(store.sweep_messages(account).unwrap().len(), 1);
     assert_eq!(store.find("one").unwrap(), []);
 }
 
