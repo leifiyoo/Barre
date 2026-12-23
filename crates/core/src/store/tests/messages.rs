@@ -1,0 +1,220 @@
+use barre_mime::{Address, Headers, Message};
+use barre_net::Flags;
+use tempfile::TempDir;
+
+use super::accounts::{add, remote, store};
+use super::*;
+use crate::protocol::{AccountId, FolderId, MessageId, Row, View};
+
+pub(super) const NOW: i64 = 1_800_000_000;
+
+/// An account with an inbox and an archive.
+pub(super) fn mailbox() -> (TempDir, Store, AccountId, [FolderId; 5]) {
+    let (dir, mut store) = store();
+    let account = add(&mut store, "me@example.com");
+    let folders = folders_of(&mut store, account);
+    (dir, store, account, folders)
+}
+
+fn folders_of(store: &mut Store, account: AccountId) -> [FolderId; 5] {
+    use barre_net::Role;
+    let folders = [
+        remote("INBOX", Some(Role::Inbox)),
+        remote("Archive", Some(Role::Archive)),
+        remote("Sent", Some(Role::Sent)),
+        remote("Spam", Some(Role::Spam)),
+        remote("Bills", None),
+    ];
+    store.set_folders(account, &folders).unwrap();
+    let places = store.places(account).unwrap();
+    std::array::from_fn(|i| places[i].id)
+}
+
+pub(super) fn address(email: &str) -> Address {
+    Address {
+        name: Some(email.split('@').next().unwrap().to_owned()),
+        email: email.into(),
+    }
+}
+
+/// Message `n`, one minute newer than the one before.
+pub(super) fn new(n: u32, subject: &str) -> NewMessage {
+    let mut key = [0; 32];
+    key[..4].copy_from_slice(&n.to_le_bytes());
+    NewMessage {
+        uid: n,
+        flags: Flags::default(),
+        key,
+        headers: Headers {
+            message_id: Some(format!("{n}@example.com")),
+            from: vec![address("Mia@example.com")],
+            subject: subject.into(),
+            ..Headers::default()
+        },
+        received: NOW + i64::from(n) * 60,
+        size: 1_000,
+        gmail_thread: None,
+    }
+}
+
+fn subjects(rows: &[Row]) -> Vec<&str> {
+    rows.iter().map(|row| row.subject.as_str()).collect()
+}
+
+#[test]
+fn rows_are_newest_first_and_come_in_parts() {
+    let (_dir, mut store, _, [inbox, archive, ..]) = mailbox();
+    let mut second = new(2, "two");
+    second.flags.seen = true;
+    store
+        .upsert_headers(inbox, &[new(1, "one"), new(3, "three"), second])
+        .unwrap();
+    store.upsert_headers(archive, &[new(4, "four")]).unwrap();
+    let rows = store.rows(&View::AllInboxes, 10, 0).unwrap();
+    assert_eq!(subjects(&rows), ["three", "two", "one"]);
+    assert!(rows[0].unread && !rows[1].unread);
+    assert_eq!((rows[0].from.as_str(), rows[0].count), ("Mia", 1));
+    assert_eq!(rows[0].address, "mia@example.com");
+    let part = store.rows(&View::Folder(inbox), 1, 1).unwrap();
+    assert_eq!(subjects(&part), ["two"]);
+}
+
+#[test]
+fn the_same_messages_again_add_nothing_but_new_flags() {
+    let (_dir, mut store, account, [inbox, ..]) = mailbox();
+    let mut one = new(1, "one");
+    assert_eq!(
+        store.upsert_headers(inbox, &[one.clone()]).unwrap().len(),
+        1
+    );
+    assert_eq!(store.folders(account).unwrap()[0].unread, 1);
+    one.flags.seen = true;
+    assert_eq!(store.upsert_headers(inbox, &[one]).unwrap(), []);
+    assert_eq!(store.rows(&View::AllInboxes, 10, 0).unwrap().len(), 1);
+    assert_eq!(store.folders(account).unwrap()[0].unread, 0);
+}
+
+#[test]
+fn a_message_in_two_folders_is_stored_once() {
+    let (_dir, mut store, account, [inbox, _, _, _, bills]) = mailbox();
+    let mut one = new(1, "one");
+    one.flags.flagged = true;
+    store.upsert_headers(inbox, &[one.clone()]).unwrap();
+    let there = [(70, one.flags, one.key), (71, one.flags, [9; 32])];
+    assert_eq!(store.place_known(bills, &there).unwrap(), [71]);
+    assert_eq!(store.rows(&View::Folder(bills), 10, 0).unwrap().len(), 1);
+    assert_eq!(store.rows(&View::Flagged, 10, 0).unwrap().len(), 1);
+    // Taken out of one folder, it is still in the other.
+    store.remove_uids(inbox, &[1]).unwrap();
+    assert_eq!(store.sweep_messages(account).unwrap(), 0);
+    store.clear_folder(bills).unwrap();
+    assert_eq!(store.sweep_messages(account).unwrap(), 1);
+    assert_eq!(store.find("one").unwrap(), []);
+}
+
+#[test]
+fn answers_join_the_conversation_in_any_order() {
+    let (_dir, mut store, _, [inbox, archive, ..]) = mailbox();
+    let answer = |n, to: &[u32]| {
+        let mut answer = new(n, "Re: one");
+        answer.headers.references = to.iter().map(|to| format!("{to}@example.com")).collect();
+        answer
+    };
+    // 3 and 4 are strangers until 2 connects them.
+    let mut third = answer(3, &[]);
+    third.headers.in_reply_to = Some("2@example.com".into());
+    let batch = [answer(4, &[1]), third, new(9, "other"), answer(2, &[1])];
+    store.upsert_headers(inbox, &batch).unwrap();
+    store.upsert_headers(archive, &[new(1, "one")]).unwrap();
+    let rows = store.rows(&View::AllInboxes, 10, 0).unwrap();
+    let counts: Vec<_> = rows.iter().map(|row| row.count).collect();
+    assert_eq!(counts, [1, 4, 4, 4]);
+}
+
+#[test]
+fn gmail_says_what_belongs_together() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let mut batch = [new(1, "one"), new(2, "two")];
+    batch[0].gmail_thread = Some(8);
+    batch[1].gmail_thread = Some(8);
+    store.upsert_headers(inbox, &batch).unwrap();
+    assert_eq!(store.rows(&View::AllInboxes, 1, 0).unwrap()[0].count, 2);
+}
+
+#[test]
+fn flags_change_and_deleted_messages_are_hidden() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    store
+        .upsert_headers(inbox, &[new(1, "one"), new(2, "two")])
+        .unwrap();
+    let deleted = Flags {
+        deleted: true,
+        ..Flags::default()
+    };
+    assert!(
+        store
+            .set_flags(inbox, &[(1, deleted), (8, deleted)])
+            .unwrap()
+    );
+    assert!(!store.set_flags(inbox, &[(1, deleted)]).unwrap());
+    let rows = store.rows(&View::AllInboxes, 10, 0).unwrap();
+    assert_eq!(subjects(&rows), ["two"]);
+    assert_eq!(store.uids(inbox).unwrap(), [1, 2]);
+}
+
+#[test]
+fn a_stored_body_fills_the_preview_and_the_search() {
+    let (_dir, mut store, account, [inbox, _, _, spam, _]) = mailbox();
+    let mut large = new(3, "large");
+    large.size = 90_000_000;
+    let batch = [new(1, "one"), new(2, "two"), large];
+    let ids = store.upsert_headers(inbox, &batch).unwrap();
+    store.upsert_headers(spam, &[new(5, "win")]).unwrap();
+    let missing = |store: &Store| -> Vec<u32> {
+        let missing = store.missing_bodies(account, NOW, 50_000_000, 10).unwrap();
+        missing.iter().map(|one| one.uid).collect()
+    };
+    assert_eq!(missing(&store), [2, 1]);
+    let message = Message {
+        text: "The  Münster\nkeys are here".into(),
+        ..Message::default()
+    };
+    store.set_body(ids[0], &message).unwrap();
+    store.set_body_problem(ids[1], "It is damaged.").unwrap();
+    assert_eq!(missing(&store), [0; 0]);
+    let found = store.find("munst key").unwrap();
+    assert_eq!(found[0].preview, "The Münster keys are here");
+    assert_eq!(store.body_state(ids[0]).unwrap(), BodyState::Stored);
+    let problem = BodyState::Problem("It is damaged.".into());
+    assert_eq!(store.body_state(ids[1]).unwrap(), problem);
+    // Deleted while the worker read it.
+    store.set_body(MessageId(99), &message).unwrap();
+    assert_eq!(store.body_state(MessageId(99)).unwrap(), BodyState::Missing);
+}
+
+#[test]
+fn an_account_takes_everything_along() {
+    let (_dir, mut store, account, [inbox, ..]) = mailbox();
+    let other = add(&mut store, "other@example.com");
+    let [other_inbox, ..] = folders_of(&mut store, other);
+    store.upsert_headers(inbox, &[new(1, "one")]).unwrap();
+    store.upsert_headers(other_inbox, &[new(1, "one")]).unwrap();
+    store.remove_account(account).unwrap();
+    assert_eq!(store.find("one").unwrap().len(), 1);
+    for table in [
+        "account",
+        "login",
+        "message",
+        "placement",
+        "mention",
+        "message_search",
+    ] {
+        let count: i64 = store
+            .db
+            .query_row(&format!("SELECT count(*) FROM {table}"), [], |row| {
+                row.get(0)
+            })
+            .unwrap();
+        assert_eq!(count, 1, "{table}");
+    }
+}
