@@ -112,3 +112,34 @@ async fn news_around_the_waiting_is_not_lost() {
     after.select("INBOX").await.unwrap();
     assert_eq!(after.idle(short).await.unwrap(), IdleEvent::Changed);
 }
+
+/// Some servers refuse a line that is too long.
+#[tokio::test]
+async fn many_scattered_messages_are_asked_for_in_several_commands() {
+    let (fake, mut session) = session(Script::new()).await;
+    let scattered = (1..=1_000).map(|n| n * 1_000_003).collect();
+    session
+        .flags(UidRange::List(scattered), None)
+        .await
+        .unwrap();
+    let seen = fake.seen();
+    let asked: Vec<_> = seen
+        .iter()
+        .filter(|line| line.starts_with("UID FETCH"))
+        .collect();
+    assert!(asked.len() > 1 && asked.iter().all(|line| line.len() < 4_000));
+}
+
+/// A hostile server could fill the memory with them.
+#[tokio::test]
+async fn messages_outside_of_the_question_are_ignored() {
+    let script = Script::new()
+        .on(
+            "SELECT",
+            "* 150000 EXISTS\n* OK [UIDVALIDITY 7] ok\n* OK [UIDNEXT 150001] ok\n{tag} OK done\n",
+        )
+        .on("UID SEARCH", "* SEARCH 4 120000 400000\n{tag} OK done\n");
+    let (_fake, mut session) = session(script).await;
+    session.select("INBOX").await.unwrap();
+    assert_eq!(session.uids().await.unwrap(), [4, 120_000, 400_000]);
+}

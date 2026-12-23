@@ -24,7 +24,10 @@ pub(super) async fn all_uids(session: &mut ImapSession) -> Result<Vec<u32>, NetE
     let mut first = 1_u32;
     while first < folder.uid_next {
         let last = first.saturating_add(PART - 1);
-        all.append(&mut uids(session, &format!("UID SEARCH UID {first}:{last}")).await?);
+        let mut part = uids(session, &format!("UID SEARCH UID {first}:{last}")).await?;
+        // More would only fill the memory.
+        part.retain(|uid| (first..=last).contains(uid));
+        all.append(&mut part);
         first = last.saturating_add(1);
     }
     // What arrived since the folder was opened.
@@ -92,22 +95,36 @@ pub(super) async fn flags(
         Some(state) => format!(" (CHANGEDSINCE {state})"),
         None => String::new(),
     };
-    let command = format!("UID FETCH {} (UID FLAGS){since}", set(uids));
     let mut found = Vec::new();
-    session
-        .run(&command, Limit::LIST, &mut |answer| {
-            let Response::Fetch(_, values) = answer else {
-                return;
-            };
-            let flags = values.iter().find_map(|value| match value {
-                AttributeValue::Flags(names) => Some(read_flags(names)),
-                _ => None,
-            });
-            found.extend(uid(values).zip(flags));
-        })
-        .await?;
-    found.retain(|(uid, _)| wanted(uids, *uid));
+    for uids in in_parts(uids) {
+        let command = format!("UID FETCH {} (UID FLAGS){since}", set(&uids));
+        session
+            .run(&command, Limit::LIST, &mut |answer| {
+                let Response::Fetch(_, values) = answer else {
+                    return;
+                };
+                let flags = values.iter().find_map(|value| match value {
+                    AttributeValue::Flags(names) => Some(read_flags(names)),
+                    _ => None,
+                });
+                let one = uid(values).zip(flags);
+                found.extend(one.filter(|(uid, _)| wanted(&uids, *uid)));
+            })
+            .await?;
+    }
     Ok(found)
+}
+
+/// Some servers refuse a line of more than 8,000 characters.
+fn in_parts(uids: &UidRange) -> Vec<UidRange> {
+    const MOST: usize = 300;
+    match uids {
+        UidRange::From(_) => vec![uids.clone()],
+        UidRange::List(list) => {
+            let parts = list.chunks(MOST).map(|part| UidRange::List(part.to_vec()));
+            parts.collect()
+        }
+    }
 }
 
 pub(super) async fn body(session: &mut ImapSession, wanted: u32) -> Result<Vec<u8>, NetError> {
