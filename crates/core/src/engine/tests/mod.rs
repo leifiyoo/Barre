@@ -1,3 +1,5 @@
+mod accounts;
+
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
@@ -8,7 +10,7 @@ use tempfile::TempDir;
 
 use super::*;
 use crate::protocol::{
-    Account, AccountState, MessageId, Notice, Opened, Row, ServerAddress, Servers,
+    Account, AccountState, MessageId, NewLogin, Notice, Opened, Row, ServerAddress, Servers,
     Settings, ThemeChoice, View,
 };
 use crate::secrets::MemorySecrets;
