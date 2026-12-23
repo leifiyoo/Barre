@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use barre_core::mime::{Attachment, Risk, safe_file_name};
+use barre_core::mime::{Attachment, Risk, name_risk, safe_file_name};
 use barre_core::protocol::{Command, MessageId, Opened};
 use gpui::{
     Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
@@ -33,6 +33,12 @@ pub fn size_label(bytes: u64) -> String {
     }
 }
 
+/// The parser looks at the content too, but the name decides what a double click
+/// does, so either is enough.
+fn is_program(file: &Attachment) -> bool {
+    file.risk == Risk::Executable || name_risk(&file.name) == Risk::Executable
+}
+
 impl ReaderPane {
     pub(super) fn attachments(
         &self,
@@ -58,7 +64,7 @@ impl ReaderPane {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let look = *cx.look();
-        let risky = file.risk == Risk::Executable;
+        let risky = is_program(file);
         let (icon, color) = if risky {
             (IconName::Warning, look.negative)
         } else {
@@ -120,7 +126,7 @@ impl ReaderPane {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if file.risk == Risk::Normal {
+        if !is_program(file) {
             return self.choose_place(id, file.part, safe_file_name(&file.name), cx);
         }
         let (part, name) = (file.part, safe_file_name(&file.name));
@@ -162,6 +168,20 @@ impl ReaderPane {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_name_on_disk_makes_a_file_a_program() {
+        let file = |name: &str, risk| Attachment {
+            part: 2,
+            name: name.into(),
+            mime: "text/plain".into(),
+            size: 1,
+            risk,
+        };
+        assert!(is_program(&file("a.txt:b.exe", Risk::Normal)));
+        assert!(is_program(&file("a.txt", Risk::Executable)));
+        assert!(!is_program(&file("a.txt", Risk::Normal)));
+    }
 
     #[test]
     fn sizes_read_like_in_the_explorer() {

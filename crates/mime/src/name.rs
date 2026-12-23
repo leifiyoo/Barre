@@ -1,3 +1,5 @@
+use crate::Risk;
+
 /// The name a file from a mail gets on disk and on screen.
 ///
 /// The sender chose it, so it may hold a path, a stream name (`a.txt:b`) or
@@ -19,6 +21,97 @@ pub fn safe_file_name(name: &str) -> String {
     };
     shorten(&name)
 }
+
+/// Whether a file with this name can run something when it is opened. Judges
+/// the name the file gets on disk, not the one the sender wrote.
+pub fn name_risk(name: &str) -> Risk {
+    let name = safe_file_name(name);
+    let ending = name
+        .rsplit_once('.')
+        .map(|(_, ending)| ending.to_lowercase());
+    match ending {
+        Some(ending) if PROGRAMS.contains(&ending.as_str()) => Risk::Executable,
+        _ => Risk::Normal,
+    }
+}
+
+/// Endings that Windows, or a program that comes with it or with Office, runs
+/// or mounts on a double click.
+const PROGRAMS: [&str; 73] = [
+    "ade",
+    "adp",
+    "apk",
+    "app",
+    "application",
+    "appref-ms",
+    "appx",
+    "appxbundle",
+    "bas",
+    "bat",
+    "chm",
+    "cmd",
+    "com",
+    "cpl",
+    "diagcab",
+    "dll",
+    "docm",
+    "dotm",
+    "exe",
+    "gadget",
+    "hlp",
+    "hta",
+    "htm",
+    "html",
+    "img",
+    "inf",
+    "ins",
+    "iso",
+    "isp",
+    "jar",
+    "jnlp",
+    "js",
+    "jse",
+    "library-ms",
+    "lnk",
+    "mde",
+    "msc",
+    "msi",
+    "msix",
+    "msixbundle",
+    "msp",
+    "mst",
+    "one",
+    "pif",
+    "potm",
+    "ppam",
+    "ppsm",
+    "pptm",
+    "ps1",
+    "ps1xml",
+    "psc1",
+    "psm1",
+    "reg",
+    "scf",
+    "scr",
+    "sct",
+    "search-ms",
+    "settingcontent-ms",
+    "shb",
+    "svg",
+    "sys",
+    "url",
+    "vb",
+    "vbe",
+    "vbs",
+    "vhd",
+    "vhdx",
+    "website",
+    "wsc",
+    "wsf",
+    "wsh",
+    "xlam",
+    "xlsm",
+];
 
 /// Characters that change the reading direction and are not visible.
 pub fn is_bidi_control(c: char) -> bool {
@@ -47,12 +140,19 @@ fn shorten(name: &str) -> String {
     if name.chars().count() <= MOST {
         return name.to_owned();
     }
-    let ending = match name.rsplit_once('.') {
-        Some((_, ending)) if ending.chars().count() < LONGEST_ENDING => format!(".{ending}"),
-        _ => String::new(),
-    };
-    let room = MOST - ending.chars().count();
-    name.chars().take(room).chain(ending.chars()).collect()
+    match name.rsplit_once('.') {
+        Some((stem, ending)) if ending.chars().count() < LONGEST_ENDING => {
+            let room = MOST - ending.chars().count() - 1;
+            let stem: String = stem.chars().take(room).collect();
+            format!("{stem}.{ending}")
+        }
+        // The cut could leave `.exe` at the end of a name that had none.
+        _ => name
+            .chars()
+            .take(MOST)
+            .map(|c| if c == '.' { '_' } else { c })
+            .collect(),
+    }
 }
 
 #[cfg(test)]
@@ -96,5 +196,35 @@ mod tests {
         assert!(name.chars().count() <= 120);
         let no_ending = safe_file_name(&format!("a.{}", "b".repeat(500)));
         assert!(no_ending.chars().count() <= 120);
+    }
+
+    #[test]
+    fn cutting_a_name_does_not_make_it_a_program() {
+        let name = safe_file_name(&format!("{}.exe{}", "a".repeat(116), "b".repeat(500)));
+        assert_eq!(name_risk(&name), Risk::Normal, "{name}");
+        assert!(!name.contains('.'));
+    }
+
+    #[test]
+    fn programs_are_known_by_the_name_they_get_on_disk() {
+        for name in [
+            "setup.exe",
+            "Setup.EXE",
+            "invoice.pdf.js",
+            "run.bat. .",
+            "a.pdf:b.scr",
+            "x.lnk",
+            "x.ex\u{202E}e",
+            "x.e\r\nxe",
+            "disk.iso",
+            "macro.docm",
+            "page.hta",
+            "a.ps1",
+        ] {
+            assert_eq!(name_risk(name), Risk::Executable, "{name:?}");
+        }
+        for name in ["a.pdf", "exe", "photo.jpeg", "notes.exe.txt", ""] {
+            assert_eq!(name_risk(name), Risk::Normal, "{name:?}");
+        }
     }
 }

@@ -11,4 +11,4 @@ pub use body::{
 };
 pub use draft::{Draft, DraftFile};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
-pub use name::{is_bidi_control, safe_file_name};
+pub use name::{is_bidi_control, name_risk, safe_file_name};
