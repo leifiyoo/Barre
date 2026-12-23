@@ -18,6 +18,9 @@ pub enum NetError {
     NoEncryption,
     #[error("The mail server did not accept the user name or password.")]
     SignInRejected,
+    /// It says nothing about the password.
+    #[error("The mail server is busy and accepts no more connections right now.")]
+    Busy,
     #[error("The sign-in has expired. Sign in again.")]
     SignInExpired,
     #[error("The mail server sent something that Barre does not understand.")]

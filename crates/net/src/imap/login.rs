@@ -117,7 +117,7 @@ async fn sign_in(
         Login::Password { user, password } => client.login(user, password.expose_secret()).await,
     };
     done.map_err(|(error, _)| match error {
-        async_imap::error::Error::No(text) if is_temporary(&text) => NetError::Unreachable,
+        async_imap::error::Error::No(text) if is_busy(&text) => NetError::Busy,
         async_imap::error::Error::No(_) | async_imap::error::Error::Bad(_) => match login {
             Login::OAuth { .. } => NetError::SignInExpired,
             Login::Password { .. } => NetError::SignInRejected,
@@ -126,11 +126,28 @@ async fn sign_in(
     })
 }
 
-/// The server has a problem of its own, after RFC 5530.
-fn is_temporary(text: &str) -> bool {
-    let text = text.to_ascii_uppercase();
-    let codes = ["[UNAVAILABLE]", "[INUSE]", "[SERVERBUG]", "[LIMIT]"];
-    codes.iter().any(|code| text.contains(code))
+/// The server has a problem of its own. The codes are from RFC 5530, but Gmail
+/// and others only say it in words.
+fn is_busy(text: &str) -> bool {
+    const FINAL: [&str; 3] = [
+        "[authenticationfailed]",
+        "[authorizationfailed]",
+        "[expired]",
+    ];
+    const BUSY: [&str; 9] = [
+        "[unavailable]",
+        "[inuse]",
+        "[serverbug]",
+        "[limit]",
+        "too many",
+        "bandwidth",
+        "rate limit",
+        "temporar",
+        "try again later",
+    ];
+    let text = text.to_ascii_lowercase();
+    let says = |words: &[&str]| words.iter().any(|one| text.contains(one));
+    !says(&FINAL) && says(&BUSY)
 }
 
 /// Control characters separate the parts, so none may hold one.

@@ -46,7 +46,7 @@ async fn a_server_with_a_problem_is_no_wrong_password() {
     let script = Script::new().on("AUTHENTICATE", "{tag} NO [UNAVAILABLE] later\n");
     let fake = FakeImap::start(script).await;
     let error = connect(&fake.server, &password()).await.unwrap_err();
-    assert_eq!(error, NetError::Unreachable);
+    assert_eq!(error, NetError::Busy);
 }
 
 #[tokio::test]
