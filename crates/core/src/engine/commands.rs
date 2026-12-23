@@ -85,6 +85,9 @@ impl<C: Connect> Core<C> {
         self.stop(id);
         self.problems.remove(&id);
         self.write(move |views| {
+            // If Barre ends in between, the account stays signed out.
+            views.store().set_login(id, None)?;
+            while views.store().remove_some_messages(id)? {}
             views.store().remove_account(id)?;
             Ok(views.sweep_files()?)
         })

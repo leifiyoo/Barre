@@ -89,6 +89,14 @@ impl Store {
         Ok(())
     }
 
+    /// Deletes some messages of an account that is being removed. False if none
+    /// are left. All at once would keep the other connection waiting too long.
+    pub fn remove_some_messages(&self, id: AccountId) -> Result<bool, StoreError> {
+        let some = "DELETE FROM message WHERE id IN
+            (SELECT id FROM message WHERE account = ?1 LIMIT 500)";
+        Ok(self.db.prepare_cached(some)?.execute([id.0])? > 0)
+    }
+
     /// Deletes everything of the account from the database. Its files are
     /// deleted by `MailFiles::sweep`.
     pub fn remove_account(&self, id: AccountId) -> Result<(), StoreError> {
