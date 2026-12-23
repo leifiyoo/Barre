@@ -82,6 +82,11 @@ fixed.
 Someone else may be working here. Fetch before you start, keep their changes,
 and stage files by name.
 
+## Building
+
+Rust 1.100.1. SQLCipher builds OpenSSL from source and needs Strawberry Perl:
+set `OPENSSL_SRC_PERL` to its `perl.exe`. Git ships a different Perl.
+
 ## Done means
 
 Once the workspace exists:
