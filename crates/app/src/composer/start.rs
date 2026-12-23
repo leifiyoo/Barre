@@ -1,6 +1,8 @@
 use barre_core::mime::{Address, Draft, Headers, is_bidi_control};
 use barre_core::protocol::{MessageId, Opened, Outgoing};
 
+use crate::list::one_line;
+
 /// How a new mail relates to the open one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -33,7 +35,7 @@ pub fn start(kind: Kind, id: MessageId, opened: &Opened, me: &Me, date: &str) ->
     let parts = all_files().map(|file| (id, file.part)).collect();
     match kind {
         Kind::Reply | Kind::ReplyAll => {
-            let author = headers.from.first().map_or("", Address::label);
+            let author = unmarked(headers.from.first().map_or("", Address::label));
             draft.to = answer_to(headers, own);
             if kind == Kind::ReplyAll {
                 let others = headers.to.iter().chain(&headers.cc);
@@ -147,7 +149,16 @@ fn prefixed(prefix: &str, subject: &str) -> String {
     }
 }
 
+/// A stranger chose this name, and it stands in a line that is not quoted. No
+/// part of it may become a link or a line of its own.
+fn unmarked(name: &str) -> String {
+    one_line(name).replace(['*', '[', ']'], "")
+}
+
 fn quote(text: &str) -> String {
+    // A lone return ends a line for some programs, and then the rest of it
+    // would not be quoted.
+    let text = text.replace("\r\n", "\n").replace('\r', "\n");
     let lines: Vec<_> = text
         .lines()
         .map(|line| match line {
@@ -231,6 +242,20 @@ mod tests {
                 .text
                 .ends_with("mia@x.com wrote:\n> One\n>\n>> Two")
         );
+    }
+
+    /// The line above the quote is not quoted itself, and marks in it would
+    /// become formatting.
+    #[test]
+    fn a_sender_cannot_hide_a_link_in_the_answer() {
+        let mut message = opened();
+        message.message.headers.from[0].name =
+            Some("*Mia*\n[your bank](https://evil.example)".into());
+        message.message.text = "One\r[here](https://evil.example)".into();
+        for kind in [Kind::Reply, Kind::Forward] {
+            let text = begin(kind, &message).draft.text.replace('\r', "\n");
+            assert_eq!(barre_core::mime::to_html(&text), None, "{text}");
+        }
     }
 
     #[test]
