@@ -98,6 +98,10 @@ impl World {
                 self.emit(Event::Rows(self.view.clone(), self.rows()));
             }
             Command::Open(id) => self.open(id),
+            Command::Find(words) => {
+                let rows = self.find_words(&words);
+                self.emit(Event::Found(words, rows));
+            }
             Command::LoadImages(id) => self.send_images(id, true),
             Command::Set { ids, flag, on } => {
                 self.change(&ids, |mail| match flag {

@@ -12,6 +12,8 @@ pub enum Event {
     Folders(AccountId, Vec<Folder>),
     /// The whole content of a view, newest first.
     Rows(View, Vec<Row>),
+    /// The answer to `Find`, best first.
+    Found(String, Vec<Row>),
     Opened(MessageId, Box<Opened>),
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),

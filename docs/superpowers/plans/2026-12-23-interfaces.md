@@ -153,11 +153,11 @@ pub enum Command {
     AddAccount(NewAccount), UpdateAccount(Account), RemoveAccount(AccountId),
     Sync(AccountId), SetSettings(Settings), Lock, Unlock(SecretString), DeleteAllData,
     SignIn(AccountId, NewLogin), SignOut(AccountId), SetPassphrase(Option<SecretString>),
-    Block(String), Trust(String), SearchServer(String),
+    Block(String), Trust(String), SearchServer(String), Find(String),
     TrustCertificate(AccountId, [u8; 32]),
 }
 pub enum Event {
-    Accounts(Vec<Account>), Folders(AccountId, Vec<Folder>), Rows(View, Vec<Row>),
+    Accounts(Vec<Account>), Folders(AccountId, Vec<Folder>), Rows(View, Vec<Row>), Found(String, Vec<Row>),
     Opened(MessageId, Box<Opened>), Image(MessageId, String, Arc<Bitmap>),
     NewMail(Vec<Row>), Undoable(String), Settings(Settings), Locked, Unlocked,
     Notice(Notice),

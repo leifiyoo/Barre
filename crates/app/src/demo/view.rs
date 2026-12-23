@@ -29,6 +29,19 @@ impl World {
         rows
     }
 
+    /// The newest messages with these words, whatever the list shows.
+    pub(super) fn find_words(&self, words: &str) -> Vec<Row> {
+        let mut rows: Vec<_> = self
+            .mails
+            .iter()
+            .filter(|(_, mail)| has_words(mail, words))
+            .map(|(id, mail)| row(*id, mail))
+            .collect();
+        rows.sort_by_key(|row| (-row.date, row.id));
+        rows.truncate(20);
+        rows
+    }
+
     fn is_in_view(&self, mail: &Mail) -> bool {
         let has_role = |role| {
             self.accounts
@@ -41,14 +54,7 @@ impl World {
             View::AllSent => has_role(Role::Sent),
             View::Outbox => mail.folder == OUTBOX,
             View::Folder(folder) => mail.folder == *folder,
-            View::Search(words) => {
-                let (name, address) = sender(&mail.message);
-                let subject = &mail.message.headers.subject;
-                let words = words.to_lowercase();
-                [&name, &address, subject, &mail.message.text]
-                    .iter()
-                    .any(|text| text.to_lowercase().contains(&words))
-            }
+            View::Search(words) => has_words(mail, words),
         }
     }
 
@@ -141,4 +147,13 @@ fn picture() -> Bitmap {
         height,
         rgba,
     }
+}
+
+fn has_words(mail: &Mail, words: &str) -> bool {
+    let (name, address) = sender(&mail.message);
+    let subject = &mail.message.headers.subject;
+    let words = words.to_lowercase();
+    [&name, &address, subject, &mail.message.text]
+        .iter()
+        .any(|text| text.to_lowercase().contains(&words))
 }

@@ -16,6 +16,10 @@ use crate::list::Selection;
 pub struct Model {
     engine: Arc<dyn Engine>,
     pub accounts: Vec<Account>,
+    /// The engine has reported the accounts, even if there are none.
+    pub greeted: bool,
+    /// What the command search asked for, and the answer.
+    pub found: Option<(String, Vec<Row>)>,
     pub folders: HashMap<AccountId, Vec<Folder>>,
     pub view: View,
     pub rows: Rc<Vec<Row>>,
@@ -48,6 +52,8 @@ impl Model {
         Self {
             engine,
             accounts: Vec::new(),
+            greeted: false,
+            found: None,
             folders: HashMap::new(),
             view: View::AllInboxes,
             rows: Rc::default(),
@@ -88,6 +94,14 @@ impl Model {
                 self.folders
                     .retain(|id, _| accounts.iter().any(|account| account.id == *id));
                 self.accounts = accounts;
+                let gone = self.opened.as_ref().is_some_and(|opened| {
+                    let mut ids = self.accounts.iter().map(|account| account.id);
+                    !ids.any(|id| id == opened.account)
+                });
+                if gone {
+                    self.close();
+                }
+                self.greeted = true;
             }
             Event::Folders(account, folders) => {
                 self.folders.insert(account, folders);
@@ -103,6 +117,7 @@ impl Model {
             // Answers to a question that nobody asks any more. Pictures go
             // through `add_picture`.
             Event::Rows(..) | Event::Opened(..) | Event::Image(..) => {}
+            Event::Found(words, rows) => self.found = Some((words, rows)),
             Event::NewMail(_) => {}
             Event::Undoable(what) => self.undoable = Some(what),
             Event::Settings(settings) => self.settings = *settings,

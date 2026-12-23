@@ -53,6 +53,9 @@ pub enum Command {
     DeleteAllData,
     Block(String),
     Trust(String),
+    /// Asks for the best few messages, for the command search. The list stays
+    /// as it is.
+    Find(String),
     SearchServer(String),
     TrustCertificate(AccountId, [u8; 32]),
 }
