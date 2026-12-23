@@ -47,8 +47,9 @@ pub trait SecretStore: Send + Sync {
 /// Reads the database key, or creates it on the first start.
 ///
 /// If a database exists but its key is gone, a new key would never open it.
-/// That is an error, so the caller can offer to start over.
-pub fn load_or_create_db_key(
+/// That is an error, so the caller can offer to start over. Call it only while
+/// holding the lock that `Store::open_with_keyring` takes.
+pub(crate) fn load_or_create_db_key(
     secrets: &dyn SecretStore,
     database_exists: bool,
 ) -> Result<DbKey, SecretError> {

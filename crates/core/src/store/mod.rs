@@ -2,6 +2,7 @@
 
 mod error;
 mod key;
+mod lock;
 #[cfg(test)]
 mod tests;
 
@@ -14,7 +15,10 @@ use std::time::Duration;
 
 use rusqlite::Connection;
 
-/// How long a write waits for another connection before it fails.
+use crate::secrets::{SecretStore, load_or_create_db_key};
+use lock::OpenLock;
+
+/// How long a write or an open waits for another one before it fails.
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// The open database. Dropping it closes the file.
@@ -29,11 +33,29 @@ pub struct Store {
 impl Store {
     /// Opens the database at `path`, or creates it if there is no file yet.
     ///
-    /// A file that `key` does not open is reported and left as it is.
+    /// A file that `key` does not open is reported and left as it is. Only the
+    /// first page is checked here: damage further in shows up as `NotReadable`
+    /// when a query reaches it.
     pub fn open(path: &Path, key: &DbKey) -> Result<Self, StoreError> {
-        if let Some(folder) = path.parent() {
-            fs::create_dir_all(folder)?;
-        }
+        create_folder(path)?;
+        let _lock = OpenLock::take(path, BUSY_TIMEOUT)?;
+        Self::open_locked(path, key)
+    }
+
+    /// Opens the database with the key from the keyring. The first start
+    /// creates both.
+    ///
+    /// Looking for the file, creating the key and creating the database happen
+    /// under one lock. Otherwise two first starts could each store a key, and
+    /// the database would be left with the one that was overwritten.
+    pub fn open_with_keyring(path: &Path, secrets: &dyn SecretStore) -> Result<Self, StoreError> {
+        create_folder(path)?;
+        let _lock = OpenLock::take(path, BUSY_TIMEOUT)?;
+        let key = load_or_create_db_key(secrets, path.try_exists()?)?;
+        Self::open_locked(path, &key)
+    }
+
+    fn open_locked(path: &Path, key: &DbKey) -> Result<Self, StoreError> {
         let db = Connection::open(path)?;
         db.busy_timeout(BUSY_TIMEOUT)?;
         // SQLCipher prints to stderr on a wrong key unless this comes first.
@@ -50,4 +72,11 @@ impl Store {
         )?;
         Ok(Self { db })
     }
+}
+
+fn create_folder(path: &Path) -> Result<(), StoreError> {
+    if let Some(folder) = path.parent() {
+        fs::create_dir_all(folder)?;
+    }
+    Ok(())
 }

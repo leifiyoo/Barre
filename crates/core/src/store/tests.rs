@@ -1,10 +1,12 @@
 use std::path::PathBuf;
+use std::sync::Barrier;
 use std::time::{Duration, Instant};
 use std::{fs, thread};
 
 use tempfile::TempDir;
 
 use super::*;
+use crate::secrets::{MemorySecrets, SecretError, SecretStore};
 
 const MARKER: &str = "the-meeting-is-in-room-17";
 
@@ -86,7 +88,7 @@ fn content_is_not_on_disk_in_clear() {
         }
         checked += 1;
     }
-    assert!(checked >= 2, "expected the database and its log");
+    assert!(checked >= 3, "expected the database, its log and the lock");
 }
 
 #[test]
@@ -163,4 +165,94 @@ fn foreign_keys_are_checked_and_temp_data_stays_in_memory() {
     };
     assert_eq!(pragma("foreign_keys"), 1);
     assert_eq!(pragma("temp_store"), 2);
+}
+
+#[test]
+fn two_first_starts_at_once_both_open_the_new_database() {
+    for _ in 0..20 {
+        let (_dir, path) = place();
+        let start = Barrier::new(2);
+        thread::scope(|scope| {
+            let opens = [(); 2].map(|()| {
+                scope.spawn(|| {
+                    start.wait();
+                    Store::open(&path, &key(1)).map(drop)
+                })
+            });
+            for open in opens {
+                open.join().unwrap().unwrap();
+            }
+        });
+    }
+}
+
+/// Answers slowly, so that two starts overlap between reading and writing.
+#[derive(Default)]
+struct SlowSecrets(MemorySecrets);
+
+impl SecretStore for SlowSecrets {
+    fn get(&self, name: &str) -> Result<Option<Vec<u8>>, SecretError> {
+        let found = self.0.get(name);
+        thread::sleep(Duration::from_millis(100));
+        found
+    }
+    fn set(&self, name: &str, value: &[u8]) -> Result<(), SecretError> {
+        self.0.set(name, value)
+    }
+    fn delete(&self, name: &str) -> Result<(), SecretError> {
+        self.0.delete(name)
+    }
+}
+
+#[test]
+fn two_first_starts_at_once_agree_on_one_key() {
+    let (_dir, path) = place();
+    let secrets = SlowSecrets::default();
+    thread::scope(|scope| {
+        let opens =
+            [(); 2].map(|()| scope.spawn(|| Store::open_with_keyring(&path, &secrets).map(drop)));
+        for open in opens {
+            open.join().unwrap().unwrap();
+        }
+    });
+    Store::open_with_keyring(&path, &secrets).unwrap();
+}
+
+#[test]
+fn a_database_whose_key_is_gone_is_reported_and_kept() {
+    let (_dir, path) = place();
+    write_marker(&Store::open(&path, &key(1)).unwrap());
+    let before = fs::read(&path).unwrap();
+    assert!(matches!(
+        Store::open_with_keyring(&path, &MemorySecrets::default()),
+        Err(StoreError::Secret(SecretError::KeyMissing))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), before);
+}
+
+#[test]
+fn an_open_that_never_ends_elsewhere_is_reported() {
+    let (_dir, path) = place();
+    let _held = OpenLock::take(&path, Duration::ZERO).unwrap();
+    assert!(matches!(
+        OpenLock::take(&path, Duration::from_millis(50)),
+        Err(StoreError::Busy)
+    ));
+}
+
+#[test]
+fn a_damaged_or_cut_database_is_not_readable_and_kept() {
+    let (_dir, path) = place();
+    write_marker(&Store::open(&path, &key(1)).unwrap());
+    let whole = fs::read(&path).unwrap();
+    let mut flipped = whole.clone();
+    flipped[100] ^= 1;
+    for damaged in [flipped, whole[..1000].to_vec()] {
+        fs::write(&path, &damaged).unwrap();
+        assert!(matches!(
+            Store::open(&path, &key(1)),
+            Err(StoreError::NotReadable)
+        ));
+        assert_eq!(fs::read(&path).unwrap(), damaged);
+    }
 }
