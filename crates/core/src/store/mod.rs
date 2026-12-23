@@ -5,6 +5,7 @@ mod bodies;
 mod error;
 mod files;
 mod folders;
+mod gone;
 mod key;
 mod lock;
 mod look;
