@@ -4,11 +4,11 @@
 
 **Goal:** A secure desktop mail client in Rust and GPUI.
 
-**Architecture:** Four crates (`core`, `net`, `mime`, `app`). The engine runs on
-its own runtime and talks to the UI over channels. Mail is stored in one
-encrypted database.
+**Architecture:** `app`, `core`, `net`, `mime`, `worker`, `platform`. The engine
+runs on its own runtime and talks to the UI over channels. Hostile input is
+parsed in a sandboxed worker. Mail is stored in one encrypted database.
 
-**Tech Stack:** Rust 1.99, `gpui` 0.3.0, `gpui-component` 1.1.0, `rusqlite`
+**Tech Stack:** Rust 1.100, `gpui` 0.3.0, `gpui-component` 1.1.0, `rusqlite`
 0.44 with SQLCipher and FTS5, `keyring` 4.2, later `async-imap` 0.12, `lettre`
 0.11, `mail-parser` 1.0, `ammonia` 4.2, `oauth2` 5.0, `rustls` 0.23.
 
@@ -20,8 +20,9 @@ encrypted database.
 - Windows first.
 - Everything in English.
 - Files under 300 lines, never over 500.
-- `unsafe_code = "forbid"`, clippy `unwrap_used` and `expect_used` denied
-  outside tests.
+- `unsafe_code = "forbid"` everywhere except `crates/platform`, where each
+  `unsafe` block has a `SAFETY` comment.
+- clippy `unwrap_used` and `expect_used` denied outside tests.
 - No telemetry, no Barre server.
 - Small commits, see `barre-commits`.
 - A crate is created by the first task that needs it.
@@ -34,17 +35,23 @@ Each later one gets its own plan file before it starts.
 | # | Milestone | Done when |
 | --- | --- | --- |
 | 1 | Foundation | Window opens, encrypted store and keyring work, CI is green |
-| 2 | UI with demo data | `--demo` shows list, reader and composer in light and dark |
-| 3 | Messages (`mime`) | Parse, sanitize and build mail; fuzzed |
-| 4 | Receive (`net`) | IMAP over TLS: folders, headers, bodies, IDLE |
-| 5 | Send | SMTP, drafts, undo send |
-| 6 | Accounts | iCloud and custom servers with autoconfig |
-| 7 | OAuth | Gmail and Microsoft sign-in |
-| 8 | Daily use | Search, threads, keyboard, notifications |
-| 9 | Release | Installer, signed updates |
+| 2 | UI with demo data | `--demo` shows every screen in `docs/design.md`, light and dark |
+| 3 | Messages and sandbox | Mail is parsed and sanitized in `barre-worker`; fuzzed |
+| 4 | Receive | IMAP over TLS: folders, headers, bodies, IDLE, Gmail labels |
+| 5 | Send | SMTP, drafts, outbox, undo send |
+| 6 | Accounts and lock | iCloud, app passwords, autoconfig, app lock |
+| 7 | Sign-in | Google and Microsoft |
+| 8 | Daily use | Search, conversations, command search, shortcuts, notifications, unsubscribe |
+| 9 | Hardening | Network test, process rules, quality targets, accessibility |
+| 10 | Release | Installer, signed updates, security review |
 
-Needed from the owner before milestone 7: a Google Cloud OAuth client and a
-Microsoft Entra app registration.
+## Needed from the owner
+
+| When | What |
+| --- | --- |
+| Milestone 1 | Strawberry Perl (to build SQLCipher), `cargo-audit`, a GitHub repository for CI |
+| Milestone 7 | Google client (`docs/google-login.md`), Microsoft Entra app registration |
+| Milestone 10 | Code signing certificate (costs money), final name |
 
 ## Review Focus
 
@@ -75,7 +82,7 @@ Microsoft Entra app registration.
 
 - [ ] Write the workspace manifest with the shared lints from Global
       Constraints and a `clippy.toml` that allows `unwrap` in tests.
-- [ ] Pin toolchain `1.99.1` with `rustfmt` and `clippy`.
+- [ ] Pin toolchain `1.100.1` with `rustfmt` and `clippy`.
 - [ ] `cargo test --workspace && cargo clippy --workspace --all-targets`:
       both pass with no warnings. Commit.
 - [ ] Add `deny.toml`: allow MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC,
@@ -190,8 +197,9 @@ fn panes_follow_the_window_width() {
   `SecretError::{Unavailable, KeyMissing, KeyDamaged}`.
 
 - [ ] Write failing tests: first call creates a key and the second returns the
-      same; `database_exists` without a key gives `KeyMissing` and writes
-      nothing; a 5-byte value gives `KeyDamaged` and stays; an unavailable
+      same; the stored value is 33 bytes, a version byte `1` and the key;
+      `database_exists` without a key gives `KeyMissing` and writes nothing; a
+      5-byte value or an unknown version gives `KeyDamaged` and stays; an unavailable
       store gives `Unavailable` and writes nothing.
 - [ ] Implement the function against `MemorySecrets`. Tests pass. Commit.
 - [ ] Implement `SystemSecrets` with `keyring`, service `barre`. Run one manual
