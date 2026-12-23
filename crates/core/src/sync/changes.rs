@@ -1,0 +1,165 @@
+//! Tells the server what the user did.
+
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use barre_net::{Flags, MailSession, NetError};
+use tokio::time::Instant;
+
+use super::{Mailbox, Progress, SyncError};
+use crate::protocol::{Flag, FolderId, Role};
+use crate::store::{Change, FolderPlace, Waiting};
+
+/// A draft that the server does not take is offered again after this.
+const LATER: i64 = 10 * 60;
+
+impl<S: MailSession> Mailbox<S> {
+    /// Does everything that waits, in order. Returns why the server refused some
+    /// of it. Those messages are where they were.
+    pub async fn push(&mut self, progress: Progress<'_>) -> Result<Vec<String>, SyncError> {
+        let account = self.account;
+        let mut refused = Vec::new();
+        let mut touched: Vec<FolderPlace> = Vec::new();
+        loop {
+            let next = move |vault: &super::Vault| Ok(vault.store().next_change(account, now())?);
+            let Some(waiting) = self.vault.run(next).await? else {
+                break;
+            };
+            let place = match waiting.change {
+                Change::Move(to) => self.place(to).await?,
+                Change::Append => Some(waiting.folder.clone()),
+                _ => None,
+            };
+            let done = self.change(&waiting, place.as_ref(), progress).await;
+            let reason = match done {
+                Ok(()) => None,
+                Err(SyncError::Net(NetError::Refused(reason))) => Some(reason),
+                Err(error) => return Err(error),
+            };
+            let refusal = reason.is_some();
+            let settle = move |vault: &super::Vault| {
+                let mut store = vault.store();
+                Ok(match (refusal, waiting.change) {
+                    (false, _) => store.change_done(&waiting)?,
+                    // What the user wrote stays here until the server has it.
+                    (true, Change::Append) => store.put_off(&waiting, now() + LATER)?,
+                    (true, _) => store.change_refused(&waiting)?,
+                })
+            };
+            self.vault.run(settle).await?;
+            if let Some(reason) = reason {
+                if !refused.contains(&reason) {
+                    refused.push(reason);
+                }
+                progress();
+            } else if let Some(place) = place
+                && !touched.contains(&place)
+            {
+                touched.push(place);
+            }
+        }
+        // The server says under which number the messages are now.
+        for place in touched {
+            self.sync_folder(&place, progress).await?;
+        }
+        let next = move |vault: &super::Vault| Ok(vault.store().next_change_at(account)?);
+        let next = self.vault.run(next).await?;
+        self.push_at = next.map(|at| {
+            let wait = u64::try_from(at - now()).unwrap_or(0).max(1);
+            Instant::now() + Duration::from_secs(wait)
+        });
+        Ok(refused)
+    }
+
+    async fn change(
+        &mut self,
+        waiting: &Waiting,
+        target: Option<&FolderPlace>,
+        progress: Progress<'_>,
+    ) -> Result<(), SyncError> {
+        let mut uids: Vec<u32> = waiting.messages.iter().filter_map(|one| one.uid).collect();
+        let mut arrived = false;
+        let mut lost = false;
+        if waiting.change != Change::Append {
+            // The server may have given all messages other numbers.
+            lost = uids.is_empty()
+                || match self.reopen(&waiting.folder).await {
+                    Err(SyncError::Net(NetError::Gone)) => true,
+                    opened => opened.map(|()| false)?,
+                };
+        }
+        if waiting.again || lost {
+            self.sync_folder(&waiting.folder, progress).await?;
+            if let Some(target) = target.filter(|target| target.id != waiting.folder.id) {
+                self.sync_folder(target, progress).await?;
+            }
+            let asked = waiting.clone();
+            let look = move |vault: &super::Vault| Ok(vault.store().look_again(&asked)?);
+            let (uid, there) = self.vault.run(look).await?;
+            uids = uid.into_iter().collect();
+            // On Gmail everything is in "All mail" already, and moving a message
+            // there takes it out of the inbox.
+            arrived = there && target.is_some_and(|target| target.role != Some(Role::All));
+        }
+        if waiting.change == Change::Append {
+            if !uids.is_empty() {
+                return Ok(());
+            }
+            return self.append(waiting).await;
+        }
+        if uids.is_empty() {
+            return Ok(());
+        }
+        self.reopen(&waiting.folder).await?;
+        let session = &mut self.session;
+        let done = match (waiting.change, target) {
+            (Change::Flag(flag, on), _) => session.set_flags(&uids, only(flag), on).await,
+            (Change::Move(_), Some(target)) if !arrived => {
+                session.move_to(&uids, &target.path).await
+            }
+            _ => session.expunge(&uids).await,
+        };
+        match done {
+            // Somebody else deleted them.
+            Err(NetError::Gone) => Ok(()),
+            done => Ok(done?),
+        }
+    }
+
+    async fn append(&mut self, waiting: &Waiting) -> Result<(), SyncError> {
+        let Some(id) = waiting.messages.first().map(|one| one.message) else {
+            return Ok(());
+        };
+        let raw = self.vault.run(move |vault| Ok(vault.files.read(id)?));
+        let Some(raw) = raw.await? else {
+            return Ok(());
+        };
+        let flags = Flags {
+            seen: true,
+            draft: waiting.folder.role == Some(Role::Drafts),
+            ..Flags::default()
+        };
+        let path = &waiting.folder.path;
+        Ok(self.session.append(path, &raw, flags).await?)
+    }
+
+    async fn place(&mut self, id: FolderId) -> Result<Option<FolderPlace>, SyncError> {
+        self.vault
+            .run(move |vault| Ok(vault.store().place(id)?))
+            .await
+    }
+}
+
+fn only(flag: Flag) -> Flags {
+    let mut flags = Flags::default();
+    match flag {
+        Flag::Seen => flags.seen = true,
+        Flag::Flagged => flags.flagged = true,
+        Flag::Answered => flags.answered = true,
+    }
+    flags
+}
+
+pub(crate) fn now() -> i64 {
+    let since = SystemTime::now().duration_since(UNIX_EPOCH);
+    since.map_or(0, |since| since.as_secs().cast_signed())
+}

@@ -68,6 +68,10 @@ impl<S: MailSession> Mailbox<S> {
                 .run(move |vault| Ok(vault.store().set_sync_state(folder, after)?))
                 .await?;
         }
+        changes.any |= self
+            .vault
+            .run(move |vault| Ok(vault.store().drop_unconfirmed(folder)?))
+            .await?;
         if changes.any {
             // Something newer could come first now.
             self.background.start_over();

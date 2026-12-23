@@ -1,6 +1,7 @@
 //! Keeps the local copy of a mailbox like the one on the server.
 
 mod bodies;
+pub(crate) mod changes;
 mod flags;
 mod folder;
 mod headers;
@@ -14,6 +15,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use async_channel::Receiver;
 use barre_net::{FolderState, MailSession, NetError};
 use thiserror::Error;
+use tokio::time::Instant;
 
 use crate::protocol::{AccountId, MessageId, Role};
 use crate::sandbox::Reader;
@@ -85,6 +87,8 @@ pub struct Changes {
     pub any: bool,
     /// Messages that the account did not have before.
     pub new: Vec<MessageId>,
+    /// Why the server refused something that the user did.
+    pub refused: Vec<String>,
 }
 
 /// Hears about every batch, so the list fills while a sync is running.
@@ -102,6 +106,8 @@ pub struct Mailbox<S> {
     /// Folders whose flags were all compared since the connection was made.
     compared: Vec<String>,
     background: Background,
+    /// When to tell the server what the user did, if there is anything.
+    push_at: Option<Instant>,
 }
 
 impl<S: MailSession> Mailbox<S> {
@@ -114,7 +120,13 @@ impl<S: MailSession> Mailbox<S> {
             jobs,
             compared: Vec::new(),
             background: Background::default(),
+            // Something can wait from the last time.
+            push_at: Some(Instant::now()),
         }
+    }
+
+    pub fn push_at(&self) -> Option<Instant> {
+        self.push_at
     }
 
     pub fn session(&mut self) -> &mut S {
@@ -138,6 +150,9 @@ impl<S: MailSession> Mailbox<S> {
         let mut whole = true;
         for place in in_order(places) {
             self.serve_jobs().await?;
+            if self.push_at.is_some_and(|at| at <= Instant::now()) {
+                all.refused.extend(self.push(progress).await?);
+            }
             match self.sync_folder(&place, progress).await {
                 Ok(changes) => {
                     all.any |= changes.any;

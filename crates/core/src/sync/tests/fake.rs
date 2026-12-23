@@ -35,6 +35,8 @@ pub struct Server {
     /// The connection drops when it is asked for this.
     pub drop_on: Option<String>,
     pub refuse: Option<String>,
+    /// The connection drops after the server did this.
+    pub drop_after: Option<String>,
 }
 
 #[derive(Clone, Default)]
@@ -59,6 +61,9 @@ impl Fake {
         for (path, role) in [
             ("INBOX", Some(Role::Inbox)),
             ("Archive", Some(Role::Archive)),
+            ("Drafts", Some(Role::Drafts)),
+            ("Sent", Some(Role::Sent)),
+            ("Trash", Some(Role::Trash)),
         ] {
             let folder = Folder {
                 role,
@@ -115,6 +120,12 @@ impl Fake {
         let server = self.lock();
         let asked = server.log.iter().filter(|line| line.starts_with(start));
         asked.count()
+    }
+
+    fn next_modseq(&self) -> u64 {
+        let mut server = self.lock();
+        server.modseq += 1;
+        server.modseq
     }
 
     fn ask<T>(
@@ -235,20 +246,60 @@ impl MailSession for Fake {
         })?
     }
 
-    async fn set_flags(&mut self, _: &[u32], _: Flags, _: bool) -> Result<(), NetError> {
-        Err(NetError::Protocol)
+    async fn set_flags(&mut self, uids: &[u32], flags: Flags, on: bool) -> Result<(), NetError> {
+        let what = format!("set {} {uids:?} {on}", self.open);
+        let modseq = self.next_modseq();
+        self.ask(what, |folder, _| {
+            for uid in uids {
+                if let Some(mail) = folder.mails.get_mut(uid) {
+                    let set = |old: &mut bool, new: bool| *old = if new { on } else { *old };
+                    set(&mut mail.flags.seen, flags.seen);
+                    set(&mut mail.flags.flagged, flags.flagged);
+                    set(&mut mail.flags.answered, flags.answered);
+                    mail.changed = modseq;
+                }
+            }
+        })
     }
 
-    async fn move_to(&mut self, _: &[u32], _: &str) -> Result<(), NetError> {
-        Err(NetError::Protocol)
+    async fn move_to(&mut self, uids: &[u32], path: &str) -> Result<(), NetError> {
+        let what = format!("move {} {uids:?} {path}", self.open);
+        let moved: Vec<Mail> = self.ask(what, |folder, _| {
+            let taken = uids.iter().filter_map(|uid| folder.mails.remove(uid));
+            taken.collect()
+        })?;
+        let mut server = self.lock();
+        let target = server.folders.get_mut(path).unwrap();
+        for mail in moved {
+            target.mails.insert(target.next, mail);
+            target.next += 1;
+        }
+        server.modseq += 1;
+        let after = server.drop_after.take();
+        match after {
+            Some(on) if on == "move" => Err(NetError::Unreachable),
+            other => {
+                server.drop_after = other;
+                Ok(())
+            }
+        }
     }
 
-    async fn expunge(&mut self, _: &[u32]) -> Result<(), NetError> {
-        Err(NetError::Protocol)
+    async fn expunge(&mut self, uids: &[u32]) -> Result<(), NetError> {
+        self.next_modseq();
+        self.ask(format!("expunge {} {uids:?}", self.open), |folder, _| {
+            folder.mails.retain(|uid, _| !uids.contains(uid));
+        })
     }
 
-    async fn append(&mut self, _: &str, _: &[u8], _: Flags) -> Result<(), NetError> {
-        Err(NetError::Protocol)
+    async fn append(&mut self, path: &str, raw: &[u8], flags: Flags) -> Result<(), NetError> {
+        let open = std::mem::replace(&mut self.open, path.into());
+        let asked = self.ask(format!("append {path}"), |_, _| ());
+        self.open = open;
+        asked?;
+        let uid = self.deliver(path, raw.to_vec());
+        self.flag(path, uid, flags);
+        Ok(())
     }
 
     async fn idle(&mut self, timeout: Duration) -> Result<IdleEvent, NetError> {

@@ -33,6 +33,8 @@ pub(super) enum Report {
     /// The lists changed.
     Changed,
     New(Vec<MessageId>),
+    /// The server did not want a change, with its reason.
+    Refused(String),
     Online(AccountId),
     /// With the reason, if the user can do something about it.
     Offline(AccountId, Option<NetError>),
@@ -157,6 +159,10 @@ impl<C: Connect> Runner<C> {
     async fn work(&self) -> Result<(), SyncError> {
         let session = self.open().await?;
         self.report(Report::Online(self.id));
+        let id = self.id;
+        self.vault
+            .run(move |vault| Ok(vault.store().restart_changes(id)?))
+            .await?;
         let mut mailbox = Mailbox::new(session, self.id, self.vault.clone(), self.jobs.clone());
         let progress = || self.report(Report::Changed);
         let first = !self.is_synced().await?;
@@ -178,6 +184,9 @@ impl<C: Connect> Runner<C> {
         if announce && !changes.new.is_empty() {
             self.report(Report::New(changes.new.clone()));
         }
+        for reason in &changes.refused {
+            self.report(Report::Refused(reason.clone()));
+        }
         self.report(Report::Changed);
     }
 
@@ -193,12 +202,17 @@ impl<C: Connect> Runner<C> {
         let mut more = true;
         loop {
             let mut pass = Instant::now() >= next_pass;
+            let push_at = mailbox.push_at();
             tokio::select! {
                 biased;
                 job = self.jobs.recv() => match job {
                     Ok(job) => pass |= mailbox.serve(job).await?,
                     Err(_) => return Ok(()),
                 },
+                () = sleep_until(push_at.unwrap_or(next_pass)), if push_at.is_some() => {
+                    let refused = mailbox.push(&progress).await?;
+                    self.take(&Changes { refused, ..Changes::default() }, false);
+                }
                 () = arrived.notified() => {
                     let changes = mailbox.sync_inbox(&progress).await?;
                     self.take(&changes, true);

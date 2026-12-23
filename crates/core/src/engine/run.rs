@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use async_channel::{Receiver, Sender, unbounded};
 use tokio::sync::Semaphore;
@@ -17,6 +17,7 @@ use crate::log;
 use crate::protocol::{AccountId, AccountState, Command, Event, Notice, Settings, View};
 use crate::sandbox::Reader;
 use crate::secrets::SecretStore;
+use crate::sync::changes::now;
 use crate::sync::{Job, SyncError, Vault, offline_since};
 
 /// Changes that come quickly after each other are shown together.
@@ -169,6 +170,7 @@ impl<C: Connect> Core<C> {
         match report {
             Report::Changed => self.refresh_soon(),
             Report::New(new) => self.announce(new).await,
+            Report::Refused(reason) => self.say(reason),
             Report::Online(id) => {
                 self.offline.remove(&id);
                 self.tell_offline();
@@ -283,9 +285,4 @@ impl<C: Connect> Core<C> {
         log::note(&log::describe(error));
         self.say(error);
     }
-}
-
-pub(super) fn now() -> i64 {
-    let since = SystemTime::now().duration_since(UNIX_EPOCH);
-    since.map_or(0, |since| since.as_secs().cast_signed())
 }
