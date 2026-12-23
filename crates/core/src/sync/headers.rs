@@ -103,7 +103,8 @@ fn read_all(reader: &dyn Reader, raw: Vec<Vec<u8>>) -> Result<Vec<Headers>, Sync
 }
 
 /// The same for the same mail in every folder. Gmail has a number for that,
-/// elsewhere the headers with their `Message-ID` and the size do.
+/// elsewhere the headers with their `Message-ID`, the size and the time of
+/// arrival do. A sender can repeat the first two, but not the last.
 fn key_of(folder: &FolderPlace, header: &RemoteHeader) -> MessageKey {
     let mut hash = Sha256::new();
     if let Some(id) = header.gmail_id {
@@ -113,6 +114,7 @@ fn key_of(folder: &FolderPlace, header: &RemoteHeader) -> MessageKey {
     }
     hash.update(&header.raw);
     hash.update(header.size.to_le_bytes());
+    hash.update(header.received.to_le_bytes());
     let mut lines = header.raw.split(|byte| *byte == b'\n');
     let named = lines.any(|line| {
         let name = line.get(..11);

@@ -216,7 +216,14 @@ async fn a_moved_message_keeps_its_place_in_the_store() {
         .unwrap()
         .mails
         .remove(&1);
-    setup.fake.deliver("Archive", mail.unwrap().raw);
+    // Servers keep the time of arrival when they move a message.
+    let mail = mail.unwrap();
+    setup.fake.deliver("Archive", mail.raw);
+    {
+        let mut server = setup.fake.lock();
+        let archive = server.folders.get_mut("Archive").unwrap();
+        archive.mails.get_mut(&1).unwrap().received = mail.received;
+    }
     setup.mailbox().sync_all(&nothing).await.unwrap();
     assert_eq!(setup.rows(), []);
     let location = setup.vault.store().location(id).unwrap().unwrap();
@@ -289,4 +296,15 @@ async fn many_new_messages_come_in_batches_too() {
     assert_eq!(setup.rows().len(), 402);
     assert_eq!(setup.fake.asked("headers 2:*"), 0);
     assert_eq!(setup.fake.asked("headers 203..402"), 1);
+}
+
+/// A sender can send the same headers twice with another text.
+#[tokio::test]
+async fn a_twin_that_arrived_at_another_time_is_a_message_of_its_own() {
+    let setup = Setup::new();
+    setup.fake.deliver("Archive", raw(9));
+    setup.fake.deliver("INBOX", raw(1));
+    setup.fake.deliver("INBOX", raw(9));
+    setup.mailbox().sync_all(&nothing).await.unwrap();
+    assert_eq!(setup.vault.store().find("mail 9").unwrap().len(), 2);
 }

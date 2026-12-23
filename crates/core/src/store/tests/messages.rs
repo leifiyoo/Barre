@@ -242,3 +242,20 @@ fn files_go_with_their_message() {
     store.remove_account(account).unwrap();
     assert_eq!(files.sweep(&store).unwrap(), 1);
 }
+
+/// Somebody who got the same mail can send a copy with other content first.
+#[test]
+fn two_mails_in_one_folder_are_never_taken_for_one() {
+    let (_dir, mut store, _, [inbox, archive, ..]) = mailbox();
+    let mut twin = new(1, "Invoice");
+    twin.uid = 2;
+    let there = [(2, twin.flags, twin.key)];
+    let first = store.upsert_headers(inbox, &[new(1, "Invoice")]).unwrap();
+    assert_eq!(store.place_known(inbox, &there).unwrap(), [2]);
+    let second = store.upsert_headers(inbox, &[twin.clone()]).unwrap();
+    assert_eq!((first.len(), second.len()), (1, 1));
+    // Known from now on, and still the same mail in another folder.
+    assert_eq!(store.place_known(inbox, &there).unwrap(), [0; 0]);
+    assert_eq!(store.place_known(archive, &there).unwrap(), [0; 0]);
+    assert_eq!(store.rows(&View::AllInboxes, 10, 0).unwrap().len(), 2);
+}

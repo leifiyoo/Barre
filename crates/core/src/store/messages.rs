@@ -1,6 +1,7 @@
 use barre_mime::{Address, Headers};
 use barre_net::Flags;
 use rusqlite::{OptionalExtension, Transaction, params};
+use sha2::{Digest, Sha256};
 
 use super::accounts::to_json;
 use super::people::{add_contacts, has_contacts};
@@ -41,10 +42,11 @@ impl Store {
         let (account, sent) = about(&step, folder)?;
         let mut new = Vec::new();
         for message in messages {
-            let id = match find(&step, account, &message.key)? {
+            let (known, key) = find(&step, account, folder, message.uid, message.key)?;
+            let id = match known {
                 Some(id) => id,
                 None => {
-                    let id = insert(&step, account, message)?;
+                    let id = insert(&step, account, message, &key)?;
                     new.push(MessageId(id));
                     id
                 }
@@ -69,7 +71,7 @@ impl Store {
         let (account, sent) = about(&step, folder)?;
         let mut unknown = Vec::new();
         for (uid, flags, key) in messages {
-            match find(&step, account, key)? {
+            match find(&step, account, folder, *uid, *key)?.0 {
                 // Gmail lists sent mail in "All mail" too. Its recipients still
                 // have to be read.
                 Some(id) if sent && !has_contacts(&step, id)? => unknown.push(*uid),
@@ -174,14 +176,53 @@ fn about(step: &Transaction<'_>, folder: FolderId) -> Result<(i64, bool), StoreE
     })?)
 }
 
-fn find(step: &Transaction<'_>, account: i64, key: &MessageKey) -> Result<Option<i64>, StoreError> {
+/// The message with this key, and the key to store it with if there is none.
+///
+/// Senders choose what the key is made of. Somebody who got the same mail could
+/// send a copy with another text, and it would hide the real one. So two in one
+/// folder are two messages, whatever their key says.
+fn find(
+    step: &Transaction<'_>,
+    account: i64,
+    folder: FolderId,
+    uid: u32,
+    key: MessageKey,
+) -> Result<(Option<i64>, MessageKey), StoreError> {
+    let Some(id) = by_key(step, account, &key)? else {
+        return Ok((None, key));
+    };
+    let mut twin = step.prepare_cached(
+        "SELECT 1 FROM placement WHERE message = ?1 AND folder = ?2 AND uid <> ?3",
+    )?;
+    if !twin.exists(params![id, folder.0, uid])? {
+        return Ok((Some(id), key));
+    }
+    let own = Sha256::new()
+        .chain_update(key)
+        .chain_update(folder.0.to_le_bytes())
+        .chain_update(uid.to_le_bytes())
+        .finalize()
+        .into();
+    Ok((by_key(step, account, &own)?, own))
+}
+
+fn by_key(
+    step: &Transaction<'_>,
+    account: i64,
+    key: &MessageKey,
+) -> Result<Option<i64>, StoreError> {
     let mut one = step.prepare_cached("SELECT id FROM message WHERE account = ?1 AND key = ?2")?;
     Ok(one
         .query_row(params![account, key], |row| row.get(0))
         .optional()?)
 }
 
-fn insert(step: &Transaction<'_>, account: i64, new: &NewMessage) -> Result<i64, StoreError> {
+fn insert(
+    step: &Transaction<'_>,
+    account: i64,
+    new: &NewMessage,
+    key: &MessageKey,
+) -> Result<i64, StoreError> {
     let headers = &new.headers;
     let from = headers.from.first();
     let name = from.map_or("", Address::label);
@@ -195,7 +236,7 @@ fn insert(step: &Transaction<'_>, account: i64, new: &NewMessage) -> Result<i64,
     )?
     .execute(params![
         account,
-        new.key,
+        key,
         headers.message_id,
         name,
         address,
