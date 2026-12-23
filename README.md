@@ -3,7 +3,8 @@
 A secure desktop mail client for iCloud, Gmail, Outlook and any IMAP server,
 written in Rust with [GPUI](https://crates.io/crates/gpui).
 
-**Status:** planning. There is nothing to run yet.
+**Status:** planning. There is nothing to run yet. Not audited, and version 1
+will have no end-to-end encryption.
 
 - Your mail stays on your computer and at your provider. No Barre server, no
   telemetry.
@@ -17,6 +18,8 @@ written in Rust with [GPUI](https://crates.io/crates/gpui).
 - [Plan](docs/superpowers/plans/2026-12-23-barre-plan.md)
 - [Security](docs/security.md)
 - [UI](docs/design.md)
+- [Privacy](docs/privacy.md)
+- [Google sign-in setup](docs/google-login.md)
 - [Contributing with agents](AGENTS.md)
 
 ## License
