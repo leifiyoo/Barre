@@ -9,8 +9,11 @@ use super::StoreError;
 pub struct DbKey([u8; 32]);
 
 impl DbKey {
-    pub fn from_bytes(bytes: [u8; 32]) -> Self {
-        Self(bytes)
+    /// Takes a reference, so no unwiped copy stays with the caller.
+    pub fn from_bytes(bytes: &[u8; 32]) -> Self {
+        let mut key = Self([0; 32]);
+        key.0.copy_from_slice(bytes);
+        key
     }
 
     pub fn generate() -> Result<Self, StoreError> {
@@ -29,7 +32,7 @@ impl DbKey {
         // Reserved up front: growing would leave copies of the key behind.
         let mut text = Zeroizing::new(String::with_capacity(96));
         text.push_str("PRAGMA key = \"x'");
-        for byte in self.0 {
+        for byte in &self.0 {
             text.push(char::from(HEX[usize::from(byte >> 4)]));
             text.push(char::from(HEX[usize::from(byte & 15)]));
         }
@@ -57,7 +60,7 @@ mod tests {
 
     #[test]
     fn debug_output_hides_the_bytes() {
-        let shown = format!("{:?}", DbKey::from_bytes([0xAB; 32]));
+        let shown = format!("{:?}", DbKey::from_bytes(&[0xAB; 32]));
         assert_eq!(shown, "DbKey(..)");
     }
 
@@ -68,7 +71,7 @@ mod tests {
         bytes[31] = 0xA0;
         let zeros = "00".repeat(30);
         assert_eq!(
-            *DbKey::from_bytes(bytes).pragma(),
+            *DbKey::from_bytes(&bytes).pragma(),
             format!("PRAGMA key = \"x'0f{zeros}a0'\"")
         );
     }

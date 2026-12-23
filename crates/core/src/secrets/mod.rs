@@ -57,7 +57,7 @@ pub(crate) fn load_or_create_db_key(
         let [DB_KEY_VERSION, key @ ..] = stored.as_slice() else {
             return Err(SecretError::KeyDamaged);
         };
-        let key = <[u8; 32]>::try_from(key).map_err(|_| SecretError::KeyDamaged)?;
+        let key = <&[u8; 32]>::try_from(key).map_err(|_| SecretError::KeyDamaged)?;
         return Ok(DbKey::from_bytes(key));
     }
     if database_exists {

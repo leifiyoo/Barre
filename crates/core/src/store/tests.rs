@@ -17,7 +17,7 @@ fn place() -> (TempDir, PathBuf) {
 }
 
 fn key(byte: u8) -> DbKey {
-    DbKey::from_bytes([byte; 32])
+    DbKey::from_bytes(&[byte; 32])
 }
 
 fn write_marker(store: &Store) {
