@@ -97,10 +97,14 @@ impl Setup {
     }
 
     fn start(&self) -> Running {
+        self.start_reading_with(Arc::new(Plain::default()))
+    }
+
+    fn start_reading_with(&self, reader: Arc<dyn Reader>) -> Running {
         let engine = MailEngine::start_with(
             self.dir.path().into(),
             self.secrets.clone(),
-            Arc::new(Plain::default()),
+            reader,
             self.to.clone(),
         );
         Running {
@@ -310,4 +314,21 @@ fn a_database_that_cannot_be_opened_is_explained() {
     let _ = std::fs::remove_file(setup.dir.path().join("mail.db-wal"));
     let error = setup.start().error();
     assert!(error.contains("cannot be read"), "{error}");
+}
+
+/// Such as a virus scanner that blocks it, or a full disk elsewhere.
+#[test]
+fn trouble_on_this_computer_is_said_once() {
+    let setup = Setup::new(1);
+    let missing = setup.dir.path().join("no-such-worker.exe");
+    let run = setup.start_reading_with(Arc::new(Worker::new(missing)));
+    assert!(run.error().contains("process that reads messages"));
+    // It tries again after a second and after two.
+    let end = Instant::now() + Duration::from_millis(3_500);
+    while Instant::now() < end {
+        if let Ok(Event::Notice(Notice::Error(error))) = run.engine.events.try_recv() {
+            panic!("again: {error}");
+        }
+        std::thread::sleep(Duration::from_millis(2));
+    }
 }

@@ -48,6 +48,8 @@ pub(super) struct Core<C> {
     pub problems: HashMap<AccountId, AccountState>,
     offline: HashSet<AccountId>,
     said_offline: bool,
+    /// The last trouble that the user heard of.
+    trouble: Option<String>,
     /// The message that is being opened. A newer one replaces it.
     pub opening: Option<JoinHandle<()>>,
     /// When to show changes, if there are any.
@@ -90,6 +92,7 @@ impl<C: Connect> Core<C> {
             problems: HashMap::new(),
             offline: HashSet::new(),
             said_offline: false,
+            trouble: None,
             opening: None,
             refresh_at: None,
             effort: Duration::ZERO,
@@ -157,6 +160,13 @@ impl<C: Connect> Core<C> {
                     self.say(reason);
                 }
                 self.tell_offline();
+            }
+            Report::Trouble(sentence) => {
+                // Said once, not after each try.
+                if self.trouble.as_ref() != Some(&sentence) {
+                    self.say(&sentence);
+                    self.trouble = Some(sentence);
+                }
             }
             Report::Stopped(id, state) => {
                 self.running.remove(&id);

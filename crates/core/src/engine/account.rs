@@ -33,6 +33,8 @@ pub(super) enum Report {
     Online(AccountId),
     /// With the reason, if the user can do something about it.
     Offline(AccountId, Option<NetError>),
+    /// Something on this computer keeps failing, as a sentence.
+    Trouble(String),
     /// The account stops until the user did something.
     Stopped(AccountId, AccountState),
 }
@@ -76,6 +78,9 @@ impl<C: Connect> Runner<C> {
             if let Some(state) = self.stops_with(&error) {
                 self.report(Report::Stopped(self.id, state));
                 return;
+            }
+            if !matches!(error, SyncError::Net(_)) {
+                self.report(Report::Trouble(error.to_string()));
             }
             tokio::select! {
                 () = sleep(backoff.wait()) => {}
