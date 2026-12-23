@@ -1,6 +1,9 @@
 //! The main window: sidebar, message list and reader side by side.
 
-use gpui::{Context, IntoElement, ParentElement, Render, Styled, Window, div, px, rgb};
+use gpui::{
+    AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, Window, div, px, rgb,
+};
+use gpui_component::input::{Input, InputState};
 
 use crate::args::ThemeChoice;
 use crate::layout::{Panes, panes_for};
@@ -11,13 +14,16 @@ const LIST_WIDTH: f32 = 360.0;
 
 pub struct Shell {
     theme: ThemeChoice,
+    search: Entity<InputState>,
 }
 
 impl Shell {
     pub fn new(theme: ThemeChoice, window: &mut Window, cx: &mut Context<Self>) -> Self {
         cx.observe_window_appearance(window, |_, _, cx| cx.notify())
             .detach();
-        Self { theme }
+        let search = cx.new(|cx| InputState::new(window, cx).placeholder("Search"));
+        search.update(cx, |search, cx| search.focus(window, cx));
+        Self { theme, search }
     }
 }
 
@@ -26,7 +32,11 @@ impl Render for Shell {
         let colors = palette(self.theme.resolve(window.appearance()));
         let panes = panes_for(window.viewport_size().width.as_f32());
 
-        let list = div().h_full().bg(rgb(colors.canvas));
+        let list = div()
+            .h_full()
+            .p_3()
+            .bg(rgb(colors.canvas))
+            .child(Input::new(&self.search));
         let list = if panes == Panes::One {
             list.flex_1()
         } else {
@@ -74,7 +84,8 @@ impl ThemeChoice {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::WindowAppearance;
+    use gpui::{EntityInputHandler, TestAppContext, WindowAppearance};
+    use gpui_component::Root;
 
     #[test]
     fn only_the_system_choice_follows_windows() {
@@ -86,5 +97,26 @@ mod tests {
             assert_eq!(choice.resolve(WindowAppearance::Light), light);
             assert_eq!(choice.resolve(WindowAppearance::Dark), dark);
         }
+    }
+
+    /// An input method first shows a marked draft, then replaces it.
+    #[gpui::test]
+    fn search_takes_umlauts_and_input_methods(cx: &mut TestAppContext) {
+        cx.update(gpui_component::init);
+        let mut search = None;
+        let (_, cx) = cx.add_window_view(|window, cx| {
+            let shell = cx.new(|cx| Shell::new(ThemeChoice::Light, window, cx));
+            search = Some(shell.read(cx).search.clone());
+            Root::new(shell, window, cx)
+        });
+        let search = search.unwrap();
+        cx.simulate_input("Grüße ");
+        search.update_in(cx, |search, window, cx| {
+            search.replace_and_mark_text_in_range(None, "にほ", None, window, cx);
+            assert!(search.marked_text_range(window, cx).is_some());
+            search.replace_text_in_range(None, "日本", window, cx);
+            assert!(search.marked_text_range(window, cx).is_none());
+        });
+        search.read_with(cx, |search, _| assert_eq!(search.value(), "Grüße 日本"));
     }
 }

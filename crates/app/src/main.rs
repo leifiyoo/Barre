@@ -8,6 +8,7 @@ mod theme;
 use std::process::ExitCode;
 
 use gpui::{App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, px, size};
+use gpui_component::Root;
 
 use args::Args;
 use shell::Shell;
@@ -25,6 +26,7 @@ fn main() -> ExitCode {
 }
 
 fn start(args: Args, cx: &mut App) {
+    gpui_component::init(cx);
     cx.on_window_closed(|cx, _| {
         if cx.windows().is_empty() {
             cx.quit();
@@ -46,7 +48,8 @@ fn start(args: Args, cx: &mut App) {
         ..Default::default()
     };
     let window = cx.open_window(options, move |window, cx| {
-        cx.new(|cx| Shell::new(args.theme, window, cx))
+        let shell = cx.new(|cx| Shell::new(args.theme, window, cx));
+        cx.new(|cx| Root::new(shell, window, cx))
     });
     cx.spawn(async move |cx| {
         if let Err(error) = window.await {
