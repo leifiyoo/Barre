@@ -16,14 +16,28 @@ struct Found {
 
 pub(super) async fn list(session: &mut ImapSession) -> Result<Vec<RemoteFolder>, NetError> {
     let mut found = Vec::new();
+    let mut inbox = false;
     session
         .run("LIST \"\" \"*\"", Limit::SMALL, &mut |answer| {
+            inbox |= is_inbox(answer);
             if found.len() < MOST_FOLDERS {
                 found.extend(read(answer));
             }
         })
         .await?;
+    if !inbox {
+        // Every mailbox has one. A list that was cut must not look like a
+        // mailbox whose folders were deleted.
+        return Err(NetError::Protocol);
+    }
     Ok(name(found))
+}
+
+fn is_inbox(answer: &Response<'_>) -> bool {
+    match answer {
+        Response::MailboxData(MailboxDatum::List(list)) => list.name.eq_ignore_ascii_case("INBOX"),
+        _ => false,
+    }
 }
 
 fn read(answer: &Response<'_>) -> Option<Found> {

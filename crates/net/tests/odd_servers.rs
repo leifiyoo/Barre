@@ -79,6 +79,16 @@ async fn a_busy_provider_is_no_wrong_password() {
     assert_eq!(error, NetError::SignInRejected);
 }
 
+/// Every mailbox has an inbox. Barre would delete all stored mail otherwise.
+#[tokio::test]
+async fn a_folder_list_without_an_inbox_is_an_error() {
+    for list in ["", "* LIST () \"/\" \"Sent\"\n"] {
+        let script = Script::new().on("LIST", &format!("{list}{{tag}} OK done\n"));
+        let (_fake, mut session) = session(script).await;
+        assert_eq!(session.folders().await.unwrap_err(), NetError::Protocol);
+    }
+}
+
 const SELECT: &str = "* 4 EXISTS\n* OK [UIDVALIDITY 7] ok\n* OK [UIDNEXT 9] ok\n{tag} OK done\n";
 
 #[tokio::test]
