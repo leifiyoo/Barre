@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use barre_core::protocol::{FolderId, TextSize, View};
+use barre_core::protocol::{Command, FolderId, TextSize, View};
 use gpui::{TestAppContext, VisualTestContext, px, size};
 
 use super::*;
