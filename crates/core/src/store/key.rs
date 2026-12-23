@@ -24,10 +24,6 @@ impl DbKey {
     }
 
     /// The form SQLCipher takes as a raw key, which skips its password hashing.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "used by the store in the next step")
-    )]
     pub(super) fn pragma(&self) -> Zeroizing<String> {
         const HEX: &[u8; 16] = b"0123456789abcdef";
         // Reserved up front: growing would leave copies of the key behind.
