@@ -78,7 +78,7 @@ Windows process without network, user files or keyring.
   the next one is shown.
 - A job allows 512 MB and one process, and ends it together with Barre. After 10
   seconds Barre ends it too.
-- Only Barre may open the process. Two workers cannot reach each other.
+- Only Barre may open the process and its threads. Two workers cannot reach each other.
 - It gets two pipes and none of our environment variables. It can still read the
   files of Windows itself.
 - Barre does not trust the answer: its size, the number of its parts and their

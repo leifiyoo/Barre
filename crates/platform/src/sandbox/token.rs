@@ -1,14 +1,15 @@
-//! Checks what a process may do before it runs.
+//! Checks and limits what a process may do before it runs.
 
 use std::ffi::c_void;
 use std::os::windows::io::{FromRawHandle, OwnedHandle};
 
-use windows::Win32::Foundation::HANDLE;
+use windows::Win32::Foundation::{E_INVALIDARG, HANDLE};
 use windows::Win32::Security::{
-    AccessCheck, DuplicateTokenEx, EqualSid, GENERIC_MAPPING, GetTokenInformation, PRIVILEGE_SET,
-    PSID, SecurityImpersonation, TOKEN_APPCONTAINER_INFORMATION, TOKEN_DUPLICATE, TOKEN_GROUPS,
-    TOKEN_INFORMATION_CLASS, TOKEN_QUERY, TokenAppContainerSid, TokenCapabilities,
-    TokenImpersonation, TokenIsAppContainer,
+    ACL, AccessCheck, DuplicateTokenEx, EqualSid, GENERIC_MAPPING, GetSecurityDescriptorDacl,
+    GetTokenInformation, PRIVILEGE_SET, PSID, SecurityImpersonation, SetTokenInformation,
+    TOKEN_ADJUST_DEFAULT, TOKEN_APPCONTAINER_INFORMATION, TOKEN_DEFAULT_DACL, TOKEN_DUPLICATE,
+    TOKEN_GROUPS, TOKEN_INFORMATION_CLASS, TOKEN_QUERY, TokenAppContainerSid, TokenCapabilities,
+    TokenDefaultDacl, TokenImpersonation, TokenIsAppContainer,
 };
 use windows::Win32::System::Threading::OpenProcessToken;
 use windows::core::{BOOL, Error, Result};
@@ -53,6 +54,44 @@ pub fn is_contained(process: &OwnedHandle, container: PSID) -> Result<bool> {
     // we let it decide about something that only a normal container may open. The
     // second question shows that the first one was asked right.
     Ok(!may_open(&token, ALL_PACKAGES)? && may_open(&token, ALL_RESTRICTED_PACKAGES)?)
+}
+
+/// Sets the rules for everything the process makes later, such as its threads.
+/// Otherwise Windows opens those to every process in the same container.
+pub fn set_default_rules(process: &OwnedHandle, rules: &Rules) -> Result<()> {
+    let mut token = HANDLE::default();
+    // SAFETY: The process handle is valid and `token` receives the result.
+    unsafe { OpenProcessToken(raw(process), TOKEN_ADJUST_DEFAULT, &raw mut token) }?;
+    // SAFETY: The handle is new, valid and owned by nobody else.
+    let token = unsafe { OwnedHandle::from_raw_handle(token.0) };
+    let mut present = BOOL::default();
+    let mut defaulted = BOOL::default();
+    let mut list: *mut ACL = std::ptr::null_mut();
+    // SAFETY: The rules are valid, and the others receive the results.
+    unsafe {
+        GetSecurityDescriptorDacl(
+            rules.pointer(),
+            &raw mut present,
+            &raw mut list,
+            &raw mut defaulted,
+        )
+    }?;
+    // Without a list Windows would let everybody in.
+    if !present.as_bool() || list.is_null() {
+        return Err(E_INVALIDARG.into());
+    }
+    let list = TOKEN_DEFAULT_DACL { DefaultDacl: list };
+    let size = size_of_val(&list) as u32;
+    // SAFETY: `list` has this size and points into `rules`, which live longer
+    // than the call. Windows makes a copy.
+    unsafe {
+        SetTokenInformation(
+            raw(&token),
+            TokenDefaultDacl,
+            (&raw const list).cast(),
+            size,
+        )
+    }
 }
 
 /// Whether the token may read something that is open to everyone outside of
