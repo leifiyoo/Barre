@@ -197,3 +197,16 @@ fn html_comes_with_its_text() {
     assert_eq!(mail.text, "Hi");
     assert!(written(&sent).contains("multipart/alternative"));
 }
+
+/// A draft is opened again from its text, so the marks have to be in it.
+#[test]
+fn marks_are_read_back_from_a_formatted_mail() {
+    let text = "**Ten** o'clock\n- *one*\n- [map](https://x.example)\n\n> old";
+    let mut draft = draft();
+    draft.text = text.into();
+    draft.html = barre_mime::to_html(text);
+    let raw = build(&draft).unwrap();
+    assert!(String::from_utf8_lossy(&raw).contains("<strong>Ten"));
+    let read = barre_mime::parse(&raw, &barre_mime::ParseOptions::default()).unwrap();
+    assert_eq!(read.text.trim_end(), text);
+}
