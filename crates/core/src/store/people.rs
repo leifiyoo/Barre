@@ -17,6 +17,9 @@ impl Store {
             return Ok(false);
         };
         let address = address_key(&facts.from_address);
+        if address.is_empty() {
+            return Ok(false);
+        }
         let written = "SELECT 1 FROM contact WHERE address = ?1";
         if self.db.prepare_cached(written)?.exists([&address])? {
             return Ok(true);
@@ -38,7 +41,7 @@ impl Store {
     /// the user never wrote to.
     fn is_borrowed(&self, name: &str, address: &str) -> Result<bool, StoreError> {
         let known = "SELECT 1 FROM contact
-            WHERE (name_look = ?1 AND ?1 <> '') OR address_look = ?2";
+            WHERE (?1 <> '' AND (name_look = ?1 OR address_look = ?1)) OR address_look = ?2";
         Ok(shows_other_address(name, address)
             || self
                 .db

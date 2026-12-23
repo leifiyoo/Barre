@@ -83,6 +83,21 @@ fn an_address_that_looks_like_a_known_one_stays_unknown() {
     assert!(!store.is_known_sender(ids[1]).unwrap());
 }
 
+/// Everybody without an address would be the same person.
+#[test]
+fn a_mail_without_a_sender_is_never_known() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let nobody = |n| {
+        let mut nobody = new(n, "Pay this");
+        nobody.headers.from.clear();
+        nobody
+    };
+    let ids = store
+        .upsert_headers(inbox, &[nobody(1), nobody(2)])
+        .unwrap();
+    assert!(!store.is_known_sender(ids[1]).unwrap());
+}
+
 /// Gmail lists a sent mail in "All mail" too, and that may be read first.
 #[test]
 fn a_sent_mail_known_from_another_folder_still_tells_its_recipients() {
