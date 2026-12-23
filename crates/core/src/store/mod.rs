@@ -31,7 +31,7 @@ use std::fs;
 use std::path::Path;
 use std::time::Duration;
 
-use rusqlite::Connection;
+use rusqlite::{Connection, TransactionBehavior};
 
 use crate::secrets::{SecretStore, load_or_create_db_key};
 use lock::OpenLock;
@@ -90,6 +90,9 @@ impl Store {
              PRAGMA foreign_keys = ON;",
         )?;
         db.set_prepared_statement_cache_capacity(64);
+        // A step that reads before it writes would fail at once while the other
+        // connection writes, whatever the timeout is.
+        db.set_transaction_behavior(TransactionBehavior::Immediate);
         migrate::migrate(&mut db, schema::VERSIONS)?;
         Ok(Self { db })
     }
