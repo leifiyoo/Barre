@@ -18,6 +18,6 @@ pub use body::{
 };
 pub use draft::{Draft, DraftFile};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
-
+pub use html::{HtmlOptions, to_blocks};
 pub use name::{is_bidi_control, name_risk, safe_file_name};
 pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, parse};
