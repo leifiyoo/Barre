@@ -25,6 +25,9 @@ pub(super) const STABLE: Duration = Duration::from_secs(60);
 /// How often to look for new mail if the server allows only one connection.
 const ASK: Duration = Duration::from_secs(60);
 
+/// A busy server gets at least this long before the next sign-in.
+const BUSY: Duration = Duration::from_secs(2 * 60);
+
 /// What an account reports to the engine.
 pub(super) enum Report {
     /// The lists changed.
@@ -82,8 +85,16 @@ impl<C: Connect> Runner<C> {
             if !matches!(error, SyncError::Net(_)) {
                 self.report(Report::Trouble(error.to_string()));
             }
+            let wait = backoff.wait();
+            if matches!(error, SyncError::Net(NetError::Busy)) {
+                tokio::select! {
+                    () = sleep(wait.max(BUSY)) => {}
+                    () = self.turn_away() => {}
+                }
+                continue;
+            }
             tokio::select! {
-                () = sleep(backoff.wait()) => {}
+                () = sleep(wait) => {}
                 // The user wants something, so do not let them wait.
                 () = self.wanted() => {}
             }
@@ -106,6 +117,12 @@ impl<C: Connect> Runner<C> {
         }
     }
 
+    /// Drops each job, so that whoever waits for one hears that it cannot be
+    /// done.
+    async fn turn_away(&self) {
+        while self.jobs.recv().await.is_ok() {}
+    }
+
     async fn wanted(&self) {
         while self.jobs.is_empty() {
             sleep(Duration::from_millis(200)).await;
@@ -124,7 +141,7 @@ impl<C: Connect> Runner<C> {
             Err(error) => {
                 let reason = matches!(
                     error,
-                    NetError::BadCertificate { .. } | NetError::NoEncryption
+                    NetError::BadCertificate { .. } | NetError::NoEncryption | NetError::Busy
                 );
                 let reason = reason.then(|| error.clone());
                 self.report(Report::Offline(self.id, reason));

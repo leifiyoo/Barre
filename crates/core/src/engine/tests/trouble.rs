@@ -36,3 +36,29 @@ fn a_file_that_cannot_be_deleted_does_not_stop_the_start() {
     }
     assert!(!old.exists() && stuck.exists());
 }
+
+/// Providers count the sign-ins, so a busy one must not get more of them just
+/// because the user clicks around.
+#[test]
+fn a_busy_server_is_left_alone_for_a_while() {
+    let setup = Setup::new(1);
+    setup.to.fake.lock().drop_on = Some("body".into());
+    let run = setup.start();
+    let id = run.rows(1)[0].id;
+    drop(run);
+    setup.refuse(Some(NetError::Busy));
+    setup.to.pins.lock().unwrap().clear();
+    let sign_ins = || setup.to.pins.lock().unwrap().len();
+    let run = setup.start();
+    let end = Instant::now() + Duration::from_secs(5);
+    while sign_ins() == 0 && Instant::now() < end {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    for _ in 0..3 {
+        std::thread::sleep(Duration::from_millis(300));
+        // The user hears at once that the message cannot come.
+        run.engine.send(Command::Open(id));
+        while !run.error().contains("not on this computer") {}
+    }
+    assert_eq!(sign_ins(), 1);
+}
