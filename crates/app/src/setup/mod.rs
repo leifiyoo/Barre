@@ -2,6 +2,7 @@
 
 mod provider;
 mod servers;
+mod steps;
 #[cfg(test)]
 mod tests;
 
@@ -9,20 +10,17 @@ use barre_core::protocol::{AccountId, AccountState, Command, NewAccount, NewLogi
 use barre_core::secrecy::SecretString;
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, Render, Role, StatefulInteractiveElement, Styled, Subscription,
-    Window, div, px,
+    AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement, IntoElement,
+    ParentElement, Render, Role, StatefulInteractiveElement, Styled, Subscription, Window, div,
 };
-use gpui_component::button::{Button, ButtonVariants};
-use gpui_component::input::{Input, InputEvent, InputState};
+use gpui_component::input::{InputEvent, InputState};
 use gpui_component::{Icon, Sizable, h_flex, v_flex};
 
 use crate::composer::is_address;
 use crate::lock::{PassphraseForm, PassphraseSet};
 use crate::model::Model;
-use crate::reader::open_link;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{icon_button, primary_button};
+use crate::ui::icon_button;
 use provider::Provider;
 use servers::ServerForm;
 
@@ -242,89 +240,12 @@ impl Setup {
         }
         cx.notify();
     }
-
-    fn quiet_button(id: &'static str, label: &'static str) -> Button {
-        Button::new(id)
-            .ghost()
-            .small()
-            .label(label)
-            .rounded(px(999.0))
-    }
-
-    fn sign_in_step(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let label = match self.provider.browser_sign_in() {
-            Some(label) if !self.with_password => label,
-            _ => "Sign in",
-        };
-        let main = primary_button("sign-in", label)
-            .w_full()
-            .loading(self.waiting)
-            .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)))
-            .into_any_element();
-        if !self.asks_password() {
-            let other = (self.provider == Provider::Gmail).then(|| {
-                Self::quiet_button("use-password", "Use an app password").on_click(cx.listener(
-                    |this, _, window, cx| {
-                        this.with_password = true;
-                        this.password
-                            .update(cx, |field, cx| field.focus(window, cx));
-                        cx.notify();
-                    },
-                ))
-            });
-            let other = other.map(IntoElement::into_any_element);
-            return [main].into_iter().chain(other).collect();
-        }
-        let page = self.provider.app_password_page();
-        let name = self.password_name();
-        let field = Input::new(&self.password)
-            .aria_label(name)
-            .into_any_element();
-        let mut parts = vec![field];
-        parts.extend(self.servers.clone().map(IntoElement::into_any_element));
-        parts.push(main);
-        if let Some(page) = page {
-            let create = Self::quiet_button("create-password", "Create app password")
-                .icon(Icon::new(IconName::External))
-                .on_click(move |_, _, cx| open_link(page, cx));
-            parts.push(create.into_any_element());
-        } else if self.servers.is_none() && self.again.is_none() {
-            let open = Self::quiet_button("servers", "Server settings").on_click(cx.listener(
-                |this, _, window, cx| {
-                    let address = this.address.read(cx).value();
-                    this.servers = Some(cx.new(|cx| ServerForm::new(&address, window, cx)));
-                    cx.notify();
-                },
-            ));
-            parts.push(open.into_any_element());
-        }
-        parts
-    }
 }
 
 impl Render for Setup {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
-        let (title, parts) = match &self.step {
-            Step::Address => {
-                let field = Input::new(&self.address).aria_label("Your email address");
-                let next = primary_button("continue", "Continue")
-                    .w_full()
-                    .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)));
-                let parts = vec![field.into_any_element(), next.into_any_element()];
-                ("Your email address".to_owned(), parts)
-            }
-            Step::SignIn => {
-                let title = self.address.read(cx).value().trim().to_owned();
-                (title, self.sign_in_step(cx))
-            }
-            Step::Passphrase(form) => {
-                let later = Self::quiet_button("not-now", "Not now")
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(SetupDone)));
-                let parts = vec![form.clone().into_any_element(), later.into_any_element()];
-                ("Protect Barre with a passphrase".to_owned(), parts)
-            }
-        };
+        let (title, parts) = self.parts(cx);
         let can_go_back = match self.step {
             Step::Address => self.can_leave,
             Step::SignIn => true,

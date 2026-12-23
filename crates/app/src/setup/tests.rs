@@ -1,5 +1,5 @@
 use barre_core::protocol::Command;
-use gpui::{Entity, TestAppContext, VisualTestContext, size};
+use gpui::{Entity, TestAppContext, VisualTestContext, px, size};
 
 use super::*;
 use crate::demo::DemoState;
