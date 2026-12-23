@@ -1,5 +1,6 @@
 mod accounts;
 mod changes;
+mod outbox;
 mod trouble;
 
 use std::path::Path;

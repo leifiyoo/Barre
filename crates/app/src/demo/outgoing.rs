@@ -20,6 +20,7 @@ impl World {
             draft,
             parts,
             replaces,
+            writing: _,
         } = outgoing;
         let account = self
             .accounts

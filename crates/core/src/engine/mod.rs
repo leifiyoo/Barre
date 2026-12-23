@@ -3,6 +3,7 @@
 mod account;
 mod changes;
 mod commands;
+mod compose;
 mod connect;
 mod open;
 mod outbox;

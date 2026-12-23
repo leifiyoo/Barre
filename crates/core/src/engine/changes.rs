@@ -10,6 +10,7 @@ use crate::sync::Job;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Undo {
     Move(Vec<Moved>),
+    Send(MessageId),
 }
 
 impl<C: Connect> Core<C> {
@@ -39,6 +40,7 @@ impl<C: Connect> Core<C> {
         let target = Target::Role(Role::Trash);
         let moves = self.views.run(move |views| {
             let mut store = views.store();
+            let ids = store.trash_outgoing(&ids)?;
             let trashed = store.with_role(&ids, Role::Trash)?;
             for (id, folder) in &trashed {
                 store.remove_messages(&[*id], *folder)?;
@@ -83,6 +85,22 @@ impl<C: Connect> Core<C> {
             Some(Undo::Move(moved)) => {
                 self.write(move |views| Ok(views.store().shift_back(&moved)?))
                     .await
+            }
+            Some(Undo::Send(id)) => {
+                let taken = self
+                    .views
+                    .run(move |views| Ok(views.store().take_back(id)?));
+                match taken.await {
+                    Ok(true) => true,
+                    Ok(false) => {
+                        self.say("This mail is already on its way.");
+                        false
+                    }
+                    Err(error) => {
+                        self.fail(&error);
+                        false
+                    }
+                }
             }
         };
         if done {

@@ -206,6 +206,7 @@ impl Composer {
             draft,
             parts: old.parts.clone(),
             replaces: old.replaces,
+            writing: old.writing,
         };
         (mail, error)
     }

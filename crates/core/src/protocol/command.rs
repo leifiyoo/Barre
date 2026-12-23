@@ -72,6 +72,8 @@ pub struct Outgoing {
     /// The saved draft this one replaces. When sending, it is deleted only once
     /// undo is over.
     pub replaces: Option<MessageId>,
+    /// The composer it comes from. Each draft it saves replaces the one before.
+    pub writing: Option<Ticket>,
 }
 
 #[derive(Clone)]

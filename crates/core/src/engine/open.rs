@@ -11,7 +11,7 @@ use super::connect::Connect;
 use super::run::Core;
 use crate::log;
 use crate::protocol::{AccountId, Event, MessageId, Notice, Opened, Settings};
-use crate::store::BodyState;
+use crate::store::{BodyState, People};
 use crate::sync::{Job, SyncError, Vault};
 
 /// Each picture is read by a process of its own.
@@ -80,9 +80,10 @@ impl Opening {
                 facts,
                 servers.transpose()?.flatten(),
                 store.is_known_sender(id)?,
+                store.people(id)?,
             ))
         });
-        let (Some(facts), servers, known_sender) = known.await? else {
+        let (Some(facts), servers, known_sender, people) = known.await? else {
             return Ok(Some("This message is no longer on the server.".into()));
         };
         let options = ParseOptions {
@@ -100,11 +101,16 @@ impl Opening {
             }
             read = self.read(options).await?;
         }
-        let message = match read {
+        let mut message = match read {
             Some(Ok(message)) => message,
             Some(Err(sentence)) => return Ok(Some(sentence)),
             None => return self.why_not().await.map(Some),
         };
+        // The mail itself has no blind copies, and a draft only finished addresses.
+        if let Some(People { to, cc, bcc }) = people {
+            let headers = &mut message.headers;
+            (headers.to, headers.cc, headers.bcc) = (to, cc, bcc);
+        }
         let trusted = &self.settings.trusted_senders;
         let trusts = |address: &str| trusted.iter().any(|one| one.eq_ignore_ascii_case(address));
         // What is known belongs to the sender in the list. The window shows the

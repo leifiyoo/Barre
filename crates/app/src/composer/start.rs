@@ -66,6 +66,7 @@ pub fn start(kind: Kind, id: MessageId, opened: &Opened, me: &Me, date: &str) ->
                 draft,
                 parts,
                 replaces: None,
+                writing: None,
             };
         }
         Kind::Edit => {
@@ -83,6 +84,7 @@ pub fn start(kind: Kind, id: MessageId, opened: &Opened, me: &Me, date: &str) ->
                 draft,
                 parts,
                 replaces: Some(id),
+                writing: None,
             };
         }
     }

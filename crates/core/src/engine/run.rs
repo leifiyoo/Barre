@@ -9,6 +9,7 @@ use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
 
 use super::changes::Undo;
+use super::compose::Writing;
 use super::connect::Connect;
 use super::open::MOST_READERS;
 use super::report::Report;
@@ -61,6 +62,7 @@ pub(super) struct Core<C> {
     /// The message that is being opened. A newer one replaces it.
     pub opening: Option<JoinHandle<()>>,
     pub undo: Option<Undo>,
+    pub writing: Writing,
     pub readers: Arc<Semaphore>,
     /// When to show changes, if there are any.
     refresh_at: Option<Instant>,
@@ -106,6 +108,7 @@ impl<C: Connect> Core<C> {
             trouble: None,
             opening: None,
             undo: None,
+            writing: Writing::default(),
             readers: Arc::new(Semaphore::new(MOST_READERS)),
             refresh_at: None,
             effort: Duration::ZERO,
