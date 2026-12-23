@@ -14,12 +14,15 @@ pub fn check(file: &[u8], most: u64) -> Result<(), ImageError> {
 }
 
 fn check_chunks(mut rest: &[u8], most: u64, outside: bool) -> Result<(), ImageError> {
+    let mut after_alpha = false;
     while let Some((head, after)) = rest.split_first_chunk::<8>() {
         let [name @ .., a, b, c, d] = head;
         let size = u32::from_le_bytes([*a, *b, *c, *d]) as usize;
         let content = after.get(..size).ok_or(ImageError::Damaged)?;
         let pixels = match name {
             b"VP8 " => lossy(content),
+            // After the transparency the decoder reads `VP8 `, whatever the name is.
+            _ if after_alpha => None,
             b"VP8L" => lossless(content),
             // One picture of a moving one: 16 bytes about it, then its chunks.
             b"ANMF" if outside => {
@@ -27,9 +30,11 @@ fn check_chunks(mut rest: &[u8], most: u64, outside: bool) -> Result<(), ImageEr
                 check_chunks(inner, most, false)?;
                 Some(0)
             }
-            b"ALPH" => Some(0),
             _ if outside => Some(0),
-            // The decoder would read it as a picture, whatever its name is.
+            b"ALPH" => {
+                after_alpha = true;
+                Some(0)
+            }
             _ => None,
         };
         if pixels.ok_or(ImageError::Damaged)? > most {
@@ -63,13 +68,18 @@ mod tests {
     /// the name of the chunk.
     #[test]
     fn a_picture_under_another_name_is_refused() {
-        let mut picture = vec![0x10, 0, 0, 0x9d, 0x01, 0x2a, 0xff, 0x3f, 0xff, 0x3f];
-        let mut frame = vec![0; 16];
-        frame.extend(b"ALPH\x02\0\0\0xxXXXX\x0a\0\0\0");
-        frame.append(&mut picture);
-        let mut file = b"RIFF\0\0\0\0WEBPANMF".to_vec();
-        file.extend((frame.len() as u32).to_le_bytes());
-        file.extend(frame);
-        assert_eq!(check(&file, 1_000), Err(ImageError::Damaged));
+        for name in [b"XXXX", b"VP8L", b"ALPH"] {
+            // As `VP8 ` it is 16383 pixels wide and high, as `VP8L` one.
+            let picture = [0x2f, 0, 0, 0, 0, 0, 0xff, 0x3f, 0xff, 0x3f];
+            let mut frame = vec![0; 16];
+            frame.extend(b"ALPH\x02\0\0\0xx");
+            frame.extend(name);
+            frame.extend(10_u32.to_le_bytes());
+            frame.extend(picture);
+            let mut file = b"RIFF\0\0\0\0WEBPANMF".to_vec();
+            file.extend((frame.len() as u32).to_le_bytes());
+            file.extend(frame);
+            assert_eq!(check(&file, 1_000), Err(ImageError::Damaged), "{name:?}");
+        }
     }
 }
