@@ -6,7 +6,7 @@ use crate::{Flags, NetError, RemoteHeader, UidRange};
 
 /// What the list and the conversations need. All headers of a message are often
 /// ten times as long.
-const LINES: &str = "DATE FROM TO CC SUBJECT MESSAGE-ID IN-REPLY-TO REFERENCES CONTENT-TYPE";
+const LINES: &str = "DATE FROM TO CC BCC SUBJECT MESSAGE-ID IN-REPLY-TO REFERENCES";
 
 /// So many UIDs fit in one line without trouble.
 const PART: u32 = 100_000;
