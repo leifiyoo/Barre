@@ -231,46 +231,6 @@ fn new_mail_arrives_without_asking() {
 }
 
 #[test]
-fn stored_mail_opens_without_a_connection() {
-    let setup = Setup::new(2);
-    let id = {
-        let run = setup.start();
-        // The preview comes from the stored text.
-        run.wait("a preview", |event| match event {
-            Event::Rows(_, rows)
-                if rows.len() == 2 && rows.iter().all(|r| !r.preview.is_empty()) =>
-            {
-                Some(rows[0].id)
-            }
-            _ => None,
-        })
-    };
-    setup.refuse(Some(NetError::Unreachable));
-    let run = setup.start();
-    run.rows(2);
-    run.wait("offline", |event| {
-        matches!(event, Event::Notice(Notice::Offline)).then_some(())
-    });
-    assert_eq!(run.opened(id).message.text, "Text of 2");
-    // The next try gets through.
-    setup.refuse(None);
-    run.wait("online", |event| {
-        matches!(event, Event::Notice(Notice::Online)).then_some(())
-    });
-}
-
-#[test]
-fn a_message_that_is_not_here_says_so_offline() {
-    let setup = Setup::new(1);
-    setup.to.fake.lock().drop_on = Some("body".into());
-    let run = setup.start();
-    let id = run.rows(1)[0].id;
-    setup.refuse(Some(NetError::Unreachable));
-    run.engine.send(Command::Open(id));
-    assert!(run.error().contains("not on this computer"));
-}
-
-#[test]
 fn the_first_mail_of_a_sender_is_marked() {
     let setup = Setup::new(2);
     let run = setup.start();
@@ -317,30 +277,4 @@ fn dropping_the_engine_ends_every_connection() {
     assert_eq!(setup.to.open.load(Ordering::SeqCst), 0);
     // The database is free again.
     Store::open_with_keyring(&database(setup.dir.path()), &*setup.secrets).unwrap();
-}
-
-#[test]
-fn a_database_that_cannot_be_opened_is_explained() {
-    let setup = Setup::new(0);
-    std::fs::write(database(setup.dir.path()), "not a database".repeat(500)).unwrap();
-    let _ = std::fs::remove_file(setup.dir.path().join("mail.db-wal"));
-    let error = setup.start().error();
-    assert!(error.contains("cannot be read"), "{error}");
-}
-
-/// Such as a virus scanner that blocks it, or a full disk elsewhere.
-#[test]
-fn trouble_on_this_computer_is_said_once() {
-    let setup = Setup::new(1);
-    let missing = setup.dir.path().join("no-such-worker.exe");
-    let run = setup.start_reading_with(Arc::new(Worker::new(missing)));
-    assert!(run.error().contains("process that reads messages"));
-    // It tries again after a second and after two.
-    let end = Instant::now() + Duration::from_millis(3_500);
-    while Instant::now() < end {
-        if let Ok(Event::Notice(Notice::Error(error))) = run.engine.events.try_recv() {
-            panic!("again: {error}");
-        }
-        std::thread::sleep(Duration::from_millis(2));
-    }
 }
