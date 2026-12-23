@@ -86,8 +86,8 @@ Defaults are the safe choice.
 
 ## Command search
 
-`Ctrl K`. One field, results below: mail, people, folders, actions. 560 wide,
-centered, no tabs.
+`Ctrl K`. One field, results below: mail, people, folders, links of the open
+message, actions. 560 wide, centered, no tabs.
 
 ## Lock screen
 
@@ -130,7 +130,7 @@ Neutrals are untinted. Blue marks unread, focus and the primary action only.
 
 ## Type, shape, space
 
-- Inter Variable, bundled. 400, 500, 600.
+- Inter, bundled as static files. 400, 500, 600.
 - List and sidebar 13, body 15 with 1.55 line height, subject 20/600.
 - Space: 4, 8, 12, 16, 24, 32.
 - Radius: rows 8, panels 12, dialogs 16, buttons full.
@@ -144,15 +144,15 @@ patterns generated from the address. No initials.
 
 ## Motion
 
-From `poise`: press scale 0.97, open about 320 ms, close 180 ms, content swap
-80 ms out and 200 ms in. Archived rows fade, neighbours glide up. Reduced
+From `poise`: a pressed control gets darker, open about 320 ms, close 180 ms,
+content swap 200 ms in. Archived rows fade, neighbours glide up. Reduced
 motion keeps the change and drops the travel.
 
 ## Accessibility
 
 Everything works by keyboard. Text contrast at least 4.5:1. Text size and
-reduced motion are settings. Screen reader support depends on GPUI and is
-checked in milestone 2.
+reduced motion are settings. Links in a message are opened by keyboard through
+the command search. Every text has a role and a name for screen readers.
 
 ## Copy
 
