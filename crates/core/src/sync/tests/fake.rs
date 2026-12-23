@@ -1,0 +1,243 @@
+//! A mailbox in memory instead of a server.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Duration;
+
+use barre_net::{
+    Flags, FolderState, IdleEvent, MailSession, NetError, RemoteFolder, RemoteHeader, Role,
+    UidRange,
+};
+
+#[derive(Clone)]
+pub struct Mail {
+    pub flags: Flags,
+    pub raw: Vec<u8>,
+    pub received: i64,
+    pub changed: u64,
+}
+
+#[derive(Default)]
+pub struct Folder {
+    pub role: Option<Role>,
+    pub validity: u32,
+    pub next: u32,
+    pub mails: BTreeMap<u32, Mail>,
+}
+
+#[derive(Default)]
+pub struct Server {
+    pub folders: BTreeMap<String, Folder>,
+    pub condstore: bool,
+    pub modseq: u64,
+    /// What it was asked for.
+    pub log: Vec<String>,
+    /// The connection drops when it is asked for this.
+    pub drop_on: Option<String>,
+    pub refuse: Option<String>,
+}
+
+#[derive(Clone, Default)]
+pub struct Fake {
+    pub server: Arc<Mutex<Server>>,
+    open: String,
+}
+
+pub fn raw(n: u32) -> Vec<u8> {
+    format!(
+        "Message-ID: <{n}@example.com>\r\nFrom: Mia <mia@example.com>\r\n\
+         Subject: mail {n}\r\n\r\nText of {n}"
+    )
+    .into_bytes()
+}
+
+impl Fake {
+    pub fn new() -> Self {
+        let fake = Self::default();
+        for (path, role) in [
+            ("INBOX", Some(Role::Inbox)),
+            ("Archive", Some(Role::Archive)),
+        ] {
+            let folder = Folder {
+                role,
+                validity: 1,
+                next: 1,
+                ..Folder::default()
+            };
+            fake.lock().folders.insert(path.into(), folder);
+        }
+        fake
+    }
+
+    pub fn lock(&self) -> MutexGuard<'_, Server> {
+        self.server.lock().unwrap()
+    }
+
+    pub fn deliver(&self, path: &str, raw: Vec<u8>) -> u32 {
+        let mut server = self.lock();
+        server.modseq += 1;
+        let changed = server.modseq;
+        let folder = server.folders.get_mut(path).unwrap();
+        let uid = folder.next;
+        folder.next += 1;
+        let mail = Mail {
+            flags: Flags::default(),
+            raw,
+            received: super::NOW + i64::from(uid),
+            changed,
+        };
+        folder.mails.insert(uid, mail);
+        uid
+    }
+
+    pub fn flag(&self, path: &str, uid: u32, flags: Flags) {
+        let mut server = self.lock();
+        server.modseq += 1;
+        let changed = server.modseq;
+        let mail = server.folders.get_mut(path).unwrap();
+        let mail = mail.mails.get_mut(&uid).unwrap();
+        (mail.flags, mail.changed) = (flags, changed);
+    }
+
+    /// How often it was asked for something that starts like this.
+    pub fn asked(&self, start: &str) -> usize {
+        let server = self.lock();
+        let asked = server.log.iter().filter(|line| line.starts_with(start));
+        asked.count()
+    }
+
+    fn ask<T>(
+        &self,
+        what: String,
+        answer: impl FnOnce(&mut Folder, bool) -> T,
+    ) -> Result<T, NetError> {
+        let mut server = self.lock();
+        if server
+            .drop_on
+            .as_ref()
+            .is_some_and(|on| what.starts_with(on))
+        {
+            return Err(NetError::Unreachable);
+        }
+        if server
+            .refuse
+            .as_ref()
+            .is_some_and(|on| what.starts_with(on))
+        {
+            return Err(NetError::Refused("not today".into()));
+        }
+        server.log.push(what);
+        let condstore = server.condstore;
+        let folder = server.folders.get_mut(&self.open);
+        Ok(answer(folder.ok_or(NetError::Protocol)?, condstore))
+    }
+}
+
+fn describe(uids: &UidRange) -> String {
+    match uids {
+        UidRange::From(first) => format!("{first}:*"),
+        UidRange::List(list) => {
+            let edge = |uid: Option<&u32>| uid.copied().unwrap_or(0);
+            format!("{}..{}", edge(list.iter().min()), edge(list.iter().max()))
+        }
+    }
+}
+
+fn wanted(uids: &UidRange, uid: u32) -> bool {
+    match uids {
+        UidRange::From(first) => uid >= *first,
+        UidRange::List(list) => list.contains(&uid),
+    }
+}
+
+impl MailSession for Fake {
+    async fn folders(&mut self) -> Result<Vec<RemoteFolder>, NetError> {
+        let server = self.lock();
+        let all = server.folders.iter().map(|(path, folder)| RemoteFolder {
+            path: path.clone(),
+            name: path.clone(),
+            role: folder.role,
+        });
+        Ok(all.collect())
+    }
+
+    async fn select(&mut self, path: &str) -> Result<FolderState, NetError> {
+        path.clone_into(&mut self.open);
+        let modseq = self.lock().modseq;
+        self.ask(format!("select {path}"), |folder, condstore| FolderState {
+            uid_validity: folder.validity,
+            uid_next: folder.next,
+            highest_modseq: condstore.then_some(modseq),
+            exists: folder.mails.len() as u32,
+        })
+    }
+
+    async fn uids(&mut self) -> Result<Vec<u32>, NetError> {
+        self.ask("uids".into(), |folder, _| {
+            folder.mails.keys().copied().collect()
+        })
+    }
+
+    async fn headers(&mut self, uids: UidRange) -> Result<Vec<RemoteHeader>, NetError> {
+        self.ask(format!("headers {}", describe(&uids)), |folder, _| {
+            let all = folder.mails.iter().filter(|(uid, _)| wanted(&uids, **uid));
+            all.map(|(uid, mail)| RemoteHeader {
+                uid: *uid,
+                flags: mail.flags,
+                size: mail.raw.len() as u32,
+                received: mail.received,
+                raw: mail.raw.clone(),
+                gmail_id: None,
+                gmail_thread: None,
+            })
+            .collect()
+        })
+    }
+
+    async fn flags(
+        &mut self,
+        uids: UidRange,
+        since: Option<u64>,
+    ) -> Result<Vec<(u32, Flags)>, NetError> {
+        let what = format!("flags {} since {since:?}", describe(&uids));
+        self.ask(what, |folder, _| {
+            let all = folder.mails.iter().filter(|(uid, mail)| {
+                wanted(&uids, **uid) && since.is_none_or(|since| mail.changed > since)
+            });
+            all.map(|(uid, mail)| (*uid, mail.flags)).collect()
+        })
+    }
+
+    async fn body(&mut self, uid: u32) -> Result<Vec<u8>, NetError> {
+        let path = self.open.clone();
+        self.ask(format!("body {path} {uid}"), |folder, _| {
+            let mail = folder.mails.get(&uid).ok_or(NetError::Gone)?;
+            Ok(mail.raw.clone())
+        })?
+    }
+
+    async fn set_flags(&mut self, _: &[u32], _: Flags, _: bool) -> Result<(), NetError> {
+        Err(NetError::Protocol)
+    }
+
+    async fn move_to(&mut self, _: &[u32], _: &str) -> Result<(), NetError> {
+        Err(NetError::Protocol)
+    }
+
+    async fn expunge(&mut self, _: &[u32]) -> Result<(), NetError> {
+        Err(NetError::Protocol)
+    }
+
+    async fn append(&mut self, _: &str, _: &[u8], _: Flags) -> Result<(), NetError> {
+        Err(NetError::Protocol)
+    }
+
+    async fn idle(&mut self, timeout: Duration) -> Result<IdleEvent, NetError> {
+        tokio::time::sleep(timeout).await;
+        Ok(IdleEvent::TimedOut)
+    }
+
+    async fn search(&mut self, _: &str) -> Result<Vec<u32>, NetError> {
+        Err(NetError::Protocol)
+    }
+}
