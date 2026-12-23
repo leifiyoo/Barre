@@ -256,3 +256,31 @@ fn two_mails_in_one_folder_are_never_taken_for_one() {
     assert_eq!(store.place_known(archive, &there).unwrap(), [0; 0]);
     assert_eq!(store.rows(&View::AllInboxes, 10, 0).unwrap().len(), 2);
 }
+
+/// The process that read the headers can fail on a good mail, such as when the
+/// computer went to sleep.
+#[test]
+fn the_whole_message_fills_in_headers_that_are_missing() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let mut empty = new(1, "");
+    let mut whole = new(1, "Rent");
+    whole.headers.message_id = Some("rent@example.com".into());
+    empty.headers = Default::default();
+    let id = store.upsert_headers(inbox, &[empty]).unwrap()[0];
+    let mut answer = new(2, "Re: Rent");
+    answer.headers.in_reply_to = Some("rent@example.com".into());
+    store.upsert_headers(inbox, &[answer]).unwrap();
+    let message = Message {
+        headers: whole.headers,
+        ..Message::default()
+    };
+    store.set_body(id, &message).unwrap();
+    let row = store
+        .find("rent")
+        .unwrap()
+        .into_iter()
+        .find(|row| row.id == id);
+    let row = row.unwrap();
+    assert_eq!((row.subject.as_str(), row.count), ("Rent", 2));
+    assert!(!row.address.is_empty());
+}

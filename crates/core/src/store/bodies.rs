@@ -1,9 +1,12 @@
-use barre_mime::Message;
-use rusqlite::{OptionalExtension, params};
+use barre_mime::{Headers, Message};
+use rusqlite::{OptionalExtension, Transaction, params};
 
-use super::messages::start;
+use super::accounts::to_json;
+use super::messages::{line_of, start};
+use super::people::add_contacts;
+use super::threads::thread_of;
 use super::{FolderPlace, Store, StoreError};
-use crate::protocol::{AccountId, FolderId, MessageId};
+use crate::protocol::{AccountId, FolderId, MessageId, Role};
 
 const LONGEST_PREVIEW: usize = 200;
 /// Longer mails are found by their beginning.
@@ -124,6 +127,7 @@ impl Store {
             ])?;
         // The message may have been deleted while it was read.
         if known > 0 {
+            fill_headers(&step, id.0, &message.headers)?;
             step.prepare_cached("INSERT OR REPLACE INTO body(message, problem) VALUES (?1, NULL)")?
                 .execute([id.0])?;
             step.prepare_cached("UPDATE message_search SET text = ?2 WHERE rowid = ?1")?
@@ -180,4 +184,42 @@ fn location(row: &rusqlite::Row<'_>) -> rusqlite::Result<Location> {
         uid: row.get(4)?,
         size: row.get(5)?,
     })
+}
+
+/// For a message whose headers could not be read when it was new.
+fn fill_headers(step: &Transaction<'_>, id: i64, headers: &Headers) -> Result<(), StoreError> {
+    let (name, address, subject) = line_of(headers);
+    let filled = step
+        .prepare_cached(
+            "UPDATE message SET from_name = ?2, from_address = ?3, subject = ?4, message_id = ?5
+            WHERE id = ?1 AND from_name = '' AND from_address = '' AND subject = ''
+                AND message_id IS NULL",
+        )?
+        .execute(params![id, name, address, subject, headers.message_id])?;
+    if filled == 0 {
+        return Ok(());
+    }
+    step.prepare_cached("UPDATE message_search SET sender = ?2, subject = ?3 WHERE rowid = ?1")?
+        .execute(params![id, format!("{name} {address}"), subject])?;
+    // Gmail named the conversation already.
+    let alone = "SELECT account FROM message WHERE id = ?1
+        AND NOT EXISTS (SELECT 1 FROM mention WHERE thread = message.thread)";
+    let account: Option<i64> = step
+        .prepare_cached(alone)?
+        .query_row([id], |row| row.get(0))
+        .optional()?;
+    if let Some(account) = account {
+        let thread = thread_of(step, account, id, headers, None)?;
+        step.prepare_cached("UPDATE message SET thread = ?2 WHERE id = ?1")?
+            .execute([id, thread])?;
+    }
+    let sent = "SELECT 1 FROM placement p JOIN folder f ON f.id = p.folder
+        WHERE p.message = ?1 AND f.role = ?2";
+    if step
+        .prepare_cached(sent)?
+        .exists(params![id, to_json(&Role::Sent)?])?
+    {
+        add_contacts(step, id, headers)?;
+    }
+    Ok(())
 }

@@ -80,11 +80,17 @@ fn read_all(reader: &dyn Reader, raw: Vec<Vec<u8>>) -> Result<Vec<Headers>, Sync
             let at = next.fetch_add(1, Ordering::Relaxed);
             raw.get(at).map(|raw| (at, raw))
         } {
-            let headers = match reader.parse(raw.clone(), ParseOptions::default()) {
+            let read = || reader.parse(raw.clone(), ParseOptions::default());
+            let read = match read() {
+                // A good mail can fail once, such as when the computer sleeps.
+                Err(WorkerError::TooSlow | WorkerError::Crashed) => read(),
+                done => done,
+            };
+            let headers = match read {
                 Ok(message) => message.headers,
                 Err(WorkerError::Start(_)) => return Err(SyncError::Worker),
-                // Shown without sender and subject. Leaving it out would hide
-                // that there is a mail.
+                // Shown without sender and subject until the whole message is
+                // here. Leaving it out would hide that there is a mail.
                 Err(_) => Headers::default(),
             };
             let mut results = results.lock().unwrap_or_else(PoisonError::into_inner);

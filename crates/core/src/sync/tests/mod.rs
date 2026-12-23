@@ -19,11 +19,20 @@ const NOW: i64 = 1_800_000_000;
 #[derive(Default)]
 pub(crate) struct Plain {
     asked: AtomicUsize,
+    /// So many times it fails first.
+    fail: AtomicUsize,
 }
 
 impl Reader for Plain {
     fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError> {
         self.asked.fetch_add(1, Ordering::Relaxed);
+        let less = |left: usize| left.checked_sub(1);
+        let failed = self
+            .fail
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, less);
+        if failed.is_ok() {
+            return Err(WorkerError::TooSlow);
+        }
         if raw.windows(7).any(|part| part == b"Explode") {
             return Err(WorkerError::TooSlow);
         }
@@ -328,4 +337,13 @@ async fn without_a_time_of_arrival_nothing_is_taken_for_the_same() {
     }
     setup.mailbox().sync_all(&nothing).await.unwrap();
     assert_eq!(setup.vault.store().find("mail 9").unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn a_worker_that_fails_once_costs_nothing() {
+    let setup = Setup::new();
+    setup.fake.deliver("INBOX", raw(1));
+    setup.reader.fail.store(1, Ordering::Relaxed);
+    setup.mailbox().sync_all(&nothing).await.unwrap();
+    assert_eq!(setup.subjects(), ["mail 1"]);
 }

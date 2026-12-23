@@ -224,11 +224,7 @@ fn insert(
     key: &MessageKey,
 ) -> Result<i64, StoreError> {
     let headers = &new.headers;
-    let from = headers.from.first();
-    let name = from.map_or("", Address::label);
-    let name = start(name, LONGEST_NAME);
-    let address = from.map_or(String::new(), |from| address_key(&from.email));
-    let subject = start(&headers.subject, LONGEST_SUBJECT);
+    let (name, address, subject) = line_of(headers);
     step.prepare_cached(
         "INSERT INTO message(
             account, key, thread, message_id, from_name, from_address, subject, date, size
@@ -253,6 +249,16 @@ fn insert(
     )?
     .execute(params![id, format!("{name} {address}"), subject])?;
     Ok(id)
+}
+
+/// What the list shows: name, address and subject.
+pub(super) fn line_of(headers: &Headers) -> (String, String, String) {
+    let from = headers.from.first();
+    (
+        start(from.map_or("", Address::label), LONGEST_NAME),
+        from.map_or(String::new(), |from| address_key(&from.email)),
+        start(&headers.subject, LONGEST_SUBJECT),
+    )
 }
 
 fn put(
