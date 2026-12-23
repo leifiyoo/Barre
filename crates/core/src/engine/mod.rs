@@ -4,6 +4,7 @@ mod account;
 mod commands;
 mod connect;
 mod open;
+mod restart;
 mod run;
 #[cfg(test)]
 mod tests;

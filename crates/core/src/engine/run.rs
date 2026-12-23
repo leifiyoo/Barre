@@ -4,11 +4,12 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use async_channel::{Receiver, Sender, unbounded};
-use tokio::task::{JoinHandle, JoinSet};
-use tokio::time::{Instant, sleep, sleep_until};
+use tokio::task::JoinHandle;
+use tokio::time::{Instant, sleep_until};
 
 use super::account::{Report, Runner};
 use super::connect::{Connect, server};
+use super::restart::keep_running;
 use crate::log;
 use crate::protocol::{AccountId, AccountState, Command, Event, Notice, Settings, View};
 use crate::sandbox::Reader;
@@ -248,20 +249,13 @@ impl<C: Connect> Core<C> {
             reports: self.reports.clone(),
         };
         let reports = self.reports.clone();
-        let task = tokio::spawn(async move {
-            loop {
-                // A set, because dropping it also ends what is in it.
-                let mut one = JoinSet::new();
-                one.spawn(runner.clone().run());
-                if matches!(one.join_next().await, Some(Ok(()))) {
-                    return;
-                }
-                // A bug in one account must not silence it for good.
+        let task = tokio::spawn(keep_running(
+            move || runner.clone().run(),
+            move || {
                 log::note("an account task ended unexpectedly, starting it again");
                 let _ = reports.try_send(Report::Offline(id, None));
-                sleep(Duration::from_secs(5)).await;
-            }
-        });
+            },
+        ));
         self.running.insert(id, Running { task, jobs });
     }
 

@@ -21,7 +21,7 @@ const FULL_PASS: Duration = Duration::from_secs(10 * 60);
 const RENEW: Duration = Duration::from_secs(25 * 60);
 
 /// After so long, a connection that ends was a good one.
-const STABLE: Duration = Duration::from_secs(60);
+pub(super) const STABLE: Duration = Duration::from_secs(60);
 /// How often to look for new mail if the server allows only one connection.
 const ASK: Duration = Duration::from_secs(60);
 
