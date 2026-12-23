@@ -95,7 +95,6 @@ pub trait MailSession: Send {
     async fn search(&mut self, text: &str) -> Result<Vec<u32>, NetError>;
 }
 pub struct RemoteFolder { pub path: String, pub name: String, pub role: Option<Role> }
-pub enum Role { Inbox, Sent, Drafts, Archive, Trash, Spam, All, Flagged }
 pub struct FolderState { pub uid_validity: u32, pub uid_next: u32, pub highest_modseq: Option<u64>, pub exists: u32 }
 pub struct RemoteHeader {
     pub uid: u32, pub flags: Flags, pub size: u32, pub received: i64,
@@ -117,6 +116,25 @@ pub fn revoke(provider: &OAuthProvider, token: &SecretString) -> Result<(), OAut
 pub struct AccountId(pub i64);
 pub struct FolderId(pub i64);
 pub struct MessageId(pub i64);
+pub enum Role { Inbox, Sent, Drafts, Archive, Trash, Spam, All, Flagged }
+pub struct Account {
+    pub id: AccountId, pub address: String, pub name: String, pub sender_name: String,
+    pub signature: String, pub aliases: Vec<String>, pub keep_offline: KeepOffline,
+    pub notify: bool, pub state: AccountState,
+}
+pub enum KeepOffline { Month, Year, Everything }
+pub enum AccountState {
+    Ready, FirstSync, SignInExpired, MailboxFull(String),
+    CertificateChanged { old: [u8; 32], new: [u8; 32] },
+}
+pub struct Folder { pub id: FolderId, pub name: String, pub role: Option<Role>, pub unread: u32 }
+pub struct NewAccount { pub address: String, pub login: NewLogin, pub servers: Option<Servers> }
+pub enum NewLogin { Password(SecretString), Browser }
+pub struct Servers { pub imap: ServerAddress, pub smtp: ServerAddress }
+pub struct ServerAddress { pub host: String, pub port: u16, pub start_tls: bool }
+pub enum Notice {
+    Offline, Online, SendFailed { id: MessageId, reason: String }, Sent, Error(String),
+}
 pub enum View { AllInboxes, Flagged, AllSent, Outbox, Folder(FolderId), Search(String) }
 pub enum Flag { Seen, Flagged, Answered }
 pub struct Row {
@@ -130,7 +148,8 @@ pub enum Command {
     Move { ids: Vec<MessageId>, to: FolderId }, Archive(Vec<MessageId>),
     Delete(Vec<MessageId>), Spam(Vec<MessageId>), Undo,
     Send(Draft), SaveDraft(Draft), SaveAttachment { id: MessageId, part: u32, to: PathBuf },
-    Unsubscribe(MessageId), AddAccount(NewAccount), RemoveAccount(AccountId),
+    Retry(MessageId), UndoSend, Unsubscribe(MessageId),
+    AddAccount(NewAccount), UpdateAccount(Account), RemoveAccount(AccountId),
     Sync(AccountId), SetSettings(Settings), Lock, Unlock(SecretString), DeleteAllData,
     Block(String), Trust(String), SearchServer(String),
     TrustCertificate(AccountId, [u8; 32]),
@@ -149,5 +168,10 @@ pub trait Engine: Send + Sync {
 ```
 
 `Settings` has one field per row in `docs/design.md`, with those defaults.
+Per-account rows live in `Account` and change through `UpdateAccount`.
+
+`Receiver` is `async_channel::Receiver`, so the UI can await it. `SecretString`
+is from `secrecy`. `Role` moves to `barre-core`; `barre-net` gets its own type
+or `core` converts. `barre-core` re-exports the `barre-mime` types.
 
 `barre-app` knows only `barre-core`. Demo mode is a second `Engine`.
