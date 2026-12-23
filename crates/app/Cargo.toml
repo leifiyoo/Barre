@@ -16,6 +16,8 @@ gpui = "0.3.0"
 gpui-base = "1.1.0"
 gpui-component = "1.1.0"
 gpui_platform = "0.3.0"
+image = { version = "0.25.10", default-features = false }
+jiff = "1.1.1"
 
 [dev-dependencies]
 gpui = { version = "0.3.0", features = ["test-support"] }

@@ -1,11 +1,16 @@
 //! The Barre desktop app.
 
 mod args;
-#[allow(dead_code, unused_imports, reason = "the window uses it next")]
 mod demo;
+mod keys;
 mod layout;
+mod list;
+mod model;
+mod reader;
 mod shell;
+mod sidebar;
 mod theme;
+mod ui;
 
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -15,7 +20,10 @@ use gpui::{App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions
 use gpui_component::Root;
 
 use args::Args;
+use barre_core::protocol::{Engine, Settings};
+use demo::DemoEngine;
 use shell::Shell;
+use theme::{Assets, Mode, fonts};
 
 fn main() -> ExitCode {
     // `args()` panics on text that is not Unicode. No flag of ours has any, so
@@ -30,7 +38,9 @@ fn main() -> ExitCode {
     };
     let failed = Arc::new(AtomicBool::new(false));
     let failed_to_start = failed.clone();
-    gpui_platform::application().run(move |cx| start(args, failed_to_start, cx));
+    gpui_platform::application()
+        .with_assets(Assets)
+        .run(move |cx| start(args, failed_to_start, cx));
     if failed.load(Ordering::Relaxed) {
         ExitCode::FAILURE
     } else {
@@ -40,6 +50,11 @@ fn main() -> ExitCode {
 
 fn start(args: Args, failed: Arc<AtomicBool>, cx: &mut App) {
     gpui_component::init(cx);
+    fonts::load(cx);
+    keys::bind(cx);
+    // Until the engine reports the settings.
+    theme::apply(Mode::Light, &Settings::default(), 1.0, cx);
+    let engine: Arc<dyn Engine> = Arc::new(DemoEngine::new(args.state, list::now()));
     cx.on_window_closed(|cx, _| {
         if cx.windows().is_empty() {
             cx.quit();
@@ -61,7 +76,7 @@ fn start(args: Args, failed: Arc<AtomicBool>, cx: &mut App) {
         ..Default::default()
     };
     let window = cx.open_window(options, move |window, cx| {
-        let shell = cx.new(|cx| Shell::new(args.theme, window, cx));
+        let shell = cx.new(|cx| Shell::new(engine, args, 1.0, window, cx));
         cx.new(|cx| Root::new(shell, window, cx))
     });
     cx.spawn(async move |cx| {

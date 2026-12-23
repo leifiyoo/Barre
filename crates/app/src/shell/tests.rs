@@ -1,0 +1,122 @@
+use std::sync::Arc;
+use std::time::Duration;
+
+use barre_core::protocol::Settings;
+use gpui::{EntityInputHandler, TestAppContext, VisualTestContext, size};
+use gpui_component::Root;
+
+use super::*;
+use crate::demo::{DemoEngine, DemoState};
+use crate::theme::{self, Mode};
+
+/// Opens the main window on invented mail.
+pub fn open(state: DemoState, cx: &mut TestAppContext) -> (Entity<Shell>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_component::init(cx);
+        keys::bind(cx);
+        theme::apply(Mode::Light, &Settings::default(), 1.0, cx);
+    });
+    let engine = Arc::new(DemoEngine::new(state, 1_798_000_000));
+    let mut shell = None;
+    let (_, cx) = cx.add_window_view(|window, cx| {
+        let new = cx.new(|cx| Shell::new(engine, Args::default(), 1.0, window, cx));
+        shell = Some(new.clone());
+        Root::new(new, window, cx)
+    });
+    cx.simulate_resize(size(px(1280.0), px(800.0)));
+    cx.run_until_parked();
+    (shell.unwrap(), cx)
+}
+
+impl Shell {
+    pub fn model(&self) -> &Entity<Model> {
+        &self.model
+    }
+}
+
+fn model<R>(shell: &Entity<Shell>, cx: &VisualTestContext, read: impl FnOnce(&Model) -> R) -> R {
+    shell.read_with(cx, |shell, cx| read(shell.model.read(cx)))
+}
+
+#[gpui::test]
+fn letters_move_and_archive(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let ids = model(&shell, cx, |model| {
+        model.rows.iter().map(|row| row.id).collect::<Vec<_>>()
+    });
+    cx.simulate_keystrokes("j j");
+    assert_eq!(model(&shell, cx, |model| model.open), Some(ids[1]));
+    cx.simulate_keystrokes("k e");
+    model(&shell, cx, |model| {
+        assert!(model.row(ids[0]).is_none());
+        assert_eq!(model.open, Some(ids[1]));
+        assert!(model.undoable.is_some());
+    });
+    cx.simulate_keystrokes("z");
+    model(&shell, cx, |model| {
+        assert_eq!(model.rows[0].id, ids[0]);
+        assert!(model.undoable.is_none());
+    });
+}
+
+#[gpui::test]
+fn shortcuts_do_not_fire_inside_text_fields(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let rows = model(&shell, cx, |model| model.rows.len());
+    cx.simulate_keystrokes("j /");
+    cx.simulate_input("ejs");
+    let list = shell.read_with(cx, |shell, _| shell.list.clone());
+    let typed = list.read_with(cx, |list, cx| list.search_text(cx));
+    assert_eq!(typed.as_deref(), Some("ejs"));
+    // `Esc` returns to the list, which is unchanged.
+    cx.simulate_keystrokes("escape");
+    model(&shell, cx, |model| {
+        assert_eq!(model.rows.len(), rows);
+        assert_eq!(model.title(), "All inboxes");
+        assert!(model.undoable.is_none());
+    });
+}
+
+/// An input method first shows a marked draft, then replaces it.
+#[gpui::test]
+fn search_takes_umlauts_and_input_methods(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_keystrokes("/");
+    cx.simulate_input("Grüße ");
+    let list = shell.read_with(cx, |shell, _| shell.list.clone());
+    let input = list.read_with(cx, |list, _| list.search_input()).unwrap();
+    input.update_in(cx, |input, window, cx| {
+        input.replace_and_mark_text_in_range(None, "にほ", None, window, cx);
+        assert!(input.marked_text_range(window, cx).is_some());
+        input.replace_text_in_range(None, "日本", window, cx);
+        assert!(input.marked_text_range(window, cx).is_none());
+    });
+    input.read_with(cx, |input, _| assert_eq!(input.value(), "Grüße 日本"));
+}
+
+#[gpui::test]
+fn the_undo_offer_ends_after_ten_seconds(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_keystrokes("j e");
+    cx.executor().advance_clock(Duration::from_secs(9));
+    cx.run_until_parked();
+    assert!(model(&shell, cx, |model| model.undoable.is_some()));
+    cx.executor().advance_clock(Duration::from_secs(2));
+    cx.run_until_parked();
+    assert!(model(&shell, cx, |model| model.undoable.is_none()));
+}
+
+#[gpui::test]
+fn every_state_and_size_draws(cx: &mut TestAppContext) {
+    for (name, state) in DemoState::ALL {
+        let mut own = cx.new_app();
+        let (shell, cx) = open(state, &mut own);
+        for (width, height) in [(1600.0, 900.0), (999.0, 700.0), (480.0, 480.0)] {
+            cx.simulate_resize(size(px(width), px(height)));
+            cx.simulate_keystrokes("j j");
+            cx.run_until_parked();
+        }
+        let shown = model(&shell, cx, |model| !model.locked);
+        assert!(shown, "{name}");
+    }
+}

@@ -1,0 +1,116 @@
+use std::sync::Arc;
+
+use barre_core::mime::Bitmap;
+use barre_core::protocol::{Engine, Event};
+use gpui::{AppContext, Context, RenderImage, Task, Window};
+use image::{Frame, RgbaImage};
+
+use super::Shell;
+use crate::args::Screen;
+use crate::theme;
+
+impl Shell {
+    /// Takes the answers of the engine until the window closes.
+    pub(super) fn listen(
+        engine: &Arc<dyn Engine>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Task<()> {
+        let events = engine.events();
+        cx.spawn_in(window, async move |this, cx| {
+            while let Ok(event) = events.recv().await {
+                // A large picture takes a while to convert, so not here.
+                let picture = match &event {
+                    Event::Image(_, _, bitmap) => {
+                        let bitmap = bitmap.clone();
+                        cx.background_spawn(async move { to_image(&bitmap) }).await
+                    }
+                    _ => None,
+                };
+                let handled = this.update_in(cx, |this, window, cx| {
+                    this.take(event, picture, window, cx);
+                });
+                if handled.is_err() {
+                    break;
+                }
+            }
+        })
+    }
+
+    fn take(
+        &mut self,
+        event: Event,
+        picture: Option<Arc<RenderImage>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let settings_changed = matches!(event, Event::Settings(_));
+        let rows = matches!(event, Event::Rows(..));
+        let undoable = matches!(event, Event::Undoable(_));
+        self.model.update(cx, |model, cx| {
+            match event {
+                Event::Image(id, key, _) => {
+                    if let Some(picture) = picture {
+                        model.add_picture(id, key, picture);
+                    }
+                }
+                event => model.apply(event),
+            }
+            for image in model.take_unused_pictures() {
+                cx.drop_image(image, Some(window));
+            }
+            cx.notify();
+        });
+        if settings_changed {
+            self.restyle(window, cx);
+        }
+        if rows && let Some(screen) = self.start.take() {
+            self.start_with(screen, window, cx);
+        }
+        if undoable {
+            self.start_undo_timer(cx);
+        }
+        cx.notify();
+    }
+
+    /// Shows the screen from the command line, for looking at it.
+    fn start_with(&mut self, screen: Screen, _: &mut Window, cx: &mut Context<Self>) {
+        if screen == Screen::Message {
+            self.step(true, cx);
+        }
+    }
+
+    /// Applies theme, text size and motion from the settings.
+    pub(super) fn restyle(&self, window: &Window, cx: &mut Context<Self>) {
+        let settings = self.model.read(cx).settings.clone();
+        let choice = self.theme.unwrap_or(settings.theme);
+        let mode = theme::resolve(choice, window.appearance());
+        theme::apply(mode, &settings, self.system_scale, cx);
+    }
+}
+
+/// `None` if the size does not match the pixels.
+fn to_image(bitmap: &Bitmap) -> Option<Arc<RenderImage>> {
+    let mut pixels = RgbaImage::from_raw(bitmap.width, bitmap.height, bitmap.rgba.clone())?;
+    for pixel in pixels.pixels_mut() {
+        // GPUI wants blue first.
+        pixel.0.swap(0, 2);
+    }
+    Some(Arc::new(RenderImage::new(vec![Frame::new(pixels)])))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_picture_with_missing_pixels_is_dropped() {
+        let bitmap = |bytes| Bitmap {
+            width: 2,
+            height: 2,
+            rgba: vec![0; bytes],
+        };
+        assert!(to_image(&bitmap(16)).is_some());
+        assert!(to_image(&bitmap(15)).is_none());
+    }
+}

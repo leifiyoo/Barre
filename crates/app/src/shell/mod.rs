@@ -1,0 +1,138 @@
+//! The main window: sidebar, message list and reader side by side.
+
+mod actions;
+mod events;
+#[cfg(test)]
+pub mod tests;
+mod undo;
+
+use std::sync::Arc;
+
+use barre_core::protocol::{Engine, ThemeChoice};
+use gpui::prelude::FluentBuilder;
+use gpui::{
+    AnyElement, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
+    ParentElement, Render, Styled, Subscription, Task, Window, div, px,
+};
+
+use crate::args::{Args, Screen};
+use crate::keys;
+use crate::layout::{Panes, panes_for};
+use crate::list::ListPane;
+use crate::model::Model;
+use crate::reader::ReaderPane;
+use crate::sidebar;
+use crate::theme::ActiveLook;
+
+const LIST_WIDTH: f32 = 360.0;
+
+pub struct Shell {
+    model: Entity<Model>,
+    list: Entity<ListPane>,
+    reader: Entity<ReaderPane>,
+    /// Has the focus when no field has it, so that shortcuts work.
+    focus: FocusHandle,
+    sidebar_hidden: bool,
+    /// What to show once the first mail is here. From the command line.
+    start: Option<Screen>,
+    /// From the command line. Wins over the setting.
+    theme: Option<ThemeChoice>,
+    system_scale: f32,
+    /// Hides the undo pill after a while.
+    undo_timer: Option<Task<()>>,
+    _events: Task<()>,
+    _subscriptions: [Subscription; 1],
+}
+
+impl Shell {
+    pub fn new(
+        engine: Arc<dyn Engine>,
+        args: Args,
+        system_scale: f32,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let focus = cx.focus_handle();
+        window.focus(&focus, cx);
+        let model = cx.new(|_| Model::new(engine.clone()));
+        let shell = Self {
+            list: cx.new(|cx| ListPane::new(model.clone(), focus.clone(), cx)),
+            reader: cx.new(|cx| ReaderPane::new(model.clone(), cx)),
+            focus,
+            sidebar_hidden: false,
+            start: Some(args.screen),
+            theme: args.theme,
+            system_scale,
+            undo_timer: None,
+            _events: Self::listen(&engine, window, cx),
+            _subscriptions: [cx.observe_window_appearance(window, |this, window, cx| {
+                this.restyle(window, cx);
+            })],
+            model,
+        };
+        shell.restyle(window, cx);
+        shell
+    }
+
+    fn mail(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let look = *cx.look();
+        let panes = panes_for(window.viewport_size().width.as_f32());
+        let reading = self.model.read(cx).open.is_some();
+        let list = div()
+            .h_full()
+            .bg(look.canvas)
+            .map(|pane| match panes {
+                Panes::One => pane.flex_1().min_w_0(),
+                _ => pane.w(px(LIST_WIDTH)).flex_none(),
+            })
+            .child(self.list.clone());
+        let reader = div()
+            .h_full()
+            .flex_1()
+            .min_w_0()
+            .bg(look.canvas)
+            .child(self.reader.clone());
+        let collapsed = sidebar::is_collapsed(panes, self.sidebar_hidden);
+        let undo = self.undo_pill(cx);
+        div()
+            .size_full()
+            .relative()
+            .flex()
+            .child(sidebar::sidebar(&self.model, collapsed, window, cx))
+            .when(panes != Panes::One || !reading, |row| row.child(list))
+            .when(panes != Panes::One || reading, |row| row.child(reader))
+            .children(undo)
+            .into_any_element()
+    }
+}
+
+impl Render for Shell {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let look = *cx.look();
+        let content = self.mail(window, cx);
+        div()
+            .key_context("Barre Mail")
+            .track_focus(&self.focus)
+            .size_full()
+            .bg(look.canvas)
+            .text_color(look.ink)
+            .on_action(cx.listener(Self::on_archive))
+            .on_action(cx.listener(Self::on_delete))
+            .on_action(cx.listener(Self::on_spam))
+            .on_action(cx.listener(Self::on_flag))
+            .on_action(cx.listener(Self::on_read))
+            .on_action(cx.listener(Self::on_undo))
+            .on_action(cx.listener(Self::on_close))
+            .on_action(cx.listener(|this, _: &keys::Next, _, cx| this.step(true, cx)))
+            .on_action(cx.listener(|this, _: &keys::Previous, _, cx| this.step(false, cx)))
+            .on_action(cx.listener(|this, _: &keys::SearchMail, window, cx| {
+                this.list
+                    .update(cx, |list, cx| list.start_search(window, cx));
+            }))
+            .on_action(cx.listener(|this, _: &keys::ToggleSidebar, _, cx| {
+                this.sidebar_hidden = !this.sidebar_hidden;
+                cx.notify();
+            }))
+            .child(content)
+    }
+}

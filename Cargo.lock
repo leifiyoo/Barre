@@ -482,6 +482,8 @@ dependencies = [
  "gpui-base",
  "gpui-component",
  "gpui_platform",
+ "image",
+ "jiff 1.1.1",
 ]
 
 [[package]]
