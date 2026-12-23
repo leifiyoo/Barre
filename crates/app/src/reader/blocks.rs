@@ -58,7 +58,9 @@ impl ReaderPane {
     fn block(&self, block: &Block, drawing: &mut Drawing, cx: &mut Context<Self>) -> AnyElement {
         let look = drawing.look;
         match block {
-            Block::Paragraph(spans) => spans::text(spans, drawing.number(), drawing.confirm, &look),
+            Block::Paragraph(spans) => {
+                spans::text(spans, drawing.number(), drawing.confirm, &look).into_any_element()
+            }
             Block::Heading(level, spans) => {
                 let size = match level {
                     1 => 20.0,
@@ -66,15 +68,13 @@ impl ReaderPane {
                     _ => 15.0,
                 };
                 let order = drawing.number();
-                div()
-                    .id(("heading", order))
+                spans::text(spans, order, drawing.confirm, &look)
                     .role(Role::Heading)
                     .aria_level(usize::from(*level))
                     .pt_1()
                     .text_size(look.size(size))
                     .line_height(relative(1.3))
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(spans::text(spans, order, drawing.confirm, &look))
                     .into_any_element()
             }
             Block::List { ordered, items } => {
@@ -111,6 +111,9 @@ impl ReaderPane {
             Block::Code(text) => {
                 let order = drawing.number();
                 div()
+                    .id(("code", order))
+                    .role(Role::Code)
+                    .aria_label(text.clone())
                     .w_full()
                     .p_3()
                     .rounded(px(12.0))

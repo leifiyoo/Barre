@@ -5,9 +5,9 @@ use barre_core::mime::{Link, Span};
 use barre_core::protocol::ConfirmLinks;
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, FontStyle, FontWeight, HighlightStyle, InteractiveElement, InteractiveText,
-    IntoElement, ParentElement, SharedString, StrikethroughStyle, Styled, StyledText,
-    UnderlineStyle, div, px, transparent_black,
+    Div, FontStyle, FontWeight, HighlightStyle, InteractiveElement, InteractiveText, ParentElement,
+    Role, SharedString, Stateful, StatefulInteractiveElement, StrikethroughStyle, Styled,
+    StyledText, UnderlineStyle, div, px, transparent_black,
 };
 use gpui_base::SelectableText;
 use gpui_component::tooltip::Tooltip;
@@ -68,8 +68,9 @@ fn style(span: &Span, look: &Look) -> HighlightStyle {
 /// Text that can be selected and whose links can be clicked.
 ///
 /// The selectable text of `gpui-base` knows no links. So a second, invisible
-/// copy of the same text lies on top and takes the clicks.
-pub fn text(spans: &[Span], order: u64, confirm: ConfirmLinks, look: &Look) -> AnyElement {
+/// copy of the same text lies on top and takes the clicks. Neither reaches a
+/// screen reader, so the place around them carries the text.
+pub fn text(spans: &[Span], order: u64, confirm: ConfirmLinks, look: &Look) -> Stateful<Div> {
     let Line {
         text,
         highlights,
@@ -80,6 +81,11 @@ pub fn text(spans: &[Span], order: u64, confirm: ConfirmLinks, look: &Look) -> A
         .highlights(highlights.clone())
         .document_order(order);
     div()
+        .id(("paragraph", order))
+        .role(Role::Label)
+        // Windows names a text by its value and a heading by its label.
+        .aria_label(text.clone())
+        .aria_value(text.clone())
         .relative()
         .w_full()
         .child(shown)
@@ -118,7 +124,6 @@ pub fn text(spans: &[Span], order: u64, confirm: ConfirmLinks, look: &Look) -> A
                 ),
             )
         })
-        .into_any_element()
 }
 
 #[cfg(test)]

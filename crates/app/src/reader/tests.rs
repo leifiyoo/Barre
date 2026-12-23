@@ -176,3 +176,41 @@ fn by_hand_nothing_is_marked_read(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(unread(&shell, cx, id));
 }
+
+#[gpui::test]
+fn a_screen_reader_gets_the_text_of_the_message(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_accessibility_activation();
+    open_row(&shell, cx, |row| row.subject == "Studio visit on Thursday");
+    let cell = |text: &str| vec![Block::Paragraph(vec![Span::plain(text)])];
+    show(
+        &shell,
+        cx,
+        vec![
+            Block::Paragraph(vec![Span::plain("first "), Span::plain("part")]),
+            Block::Heading(2, vec![Span::plain("a heading")]),
+            Block::List {
+                ordered: true,
+                items: vec![cell("an item")],
+            },
+            Block::Quote(cell("a quote")),
+            Block::Code("some code".into()),
+            Block::Table(vec![vec![cell("a cell")]]),
+        ],
+    );
+    let tree = cx
+        .update(|window, _| window.debug_a11y_tree_json())
+        .unwrap();
+    for text in [
+        "first part",
+        "a heading",
+        "an item",
+        "a quote",
+        "some code",
+        "a cell",
+    ] {
+        // As label and as value: Windows needs the value of a text.
+        let wanted = if text == "some code" { 1 } else { 2 };
+        assert!(tree.matches(text).count() >= wanted, "{text} is missing");
+    }
+}
