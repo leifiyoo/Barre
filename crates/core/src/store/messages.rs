@@ -6,6 +6,7 @@ use sha2::{Digest, Sha256};
 use super::accounts::to_json;
 use super::people::{add_contacts, has_contacts};
 use super::threads::thread_of;
+use super::waiting::apply_waiting;
 use super::{Store, StoreError};
 use crate::protocol::{FolderId, MessageId, Role};
 
@@ -45,6 +46,11 @@ impl Store {
             let (known, key) = find(&step, account, folder, message.uid, message.key)?;
             let id = match known {
                 Some(id) => id,
+                None if let Some(id) = expected(&step, folder, message)? => {
+                    step.prepare_cached("UPDATE message SET key = ?2, size = ?3 WHERE id = ?1")?
+                        .execute(params![id, key, message.size])?;
+                    id
+                }
                 None => {
                     let id = insert(&step, account, message, &key)?;
                     new.push(MessageId(id));
@@ -56,6 +62,7 @@ impl Store {
                 add_contacts(&step, id, &message.headers)?;
             }
         }
+        apply_waiting(&step, folder)?;
         step.commit()?;
         Ok(new)
     }
@@ -79,15 +86,16 @@ impl Store {
                 None => unknown.push(*uid),
             }
         }
+        apply_waiting(&step, folder)?;
         step.commit()?;
         Ok(unknown)
     }
 
     /// In ascending order.
     pub fn uids(&self, folder: FolderId) -> Result<Vec<u32>, StoreError> {
-        let mut all = self
-            .db
-            .prepare_cached("SELECT uid FROM placement WHERE folder = ?1 ORDER BY uid")?;
+        let mut all = self.db.prepare_cached(
+            "SELECT uid FROM placement WHERE folder = ?1 AND uid > 0 ORDER BY uid",
+        )?;
         let all = all.query_map([folder.0], |row| row.get(0))?;
         Ok(all.collect::<Result<_, _>>()?)
     }
@@ -118,6 +126,7 @@ impl Store {
                     flags.deleted
                 ])?;
         }
+        apply_waiting(&step, folder)?;
         step.commit()?;
         Ok(changed > 0)
     }
@@ -148,7 +157,7 @@ fn find(
         return Ok((None, key));
     };
     let mut twin = step.prepare_cached(
-        "SELECT 1 FROM placement WHERE message = ?1 AND folder = ?2 AND uid <> ?3",
+        "SELECT 1 FROM placement WHERE message = ?1 AND folder = ?2 AND uid > 0 AND uid <> ?3",
     )?;
     if !twin.exists(params![id, folder.0, uid])? {
         return Ok((Some(id), key));
@@ -160,6 +169,23 @@ fn find(
         .finalize()
         .into();
     Ok((by_key(step, account, &own)?, own))
+}
+
+/// The message that Barre put into this folder itself, if this is the one. The
+/// server can give it another time of arrival.
+fn expected(
+    step: &Transaction<'_>,
+    folder: FolderId,
+    message: &NewMessage,
+) -> Result<Option<i64>, StoreError> {
+    let mut one = step.prepare_cached(
+        "SELECT m.id FROM placement p JOIN message m ON m.id = p.message
+        WHERE p.folder = ?1 AND p.uid < 0 AND m.message_id = ?2",
+    )?;
+    let found = one.query_row(params![folder.0, message.headers.message_id], |row| {
+        row.get(0)
+    });
+    Ok(found.optional()?)
 }
 
 fn by_key(
@@ -224,6 +250,9 @@ fn put(
     message: i64,
     flags: Flags,
 ) -> Result<(), StoreError> {
+    // The server confirms what Barre did.
+    step.prepare_cached("DELETE FROM placement WHERE folder = ?1 AND message = ?2 AND uid < 0")?
+        .execute([folder.0, message])?;
     step.prepare_cached(
         "INSERT OR REPLACE INTO placement(
             folder, uid, message, date, seen, flagged, answered, draft, deleted

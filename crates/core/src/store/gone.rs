@@ -19,8 +19,10 @@ impl Store {
 
     /// Forgets what is in a folder, because its UIDs mean other messages now.
     pub fn clear_folder(&self, folder: FolderId) -> Result<(), StoreError> {
-        self.db
-            .execute("DELETE FROM placement WHERE folder = ?1", [folder.0])?;
+        self.db.execute(
+            "DELETE FROM placement WHERE folder = ?1 AND uid > 0",
+            [folder.0],
+        )?;
         Ok(())
     }
 
@@ -34,7 +36,8 @@ impl Store {
     /// Deletes messages that were in no folder the last time either. Once is not
     /// enough: a message can move into a folder that was read a moment before.
     pub fn sweep_messages(&mut self, account: AccountId) -> Result<Vec<MessageId>, StoreError> {
-        const NOWHERE: &str = "NOT EXISTS (SELECT 1 FROM placement WHERE message = message.id)";
+        const NOWHERE: &str = "(NOT EXISTS (SELECT 1 FROM placement WHERE message = message.id)
+            AND NOT EXISTS (SELECT 1 FROM outgoing WHERE message = message.id))";
         let step = self.db.transaction()?;
         let gone: Vec<_> = step
             .prepare(&format!(

@@ -1,6 +1,6 @@
 /// One entry for each version of the database. Released entries never change:
 /// a later version adds a new one at the end.
-pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER];
+pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER, WRITING];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
 /// named by it, so an old file could otherwise turn up under a new message.
@@ -134,4 +134,41 @@ ALTER TABLE message ADD COLUMN lost INTEGER NOT NULL DEFAULT 0;
 const USER: &str = "
 ALTER TABLE account ADD COLUMN user TEXT NOT NULL DEFAULT '';
 UPDATE account SET user = coalesce((SELECT user FROM login WHERE account = account.id), address);
+";
+
+/// What the user wrote and did, and the server does not know yet.
+const WRITING: &str = "
+-- A change to one message in one folder.
+CREATE TABLE action(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    message INTEGER NOT NULL REFERENCES message ON DELETE CASCADE,
+    folder INTEGER NOT NULL REFERENCES folder ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    is_on INTEGER NOT NULL DEFAULT 1,
+    target INTEGER REFERENCES folder ON DELETE CASCADE,
+    due INTEGER NOT NULL DEFAULT 0,
+    -- The server was asked and has not answered.
+    doing INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX action_message ON action(message);
+CREATE INDEX action_folder ON action(folder);
+
+-- What a mail of the user has besides its file.
+CREATE TABLE written(
+    message INTEGER PRIMARY KEY REFERENCES message ON DELETE CASCADE,
+    -- All recipients as they were typed.
+    people TEXT NOT NULL,
+    -- The composer it comes from.
+    ticket INTEGER
+);
+
+CREATE TABLE outgoing(
+    message INTEGER PRIMARY KEY REFERENCES message ON DELETE CASCADE,
+    state TEXT NOT NULL,
+    due INTEGER NOT NULL,
+    tries INTEGER NOT NULL DEFAULT 0,
+    reason TEXT NOT NULL DEFAULT '',
+    -- The draft that goes when this is sent.
+    replaces INTEGER REFERENCES message ON DELETE SET NULL
+);
 ";

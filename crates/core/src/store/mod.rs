@@ -1,6 +1,7 @@
 //! The encrypted mail database.
 
 mod accounts;
+mod actions;
 mod bodies;
 mod error;
 mod files;
@@ -19,14 +20,17 @@ mod settings;
 #[cfg(test)]
 mod tests;
 mod threads;
+mod waiting;
 
 pub use accounts::{NewStoredAccount, StoredLogin};
+pub use actions::{Moved, Moves, Target};
 pub use bodies::{BodyState, Location, MessageFacts};
 pub use error::StoreError;
 pub use files::MailFiles;
 pub use folders::{FolderPlace, SyncState};
 pub use key::DbKey;
 pub use messages::{MessageKey, NewMessage};
+pub use waiting::{Affected, Change, Waiting};
 
 use std::fs;
 use std::path::Path;

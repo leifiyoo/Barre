@@ -1,0 +1,269 @@
+//! What the user did to stored messages and the server does not know yet.
+//!
+//! Each change shows at once. A placement with a negative UID is one that the
+//! server has not confirmed. One that the message leaves counts as deleted
+//! until the server did it.
+
+use rusqlite::{OptionalExtension, Transaction, params};
+
+use super::accounts::to_json;
+use super::waiting::restore;
+use super::{Store, StoreError};
+use crate::protocol::{Flag, FolderId, MessageId, Role};
+
+/// A message that went from one folder to another.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Moved {
+    pub message: MessageId,
+    pub from: FolderId,
+    pub to: FolderId,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Target {
+    Folder(FolderId),
+    /// The folder of the account that is used for this.
+    Role(Role),
+}
+
+/// What became of the messages that should move.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Moves {
+    pub moved: Vec<Moved>,
+    /// Some belong to an account without such a folder.
+    pub without_folder: bool,
+}
+
+impl Store {
+    /// Sets a flag wherever the messages are.
+    pub fn flag(&mut self, ids: &[MessageId], flag: Flag, on: bool) -> Result<(), StoreError> {
+        let (kind, column) = names(flag);
+        let step = self.db.transaction()?;
+        for id in ids {
+            let places: Vec<i64> = step
+                .prepare_cached(&format!(
+                    "SELECT folder FROM placement WHERE message = ?1 AND {column} <> ?2"
+                ))?
+                .query_map(params![id.0, on], |row| row.get(0))?
+                .collect::<Result<_, _>>()?;
+            step.prepare_cached(&format!(
+                "UPDATE placement SET {column} = ?2 WHERE message = ?1"
+            ))?
+            .execute(params![id.0, on])?;
+            for folder in places {
+                // There and back is nothing.
+                let taken_back = step
+                    .prepare_cached(
+                        "DELETE FROM action
+                        WHERE message = ?1 AND folder = ?2 AND kind = ?3 AND doing = 0",
+                    )?
+                    .execute(params![id.0, folder, kind])?;
+                if taken_back == 0 {
+                    step.prepare_cached(
+                        "INSERT INTO action(message, folder, kind, is_on) VALUES (?1, ?2, ?3, ?4)",
+                    )?
+                    .execute(params![id.0, folder, kind, on])?;
+                }
+            }
+        }
+        Ok(step.commit()?)
+    }
+
+    /// Moves messages out of the folder that the user sees them in: `shown`, or
+    /// the inbox.
+    pub fn shift(
+        &mut self,
+        ids: &[MessageId],
+        shown: Option<FolderId>,
+        target: Target,
+    ) -> Result<Moves, StoreError> {
+        let step = self.db.transaction()?;
+        let mut moves = Moves::default();
+        for id in ids {
+            let Some((from, account)) = shown_in(&step, *id, shown)? else {
+                continue;
+            };
+            let Some(to) = folder_for(&step, account, target)? else {
+                moves.without_folder = true;
+                continue;
+            };
+            if from != to {
+                let moved = Moved {
+                    message: *id,
+                    from,
+                    to,
+                };
+                shift(&step, moved)?;
+                moves.moved.push(moved);
+            }
+        }
+        step.commit()?;
+        Ok(moves)
+    }
+
+    /// Takes a move back, or moves back what the server moved already.
+    pub fn shift_back(&mut self, moved: &[Moved]) -> Result<(), StoreError> {
+        let step = self.db.transaction()?;
+        for one in moved {
+            let waiting: Option<i64> = step
+                .prepare_cached(
+                    "SELECT id FROM action WHERE message = ?1 AND folder = ?2 AND target = ?3
+                        AND doing = 0 ORDER BY id DESC LIMIT 1",
+                )?
+                .query_row(params![one.message.0, one.from.0, one.to.0], |row| {
+                    row.get(0)
+                })
+                .optional()?;
+            match waiting {
+                Some(action) => restore(&step, action)?,
+                None => shift(
+                    &step,
+                    Moved {
+                        message: one.message,
+                        from: one.to,
+                        to: one.from,
+                    },
+                )?,
+            }
+        }
+        Ok(step.commit()?)
+    }
+
+    /// Deletes messages for good, out of one folder.
+    pub fn remove_messages(
+        &mut self,
+        ids: &[MessageId],
+        folder: FolderId,
+    ) -> Result<(), StoreError> {
+        let step = self.db.transaction()?;
+        for id in ids {
+            remove(&step, id.0, folder.0)?;
+        }
+        Ok(step.commit()?)
+    }
+
+    /// Which of the messages are in a folder with this role.
+    pub fn with_role(
+        &self,
+        ids: &[MessageId],
+        role: Role,
+    ) -> Result<Vec<(MessageId, FolderId)>, StoreError> {
+        let mut one = self.db.prepare_cached(
+            "SELECT p.folder FROM placement p JOIN folder f ON f.id = p.folder
+            WHERE p.message = ?1 AND p.deleted = 0 AND f.role = ?2",
+        )?;
+        let role = to_json(&role)?;
+        let mut found = Vec::new();
+        for id in ids {
+            let folder = one.query_row(params![id.0, role], |row| row.get(0));
+            found.extend(folder.optional()?.map(|folder| (*id, FolderId(folder))));
+        }
+        Ok(found)
+    }
+}
+
+/// Puts a message into a folder before the server did.
+pub(super) fn place_before(
+    step: &Transaction<'_>,
+    message: i64,
+    folder: i64,
+    like: Option<i64>,
+) -> Result<(), StoreError> {
+    step.prepare_cached(
+        "INSERT INTO placement(folder, uid, message, date, seen, flagged, answered, draft, deleted)
+        SELECT ?2, min(0, (SELECT coalesce(min(uid), 0) FROM placement WHERE folder = ?2)) - 1,
+            m.id, m.date, coalesce(p.seen, 1), coalesce(p.flagged, 0), coalesce(p.answered, 0),
+            coalesce(p.draft, 0), 0
+        FROM message m LEFT JOIN placement p ON p.message = m.id AND p.folder = ?3
+        WHERE m.id = ?1
+            AND NOT EXISTS (SELECT 1 FROM placement
+                WHERE message = ?1 AND folder = ?2 AND deleted = 0)
+        LIMIT 1",
+    )?
+    .execute(params![message, folder, like])?;
+    Ok(())
+}
+
+/// Takes a message out of a folder for good. If only this computer has it there,
+/// nobody else has to know.
+pub(super) fn remove(step: &Transaction<'_>, message: i64, folder: i64) -> Result<(), StoreError> {
+    let uploading = "SELECT 1 FROM action
+        WHERE message = ?1 AND folder = ?2 AND kind = 'Append' AND doing = 1";
+    let known = "SELECT 1 FROM placement WHERE message = ?1 AND folder = ?2 AND uid > 0";
+    let there = step.prepare_cached(uploading)?.exists([message, folder])?
+        || step.prepare_cached(known)?.exists([message, folder])?;
+    step.prepare_cached("DELETE FROM action WHERE message = ?1 AND folder = ?2 AND doing = 0")?
+        .execute([message, folder])?;
+    if !there {
+        step.prepare_cached("DELETE FROM placement WHERE message = ?1 AND folder = ?2")?
+            .execute([message, folder])?;
+        return Ok(());
+    }
+    step.prepare_cached("UPDATE placement SET deleted = 1 WHERE message = ?1 AND folder = ?2")?
+        .execute([message, folder])?;
+    step.prepare_cached("INSERT INTO action(message, folder, kind) VALUES (?1, ?2, 'Remove')")?
+        .execute([message, folder])?;
+    Ok(())
+}
+
+fn shift(step: &Transaction<'_>, moved: Moved) -> Result<(), StoreError> {
+    let (message, from, to) = (moved.message.0, moved.from.0, moved.to.0);
+    place_before(step, message, to, Some(from))?;
+    step.prepare_cached("UPDATE placement SET deleted = 1 WHERE message = ?1 AND folder = ?2")?
+        .execute([message, from])?;
+    // A draft has to be there before it can move.
+    step.prepare_cached("UPDATE action SET due = 0 WHERE message = ?1")?
+        .execute([message])?;
+    step.prepare_cached(
+        "INSERT INTO action(message, folder, kind, target) VALUES (?1, ?2, 'Move', ?3)",
+    )?
+    .execute([message, from, to])?;
+    Ok(())
+}
+
+/// The folder that the user means, and its account.
+fn shown_in(
+    step: &Transaction<'_>,
+    id: MessageId,
+    shown: Option<FolderId>,
+) -> Result<Option<(FolderId, i64)>, StoreError> {
+    let mut one = step.prepare_cached(
+        "SELECT f.id, f.account FROM placement p JOIN folder f ON f.id = p.folder
+        WHERE p.message = ?1 AND p.deleted = 0
+        ORDER BY f.id IS NOT ?2, f.role IS NOT '\"Inbox\"', f.role IS '\"All\"', f.id LIMIT 1",
+    )?;
+    let place = one.query_row(params![id.0, shown.map(|folder| folder.0)], |row| {
+        Ok((FolderId(row.get(0)?), row.get(1)?))
+    });
+    Ok(place.optional()?)
+}
+
+fn folder_for(
+    step: &Transaction<'_>,
+    account: i64,
+    target: Target,
+) -> Result<Option<FolderId>, StoreError> {
+    let found = match target {
+        Target::Folder(id) => step
+            .prepare_cached("SELECT id FROM folder WHERE account = ?1 AND id = ?2")?
+            .query_row([account, id.0], |row| row.get(0)),
+        // Gmail has no archive. A mail without a label is only in "All mail".
+        Target::Role(role) => step
+            .prepare_cached(
+                "SELECT id FROM folder
+                WHERE account = ?1 AND (role = ?2 OR (?2 = '\"Archive\"' AND role = '\"All\"'))
+                ORDER BY role <> ?2 LIMIT 1",
+            )?
+            .query_row(params![account, to_json(&role)?], |row| row.get(0)),
+    };
+    Ok(found.optional()?.map(FolderId))
+}
+
+/// What an action and the column of a flag are called.
+fn names(flag: Flag) -> (&'static str, &'static str) {
+    match flag {
+        Flag::Seen => ("Seen", "seen"),
+        Flag::Flagged => ("Flagged", "flagged"),
+        Flag::Answered => ("Answered", "answered"),
+    }
+}
