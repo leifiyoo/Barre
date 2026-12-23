@@ -9,7 +9,7 @@ mod spans;
 #[cfg(test)]
 mod tests;
 
-use barre_core::protocol::{Command, Flag, MessageId, Role as FolderRole};
+use barre_core::protocol::{Flag, MessageId, Role as FolderRole};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
@@ -69,7 +69,8 @@ impl ReaderPane {
         self.scroll = ScrollHandle::new();
         let unread = model
             .open
-            .filter(|id| model.row(*id).is_some_and(|row| row.unread));
+            // Without a line nobody knows, and marking it again does no harm.
+            .filter(|id| model.row(*id).is_none_or(|row| row.unread));
         self.mark_read = unread
             .zip(model.settings.mark_read.delay())
             .map(|(id, delay)| {
@@ -77,10 +78,9 @@ impl ReaderPane {
                     cx.background_executor().timer(delay).await;
                     // Fails only when the window is gone.
                     let _ = this.update(cx, |this, cx| {
-                        this.model.read(cx).send(Command::Set {
-                            ids: vec![id],
-                            flag: Flag::Seen,
-                            on: true,
+                        this.model.update(cx, |model, cx| {
+                            model.set(vec![id], Flag::Seen, true);
+                            cx.notify();
                         });
                     });
                 })

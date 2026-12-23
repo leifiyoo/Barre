@@ -13,6 +13,8 @@ use gpui::RenderImage;
 
 use crate::list::Selection;
 
+mod aim;
+
 pub struct Model {
     engine: Arc<dyn Engine>,
     pub accounts: Vec<Account>,
@@ -29,6 +31,8 @@ pub struct Model {
     /// The message in the reader. The content follows a moment later.
     pub open: Option<MessageId>,
     pub opened: Option<Rc<Opened>>,
+    /// Its line as it was when it was opened. The list may not have it.
+    open_row: Option<Row>,
     /// Pictures of the open message only, so the memory is bounded.
     pub pictures: HashMap<String, Arc<RenderImage>>,
     /// The user asked for the remote pictures of the open message.
@@ -61,6 +65,7 @@ impl Model {
             selection: Selection::default(),
             open: None,
             opened: None,
+            open_row: None,
             pictures: HashMap::new(),
             images_wanted: false,
             unused: Vec::new(),
@@ -169,36 +174,13 @@ impl Model {
         self.send(Command::Show(self.view.clone()));
     }
 
-    pub fn open(&mut self, id: MessageId) {
-        if self.open != Some(id) {
-            self.close();
-            self.open = Some(id);
-            self.send(Command::Open(id));
-        }
-    }
-
     pub fn close(&mut self) {
         self.open = None;
         self.opened = None;
+        self.open_row = None;
         self.images_wanted = false;
         self.unused
             .extend(self.pictures.drain().map(|(_, picture)| picture));
-    }
-
-    /// Runs `command` on the marked messages, which leave the list, and opens
-    /// the message after them.
-    pub fn move_selection(&mut self, command: impl FnOnce(Vec<MessageId>) -> Command) {
-        let ids = self.selection.ids(&self.rows);
-        if ids.is_empty() {
-            return;
-        }
-        let was_open = self.open.is_some();
-        let next = self.selection.leave(&self.rows);
-        self.close();
-        self.send(command(ids));
-        if let Some(next) = next.filter(|_| was_open) {
-            self.open(next);
-        }
     }
 
     /// Keeps a picture if its message is still open.
@@ -213,10 +195,6 @@ impl Model {
     /// Pictures that nobody shows any more.
     pub fn take_unused_pictures(&mut self) -> Vec<Arc<RenderImage>> {
         std::mem::take(&mut self.unused)
-    }
-
-    pub fn row(&self, id: MessageId) -> Option<&Row> {
-        self.rows.iter().find(|row| row.id == id)
     }
 
     /// The unread messages of all inboxes.

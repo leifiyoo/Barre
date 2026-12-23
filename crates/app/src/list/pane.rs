@@ -21,7 +21,7 @@ use crate::ui::pill_button;
 use crate::{motion, states};
 
 pub struct ListPane {
-    pub(super) model: Entity<Model>,
+    pub(crate) model: Entity<Model>,
     pub(super) search: Option<Search>,
     pub(super) focus: FocusHandle,
     scroll: UniformListScrollHandle,
@@ -146,16 +146,19 @@ impl ListPane {
     ) {
         window.focus(&self.focus, cx);
         let keys = event.modifiers();
+        if keys.shift || keys.secondary(cx) {
+            return self.mark(id, keys.shift, cx);
+        }
         self.model.update(cx, |model, cx| {
-            let rows = model.rows.clone();
-            if keys.shift {
-                model.selection.shift_click(id, &rows);
-            } else if keys.secondary(cx) {
-                model.selection.ctrl_click(id);
-            } else {
-                model.selection.click(id);
-                model.open(id);
-            }
+            model.open(id);
+            cx.notify();
+        });
+    }
+
+    /// Marks one more row, or with `range` all up to it.
+    pub fn mark(&mut self, id: MessageId, range: bool, cx: &mut Context<Self>) {
+        self.model.update(cx, |model, cx| {
+            model.mark(id, range);
             cx.notify();
         });
     }

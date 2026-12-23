@@ -35,7 +35,7 @@ fn archiving_opens_the_next_message() {
     let mut model = model(DemoState::Normal);
     let first = open_first(&mut model);
     let second = model.rows[1].id;
-    model.move_selection(Command::Archive);
+    model.move_targets(Command::Archive);
     settle(&mut model);
     assert!(model.row(first).is_none());
     assert_eq!(model.open, Some(second));
@@ -46,7 +46,7 @@ fn archiving_opens_the_next_message() {
 #[test]
 fn archiving_nothing_sends_nothing() {
     let mut model = model(DemoState::Normal);
-    model.move_selection(Command::Archive);
+    model.move_targets(Command::Archive);
     settle(&mut model);
     assert_eq!(model.undoable, None);
 }

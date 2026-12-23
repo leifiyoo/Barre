@@ -9,27 +9,27 @@ impl Shell {
         self.list.update(cx, |list, cx| list.step(down, cx));
     }
 
-    fn move_selection(
+    fn move_targets(
         &mut self,
         command: impl FnOnce(Vec<MessageId>) -> Command,
         cx: &mut Context<Self>,
     ) {
         self.model.update(cx, |model, cx| {
-            model.move_selection(command);
+            model.move_targets(command);
             cx.notify();
         });
     }
 
     pub(super) fn on_archive(&mut self, _: &keys::Archive, _: &mut Window, cx: &mut Context<Self>) {
-        self.move_selection(Command::Archive, cx);
+        self.move_targets(Command::Archive, cx);
     }
 
     pub(super) fn on_delete(&mut self, _: &keys::Delete, _: &mut Window, cx: &mut Context<Self>) {
-        self.move_selection(Command::Delete, cx);
+        self.move_targets(Command::Delete, cx);
     }
 
     pub(super) fn on_spam(&mut self, _: &keys::Spam, _: &mut Window, cx: &mut Context<Self>) {
-        self.move_selection(Command::Spam, cx);
+        self.move_targets(Command::Spam, cx);
     }
 
     pub(super) fn on_flag(&mut self, _: &keys::ToggleFlag, _: &mut Window, cx: &mut Context<Self>) {
@@ -40,15 +40,11 @@ impl Shell {
         self.toggle(Flag::Seen, |row| !row.unread, cx);
     }
 
-    /// Sets a flag on all marked messages, or removes it if all have it.
     fn toggle(&mut self, flag: Flag, has: fn(&Row) -> bool, cx: &mut Context<Self>) {
-        let model = self.model.read(cx);
-        let marked = |row: &&Row| model.selection.contains(row.id);
-        let ids = model.selection.ids(&model.rows);
-        if !ids.is_empty() {
-            let on = !model.rows.iter().filter(marked).all(has);
-            model.send(Command::Set { ids, flag, on });
-        }
+        self.model.update(cx, |model, cx| {
+            model.toggle(flag, has);
+            cx.notify();
+        });
     }
 
     pub(super) fn on_undo(&mut self, _: &keys::Undo, window: &mut Window, cx: &mut Context<Self>) {

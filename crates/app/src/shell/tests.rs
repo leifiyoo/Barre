@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use barre_core::protocol::Settings;
+use barre_core::protocol::{MessageId, Row, Settings, View};
 use gpui::{EntityInputHandler, TestAppContext, VisualTestContext, size};
 use gpui_component::Root;
 
@@ -145,4 +145,75 @@ fn every_state_and_size_draws(cx: &mut TestAppContext) {
         let shown = model(&shell, cx, |model| !model.locked);
         assert!(shown, "{name}");
     }
+}
+
+fn open_message(shell: &Entity<Shell>, cx: &mut VisualTestContext, id: MessageId) {
+    shell.update(cx, |shell, cx| {
+        shell.model.update(cx, |model, cx| {
+            model.open(id);
+            cx.notify();
+        });
+    });
+    cx.run_until_parked();
+}
+
+fn show(shell: &Entity<Shell>, cx: &mut VisualTestContext, view: View) -> Vec<Row> {
+    shell.update(cx, |shell, cx| {
+        shell.model.update(cx, |model, cx| {
+            model.show(view);
+            cx.notify();
+        });
+    });
+    cx.run_until_parked();
+    model(shell, cx, |model| model.rows.to_vec())
+}
+
+#[gpui::test]
+fn keys_act_on_the_message_on_screen(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let ids = show(&shell, cx, View::AllInboxes);
+    cx.simulate_keystrokes("j");
+    // The command search opens messages without a click in the list.
+    open_message(&shell, cx, ids[3].id);
+    cx.simulate_keystrokes("e");
+    cx.run_until_parked();
+    model(&shell, cx, |model| {
+        assert!(model.row(ids[0].id).is_some());
+        assert!(model.row(ids[3].id).is_none());
+    });
+}
+
+#[gpui::test]
+fn a_message_outside_the_list_can_be_read_flagged_and_moved(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let inbox = show(&shell, cx, View::AllInboxes);
+    let wanted = |row: &&Row| row.unread && !row.flagged;
+    let id = inbox.iter().find(wanted).unwrap().id;
+    let state = |rows: Vec<Row>| rows.into_iter().find(|row| row.id == id);
+    show(&shell, cx, View::AllSent);
+    open_message(&shell, cx, id);
+    cx.executor().advance_clock(Duration::from_secs(5));
+    cx.simulate_keystrokes("s");
+    let row = state(show(&shell, cx, View::AllInboxes)).unwrap();
+    assert!(!row.unread && row.flagged);
+
+    show(&shell, cx, View::AllSent);
+    open_message(&shell, cx, id);
+    cx.simulate_keystrokes("e");
+    assert!(model(&shell, cx, |model| model.open.is_none()));
+    assert!(state(show(&shell, cx, View::AllInboxes)).is_none());
+}
+
+/// Otherwise the pane would show one message and the keys would move another.
+#[gpui::test]
+fn marking_other_rows_closes_the_message(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_keystrokes("j");
+    let list = shell.read_with(cx, |shell, _| shell.list.clone());
+    list.update(cx, |list, cx| {
+        let rows = list.model.read(cx).rows.clone();
+        list.mark(rows[0].id, false, cx);
+        list.mark(rows[1].id, false, cx);
+    });
+    assert!(model(&shell, cx, |model| model.open.is_none()));
 }
