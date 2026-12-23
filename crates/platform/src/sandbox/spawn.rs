@@ -3,7 +3,7 @@ use std::os::windows::io::{FromRawHandle, OwnedHandle};
 use std::path::Path;
 
 use windows::Win32::Foundation::{HANDLE_FLAG_INHERIT, SetHandleInformation};
-use windows::Win32::Security::SECURITY_CAPABILITIES;
+use windows::Win32::Security::{SECURITY_ATTRIBUTES, SECURITY_CAPABILITIES};
 use windows::Win32::System::Threading::{
     CREATE_SUSPENDED, CREATE_UNICODE_ENVIRONMENT, CreateProcessW, DETACHED_PROCESS,
     DeleteProcThreadAttributeList, EXTENDED_STARTUPINFO_PRESENT, InitializeProcThreadAttributeList,
@@ -18,6 +18,7 @@ use windows::core::{Error, HSTRING, PWSTR, Result};
 use super::container::Container;
 use super::job::Job;
 use super::raw;
+use super::rules::Rules;
 
 /// Things the program does not need, and that attacks like to use. The numbers
 /// are `PROCESS_CREATION_MITIGATION_POLICY_*` from `winbase.h`.
@@ -40,6 +41,10 @@ const MITIGATIONS: u64 = 1 // no code in data
 const LESS_PRIVILEGED: u32 = 1;
 /// `PROCESS_CREATION_CHILD_PROCESS_RESTRICTED`
 const NO_CHILDREN: u32 = 1;
+
+/// Only we and Windows may touch the process. All workers have the same identity,
+/// and by default Windows lets one open the other.
+const OURS_ALONE: &str = "D:P(A;;GA;;;OW)(A;;GA;;;SY)";
 
 pub struct Suspended {
     pub process: OwnedHandle,
@@ -88,6 +93,12 @@ pub fn suspended(
     // In the job from the first moment, not only after the start.
     list.set(PROC_THREAD_ATTRIBUTE_JOB_LIST, &jobs)?;
 
+    let rules = Rules::new(OURS_ALONE)?;
+    let access = SECURITY_ATTRIBUTES {
+        nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
+        lpSecurityDescriptor: rules.pointer().0,
+        bInheritHandle: false.into(),
+    };
     let mut start = STARTUPINFOEXW {
         lpAttributeList: list.pointer(),
         ..Default::default()
@@ -110,8 +121,8 @@ pub fn suspended(
         CreateProcessW(
             &program,
             Some(PWSTR(line.as_mut_ptr())),
-            None,
-            None,
+            Some(&raw const access),
+            Some(&raw const access),
             true,
             EXTENDED_STARTUPINFO_PRESENT
                 | CREATE_SUSPENDED

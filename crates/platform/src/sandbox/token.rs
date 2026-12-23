@@ -4,20 +4,17 @@ use std::ffi::c_void;
 use std::os::windows::io::{FromRawHandle, OwnedHandle};
 
 use windows::Win32::Foundation::HANDLE;
-use windows::Win32::Security::Authorization::{
-    ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
-};
 use windows::Win32::Security::{
     AccessCheck, DuplicateTokenEx, EqualSid, GENERIC_MAPPING, GetTokenInformation, PRIVILEGE_SET,
-    PSECURITY_DESCRIPTOR, PSID, SecurityImpersonation, TOKEN_APPCONTAINER_INFORMATION,
-    TOKEN_DUPLICATE, TOKEN_GROUPS, TOKEN_INFORMATION_CLASS, TOKEN_QUERY, TokenAppContainerSid,
-    TokenCapabilities, TokenImpersonation, TokenIsAppContainer,
+    PSID, SecurityImpersonation, TOKEN_APPCONTAINER_INFORMATION, TOKEN_DUPLICATE, TOKEN_GROUPS,
+    TOKEN_INFORMATION_CLASS, TOKEN_QUERY, TokenAppContainerSid, TokenCapabilities,
+    TokenImpersonation, TokenIsAppContainer,
 };
 use windows::Win32::System::Threading::OpenProcessToken;
-use windows::core::{BOOL, Error, HSTRING, Result};
+use windows::core::{BOOL, Error, Result};
 
-use super::container::Local;
 use super::raw;
+use super::rules::Rules;
 
 /// Every container has this name, unless it is a less privileged one.
 const ALL_PACKAGES: &str = "S-1-15-2-1";
@@ -75,18 +72,7 @@ fn may_open(token: &OwnedHandle, packages: &str) -> Result<bool> {
     }?;
     // SAFETY: The handle is new, valid and owned by nobody else.
     let copy = unsafe { OwnedHandle::from_raw_handle(copy.0) };
-    let rules = HSTRING::from(format!("O:SYG:SYD:(A;;1;;;WD)(A;;1;;;{packages})"));
-    let mut thing = PSECURITY_DESCRIPTOR::default();
-    // SAFETY: The string is valid for the call and `thing` receives the result.
-    unsafe {
-        ConvertStringSecurityDescriptorToSecurityDescriptorW(
-            &rules,
-            SDDL_REVISION_1,
-            &raw mut thing,
-            None,
-        )
-    }?;
-    let _thing = Local(thing.0);
+    let thing = Rules::new(&format!("O:SYG:SYD:(A;;1;;;WD)(A;;1;;;{packages})"))?;
     let mapping = GENERIC_MAPPING {
         GenericRead: 1,
         ..Default::default()
@@ -99,7 +85,7 @@ fn may_open(token: &OwnedHandle, packages: &str) -> Result<bool> {
     // `privileges`.
     unsafe {
         AccessCheck(
-            thing,
+            thing.pointer(),
             raw(&copy),
             1,
             &raw const mapping,

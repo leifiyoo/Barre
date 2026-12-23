@@ -78,14 +78,15 @@ Windows process without network, user files or keyring.
   the next one is shown.
 - A job allows 512 MB and one process, and ends it together with Barre. After 10
   seconds Barre ends it too.
+- Only Barre may open the process. Two workers cannot reach each other.
 - It gets two pipes and none of our environment variables. It can still read the
   files of Windows itself.
 - Barre does not trust the answer: its size, the number of its parts and their
   nesting are limited, and a bitmap must have as many bytes as its size says.
 - If it crashes, that message shows an error and the app keeps running.
 
-`crates/worker/tests/sandbox.rs` proves the limits on Windows. `crates/platform`
-is the only crate with `unsafe` code.
+`crates/worker/tests/sandbox.rs` and `crates/platform/tests/attack.rs` prove the
+limits on Windows. `crates/platform` is the only crate with `unsafe` code.
 
 ### Process
 
