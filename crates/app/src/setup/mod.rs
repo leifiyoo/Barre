@@ -5,7 +5,7 @@ mod servers;
 #[cfg(test)]
 mod tests;
 
-use barre_core::protocol::{Command, NewAccount, NewLogin, Servers};
+use barre_core::protocol::{AccountId, AccountState, Command, NewAccount, NewLogin, Servers};
 use barre_core::secrecy::SecretString;
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -38,6 +38,8 @@ pub struct SetupDone;
 pub struct Setup {
     model: Entity<Model>,
     step: Step,
+    /// The account whose sign-in expired, instead of a new one.
+    again: Option<AccountId>,
     /// There is mail to go back to.
     can_leave: bool,
     address: Entity<InputState>,
@@ -71,6 +73,7 @@ impl Setup {
             _password: None,
             can_leave: !model.read(cx).accounts.is_empty(),
             model,
+            again: None,
             step: Step::Address,
             address,
             password,
@@ -81,6 +84,29 @@ impl Setup {
             error: None,
             _form: None,
         }
+    }
+
+    /// Signs in to an account that is already here.
+    pub fn again(
+        model: Entity<Model>,
+        id: AccountId,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let address = model.read(cx).addresses_of(id).into_iter().next();
+        let address = address.map(|address| address.email).unwrap_or_default();
+        let mut setup = Self::new(model, window, cx);
+        setup.again = Some(id);
+        setup.provider = Provider::of(&address);
+        setup.step = Step::SignIn;
+        setup
+            .address
+            .update(cx, |field, cx| field.set_value(address, window, cx));
+        setup.new_password_field(window, cx);
+        setup
+            .password
+            .update(cx, |field, cx| field.focus(window, cx));
+        setup
     }
 
     /// The main button of the step.
@@ -156,6 +182,10 @@ impl Setup {
             return;
         }
         self.waiting = true;
+        if let Some(id) = self.again {
+            self.model.read(cx).send(Command::SignIn(id, login));
+            return;
+        }
         let address = self.address.read(cx).value().trim().to_owned();
         self.model.read(cx).send(Command::AddAccount(NewAccount {
             address,
@@ -168,7 +198,9 @@ impl Setup {
     pub fn accounts_changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let address = self.address.read(cx).value();
         let model = self.model.read(cx);
-        if !self.waiting || model.account_of(address.trim()).is_none() {
+        let account = model.account_of(address.trim());
+        let ready = account.is_some_and(|account| account.state != AccountState::SignInExpired);
+        if !self.waiting || !ready {
             return;
         }
         self.waiting = false;
@@ -197,6 +229,7 @@ impl Setup {
     /// One step back. Leaves on the first one, if there is mail to go back to.
     pub fn back(&mut self, cx: &mut Context<Self>) {
         match self.step {
+            Step::SignIn if self.again.is_some() => cx.emit(SetupDone),
             Step::SignIn => {
                 self.step = Step::Address;
                 self.with_password = false;
@@ -255,7 +288,7 @@ impl Setup {
                 .icon(Icon::new(IconName::External))
                 .on_click(move |_, _, cx| open_link(page, cx));
             parts.push(create.into_any_element());
-        } else if self.servers.is_none() {
+        } else if self.servers.is_none() && self.again.is_none() {
             let open = Self::quiet_button("servers", "Server settings").on_click(cx.listener(
                 |this, _, window, cx| {
                     let address = this.address.read(cx).value();

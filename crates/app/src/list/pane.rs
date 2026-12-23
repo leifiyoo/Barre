@@ -16,9 +16,9 @@ use super::head::Search;
 use super::leave::{Leaving, gap};
 use super::{row, short_date};
 use crate::model::Model;
-use crate::motion;
 use crate::theme::ActiveLook;
 use crate::ui::pill_button;
+use crate::{motion, states};
 
 pub struct ListPane {
     pub(super) model: Entity<Model>,
@@ -254,25 +254,32 @@ impl ListPane {
 impl Render for ListPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let count = self.model.read(cx).rows.len();
-        v_flex().size_full().child(self.head(cx)).child(
-            div()
-                .id("messages")
-                .role(Role::List)
-                .aria_label("Messages")
-                .flex_1()
-                .min_h_0()
-                .px_2()
-                .map(|place| {
-                    if count == 0 {
-                        return place.child(self.empty(cx));
-                    }
-                    place.child(
-                        uniform_list("rows", count, cx.processor(Self::rows))
-                            .track_scroll(&self.scroll)
-                            .size_full()
-                            .pb(px(12.0)),
-                    )
-                }),
-        )
+        let banners = states::banners(&self.model, cx);
+        let banners = (!banners.is_empty())
+            .then(|| v_flex().flex_none().px_2().pb_2().gap_1().children(banners));
+        v_flex()
+            .size_full()
+            .child(self.head(cx))
+            .children(banners)
+            .child(
+                div()
+                    .id("messages")
+                    .role(Role::List)
+                    .aria_label("Messages")
+                    .flex_1()
+                    .min_h_0()
+                    .px_2()
+                    .map(|place| {
+                        if count == 0 {
+                            return place.child(self.empty(cx));
+                        }
+                        place.child(
+                            uniform_list("rows", count, cx.processor(Self::rows))
+                                .track_scroll(&self.scroll)
+                                .size_full()
+                                .pb(px(12.0)),
+                        )
+                    }),
+            )
     }
 }

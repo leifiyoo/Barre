@@ -196,6 +196,7 @@ impl Render for Shell {
                     .update(cx, |list, cx| list.start_search(window, cx));
             }))
             .on_action(cx.listener(Self::on_toggle_sidebar))
+            .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
             .children(self.error_pill(cx))
     }

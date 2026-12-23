@@ -1,4 +1,4 @@
-use barre_core::protocol::Command;
+use barre_core::protocol::{AccountId, Command};
 use gpui::{
     AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
     Window,
@@ -86,6 +86,20 @@ impl Shell {
         let model = self.model.clone();
         let page = cx.new(|cx| Setup::new(model, window, cx));
         self.show_setup(page, window, cx);
+    }
+
+    pub(super) fn on_sign_in_again(
+        &mut self,
+        again: &keys::SignInAgain,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.shows_mail() {
+            self.put_away_composer(cx);
+            let (model, id) = (self.model.clone(), AccountId(again.account));
+            let page = cx.new(|cx| Setup::again(model, id, window, cx));
+            self.show_setup(page, window, cx);
+        }
     }
 
     fn show_setup(&mut self, page: Entity<Setup>, window: &mut Window, cx: &mut Context<Self>) {

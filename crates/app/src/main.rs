@@ -15,6 +15,7 @@ mod settings;
 mod setup;
 mod shell;
 mod sidebar;
+mod states;
 mod theme;
 mod ui;
 

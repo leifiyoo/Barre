@@ -4,6 +4,7 @@ use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div, px};
 use gpui_component::{Icon, h_flex};
 
 use super::ReaderPane;
+use crate::states::notice;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::pill_button;
 
@@ -83,6 +84,20 @@ impl ReaderPane {
             );
         }
         let model = self.model.read(cx);
+        let failed = model
+            .open
+            .and_then(|id| Some((id, model.failures.get(&id)?)));
+        if let Some((id, reason)) = failed {
+            let retry =
+                pill_button("retry", "Retry").on_click(cx.listener(move |this, _, _, cx| {
+                    this.model.update(cx, |model, cx| {
+                        model.retry(id);
+                        cx.notify();
+                    });
+                }));
+            let text = format!("Not sent. {}", crate::list::one_line(reason));
+            rows.push(notice(text, cx).child(retry).into_any_element());
+        }
         let blocked = !opened.images_allowed && !model.images_wanted;
         if blocked && has_remote_images(&opened.message.body) {
             rows.push(

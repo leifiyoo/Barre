@@ -263,19 +263,27 @@ impl Model {
         })
     }
 
+    /// Sends a message from the outbox again.
+    pub fn retry(&mut self, id: MessageId) {
+        self.failures.remove(&id);
+        self.send(Command::Retry(id));
+    }
+
+    /// The account of the folder on screen. `None` for views of all accounts.
+    pub fn shown_account(&self) -> Option<AccountId> {
+        let View::Folder(id) = &self.view else {
+            return None;
+        };
+        let mut all = self.folders.iter();
+        let found = all.find(|(_, folders)| folders.iter().any(|folder| folder.id == *id));
+        found.map(|(account, _)| *account)
+    }
+
     /// The account that writes new mail: that of the open folder, else the one
     /// from the settings, else the first.
     pub fn writing_account(&self) -> Option<&Account> {
-        let shown = match &self.view {
-            View::Folder(id) => self
-                .folders
-                .iter()
-                .find(|(_, folders)| folders.iter().any(|folder| folder.id == *id))
-                .map(|(account, _)| *account),
-            _ => None,
-        };
         let find = |id: AccountId| self.accounts.iter().find(move |account| account.id == id);
-        shown
+        self.shown_account()
             .and_then(find)
             .or_else(|| self.settings.default_account.and_then(find))
             .or(self.accounts.first())

@@ -54,6 +54,13 @@ pub const SHORTCUTS: [(&str, &str); 19] = [
     ("Close", "Esc"),
 ];
 
+/// Asks for the sign-in of an account that exists.
+#[derive(Clone, PartialEq, gpui::Action)]
+#[action(namespace = barre, no_json)]
+pub struct SignInAgain {
+    pub account: i64,
+}
+
 pub fn bind(cx: &mut App) {
     let letters = Some(LETTERS);
     cx.bind_keys([
