@@ -195,3 +195,29 @@ Decided in milestone 2:
 - The text size of Windows is read once at the start.
 - Screen readers: Windows UI Automation returns the folders, the list and the
   whole text of an open message. Narrator itself was not tried.
+
+Decided in milestone 3:
+
+- The sandbox is a less privileged AppContainer, stricter than a normal one. A
+  normal one could still open sockets and start programs in a trial.
+- `barre-platform` calls Windows directly. The crate `rappct` cannot start a
+  container without capabilities.
+- Windows registers the container once for each user, as `Barre.Worker`, which
+  makes a folder in `AppData\Local\Packages`. Uninstalling removes it
+  (milestone 10).
+- Outside of `Program Files`, Barre adds the right to read `barre-worker.exe` for
+  the container to that file.
+- Each request starts a new process, about 10 ms on the owner's computer.
+- Tracking parameters are removed while a mail is parsed. Changing the setting
+  applies to mails that are parsed afterwards.
+- Only login checks of the account's own provider count, by exact name, and only
+  for the shown sender. A damaged header counts as failed.
+- Link text that ends in `.md` or `.rs` counts as a host, because these are real
+  top-level domains.
+- What is too long ends with "The rest of this message is too long to show.":
+  20,000 tags, 2 MB of text, 3 MB of blocks, 1,000 parts, 24 nested blocks.
+- Pictures over 30 MB or 40 megapixels are refused. Larger ones than 2,000 by
+  8,000 pixels are scaled down.
+- `build` refuses unfinished addresses, and addresses with other than ASCII
+  letters before the `@`. The time zone of a sent mail is UTC, and its id is
+  random with the domain of the sender.

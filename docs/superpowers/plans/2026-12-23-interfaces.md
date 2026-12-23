@@ -184,7 +184,7 @@ or `core` converts. `barre-core` re-exports the `barre-mime` types.
 ## `barre-core::sandbox`
 
 ```rust
-pub struct Worker { /* the running process, if any */ }
+pub struct Worker { /* the program and the time limit */ }
 impl Worker {
     pub fn new(exe: PathBuf) -> Self;
     pub fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError>;
@@ -194,6 +194,7 @@ impl Worker {
 pub enum WorkerError { Start(String), Crashed, TooSlow, TooLarge, Parse(ParseError), Image(ImageError) }
 ```
 
-The calls block, so they never run on the UI thread.
+Each call starts a new process. The calls block, so they never run on the UI
+thread.
 
 `barre-app` knows only `barre-core`. Demo mode is a second `Engine`.
