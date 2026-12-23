@@ -57,6 +57,16 @@ impl Vault {
         self.store.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// Deletes files without a message. The store is free in between, so this
+    /// can run while the window shows mail.
+    pub fn sweep_files(&self) -> Result<(), StoreError> {
+        let stuck = self.files.sweep(|id| self.store().has_message(id))?;
+        if stuck > 0 {
+            crate::log::note(&format!("{stuck} old files could not be deleted"));
+        }
+        Ok(())
+    }
+
     /// Runs something that blocks beside the network tasks.
     pub async fn run<T: Send + 'static>(
         self: &Arc<Self>,

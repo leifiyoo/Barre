@@ -9,7 +9,7 @@ use hkdf::Hkdf;
 use sha2::Sha256;
 use zeroize::Zeroizing;
 
-use super::{DbKey, Store, StoreError};
+use super::{DbKey, StoreError};
 use crate::protocol::MessageId;
 
 /// First byte of a file, so a later format can be told apart.
@@ -89,9 +89,12 @@ impl MailFiles {
 
     /// Deletes all files whose message is gone, and those a crash left half
     /// written. Messages can go in many ways, and no other place has to
-    /// remember their files this way.
-    pub fn sweep(&self, store: &Store) -> Result<usize, StoreError> {
-        let mut gone = 0;
+    /// remember their files this way. Returns how many could not be deleted.
+    pub fn sweep(
+        &self,
+        exists: impl Fn(MessageId) -> Result<bool, StoreError>,
+    ) -> Result<usize, StoreError> {
+        let mut stuck = 0;
         for shard in fs::read_dir(&self.folder)? {
             let shard = shard?.path();
             if !shard.is_dir() {
@@ -101,7 +104,7 @@ impl MailFiles {
                 let file = file?;
                 let path = file.path();
                 let kept = match id_of(&path) {
-                    Some(id) => store.has_message(id)?,
+                    Some(id) => exists(id)?,
                     // It may be on its way right now.
                     None => file
                         .metadata()?
@@ -110,12 +113,11 @@ impl MailFiles {
                         .is_ok_and(|age| age < HOUR),
                 };
                 if !kept {
-                    fs::remove_file(&path)?;
-                    gone += 1;
+                    stuck += usize::from(fs::remove_file(&path).is_err());
                 }
             }
         }
-        Ok(gone)
+        Ok(stuck)
     }
 
     /// A folder with 100,000 files is slow to open, so there are 256.

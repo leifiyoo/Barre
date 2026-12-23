@@ -227,17 +227,23 @@ fn files_go_with_their_message() {
         files.write(*id, b"mail").unwrap();
     }
     let half = fs::File::create(dir.path().join("mail/01/1.new")).unwrap();
-    assert_eq!(files.sweep(&store).unwrap(), 0);
+    let sweep = |store: &Store| files.sweep(|id| store.has_message(id)).unwrap();
+    assert_eq!(sweep(&store), 0);
+    assert!(dir.path().join("mail/01/1.new").exists());
     half.set_modified(std::time::SystemTime::now() - Duration::from_secs(4_000))
         .unwrap();
     drop(half);
     store.remove_uids(inbox, &[1]).unwrap();
-    store.sweep_messages(account).unwrap();
-    assert_eq!(files.sweep(&store).unwrap(), 2);
+    for _ in 0..2 {
+        store.sweep_messages(account).unwrap();
+    }
+    assert_eq!(sweep(&store), 0);
+    assert!(!dir.path().join("mail/01/1.new").exists());
     assert!(files.read(ids[0]).unwrap().is_none());
     assert!(files.read(ids[1]).unwrap().is_some());
     store.remove_account(account).unwrap();
-    assert_eq!(files.sweep(&store).unwrap(), 1);
+    assert_eq!(sweep(&store), 0);
+    assert!(files.read(ids[1]).unwrap().is_none());
 }
 
 /// Somebody who got the same mail can send a copy with other content first.

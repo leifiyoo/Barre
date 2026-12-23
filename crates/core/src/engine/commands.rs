@@ -85,10 +85,8 @@ impl<C: Connect> Core<C> {
         self.stop(id);
         self.problems.remove(&id);
         self.write(move |views| {
-            let store = views.store();
-            store.remove_account(id)?;
-            views.files.sweep(&store)?;
-            Ok(())
+            views.store().remove_account(id)?;
+            Ok(views.sweep_files()?)
         })
         .await;
         self.tell_offline();

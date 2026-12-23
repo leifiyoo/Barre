@@ -104,6 +104,7 @@ impl<C: Connect> Core<C> {
         self.refresh().await;
         self.start_all().await;
         self.refresh().await;
+        self.clean_up();
         loop {
             let refresh_at = self.refresh_at;
             tokio::select! {
@@ -117,6 +118,17 @@ impl<C: Connect> Core<C> {
                 Ok(report) = self.heard.recv() => self.hear(report).await,
             }
         }
+    }
+
+    /// Not before the first list is shown: with many files it takes a while.
+    fn clean_up(&self) {
+        let views = self.views.clone();
+        // It ends by itself, or with the runtime.
+        drop(tokio::task::spawn_blocking(move || {
+            if let Err(error) = views.sweep_files() {
+                log::note(&log::describe(&error.into()));
+            }
+        }));
     }
 
     pub fn emit(&self, event: Event) {
@@ -277,7 +289,6 @@ fn open(
     let settings = store.settings()?;
     store.forget_tries()?;
     let vault = Vault::new(store, files()?, reader.clone());
-    vault.files.sweep(&vault.store())?;
     let views = Vault::new(again, files()?, reader);
     Ok((Arc::new(vault), Arc::new(views), settings))
 }

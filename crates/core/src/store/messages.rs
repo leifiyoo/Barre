@@ -140,7 +140,7 @@ impl Store {
         Ok(())
     }
 
-    pub(super) fn has_message(&self, id: MessageId) -> Result<bool, StoreError> {
+    pub fn has_message(&self, id: MessageId) -> Result<bool, StoreError> {
         let mut one = self
             .db
             .prepare_cached("SELECT 1 FROM message WHERE id = ?1")?;
