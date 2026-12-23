@@ -1,7 +1,9 @@
+use serde::{Deserialize, Serialize};
+
 use crate::Address;
 
 /// A mail that is being written.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Draft {
     pub from: Address,
     pub to: Vec<Address>,
@@ -16,7 +18,7 @@ pub struct Draft {
     pub files: Vec<DraftFile>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DraftFile {
     pub name: String,
     pub mime: String,

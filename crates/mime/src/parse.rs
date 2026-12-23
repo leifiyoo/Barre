@@ -1,0 +1,49 @@
+use mail_parser::MessageParser;
+use serde::{Deserialize, Serialize};
+use thiserror::Error;
+
+use crate::{Message, headers};
+
+/// Providers accept at most 50 MB. With its frame it still fits into 64 MiB.
+pub const LARGEST_MAIL: usize = 60 * 1024 * 1024;
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ParseOptions {
+    /// The name of the account's own provider in `Authentication-Results`.
+    pub trusted_authserv: Option<String>,
+    /// Remove what marketing tools add to links to recognize the reader.
+    pub strip_tracking: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error, Serialize, Deserialize)]
+pub enum ParseError {
+    #[error("This message is too large to show.")]
+    TooLarge,
+    #[error("This message is damaged.")]
+    Damaged,
+    #[error("This file is not in the message.")]
+    NoSuchPart,
+}
+
+pub fn parse(raw: &[u8], options: &ParseOptions) -> Result<Message, ParseError> {
+    let mail = read(raw)?;
+    Ok(Message {
+        headers: headers::read(&mail.headers(), options.trusted_authserv.as_deref()),
+        ..Message::default()
+    })
+}
+
+/// Splits the mail into its parts. The limits are far above any honest mail and
+/// keep a hostile one from filling the memory.
+fn read(raw: &[u8]) -> Result<mail_parser::Message<'_>, ParseError> {
+    if raw.len() > LARGEST_MAIL {
+        return Err(ParseError::TooLarge);
+    }
+    let parser = MessageParser::new()
+        .max_depth(32)
+        .max_parts(1_000)
+        .max_headers(10_000)
+        .max_header_size(512 * 1024)
+        .max_header_values(20_000);
+    parser.parse(raw).ok_or(ParseError::Damaged)
+}

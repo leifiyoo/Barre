@@ -1,10 +1,16 @@
-//! What a mail looks like after parsing. Reading and writing mail comes in
-//! milestone 3.
+//! Reads raw mail into plain blocks and builds new mail.
+//!
+//! Everything here sees text and files from strangers. Only `barre-worker` runs
+//! the reading part.
 
+mod auth;
 mod body;
 mod draft;
 mod headers;
 mod name;
+mod parse;
+mod text;
+mod unsubscribe;
 
 pub use body::{
     Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, Message, Risk, Span, TableRow,
@@ -12,3 +18,4 @@ pub use body::{
 pub use draft::{Draft, DraftFile};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
 pub use name::{is_bidi_control, name_risk, safe_file_name};
+pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, parse};

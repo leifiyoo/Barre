@@ -1,7 +1,9 @@
+use serde::{Deserialize, Serialize};
+
 use crate::Headers;
 
 /// A parsed mail. The body is plain blocks: no HTML gets past the parser.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Message {
     pub headers: Headers,
     pub body: Vec<Block>,
@@ -10,7 +12,7 @@ pub struct Message {
     pub attachments: Vec<Attachment>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum Block {
     Paragraph(Vec<Span>),
     /// Level 1 to 6.
@@ -30,7 +32,7 @@ pub enum Block {
 pub type TableRow = Vec<Vec<Block>>;
 
 /// A run of text with one look.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Span {
     pub text: String,
     pub bold: bool,
@@ -50,7 +52,7 @@ impl Span {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Link {
     pub url: String,
     /// The host the link really leads to.
@@ -59,7 +61,7 @@ pub struct Link {
 }
 
 /// Why a link needs a second look before it is opened.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LinkWarning {
     /// The text shows another host than the link opens.
     TextNamesOtherHost,
@@ -69,7 +71,7 @@ pub enum LinkWarning {
     IpAddress,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ImageRef {
     /// Part of the mail itself.
     Inline { part: u32 },
@@ -77,7 +79,7 @@ pub enum ImageRef {
     Remote { url: String, alt: String },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Attachment {
     pub part: u32,
     pub name: String,
@@ -86,7 +88,7 @@ pub struct Attachment {
     pub risk: Risk,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Risk {
     Normal,
     /// Windows would run it.
@@ -94,7 +96,7 @@ pub enum Risk {
 }
 
 /// A decoded picture, four bytes per pixel.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Bitmap {
     pub width: u32,
     pub height: u32,
