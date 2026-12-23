@@ -12,6 +12,7 @@ use super::page::{change, heading, picker, quiet, row, switch};
 use crate::keys::SHORTCUTS;
 use crate::lock::PassphraseForm;
 use crate::model::Model;
+use crate::places;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{icon_button, pill_button};
 
@@ -185,6 +186,14 @@ pub fn shortcuts(cx: &App) -> AnyElement {
         row(*name, h_flex().gap_1().children(keys), cx).min_h(look.size(34.0))
     });
     v_flex().children(all).into_any_element()
+}
+
+/// `None` if there is no log, as in the demo.
+pub fn log_folder(cx: &App) -> Option<AnyElement> {
+    let folder = places::log().filter(|folder| folder.is_dir())?;
+    let open =
+        pill_button("log-folder", "Open").on_click(move |_, _, cx| cx.open_with_system(&folder));
+    Some(row("Log folder", open, cx).into_any_element())
 }
 
 pub fn licenses(cx: &App) -> AnyElement {
