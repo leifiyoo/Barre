@@ -1,6 +1,6 @@
 # Barre design spec
 
-Date: 2026-12-23. Status: proposed, waiting for approval. "Barre" is a working
+Date: 2026-12-23. Status: approved, being built. "Barre" is a working
 name.
 
 ## Intent
@@ -115,7 +115,9 @@ GPUI cannot render HTML.
 1. Everything on plain GPUI. A good text editor is months of work.
 2. **Own primitives, plus `gpui-component` for text input and the composer.**
    **Picked.** Checked: `gpui-component` 1.1.0 and `gpui` 0.3.0 build together
-   and open a window. Umlauts and input methods are not tested yet.
+   and open a window. Umlauts and Japanese characters sent to the real window
+   arrive in the text field. Input method composition passes a test at GPUI's
+   input interface. It has not been tried with a real input method yet.
 
 ## Architecture
 
