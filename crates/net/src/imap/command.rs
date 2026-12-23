@@ -4,6 +4,11 @@
 //! after a good answer, a refusal and a lost connection. Here every command ends
 //! with the verdict of the server or with an error.
 
+use std::future::poll_fn;
+use std::io;
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::pin::pin;
+use std::task::Poll;
 use std::time::Duration;
 
 use async_imap::imap_proto::{Outcome, RequestId, Response, ResponseCode, Status};
@@ -33,10 +38,11 @@ impl Limit {
         bytes: 64 * 1024 * 1024,
         time: Duration::from_secs(300),
     };
-    /// One message of 50 MB and the words around it.
+    /// A part of a message. A server that does not know parts sends all of it,
+    /// up to 50 MB and the words around it.
     pub(super) const MESSAGE: Self = Self {
         bytes: 50 * 1024 * 1024 + 64 * 1024,
-        time: Duration::from_secs(900),
+        time: Duration::from_secs(600),
     };
 }
 
@@ -72,7 +78,7 @@ impl ImapSession {
         let command = format!("{command} {{{}}}", content.len());
         let talk = async {
             let tag = self.session.run_command(&command).await.map_err(convert)?;
-            if let Some(refused) = self.wait_for_go(&tag).await? {
+            if let Some(refused) = self.wait_for_go(&tag, each).await? {
                 return Err(refused);
             }
             let stream = self.session.get_mut();
@@ -113,8 +119,7 @@ impl ImapSession {
         each: Reader<'_>,
     ) -> Result<(), NetError> {
         loop {
-            let answer = self.session.read_response().await?;
-            let answer = answer.ok_or(NetError::Unreachable)?;
+            let answer = guarded(self.session.read_response()).await?;
             match answer.parsed() {
                 Response::Done {
                     tag: done,
@@ -135,10 +140,10 @@ impl ImapSession {
     pub(super) async fn wait_for_go(
         &mut self,
         tag: &RequestId,
+        each: Reader<'_>,
     ) -> Result<Option<NetError>, NetError> {
         loop {
-            let answer = self.session.read_response().await?;
-            let answer = answer.ok_or(NetError::Unreachable)?;
+            let answer = guarded(self.session.read_response()).await?;
             match answer.parsed() {
                 Response::Continue(_) => return Ok(None),
                 Response::Done {
@@ -149,10 +154,26 @@ impl ImapSession {
                     let refusal = verdict(status, outcome).err();
                     return Ok(Some(refusal.unwrap_or(NetError::Protocol)));
                 }
-                _ => {}
+                other => each(other),
             }
         }
     }
+}
+
+/// Waits for the next answer. The parser panics on some that no good server
+/// gives, and that must end only this connection.
+pub(super) async fn guarded<T>(
+    reading: impl Future<Output = io::Result<Option<T>>>,
+) -> Result<T, NetError> {
+    let mut reading = pin!(reading);
+    let answer = poll_fn(|context| {
+        let step = AssertUnwindSafe(|| reading.as_mut().poll(context));
+        catch_unwind(step).unwrap_or_else(|_| {
+            let broken = io::ErrorKind::InvalidData;
+            Poll::Ready(Err(broken.into()))
+        })
+    });
+    answer.await?.ok_or(NetError::Unreachable)
 }
 
 fn verdict(status: &Status, outcome: &Outcome<'_>) -> Result<(), NetError> {

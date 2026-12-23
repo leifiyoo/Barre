@@ -139,8 +139,13 @@ pub async fn talk(
         }
         let line = line.trim_end();
         if line == "DONE" {
+            // What the server still has to say. Nothing without a rule.
+            let news = match script.answer("", "DONE") {
+                Answer::Text(news) if news.starts_with('*') => news,
+                _ => String::new(),
+            };
             client
-                .write_all(format!("{idle} OK done\r\n").as_bytes())
+                .write_all(format!("{news}{idle} OK done\r\n").as_bytes())
                 .await?;
             client.flush().await?;
             continue;

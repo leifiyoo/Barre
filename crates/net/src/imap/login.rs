@@ -7,7 +7,7 @@ use secrecy::{ExposeSecret, SecretString};
 use tokio::time::timeout;
 use zeroize::Zeroizing;
 
-use super::command::{Limit, convert};
+use super::command::{Limit, convert, guarded};
 use super::{Abilities, ImapSession, Stream};
 use crate::metered::Metered;
 use crate::{FolderState, Login, NetError, Security, Server, open};
@@ -52,7 +52,7 @@ pub async fn connect(server: &Server, login: &Login) -> Result<ImapSession, NetE
 }
 
 async fn greeting(client: &mut Client<Stream>) -> Result<(), NetError> {
-    let answer = client.read_response().await?.ok_or(NetError::Unreachable)?;
+    let answer = guarded(client.read_response()).await?;
     match answer.parsed() {
         Response::Data { status, .. } if *status == Status::Ok => Ok(()),
         Response::Data { status, .. } if *status == Status::Bye => Err(NetError::Unreachable),
