@@ -242,3 +242,14 @@ fn a_message_is_deleted_for_good_only_out_of_the_trash() {
         [(ids[0], trash)]
     );
 }
+
+#[test]
+fn a_message_comes_back_if_the_folder_it_moved_to_is_gone() {
+    let (_dir, mut store, account, [inbox, ..]) = mailbox();
+    let ids = store.upsert_headers(inbox, &[new(1, "one")]).unwrap();
+    store.shift(&ids, None, ARCHIVE).unwrap();
+    assert_eq!(subjects(&store, inbox), [""; 0]);
+    let left = super::accounts::remote("INBOX", Some(barre_net::Role::Inbox));
+    store.set_folders(account, &[left]).unwrap();
+    assert_eq!(subjects(&store, inbox), ["one"]);
+}

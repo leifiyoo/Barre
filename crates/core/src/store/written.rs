@@ -135,7 +135,7 @@ pub(super) fn folder_of(
 
 /// A new account has no folders yet, and some servers have none for drafts. What
 /// the user wrote stays on this computer then, in a folder without a path.
-fn drafts_folder(step: &Transaction<'_>, message: i64) -> Result<i64, StoreError> {
+pub(super) fn drafts_folder(step: &Transaction<'_>, message: i64) -> Result<i64, StoreError> {
     if let Some(folder) = folder_of(step, message, Role::Drafts)? {
         return Ok(folder);
     }

@@ -15,6 +15,7 @@ mod messages;
 mod migrate;
 mod outgoing;
 mod people;
+mod rescue;
 mod rows;
 mod schema;
 mod search;

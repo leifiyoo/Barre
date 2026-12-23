@@ -4,6 +4,7 @@ use barre_net::RemoteFolder;
 use rusqlite::{OptionalExtension, params};
 
 use super::accounts::{from_json, to_json};
+use super::rescue::end_folders;
 use super::written::settle_drafts;
 use super::{Store, StoreError};
 use crate::protocol::{AccountId, Folder, FolderId, Role};
@@ -28,8 +29,8 @@ pub struct SyncState {
 }
 
 impl Store {
-    /// Takes over the folders of the server. One that is gone there is deleted
-    /// here, with what was only in it.
+    /// Takes over the folders of the server. One that is gone there goes here
+    /// too, but nothing that only this computer has.
     pub fn set_folders(
         &mut self,
         account: AccountId,
@@ -59,15 +60,10 @@ impl Store {
                 ],
             )?;
         }
-        settle_drafts(&step, account)?;
         // The folder for drafts that only this computer has.
         known.remove("");
-        for path in known {
-            step.execute(
-                "DELETE FROM folder WHERE account = ?1 AND path = ?2",
-                params![account.0, path],
-            )?;
-        }
+        end_folders(&step, account, known)?;
+        settle_drafts(&step, account)?;
         Ok(step.commit()?)
     }
 

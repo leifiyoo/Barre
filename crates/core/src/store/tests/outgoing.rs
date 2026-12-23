@@ -216,3 +216,48 @@ fn a_draft_can_stay_on_this_computer() {
     store.drop_unconfirmed(drafts).unwrap();
     assert_eq!(subjects(&store, &View::Folder(drafts)), ["Draft"]);
 }
+
+/// The server renamed or dropped a folder. What only this computer has is not
+/// lost with it.
+#[test]
+fn mail_that_no_server_has_survives_the_end_of_its_folder() {
+    let remote = |path: &str, role| super::accounts::remote(path, Some(role));
+    for drafts_now in [None, Some("Entwürfe")] {
+        let (_dir, mut store, account, _) = with_drafts();
+        for (subject, due) in [("Offline", Some(NOW)), ("Whose?", None)] {
+            let id = write(&mut store, account, subject);
+            store.place_draft(id, due).unwrap();
+        }
+        let id = send(&mut store, account, "Copy");
+        store.begin_sending(id).unwrap();
+        store.sent(id, Copy::Ours).unwrap();
+        let mut folders = vec![
+            remote("INBOX", barre_net::Role::Inbox),
+            remote("Gesendet", barre_net::Role::Sent),
+        ];
+        folders.extend(drafts_now.map(|path| remote(path, barre_net::Role::Drafts)));
+        for _ in 0..2 {
+            store.set_folders(account, &folders).unwrap();
+            store.sweep_messages(account).unwrap();
+        }
+        let all = store.folders(account).unwrap();
+        let drafts: Vec<_> = all
+            .iter()
+            .filter(|one| one.role == Some(Role::Drafts))
+            .collect();
+        assert_eq!(drafts.len(), 1, "{drafts_now:?}");
+        let mut kept = subjects(&store, &View::Folder(drafts[0].id));
+        kept.sort();
+        assert_eq!(kept, ["Offline", "Whose?"], "{drafts_now:?}");
+        assert_eq!(subjects(&store, &View::AllSent), ["Copy"]);
+        let mut uploads = Vec::new();
+        while let Some(next) = store.next_change(account, NOW).unwrap() {
+            uploads.push(next.folder.path.clone());
+            store.change_done(&next).unwrap();
+        }
+        uploads.sort();
+        let mut wanted: Vec<_> = drafts_now.into_iter().chain(["Gesendet"]).collect();
+        wanted.sort();
+        assert_eq!(uploads, wanted);
+    }
+}
