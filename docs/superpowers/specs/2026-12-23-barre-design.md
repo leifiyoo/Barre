@@ -180,6 +180,15 @@ Decided in milestone 2:
 - The provider is guessed from the address in the app until milestone 6.
 - `Ctrl L` without a passphrase asks for a new one. Locking saves an open draft
   first, then drops everything that holds mail.
+- The engine locks only when the app sends `Lock`. When the idle time is over or
+  Windows locks, the app saves an open draft and then sends it.
+- Every sent mail has a ticket. The window keeps the mail until the engine has
+  answered and undo is over, so neither an error nor undo can lose it.
+- A draft keeps recipients that are not finished. They cannot be sent.
+- A draft from an address that is gone has no sender until the user picks one.
+- Long hosts lose their start, never their end, because the end says whose they
+  are.
+- Whether to look for updates is asked once, after the first account.
 - `Lock after`, `Hide from screen capture` and `Check for updates` are only
   stored so far. They take effect in milestones 6, 9 and 10. "Open log folder"
   comes with the log in milestone 4.
