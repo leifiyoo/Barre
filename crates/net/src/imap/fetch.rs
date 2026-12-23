@@ -8,6 +8,10 @@ use crate::{Flags, NetError, RemoteHeader, UidRange};
 /// ten times as long.
 const LINES: &str = "DATE FROM TO CC BCC SUBJECT MESSAGE-ID IN-REPLY-TO REFERENCES";
 
+/// Bytes of these lines for one message. A sender could write megabytes, and
+/// then the headers of 200 messages would not fit in one answer.
+const LONGEST: u32 = 64 * 1024;
+
 /// So many UIDs fit in one line without trouble.
 const PART: u32 = 100_000;
 
@@ -67,7 +71,7 @@ pub(super) async fn headers(
         false => "",
     };
     let command = format!(
-        "UID FETCH {} (UID FLAGS RFC822.SIZE INTERNALDATE{gmail} BODY.PEEK[HEADER.FIELDS ({LINES})])",
+        "UID FETCH {} (UID FLAGS RFC822.SIZE INTERNALDATE{gmail} BODY.PEEK[HEADER.FIELDS ({LINES})]<0.{LONGEST}>)",
         set(uids)
     );
     let mut found = Vec::new();

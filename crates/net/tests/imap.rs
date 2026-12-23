@@ -132,7 +132,7 @@ async fn headers_carry_flags_size_and_date() {
     let answer = format!(
         "* 3 FETCH (UID 12 FLAGS (\\Seen $Junk) RFC822.SIZE 900 \
          INTERNALDATE \" 5-Jan-2026 10:20:30 +0100\" X-GM-MSGID 77 X-GM-THRID 78 \
-         BODY[HEADER.FIELDS (FROM SUBJECT)] {{{}}}\n{raw})\n* 4 EXISTS\n{{tag}} OK done\n",
+         BODY[HEADER.FIELDS (FROM SUBJECT)]<0> {{{}}}\n{raw})\n* 4 EXISTS\n{{tag}} OK done\n",
         raw.len()
     );
     let answer = answer.replace("\r\n", "\n");
@@ -153,6 +153,8 @@ async fn headers_carry_flags_size_and_date() {
     assert_eq!(header.raw, raw.as_bytes());
     assert!(fake.saw("UID FETCH 9:12,20 (UID FLAGS"));
     assert!(fake.saw("X-GM-MSGID"));
+    // One sender cannot fill the answer for all others.
+    assert!(fake.saw("]<0.65536>)"));
 }
 
 /// Otherwise a folder would look empty, and Barre would drop its mail.
