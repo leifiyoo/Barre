@@ -110,7 +110,7 @@ pub struct RemoteHeader {
 pub enum IdleEvent { Changed, TimedOut }
 
 pub async fn connect(server: &Server, login: &Login) -> Result<ImapSession, NetError>;
-pub async fn send(server: &Server, login: &Login, from: &str, to: &[String], raw: &[u8]) -> Result<(), NetError>;
+pub async fn send(server: &Server, login: &Login, from: &str, to: &[String], raw: &[u8]) -> Result<(), SendError>;
 pub fn discover(domain: &str, http: &dyn Http) -> Option<Discovered>;
 pub fn authorize(provider: &OAuthProvider, open: &dyn Fn(&str)) -> Result<Tokens, OAuthError>;
 pub fn refresh(provider: &OAuthProvider, refresh: &SecretString) -> Result<Tokens, OAuthError>;
