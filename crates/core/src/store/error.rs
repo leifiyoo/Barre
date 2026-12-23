@@ -9,6 +9,8 @@ pub enum StoreError {
     /// Wrong key, a damaged file or a file of another program.
     #[error("The mail database cannot be read. It is damaged or belongs to another key.")]
     NotReadable,
+    #[error("The mail database is from a newer version of Barre. Install that version again.")]
+    Newer,
     #[error("Another Barre window is still opening the mail database. Try again.")]
     Busy,
     #[error(transparent)]

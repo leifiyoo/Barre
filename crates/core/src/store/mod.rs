@@ -3,6 +3,8 @@
 mod error;
 mod key;
 mod lock;
+mod migrate;
+mod schema;
 #[cfg(test)]
 mod tests;
 
@@ -22,11 +24,9 @@ use lock::OpenLock;
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// The open database. Dropping it closes the file.
+///
+/// All calls block, so they never run on the UI thread.
 pub struct Store {
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "the schema comes in milestone 4")
-    )]
     db: Connection,
 }
 
@@ -43,20 +43,23 @@ impl Store {
     }
 
     /// Opens the database with the key from the keyring. The first start
-    /// creates both.
+    /// creates both. The key also opens a second connection and the files.
     ///
     /// Looking for the file, creating the key and creating the database happen
     /// under one lock. Otherwise two first starts could each store a key, and
     /// the database would be left with the one that was overwritten.
-    pub fn open_with_keyring(path: &Path, secrets: &dyn SecretStore) -> Result<Self, StoreError> {
+    pub fn open_with_keyring(
+        path: &Path,
+        secrets: &dyn SecretStore,
+    ) -> Result<(Self, DbKey), StoreError> {
         create_folder(path)?;
         let _lock = OpenLock::take(path, BUSY_TIMEOUT)?;
         let key = load_or_create_db_key(secrets, path.try_exists()?)?;
-        Self::open_locked(path, &key)
+        Ok((Self::open_locked(path, &key)?, key))
     }
 
     fn open_locked(path: &Path, key: &DbKey) -> Result<Self, StoreError> {
-        let db = Connection::open(path)?;
+        let mut db = Connection::open(path)?;
         db.busy_timeout(BUSY_TIMEOUT)?;
         // SQLCipher prints to stderr on a wrong key unless this comes first.
         db.execute_batch("PRAGMA cipher_log_level = NONE")?;
@@ -70,6 +73,8 @@ impl Store {
              PRAGMA journal_mode = WAL;
              PRAGMA foreign_keys = ON;",
         )?;
+        db.set_prepared_statement_cache_capacity(64);
+        migrate::migrate(&mut db, schema::VERSIONS)?;
         Ok(Self { db })
     }
 }

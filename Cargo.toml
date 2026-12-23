@@ -12,6 +12,7 @@ publish = false
 [workspace.dependencies]
 barre-core = { path = "crates/core" }
 barre-mime = { path = "crates/mime" }
+barre-net = { path = "crates/net" }
 barre-platform = { path = "crates/platform" }
 barre-worker = { path = "crates/worker" }
 
