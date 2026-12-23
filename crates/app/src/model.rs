@@ -170,6 +170,9 @@ impl Model {
             locked: true,
             // A late answer must not match a new mail.
             tickets: self.tickets,
+            // Reported only when it changes. No mail in it.
+            offline: self.offline,
+            failures: std::mem::take(&mut self.failures),
             ..Self::new(engine)
         };
     }
