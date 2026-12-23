@@ -1,0 +1,230 @@
+use barre_core::protocol::{Account, AccountId, Command, KeepOffline};
+use gpui::{
+    AppContext, Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
+    Subscription, Window, div, px,
+};
+use gpui_component::button::ButtonVariant;
+use gpui_component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
+use gpui_component::{WindowExt, h_flex, v_flex};
+
+use super::page::{picker, quiet, row};
+use crate::composer::parse_recipients;
+use crate::model::Model;
+use crate::theme::ActiveLook;
+use crate::ui::pill_button;
+
+const KEEP: [(&str, KeepOffline); 3] = [
+    ("1 month", KeepOffline::Month),
+    ("1 year", KeepOffline::Year),
+    ("Everything", KeepOffline::Everything),
+];
+
+/// The settings of one account. Every change is applied while typing.
+pub struct AccountForm {
+    model: Entity<Model>,
+    pub id: AccountId,
+    name: Entity<InputState>,
+    sender_name: Entity<InputState>,
+    aliases: Entity<InputState>,
+    signature: Entity<TextareaState>,
+    keep_offline: KeepOffline,
+    error: Option<String>,
+    _changes: [Subscription; 4],
+}
+
+/// Aliases without names, or a sentence about the first one that is wrong.
+fn read_aliases(text: &str) -> Result<Vec<String>, String> {
+    let read = parse_recipients(text).into_iter();
+    read.map(|one| one.map(|alias| alias.email)).collect()
+}
+
+impl AccountForm {
+    pub fn new(
+        model: Entity<Model>,
+        account: &Account,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let mut field =
+            |value: String| cx.new(|cx| InputState::new(window, cx).default_value(value));
+        let name = field(account.name.clone());
+        let sender_name = field(account.sender_name.clone());
+        let aliases = field(account.aliases.join(", "));
+        let signature = cx.new(|cx| {
+            TextareaState::new(window, cx)
+                .rows(4)
+                .default_value(account.signature.clone())
+        });
+        let changed = |this: &mut Self, event: &InputEvent, cx: &mut Context<Self>| {
+            if matches!(event, InputEvent::Change) {
+                this.save(cx);
+            }
+        };
+        Self {
+            _changes: [
+                cx.subscribe(&name, move |this, _, event, cx| changed(this, event, cx)),
+                cx.subscribe(&sender_name, move |this, _, event, cx| {
+                    changed(this, event, cx)
+                }),
+                cx.subscribe(&aliases, move |this, _, event, cx| changed(this, event, cx)),
+                cx.subscribe(&signature, move |this, _, event, cx| {
+                    changed(this, event, cx)
+                }),
+            ],
+            id: account.id,
+            model,
+            name,
+            sender_name,
+            aliases,
+            signature,
+            keep_offline: account.keep_offline,
+            error: None,
+        }
+    }
+
+    fn save(&mut self, cx: &mut Context<Self>) {
+        let model = self.model.read(cx);
+        let Some(mut account) = model.accounts.iter().find(|one| one.id == self.id).cloned() else {
+            return;
+        };
+        let name = self.name.read(cx).value().trim().to_owned();
+        // An account without a name could not be found in the sidebar.
+        account.name = match name.is_empty() {
+            true => account.address.clone(),
+            false => name,
+        };
+        account.sender_name = self.sender_name.read(cx).value().trim().to_owned();
+        account.signature = self.signature.read(cx).value().to_string();
+        account.keep_offline = self.keep_offline;
+        self.error = match read_aliases(&self.aliases.read(cx).value()) {
+            Ok(aliases) => {
+                account.aliases = aliases;
+                None
+            }
+            Err(error) => Some(error),
+        };
+        model.send(Command::UpdateAccount(account));
+        cx.notify();
+    }
+
+    fn remove(&mut self, address: SharedString, window: &mut Window, cx: &mut Context<Self>) {
+        let (model, id) = (self.model.clone(), self.id);
+        window.open_alert_dialog(cx, move |dialog, _, _| {
+            let model = model.clone();
+            dialog
+                .confirm()
+                .title(format!("Remove {address}?"))
+                .description("Its mail and sign-in are deleted from this computer. The server keeps everything.")
+                .ok_text("Remove")
+                .ok_variant(ButtonVariant::Danger)
+                .on_ok(move |_, _, cx| {
+                    model.read(cx).send(Command::RemoveAccount(id));
+                    true
+                })
+        });
+    }
+}
+
+impl Render for AccountForm {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let look = *cx.look();
+        let model = self.model.read(cx);
+        let account = model.accounts.iter().find(|one| one.id == self.id);
+        let address: SharedString = account.map_or_else(SharedString::default, |account| {
+            account.address.clone().into()
+        });
+        let field = |state: &Entity<InputState>, name: &'static str| {
+            div()
+                .w(look.size(240.0))
+                .child(Input::new(state).aria_label(name))
+        };
+        let this = cx.entity().downgrade();
+        let kept = KEEP.iter().position(|(_, keep)| *keep == self.keep_offline);
+        let keep = picker(
+            "Keep offline",
+            KEEP.iter().map(|(name, _)| (*name).into()).collect(),
+            kept.unwrap_or(0),
+            move |place, cx| {
+                // Fails only when the page is gone.
+                let _ = this.update(cx, |this, cx| {
+                    if let Some((_, keep)) = KEEP.get(place) {
+                        this.keep_offline = *keep;
+                        this.save(cx);
+                    }
+                });
+            },
+        );
+        let error = self.error.clone();
+        v_flex()
+            .w_full()
+            .child(row("Name", field(&self.name, "Name"), cx))
+            .child(row(
+                "Your name in mail",
+                field(&self.sender_name, "Your name in mail"),
+                cx,
+            ))
+            .child(row(
+                "Other addresses",
+                field(&self.aliases, "Other addresses"),
+                cx,
+            ))
+            .children(error.map(|error| div().text_color(look.negative).child(error)))
+            .child(row("Keep offline", keep, cx))
+            .child(div().pt_3().pb_2().child("Signature"))
+            .child(Textarea::new(&self.signature).aria_label("Signature"))
+            .child(
+                h_flex()
+                    .pt_8()
+                    .gap_2()
+                    .child(pill_button("sign-out", "Sign out").on_click(cx.listener(
+                        |this, _, _, cx| {
+                            this.model.read(cx).send(Command::SignOut(this.id));
+                        },
+                    )))
+                    .child(
+                        pill_button("remove-account", "Remove account")
+                            .text_color(look.negative)
+                            .rounded(px(999.0))
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                this.remove(address.clone(), window, cx);
+                            })),
+                    ),
+            )
+            .child(div().h_4())
+            .children((!self.is_signed_in(cx)).then(|| quiet("Signed out", cx)))
+    }
+}
+
+impl AccountForm {
+    fn is_signed_in(&self, cx: &Context<Self>) -> bool {
+        let accounts = &self.model.read(cx).accounts;
+        let account = accounts.iter().find(|one| one.id == self.id);
+        account.is_none_or(|account| {
+            account.state != barre_core::protocol::AccountState::SignInExpired
+        })
+    }
+}
+
+#[cfg(test)]
+impl AccountForm {
+    pub fn type_name(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.name.update(cx, |field, cx| {
+            field.focus(window, cx);
+            field.set_value(name.to_owned(), window, cx);
+        });
+        self.save(cx);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn aliases_are_addresses_only() {
+        let read = read_aliases("a@x.com, Mia <b@x.com>").unwrap();
+        assert_eq!(read, ["a@x.com", "b@x.com"]);
+        assert_eq!(read_aliases(" "), Ok(Vec::new()));
+        assert!(read_aliases("a@x.com, mia").unwrap_err().contains("mia"));
+    }
+}
