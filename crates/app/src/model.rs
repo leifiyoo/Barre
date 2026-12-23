@@ -22,6 +22,8 @@ pub struct Model {
     pub greeted: bool,
     /// What the command search asked for, and the answer.
     pub found: Option<(String, Vec<Row>)>,
+    /// People for the start of a name in the composer.
+    pub suggested: (String, Vec<Address>),
     pub folders: HashMap<AccountId, Vec<Folder>>,
     pub view: View,
     pub rows: Rc<Vec<Row>>,
@@ -60,6 +62,7 @@ impl Model {
             accounts: Vec::new(),
             greeted: false,
             found: None,
+            suggested: Default::default(),
             folders: HashMap::new(),
             view: View::AllInboxes,
             rows: Rc::default(),
@@ -134,6 +137,7 @@ impl Model {
             Event::NewMail(_) => {}
             Event::Undoable { what, .. } => self.undoable = Some(what),
             Event::Settings(settings) => self.settings = *settings,
+            Event::Suggested(words, people) => self.suggested = (words, people),
             Event::Locked => self.lock(),
             Event::Unlocked => {
                 self.locked = false;

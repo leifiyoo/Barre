@@ -14,6 +14,8 @@ pub enum Event {
     Rows(View, Vec<Row>),
     /// The answer to `Find`, best first.
     Found(String, Vec<Row>),
+    /// The answer to `Suggest`, those written to most often first.
+    Suggested(String, Vec<Address>),
     Opened(MessageId, Box<Opened>),
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),

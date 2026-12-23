@@ -1,4 +1,4 @@
-use barre_mime::Headers;
+use barre_mime::{Address, Headers};
 use rusqlite::{Transaction, params};
 
 use super::line::{LONGEST_NAME, address_key, start};
@@ -7,6 +7,7 @@ use super::{Store, StoreError};
 use crate::protocol::MessageId;
 
 const MOST_RECIPIENTS: usize = 200;
+const MOST_SUGGESTED: usize = 5;
 
 impl Store {
     /// Whether the sender of a message is somebody the user knows: written to
@@ -35,6 +36,39 @@ impl Store {
                         AND (f.role IS NULL OR f.role NOT IN ('\"Trash\"', '\"Spam\"')))";
         let mut earlier = self.db.prepare_cached(earlier)?;
         Ok(earlier.exists(params![address, id.0])?)
+    }
+
+    /// People the user wrote to whose address, or a word of whose name, starts
+    /// like this. Those written to most often come first.
+    pub fn people_like(&self, words: &str) -> Result<Vec<Address>, StoreError> {
+        let words = words.trim().to_lowercase();
+        if words.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut all = self.db.prepare_cached(
+            "SELECT address, name, count(*), max(message) FROM (
+                SELECT address, name, message FROM contact ORDER BY name <> '', message
+            ) GROUP BY address ORDER BY 3 DESC, 4 DESC",
+        )?;
+        let mut rows = all.query([])?;
+        let mut found = Vec::new();
+        while found.len() < MOST_SUGGESTED
+            && let Some(row) = rows.next()?
+        {
+            let (address, name): (String, String) = (row.get(0)?, row.get(1)?);
+            let lower = name.to_lowercase();
+            let mut parts = lower.split_whitespace();
+            if address.starts_with(&words)
+                || lower.starts_with(&words)
+                || parts.any(|part| part.starts_with(&words))
+            {
+                found.push(Address {
+                    name: (!name.is_empty()).then_some(name),
+                    email: address,
+                });
+            }
+        }
+        Ok(found)
     }
 
     /// Whether a sender looks like somebody else. Asked only for addresses that

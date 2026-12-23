@@ -58,6 +58,8 @@ pub enum Command {
     /// Asks for the best few messages, for the command search. The list stays
     /// as it is.
     Find(String),
+    /// People the user wrote to before, for the start of a name or an address.
+    Suggest(String),
     SearchServer(String),
     TrustCertificate(AccountId, [u8; 32]),
 }

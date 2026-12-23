@@ -52,6 +52,28 @@ impl<C: Connect> Core<C> {
         }
     }
 
+    pub async fn suggest(&self, words: String) {
+        let asked = words.clone();
+        let found = self
+            .views
+            .run(move |views| Ok(views.store().people_like(&words)?));
+        match found.await {
+            Ok(people) => self.emit(Event::Suggested(asked, people)),
+            Err(error) => self.fail(&error),
+        }
+    }
+
+    pub async fn show_failures(&mut self) {
+        match self.views.run(|views| Ok(views.store().failures()?)).await {
+            Ok(failures) if failures != self.failures => {
+                self.failures.clone_from(&failures);
+                self.emit(Event::Failures(failures));
+            }
+            Ok(_) => {}
+            Err(error) => self.fail(&error),
+        }
+    }
+
     /// The whole view.
     pub async fn show_rows(&self) {
         match self.read_rows(usize::MAX >> 1).await {

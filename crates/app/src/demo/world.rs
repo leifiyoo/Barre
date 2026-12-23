@@ -100,6 +100,7 @@ impl World {
             Command::Open(id) => self.open(id),
             Command::Find(words) => {
                 let rows = self.find_words(&words);
+            Command::Suggest(words) => self.suggest(words),
                 self.emit(Event::Found(words, rows));
             }
             Command::LoadImages(id) => self.send_images(id, true),

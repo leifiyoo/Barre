@@ -35,6 +35,7 @@ impl<C: Connect> Core<C> {
             }
             Command::Delete(ids) => self.delete(ids).await,
             Command::Undo => self.undo().await,
+            Command::Suggest(words) => self.suggest(words).await,
             Command::Send(ticket, mail) => self.send_mail(ticket, mail).await,
             Command::Retry(id) => self.send_again(id).await,
             Command::SaveDraft(mail) => self.save_draft(mail).await,
