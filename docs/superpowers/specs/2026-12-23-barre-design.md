@@ -221,3 +221,6 @@ Decided in milestone 3:
 - `build` refuses unfinished addresses, and addresses with other than ASCII
   letters before the `@`. The time zone of a sent mail is UTC, and its id is
   random with the domain of the sender.
+- Without a known charset in the header, text is UTF-8 if it can be, then what
+  the HTML names, then Windows-1252.
+- A plain text gets at most 20,000 links.
