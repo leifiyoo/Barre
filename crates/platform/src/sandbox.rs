@@ -32,9 +32,8 @@ pub enum SandboxError {
 
 /// A program in the sandbox. It ends when this is dropped, or when we end.
 pub struct Sandboxed {
-    job: Job,
-    /// Keeps the number of the process from being used again.
-    _process: OwnedHandle,
+    /// Closing it ends the process.
+    _job: Job,
 }
 
 /// Our ends of the pipes.
@@ -67,16 +66,7 @@ impl Sandboxed {
             return Err(SandboxError::NotContained);
         }
         started.resume()?;
-        let sandboxed = Self {
-            job,
-            _process: started.process,
-        };
-        Ok((sandboxed, Pipes { input, output }))
-    }
-
-    /// Ends the program at once.
-    pub fn kill(&self) {
-        self.job.kill();
+        Ok((Self { _job: job }, Pipes { input, output }))
     }
 }
 

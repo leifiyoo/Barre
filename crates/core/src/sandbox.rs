@@ -3,8 +3,7 @@
 
 use std::io::BufWriter;
 use std::path::PathBuf;
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
-use std::sync::{Mutex, PoisonError};
+use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::thread;
 use std::time::Duration;
 
@@ -32,12 +31,13 @@ pub enum WorkerError {
     Image(#[from] ImageError),
 }
 
-/// The worker process. It starts with the first request and again after a crash.
+/// Starts one process for each request, which takes about 10 ms. A mail that took
+/// over its process cannot touch the next mail then.
+///
 /// All calls block, so they never run on the UI thread.
 pub struct Worker {
     program: PathBuf,
     patience: Duration,
-    running: Mutex<Option<Running>>,
 }
 
 impl Worker {
@@ -46,7 +46,6 @@ impl Worker {
         Self {
             program,
             patience: PATIENCE,
-            running: Mutex::new(None),
         }
     }
 
@@ -57,86 +56,39 @@ impl Worker {
     }
 
     pub fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError> {
-        self.ask(Request::Parse { raw, options }, |answer| match answer {
-            Response::Message(message) => Some(*message),
-            _ => None,
-        })
+        match self.ask(Request::Parse { raw, options })? {
+            Response::Message(message) => Ok(*message),
+            other => Err(refusal(other)),
+        }
     }
 
     pub fn attachment(&self, raw: Vec<u8>, part: u32) -> Result<Vec<u8>, WorkerError> {
-        self.ask(Request::Attachment { raw, part }, |answer| match answer {
-            Response::File(bytes) => Some(bytes),
-            _ => None,
-        })
+        match self.ask(Request::Attachment { raw, part })? {
+            Response::File(bytes) => Ok(bytes),
+            other => Err(refusal(other)),
+        }
     }
 
     pub fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
-        self.ask(Request::Image(bytes), |answer| match answer {
-            Response::Bitmap(bitmap) if is_whole(&bitmap) => Some(bitmap),
-            _ => None,
-        })
+        match self.ask(Request::Image(bytes))? {
+            Response::Bitmap(bitmap) if is_whole(&bitmap) => Ok(bitmap),
+            other => Err(refusal(other)),
+        }
     }
 
-    /// One request at a time. `pick` takes the answer that fits the question.
-    /// A worker that answers something else is not trusted any more.
-    fn ask<T>(
-        &self,
-        request: Request,
-        pick: impl FnOnce(Response) -> Option<T>,
-    ) -> Result<T, WorkerError> {
-        let mut slot = self.running.lock().unwrap_or_else(PoisonError::into_inner);
-        let running = match slot.take() {
-            Some(running) => running,
-            None => Running::start(&self.program)?,
-        };
-        let answer = running.ask(request, self.patience);
-        // Everything but an answer drops `running`, which ends the process.
-        let picked = match answer? {
-            Response::ParseFailed(error) => Err(error.into()),
-            Response::ImageFailed(error) => Err(error.into()),
-            answer => Ok(pick(answer).ok_or(WorkerError::Crashed)?),
-        };
-        *slot = Some(running);
-        picked
-    }
-}
-
-fn is_whole(bitmap: &Bitmap) -> bool {
-    let pixels = u64::from(bitmap.width) * u64::from(bitmap.height);
-    pixels > 0 && pixels.checked_mul(4) == Some(bitmap.rgba.len() as u64)
-}
-
-struct Running {
-    process: Sandboxed,
-    requests: Sender<Request>,
-    answers: Receiver<Result<Response, FrameError>>,
-}
-
-impl Running {
-    fn start(program: &std::path::Path) -> Result<Self, WorkerError> {
+    fn ask(&self, request: Request) -> Result<Response, WorkerError> {
         let refused = |error: String| WorkerError::Start(error);
-        let (process, pipes) =
-            Sandboxed::start(program).map_err(|error| refused(error.to_string()))?;
-        let (requests, todo) = channel();
-        let (done, answers) = channel();
+        // Dropping it ends the process, whatever happens below.
+        let (_process, pipes) =
+            Sandboxed::start(&self.program).map_err(|error| refused(error.to_string()))?;
+        let (done, answer) = channel();
         // Pipes have no time limit, so another thread waits for them. It ends
         // when the process does, because the pipes break then.
         thread::Builder::new()
             .name("worker pipes".into())
-            .spawn(move || talk(pipes, &todo, &done))
+            .spawn(move || done.send(talk(pipes, request)))
             .map_err(|error| refused(error.to_string()))?;
-        Ok(Self {
-            process,
-            requests,
-            answers,
-        })
-    }
-
-    fn ask(&self, request: Request, patience: Duration) -> Result<Response, WorkerError> {
-        self.requests
-            .send(request)
-            .map_err(|_| WorkerError::Crashed)?;
-        match self.answers.recv_timeout(patience) {
+        match answer.recv_timeout(self.patience) {
             Ok(Ok(answer)) => Ok(answer),
             Ok(Err(FrameError::TooLarge)) => Err(WorkerError::TooLarge),
             Ok(Err(_)) | Err(RecvTimeoutError::Disconnected) => Err(WorkerError::Crashed),
@@ -145,28 +97,28 @@ impl Running {
     }
 }
 
-impl Drop for Running {
-    fn drop(&mut self) {
-        self.process.kill();
+/// An answer that does not fit the question is as bad as none.
+fn refusal(answer: Response) -> WorkerError {
+    match answer {
+        Response::ParseFailed(error) => error.into(),
+        Response::ImageFailed(error) => error.into(),
+        _ => WorkerError::Crashed,
     }
 }
 
-fn talk(pipes: Pipes, todo: &Receiver<Request>, done: &Sender<Result<Response, FrameError>>) {
+fn is_whole(bitmap: &Bitmap) -> bool {
+    let pixels = u64::from(bitmap.width) * u64::from(bitmap.height);
+    pixels > 0 && pixels.checked_mul(4) == Some(bitmap.rgba.len() as u64)
+}
+
+fn talk(pipes: Pipes, request: Request) -> Result<Response, FrameError> {
     let Pipes { input, mut output } = pipes;
-    let mut input = BufWriter::new(input);
-    for request in todo {
-        let most = match request {
-            Request::Parse { .. } => LARGEST_MESSAGE,
-            _ => LARGEST_FRAME,
-        };
-        let answer = write(&mut input, &request).and_then(|()| {
-            // The mail can be large, and the worker has it now.
-            drop(request);
-            read(&mut output, most)?.ok_or(FrameError::Damaged)
-        });
-        let failed = answer.is_err();
-        if done.send(answer).is_err() || failed {
-            return;
-        }
-    }
+    let most = match request {
+        Request::Parse { .. } => LARGEST_MESSAGE,
+        _ => LARGEST_FRAME,
+    };
+    write(&mut BufWriter::new(input), &request)?;
+    // The mail can be large, and the worker has it now.
+    drop(request);
+    read(&mut output, most)?.ok_or(FrameError::Damaged)
 }

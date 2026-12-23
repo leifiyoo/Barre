@@ -5,7 +5,7 @@ use windows::Win32::System::JobObjects::{
     CreateJobObjectW, JOB_OBJECT_LIMIT_ACTIVE_PROCESS, JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION,
     JOB_OBJECT_LIMIT_JOB_MEMORY, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
     JOB_OBJECT_LIMIT_PROCESS_MEMORY, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
-    JobObjectExtendedLimitInformation, SetInformationJobObject, TerminateJobObject,
+    JobObjectExtendedLimitInformation, SetInformationJobObject,
 };
 use windows::core::Result;
 
@@ -48,11 +48,5 @@ impl Job {
 
     pub fn handle(&self) -> HANDLE {
         raw(&self.0)
-    }
-
-    pub fn kill(&self) {
-        // SAFETY: The handle is valid as long as `self`. It only fails if the
-        // process is gone, which is what we want.
-        let _ = unsafe { TerminateJobObject(self.handle(), 1) };
     }
 }

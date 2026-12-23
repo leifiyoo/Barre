@@ -81,6 +81,10 @@ impl Drop for Secret {
 }
 
 fn a_bad_worker_is_replaced(me: &Worker) {
+    // Each request gets a new process, so no mail can touch the next one.
+    for _ in 0..3 {
+        assert_eq!(me.attachment(b"count".to_vec(), 0).unwrap(), [1]);
+    }
     let started = Instant::now();
     let quick = Worker::new(env::current_exe().unwrap()).with_patience(Duration::from_secs(1));
     let ask = |worker: &Worker, what: &str| worker.attachment(what.into(), 0);
@@ -132,12 +136,15 @@ fn the_real_worker_reads_mail() {
 fn act() {
     panic::set_hook(Box::new(|_| {}));
     let (mut input, mut output) = (stdin().lock(), stdout().lock());
+    let mut count = 0;
     while let Ok(Some(request)) = read(&mut input, LARGEST_FRAME) {
+        count += 1;
         let what = match &request {
             Request::Attachment { raw, .. } | Request::Image(raw) => String::from_utf8_lossy(raw),
             Request::Parse { raw, .. } => String::from_utf8_lossy(raw),
         };
         let answer = match &*what {
+            "count" => Response::File(vec![count]),
             "crash" => std::process::abort(),
             "leave" => return,
             "hang" => loop {
