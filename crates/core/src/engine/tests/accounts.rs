@@ -79,3 +79,22 @@ fn an_account_can_be_renamed() {
         _ => None,
     });
 }
+
+/// At some providers the user name is not the address.
+#[test]
+fn signing_in_again_uses_the_same_user_name() {
+    let setup = Setup::new(1);
+    let run = setup.start();
+    let account = run.state(|state| *state == AccountState::Ready);
+    run.engine.send(Command::SignOut(account.id));
+    run.state(|state| *state == AccountState::SignInExpired);
+    setup.to.users.lock().unwrap().clear();
+    let login = NewLogin::Password("another".into());
+    run.engine.send(Command::SignIn(account.id, login));
+    run.state(|state| *state == AccountState::Ready);
+    let end = Instant::now() + Duration::from_secs(5);
+    while setup.to.users.lock().unwrap().is_empty() && Instant::now() < end {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    assert_eq!(setup.to.users.lock().unwrap()[0], "mia-login");
+}

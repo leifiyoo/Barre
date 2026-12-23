@@ -1,6 +1,6 @@
 /// One entry for each version of the database. Released entries never change:
 /// a later version adds a new one at the end.
-pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST];
+pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
 /// named by it, so an old file could otherwise turn up under a new message.
@@ -128,4 +128,10 @@ CREATE INDEX message_tries ON message(tries) WHERE tries > 0;
 /// Whether the last sync saw the message in no folder.
 const LOST: &str = "
 ALTER TABLE message ADD COLUMN lost INTEGER NOT NULL DEFAULT 0;
+";
+
+/// The user name stays when the user signs out.
+const USER: &str = "
+ALTER TABLE account ADD COLUMN user TEXT NOT NULL DEFAULT '';
+UPDATE account SET user = coalesce((SELECT user FROM login WHERE account = account.id), address);
 ";

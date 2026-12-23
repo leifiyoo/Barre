@@ -30,6 +30,7 @@ struct ToFake {
     open: Arc<AtomicUsize>,
     /// How many connections the server accepts at a time.
     most: usize,
+    users: Arc<Mutex<Vec<String>>>,
 }
 
 /// Counts the connections that are open.
@@ -44,13 +45,16 @@ impl Drop for Counted {
 impl Connect for ToFake {
     type Session = Fake;
 
-    async fn imap(&self, server: Server, _: Login) -> Result<Fake, NetError> {
+    async fn imap(&self, server: Server, login: Login) -> Result<Fake, NetError> {
         self.pins.lock().unwrap().push(server.pinned);
         if let Some(error) = self.refuse.lock().unwrap().clone() {
             return Err(error);
         }
         if self.open.load(Ordering::SeqCst) >= self.most {
             return Err(NetError::Unreachable);
+        }
+        if let Login::Password { user, .. } = login {
+            self.users.lock().unwrap().push(user);
         }
         self.open.fetch_add(1, Ordering::SeqCst);
         Ok(self.fake.counted(Arc::new(Counted(self.open.clone()))))
@@ -81,7 +85,7 @@ impl Setup {
                 smtp: server,
             },
             login: StoredLogin::Password {
-                user: "me@example.com".into(),
+                user: "mia-login".into(),
                 password: "invented".into(),
             },
         };
@@ -99,6 +103,7 @@ impl Setup {
                 pins: Arc::default(),
                 open: Arc::default(),
                 most: usize::MAX,
+                users: Arc::default(),
             },
         }
     }

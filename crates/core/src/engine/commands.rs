@@ -104,15 +104,10 @@ impl<C: Connect> Core<C> {
         };
         let done = self.write(move |views| {
             let store = views.store();
-            // The user name can differ from the address.
-            let user = match store.login(id)? {
-                Some(StoredLogin::Password { user, .. }) => Some(user),
-                None => {
-                    let mut all = store.accounts()?.into_iter();
-                    all.find(|one| one.id == id).map(|one| one.address)
-                }
+            // It can differ from the address.
+            let Some(user) = store.user_name(id)? else {
+                return Ok(());
             };
-            let Some(user) = user else { return Ok(()) };
             Ok(store.set_login(id, Some(&StoredLogin::Password { user, password }))?)
         });
         if done.await {

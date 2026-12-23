@@ -26,15 +26,17 @@ pub enum StoredLogin {
 
 impl Store {
     pub fn add_account(&mut self, new: &NewStoredAccount) -> Result<AccountId, StoreError> {
+        let StoredLogin::Password { user, .. } = &new.login;
         let step = self.db.transaction()?;
         step.execute(
             "INSERT INTO account(
-                address, name, sender_name, signature, aliases, keep_offline, notify, servers
-            ) VALUES (?1, ?1, '', '', '[]', ?2, 1, ?3)",
+                address, name, sender_name, signature, aliases, keep_offline, notify, servers, user
+            ) VALUES (?1, ?1, '', '', '[]', ?2, 1, ?3, ?4)",
             params![
                 new.address,
                 to_json(&KeepOffline::default())?,
-                to_json(&new.servers)?
+                to_json(&new.servers)?,
+                user
             ],
         )?;
         let id = AccountId(step.last_insert_rowid());
@@ -124,6 +126,14 @@ impl Store {
             .db
             .prepare_cached("SELECT servers FROM account WHERE id = ?1")?;
         Ok(one.query_row([id.0], |row| from_json(row, 0)).optional()?)
+    }
+
+    /// How the user is called at the provider. Often it is the address.
+    pub fn user_name(&self, id: AccountId) -> Result<Option<String>, StoreError> {
+        let mut one = self
+            .db
+            .prepare_cached("SELECT user FROM account WHERE id = ?1")?;
+        Ok(one.query_row([id.0], |row| row.get(0)).optional()?)
     }
 
     /// `None` signs the account out.
