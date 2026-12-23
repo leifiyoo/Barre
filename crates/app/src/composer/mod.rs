@@ -109,9 +109,10 @@ impl Composer {
                 cx.subscribe(&text, move |this, _, event, cx| send(this, event, cx)),
                 cx.subscribe(&subject, move |this, _, event, cx| send(this, event, cx)),
             ],
+            // Empty if the account is gone. Then the user has to choose.
             from: match own.iter().any(|own| own.email == draft.from.email) {
                 true => draft.from.clone(),
-                false => own.first().cloned().unwrap_or_default(),
+                false => Address::default(),
             },
             own,
             to,
@@ -158,6 +159,9 @@ impl Composer {
         let (to, cc, bcc) = (people(&self.to), people(&self.cc), people(&self.bcc));
         if to.is_empty() && cc.is_empty() && bcc.is_empty() {
             error.get_or_insert_with(|| "Add a recipient.".into());
+        }
+        if self.from.email.is_empty() {
+            error = Some("Choose the address to send from.".into());
         }
         let old = &self.start.mail;
         let draft = Draft {

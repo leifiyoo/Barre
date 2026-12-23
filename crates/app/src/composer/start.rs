@@ -69,6 +69,8 @@ pub fn start(kind: Kind, id: MessageId, opened: &Opened, me: &Me, date: &str) ->
             };
         }
         Kind::Edit => {
+            // It was the user who chose this one.
+            draft.from = own_address(headers, &me.all);
             draft.to = headers.to.clone();
             draft.cc = headers.cc.clone();
             draft.bcc = headers.bcc.clone();
@@ -236,6 +238,14 @@ mod tests {
             let mail = begin(Kind::Reply, &message);
             assert_eq!(mail.draft.from.email, "me@me.com");
         }
+    }
+
+    #[test]
+    fn a_draft_keeps_the_sender_it_was_written_with() {
+        let mut message = opened();
+        message.message.headers.from = vec![person("private@me.com")];
+        let mail = begin(Kind::Edit, &message);
+        assert_eq!(mail.draft.from.email, "private@me.com");
     }
 
     #[test]

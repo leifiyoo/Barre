@@ -35,7 +35,7 @@ impl Composer {
 
     /// Shown only if there is a choice.
     fn sender_row(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
-        if self.own.len() < 2 {
+        if self.own.len() < 2 && !self.from.email.is_empty() {
             return None;
         }
         let this = cx.entity().downgrade();
@@ -43,7 +43,10 @@ impl Composer {
         let button = Button::new("from")
             .ghost()
             .small()
-            .label(self.from.email.clone())
+            .label(match self.from.email.is_empty() {
+                true => "Choose".to_owned(),
+                false => self.from.email.clone(),
+            })
             .dropdown_caret(true)
             .accessibility_label(format!("From {}", self.from.email))
             .ml(px(-8.0));
