@@ -41,18 +41,42 @@ pub fn link(href: &str, text: &str, strip: bool) -> Option<Link> {
 
 fn names_other_host(text: &str, host: &str) -> bool {
     let host = without_www(host);
+    let names_other = |text: &str| {
+        text.split_whitespace().flat_map(hosts_in).any(|named| {
+            let rest = host.strip_suffix(without_www(&named));
+            !rest.is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
+        })
+    };
     // Whatever cannot be seen cannot separate two parts of a name either.
     let text: String = text.chars().filter(|c| !is_unseen(*c)).collect();
-    text.split_whitespace().flat_map(hosts_in).any(|named| {
-        let rest = host.strip_suffix(without_www(&named));
-        !rest.is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
-    })
+    // A thin space can be taken for a gap or overlooked.
+    names_other(&text) || text.contains(is_thin) && names_other(&text.replace(is_thin, ""))
 }
 
 /// Emoji and some scripts need joiners and selectors, so the text keeps them.
 fn is_unseen(c: char) -> bool {
     is_invisible(c)
-        || matches!(c, '\u{200C}'..='\u{200F}' | '\u{FE00}'..='\u{FE0F}' | '\u{E0000}'..='\u{E0FFF}')
+        || matches!(
+            c,
+            '\u{061C}' | '\u{115F}' | '\u{1160}' | '\u{17B4}' | '\u{17B5}' | '\u{180B}'..='\u{180F}'
+                | '\u{200C}'..='\u{200F}' | '\u{206A}'..='\u{206F}' | '\u{3164}' | '\u{FE00}'..='\u{FE0F}'
+                | '\u{FFA0}' | '\u{FFF0}'..='\u{FFFB}' | '\u{1BCA0}'..='\u{1BCA3}'
+                | '\u{1D173}'..='\u{1D17A}' | '\u{E0000}'..='\u{E0FFF}'
+        )
+}
+
+fn is_thin(c: char) -> bool {
+    matches!(
+        c,
+        '\u{2005}'..='\u{200A}' | '\u{2028}' | '\u{2029}' | '\u{202F}' | '\u{205F}'
+    )
+}
+
+fn is_dot(c: char) -> bool {
+    matches!(
+        c,
+        '.' | '\u{2024}' | '\u{3002}' | '\u{A4F8}' | '\u{FE52}' | '\u{FF0E}' | '\u{FF61}'
+    )
 }
 
 fn without_www(host: &str) -> &str {
@@ -75,36 +99,45 @@ fn hosts_in(word: &str) -> Vec<String> {
         rest = next;
         let in_url = between.ends_with("://");
         // The user of a mail address. In a web address it is a trick.
-        if !next.starts_with('@') || in_url {
-            found.extend(host_in(name, in_url));
+        let is_user = !in_url
+            && next.strip_prefix('@').is_some_and(|after| {
+                let end = after.find(|c| !can_be_in_host(c)).unwrap_or(after.len());
+                let host = after.get(..end).unwrap_or_default();
+                parts(host).any(|part| host_in(part, false).is_some())
+            });
+        if !is_user {
+            found.extend(parts(name).filter_map(|part| host_in(part, in_url)));
         }
     }
     found
 }
 
+/// `paypal.com..login` still names a host, `more...now` does not.
+fn parts(name: &str) -> impl Iterator<Item = &str> {
+    let mut after_dot = false;
+    name.split(move |c| {
+        let second = after_dot && is_dot(c);
+        after_dot = is_dot(c);
+        second
+    })
+}
+
 /// Letters, their accents, and everything that is read as a dot.
 fn can_be_in_host(c: char) -> bool {
-    c.is_alphanumeric()
-        || matches!(
-            c,
-            '-' | '_' | '.' | '\u{2024}' | '\u{3002}' | '\u{FF0E}' | '\u{FF61}'
-        )
-        || matches!(c, '\u{0300}'..='\u{036F}')
+    c.is_alphanumeric() || is_dot(c) || matches!(c, '-' | '_' | '\u{0300}'..='\u{036F}')
 }
 
 fn host_in(name: &str, sure: bool) -> Option<String> {
-    let name = name.replace('\u{2024}', ".").to_lowercase();
+    let name = name.replace(is_dot, ".").to_lowercase();
     let name = name.trim_matches(['.', '-', '_']);
-    // No host is longer, and `more...now` is a sentence.
-    if name.len() > 1_000 || name.contains("..") {
-        return None;
-    }
     let sure = sure || name.starts_with("www.");
-    let name = match Host::parse(name) {
-        Ok(Host::Domain(name)) => name,
-        Ok(_) => return None,
+    // No host is longer than this.
+    let parsed = (name.len() <= 1_000).then(|| Host::parse(name));
+    let name = match parsed {
+        Some(Ok(Host::Domain(name))) => name,
+        Some(Ok(_)) => return None,
         // It looks like a host and is none, so it cannot be the target.
-        Err(_) => name.to_owned(),
+        Some(Err(_)) | None => name.to_owned(),
     };
     let (_, ending) = name.trim_end_matches('.').rsplit_once('.')?;
     let ending_fits = ending.len() >= 2 && !ending.contains(|c: char| c.is_ascii_digit())
@@ -202,9 +235,24 @@ mod tests {
             "paypal.com:login",
             "paypal.com|login",
             "Login/paypal.com",
+            &format!("{}.paypal.com", "a".repeat(2_000)),
             "evil.example|paypal.com",
             "https://paypal.com@evil.example/",
             "paypal\u{2024}com",
+            "paypal\u{FE52}com",
+            "paypal\u{A4F8}com",
+            "paypal.com\u{200A}1",
+            "paypal\u{061C}.com",
+            "paypal\u{180E}.com",
+            "paypal\u{206A}.com",
+            "paypal\u{3164}.com",
+            "paypal\u{2028}.com",
+            "paypal\u{200A}.com",
+            "paypal.com..login",
+            "paypal.com...",
+            "paypal.com@",
+            "paypal.com@ Log in",
+            "paypal.com@login",
             "paypa\u{0142}\u{0301}.com",
         ] {
             assert_eq!(warning("https://evil.example/", text), other, "{text}");
@@ -237,6 +285,8 @@ mod tests {
                 "https://a.example/?to=https://b.example",
             ),
             ("https://a.example/", "»a.example«, more...now"),
+            ("https://a.example/", "a.example... a.example\u{202F}!"),
+            ("mailto:mia@example.com", "mia.berger@example.com..."),
         ] {
             assert_eq!(warning(href, text), None, "{text}");
         }
