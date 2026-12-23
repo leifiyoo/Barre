@@ -6,10 +6,12 @@ use super::frames::{Frames, Kind};
 use super::pieces::{self, Piece, attribute, is_block, visible_text};
 use super::table::Table;
 use super::{HtmlOptions, links, style};
-use crate::text::{Line, one_line};
+use crate::text::{Line, cut_note, one_line};
 use crate::{Block, ImageRef, Link, Span};
 
-const CUT: &str = "The rest of this message is too long to show.";
+/// A link is repeated for each change of the look inside it. Links beyond this
+/// many bytes stay text.
+const MOST_LINKS: usize = 1024 * 1024;
 /// Smaller pictures with a description are emoji and icons.
 const ICON: f32 = 32.0;
 
@@ -43,6 +45,7 @@ struct Builder<'a> {
     open: Vec<Open>,
     frames: Frames,
     line: Line,
+    link_bytes: usize,
 }
 
 /// `cut` says that the end of the mail is already missing.
@@ -53,6 +56,7 @@ pub fn build(html: &str, cut: bool, options: &HtmlOptions) -> Vec<Block> {
         open: Vec::new(),
         frames: Frames::default(),
         line: Line::default(),
+        link_bytes: 0,
     };
     let pieces = pieces::split(html);
     for (place, piece) in pieces.list.iter().enumerate() {
@@ -71,8 +75,7 @@ pub fn build(html: &str, cut: bool, options: &HtmlOptions) -> Vec<Block> {
     }
     builder.flush();
     if cut || pieces.cut {
-        let note = Block::Paragraph(vec![Span::plain(CUT)]);
-        builder.frames.push(note);
+        builder.frames.push(cut_note());
     }
     builder.frames.finish()
 }
@@ -205,7 +208,7 @@ impl Builder<'_> {
         }
         let source = attribute(tag, "src").unwrap_or_default();
         let image = if let Some(id) = source.strip_prefix("cid:") {
-            let part = self.options.parts.get(id);
+            let part = self.options.parts.get(&id.replace("%40", "@"));
             part.map(|part| ImageRef::Inline { part: *part })
         } else {
             links::link(source, "", false)
@@ -226,6 +229,10 @@ impl Builder<'_> {
 
     fn push_text(&mut self, text: &str) {
         let look = &self.look;
+        let link = look.link.clone().filter(|link| {
+            self.link_bytes += link.url.len() + link.host.len();
+            self.link_bytes <= MOST_LINKS
+        });
         let span = Span {
             text: String::new(),
             bold: look.bold,
@@ -233,7 +240,7 @@ impl Builder<'_> {
             underline: look.underline,
             strike: look.strike,
             code: look.code,
-            link: look.link.clone(),
+            link,
         };
         if look.preformatted {
             self.line.push_exact(text, &span);

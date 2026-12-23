@@ -1,9 +1,15 @@
 //! Small helpers for text from strangers.
 
-use crate::Span;
+use crate::{Block, Span};
 
 /// Longer header texts are cut. No honest subject or name comes close.
 const LONGEST_LINE: usize = 1_000;
+
+/// Stands at the end of a mail that was cut.
+pub fn cut_note() -> Block {
+    let note = Span::plain("The rest of this message is too long to show.");
+    Block::Paragraph(vec![note])
+}
 
 /// One line without control characters, so that a header value cannot start a
 /// new line anywhere later.

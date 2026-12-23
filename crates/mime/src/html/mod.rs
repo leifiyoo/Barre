@@ -2,7 +2,7 @@
 
 mod blocks;
 mod frames;
-mod links;
+pub mod links;
 mod pieces;
 mod sanitize;
 mod style;

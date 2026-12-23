@@ -4,13 +4,16 @@
 //! the reading part.
 
 mod auth;
+mod autolink;
 mod body;
+mod content;
 mod draft;
 mod headers;
 mod html;
 mod image;
 mod name;
 mod parse;
+mod plain;
 mod text;
 mod unsubscribe;
 
@@ -22,4 +25,4 @@ pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
 pub use html::{HtmlOptions, to_blocks};
 pub use image::{ImageError, decode_image};
 pub use name::{is_bidi_control, name_risk, safe_file_name};
-pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, parse};
+pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, attachment, parse};
