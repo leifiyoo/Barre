@@ -277,3 +277,18 @@ fn a_replaced_draft_does_not_come_back_after_a_refusal() {
     }
     assert_eq!(subjects(&store, &View::Folder(drafts)), [""; 0]);
 }
+
+/// Otherwise it could be opened there and sent a second time.
+#[test]
+fn a_draft_is_hidden_while_its_mail_is_in_the_outbox() {
+    let (_dir, mut store, account, [_, drafts, _]) = with_drafts();
+    let draft = write(&mut store, account, "Draft");
+    store.place_draft(draft, Some(NOW)).unwrap();
+    let id = write(&mut store, account, "Mail");
+    store
+        .queue(id, "me@example.com", NOW, Some(draft), None)
+        .unwrap();
+    assert_eq!(subjects(&store, &View::Folder(drafts)), [""; 0]);
+    store.take_back(id).unwrap();
+    assert_eq!(subjects(&store, &View::Folder(drafts)), ["Draft"]);
+}
