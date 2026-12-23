@@ -40,7 +40,9 @@ impl<S: MailSession> Mailbox<S> {
             changes.any |= self.sync_flags(place, before, now, &here).await?;
         }
         let mut count = here.len();
-        if before.uid_next > 0 && now.uid_next != before.uid_next {
+        // More than that come in batches below.
+        let few = now.uid_next.saturating_sub(before.uid_next) as usize <= BATCH;
+        if before.uid_next > 0 && now.uid_next != before.uid_next && few {
             let news = self
                 .session
                 .headers(UidRange::From(before.uid_next))
@@ -49,7 +51,7 @@ impl<S: MailSession> Mailbox<S> {
             self.store_headers(place, news, &mut changes).await?;
         }
         // Something is missing here, or was removed there.
-        if before.uid_next == 0 || count != now.exists as usize {
+        if before.uid_next == 0 || !few || count != now.exists as usize {
             self.compare(place, &mut changes, progress).await?;
         }
         let after = SyncState {

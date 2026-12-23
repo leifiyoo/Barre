@@ -274,3 +274,19 @@ async fn an_opened_message_does_not_wait_for_the_sync() {
     assert_eq!(log[3], "body INBOX 450");
     assert_eq!(setup.rows().len(), 450);
 }
+
+/// All of them in one answer could be larger than what is accepted, and then
+/// the folder would never be read again.
+#[tokio::test]
+async fn many_new_messages_come_in_batches_too() {
+    let setup = Setup::new();
+    setup.fake.deliver("INBOX", raw(1));
+    setup.mailbox().sync_all(&nothing).await.unwrap();
+    for n in 2..=402 {
+        setup.fake.deliver("INBOX", raw(n));
+    }
+    setup.mailbox().sync_all(&nothing).await.unwrap();
+    assert_eq!(setup.rows().len(), 402);
+    assert_eq!(setup.fake.asked("headers 2:*"), 0);
+    assert_eq!(setup.fake.asked("headers 203..402"), 1);
+}
