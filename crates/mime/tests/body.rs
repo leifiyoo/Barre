@@ -123,3 +123,11 @@ fn an_empty_html_part_does_not_hide_the_text() {
     let mail = parse(raw, &options()).unwrap();
     assert_eq!(mail.body, [text("Your code is 123")]);
 }
+
+/// The worker may not send more parts than Barre accepts.
+#[test]
+fn a_text_full_of_addresses_stays_small() {
+    let raw = format!("\r\n{}", "a@b.cd ".repeat(290_000));
+    let mail = parse(raw.as_bytes(), &options()).unwrap();
+    assert!(matches!(mail.body.as_slice(), [Block::Paragraph(spans)] if spans.len() < 50_000));
+}

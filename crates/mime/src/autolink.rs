@@ -6,12 +6,14 @@ use crate::Span;
 use crate::html::links;
 use crate::text::Line;
 
-/// The text as spans, with each address as a link.
-pub fn with_links(text: &str, strip_tracking: bool) -> Vec<Span> {
+/// The text as spans, with each address as a link. Each one takes 1 from `most`,
+/// and the rest stays text.
+pub fn with_links(text: &str, strip_tracking: bool, most: &mut usize) -> Vec<Span> {
     let mut line = Line::default();
     let normal = Span::default();
     for word in text.split_inclusive(char::is_whitespace) {
-        let found = address_in(word).and_then(|(range, href)| {
+        let address = if *most > 0 { address_in(word) } else { None };
+        let found = address.and_then(|(range, href)| {
             let shown = word.get(range.clone())?;
             let link = links::link(&href, shown, strip_tracking)?;
             let around = (word.get(..range.start)?, word.get(range.end..)?);
@@ -19,6 +21,7 @@ pub fn with_links(text: &str, strip_tracking: bool) -> Vec<Span> {
         });
         match found {
             Some(((before, after), shown, link)) => {
+                *most -= 1;
                 line.push_exact(before, &normal);
                 let link = Span {
                     link: Some(link),

@@ -16,6 +16,7 @@ pub struct Flow {
 /// Longer texts and more paragraphs only slow the window down.
 const MOST_TEXT: usize = 2 * 1024 * 1024;
 const MOST_PARAGRAPHS: usize = 20_000;
+const MOST_LINKS: usize = 20_000;
 /// Deeper quotes are drawn on the last level.
 const DEEPEST_QUOTE: usize = 16;
 
@@ -26,11 +27,12 @@ pub fn to_blocks(text: &str, flow: Flow, strip_tracking: bool) -> Vec<Block> {
     let mut paragraph = String::new();
     let mut depth = 0;
     let mut paragraphs = 0;
+    let mut links = MOST_LINKS;
     let mut joined = false;
     for line in text.get(..end).unwrap_or(text).lines() {
         let (level, line) = split_quote(line, flow.flowed);
         if level != depth || line.trim().is_empty() {
-            let spans = with_links(&paragraph, strip_tracking);
+            let spans = with_links(&paragraph, strip_tracking, &mut links);
             if !spans.is_empty() {
                 quotes.push(depth, Block::Paragraph(spans));
                 paragraphs += 1;
@@ -52,7 +54,7 @@ pub fn to_blocks(text: &str, flow: Flow, strip_tracking: bool) -> Vec<Block> {
             false => line.trim_end(),
         });
     }
-    let spans = with_links(&paragraph, strip_tracking);
+    let spans = with_links(&paragraph, strip_tracking, &mut links);
     if !spans.is_empty() {
         quotes.push(depth, Block::Paragraph(spans));
     }
