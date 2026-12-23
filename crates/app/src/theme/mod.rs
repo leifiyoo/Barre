@@ -93,6 +93,7 @@ mod tests {
                 assert!(contrast(p.accent, bg) >= 3.0);
             }
             assert!(contrast(p.on_accent, p.accent) >= 4.5);
+            assert!(contrast(p.on_accent, p.negative) >= 4.5);
         }
     }
 }

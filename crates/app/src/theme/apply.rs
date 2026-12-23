@@ -185,10 +185,24 @@ fn paint(theme: &mut Theme, look: &Look) {
     }
     colors.secondary_foreground = look.ink;
     colors.button_secondary_foreground = look.ink;
-    for danger in [&mut colors.danger, &mut colors.button_danger] {
-        *danger = look.negative;
+    for (rest, hover, active) in [
+        (
+            &mut colors.danger,
+            &mut colors.danger_hover,
+            &mut colors.danger_active,
+        ),
+        (
+            &mut colors.button_danger,
+            &mut colors.button_danger_hover,
+            &mut colors.button_danger_active,
+        ),
+    ] {
+        *rest = look.negative;
+        *hover = look.negative.opacity(0.9);
+        *active = look.negative.opacity(0.8);
     }
-    colors.danger_foreground = look.negative;
+    colors.danger_foreground = look.on_accent;
+    colors.button_danger_foreground = look.on_accent;
 
     colors.sidebar = look.sidebar;
     colors.sidebar_foreground = look.ink;
@@ -236,6 +250,9 @@ mod tests {
                 assert_eq!(cx.theme().foreground, rgb(colors.ink).into());
                 assert_eq!(cx.theme().sidebar, rgb(colors.sidebar).into());
                 assert_eq!(cx.theme().is_dark(), mode == Mode::Dark);
+                // Red text on a red button cannot be read.
+                let on_danger = rgb(colors.on_accent).into();
+                assert_eq!(cx.theme().button_danger_foreground, on_danger);
                 assert_eq!(cx.theme().font_family, fonts::FAMILY);
             }
         });
