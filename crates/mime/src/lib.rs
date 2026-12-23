@@ -7,6 +7,7 @@ mod auth;
 mod body;
 mod draft;
 mod headers;
+mod html;
 mod name;
 mod parse;
 mod text;
@@ -17,5 +18,6 @@ pub use body::{
 };
 pub use draft::{Draft, DraftFile};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
+
 pub use name::{is_bidi_control, name_risk, safe_file_name};
 pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, parse};
