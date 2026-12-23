@@ -35,12 +35,19 @@ Project skills live in `.claude/skills/`. Third-party skills are installed
 locally, see `docs/skills.md`. If a skill is missing in your tool, read its
 `SKILL.md` as a normal file.
 
+## Decisions
+
+Decide small things yourself and write them down in the spec. Ask only when the
+answer changes what gets built, costs money or cannot be undone.
+
 ## Documents
 
 - `docs/superpowers/specs/`: what we build and why.
 - `docs/superpowers/plans/`: the steps, in order.
 - `docs/security.md`: threat model and security rules.
-- `docs/design.md`: screens, tokens, type, icons.
+- `docs/design.md`: screens, settings, states, tokens.
+- `docs/google-login.md`: setting up the Google client.
+- `docs/privacy.md`: what we promise users. Keep it true.
 
 ## Commits
 
@@ -57,6 +64,7 @@ feature is a series of commits, often ten or more. Details in `barre-commits`.
 - Every task, timer and subscription has an owner that drops it. Caches are
   bounded.
 - Colors, sizes and motion come from theme tokens.
+- Mail data never passes through a server of ours.
 
 ## GPUI pitfalls
 
