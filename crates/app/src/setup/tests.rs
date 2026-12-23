@@ -1,0 +1,109 @@
+use barre_core::protocol::Command;
+use gpui::{Entity, TestAppContext, VisualTestContext, px, size};
+
+use super::*;
+use crate::demo::DemoState;
+use crate::shell::Shell;
+use crate::shell::tests::open;
+
+fn setup(shell: &Entity<Shell>, cx: &VisualTestContext) -> Option<Entity<Setup>> {
+    shell.read_with(cx, |shell, _| shell.setup().cloned())
+}
+
+/// A Barre without accounts.
+fn fresh(cx: &mut TestAppContext) -> (Entity<Shell>, &mut VisualTestContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    shell.read_with(cx, |shell, cx| {
+        shell.model().read(cx).send(Command::DeleteAllData);
+    });
+    cx.run_until_parked();
+    (shell, cx)
+}
+
+#[gpui::test]
+fn without_accounts_setup_opens_and_leads_to_the_passphrase(cx: &mut TestAppContext) {
+    let (shell, cx) = fresh(cx);
+    let page = setup(&shell, cx).unwrap();
+    // There is nothing to go back to.
+    cx.simulate_keystrokes("escape");
+    assert!(setup(&shell, cx).is_some());
+
+    cx.simulate_input("robin");
+    cx.simulate_keystrokes("enter");
+    page.read_with(cx, |page, _| {
+        assert!(matches!(page.step, Step::Address) && page.error.is_some());
+    });
+    cx.simulate_input("@icloud.com");
+    cx.simulate_keystrokes("enter");
+    page.read_with(cx, |page, _| {
+        assert!(matches!(page.step, Step::SignIn) && page.error.is_none());
+        assert_eq!(page.provider, Provider::ICloud);
+    });
+    cx.simulate_keystrokes("enter");
+    page.read_with(cx, |page, _| {
+        assert_eq!(page.error.as_deref(), Some("Enter the password."));
+    });
+    cx.simulate_input("app-password");
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    page.read_with(cx, |page, _| {
+        assert!(matches!(page.step, Step::Passphrase(_)))
+    });
+    // Without a passphrase, the question about updates still comes.
+    page.update(cx, |page, cx| page.after_passphrase(cx));
+    page.read_with(cx, |page, _| assert!(matches!(page.step, Step::Updates)));
+    page.update(cx, |page, cx| page.check_updates(true, cx));
+    cx.run_until_parked();
+    assert!(setup(&shell, cx).is_none());
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let answer = model.read_with(cx, |model, _| model.settings.check_updates);
+    assert_eq!(answer, Some(true));
+
+    // An answer is asked for only once.
+    shell.update_in(cx, |shell, window, cx| shell.open_setup(window, cx));
+    let page = setup(&shell, cx).unwrap();
+    page.update(cx, |page, cx| page.after_passphrase(cx));
+    cx.run_until_parked();
+    assert!(setup(&shell, cx).is_none());
+}
+
+#[gpui::test]
+fn a_second_account_skips_the_passphrase(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    shell.update_in(cx, |shell, window, cx| shell.open_setup(window, cx));
+    cx.simulate_input("robin@gmail.com");
+    cx.simulate_keystrokes("enter");
+    let page = setup(&shell, cx).unwrap();
+    page.update_in(cx, |page, window, cx| page.go_on(window, cx));
+    cx.run_until_parked();
+    assert!(setup(&shell, cx).is_none());
+    let accounts = shell.read_with(cx, |shell, cx| shell.model().read(cx).accounts.len());
+    assert_eq!(accounts, 3);
+}
+
+#[gpui::test]
+fn a_refused_sign_in_keeps_the_password(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    shell.update_in(cx, |shell, window, cx| shell.open_setup(window, cx));
+    cx.simulate_input("robin@mail.example");
+    cx.simulate_keystrokes("enter");
+    cx.simulate_input("secret");
+    let page = setup(&shell, cx).unwrap();
+    page.update(cx, |page, cx| {
+        page.waiting = true;
+        assert!(page.failed("The password is wrong.", cx));
+        assert!(!page.waiting);
+        assert_eq!(page.error.as_deref(), Some("The password is wrong."));
+        assert_eq!(page.password.read(cx).value(), "secret");
+    });
+    // Everything fits the smallest window, with the server names open.
+    page.update_in(cx, |page, window, cx| {
+        page.servers = Some(cx.new(|cx| ServerForm::new("robin@mail.example", window, cx)));
+    });
+    cx.simulate_resize(size(px(480.0), px(480.0)));
+    cx.run_until_parked();
+    let servers = page.read_with(cx, |page, cx| {
+        page.servers.as_ref().unwrap().read(cx).read(cx).unwrap()
+    });
+    assert_eq!(servers.imap.host, "imap.mail.example");
+}

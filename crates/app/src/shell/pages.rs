@@ -1,0 +1,225 @@
+use barre_core::protocol::{AccountId, Command};
+use gpui::{
+    AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
+    Window,
+};
+use gpui_component::WindowExt;
+
+use super::Shell;
+use crate::command::{Chosen, CommandSearch, Target};
+use crate::keys;
+use crate::lock::LockScreen;
+use crate::reader::click_link;
+use crate::settings::{Section, SettingsEvent, SettingsPane, ask_passphrase};
+use crate::setup::{Setup, SetupDone};
+use crate::theme::ActiveLook;
+
+/// What fills the window. Settings and setup replace the three panes.
+pub enum Page {
+    Mail,
+    /// With what listens to it, which ends when the page closes.
+    Settings(Entity<SettingsPane>, #[allow(dead_code)] Subscription),
+    Setup(Entity<Setup>, #[allow(dead_code)] Subscription),
+}
+
+impl Shell {
+    pub(super) fn shows_mail(&self) -> bool {
+        self.lock.is_none() && matches!(self.page, Page::Mail)
+    }
+
+    pub(super) fn content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        if let Some(lock) = &self.lock {
+            return lock.clone().into_any_element();
+        }
+        match &self.page {
+            Page::Mail => self.mail(window, cx),
+            Page::Settings(page, _) => page.clone().into_any_element(),
+            Page::Setup(page, _) => page.clone().into_any_element(),
+        }
+    }
+
+    fn show_mail(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.page = Page::Mail;
+        window.focus(&self.focus, cx);
+        cx.notify();
+    }
+
+    /// Puts what is being written into the drafts.
+    fn put_away_composer(&mut self, cx: &mut Context<Self>) {
+        if let Some(writing) = self.writing.take() {
+            writing
+                .composer
+                .update(cx, |composer, cx| composer.close(cx));
+        }
+    }
+
+    pub(super) fn open_settings(
+        &mut self,
+        section: Section,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let model = self.model.clone();
+        let page = cx.new(|cx| SettingsPane::new(model, section, cx));
+        let events = cx.subscribe_in(&page, window, |this, _, event, window, cx| match event {
+            SettingsEvent::AddAccount => this.open_setup(window, cx),
+            SettingsEvent::Close => this.show_mail(window, cx),
+        });
+        self.page = Page::Settings(page, events);
+        cx.notify();
+    }
+
+    pub(super) fn on_settings(
+        &mut self,
+        _: &keys::OpenSettings,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.shows_mail() {
+            self.sidebar_over = false;
+            self.put_away_composer(cx);
+            self.open_settings(Section::Accounts, window, cx);
+            window.focus(&self.focus, cx);
+        }
+    }
+
+    pub fn open_setup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let model = self.model.clone();
+        let page = cx.new(|cx| Setup::new(model, window, cx));
+        self.show_setup(page, window, cx);
+    }
+
+    pub(super) fn on_sign_in_again(
+        &mut self,
+        again: &keys::SignInAgain,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.shows_mail() {
+            self.put_away_composer(cx);
+            let (model, id) = (self.model.clone(), AccountId(again.account));
+            let page = cx.new(|cx| Setup::again(model, id, window, cx));
+            self.show_setup(page, window, cx);
+        }
+    }
+
+    fn show_setup(&mut self, page: Entity<Setup>, window: &mut Window, cx: &mut Context<Self>) {
+        let done = cx.subscribe_in(&page, window, |this, _, _: &SetupDone, window, cx| {
+            this.show_mail(window, cx);
+        });
+        self.page = Page::Setup(page, done);
+        cx.notify();
+    }
+
+    /// Without an account there is nothing else to show.
+    pub(super) fn accounts_changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let model = self.model.read(cx);
+        let none = model.greeted && model.accounts.is_empty();
+        match &self.page {
+            Page::Setup(setup, _) => {
+                let setup = setup.clone();
+                setup.update(cx, |setup, cx| setup.accounts_changed(window, cx));
+            }
+            _ if none => self.open_setup(window, cx),
+            _ => {}
+        }
+    }
+
+    /// Closes settings or setup, a step at a time. False if mail is shown.
+    pub(super) fn close_page(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        match &self.page {
+            Page::Mail => return self.lock.is_some(),
+            Page::Settings(page, _) => {
+                let page = page.clone();
+                if !page.update(cx, |page, cx| page.back(cx)) {
+                    self.show_mail(window, cx);
+                }
+            }
+            Page::Setup(page, _) => {
+                let page = page.clone();
+                page.update(cx, |page, cx| page.back(cx));
+            }
+        }
+        true
+    }
+
+    /// Locks, or asks for a passphrase if there is none yet.
+    pub(super) fn on_lock(&mut self, _: &keys::Lock, window: &mut Window, cx: &mut Context<Self>) {
+        if self.lock.is_some() {
+            return;
+        }
+        if self.model.read(cx).settings.app_lock {
+            // Before the lock, while the database can still take the draft.
+            self.put_away_composer(cx);
+            self.model.read(cx).send(Command::Lock);
+        } else {
+            ask_passphrase(&self.model, window, cx);
+        }
+    }
+
+    /// The engine has locked. Drops everything that shows or holds mail.
+    pub(super) fn cover(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        window.close_all_dialogs(cx);
+        self.writing = None;
+        self.sending.clear();
+        self.answer_later = None;
+        self.hide_undo(cx);
+        self.hide_error(cx);
+        self.sidebar_over = false;
+        self.page = Page::Mail;
+        self.list.update(cx, |list, cx| list.end_search(window, cx));
+        let model = self.model.clone();
+        self.lock = Some(cx.new(|cx| LockScreen::new(model, window, cx)));
+        cx.notify();
+    }
+
+    pub(super) fn uncover(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.lock = None;
+        self.show_mail(window, cx);
+    }
+
+    pub(super) fn on_search_all(
+        &mut self,
+        _: &keys::SearchAll,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.shows_mail() || window.has_active_dialog(cx) {
+            return;
+        }
+        let model = self.model.clone();
+        let search = cx.new(|cx| CommandSearch::new(model, window, cx));
+        self.search = Some(
+            cx.subscribe_in(&search, window, |this, _, chosen, window, cx| {
+                this.run(chosen, window, cx);
+            }),
+        );
+        window.open_dialog(cx, move |dialog, _, cx| {
+            dialog
+                .close_button(false)
+                .w(cx.look().size(560.0))
+                .p_0()
+                .child(search.clone())
+        });
+    }
+
+    fn run(&mut self, Chosen(target): &Chosen, window: &mut Window, cx: &mut Context<Self>) {
+        window.close_all_dialogs(cx);
+        window.focus(&self.focus, cx);
+        match target.clone() {
+            Target::Action(action) => window.dispatch_action(action(), cx),
+            Target::Show(view) => self.model.update(cx, |model, cx| {
+                model.show(view);
+                cx.notify();
+            }),
+            Target::Link(link) => {
+                let confirm = self.model.read(cx).settings.confirm_links;
+                click_link(&link, confirm, window, cx);
+            }
+            Target::Open(id) => self.model.update(cx, |model, cx| {
+                model.open(id);
+                cx.notify();
+            }),
+        }
+    }
+}

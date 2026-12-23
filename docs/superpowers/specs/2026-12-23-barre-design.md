@@ -158,3 +158,40 @@ Decided in milestone 1:
   create the database.
 - The keyring entry uses the default persistence of Windows Credential Manager,
   "Enterprise".
+
+Decided in milestone 2:
+
+- Inter comes as three static files. GPUI 0.3 does not find the variable font
+  through DirectWrite.
+- GPUI 0.3 cannot scale an element. A pressed control changes its color
+  instead, and new content fades in without the old one fading out.
+- The app marks a message as read after the set delay. `Open` alone does not.
+- `Opened` names its account. An answer is sent only from an address of that
+  account. If the account is gone, the user has to choose the sender.
+- `Send` and `SaveDraft` carry an `Outgoing`: the draft, stored files to take
+  along and the draft it replaces.
+- Attachments are limited to 18 MB together. Base64 turns that into about 25 MB,
+  which most providers accept.
+- A link with a user name in it (`https://bank.example@evil.example`) is not
+  opened at all.
+- A file is saved without a question only if its ending is known to be harmless.
+- Settings have their own pages. The setting module of `gpui-component` does not
+  fit into 480 px.
+- The provider is guessed from the address in the app until milestone 6.
+- `Ctrl L` without a passphrase asks for a new one. Locking saves an open draft
+  first, then drops everything that holds mail.
+- The engine locks only when the app sends `Lock`. When the idle time is over or
+  Windows locks, the app saves an open draft and then sends it.
+- Every sent mail has a ticket. The window keeps the mail until the engine has
+  answered and undo is over, so neither an error nor undo can lose it.
+- A draft keeps recipients that are not finished. They cannot be sent.
+- A draft from an address that is gone has no sender until the user picks one.
+- Long hosts lose their start, never their end, because the end says whose they
+  are.
+- Whether to look for updates is asked once, after the first account.
+- `Lock after`, `Hide from screen capture` and `Check for updates` are only
+  stored so far. They take effect in milestones 6, 9 and 10. "Open log folder"
+  comes with the log in milestone 4.
+- The text size of Windows is read once at the start.
+- Screen readers: Windows UI Automation returns the folders, the list and the
+  whole text of an open message. Narrator itself was not tried.

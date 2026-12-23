@@ -1,0 +1,222 @@
+use barre_core::mime::{Block, ImageRef, TableRow};
+use barre_core::protocol::{Command, ConfirmLinks, Opened};
+use gpui::prelude::FluentBuilder;
+use gpui::{
+    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ObjectFit, ParentElement,
+    Role, StatefulInteractiveElement, Styled, StyledImage, Window, div, img, px, relative,
+};
+use gpui_base::SelectableText;
+use gpui_component::{ActiveTheme, Icon, h_flex, v_flex};
+
+use super::{ReaderPane, spans};
+use crate::theme::{ActiveLook, IconName, Look};
+
+/// Numbers the texts of a message, so that a selection runs through them in
+/// reading order.
+struct Drawing {
+    look: Look,
+    confirm: ConfirmLinks,
+    next: u64,
+}
+
+impl Drawing {
+    fn number(&mut self) -> u64 {
+        self.next += 1;
+        self.next
+    }
+}
+
+impl ReaderPane {
+    /// The message as GPUI elements. No HTML and no address of a picture ever
+    /// reaches GPUI: it would load both.
+    pub(super) fn body(
+        &self,
+        opened: &Opened,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let look = *cx.look();
+        let mut drawing = Drawing {
+            look,
+            confirm: self.model.read(cx).settings.confirm_links,
+            next: 0,
+        };
+        let blocks = self.blocks(&opened.message.body, &mut drawing, cx);
+        blocks
+            .text_size(look.text_body())
+            .line_height(relative(1.55))
+    }
+
+    fn blocks(&self, blocks: &[Block], drawing: &mut Drawing, cx: &mut Context<Self>) -> gpui::Div {
+        v_flex()
+            .w_full()
+            .min_w_0()
+            .gap_3()
+            .children(blocks.iter().map(|block| self.block(block, drawing, cx)))
+    }
+
+    fn block(&self, block: &Block, drawing: &mut Drawing, cx: &mut Context<Self>) -> AnyElement {
+        let look = drawing.look;
+        match block {
+            Block::Paragraph(spans) => {
+                spans::text(spans, drawing.number(), drawing.confirm, &look).into_any_element()
+            }
+            Block::Heading(level, spans) => {
+                let size = match level {
+                    1 => 20.0,
+                    2 => 17.0,
+                    _ => 15.0,
+                };
+                let order = drawing.number();
+                spans::text(spans, order, drawing.confirm, &look)
+                    .role(Role::Heading)
+                    .aria_level(usize::from(*level))
+                    .pt_1()
+                    .text_size(look.size(size))
+                    .line_height(relative(1.3))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .into_any_element()
+            }
+            Block::List { ordered, items } => {
+                let items = items.iter().enumerate().map(|(place, item)| {
+                    let mark = if *ordered {
+                        format!("{}.", place + 1)
+                    } else {
+                        "•".into()
+                    };
+                    h_flex()
+                        .w_full()
+                        .items_start()
+                        .gap_2()
+                        .child(
+                            div()
+                                .w(look.size(20.0))
+                                .flex_none()
+                                .text_color(look.ink_secondary)
+                                .child(mark),
+                        )
+                        .child(self.blocks(item, drawing, cx).flex_1())
+                });
+                let items: Vec<_> = items.collect();
+                v_flex().w_full().gap_1().children(items).into_any_element()
+            }
+            Block::Quote(inner) => div()
+                .w_full()
+                .pl_3()
+                .border_l_2()
+                .border_color(look.selected)
+                .text_color(look.ink_secondary)
+                .child(self.blocks(inner, drawing, cx))
+                .into_any_element(),
+            Block::Code(text) => {
+                let order = drawing.number();
+                div()
+                    .id(("code", order))
+                    .role(Role::Code)
+                    .aria_label(text.clone())
+                    .w_full()
+                    .p_3()
+                    .rounded(px(12.0))
+                    .bg(look.sidebar)
+                    .font_family(cx.theme().mono_font_family.clone())
+                    .text_size(look.text())
+                    .child(SelectableText::new(("text", order), text.clone()).document_order(order))
+                    .into_any_element()
+            }
+            Block::Image(image) => self.image(image, drawing, cx),
+            Block::Table(rows) => self.table(rows, drawing, cx),
+            Block::Rule => div()
+                .w_full()
+                .h(px(1.0))
+                .bg(look.hairline)
+                .into_any_element(),
+        }
+    }
+
+    fn table(
+        &self,
+        rows: &[TableRow],
+        drawing: &mut Drawing,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let look = drawing.look;
+        // Rows of different length still line up.
+        let columns = rows.iter().map(Vec::len).max().unwrap_or(0);
+        let rows: Vec<_> = rows
+            .iter()
+            .enumerate()
+            .map(|(place, row)| {
+                let mut cells: Vec<_> = row
+                    .iter()
+                    .map(|cell| self.blocks(cell, drawing, cx).flex_1().px_2().py_1p5())
+                    .collect();
+                cells.resize_with(columns, || v_flex().flex_1());
+                h_flex()
+                    .w_full()
+                    .items_start()
+                    .when(place > 0, |row| {
+                        row.border_t_1().border_color(look.hairline)
+                    })
+                    .children(cells)
+            })
+            .collect();
+        v_flex()
+            .w_full()
+            .text_size(look.size(14.0))
+            .children(rows)
+            .into_any_element()
+    }
+
+    /// The picture if it was loaded, else an empty frame with its description.
+    fn image(&self, image: &ImageRef, drawing: &mut Drawing, cx: &mut Context<Self>) -> AnyElement {
+        let look = drawing.look;
+        let (key, description) = match image {
+            ImageRef::Inline { part } => (format!("part:{part}"), "Picture"),
+            ImageRef::Remote { url, alt } if alt.trim().is_empty() => (url.clone(), "Picture"),
+            ImageRef::Remote { url, alt } => (url.clone(), alt.as_str()),
+        };
+        let order = drawing.number();
+        let frame = div()
+            .id(("picture", order))
+            .role(Role::Image)
+            .aria_label(description.to_owned())
+            .w_full()
+            .rounded(px(12.0))
+            .overflow_hidden();
+        if let Some(picture) = self.model.read(cx).pictures.get(&key) {
+            return frame
+                .child(
+                    img(picture.clone())
+                        .max_w_full()
+                        .max_h(px(560.0))
+                        .object_fit(ObjectFit::ScaleDown)
+                        .rounded(px(12.0)),
+                )
+                .into_any_element();
+        }
+        let frame = frame.debug_selector(|| "picture-placeholder".into());
+        frame
+            .bg(look.sidebar)
+            .p_4()
+            .child(
+                h_flex()
+                    .gap_2()
+                    .text_size(look.text())
+                    .text_color(look.ink_secondary)
+                    .child(Icon::new(IconName::Image).size(look.size(16.0)).flex_none())
+                    .child(div().truncate().child(crate::list::one_line(description))),
+            )
+            .into_any_element()
+    }
+
+    /// Asks the engine for the remote pictures of the open message.
+    pub(super) fn load_images(&mut self, cx: &mut Context<Self>) {
+        self.model.update(cx, |model, cx| {
+            if let Some(id) = model.open {
+                model.images_wanted = true;
+                model.send(Command::LoadImages(id));
+                cx.notify();
+            }
+        });
+    }
+}

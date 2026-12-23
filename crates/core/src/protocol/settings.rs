@@ -1,0 +1,223 @@
+use std::time::Duration;
+
+use serde::{Deserialize, Serialize};
+
+use super::AccountId;
+
+/// Everything the user can change that is not part of one account.
+///
+/// Stored as JSON. Missing fields take their default, so old settings keep
+/// working. The defaults are the safe choices.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Settings {
+    pub theme: ThemeChoice,
+    pub text_size: TextSize,
+    pub density: Density,
+    pub reduce_motion: MotionChoice,
+    pub mark_read: MarkRead,
+    /// Group messages that answer each other.
+    pub conversations: bool,
+    pub undo_send: UndoSend,
+    /// The account that writes new mail. `None` is the first one.
+    pub default_account: Option<AccountId>,
+    /// Show sender and subject in notifications, which others may see.
+    pub show_content: bool,
+    pub sound: bool,
+    pub remote_images: RemoteImages,
+    /// Addresses whose remote images load without asking.
+    pub trusted_senders: Vec<String>,
+    pub strip_tracking: bool,
+    pub confirm_links: ConfirmLinks,
+    pub app_lock: bool,
+    pub lock_after: LockAfter,
+    pub hide_from_capture: bool,
+    pub pinned_certificates: Vec<PinnedCertificate>,
+    /// `None` until the user was asked.
+    pub check_updates: Option<bool>,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            theme: ThemeChoice::default(),
+            text_size: TextSize::default(),
+            density: Density::default(),
+            reduce_motion: MotionChoice::default(),
+            mark_read: MarkRead::default(),
+            conversations: true,
+            undo_send: UndoSend::default(),
+            default_account: None,
+            show_content: false,
+            sound: true,
+            remote_images: RemoteImages::default(),
+            trusted_senders: Vec::new(),
+            strip_tracking: true,
+            confirm_links: ConfirmLinks::default(),
+            app_lock: false,
+            lock_after: LockAfter::default(),
+            hide_from_capture: false,
+            pinned_certificates: Vec::new(),
+            check_updates: None,
+        }
+    }
+}
+
+/// A certificate the user accepted although the system does not trust it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PinnedCertificate {
+    pub host: String,
+    pub sha256: [u8; 32],
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ThemeChoice {
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TextSize {
+    Small,
+    #[default]
+    Normal,
+    Large,
+    Largest,
+}
+
+/// Height of the rows in the list.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Density {
+    #[default]
+    Comfortable,
+    Compact,
+}
+
+/// Whether things move on screen.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MotionChoice {
+    #[default]
+    System,
+    Reduced,
+    Full,
+}
+
+/// When an opened message counts as read.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MarkRead {
+    AtOnce,
+    #[default]
+    AfterTwoSeconds,
+    AfterFiveSeconds,
+    Never,
+}
+
+impl MarkRead {
+    pub fn delay(self) -> Option<Duration> {
+        match self {
+            Self::AtOnce => Some(Duration::ZERO),
+            Self::AfterTwoSeconds => Some(Duration::from_secs(2)),
+            Self::AfterFiveSeconds => Some(Duration::from_secs(5)),
+            Self::Never => None,
+        }
+    }
+}
+
+/// How long a sent message can be taken back.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum UndoSend {
+    Off,
+    FiveSeconds,
+    #[default]
+    TenSeconds,
+    ThirtySeconds,
+}
+
+impl UndoSend {
+    pub fn delay(self) -> Duration {
+        Duration::from_secs(match self {
+            Self::Off => 0,
+            Self::FiveSeconds => 5,
+            Self::TenSeconds => 10,
+            Self::ThirtySeconds => 30,
+        })
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RemoteImages {
+    #[default]
+    Ask,
+    Always,
+    Never,
+}
+
+/// When a link asks before it opens.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ConfirmLinks {
+    Always,
+    #[default]
+    Suspicious,
+    Never,
+}
+
+/// Idle time before the app locks.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LockAfter {
+    OneMinute,
+    #[default]
+    FiveMinutes,
+    FifteenMinutes,
+    OneHour,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_settings_are_the_safe_ones() {
+        let settings = Settings::default();
+        assert_eq!(settings.remote_images, RemoteImages::Ask);
+        assert_eq!(settings.confirm_links, ConfirmLinks::Suspicious);
+        assert!(settings.strip_tracking);
+        assert!(!settings.show_content);
+        assert!(!settings.app_lock);
+        assert_eq!(settings.check_updates, None);
+    }
+
+    #[test]
+    fn the_other_defaults_match_the_design() {
+        let settings = Settings::default();
+        assert_eq!(settings.mark_read, MarkRead::AfterTwoSeconds);
+        assert_eq!(settings.undo_send, UndoSend::TenSeconds);
+        assert_eq!(settings.lock_after, LockAfter::FiveMinutes);
+        assert!(settings.conversations && settings.sound);
+        assert!(!settings.hide_from_capture);
+    }
+
+    #[test]
+    fn unknown_fields_are_ignored_and_missing_ones_defaulted() {
+        let read: Settings =
+            serde_json::from_str(r#"{ "sound": false, "from_the_future": [1] }"#).unwrap();
+        let expected = Settings {
+            sound: false,
+            ..Settings::default()
+        };
+        assert_eq!(read, expected);
+    }
+
+    #[test]
+    fn settings_survive_a_round_trip() {
+        let settings = Settings {
+            theme: ThemeChoice::Dark,
+            trusted_senders: vec!["mia@example.com".into()],
+            default_account: Some(AccountId(3)),
+            ..Settings::default()
+        };
+        let text = serde_json::to_string(&settings).unwrap();
+        assert_eq!(serde_json::from_str::<Settings>(&text).unwrap(), settings);
+    }
+}

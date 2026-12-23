@@ -1,0 +1,162 @@
+use std::sync::Arc;
+
+use barre_mime::{Address, Bitmap, Message};
+use serde::{Deserialize, Serialize};
+
+use super::{AccountId, FolderId, KeepOffline, MessageId, Settings, Ticket};
+
+/// Something the engine reports. No `Debug`, for the same reason as `Command`.
+#[derive(Clone)]
+pub enum Event {
+    Accounts(Vec<Account>),
+    Folders(AccountId, Vec<Folder>),
+    /// The whole content of a view, newest first.
+    Rows(View, Vec<Row>),
+    /// The answer to `Find`, best first.
+    Found(String, Vec<Row>),
+    Opened(MessageId, Box<Opened>),
+    /// A picture of a message, by its address in the mail.
+    Image(MessageId, String, Arc<Bitmap>),
+    NewMail(Vec<Row>),
+    /// The last command can be taken back.
+    Undoable {
+        /// What it did, such as "Archived".
+        what: String,
+        /// Set if it sent a mail.
+        sent: Option<Ticket>,
+    },
+    Settings(Box<Settings>),
+    Locked,
+    Unlocked,
+    Notice(Notice),
+}
+
+/// What the list shows.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum View {
+    AllInboxes,
+    Flagged,
+    AllSent,
+    Outbox,
+    Folder(FolderId),
+    Search(String),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Flag {
+    Seen,
+    Flagged,
+    Answered,
+}
+
+/// One line of the list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Row {
+    pub id: MessageId,
+    pub from: String,
+    pub address: String,
+    pub subject: String,
+    pub preview: String,
+    /// Seconds since 1970.
+    pub date: i64,
+    pub unread: bool,
+    pub flagged: bool,
+    pub attachments: bool,
+    /// Messages in the conversation.
+    pub count: u32,
+}
+
+#[derive(Clone)]
+pub struct Opened {
+    pub account: AccountId,
+    pub message: Message,
+    /// The user's own unfinished mail.
+    pub draft: bool,
+    /// The user wrote to this address before or trusts it.
+    pub known_sender: bool,
+    pub images_allowed: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Account {
+    pub id: AccountId,
+    pub address: String,
+    /// The name in the sidebar.
+    pub name: String,
+    /// The name other people see.
+    pub sender_name: String,
+    pub signature: String,
+    pub aliases: Vec<String>,
+    pub keep_offline: KeepOffline,
+    pub notify: bool,
+    pub state: AccountState,
+}
+
+impl Account {
+    /// The account as others see it.
+    pub fn as_sender(&self) -> Address {
+        let name = self.sender_name.trim();
+        Address {
+            name: (!name.is_empty()).then(|| name.to_owned()),
+            email: self.address.clone(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum AccountState {
+    #[default]
+    Ready,
+    FirstSync,
+    SignInExpired,
+    /// With the reason the server gave.
+    MailboxFull(String),
+    /// Paused until the user decides. SHA-256 of both certificates.
+    CertificateChanged {
+        old: [u8; 32],
+        new: [u8; 32],
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Folder {
+    pub id: FolderId,
+    pub name: String,
+    pub role: Option<Role>,
+    pub unread: u32,
+}
+
+/// What a folder is for, whatever the server calls it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Role {
+    Inbox,
+    Sent,
+    Drafts,
+    Archive,
+    Trash,
+    Spam,
+    All,
+    Flagged,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Notice {
+    Offline,
+    Online,
+    /// A mail was taken over for sending. Without a ticket after `Retry`.
+    Sent(Option<Ticket>),
+    /// The mail was not taken over and is stored nowhere.
+    NotSent {
+        ticket: Ticket,
+        reason: String,
+    },
+    /// The message stays in the outbox.
+    SendFailed {
+        id: MessageId,
+        reason: String,
+    },
+    /// The passphrase was wrong.
+    UnlockFailed,
+    /// A sentence for the user.
+    Error(String),
+}

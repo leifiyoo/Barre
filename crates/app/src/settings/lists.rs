@@ -1,0 +1,233 @@
+//! The parts of settings pages that are not a plain row.
+
+use barre_core::protocol::{Command, PinnedCertificate};
+use gpui::{
+    AnyElement, App, AppContext, Entity, InteractiveElement, IntoElement, ParentElement,
+    StatefulInteractiveElement, Styled, Window, div, px,
+};
+use gpui_component::button::ButtonVariant;
+use gpui_component::{Sizable, WindowExt, h_flex, v_flex};
+
+use super::page::{change, heading, picker, quiet, row, switch};
+use crate::keys::SHORTCUTS;
+use crate::lock::PassphraseForm;
+use crate::model::Model;
+use crate::theme::{ActiveLook, IconName};
+use crate::ui::{icon_button, pill_button};
+
+/// A SHA-256 the way browsers show it, in two halves for two lines.
+pub fn fingerprint(sha256: &[u8; 32]) -> String {
+    let pairs: Vec<_> = sha256.iter().map(|byte| format!("{byte:02X}")).collect();
+    let halves: Vec<_> = pairs.chunks(16).map(|half| half.join(" ")).collect();
+    halves.join("\n")
+}
+
+/// Which account writes new mail. Without a second one there is no choice.
+pub fn default_account(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
+    let data = model.read(cx);
+    if data.accounts.len() < 2 {
+        return None;
+    }
+    let ids: Vec<_> = data.accounts.iter().map(|account| account.id).collect();
+    let names = data.accounts.iter().map(|one| one.name.clone().into());
+    let chosen = data.settings.default_account;
+    let chosen = ids.iter().position(|id| Some(*id) == chosen).unwrap_or(0);
+    let model = model.clone();
+    let value = picker(
+        "Write new mail with",
+        names.collect(),
+        chosen,
+        move |place, cx| {
+            change(&model, cx, |settings| {
+                settings.default_account = ids.get(place).copied();
+            });
+        },
+    );
+    Some(row("Write new mail with", value, cx).into_any_element())
+}
+
+pub fn notify_accounts(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
+    let accounts = &model.read(cx).accounts;
+    let all = accounts.iter().map(|account| {
+        let (model, account) = (model.clone(), account.clone());
+        let title = account.name.clone();
+        let value = switch(title.clone(), account.notify, move |on, _, cx| {
+            let mut account = account.clone();
+            account.notify = on;
+            model.read(cx).send(Command::UpdateAccount(account));
+        });
+        row(title, value, cx).into_any_element()
+    });
+    all.collect()
+}
+
+pub fn trusted_senders(model: &Entity<Model>, cx: &App) -> AnyElement {
+    let senders = model.read(cx).settings.trusted_senders.clone();
+    let none = senders.is_empty().then(|| quiet("None", cx).py_2());
+    let all = senders.into_iter().enumerate().map(|(place, address)| {
+        let (model, gone) = (model.clone(), address.clone());
+        let remove = icon_button(("remove-sender", place), IconName::Close, "Remove")
+            .small()
+            .on_click(move |_, _, cx| {
+                change(&model, cx, |settings| {
+                    settings.trusted_senders.retain(|one| *one != gone);
+                });
+            });
+        row(address, remove, cx)
+    });
+    v_flex()
+        .child(heading("Trusted senders", cx))
+        .children(none)
+        .children(all)
+        .into_any_element()
+}
+
+pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
+    let pinned = model.read(cx).settings.pinned_certificates.clone();
+    if pinned.is_empty() {
+        return None;
+    }
+    let all = pinned.into_iter().enumerate().map(|(place, pin)| {
+        let PinnedCertificate { host, sha256 } = pin.clone();
+        let model = model.clone();
+        let remove = icon_button(("remove-pin", place), IconName::Close, "Remove")
+            .small()
+            .on_click(move |_, _, cx| {
+                change(&model, cx, |settings| {
+                    settings.pinned_certificates.retain(|one| *one != pin);
+                });
+            });
+        v_flex()
+            .child(row(host, remove, cx))
+            .child(quiet(fingerprint(&sha256), cx).text_size(cx.look().size(12.0)))
+    });
+    let list = v_flex()
+        .child(heading("Accepted certificates", cx))
+        .children(all);
+    Some(list.into_any_element())
+}
+
+pub fn app_lock(model: &Entity<Model>, cx: &App) -> AnyElement {
+    let on = model.read(cx).settings.app_lock;
+    let model = model.clone();
+    let value = switch("Lock with a passphrase", on, move |on, window, cx| {
+        if on {
+            ask_passphrase(&model, window, cx);
+        } else {
+            model.read(cx).send(Command::SetPassphrase(None));
+        }
+    });
+    row("Lock with a passphrase", value, cx).into_any_element()
+}
+
+/// Opens the form for a new passphrase.
+pub fn ask_passphrase(model: &Entity<Model>, window: &mut Window, cx: &mut App) {
+    let form = cx.new(|cx| PassphraseForm::new(model.clone(), window, cx));
+    window
+        .subscribe(
+            &form,
+            cx,
+            |_, _: &crate::lock::PassphraseSet, window, cx| {
+                window.close_all_dialogs(cx);
+            },
+        )
+        .detach();
+    window.open_dialog(cx, move |dialog, _, cx| {
+        dialog
+            .title("Set a passphrase")
+            .w(cx.look().size(360.0))
+            // `Enter` belongs to the fields. The dialog would close on it.
+            .on_ok(|_, _, _| false)
+            .child(form.clone())
+    });
+}
+
+/// Alone at the end of the page.
+pub fn delete_everything(model: &Entity<Model>, cx: &App) -> AnyElement {
+    let model = model.clone();
+    let button = pill_button("delete-all", "Delete all data")
+        .text_color(cx.look().negative)
+        .on_click(move |_, window, cx| {
+            let model = model.clone();
+            window.open_alert_dialog(cx, move |dialog, _, _| {
+                let model = model.clone();
+                dialog
+                    .confirm()
+                    .title("Delete all data?")
+                    .description(
+                        "All accounts, mail and settings are deleted from this computer. \
+                         Drafts that are not on the server yet are lost.",
+                    )
+                    .ok_text("Delete")
+                    .ok_variant(ButtonVariant::Danger)
+                    .on_ok(move |_, _, cx| {
+                        model.read(cx).send(Command::DeleteAllData);
+                        true
+                    })
+            });
+        });
+    h_flex().pt_10().child(button).into_any_element()
+}
+
+pub fn shortcuts(cx: &App) -> AnyElement {
+    let look = cx.look();
+    let all = SHORTCUTS.iter().map(|(name, keys)| {
+        let keys = keys.split(' ').map(|key| {
+            div()
+                .min_w(look.size(22.0))
+                .px_1p5()
+                .py_0p5()
+                .rounded(px(6.0))
+                .bg(look.sidebar)
+                .text_center()
+                .child(key)
+        });
+        row(*name, h_flex().gap_1().children(keys), cx).min_h(look.size(34.0))
+    });
+    v_flex().children(all).into_any_element()
+}
+
+pub fn licenses(cx: &App) -> AnyElement {
+    let show = pill_button("licenses", "Show").on_click(|_, window, cx| {
+        window.open_dialog(cx, |dialog, _, cx| {
+            let look = cx.look();
+            let parts = [
+                ("Barre", include_str!("../../../../LICENSE-MIT")),
+                (
+                    "Inter",
+                    include_str!("../../assets/fonts/LICENSE-INTER.txt"),
+                ),
+                (
+                    "Phosphor Icons",
+                    include_str!("../../assets/icons/LICENSE-PHOSPHOR.txt"),
+                ),
+            ];
+            let parts = parts.map(|(name, text)| {
+                v_flex()
+                    .child(heading(name, cx))
+                    .child(quiet(text, cx).text_size(look.size(12.0)))
+            });
+            dialog.title("Licenses").w(look.size(560.0)).child(
+                div()
+                    .id("license-text")
+                    .max_h(look.size(360.0))
+                    .overflow_y_scroll()
+                    .children(parts),
+            )
+        });
+    });
+    row("Licenses", show, cx).into_any_element()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fingerprint_can_be_compared_by_eye() {
+        let text = fingerprint(&std::array::from_fn(|i| i as u8));
+        assert!(text.starts_with("00 01 02"));
+        assert!(text.ends_with("1E 1F"));
+        assert_eq!(text.lines().count(), 2);
+    }
+}

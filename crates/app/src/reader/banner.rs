@@ -1,0 +1,171 @@
+use barre_core::mime::{Block, ImageRef, Verdict};
+use barre_core::protocol::Opened;
+use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div, px};
+use gpui_component::{Icon, h_flex};
+
+use super::ReaderPane;
+use crate::states::notice;
+use crate::theme::{ActiveLook, IconName};
+use crate::ui::pill_button;
+
+/// What the reader should know about the sender. One warning at most: the
+/// worst.
+pub fn sender_warning(opened: &Opened) -> Option<&'static str> {
+    let auth = opened.message.headers.auth;
+    // DMARC sums up the other two. Without it, one failed check counts unless
+    // the other passed: forwarding breaks SPF, and mailing lists break DKIM.
+    let failed = match auth.dmarc {
+        Verdict::Fail => true,
+        Verdict::Pass => false,
+        Verdict::Unknown => matches!(
+            (auth.spf, auth.dkim),
+            (Verdict::Fail, Verdict::Fail | Verdict::Unknown) | (Verdict::Unknown, Verdict::Fail)
+        ),
+    };
+    if failed {
+        Some("This message may not come from the address it shows.")
+    } else if !opened.known_sender {
+        Some("First message from this sender.")
+    } else {
+        None
+    }
+}
+
+/// True if a picture of the message is on a server.
+pub fn has_remote_images(blocks: &[Block]) -> bool {
+    blocks.iter().any(|block| match block {
+        Block::Image(ImageRef::Remote { .. }) => true,
+        Block::Quote(inner) => has_remote_images(inner),
+        Block::List { items, .. } => items.iter().any(|item| has_remote_images(item)),
+        Block::Table(rows) => rows.iter().flatten().any(|cell| has_remote_images(cell)),
+        _ => false,
+    })
+}
+
+impl ReaderPane {
+    /// Quiet rows above the body.
+    pub(super) fn banners(&self, opened: &Opened, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let look = *cx.look();
+        let row = || {
+            h_flex()
+                .w_full()
+                .min_h(look.size(40.0))
+                .pl_3()
+                .pr_1p5()
+                .py_1p5()
+                .gap_2()
+                .rounded(px(12.0))
+                .bg(look.sidebar)
+                .text_size(look.text())
+        };
+        let mut rows = Vec::new();
+        if let Some(warning) = sender_warning(opened) {
+            let serious = opened.known_sender || warning.starts_with("This");
+            let color = if serious {
+                look.negative
+            } else {
+                look.ink_secondary
+            };
+            let icon = if serious {
+                IconName::Warning
+            } else {
+                IconName::Info
+            };
+            rows.push(
+                row()
+                    .child(
+                        Icon::new(icon)
+                            .size(look.size(16.0))
+                            .flex_none()
+                            .text_color(color),
+                    )
+                    .child(div().flex_1().min_w_0().child(warning))
+                    .into_any_element(),
+            );
+        }
+        let model = self.model.read(cx);
+        let failed = model
+            .open
+            .and_then(|id| Some((id, model.failures.get(&id)?)));
+        if let Some((id, reason)) = failed {
+            let retry =
+                pill_button("retry", "Retry").on_click(cx.listener(move |this, _, _, cx| {
+                    this.model.update(cx, |model, cx| {
+                        model.retry(id);
+                        cx.notify();
+                    });
+                }));
+            let text = format!("Not sent. {}", crate::list::one_line(reason));
+            rows.push(notice(text, cx).child(retry).into_any_element());
+        }
+        let blocked = !opened.images_allowed && !model.images_wanted;
+        if blocked && has_remote_images(&opened.message.body) {
+            rows.push(
+                row()
+                    .child(
+                        Icon::new(IconName::Image)
+                            .size(look.size(16.0))
+                            .flex_none()
+                            .text_color(look.ink_secondary),
+                    )
+                    .child(div().flex_1().min_w_0().child("Images are blocked"))
+                    .child(
+                        pill_button("load-images", "Load images")
+                            .on_click(cx.listener(|this, _, _, cx| this.load_images(cx))),
+                    )
+                    .into_any_element(),
+            );
+        }
+        rows
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use barre_core::mime::{AuthResults, Message};
+
+    fn opened(spf: Verdict, dkim: Verdict, dmarc: Verdict, known_sender: bool) -> Opened {
+        let mut message = Message::default();
+        message.headers.auth = AuthResults { spf, dkim, dmarc };
+        Opened {
+            account: barre_core::protocol::AccountId(1),
+            message,
+            draft: false,
+            known_sender,
+            images_allowed: false,
+        }
+    }
+
+    #[test]
+    fn a_failed_check_beats_an_unknown_sender() {
+        use Verdict::{Fail, Pass, Unknown};
+        let warning = |spf, dkim, dmarc, known| {
+            sender_warning(&opened(spf, dkim, dmarc, known)).unwrap_or_default()
+        };
+        assert!(warning(Pass, Pass, Fail, false).starts_with("This message"));
+        assert!(warning(Fail, Fail, Unknown, true).starts_with("This message"));
+        assert_eq!(warning(Fail, Pass, Pass, true), "");
+        // Without a passed DKIM check nothing speaks for the sender any more.
+        assert!(warning(Fail, Unknown, Unknown, true).starts_with("This message"));
+        assert!(warning(Unknown, Fail, Unknown, true).starts_with("This message"));
+        assert_eq!(warning(Fail, Pass, Unknown, true), "");
+        assert_eq!(warning(Pass, Fail, Unknown, true), "");
+        assert_eq!(warning(Unknown, Unknown, Unknown, true), "");
+        assert!(warning(Pass, Pass, Pass, false).starts_with("First message"));
+        assert_eq!(warning(Pass, Pass, Pass, true), "");
+    }
+
+    #[test]
+    fn a_remote_image_is_found_at_any_depth() {
+        let image = Block::Image(ImageRef::Remote {
+            url: "https://example.com/a.png".into(),
+            alt: String::new(),
+        });
+        let deep = Block::Quote(vec![Block::Table(vec![vec![vec![image]]])]);
+        assert!(has_remote_images(&[Block::Rule, deep]));
+        assert!(!has_remote_images(&[Block::Image(ImageRef::Inline {
+            part: 1
+        })]));
+    }
+}

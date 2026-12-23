@@ -1,0 +1,160 @@
+use std::sync::Arc;
+
+use barre_core::mime::{Bitmap, Block, ImageRef, Message};
+use barre_core::protocol::{AccountId, Event, Folder, MessageId, Opened, Role, Row, View};
+
+use super::fixtures::{Mail, folder, folders, plain_text};
+use super::world::{OUTBOX, World, owner};
+
+/// What the demo shows, without changing anything.
+impl World {
+    pub(super) fn folders(&self, account: AccountId) -> Vec<Folder> {
+        let mut all = folders(account);
+        for (_, mail) in self.mails.iter().filter(|(_, mail)| mail.unread) {
+            if let Some(folder) = all.iter_mut().find(|folder| folder.id == mail.folder) {
+                folder.unread += 1;
+            }
+        }
+        all
+    }
+
+    pub(super) fn rows(&self) -> Vec<Row> {
+        let mut rows: Vec<_> = self
+            .mails
+            .iter()
+            .filter(|(_, mail)| self.is_in_view(mail))
+            .map(|(id, mail)| row(*id, mail))
+            .collect();
+        rows.sort_by_key(|row| (-row.date, row.id));
+        rows
+    }
+
+    /// The newest messages with these words, whatever the list shows.
+    pub(super) fn find_words(&self, words: &str) -> Vec<Row> {
+        let mut rows: Vec<_> = self
+            .mails
+            .iter()
+            .filter(|(_, mail)| has_words(mail, words))
+            .map(|(id, mail)| row(*id, mail))
+            .collect();
+        rows.sort_by_key(|row| (-row.date, row.id));
+        rows.truncate(20);
+        rows
+    }
+
+    fn is_in_view(&self, mail: &Mail) -> bool {
+        let has_role = |role| {
+            self.accounts
+                .iter()
+                .any(|account| folder(account.id, role) == mail.folder)
+        };
+        match &self.view {
+            View::AllInboxes => has_role(Role::Inbox),
+            View::Flagged => mail.flagged,
+            View::AllSent => has_role(Role::Sent),
+            View::Outbox => mail.folder == OUTBOX,
+            View::Folder(folder) => mail.folder == *folder,
+            View::Search(words) => has_words(mail, words),
+        }
+    }
+
+    pub(super) fn find(&self, id: MessageId) -> Option<&Mail> {
+        self.mails
+            .iter()
+            .find(|(other, _)| *other == id)
+            .map(|(_, mail)| mail)
+    }
+
+    pub(super) fn open(&self, id: MessageId) {
+        let Some(mail) = self.find(id) else { return };
+        let trusted = self
+            .settings
+            .trusted_senders
+            .contains(&sender(&mail.message).1);
+        let opened = Opened {
+            account: owner(mail.folder),
+            message: mail.message.clone(),
+            draft: folder(owner(mail.folder), Role::Drafts) == mail.folder,
+            known_sender: mail.known_sender,
+            images_allowed: trusted,
+        };
+        self.emit(Event::Opened(id, Box::new(opened)));
+        self.send_images(id, trusted);
+    }
+
+    /// Pictures inside the mail always, those on a server only if `remote`.
+    pub(super) fn send_images(&self, id: MessageId, remote: bool) {
+        let Some(mail) = self.find(id) else { return };
+        for block in &mail.message.body {
+            let key = match block {
+                Block::Image(ImageRef::Remote { url, .. }) if remote => url.clone(),
+                Block::Image(ImageRef::Inline { part }) => format!("part:{part}"),
+                _ => continue,
+            };
+            self.emit(Event::Image(id, key, Arc::new(picture())));
+        }
+    }
+}
+
+/// Name and address of the sender.
+pub(super) fn sender(message: &Message) -> (String, String) {
+    message
+        .headers
+        .from
+        .first()
+        .map_or_else(Default::default, |from| {
+            (from.label().into(), from.email.clone())
+        })
+}
+
+fn row(id: MessageId, mail: &Mail) -> Row {
+    let headers = &mail.message.headers;
+    let (from, address) = sender(&mail.message);
+    let words = plain_text(&mail.message.body);
+    let words: Vec<_> = words.split_whitespace().take(40).collect();
+    Row {
+        id,
+        from,
+        address,
+        subject: headers.subject.clone(),
+        preview: words.join(" "),
+        date: headers.date.unwrap_or(0),
+        unread: mail.unread,
+        flagged: mail.flagged,
+        attachments: !mail.message.attachments.is_empty(),
+        count: mail.count,
+    }
+}
+
+/// A calm landscape: sky above, field below.
+fn picture() -> Bitmap {
+    let (width, height) = (640_u32, 280_u32);
+    let mut rgba = Vec::with_capacity((width * height * 4) as usize);
+    for y in 0..height {
+        for x in 0..width {
+            let hill = 170 + ((x as f32 / 90.0).sin() * 18.0) as u32;
+            let shade = (y / 4) as u8;
+            let color = if y < hill {
+                [196 - shade, 214 - shade / 2, 226]
+            } else {
+                [92, 128 - shade / 2, 96]
+            };
+            rgba.extend(color);
+            rgba.push(255);
+        }
+    }
+    Bitmap {
+        width,
+        height,
+        rgba,
+    }
+}
+
+fn has_words(mail: &Mail, words: &str) -> bool {
+    let (name, address) = sender(&mail.message);
+    let subject = &mail.message.headers.subject;
+    let words = words.to_lowercase();
+    [&name, &address, subject, &mail.message.text]
+        .iter()
+        .any(|text| text.to_lowercase().contains(&words))
+}

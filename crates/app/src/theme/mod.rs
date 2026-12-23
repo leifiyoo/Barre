@@ -1,4 +1,13 @@
-//! Color tokens from `docs/design.md`.
+//! The look from `docs/design.md`: colors, type, icons.
+
+mod apply;
+pub mod fonts;
+mod icons;
+mod text_scale;
+
+pub use apply::{ActiveLook, Look, apply, resolve};
+pub use icons::{Assets, IconName};
+pub use text_scale::system_text_scale;
 
 /// Light or dark, after the system setting has been resolved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -84,6 +93,7 @@ mod tests {
                 assert!(contrast(p.accent, bg) >= 3.0);
             }
             assert!(contrast(p.on_accent, p.accent) >= 4.5);
+            assert!(contrast(p.on_accent, p.negative) >= 4.5);
         }
     }
 }

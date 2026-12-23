@@ -1,0 +1,153 @@
+//! The open message in the right pane.
+
+mod attachments;
+mod banner;
+mod blocks;
+mod header;
+mod links;
+mod spans;
+#[cfg(test)]
+mod tests;
+
+use barre_core::protocol::{Flag, MessageId};
+use gpui::prelude::FluentBuilder;
+use gpui::{
+    AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
+    ScrollHandle, StatefulInteractiveElement, Styled, Subscription, Task, Window, div,
+};
+use gpui_component::scroll::ScrollableElement;
+use gpui_component::{h_flex, v_flex};
+
+use crate::keys;
+use crate::model::Model;
+use crate::motion;
+use crate::theme::ActiveLook;
+use crate::ui::primary_button;
+
+/// Longer lines are hard to follow.
+pub const TEXT_WIDTH: f32 = 680.0;
+
+pub use attachments::size_label;
+pub use links::{click as click_link, open_link};
+
+pub struct ReaderPane {
+    model: Entity<Model>,
+    scroll: ScrollHandle,
+    /// The message the pane showed last, to notice a new one.
+    shown: Option<MessageId>,
+    /// Runs while an unread message is open. Another message replaces it.
+    mark_read: Option<Task<()>>,
+    /// The dialog that asks where to save a file.
+    saving: Option<Task<()>>,
+    _model: Subscription,
+}
+
+impl ReaderPane {
+    pub fn new(model: Entity<Model>, cx: &mut Context<Self>) -> Self {
+        Self {
+            _model: cx.observe(&model, |this, _, cx| {
+                this.follow(cx);
+                cx.notify();
+            }),
+            model,
+            scroll: ScrollHandle::new(),
+            shown: None,
+            mark_read: None,
+            saving: None,
+        }
+    }
+
+    /// Starts over when another message was opened.
+    fn follow(&mut self, cx: &mut Context<Self>) {
+        let model = self.model.read(cx);
+        if model.opened.is_none() {
+            self.shown = None;
+            self.mark_read = None;
+            return;
+        }
+        if model.open == self.shown {
+            return;
+        }
+        self.shown = model.open;
+        self.scroll = ScrollHandle::new();
+        let unread = model
+            .open
+            // Without a line nobody knows, and marking it again does no harm.
+            .filter(|id| model.row(*id).is_none_or(|row| row.unread));
+        self.mark_read = unread
+            .zip(model.settings.mark_read.delay())
+            .map(|(id, delay)| {
+                cx.spawn(async move |this, cx| {
+                    cx.background_executor().timer(delay).await;
+                    // Fails only when the window is gone.
+                    let _ = this.update(cx, |this, cx| {
+                        this.model.update(cx, |model, cx| {
+                            model.set(vec![id], Flag::Seen, true);
+                            cx.notify();
+                        });
+                    });
+                })
+            });
+    }
+
+    fn nothing_open(&self, cx: &Context<Self>) -> AnyElement {
+        let look = cx.look();
+        let count = self.model.read(cx).selection.len();
+        h_flex()
+            .size_full()
+            .justify_center()
+            .text_size(look.text())
+            .text_color(look.ink_secondary)
+            .when(count > 1, |pane| pane.child(format!("{count} selected")))
+            .into_any_element()
+    }
+}
+
+impl Render for ReaderPane {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let Some(opened) = self.model.read(cx).opened.clone() else {
+            return self.nothing_open(cx);
+        };
+        let text = v_flex()
+            .w_full()
+            .max_w(cx.look().size(TEXT_WIDTH))
+            .px_6()
+            .pt_3()
+            .pb_8()
+            .gap_4()
+            .child(self.header(&opened, window, cx))
+            .children(self.banners(&opened, cx))
+            .child(self.body(&opened, window, cx))
+            .children(self.attachments(&opened, cx))
+            .child(h_flex().pt_2().child(
+                primary_button("reply", if opened.draft { "Edit" } else { "Reply" }).on_click(
+                    |_, window, cx| {
+                        window.dispatch_action(Box::new(keys::Reply), cx);
+                    },
+                ),
+            ));
+        v_flex()
+            .size_full()
+            .child(self.toolbar(&opened, window, cx))
+            .child(
+                div()
+                    .flex_1()
+                    .min_h_0()
+                    .child(
+                        div()
+                            .id("message")
+                            .role(Role::Article)
+                            .aria_label(opened.message.headers.subject.clone())
+                            .size_full()
+                            .overflow_y_scroll()
+                            .track_scroll(&self.scroll)
+                            .child(motion::swap(
+                                h_flex().w_full().justify_center().child(text),
+                                ("message", self.shown.map_or(0, |id| id.0 as u64)),
+                            )),
+                    )
+                    .vertical_scrollbar(&self.scroll),
+            )
+            .into_any_element()
+    }
+}

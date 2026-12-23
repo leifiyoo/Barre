@@ -9,6 +9,10 @@ rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 publish = false
 
+[workspace.dependencies]
+barre-core = { path = "crates/core" }
+barre-mime = { path = "crates/mime" }
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 
