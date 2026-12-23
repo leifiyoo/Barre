@@ -1,4 +1,8 @@
 //! Accounts, the encrypted store, secrets, sync and search.
 
+pub mod protocol;
 pub mod secrets;
 pub mod store;
+
+pub use barre_mime as mime;
+pub use secrecy;

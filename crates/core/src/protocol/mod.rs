@@ -1,0 +1,44 @@
+//! What the app and the engine say to each other.
+//!
+//! The app sends a `Command` and later receives `Event`s. It never waits for an
+//! answer, so a slow server cannot block the window.
+
+mod command;
+mod event;
+mod settings;
+
+pub use command::{Command, NewAccount, NewLogin, ServerAddress, Servers};
+pub use event::{Account, AccountState, Event, Flag, Folder, Notice, Opened, Role, Row, View};
+pub use settings::{
+    ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, PinnedCertificate, RemoteImages,
+    Settings, TextSize, ThemeChoice, UndoSend,
+};
+
+use async_channel::Receiver;
+use serde::{Deserialize, Serialize};
+
+/// Does the mail work: the real one or the demo.
+pub trait Engine: Send + Sync {
+    /// Queues a command and returns at once.
+    fn send(&self, command: Command);
+    /// The answers. Every event goes to one receiver only, so there is one
+    /// reader: the main window.
+    fn events(&self) -> Receiver<Event>;
+}
+
+macro_rules! ids {
+    ($($name:ident),*) => {$(
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+        pub struct $name(pub i64);
+    )*};
+}
+ids!(AccountId, FolderId, MessageId);
+
+/// How far back mail is stored on this computer.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum KeepOffline {
+    Month,
+    #[default]
+    Year,
+    Everything,
+}

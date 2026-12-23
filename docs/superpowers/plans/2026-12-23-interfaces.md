@@ -133,7 +133,8 @@ pub enum NewLogin { Password(SecretString), Browser }
 pub struct Servers { pub imap: ServerAddress, pub smtp: ServerAddress }
 pub struct ServerAddress { pub host: String, pub port: u16, pub start_tls: bool }
 pub enum Notice {
-    Offline, Online, SendFailed { id: MessageId, reason: String }, Sent, Error(String),
+    Offline, Online, SendFailed { id: MessageId, reason: String }, Sent, UnlockFailed,
+    Error(String),
 }
 pub enum View { AllInboxes, Flagged, AllSent, Outbox, Folder(FolderId), Search(String) }
 pub enum Flag { Seen, Flagged, Answered }
@@ -148,9 +149,10 @@ pub enum Command {
     Move { ids: Vec<MessageId>, to: FolderId }, Archive(Vec<MessageId>),
     Delete(Vec<MessageId>), Spam(Vec<MessageId>), Undo,
     Send(Draft), SaveDraft(Draft), SaveAttachment { id: MessageId, part: u32, to: PathBuf },
-    Retry(MessageId), UndoSend, Unsubscribe(MessageId),
+    Retry(MessageId), Unsubscribe(MessageId),
     AddAccount(NewAccount), UpdateAccount(Account), RemoveAccount(AccountId),
     Sync(AccountId), SetSettings(Settings), Lock, Unlock(SecretString), DeleteAllData,
+    SignIn(AccountId, NewLogin), SignOut(AccountId), SetPassphrase(Option<SecretString>),
     Block(String), Trust(String), SearchServer(String),
     TrustCertificate(AccountId, [u8; 32]),
 }
@@ -168,6 +170,9 @@ pub trait Engine: Send + Sync {
 ```
 
 `Settings` has one field per row in `docs/design.md`, with those defaults.
+The string of `Event::Image` is the picture's URL, or `part:<n>` for one inside
+the mail. The app marks a message read with `Set` after the delay the user chose;
+`Open` alone changes nothing.
 Per-account rows live in `Account` and change through `UpdateAccount`.
 
 `Receiver` is `async_channel::Receiver`, so the UI can await it. `SecretString`
