@@ -21,7 +21,7 @@ pub fn read<'a>(
         _ => None,
     };
     let mut seen = Vec::new();
-    let mut found = AuthResults::default();
+    let mut found = (None, None, None);
     for value in values {
         let value = String::from_utf8_lossy(value).to_lowercase();
         let (value, whole) = without_comments(&value);
@@ -37,29 +37,36 @@ pub fn read<'a>(
         seen.push(name.to_owned());
         if !whole {
             // The rest of the header is lost, and with it maybe a failed check.
-            found = AuthResults {
-                spf: Verdict::Fail,
-                dkim: Verdict::Fail,
-                dmarc: Verdict::Fail,
-            };
+            let failed = Some(Verdict::Fail);
+            found = (failed, failed, failed);
             break;
         }
+        // Within one header the worst counts. A header further down may only add
+        // a check that none above it mentions.
+        let (mut spf, mut dkim, mut dmarc) = (None, None, None);
         for (method, verdict) in parts.filter_map(|part| check(part, sender)) {
             match method {
-                "spf" => found.spf = worse(found.spf, verdict),
-                "dmarc" => found.dmarc = worse(found.dmarc, verdict),
+                "spf" => spf = worse(spf, verdict),
+                "dmarc" => dmarc = worse(dmarc, verdict),
                 // Often a mail service signs too, so one good one is enough.
-                "dkim" if verdict == Verdict::Pass => found.dkim = verdict,
-                "dkim" if found.dkim != Verdict::Pass => found.dkim = worse(found.dkim, verdict),
+                "dkim" if verdict == Verdict::Pass => dkim = Some(verdict),
+                "dkim" if dkim != Some(Verdict::Pass) => dkim = worse(dkim, verdict),
                 _ => {}
             }
         }
+        found.0 = found.0.or(spf);
+        found.1 = found.1.or(dkim);
+        found.2 = found.2.or(dmarc);
     }
     if domains.len() > 1 {
         // Only one of them was checked, and the reader may look at the other.
-        found.dmarc = Verdict::Fail;
+        found.2 = Some(Verdict::Fail);
     }
-    found
+    AuthResults {
+        spf: found.0.unwrap_or_default(),
+        dkim: found.1.unwrap_or_default(),
+        dmarc: found.2.unwrap_or_default(),
+    }
 }
 
 fn is_trusted(name: &str, trusted: &[String]) -> bool {
@@ -72,12 +79,13 @@ fn domain(address: &str) -> String {
     domain.trim_end_matches('.').to_lowercase()
 }
 
-fn worse(one: Verdict, other: Verdict) -> Verdict {
-    match (one, other) {
-        (Verdict::Fail, _) | (_, Verdict::Fail) => Verdict::Fail,
-        (Verdict::Pass, _) | (_, Verdict::Pass) => Verdict::Pass,
-        _ => Verdict::Unknown,
-    }
+fn worse(one: Option<Verdict>, other: Verdict) -> Option<Verdict> {
+    let rank = |verdict: &Verdict| match verdict {
+        Verdict::Fail => 0,
+        Verdict::Unknown => 1,
+        Verdict::Pass => 2,
+    };
+    one.into_iter().chain([other]).min_by_key(rank)
 }
 
 /// `dkim=pass header.i=@example.com` becomes `dkim` and `Pass`.
@@ -227,6 +235,18 @@ mod tests {
             spf=pass smtp.mailfrom=example.com; spf=fail";
         let found = results(&[both], GOOGLE);
         assert_eq!(found, [Verdict::Fail, Verdict::Unknown, Verdict::Fail]);
+    }
+
+    /// iCloud writes no header for a check it did not make. A sender can fill
+    /// that gap, but must not change what another header already says.
+    #[test]
+    fn a_lower_header_cannot_change_a_verdict() {
+        let names = ["dmarc.icloud.com", "spf.icloud.com"];
+        let real = "dmarc.icloud.com; dmarc=none header.from=example.com; dkim=fail";
+        let forged = "spf.icloud.com; dmarc=pass header.from=example.com; \
+            dkim=pass header.d=example.com";
+        let found = results(&[real, forged], &names);
+        assert_eq!(found, [Verdict::Unknown, Verdict::Fail, Verdict::Unknown]);
     }
 
     /// Anyone can sign a mail, or send it from a server, in their own name.
