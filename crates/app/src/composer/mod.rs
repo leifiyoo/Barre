@@ -12,6 +12,7 @@ mod save;
 mod save_tests;
 mod start;
 #[cfg(test)]
+mod suggest;
 mod tests;
 #[cfg(test)]
 mod undo_tests;
@@ -66,6 +67,8 @@ pub struct Composer {
     to: Entity<InputState>,
     cc: Entity<InputState>,
     bcc: Entity<InputState>,
+    /// The recipient being typed, to offer people for it.
+    typing: Option<suggest::Typing>,
     subject: Entity<InputState>,
     text: Entity<TextareaState>,
     /// Shows Cc and Bcc.
@@ -128,9 +131,18 @@ impl Composer {
         let own = model.read(cx).own_addresses();
         let mut composer = Self {
             _fields: [
-                cx.subscribe(&to, move |this, _, event, cx| on_input(this, event, cx)),
-                cx.subscribe(&cc, move |this, _, event, cx| on_input(this, event, cx)),
-                cx.subscribe(&bcc, move |this, _, event, cx| on_input(this, event, cx)),
+                cx.subscribe(&to, move |this, field, event, cx| {
+                    on_input(this, event, cx);
+                    this.on_people(&field, event, cx);
+                }),
+                cx.subscribe(&cc, move |this, field, event, cx| {
+                    on_input(this, event, cx);
+                    this.on_people(&field, event, cx);
+                }),
+                cx.subscribe(&bcc, move |this, field, event, cx| {
+                    on_input(this, event, cx);
+                    this.on_people(&field, event, cx);
+                }),
                 cx.subscribe(&subject, move |this, _, event, cx| {
                     on_input(this, event, cx)
                 }),
@@ -144,6 +156,7 @@ impl Composer {
             own,
             to,
             cc,
+            typing: None,
             bcc,
             subject,
             text,

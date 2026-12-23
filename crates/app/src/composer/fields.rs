@@ -108,16 +108,16 @@ impl Render for Composer {
                         })),
                 )
             });
+        let [cc, bcc] = [("Cc", &self.cc), ("Bcc", &self.bcc)].map(|(label, field)| {
+            let row = self.row(label, cx).child(self.input(label, field));
+            self.with_people(row, field, cx)
+        });
         let fields = v_flex()
             .w_full()
             .text_size(look.size(14.0))
             .children(self.sender_row(cx))
-            .child(to)
-            .when(copies, |fields| {
-                fields
-                    .child(self.row("Cc", cx).child(self.input("Cc", &self.cc)))
-                    .child(self.row("Bcc", cx).child(self.input("Bcc", &self.bcc)))
-            })
+            .child(self.with_people(to, &self.to, cx))
+            .when(copies, |fields| fields.child(cc).child(bcc))
             .child(
                 self.row("Subject", cx)
                     .child(self.input("Subject", &self.subject)),
