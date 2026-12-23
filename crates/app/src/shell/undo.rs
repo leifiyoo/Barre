@@ -25,6 +25,7 @@ impl Shell {
 
     pub(super) fn hide_undo(&mut self, cx: &mut Context<Self>) {
         self.undo_timer = None;
+        self.undo_start = None;
         self.model.update(cx, |model, _| model.undoable = None);
         cx.notify();
     }

@@ -9,7 +9,7 @@ mod spans;
 #[cfg(test)]
 mod tests;
 
-use barre_core::protocol::{Command, Flag, MessageId};
+use barre_core::protocol::{Command, Flag, MessageId, Role as FolderRole};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
@@ -24,7 +24,9 @@ use crate::theme::ActiveLook;
 use crate::ui::primary_button;
 
 /// Longer lines are hard to follow.
-const TEXT_WIDTH: f32 = 680.0;
+pub const TEXT_WIDTH: f32 = 680.0;
+
+pub use attachments::size_label;
 
 pub struct ReaderPane {
     model: Entity<Model>,
@@ -101,6 +103,7 @@ impl Render for ReaderPane {
         let Some(opened) = self.model.read(cx).opened.clone() else {
             return self.nothing_open(cx);
         };
+        let draft = self.model.read(cx).in_folder(FolderRole::Drafts);
         let text = v_flex()
             .w_full()
             .max_w(cx.look().size(TEXT_WIDTH))
@@ -112,13 +115,13 @@ impl Render for ReaderPane {
             .children(self.banners(&opened, cx))
             .child(self.body(&opened, window, cx))
             .children(self.attachments(&opened, cx))
-            .child(
-                h_flex()
-                    .pt_2()
-                    .child(primary_button("reply", "Reply").on_click(|_, window, cx| {
+            .child(h_flex().pt_2().child(
+                primary_button("reply", if draft { "Edit" } else { "Reply" }).on_click(
+                    |_, window, cx| {
                         window.dispatch_action(Box::new(keys::Reply), cx);
-                    })),
-            );
+                    },
+                ),
+            ));
         v_flex()
             .size_full()
             .child(self.toolbar(&opened, window, cx))

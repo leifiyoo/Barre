@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use barre_mime::{Bitmap, Message};
+use barre_mime::{Address, Bitmap, Message};
 use serde::{Deserialize, Serialize};
 
 use super::{AccountId, FolderId, KeepOffline, MessageId, Settings};
@@ -80,6 +80,17 @@ pub struct Account {
     pub keep_offline: KeepOffline,
     pub notify: bool,
     pub state: AccountState,
+}
+
+impl Account {
+    /// The account as others see it.
+    pub fn as_sender(&self) -> Address {
+        let name = self.sender_name.trim();
+        Address {
+            name: (!name.is_empty()).then(|| name.to_owned()),
+            email: self.address.clone(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

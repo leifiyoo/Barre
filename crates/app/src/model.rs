@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use barre_core::mime::Address;
 use barre_core::protocol::{
     Account, AccountId, Command, Engine, Event, Folder, FolderId, MessageId, Notice, Opened, Role,
     Row, Settings, View,
@@ -218,6 +219,54 @@ impl Model {
             .values()
             .flatten()
             .find(|folder| folder.id == id)
+    }
+
+    /// Every address the user can write from, with the name others see.
+    pub fn own_addresses(&self) -> Vec<Address> {
+        let addresses = self.accounts.iter().flat_map(|account| {
+            let main = account.as_sender();
+            let aliases = account.aliases.iter().map(move |alias| Address {
+                email: alias.clone(),
+                ..account.as_sender()
+            });
+            std::iter::once(main).chain(aliases)
+        });
+        addresses.collect()
+    }
+
+    pub fn account_of(&self, email: &str) -> Option<&Account> {
+        self.accounts.iter().find(|account| {
+            let mut all = std::iter::once(&account.address).chain(&account.aliases);
+            all.any(|own| own.eq_ignore_ascii_case(email))
+        })
+    }
+
+    /// The account that writes new mail: that of the open folder, else the one
+    /// from the settings, else the first.
+    pub fn writing_account(&self) -> Option<&Account> {
+        let shown = match &self.view {
+            View::Folder(id) => self
+                .folders
+                .iter()
+                .find(|(_, folders)| folders.iter().any(|folder| folder.id == *id))
+                .map(|(account, _)| *account),
+            _ => None,
+        };
+        let find = |id: AccountId| self.accounts.iter().find(move |account| account.id == id);
+        shown
+            .and_then(find)
+            .or_else(|| self.settings.default_account.and_then(find))
+            .or(self.accounts.first())
+    }
+
+    /// True if the list shows a folder with this role.
+    pub fn in_folder(&self, role: Role) -> bool {
+        match &self.view {
+            View::Folder(id) => self
+                .folder(*id)
+                .is_some_and(|folder| folder.role == Some(role)),
+            _ => false,
+        }
     }
 
     /// The name above the list.

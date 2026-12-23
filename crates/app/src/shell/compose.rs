@@ -1,0 +1,115 @@
+use barre_core::protocol::Role;
+use gpui::{AppContext, Context, Entity, Subscription, Window};
+use jiff::tz::TimeZone;
+
+use super::Shell;
+use crate::composer::{Composer, ComposerEvent, Kind, Start, start};
+use crate::keys;
+use crate::list::long_date;
+
+/// The composer while it is open.
+pub struct Writing {
+    pub composer: Entity<Composer>,
+    /// The message that was open when writing began. Opening another one ends
+    /// the writing.
+    over: Option<barre_core::protocol::MessageId>,
+    _events: Subscription,
+}
+
+impl Shell {
+    pub(super) fn write(&mut self, start: Start, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(writing) = self.writing.take() {
+            writing
+                .composer
+                .update(cx, |composer, cx| composer.close(cx));
+        }
+        let model = self.model.clone();
+        let composer = cx.new(|cx| Composer::new(model, start, window, cx));
+        self.writing = Some(Writing {
+            _events: cx.subscribe_in(&composer, window, |this, _, event, window, cx| {
+                this.undo_start = match event {
+                    ComposerEvent::Sent(start) => Some(start.clone()),
+                    ComposerEvent::Closed => None,
+                };
+                this.writing = None;
+                window.focus(&this.focus, cx);
+                cx.notify();
+            }),
+            composer,
+            over: self.model.read(cx).open,
+        });
+        cx.notify();
+    }
+
+    /// Opening a message while writing puts the mail into the drafts.
+    pub(super) fn leave_composer(&mut self, cx: &mut Context<Self>) {
+        let open = self.model.read(cx).open;
+        if let Some(writing) = &self.writing
+            && open.is_some()
+            && open != writing.over
+        {
+            let composer = writing.composer.clone();
+            composer.update(cx, |composer, cx| composer.close(cx));
+        }
+    }
+
+    pub(super) fn on_write(
+        &mut self,
+        _: &keys::Write,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let mut new = Start::default();
+        let model = self.model.read(cx);
+        if let Some(account) = model.writing_account() {
+            new.mail.draft.from = account.as_sender();
+            if !account.signature.trim().is_empty() {
+                new.mail.draft.text = format!("\n\n{}", account.signature);
+            }
+        }
+        self.write(new, window, cx);
+    }
+
+    /// Runs an answer that had to wait for its message.
+    pub(super) fn answer_waiting(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let model = self.model.read(cx);
+        let (open, arrived) = (model.open, model.opened.is_some());
+        if let Some((id, kind)) = self
+            .answer_later
+            .take_if(|(id, _)| arrived || open != Some(*id))
+            && open == Some(id)
+        {
+            self.answer(kind, window, cx);
+        }
+    }
+
+    /// Starts a mail from the open message. A draft is always continued.
+    pub(super) fn answer(&mut self, kind: Kind, window: &mut Window, cx: &mut Context<Self>) {
+        let model = self.model.read(cx);
+        let Some(id) = model.open else { return };
+        let Some(opened) = model.opened.clone() else {
+            self.answer_later = Some((id, kind));
+            return;
+        };
+        let kind = if model.in_folder(Role::Drafts) {
+            Kind::Edit
+        } else {
+            kind
+        };
+        let date = opened.message.headers.date.unwrap_or_default();
+        let date = long_date(date, &TimeZone::system());
+        let mut mail = start(kind, id, &opened, &model.own_addresses(), &date);
+        let signature = model
+            .account_of(&mail.draft.from.email)
+            .map(|account| account.signature.trim().to_owned())
+            .filter(|signature| !signature.is_empty() && kind != Kind::Edit);
+        if let Some(signature) = signature {
+            mail.draft.text = format!("\n\n{signature}{}", mail.draft.text);
+        }
+        let kept = match mail.parts.is_empty() {
+            true => Vec::new(),
+            false => opened.message.attachments.clone(),
+        };
+        self.write(Start { mail, kept }, window, cx);
+    }
+}

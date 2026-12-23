@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use barre_core::mime::Bitmap;
-use barre_core::protocol::{Engine, Event};
+use barre_core::protocol::{Engine, Event, Notice};
 use gpui::{AppContext, Context, RenderImage, Task, Window};
 use image::{Frame, RgbaImage};
 
@@ -47,6 +47,18 @@ impl Shell {
         let settings_changed = matches!(event, Event::Settings(_));
         let rows = matches!(event, Event::Rows(..));
         let undoable = matches!(event, Event::Undoable(_));
+        if undoable {
+            // A newer step is on offer. Only a mail that is being sent keeps
+            // its text, and it hands that over when it closes.
+            self.undo_start = None;
+        }
+        if let Some(writing) = &self.writing {
+            writing.composer.update(cx, |composer, cx| match &event {
+                Event::Notice(Notice::Sent) => composer.sent(cx),
+                Event::Notice(Notice::Error(reason)) => composer.failed(reason.clone(), cx),
+                _ => {}
+            });
+        }
         self.model.update(cx, |model, cx| {
             match event {
                 Event::Image(id, key, _) => {
@@ -67,6 +79,7 @@ impl Shell {
         if rows && let Some(screen) = self.start.take() {
             self.start_with(screen, window, cx);
         }
+        self.answer_waiting(window, cx);
         if undoable {
             self.start_undo_timer(cx);
         }
@@ -74,9 +87,11 @@ impl Shell {
     }
 
     /// Shows the screen from the command line, for looking at it.
-    fn start_with(&mut self, screen: Screen, _: &mut Window, cx: &mut Context<Self>) {
-        if screen == Screen::Message {
-            self.step(true, cx);
+    fn start_with(&mut self, screen: Screen, window: &mut Window, cx: &mut Context<Self>) {
+        match screen {
+            Screen::Message => self.step(true, cx),
+            Screen::Composer => window.dispatch_action(Box::new(crate::keys::Write), cx),
+            _ => {}
         }
     }
 

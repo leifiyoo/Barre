@@ -32,6 +32,10 @@ impl Shell {
     pub fn model(&self) -> &Entity<Model> {
         &self.model
     }
+
+    pub fn composer(&self) -> Option<&Entity<crate::composer::Composer>> {
+        Some(&self.writing.as_ref()?.composer)
+    }
 }
 
 fn model<R>(shell: &Entity<Shell>, cx: &VisualTestContext, read: impl FnOnce(&Model) -> R) -> R {

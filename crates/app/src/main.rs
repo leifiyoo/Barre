@@ -1,6 +1,7 @@
 //! The Barre desktop app.
 
 mod args;
+mod composer;
 mod demo;
 mod keys;
 mod layout;
