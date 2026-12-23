@@ -31,7 +31,21 @@ fn a_known_name_with_a_new_address_stays_unknown() {
     let mut mine = new(9, "Hello");
     mine.headers.to = vec![address("mia@example.com")];
     store.upsert_headers(sent, &[mine]).unwrap();
-    for (at, name) in ["Mia", "M\u{200B}IA", "mia@example.com"].iter().enumerate() {
+    for (at, name) in [
+        "Mia",
+        "M\u{200B}IA",
+        "Mi\u{3164}a",
+        // Cyrillic letters.
+        "М\u{456}\u{430}",
+        // A small L.
+        "Mla",
+        "mia@example.com",
+        "Support <mia＠example.com>",
+        "m\u{456}a@example.com (Mia)",
+    ]
+    .iter()
+    .enumerate()
+    {
         let fake = |n| {
             let mut fake = new(n, "Pay this");
             fake.headers.from = vec![Address {

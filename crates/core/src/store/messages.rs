@@ -1,18 +1,17 @@
 use barre_mime::{Address, Headers};
 use barre_net::Flags;
 use rusqlite::{OptionalExtension, Transaction, params};
-use unicode_normalization::UnicodeNormalization;
 
 use super::accounts::to_json;
+use super::people::{add_contacts, has_contacts};
 use super::threads::thread_of;
 use super::{Store, StoreError};
 use crate::protocol::{AccountId, FolderId, MessageId, Role};
 
 /// Strangers choose these texts, so each has an end.
 const LONGEST_SUBJECT: usize = 1_000;
-const LONGEST_NAME: usize = 200;
+pub(super) const LONGEST_NAME: usize = 200;
 const LONGEST_ADDRESS: usize = 320;
-const MOST_RECIPIENTS: usize = 200;
 
 /// A message in a folder, as far as its headers tell.
 #[derive(Debug, Clone)]
@@ -175,11 +174,6 @@ fn about(step: &Transaction<'_>, folder: FolderId) -> Result<(i64, bool), StoreE
     })?)
 }
 
-fn has_contacts(step: &Transaction<'_>, id: i64) -> Result<bool, StoreError> {
-    let mut one = step.prepare_cached("SELECT 1 FROM contact WHERE message = ?1")?;
-    Ok(one.exists([id])?)
-}
-
 fn find(step: &Transaction<'_>, account: i64, key: &MessageKey) -> Result<Option<i64>, StoreError> {
     let mut one = step.prepare_cached("SELECT id FROM message WHERE account = ?1 AND key = ?2")?;
     Ok(one
@@ -245,29 +239,9 @@ fn put(
     Ok(())
 }
 
-fn add_contacts(step: &Transaction<'_>, id: i64, headers: &Headers) -> Result<(), StoreError> {
-    let all = headers.to.iter().chain(&headers.cc).chain(&headers.bcc);
-    for to in all.take(MOST_RECIPIENTS) {
-        let name = start(to.name.as_deref().unwrap_or_default(), LONGEST_NAME);
-        step.prepare_cached(
-            "INSERT OR IGNORE INTO contact(message, address, name, name_key)
-            VALUES (?1, ?2, ?3, ?4)",
-        )?
-        .execute(params![id, address_key(&to.email), name, name_key(&name)])?;
-    }
-    Ok(())
-}
-
 /// Two ways to write one address compare as equal.
 pub(super) fn address_key(address: &str) -> String {
     start(address.trim(), LONGEST_ADDRESS).to_lowercase()
-}
-
-/// Two names that look the same on screen compare as equal: no case, no spaces,
-/// no accents that are written in another way, nothing invisible.
-pub(super) fn name_key(name: &str) -> String {
-    let name = name.nfkc().flat_map(char::to_lowercase);
-    name.filter(|c| c.is_alphanumeric()).collect()
 }
 
 pub(super) fn start(text: &str, most: usize) -> String {
@@ -288,20 +262,6 @@ fn date_of(written: Option<i64>, received: i64) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn names_that_look_the_same_are_the_same() {
-        let same = [
-            "Mia Berger",
-            "mia  berger",
-            "M\u{200B}ia Berger",
-            "Ｍia Berger",
-        ];
-        for name in same {
-            assert_eq!(name_key(name), "miaberger", "{name:?}");
-        }
-        assert_eq!(name_key("Zoe\u{308}"), name_key("ZOË"));
-    }
 
     #[test]
     fn a_mail_from_the_future_does_not_stay_on_top() {

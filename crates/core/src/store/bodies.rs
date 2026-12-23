@@ -1,7 +1,7 @@
 use barre_mime::Message;
 use rusqlite::{OptionalExtension, params};
 
-use super::messages::{address_key, name_key, start};
+use super::messages::start;
 use super::{FolderPlace, Store, StoreError};
 use crate::protocol::{AccountId, FolderId, MessageId};
 
@@ -138,37 +138,6 @@ impl Store {
             })
         });
         Ok(facts.optional()?)
-    }
-
-    /// Whether the sender of a message is somebody the user knows: written to
-    /// before, or not the first mail. A name that belongs to another address the
-    /// user writes to makes the sender a stranger again.
-    pub fn is_known_sender(&self, id: MessageId) -> Result<bool, StoreError> {
-        let Some(facts) = self.facts(id)? else {
-            return Ok(false);
-        };
-        let address = address_key(&facts.from_address);
-        let written = "SELECT 1 FROM contact WHERE address = ?1";
-        if self.db.prepare_cached(written)?.exists([&address])? {
-            return Ok(true);
-        }
-        // The name can also be the address of somebody else.
-        let borrowed = "SELECT 1 FROM contact
-            WHERE (name_key = ?1 AND ?1 <> '') OR address = ?2";
-        let names = [name_key(&facts.from_name), address_key(&facts.from_name)];
-        if facts.from_name != facts.from_address
-            && self.db.prepare_cached(borrowed)?.exists(names)?
-        {
-            return Ok(false);
-        }
-        let earlier = "SELECT 1 FROM message m
-            WHERE m.from_address = ?1 AND m.id <> ?2
-                AND m.date < (SELECT date FROM message WHERE id = ?2)
-                AND EXISTS (SELECT 1 FROM placement p JOIN folder f ON f.id = p.folder
-                    WHERE p.message = m.id AND p.deleted = 0
-                        AND (f.role IS NULL OR f.role NOT IN ('\"Trash\"', '\"Spam\"')))";
-        let mut earlier = self.db.prepare_cached(earlier)?;
-        Ok(earlier.exists(params![address, id.0])?)
     }
 }
 

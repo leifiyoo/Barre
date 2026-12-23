@@ -102,13 +102,14 @@ CREATE TABLE body(
 CREATE TABLE contact(
     message INTEGER NOT NULL REFERENCES message ON DELETE CASCADE,
     address TEXT NOT NULL,
-    name TEXT NOT NULL,
-    -- The name without what makes two look alike but differ.
-    name_key TEXT NOT NULL,
+    -- Both without what makes two look alike but differ.
+    address_look TEXT NOT NULL,
+    name_look TEXT NOT NULL,
     PRIMARY KEY(message, address)
 ) WITHOUT ROWID;
 CREATE INDEX contact_address ON contact(address);
-CREATE INDEX contact_name ON contact(name_key);
+CREATE INDEX contact_address_look ON contact(address_look);
+CREATE INDEX contact_name_look ON contact(name_look);
 
 CREATE VIRTUAL TABLE message_search USING fts5(
     sender, subject, text, tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3'
