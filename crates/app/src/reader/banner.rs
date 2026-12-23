@@ -11,12 +11,15 @@ use crate::ui::pill_button;
 /// worst.
 pub fn sender_warning(opened: &Opened) -> Option<&'static str> {
     let auth = opened.message.headers.auth;
-    // DMARC sums up the other two. Without a DMARC result both have to fail,
-    // because forwarding breaks SPF alone.
+    // DMARC sums up the other two. Without it, one failed check counts unless
+    // the other passed: forwarding breaks SPF, and mailing lists break DKIM.
     let failed = match auth.dmarc {
         Verdict::Fail => true,
         Verdict::Pass => false,
-        Verdict::Unknown => auth.spf == Verdict::Fail && auth.dkim == Verdict::Fail,
+        Verdict::Unknown => matches!(
+            (auth.spf, auth.dkim),
+            (Verdict::Fail, Verdict::Fail | Verdict::Unknown) | (Verdict::Unknown, Verdict::Fail)
+        ),
     };
     if failed {
         Some("This message may not come from the address it shows.")
@@ -126,7 +129,12 @@ mod tests {
         assert!(warning(Pass, Pass, Fail, false).starts_with("This message"));
         assert!(warning(Fail, Fail, Unknown, true).starts_with("This message"));
         assert_eq!(warning(Fail, Pass, Pass, true), "");
-        assert_eq!(warning(Fail, Unknown, Unknown, true), "");
+        // Without a passed DKIM check nothing speaks for the sender any more.
+        assert!(warning(Fail, Unknown, Unknown, true).starts_with("This message"));
+        assert!(warning(Unknown, Fail, Unknown, true).starts_with("This message"));
+        assert_eq!(warning(Fail, Pass, Unknown, true), "");
+        assert_eq!(warning(Pass, Fail, Unknown, true), "");
+        assert_eq!(warning(Unknown, Unknown, Unknown, true), "");
         assert!(warning(Pass, Pass, Pass, false).starts_with("First message"));
         assert_eq!(warning(Pass, Pass, Pass, true), "");
     }
