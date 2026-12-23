@@ -135,9 +135,10 @@ fn every_state_shows_what_it_is_named_after() {
     has(DemoState::Offline, |event| {
         matches!(event, Event::Notice(Notice::Offline))
     });
-    has(DemoState::SendFailed, |event| {
-        matches!(event, Event::Notice(Notice::SendFailed { .. }))
-    });
+    has(
+        DemoState::SendFailed,
+        |event| matches!(event, Event::Failures(failures) if !failures.is_empty()),
+    );
     let account = |event: &Event, wanted: fn(&AccountState) -> bool| matches!(event, Event::Accounts(all) if all.iter().any(|account| wanted(&account.state)));
     for (state, wanted) in [
         (

@@ -128,11 +128,10 @@ impl<C: Connect> Outbox<C> {
     }
 
     async fn failed(&self, id: MessageId, reason: String) -> Result<(), SyncError> {
-        let told = reason.clone();
         self.vault
             .run(move |vault| Ok(vault.store().send_failed(id, &reason)?))
             .await?;
-        self.report(Report::SendFailed(id, told));
+        self.report(Report::Changed);
         Ok(())
     }
 

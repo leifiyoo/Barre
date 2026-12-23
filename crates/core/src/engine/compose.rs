@@ -134,6 +134,9 @@ impl<C: Connect> Core<C> {
             .run(move |views| Ok(views.store().send_again(id, 0)?));
         match again.await {
             Ok(true) => {
+                // The window takes it off its list too. If it fails again at
+                // once, that is news.
+                self.failures.retain(|(failed, _)| *failed != id);
                 self.emit(Event::Notice(Notice::Sent(None)));
                 self.wake_outboxes();
                 self.refresh().await;
@@ -157,12 +160,12 @@ impl<C: Connect> Core<C> {
                 return Ok(Err("Add an account to keep drafts.".to_owned()));
             };
             let mut draft = mail.draft;
-            if mailbox(&draft.from).is_err() {
-                draft.from.email = NOT_CHOSEN.into();
-            }
             // The user has to choose the address first. Until then no provider
             // gets the draft: it could be the wrong one.
             let due = sender.map(|_| now() + UPLOAD_AFTER);
+            if mailbox(&draft.from).is_err() {
+                draft.from.email = NOT_CHOSEN.into();
+            }
             let people = people_of(&draft);
             for list in [&mut draft.to, &mut draft.cc] {
                 list.retain(|one| mailbox(one).is_ok());

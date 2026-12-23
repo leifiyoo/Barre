@@ -100,7 +100,11 @@ impl Model {
         if self.locked
             && !matches!(
                 event,
-                Event::Unlocked | Event::Notice(_) | Event::Settings(_)
+                Event::Unlocked
+                    | Event::Notice(_)
+                    | Event::Settings(_)
+                    // With the reasons of the server, but without mail.
+                    | Event::Failures(_)
             )
         {
             return;
@@ -133,11 +137,12 @@ impl Model {
             // Answers to a question that nobody asks any more. Pictures go
             // through `add_picture`.
             Event::Rows(..) | Event::Opened(..) | Event::Image(..) => {}
+            Event::Suggested(words, people) => self.suggested = (words, people),
             Event::Found(words, rows) => self.found = Some((words, rows)),
+            Event::Failures(failures) => self.failures = failures.into_iter().collect(),
             Event::NewMail(_) => {}
             Event::Undoable { what, .. } => self.undoable = Some(what),
             Event::Settings(settings) => self.settings = *settings,
-            Event::Suggested(words, people) => self.suggested = (words, people),
             Event::Locked => self.lock(),
             Event::Unlocked => {
                 self.locked = false;
@@ -154,9 +159,6 @@ impl Model {
             Notice::Online => self.offline = false,
             // The window has the mail and deals with it.
             Notice::Sent(_) | Notice::NotSent { .. } => {}
-            Notice::SendFailed { id, reason } => {
-                self.failures.insert(id, reason);
-            }
             Notice::UnlockFailed => self.unlock_failed = true,
             Notice::Error(sentence) => self.error = Some(sentence),
         }

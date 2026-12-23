@@ -20,6 +20,9 @@ pub enum Event {
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),
     NewMail(Vec<Row>),
+    /// All mails in the outbox that were not sent, with the reasons. Reported
+    /// when that changes.
+    Failures(Vec<(MessageId, String)>),
     /// The last command can be taken back.
     Undoable {
         /// What it did, such as "Archived".
@@ -150,11 +153,6 @@ pub enum Notice {
     /// The mail was not taken over and is stored nowhere.
     NotSent {
         ticket: Ticket,
-        reason: String,
-    },
-    /// The message stays in the outbox.
-    SendFailed {
-        id: MessageId,
         reason: String,
     },
     /// The passphrase was wrong.

@@ -105,10 +105,10 @@ fn a_failed_send_keeps_its_reason() {
 fn what_is_wrong_is_still_known_after_unlocking() {
     let mut model = model(DemoState::Normal);
     model.apply(Event::Notice(Notice::Offline));
-    model.apply(Event::Notice(Notice::SendFailed {
-        id: MessageId(3),
-        reason: "The mailbox is full.".into(),
-    }));
+    model.apply(Event::Failures(vec![(
+        MessageId(3),
+        "The mailbox is full.".into(),
+    )]));
     model.apply(Event::Locked);
     model.apply(Event::Unlocked);
     assert!(model.offline && model.failures.contains_key(&MessageId(3)));

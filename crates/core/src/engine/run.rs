@@ -15,7 +15,7 @@ use super::open::MOST_READERS;
 use super::report::Report;
 use super::vaults::vaults;
 use crate::log;
-use crate::protocol::{AccountId, AccountState, Command, Event, Notice, Settings, View};
+use crate::protocol::{AccountId, AccountState, Command, Event, MessageId, Notice, Settings, View};
 use crate::sandbox::Reader;
 use crate::secrets::SecretStore;
 use crate::sync::{Job, SyncError, Vault};
@@ -63,6 +63,8 @@ pub(super) struct Core<C> {
     pub opening: Option<JoinHandle<()>>,
     pub undo: Option<Undo>,
     pub writing: Writing,
+    /// What the window knows about mails that were not sent.
+    pub failures: Vec<(MessageId, String)>,
     pub readers: Arc<Semaphore>,
     /// When to show changes, if there are any.
     refresh_at: Option<Instant>,
@@ -109,6 +111,7 @@ impl<C: Connect> Core<C> {
             opening: None,
             undo: None,
             writing: Writing::default(),
+            failures: Vec::new(),
             readers: Arc::new(Semaphore::new(MOST_READERS)),
             refresh_at: None,
             effort: Duration::ZERO,
@@ -120,7 +123,6 @@ impl<C: Connect> Core<C> {
         self.refresh().await;
         self.start_all().await;
         self.refresh().await;
-        self.tell_failures().await;
         self.clean_up();
         loop {
             let refresh_at = self.refresh_at;
@@ -170,6 +172,7 @@ impl<C: Connect> Core<C> {
         self.refresh_at = None;
         self.show_accounts().await;
         self.show_rows().await;
+        self.show_failures().await;
         self.effort = start.elapsed();
     }
 
@@ -178,10 +181,6 @@ impl<C: Connect> Core<C> {
             Report::Changed => self.refresh_soon(),
             Report::New(new) => self.announce(new).await,
             Report::Refused(reason) => self.say(reason),
-            Report::SendFailed(id, reason) => {
-                self.emit(Event::Notice(Notice::SendFailed { id, reason }));
-                self.refresh_soon();
-            }
             Report::Online(id) => {
                 self.offline.remove(&id);
                 self.tell_offline();

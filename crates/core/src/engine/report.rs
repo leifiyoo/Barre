@@ -9,8 +9,6 @@ pub(super) enum Report {
     New(Vec<MessageId>),
     /// The server did not want a change, with its reason.
     Refused(String),
-    /// A mail stays in the outbox, with the reason.
-    SendFailed(MessageId, String),
     Online(AccountId),
     /// With the reason, if the user can do something about it.
     Offline(AccountId, Option<NetError>),

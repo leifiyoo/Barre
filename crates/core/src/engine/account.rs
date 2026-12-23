@@ -168,9 +168,6 @@ impl<C: Connect> Runner<C> {
         if announce && !changes.new.is_empty() {
             self.report(Report::New(changes.new.clone()));
         }
-        for (id, reason) in &changes.unsent {
-            self.report(Report::SendFailed(*id, reason.clone()));
-        }
         for reason in &changes.refused {
             self.report(Report::Refused(reason.clone()));
         }

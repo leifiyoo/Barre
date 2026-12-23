@@ -10,7 +10,7 @@ use super::report::Report;
 use super::restart::keep_running;
 use super::run::{Core, Running};
 use crate::log;
-use crate::protocol::{AccountId, AccountState, Event, Notice};
+use crate::protocol::{AccountId, AccountState};
 use crate::sync::changes::now;
 use crate::sync::offline_since;
 
@@ -104,18 +104,6 @@ impl<C: Connect> Core<C> {
         for one in self.running.values() {
             // Full means that it is about to look anyway.
             let _ = one.outbox.try_send(());
-        }
-    }
-
-    /// What could not be sent the last time.
-    pub async fn tell_failures(&self) {
-        match self.views.run(|views| Ok(views.store().failures()?)).await {
-            Ok(failures) => {
-                for (id, reason) in failures {
-                    self.emit(Event::Notice(Notice::SendFailed { id, reason }));
-                }
-            }
-            Err(error) => self.fail(&error),
         }
     }
 

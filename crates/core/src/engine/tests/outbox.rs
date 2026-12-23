@@ -61,7 +61,7 @@ impl Setup {
 impl Running {
     fn failure(&self) -> (MessageId, String) {
         self.wait("a failure", |event| match event {
-            Event::Notice(Notice::SendFailed { id, reason }) => Some((id, reason)),
+            Event::Failures(failures) => failures.into_iter().next(),
             _ => None,
         })
     }

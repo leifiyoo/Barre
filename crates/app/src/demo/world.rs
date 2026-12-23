@@ -81,10 +81,8 @@ impl World {
             DemoState::Offline => self.emit(Event::Notice(Notice::Offline)),
             DemoState::SendFailed => {
                 if let Some((id, _)) = self.mails.iter().find(|(_, mail)| mail.folder == OUTBOX) {
-                    self.emit(Event::Notice(Notice::SendFailed {
-                        id: *id,
-                        reason: "The server refused the address nils@example.com.".into(),
-                    }));
+                    let reason = "The server refused the address nils@example.com.";
+                    self.emit(Event::Failures(vec![(*id, reason.into())]));
                 }
             }
             _ => {}
@@ -100,9 +98,9 @@ impl World {
             Command::Open(id) => self.open(id),
             Command::Find(words) => {
                 let rows = self.find_words(&words);
-            Command::Suggest(words) => self.suggest(words),
                 self.emit(Event::Found(words, rows));
             }
+            Command::Suggest(words) => self.suggest(words),
             Command::LoadImages(id) => self.send_images(id, true),
             Command::Set { ids, flag, on } => {
                 self.change(&ids, |mail| match flag {
