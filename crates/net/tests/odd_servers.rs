@@ -1,0 +1,186 @@
+//! Servers that are busy, broken or say things at an unusual moment.
+#![allow(clippy::unwrap_used, reason = "only tests use it")]
+
+mod common;
+
+use std::time::Duration;
+
+use barre_net::{IdleEvent, ImapSession, MailSession, NetError, UidRange, connect};
+use common::imap::{FakeImap, Script, password};
+
+async fn session(script: Script) -> (FakeImap, ImapSession) {
+    let fake = FakeImap::start(script).await;
+    let session = connect(&fake.server, &password()).await.unwrap();
+    (fake, session)
+}
+
+/// The parser below us panics on it.
+#[tokio::test]
+async fn an_answer_that_breaks_the_parser_is_an_error() {
+    let answer = "* 1 FETCH (UID 1 INTERNALDATE NIL)\n{tag} OK done\n";
+    let (_fake, mut session) = session(Script::new().on("UID FETCH", answer)).await;
+    let answer = session.headers(UidRange::From(1)).await.map(drop);
+    assert_eq!(answer, Err(NetError::Protocol));
+}
+
+/// Cut, doubled and swapped bytes end in an error or in an answer.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn damaged_answers_never_panic() {
+    let good = "* 3 FETCH (UID 12 FLAGS (\\Seen) RFC822.SIZE 900 INTERNALDATE \
+        \" 5-Jan-2026 10:20:30 +0100\" BODY[HEADER.FIELDS (FROM)]<0> {9}\nFrom: a\n)\n\
+        * LIST (\\Sent) \"/\" \"Sent\"\n* SEARCH 1 2\n* 4 EXISTS\n* VANISHED 1:3\n";
+    let mut state = 7_u32;
+    let mut random = |below: usize| {
+        state = state.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+        (state >> 8) as usize % below
+    };
+    let mut all = Vec::new();
+    for _ in 0..150 {
+        let mut bytes = good.as_bytes().to_vec();
+        for _ in 0..=random(3) {
+            let (at, other) = (random(bytes.len()), random(good.len()));
+            match random(3) {
+                0 => bytes[at] = good.as_bytes()[other],
+                1 => drop(bytes.remove(at)),
+                _ => bytes.insert(at, b"(){}\"\\ 0N*"[random(10)]),
+            }
+        }
+        let damaged = String::from_utf8(bytes).unwrap();
+        let script = Script::new().drop_on("UID FETCH", &format!("{damaged}{{tag}} OK done\n"));
+        all.push(tokio::spawn(async {
+            let (_fake, mut session) = session(script).await;
+            let _ = session.headers(UidRange::From(1)).await;
+        }));
+    }
+    for one in all {
+        one.await.unwrap();
+    }
+}
+
+/// Barre would ask for a new password although the old one is right.
+#[tokio::test]
+async fn a_busy_provider_is_no_wrong_password() {
+    for busy in [
+        "[ALERT] Too many simultaneous connections. (Failure)",
+        "[ALERT] Account exceeded command or bandwidth limits. (Failure)",
+        "[LIMIT] Too many connections",
+        "Temporary authentication failure",
+        "Login rate limit reached, try again later",
+    ] {
+        let script = Script::new().on("AUTHENTICATE", &format!("{{tag}} NO {busy}\n"));
+        let fake = FakeImap::start(script).await;
+        let error = connect(&fake.server, &password()).await.unwrap_err();
+        assert_eq!(error, NetError::Busy, "{busy}");
+    }
+    // The code says what it is, whatever the words are.
+    let wrong = "{tag} NO [AUTHENTICATIONFAILED] Invalid credentials, try again later\n";
+    let fake = FakeImap::start(Script::new().on("AUTHENTICATE", wrong)).await;
+    let error = connect(&fake.server, &password()).await.unwrap_err();
+    assert_eq!(error, NetError::SignInRejected);
+}
+
+/// Every mailbox has an inbox. Barre would delete all stored mail otherwise.
+#[tokio::test]
+async fn a_folder_list_without_an_inbox_is_an_error() {
+    for list in ["", "* LIST () \"/\" \"Sent\"\n"] {
+        let script = Script::new().on("LIST", &format!("{list}{{tag}} OK done\n"));
+        let (_fake, mut session) = session(script).await;
+        assert_eq!(session.folders().await.unwrap_err(), NetError::Protocol);
+    }
+}
+
+const SELECT: &str = "* 4 EXISTS\n* OK [UIDVALIDITY 7] ok\n* OK [UIDNEXT 9] ok\n{tag} OK done\n";
+
+#[tokio::test]
+async fn news_around_the_waiting_is_not_lost() {
+    let short = Duration::from_millis(300);
+    // Before the server starts to wait.
+    let before = Script::new()
+        .on("SELECT", SELECT)
+        .on("IDLE", "* 5 EXISTS\n+ idling\n");
+    let (_fake, mut before) = session(before).await;
+    before.select("INBOX").await.unwrap();
+    assert_eq!(before.idle(short).await.unwrap(), IdleEvent::Changed);
+    // The server repeats the number each time. That is no news.
+    assert_eq!(before.idle(short).await.unwrap(), IdleEvent::TimedOut);
+    // After Barre stopped to wait.
+    let after = Script::new()
+        .on("SELECT", SELECT)
+        .on("IDLE", "+ idling\n")
+        .on("DONE", "* 5 EXISTS\n");
+    let (_fake, mut after) = session(after).await;
+    after.select("INBOX").await.unwrap();
+    assert_eq!(after.idle(short).await.unwrap(), IdleEvent::Changed);
+}
+
+#[tokio::test]
+async fn a_large_message_comes_in_parts() {
+    let script = Script::new()
+        .on(
+            "UID FETCH 5 (UID BODY.PEEK[]<0.4>)",
+            "* 1 FETCH (UID 5 BODY[]<0> {4}\nabcd)\n{tag} OK done\n",
+        )
+        .on(
+            "UID FETCH 5 (UID BODY.PEEK[]<4.4>)",
+            "* 1 FETCH (UID 5 BODY[]<4> {2}\nef)\n{tag} OK done\n",
+        )
+        .on(
+            "UID FETCH 6 (UID BODY.PEEK[]<4.4>)",
+            "* 1 FETCH (UID 6 BODY[]<4> NIL)\n{tag} OK done\n",
+        )
+        .on(
+            "UID FETCH 7 ",
+            "* 1 FETCH (UID 7 BODY[] {6}\nabcdef)\n{tag} OK done\n",
+        )
+        .on(
+            "UID FETCH 8 ",
+            "* 1 FETCH (UID 8 BODY[]<9> {2}\nab)\n{tag} OK done\n",
+        );
+    let (_fake, mut session) = session(script).await;
+    let first = session.body_part(5, 0, 4).await.unwrap();
+    assert_eq!((first.bytes, first.last), (b"abcd".to_vec(), false));
+    let second = session.body_part(5, 4, 4).await.unwrap();
+    assert_eq!((second.bytes, second.last), (b"ef".to_vec(), true));
+    // The message ends exactly where the part does.
+    let nothing = session.body_part(6, 4, 4).await.unwrap();
+    assert_eq!((nothing.bytes, nothing.last), (Vec::new(), true));
+    // A server that does not know parts sends all of it.
+    let whole = session.body_part(7, 0, 4).await.unwrap();
+    assert_eq!((whole.bytes, whole.last), (b"abcdef".to_vec(), true));
+    // Not the part that was asked for.
+    let other = session.body_part(8, 0, 4).await.map(drop).unwrap_err();
+    assert_eq!(other, NetError::Protocol);
+    let gone = session.body_part(9, 0, 4).await.map(drop);
+    assert_eq!(gone, Err(NetError::Gone));
+}
+
+/// Some servers refuse a line that is too long.
+#[tokio::test]
+async fn many_scattered_messages_are_asked_for_in_several_commands() {
+    let (fake, mut session) = session(Script::new()).await;
+    let scattered = (1..=1_000).map(|n| n * 1_000_003).collect();
+    session
+        .flags(UidRange::List(scattered), None)
+        .await
+        .unwrap();
+    let seen = fake.seen();
+    let asked: Vec<_> = seen
+        .iter()
+        .filter(|line| line.starts_with("UID FETCH"))
+        .collect();
+    assert!(asked.len() > 1 && asked.iter().all(|line| line.len() < 4_000));
+}
+
+/// A hostile server could fill the memory with them.
+#[tokio::test]
+async fn messages_outside_of_the_question_are_ignored() {
+    let script = Script::new()
+        .on(
+            "SELECT",
+            "* 150000 EXISTS\n* OK [UIDVALIDITY 7] ok\n* OK [UIDNEXT 150001] ok\n{tag} OK done\n",
+        )
+        .on("UID SEARCH", "* SEARCH 4 120000 400000\n{tag} OK done\n");
+    let (_fake, mut session) = session(script).await;
+    session.select("INBOX").await.unwrap();
+    assert_eq!(session.uids().await.unwrap(), [4, 120_000, 400_000]);
+}

@@ -1,0 +1,206 @@
+//! Keeps the local copy of a mailbox like the one on the server.
+
+mod bodies;
+mod flags;
+mod folder;
+mod headers;
+mod jobs;
+mod schedule;
+#[cfg(test)]
+pub(crate) mod tests;
+
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+use async_channel::Receiver;
+use barre_net::{FolderState, MailSession, NetError};
+use thiserror::Error;
+
+use crate::protocol::{AccountId, MessageId, Role};
+use crate::sandbox::Reader;
+use crate::store::{FolderPlace, MailFiles, Store, StoreError};
+
+use bodies::Background;
+pub use bodies::{LARGEST_BODY, offline_since};
+pub use jobs::Job;
+pub use schedule::Backoff;
+
+#[derive(Debug, Error)]
+pub enum SyncError {
+    #[error(transparent)]
+    Net(#[from] NetError),
+    #[error(transparent)]
+    Store(#[from] StoreError),
+    #[error("Barre could not start the process that reads messages.")]
+    Worker,
+    #[error("Barre stopped in the middle of this.")]
+    Stopped,
+}
+
+/// Everything on this computer that a sync works with.
+pub struct Vault {
+    store: Mutex<Store>,
+    pub files: MailFiles,
+    pub reader: Arc<dyn Reader>,
+}
+
+impl Vault {
+    pub fn new(store: Store, files: MailFiles, reader: Arc<dyn Reader>) -> Self {
+        Self {
+            store: Mutex::new(store),
+            files,
+            reader,
+        }
+    }
+
+    /// A panic elsewhere cannot leave a half done step: SQLite takes it back.
+    pub fn store(&self) -> MutexGuard<'_, Store> {
+        self.store.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Deletes files without a message. The store is free in between, so this
+    /// can run while the window shows mail.
+    pub fn sweep_files(&self) -> Result<(), StoreError> {
+        let stuck = self.files.sweep(|id| self.store().has_message(id))?;
+        if stuck > 0 {
+            crate::log::note(&format!("{stuck} old files could not be deleted"));
+        }
+        Ok(())
+    }
+
+    /// Runs something that blocks beside the network tasks.
+    pub async fn run<T: Send + 'static>(
+        self: &Arc<Self>,
+        work: impl FnOnce(&Self) -> Result<T, SyncError> + Send + 'static,
+    ) -> Result<T, SyncError> {
+        let vault = self.clone();
+        tokio::task::spawn_blocking(move || work(&vault))
+            .await
+            .map_err(|_| SyncError::Stopped)?
+    }
+}
+
+/// What a step changed on this computer.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Changes {
+    pub any: bool,
+    /// Messages that the account did not have before.
+    pub new: Vec<MessageId>,
+}
+
+/// Hears about every batch, so the list fills while a sync is running.
+pub type Progress<'a> = &'a (dyn Fn() + Send + Sync);
+
+/// One signed-in connection and what it is used for.
+pub struct Mailbox<S> {
+    session: S,
+    account: AccountId,
+    vault: Arc<Vault>,
+    /// The folder that is open on the server.
+    open: Option<String>,
+    /// What the user waits for. It goes before everything else.
+    jobs: Receiver<Job>,
+    /// Folders whose flags were all compared since the connection was made.
+    compared: Vec<String>,
+    background: Background,
+}
+
+impl<S: MailSession> Mailbox<S> {
+    pub fn new(session: S, account: AccountId, vault: Arc<Vault>, jobs: Receiver<Job>) -> Self {
+        Self {
+            session,
+            account,
+            vault,
+            open: None,
+            jobs,
+            compared: Vec::new(),
+            background: Background::default(),
+        }
+    }
+
+    pub fn session(&mut self) -> &mut S {
+        &mut self.session
+    }
+
+    /// Compares all folders. Only after that a message that is in none of them
+    /// is really gone: it could have moved into one that was read earlier.
+    pub async fn sync_all(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError> {
+        let (account, folders) = (self.account, self.session.folders().await?);
+        let places = self
+            .vault
+            .run(move |vault| {
+                let mut store = vault.store();
+                store.set_folders(account, &folders)?;
+                Ok(store.places(account)?)
+            })
+            .await?;
+        progress();
+        let mut all = Changes::default();
+        let mut whole = true;
+        for place in in_order(places) {
+            self.serve_jobs().await?;
+            match self.sync_folder(&place, progress).await {
+                Ok(changes) => {
+                    all.any |= changes.any;
+                    if place.role == Some(Role::Inbox) {
+                        all.new = changes.new;
+                    }
+                }
+                // A folder that the server does not let us read is no reason
+                // to miss the others.
+                Err(SyncError::Net(NetError::Refused(_))) => whole = false,
+                Err(error) => return Err(error),
+            }
+        }
+        self.vault
+            .run(move |vault| {
+                let mut store = vault.store();
+                if whole {
+                    for gone in store.sweep_messages(account)? {
+                        vault.files.remove(gone);
+                    }
+                }
+                Ok(store.set_synced(account)?)
+            })
+            .await?;
+        Ok(all)
+    }
+
+    /// Fetches what arrived in the inbox.
+    pub async fn sync_inbox(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError> {
+        let account = self.account;
+        let places = self
+            .vault
+            .run(move |vault| Ok(vault.store().places(account)?))
+            .await?;
+        let inbox = places
+            .into_iter()
+            .find(|place| place.role == Some(Role::Inbox));
+        match inbox {
+            Some(inbox) => self.sync_folder(&inbox, progress).await,
+            None => Ok(Changes::default()),
+        }
+    }
+
+    async fn select(&mut self, path: &str) -> Result<FolderState, SyncError> {
+        self.open = None;
+        let state = self.session.select(path).await?;
+        self.open = Some(path.to_owned());
+        Ok(state)
+    }
+}
+
+/// The inbox is what the user waits for. The sent folder tells who is known.
+/// What is in the others is often in "All mail" as well.
+fn in_order(mut places: Vec<FolderPlace>) -> Vec<FolderPlace> {
+    places.sort_by_key(|place| match place.role {
+        Some(Role::Inbox) => 0,
+        Some(Role::Sent) => 1,
+        Some(Role::Drafts) => 2,
+        Some(Role::Archive) => 3,
+        None | Some(Role::Flagged) => 4,
+        Some(Role::All) => 5,
+        Some(Role::Trash) => 6,
+        Some(Role::Spam) => 7,
+    });
+    places
+}

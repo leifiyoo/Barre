@@ -246,6 +246,7 @@ impl SettingsPane {
                 parts.push(page::row("Version", version, cx).into_any_element());
                 parts.push(page::rows(rows::ABOUT, model, cx));
                 parts.push(lists::licenses(cx));
+                parts.extend(lists::log_folder(cx));
             }
         }
         parts

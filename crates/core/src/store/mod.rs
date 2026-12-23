@@ -1,19 +1,38 @@
 //! The encrypted mail database.
 
+mod accounts;
+mod bodies;
 mod error;
+mod files;
+mod folders;
+mod gone;
 mod key;
 mod lock;
+mod look;
+mod messages;
+mod migrate;
+mod people;
+mod rows;
+mod schema;
+mod search;
+mod settings;
 #[cfg(test)]
 mod tests;
+mod threads;
 
+pub use accounts::{NewStoredAccount, StoredLogin};
+pub use bodies::{BodyState, Location, MessageFacts};
 pub use error::StoreError;
+pub use files::MailFiles;
+pub use folders::{FolderPlace, SyncState};
 pub use key::DbKey;
+pub use messages::{MessageKey, NewMessage};
 
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
 
-use rusqlite::Connection;
+use rusqlite::{Connection, TransactionBehavior};
 
 use crate::secrets::{SecretStore, load_or_create_db_key};
 use lock::OpenLock;
@@ -22,11 +41,9 @@ use lock::OpenLock;
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// The open database. Dropping it closes the file.
+///
+/// All calls block, so they never run on the UI thread.
 pub struct Store {
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "the schema comes in milestone 4")
-    )]
     db: Connection,
 }
 
@@ -43,20 +60,23 @@ impl Store {
     }
 
     /// Opens the database with the key from the keyring. The first start
-    /// creates both.
+    /// creates both. The key also opens a second connection and the files.
     ///
     /// Looking for the file, creating the key and creating the database happen
     /// under one lock. Otherwise two first starts could each store a key, and
     /// the database would be left with the one that was overwritten.
-    pub fn open_with_keyring(path: &Path, secrets: &dyn SecretStore) -> Result<Self, StoreError> {
+    pub fn open_with_keyring(
+        path: &Path,
+        secrets: &dyn SecretStore,
+    ) -> Result<(Self, DbKey), StoreError> {
         create_folder(path)?;
         let _lock = OpenLock::take(path, BUSY_TIMEOUT)?;
         let key = load_or_create_db_key(secrets, path.try_exists()?)?;
-        Self::open_locked(path, &key)
+        Ok((Self::open_locked(path, &key)?, key))
     }
 
     fn open_locked(path: &Path, key: &DbKey) -> Result<Self, StoreError> {
-        let db = Connection::open(path)?;
+        let mut db = Connection::open(path)?;
         db.busy_timeout(BUSY_TIMEOUT)?;
         // SQLCipher prints to stderr on a wrong key unless this comes first.
         db.execute_batch("PRAGMA cipher_log_level = NONE")?;
@@ -70,6 +90,11 @@ impl Store {
              PRAGMA journal_mode = WAL;
              PRAGMA foreign_keys = ON;",
         )?;
+        db.set_prepared_statement_cache_capacity(64);
+        // A step that reads before it writes would fail at once while the other
+        // connection writes, whatever the timeout is.
+        db.set_transaction_behavior(TransactionBehavior::Immediate);
+        migrate::migrate(&mut db, schema::VERSIONS)?;
         Ok(Self { db })
     }
 }

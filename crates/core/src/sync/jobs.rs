@@ -1,0 +1,51 @@
+use barre_net::{MailSession, NetError};
+use tokio::sync::oneshot;
+
+use super::{Mailbox, SyncError};
+use crate::protocol::MessageId;
+
+/// Something the user waits for. If the connection is lost, the sender of the
+/// answer is dropped, and whoever waits hears about it.
+#[derive(Debug)]
+pub enum Job {
+    /// Fetch a message that is not on this computer.
+    Fetch(MessageId, oneshot::Sender<()>),
+    /// Look for changes in all folders now.
+    SyncNow,
+}
+
+impl<S: MailSession> Mailbox<S> {
+    /// Does what is waiting, between two steps of a longer sync.
+    pub(super) async fn serve_jobs(&mut self) -> Result<(), SyncError> {
+        while let Ok(job) = self.jobs.try_recv() {
+            self.serve(job).await?;
+        }
+        Ok(())
+    }
+
+    /// Does one job. True if all folders should be compared.
+    pub async fn serve(&mut self, job: Job) -> Result<bool, SyncError> {
+        match job {
+            Job::SyncNow => Ok(true),
+            // Another message was opened meanwhile.
+            Job::Fetch(_, done) if done.is_closed() => Ok(false),
+            Job::Fetch(id, done) => {
+                let place = self
+                    .vault
+                    .run(move |vault| Ok(vault.store().location(id)?))
+                    .await?;
+                if let Some(place) = place {
+                    match self.fetch_body(&place).await {
+                        // It moved. The one who waits gets no message, and the
+                        // next sync finds it.
+                        Err(SyncError::Net(NetError::Gone)) => {}
+                        fetched => fetched?,
+                    }
+                }
+                // Fails if nobody waits any more.
+                let _ = done.send(());
+                Ok(false)
+            }
+        }
+    }
+}

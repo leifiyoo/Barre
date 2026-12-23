@@ -1,3 +1,8 @@
+mod accounts;
+mod messages;
+mod people;
+mod speed;
+
 use std::path::PathBuf;
 use std::sync::Barrier;
 use std::time::{Duration, Instant};
@@ -255,4 +260,31 @@ fn a_damaged_or_cut_database_is_not_readable_and_kept() {
         ));
         assert_eq!(fs::read(&path).unwrap(), damaged);
     }
+}
+
+/// SQLite does not wait if a step that has read already wants to write.
+#[test]
+fn a_step_that_reads_first_waits_too() {
+    let (_dir, path) = place();
+    let mut first = Store::open(&path, &key(1)).unwrap();
+    let mut second = Store::open(&path, &key(1)).unwrap();
+    let account = accounts::add(&mut first, "me@example.com");
+    let inbox = accounts::remote("INBOX", Some(barre_net::Role::Inbox));
+    first.set_folders(account, &[inbox]).unwrap();
+    let folder = first.places(account).unwrap()[0].id;
+    let started = std::sync::Barrier::new(2);
+    thread::scope(|scope| {
+        scope.spawn(|| {
+            let step = first.db.transaction().unwrap();
+            step.execute("INSERT INTO setting VALUES ('slow', '1')", [])
+                .unwrap();
+            started.wait();
+            thread::sleep(Duration::from_millis(300));
+            step.commit().unwrap();
+        });
+        started.wait();
+        second
+            .upsert_headers(folder, &[messages::new(1, "one")])
+            .unwrap();
+    });
 }

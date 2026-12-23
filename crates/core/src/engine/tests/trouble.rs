@@ -1,0 +1,183 @@
+use barre_mime::{Bitmap, Message, ParseOptions};
+
+use super::*;
+use crate::sandbox::WorkerError;
+
+/// Some servers close the second connection without a word.
+#[test]
+fn a_server_that_allows_one_connection_still_works() {
+    let mut setup = Setup::new(30);
+    setup.to.most = 1;
+    let run = setup.start();
+    run.wait("all previews", |event| match event {
+        Event::Rows(_, rows) => {
+            (rows.len() == 30 && rows.iter().all(|row| !row.preview.is_empty())).then_some(())
+        }
+        _ => None,
+    });
+    std::thread::sleep(Duration::from_millis(3_500));
+    // One that works, and a few tries for the one that waits.
+    let tries = setup.to.pins.lock().unwrap().len();
+    assert!(tries <= 4, "{tries} sign-ins");
+}
+
+/// Such as one that a virus scanner is looking at.
+#[test]
+fn a_file_that_cannot_be_deleted_does_not_stop_the_start() {
+    let setup = Setup::new(1);
+    // Nobody can delete a folder like a file.
+    let stuck = setup.dir.path().join("mail/05/5.mail");
+    std::fs::create_dir_all(&stuck).unwrap();
+    let old = setup.dir.path().join("mail/06/6.mail");
+    std::fs::create_dir_all(old.parent().unwrap()).unwrap();
+    std::fs::write(&old, "of a deleted message").unwrap();
+    let run = setup.start();
+    run.rows(1);
+    let end = Instant::now() + Duration::from_secs(5);
+    while old.exists() && Instant::now() < end {
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(!old.exists() && stuck.exists());
+}
+
+/// Providers count the sign-ins, so a busy one must not get more of them just
+/// because the user clicks around.
+#[test]
+fn a_busy_server_is_left_alone_for_a_while() {
+    let setup = Setup::new(1);
+    setup.to.fake.lock().drop_on = Some("body".into());
+    let run = setup.start();
+    let id = run.rows(1)[0].id;
+    drop(run);
+    setup.refuse(Some(NetError::Busy));
+    setup.to.pins.lock().unwrap().clear();
+    let sign_ins = || setup.to.pins.lock().unwrap().len();
+    let run = setup.start();
+    let end = Instant::now() + Duration::from_secs(5);
+    while sign_ins() == 0 && Instant::now() < end {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    for _ in 0..3 {
+        std::thread::sleep(Duration::from_millis(300));
+        // The user hears at once that the message cannot come.
+        run.engine.send(Command::Open(id));
+        while !run.error().contains("not on this computer") {}
+    }
+    assert_eq!(sign_ins(), 1);
+}
+
+/// Notes how many read at the same time.
+#[derive(Default)]
+struct Slow {
+    now: AtomicUsize,
+    most: AtomicUsize,
+}
+
+impl Reader for Slow {
+    fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError> {
+        let now = self.now.fetch_add(1, Ordering::SeqCst) + 1;
+        self.most.fetch_max(now, Ordering::SeqCst);
+        std::thread::sleep(Duration::from_millis(60));
+        self.now.fetch_sub(1, Ordering::SeqCst);
+        Plain::default().parse(raw, options)
+    }
+
+    fn attachment(&self, raw: Vec<u8>, part: u32) -> Result<Vec<u8>, WorkerError> {
+        Plain::default().attachment(raw, part)
+    }
+
+    fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
+        Plain::default().image(bytes)
+    }
+}
+
+/// Holding the arrow key opens many messages a second.
+#[test]
+fn going_through_the_list_starts_only_a_few_readers() {
+    let setup = Setup::new(20);
+    let run = setup.start();
+    let rows = run.wait("all previews", |event| match event {
+        Event::Rows(_, rows) => {
+            (rows.len() == 20 && rows.iter().all(|row| !row.preview.is_empty())).then_some(rows)
+        }
+        _ => None,
+    });
+    drop(run);
+    setup.refuse(Some(NetError::Unreachable));
+    let reader = Arc::new(Slow::default());
+    let run = setup.start_reading_with(reader.clone());
+    run.rows(20);
+    for row in &rows[..19] {
+        run.engine.send(Command::Open(row.id));
+        std::thread::sleep(Duration::from_millis(3));
+    }
+    run.opened(rows[19].id);
+    let most = reader.most.load(Ordering::SeqCst);
+    assert!((1..=3).contains(&most), "{most} at the same time");
+}
+
+#[test]
+fn a_message_that_is_not_here_says_so_offline() {
+    let setup = Setup::new(1);
+    setup.to.fake.lock().drop_on = Some("body".into());
+    let run = setup.start();
+    let id = run.rows(1)[0].id;
+    setup.refuse(Some(NetError::Unreachable));
+    run.engine.send(Command::Open(id));
+    assert!(run.error().contains("not on this computer"));
+}
+
+#[test]
+fn a_database_that_cannot_be_opened_is_explained() {
+    let setup = Setup::new(0);
+    std::fs::write(database(setup.dir.path()), "not a database".repeat(500)).unwrap();
+    let _ = std::fs::remove_file(setup.dir.path().join("mail.db-wal"));
+    let error = setup.start().error();
+    assert!(error.contains("cannot be read"), "{error}");
+}
+
+/// Such as a virus scanner that blocks it, or a full disk elsewhere.
+#[test]
+fn trouble_on_this_computer_is_said_once() {
+    let setup = Setup::new(1);
+    let missing = setup.dir.path().join("no-such-worker.exe");
+    let run = setup.start_reading_with(Arc::new(Worker::new(missing)));
+    assert!(run.error().contains("process that reads messages"));
+    // It tries again after a second and after two.
+    let end = Instant::now() + Duration::from_millis(3_500);
+    while Instant::now() < end {
+        if let Ok(Event::Notice(Notice::Error(error))) = run.engine.events.try_recv() {
+            panic!("again: {error}");
+        }
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
+#[test]
+fn stored_mail_opens_without_a_connection() {
+    let setup = Setup::new(2);
+    let id = {
+        let run = setup.start();
+        // The preview comes from the stored text.
+        run.wait("a preview", |event| match event {
+            Event::Rows(_, rows)
+                if rows.len() == 2 && rows.iter().all(|r| !r.preview.is_empty()) =>
+            {
+                Some(rows[0].id)
+            }
+            _ => None,
+        })
+    };
+    setup.refuse(Some(NetError::Unreachable));
+    let run = setup.start();
+    run.rows(2);
+    run.wait("offline", |event| {
+        matches!(event, Event::Notice(Notice::Offline)).then_some(())
+    });
+    assert_eq!(run.opened(id).message.text, "Text of 2");
+    // The next try gets through.
+    setup.refuse(None);
+    run.wait("online", |event| {
+        matches!(event, Event::Notice(Notice::Online)).then_some(())
+    });
+}

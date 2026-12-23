@@ -9,12 +9,16 @@ pub enum StoreError {
     /// Wrong key, a damaged file or a file of another program.
     #[error("The mail database cannot be read. It is damaged or belongs to another key.")]
     NotReadable,
+    #[error("The mail database is from a newer version of Barre. Install that version again.")]
+    Newer,
     #[error("Another Barre window is still opening the mail database. Try again.")]
     Busy,
     #[error(transparent)]
     Secret(#[from] SecretError),
     #[error("The mail database cannot be opened: {0}")]
     Io(#[from] std::io::Error),
+    #[error("A stored message is damaged.")]
+    FileDamaged,
     #[error("The mail database reported an error: {0}")]
     Database(#[source] rusqlite::Error),
     #[error("Windows did not provide random numbers for a new key.")]

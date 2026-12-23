@@ -209,7 +209,7 @@ Decided in milestone 3:
   the container to that file.
 - Each request starts a new process, about 10 ms on the owner's computer.
 - Tracking parameters are removed while a mail is parsed. Changing the setting
-  applies to mails that are parsed afterwards.
+  applies the next time a mail is opened.
 - Only login checks of the account's own provider count, by exact name, and only
   for the shown sender. A damaged header counts as failed.
 - Link text that ends in `.md` or `.rs` counts as a host, because these are real
@@ -224,3 +224,54 @@ Decided in milestone 3:
 - Without a known charset in the header, text is UTF-8 if it can be, then what
   the HTML names, then Windows-1252.
 - A plain text gets at most 20,000 links.
+
+Decided in milestone 4:
+
+- Only whole messages are stored, as encrypted files. They are parsed anew each
+  time they are opened, and attachments are taken out on demand.
+- A message is known by its Gmail id. Elsewhere it is known by its header lines,
+  size and time of arrival. Two mails that agree in all three and lie in
+  different folders count as one, because a move looks the same. In one folder
+  they stay two.
+- Until milestone 8 the list has one row for each message, with the size of its
+  conversation.
+- The time of arrival sorts the list, unless the written date is more than a
+  week older.
+- Limits: 2 MiB for a line, 64 KB of headers and 50 MB for a message. Headers
+  come in batches of 200, lists of ids in ranges of 100,000.
+- Messages come in parts of 1 MiB. New mail and what the user opens go between
+  two parts.
+- A message that fails three times in the background is left alone until Barre
+  starts again or the user opens it. One that cannot be read is tried once.
+  After three refusals in a row Barre pauses until the next check of all
+  folders.
+- If the headers of a mail cannot be read, the whole message fills them in.
+- A message is deleted here after two checks in a row found it in no folder. It
+  could have moved into a folder that was checked a moment before.
+- A folder list without an inbox is an error. It must not look like a mailbox
+  whose folders were deleted.
+- Spam and trash are fetched only when opened. Search and Flagged leave them out.
+- Each account has two connections, one that works and one that waits for new
+  mail. If the server allows only one, or has no `IDLE`, Barre asks every 60
+  seconds and tries the second one again after 1, 3, 7 and then every 15
+  minutes. All folders are checked every 10 minutes.
+- During a long first sync, new mail shows up only at its end.
+- A server without `UIDPLUS` keeps deleted messages marked as deleted. Barre
+  hides them.
+- A rejected sign-in or a changed certificate stops the account until the user
+  acts. Repeated wrong tries could lock it at the provider.
+- A server that says it is busy gets at least 2 minutes. Its words decide only if
+  it sent no code for a wrong password.
+- At most three opened messages are read at a time.
+- A sender is known after the user wrote to them, or after an earlier mail
+  outside of spam and trash. A name or address that looks like one the user
+  wrote to, or a name that shows another address, makes them a stranger. So
+  does a whole message that names another sender than the list.
+- Login checks count from `mx.google.com` for Gmail, and from
+  `dmarc.icloud.com`, `dkim-verifier.icloud.com` and `spf.icloud.com` for
+  iCloud. Milestone 6 moves them to the providers.
+- Data is in `%LOCALAPPDATA%\Barre`. `barre-worker.exe` has to be beside
+  `barre.exe`.
+- The log holds account numbers and kinds of errors. It starts over at 512 KB
+  and keeps one old file.
+- "Load images" does nothing until milestone 8.

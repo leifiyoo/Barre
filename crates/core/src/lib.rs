@@ -1,9 +1,12 @@
 //! Accounts, the encrypted store, secrets, sync and search.
 
+pub mod engine;
+pub mod log;
 pub mod protocol;
 pub mod sandbox;
 pub mod secrets;
 pub mod store;
+pub mod sync;
 
 pub use barre_mime as mime;
 pub use secrecy;

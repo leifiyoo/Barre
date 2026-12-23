@@ -1,0 +1,115 @@
+use barre_net::RemoteFolder;
+use secrecy::{ExposeSecret, SecretString};
+use tempfile::TempDir;
+
+use super::*;
+use crate::protocol::{
+    Account, AccountId, AccountState, KeepOffline, Role, ServerAddress, Servers,
+};
+
+pub(super) fn store() -> (TempDir, Store) {
+    let (dir, path) = place();
+    let store = Store::open(&path, &key(1)).unwrap();
+    (dir, store)
+}
+
+pub(super) fn add(store: &mut Store, address: &str) -> AccountId {
+    let server = |host: &str| ServerAddress {
+        host: host.into(),
+        port: 993,
+        start_tls: false,
+    };
+    let new = NewStoredAccount {
+        address: address.into(),
+        servers: Servers {
+            imap: server("imap.example.com"),
+            smtp: server("smtp.example.com"),
+        },
+        login: password("first"),
+    };
+    store.add_account(&new).unwrap()
+}
+
+fn password(password: &str) -> StoredLogin {
+    StoredLogin::Password {
+        user: "mia@example.com".into(),
+        password: SecretString::from(password),
+    }
+}
+
+pub(super) fn remote(path: &str, role: Option<barre_net::Role>) -> RemoteFolder {
+    RemoteFolder {
+        path: path.into(),
+        name: path.to_lowercase(),
+        role,
+    }
+}
+
+#[test]
+fn an_account_is_kept_as_it_was_changed() {
+    let (dir, mut store) = store();
+    let id = add(&mut store, "mia@example.com");
+    let account = store.accounts().unwrap().remove(0);
+    assert_eq!(account.address, "mia@example.com");
+    assert_eq!(account.state, AccountState::FirstSync);
+    let changed = Account {
+        name: "Work".into(),
+        sender_name: "Mia Berger".into(),
+        signature: "Mia".into(),
+        aliases: vec!["m@example.com".into()],
+        keep_offline: KeepOffline::Month,
+        notify: false,
+        state: AccountState::Ready,
+        ..account
+    };
+    store.update_account(&changed).unwrap();
+    store.set_synced(id).unwrap();
+    drop(store);
+    let store = Store::open(&dir.path().join("mail.db"), &key(1)).unwrap();
+    assert_eq!(store.accounts().unwrap(), [changed]);
+    assert_eq!(
+        store.servers(id).unwrap().unwrap().imap.host,
+        "imap.example.com"
+    );
+}
+
+#[test]
+fn the_login_can_be_replaced_and_forgotten() {
+    let (_dir, mut store) = store();
+    let id = add(&mut store, "mia@example.com");
+    store.set_login(id, Some(&password("second"))).unwrap();
+    let Some(StoredLogin::Password { password, .. }) = store.login(id).unwrap() else {
+        panic!("the login is gone");
+    };
+    assert_eq!(password.expose_secret(), "second");
+    store.set_login(id, None).unwrap();
+    assert!(store.login(id).unwrap().is_none());
+    assert_eq!(store.accounts().unwrap().len(), 1);
+}
+
+#[test]
+fn folders_follow_the_server_and_keep_their_state() {
+    let (_dir, mut store) = store();
+    let id = add(&mut store, "mia@example.com");
+    let inbox = remote("INBOX", Some(barre_net::Role::Inbox));
+    store
+        .set_folders(id, &[remote("Old", None), inbox.clone()])
+        .unwrap();
+    let place = store.places(id).unwrap().remove(1);
+    assert_eq!(place.role, Some(Role::Inbox));
+    let state = SyncState {
+        uid_validity: 5,
+        uid_next: 90,
+        modseq: Some(1 << 40),
+    };
+    store.set_sync_state(place.id, state).unwrap();
+
+    store
+        .set_folders(id, &[remote("Bills", None), inbox])
+        .unwrap();
+    let names: Vec<_> = store.folders(id).unwrap();
+    let names: Vec<_> = names.iter().map(|folder| folder.name.as_str()).collect();
+    assert_eq!(names, ["inbox", "bills"]);
+    assert_eq!(store.sync_state(place.id).unwrap(), state);
+    assert_eq!(store.place(place.id).unwrap(), Some(place));
+}

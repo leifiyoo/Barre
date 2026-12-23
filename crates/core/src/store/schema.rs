@@ -1,0 +1,137 @@
+/// One entry for each version of the database. Released entries never change:
+/// a later version adds a new one at the end.
+pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER];
+
+/// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
+/// named by it, so an old file could otherwise turn up under a new message.
+const MAIL: &str = "
+CREATE TABLE setting(
+    name TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE account(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    address TEXT NOT NULL,
+    name TEXT NOT NULL,
+    sender_name TEXT NOT NULL,
+    signature TEXT NOT NULL,
+    aliases TEXT NOT NULL,
+    keep_offline TEXT NOT NULL,
+    notify INTEGER NOT NULL,
+    servers TEXT NOT NULL,
+    synced INTEGER NOT NULL DEFAULT 0
+);
+
+-- Without a row the account is signed out.
+CREATE TABLE login(
+    account INTEGER PRIMARY KEY REFERENCES account ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    user TEXT NOT NULL,
+    secret BLOB NOT NULL
+);
+
+CREATE TABLE folder(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    account INTEGER NOT NULL REFERENCES account ON DELETE CASCADE,
+    path TEXT NOT NULL,
+    name TEXT NOT NULL,
+    role TEXT,
+    position INTEGER NOT NULL,
+    uid_validity INTEGER NOT NULL DEFAULT 0,
+    uid_next INTEGER NOT NULL DEFAULT 0,
+    modseq INTEGER,
+    UNIQUE(account, path)
+);
+
+CREATE TABLE message(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    account INTEGER NOT NULL REFERENCES account ON DELETE CASCADE,
+    -- The same for the same mail in every folder.
+    key BLOB NOT NULL,
+    thread INTEGER NOT NULL,
+    message_id TEXT,
+    from_name TEXT NOT NULL,
+    from_address TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    preview TEXT NOT NULL DEFAULT '',
+    date INTEGER NOT NULL,
+    size INTEGER NOT NULL,
+    attachments INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(account, key)
+);
+CREATE INDEX message_thread ON message(thread);
+CREATE INDEX message_sender ON message(from_address, date);
+CREATE INDEX message_by_id ON message(account, message_id);
+
+-- The conversation of each message id that was seen or mentioned.
+CREATE TABLE mention(
+    account INTEGER NOT NULL REFERENCES account ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    thread INTEGER NOT NULL,
+    PRIMARY KEY(account, name)
+) WITHOUT ROWID;
+CREATE INDEX mention_thread ON mention(thread);
+
+-- Where a message is, and its flags there.
+CREATE TABLE placement(
+    folder INTEGER NOT NULL REFERENCES folder ON DELETE CASCADE,
+    uid INTEGER NOT NULL,
+    message INTEGER NOT NULL REFERENCES message ON DELETE CASCADE,
+    date INTEGER NOT NULL,
+    seen INTEGER NOT NULL,
+    flagged INTEGER NOT NULL,
+    answered INTEGER NOT NULL,
+    draft INTEGER NOT NULL,
+    deleted INTEGER NOT NULL,
+    PRIMARY KEY(folder, uid)
+) WITHOUT ROWID;
+CREATE INDEX placement_message ON placement(message);
+CREATE INDEX placement_date ON placement(folder, deleted, date, message, seen, flagged);
+CREATE INDEX placement_unread ON placement(folder) WHERE seen = 0 AND deleted = 0;
+CREATE INDEX placement_flagged ON placement(date) WHERE flagged = 1 AND deleted = 0;
+
+-- Whether the whole message is stored. The message itself is a file.
+CREATE TABLE body(
+    message INTEGER PRIMARY KEY REFERENCES message ON DELETE CASCADE,
+    -- Why it cannot be read. NULL if it can.
+    problem TEXT
+);
+
+-- Whom the user wrote to.
+CREATE TABLE contact(
+    message INTEGER NOT NULL REFERENCES message ON DELETE CASCADE,
+    address TEXT NOT NULL,
+    -- Both without what makes two look alike but differ.
+    address_look TEXT NOT NULL,
+    name_look TEXT NOT NULL,
+    PRIMARY KEY(message, address)
+) WITHOUT ROWID;
+CREATE INDEX contact_address ON contact(address);
+CREATE INDEX contact_address_look ON contact(address_look);
+CREATE INDEX contact_name_look ON contact(name_look);
+
+CREATE VIRTUAL TABLE message_search USING fts5(
+    sender, subject, text, tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3'
+);
+CREATE TRIGGER message_gone AFTER DELETE ON message BEGIN
+    DELETE FROM message_search WHERE rowid = old.id;
+END;
+";
+
+/// How often the whole message was asked for in the background.
+const TRIES: &str = "
+ALTER TABLE message ADD COLUMN tries INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX message_tries ON message(tries) WHERE tries > 0;
+";
+
+/// Whether the last sync saw the message in no folder.
+const LOST: &str = "
+ALTER TABLE message ADD COLUMN lost INTEGER NOT NULL DEFAULT 0;
+";
+
+/// The user name stays when the user signs out.
+const USER: &str = "
+ALTER TABLE account ADD COLUMN user TEXT NOT NULL DEFAULT '';
+UPDATE account SET user = coalesce((SELECT user FROM login WHERE account = account.id), address);
+";
