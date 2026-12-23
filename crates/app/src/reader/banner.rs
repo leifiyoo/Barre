@@ -114,6 +114,7 @@ mod tests {
         let mut message = Message::default();
         message.headers.auth = AuthResults { spf, dkim, dmarc };
         Opened {
+            account: barre_core::protocol::AccountId(1),
             message,
             known_sender,
             images_allowed: false,

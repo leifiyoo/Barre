@@ -11,13 +11,22 @@ pub enum Kind {
     Edit,
 }
 
-/// The start of a mail that answers, forwards or continues `opened`. `own` are
-/// the user's addresses, `date` is that of the message.
-pub fn start(kind: Kind, id: MessageId, opened: &Opened, own: &[Address], date: &str) -> Outgoing {
+/// The user's own addresses.
+pub struct Me {
+    /// Of the account that has the message, the main one first.
+    pub account: Vec<Address>,
+    /// Of all accounts.
+    pub all: Vec<Address>,
+}
+
+/// The start of a mail that answers, forwards or continues `opened`. `date` is
+/// that of the message.
+pub fn start(kind: Kind, id: MessageId, opened: &Opened, me: &Me, date: &str) -> Outgoing {
+    let own = &me.all;
     let headers = &opened.message.headers;
     let text = &opened.message.text;
     let mut draft = Draft {
-        from: own_address(headers, own),
+        from: own_address(headers, &me.account),
         ..Draft::default()
     };
     let all_files = || opened.message.attachments.iter();
@@ -98,12 +107,13 @@ fn is_own(person: &Address, own: &[Address]) -> bool {
     own.iter().any(|address| same(address, person))
 }
 
-/// Answers from the address that the message was sent to.
-fn own_address(headers: &Headers, own: &[Address]) -> Address {
+/// Answers from the address that the message was sent to. Never from another
+/// account: the sender may not know that both belong to one person.
+fn own_address(headers: &Headers, account: &[Address]) -> Address {
     let mut involved = headers.from.iter().chain(&headers.to).chain(&headers.cc);
     involved
-        .find_map(|person| own.iter().find(|address| same(address, person)))
-        .or(own.first())
+        .find_map(|person| account.iter().find(|address| same(address, person)))
+        .or(account.first())
         .cloned()
         .unwrap_or_default()
 }
@@ -148,6 +158,7 @@ fn quote(text: &str) -> String {
 mod tests {
     use super::*;
     use barre_core::mime::{Attachment, Message, Risk};
+    use barre_core::protocol::AccountId;
 
     fn person(email: &str) -> Address {
         Address {
@@ -158,6 +169,7 @@ mod tests {
 
     fn opened() -> Opened {
         Opened {
+            account: AccountId(1),
             message: Message {
                 headers: Headers {
                     message_id: Some("2@x".into()),
@@ -184,8 +196,15 @@ mod tests {
     }
 
     fn begin(kind: Kind, opened: &Opened) -> Outgoing {
-        let own = [person("me@me.com"), person("alias@me.com")];
-        start(kind, MessageId(7), opened, &own, "Wed, 9:12")
+        let me = Me {
+            account: vec![person("me@me.com"), person("alias@me.com")],
+            all: vec![
+                person("private@me.com"),
+                person("me@me.com"),
+                person("alias@me.com"),
+            ],
+        };
+        start(kind, MessageId(7), opened, &me, "Wed, 9:12")
     }
 
     fn emails(people: &[Address]) -> Vec<&str> {
@@ -206,6 +225,17 @@ mod tests {
                 .text
                 .ends_with("mia@x.com wrote:\n> One\n>\n>> Two")
         );
+    }
+
+    #[test]
+    fn an_answer_never_shows_the_address_of_another_account() {
+        // A blind copy names nobody, and a list may name another account.
+        for to in [vec![], vec![person("private@me.com")]] {
+            let mut message = opened();
+            message.message.headers.to = to;
+            let mail = begin(Kind::Reply, &message);
+            assert_eq!(mail.draft.from.email, "me@me.com");
+        }
     }
 
     #[test]

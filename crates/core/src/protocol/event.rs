@@ -61,6 +61,7 @@ pub struct Row {
 
 #[derive(Clone)]
 pub struct Opened {
+    pub account: AccountId,
     pub message: Message,
     /// The user wrote to this address before or trusts it.
     pub known_sender: bool,

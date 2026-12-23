@@ -4,7 +4,7 @@ use barre_core::mime::{Bitmap, Block, ImageRef, Message};
 use barre_core::protocol::{AccountId, Event, Folder, MessageId, Opened, Role, Row, View};
 
 use super::fixtures::{Mail, folder, folders, plain_text};
-use super::world::{OUTBOX, World};
+use super::world::{OUTBOX, World, owner};
 
 /// What the demo shows, without changing anything.
 impl World {
@@ -66,6 +66,7 @@ impl World {
             .trusted_senders
             .contains(&sender(&mail.message).1);
         let opened = Opened {
+            account: owner(mail.folder),
             message: mail.message.clone(),
             known_sender: mail.known_sender,
             images_allowed: trusted,

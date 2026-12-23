@@ -162,7 +162,7 @@ pub enum Event {
     NewMail(Vec<Row>), Undoable(String), Settings(Settings), Locked, Unlocked,
     Notice(Notice),
 }
-pub struct Opened { pub message: Message, pub known_sender: bool, pub images_allowed: bool }
+pub struct Opened { pub account: AccountId, pub message: Message, pub known_sender: bool, pub images_allowed: bool }
 pub trait Engine: Send + Sync {
     fn send(&self, command: Command);
     fn events(&self) -> Receiver<Event>;

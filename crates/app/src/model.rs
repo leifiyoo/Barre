@@ -223,15 +223,22 @@ impl Model {
 
     /// Every address the user can write from, with the name others see.
     pub fn own_addresses(&self) -> Vec<Address> {
-        let addresses = self.accounts.iter().flat_map(|account| {
-            let main = account.as_sender();
-            let aliases = account.aliases.iter().map(move |alias| Address {
-                email: alias.clone(),
-                ..account.as_sender()
-            });
-            std::iter::once(main).chain(aliases)
+        let ids = self.accounts.iter().map(|account| account.id);
+        ids.flat_map(|id| self.addresses_of(id)).collect()
+    }
+
+    /// The main address of an account, then its aliases.
+    pub fn addresses_of(&self, id: AccountId) -> Vec<Address> {
+        let Some(account) = self.accounts.iter().find(|account| account.id == id) else {
+            return Vec::new();
+        };
+        let aliases = account.aliases.iter().map(|alias| Address {
+            email: alias.clone(),
+            ..account.as_sender()
         });
-        addresses.collect()
+        std::iter::once(account.as_sender())
+            .chain(aliases)
+            .collect()
     }
 
     pub fn account_of(&self, email: &str) -> Option<&Account> {

@@ -3,7 +3,7 @@ use gpui::{AppContext, Context, Entity, Subscription, Window};
 use jiff::tz::TimeZone;
 
 use super::Shell;
-use crate::composer::{Composer, ComposerEvent, Kind, Start, start};
+use crate::composer::{Composer, ComposerEvent, Kind, Me, Start, start};
 use crate::keys;
 use crate::list::long_date;
 
@@ -98,7 +98,11 @@ impl Shell {
         };
         let date = opened.message.headers.date.unwrap_or_default();
         let date = long_date(date, &TimeZone::system());
-        let mut mail = start(kind, id, &opened, &model.own_addresses(), &date);
+        let me = Me {
+            account: model.addresses_of(opened.account),
+            all: model.own_addresses(),
+        };
+        let mut mail = start(kind, id, &opened, &me, &date);
         let signature = model
             .account_of(&mail.draft.from.email)
             .map(|account| account.signature.trim().to_owned())

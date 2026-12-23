@@ -267,6 +267,6 @@ impl World {
     }
 }
 
-fn owner(folder: FolderId) -> AccountId {
+pub(super) fn owner(folder: FolderId) -> AccountId {
     AccountId(folder.0 / 10)
 }
