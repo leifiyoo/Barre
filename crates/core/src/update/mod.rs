@@ -1,0 +1,23 @@
+//! Finds a newer version of Barre and gets its installer. Nothing is believed
+//! that the key of the maker did not sign.
+
+mod release;
+
+use thiserror::Error;
+
+pub use release::{Release, Version};
+
+#[derive(Debug, Error)]
+pub enum UpdateError {
+    #[error("The update server did not answer.")]
+    NoAnswer,
+    #[error("The update is not signed by the makers of Barre, so it was not used.")]
+    NotGenuine,
+    #[error("The update server sent something that Barre cannot read.")]
+    Unreadable,
+    #[error("The update could not be saved: {0}")]
+    NotSaved(#[from] std::io::Error),
+}
+
+#[cfg(test)]
+mod tests;

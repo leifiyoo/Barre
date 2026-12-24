@@ -19,6 +19,7 @@ barre-worker.workspace = true
 chacha20poly1305 = { version = "0.11.0", features = ["zeroize"] }
 getrandom = "0.4.4"
 hkdf = "0.13.0"
+minisign-verify = "0.3.2"
 keyring = "4.2.0"
 rusqlite = { version = "0.44.0", features = ["bundled-sqlcipher-vendored-openssl", "fallible_uint"] }
 secrecy = "0.10.3"
@@ -33,5 +34,6 @@ jiff = "1.1.1"
 zeroize = { version = "1.9.2", features = ["derive"] }
 
 [dev-dependencies]
+minisign = "0.11.0"
 tempfile = "3.27.0"
 tokio = { version = "1.55.0", features = ["test-util"] }
