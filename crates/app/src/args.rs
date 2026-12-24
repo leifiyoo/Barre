@@ -1,5 +1,7 @@
 //! Command line flags.
 
+use std::path::PathBuf;
+
 use barre_core::protocol::ThemeChoice;
 
 use crate::demo::DemoState;
@@ -51,6 +53,8 @@ pub struct Args {
     pub uninstall: bool,
     /// With `uninstall`: the mail as well.
     pub delete_data: bool,
+    /// Run this installer as soon as this program has ended, then start it again.
+    pub install_update: Option<(PathBuf, PathBuf)>,
 }
 
 /// Reads the flags after the program name. The error is a sentence for the user.
@@ -65,6 +69,12 @@ pub fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String
             "--update-failed" => parsed.update_failed = true,
             "--uninstall" => parsed.uninstall = true,
             "--delete-data" => parsed.delete_data = true,
+            "--install-update" => {
+                let (Some(setup), Some(program)) = (args.next(), args.next()) else {
+                    return Err("--install-update needs an installer and a program.".into());
+                };
+                parsed.install_update = Some((setup.into(), program.into()));
+            }
             // Windows puts in what a web page wrote, so nothing after it is read
             // as an option.
             "--open" => {
@@ -162,6 +172,13 @@ mod tests {
         );
         assert!(parse(&["--delete-data"]).is_err());
         assert!(!parse(&["--open", "--uninstall"]).unwrap().uninstall);
+    }
+
+    #[test]
+    fn an_update_names_the_installer_and_the_program() {
+        let args = parse(&["--install-update", "a.exe", "b.exe"]).unwrap();
+        assert_eq!(args.install_update, Some(("a.exe".into(), "b.exe".into())));
+        assert!(parse(&["--install-update", "a.exe"]).is_err());
     }
 
     #[test]

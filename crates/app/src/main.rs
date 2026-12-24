@@ -18,6 +18,7 @@ mod motion;
 mod places;
 mod reader;
 mod removal;
+mod replace;
 mod settings;
 mod setup;
 mod shell;
@@ -61,6 +62,12 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if let Some((setup, program)) = &args.install_update {
+        return match replace::run(setup, program) {
+            true => ExitCode::SUCCESS,
+            false => ExitCode::FAILURE,
+        };
+    }
     if args.uninstall {
         return match removal::uninstall(args.delete_data) {
             Ok(()) => ExitCode::SUCCESS,

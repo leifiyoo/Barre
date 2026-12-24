@@ -1,15 +1,11 @@
 //! Looks for a newer Barre and installs it after a click.
 
 use std::path::PathBuf;
-use std::process::Command;
 
 use barre_core::update::{self, Source, UpdateError, Version, Web};
 
 use crate::demo::DemoState;
-use crate::places;
-
-/// It waits for this Barre to end, replaces it and starts the new one.
-const QUIETLY: [&str; 2] = ["/S", "/UPDATE"];
+use crate::{places, replace};
 
 /// What the window knows about a newer version.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -64,8 +60,8 @@ struct FromWeb {
 
 impl Updater for FromWeb {
     fn check(&self) -> Result<Option<Version>, String> {
-        // The installer that brought this version. It may still run, and the next
-        // download empties the folder as well.
+        // The installer that brought this version and the copy of Barre that ran it,
+        // which may still be there. The next download empties the folder as well.
         let _ = update::clear(&self.folder);
         let found = update::check(&self.web, &self.source, self.ours);
         let found = found.map_err(|error| error.to_string())?;
@@ -75,7 +71,7 @@ impl Updater for FromWeb {
     fn install(&self) -> Result<(), String> {
         let start = || {
             let path = update::download(&self.web, &self.source, self.ours, &self.folder)?;
-            Command::new(path).args(QUIETLY).spawn()?;
+            replace::start(&path)?;
             Ok::<_, UpdateError>(())
         };
         start().map_err(|error| error.to_string())
