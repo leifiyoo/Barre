@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use barre_mime::{LinkWarning, Page};
+use barre_mime::{LinkWarning, Page, Place};
 use barre_page::{Look, PageError, draw};
 
 const LOOK: Look = Look {
@@ -116,13 +116,18 @@ fn links_have_a_place_and_are_judged() {
         panic!("{:?}", page.links);
     };
     assert_eq!(
-        (bad.x, bad.y, bad.width, bad.height),
-        (0.0, 0.0, 600.0, 30.0)
+        bad.places,
+        [Place {
+            x: 0.0,
+            y: 0.0,
+            width: 600.0,
+            height: 30.0
+        }]
     );
     assert_eq!(bad.link.url, "https://evil.example/");
     assert_eq!(bad.link.warning, Some(LinkWarning::TextNamesOtherHost));
     assert_eq!((good.text.as_str(), good.link.warning), ("Shop", None));
-    assert!(good.width > 1.0 && good.height > 1.0);
+    assert!(good.places[0].width > 1.0 && good.places[0].height > 1.0);
 }
 
 #[test]

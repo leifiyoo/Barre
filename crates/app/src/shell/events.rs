@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use barre_core::mime::{Bitmap, Page as Drawn, PageLink};
+use barre_core::mime::{Bitmap, Page as Drawn, PageLink, Place};
 use barre_core::protocol::{Command, Engine, Event, Notice, UndoSend};
 use gpui::{AppContext, Context, RenderImage, Task, Window};
 use image::{Frame, RgbaImage};
@@ -246,14 +246,20 @@ fn to_sheet(page: &Drawn) -> Option<Sheet> {
 /// The part of a link that lies on the page. The rest would take clicks that are
 /// meant for our own buttons.
 fn clip(link: &PageLink, page: &Drawn) -> Option<PageLink> {
-    let (x, y) = (link.x.max(0.0), link.y.max(0.0));
-    let width = (link.x + link.width).min(page.width) - x;
-    let height = (link.y + link.height).min(page.height) - y;
-    (width > 0.0 && height > 0.0).then(|| PageLink {
-        x,
-        y,
-        width,
-        height,
+    let clip = |place: &Place| {
+        let (x, y) = (place.x.max(0.0), place.y.max(0.0));
+        let width = (place.x + place.width).min(page.width) - x;
+        let height = (place.y + place.height).min(page.height) - y;
+        (width > 0.0 && height > 0.0).then_some(Place {
+            x,
+            y,
+            width,
+            height,
+        })
+    };
+    let places: Vec<_> = link.places.iter().filter_map(clip).collect();
+    (!places.is_empty()).then(|| PageLink {
+        places,
         ..link.clone()
     })
 }
@@ -299,14 +305,18 @@ mod tests {
         let clipped = |x, y, width, height| {
             let link = barre_core::mime::link("https://example.com", "", false)?;
             let link = PageLink {
-                x,
-                y,
-                width,
-                height,
+                places: vec![Place {
+                    x,
+                    y,
+                    width,
+                    height,
+                }],
                 text: String::new(),
                 link,
             };
-            clip(&link, &page).map(|it| (it.x, it.y, it.width, it.height))
+            let link = clip(&link, &page)?;
+            let it = link.places.first()?;
+            Some((it.x, it.y, it.width, it.height))
         };
         assert_eq!(
             clipped(-10.0, -900.0, 500.0, 2_000.0),

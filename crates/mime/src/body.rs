@@ -152,12 +152,19 @@ pub struct Page {
     pub missing: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct PageLink {
+/// A part of a page, in its units.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Place {
     pub x: f32,
     pub y: f32,
     pub width: f32,
     pub height: f32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PageLink {
+    /// One for each line or box.
+    pub places: Vec<Place>,
     /// What stands there, for screen readers.
     pub text: String,
     pub link: Link,

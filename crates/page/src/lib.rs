@@ -10,6 +10,7 @@ mod links;
 mod missing;
 mod pictures;
 mod room;
+mod seen;
 mod shown;
 mod tables;
 
@@ -118,7 +119,7 @@ pub fn draw(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Resul
         bitmap: paint(&mut document, size, height)?,
         width: size.width,
         height,
-        links: links::all(&document, look.strip_tracking),
+        links: links::all(&document, look.strip_tracking).ok_or(PageError::Tangled)?,
         missing: urls,
     })
 }

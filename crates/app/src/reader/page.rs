@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use barre_core::mime::PageLink;
+use barre_core::mime::{PageLink, Place};
 use barre_core::protocol::{Command, ConfirmLinks, Opened, PageSize};
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -37,9 +37,11 @@ impl ReaderPane {
         let confirm = model.settings.confirm_links;
         let (width, height) = (sheet.width.max(1.0), sheet.height.max(1.0));
         let text = opened.message.text.clone();
-        let links = sheet.links.iter().enumerate();
-        let links: Vec<_> = links
-            .map(|(place, link)| area(place, link, (width, height), confirm, &self.pointed))
+        let places = sheet.links.iter();
+        let places = places.flat_map(|link| link.places.iter().map(move |place| (link, *place)));
+        let links: Vec<_> = places
+            .enumerate()
+            .map(|(number, link)| area(number, link, (width, height), confirm, &self.pointed))
             .collect();
         let page = div()
             .id("page")
@@ -89,10 +91,10 @@ impl ReaderPane {
     }
 }
 
-/// A link of the page. The pointer shows where it leads.
+/// A part of a link on the page. The pointer shows where it leads.
 fn area(
-    place: usize,
-    link: &PageLink,
+    number: usize,
+    (link, place): (&PageLink, Place),
     (width, height): (f32, f32),
     confirm: ConfirmLinks,
     pointed: &Pointed,
@@ -105,21 +107,25 @@ fn area(
         text => text.to_owned(),
     };
     div()
-        .id(("page-link", place))
+        .id(("page-link", number))
         .role(Role::Link)
         .aria_label(name)
-        .when(place == 0, |area| {
+        .when(number == 0, |area| {
             area.debug_selector(|| "page-link".into())
         })
         .absolute()
-        .left(relative(link.x / width))
-        .top(relative(link.y / height))
-        .w(relative(link.width / width))
-        .h(relative(link.height / height))
+        .left(relative(place.x / width))
+        .top(relative(place.y / height))
+        .w(relative(place.width / width))
+        .h(relative(place.height / height))
         .cursor_pointer()
         .on_hover(move |over, _, _| pointed.hover(&thing, *over))
         .tooltip(move |window, cx| Tooltip::new(links::shorten(&shown.url)).build(window, cx))
-        .on_click(move |_, window, cx| links::click(&target, confirm, window, cx))
+        .on_click(move |_, window, cx| {
+            // Another link may lie below this one.
+            cx.stop_propagation();
+            links::click(&target, confirm, window, cx);
+        })
 }
 
 fn paint(sheet: &Sheet, bounds: Bounds<Pixels>, window: &mut Window) {

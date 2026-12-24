@@ -8,16 +8,17 @@ use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::thread;
 use std::time::Duration;
 
-use barre_mime::{
-    Bitmap, ImageError, Message, Page, PageLink, ParseError, ParseOptions, Risk, Sheet, name_risk,
-    safe_file_name,
-};
+use barre_mime::{Bitmap, ImageError, Message, Page, ParseError, ParseOptions, Sheet};
 use barre_platform::sandbox::{Pipes, Sandboxed};
 pub use barre_worker::Look;
 use barre_worker::{
     FrameError, LARGEST_FRAME, LARGEST_MESSAGE, PageError, Request, Response, read, write,
 };
 use thiserror::Error;
+
+mod answer;
+
+use answer::{check, is_honest, is_whole};
 
 /// The slowest honest mail takes about a second.
 const PATIENCE: Duration = Duration::from_secs(10);
@@ -66,7 +67,7 @@ impl Worker {
 
     pub fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError> {
         match self.ask(Request::Parse { raw, options })? {
-            Response::Message(message) => Ok(check_files(*message)),
+            Response::Message(message) => Ok(check(*message)),
             other => Err(refusal(other)),
         }
     }
@@ -162,18 +163,6 @@ impl Reader for Worker {
     }
 }
 
-/// The worker judged the names already. A mail that took it over could claim
-/// that a program is a picture.
-fn check_files(mut message: Message) -> Message {
-    for file in &mut message.attachments {
-        file.name = safe_file_name(&file.name);
-        if name_risk(&file.name) == Risk::Executable {
-            file.risk = Risk::Executable;
-        }
-    }
-    message
-}
-
 /// An answer that does not fit the question is as bad as none.
 fn refusal(answer: Response) -> WorkerError {
     match answer {
@@ -182,35 +171,6 @@ fn refusal(answer: Response) -> WorkerError {
         Response::PageFailed(error) => error.into(),
         _ => WorkerError::Crashed,
     }
-}
-
-fn is_whole(bitmap: &Bitmap) -> bool {
-    let pixels = u64::from(bitmap.width) * u64::from(bitmap.height);
-    pixels > 0 && pixels.checked_mul(4) == Some(bitmap.rgba.len() as u64)
-}
-
-/// More than the window could handle never comes from an honest page.
-fn is_honest(page: &Page) -> bool {
-    let is_size = |size: f32| size.is_finite() && (1.0..=200_000.0).contains(&size);
-    let is_place = |place: f32| place.is_finite() && place.abs() <= 1_000_000.0;
-    let is_link = |link: &PageLink| {
-        let places = [link.x, link.y, link.width, link.height];
-        places.into_iter().all(is_place)
-            && link.text.len() <= 1_000
-            && link.link.url.len() <= 32 * 1024
-            // The checks of the address do not need the page, so they run again.
-            && barre_mime::link(&link.link.url, "", false).is_some_and(|again| {
-                again.host == link.link.host
-                    && (again.warning.is_none() || link.link.warning.is_some())
-            })
-    };
-    is_whole(&page.bitmap)
-        && is_size(page.width)
-        && is_size(page.height)
-        && page.links.len() <= 2_000
-        && page.links.iter().all(is_link)
-        && page.missing.len() <= 200
-        && page.missing.iter().all(|url| url.len() <= 32 * 1024)
 }
 
 fn talk(pipes: Pipes, request: Request) -> Result<Response, FrameError> {
@@ -223,31 +183,4 @@ fn talk(pipes: Pipes, request: Request) -> Result<Response, FrameError> {
     // The mail can be large, and the worker has it now.
     drop(request);
     read(&mut output, most)?.ok_or(FrameError::Damaged)
-}
-
-#[cfg(test)]
-mod tests {
-    use barre_mime::Attachment;
-
-    use super::*;
-
-    #[test]
-    fn names_from_the_worker_are_checked_again() {
-        let file = |name: &str| Attachment {
-            part: 1,
-            name: name.into(),
-            mime: "image/png".into(),
-            size: 1,
-            risk: Risk::Normal,
-        };
-        let message = check_files(Message {
-            attachments: vec![file("..\\start\\run.exe"), file("photo.png")],
-            ..Message::default()
-        });
-        let [bad, good] = message.attachments.as_slice() else {
-            panic!("a file is missing");
-        };
-        assert_eq!((bad.name.as_str(), bad.risk), ("run.exe", Risk::Executable));
-        assert_eq!((good.name.as_str(), good.risk), ("photo.png", Risk::Normal));
-    }
 }

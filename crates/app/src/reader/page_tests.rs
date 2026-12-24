@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use barre_core::mime::{Link, LinkWarning, PageLink};
+use barre_core::mime::{Link, LinkWarning, PageLink, Place};
 use gpui::TestAppContext;
 use gpui_component::WindowExt;
 
@@ -17,10 +17,12 @@ fn sheet(warning: Option<LinkWarning>) -> Sheet {
         width: 600.0,
         height: 200.0,
         links: vec![PageLink {
-            x: 300.0,
-            y: 100.0,
-            width: 300.0,
-            height: 100.0,
+            places: vec![Place {
+                x: 300.0,
+                y: 100.0,
+                width: 300.0,
+                height: 100.0,
+            }],
             text: "Shop".into(),
             link: Link {
                 url: "https://example.com/".into(),
@@ -73,4 +75,19 @@ fn a_page_gives_way_to_text_and_leaves_with_its_message(cx: &mut TestAppContext)
         model.add_page(id, Some(sheet(None)));
         assert_eq!(model.take_unused_pictures().len(), 1);
     });
+}
+
+/// Nobody may get a second page, or one that lies below.
+#[gpui::test]
+fn a_click_on_two_links_reaches_only_the_upper_one(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let id = open_row(&shell, cx, |_| true);
+    let mut page = sheet(Some(LinkWarning::TextNamesOtherHost));
+    let mut upper = page.links[0].clone();
+    upper.link.warning = None;
+    page.links.push(upper);
+    change(&shell, cx, |model| model.add_page(id, Some(page)));
+    click("page-link", cx);
+    assert_eq!(cx.opened_url().as_deref(), Some("https://example.com/"));
+    assert!(!cx.update(|window, cx| window.has_active_dialog(cx)));
 }
