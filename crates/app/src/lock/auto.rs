@@ -63,8 +63,8 @@ fn lock_if(
     cx: &mut AsyncWindowContext,
     when: impl FnOnce(&Settings) -> bool,
 ) -> bool {
-    let done = shell.update(cx, |shell, cx| {
-        shell.lock_when(when, cx);
+    let done = shell.update_in(cx, |shell, window, cx| {
+        shell.lock_when(when, window, cx);
     });
     done.is_ok()
 }

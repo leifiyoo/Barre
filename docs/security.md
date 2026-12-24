@@ -68,7 +68,8 @@ A test records every connection and fails on any other.
 - Wrong passphrases make the next try wait, up to 5 minutes. Data is never
   destroyed by them.
 - Locked means the database is closed and the key is wiped. Sync and
-  notifications stop.
+  notifications stop. The window is covered at once. Work under way ends first:
+  a mail being sent gets up to a minute.
 - Locks after idle time, and when Windows locks or goes to sleep.
 - Windows Hello may unlock later. A forgotten passphrase means reset and sync
   again; the mail is still on the server.

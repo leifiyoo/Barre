@@ -140,12 +140,7 @@ impl<C: Connect> Core<C> {
 
     /// Works until something else has to happen with the mail as a whole.
     pub async fn run(&mut self, orders: &Receiver<Command>) -> End {
-        self.emit(Event::Settings(Box::new(self.settings.clone())));
-        // The window may know something from before it was locked. Only changes
-        // are reported from here on.
-        self.emit(Event::Notice(Notice::Online));
-        self.emit(Event::Failures(Vec::new()));
-        self.refresh().await;
+        self.greet().await;
         self.start_all().await;
         self.refresh().await;
         self.clean_up();
@@ -156,6 +151,11 @@ impl<C: Connect> Core<C> {
                 order = orders.recv() => match order {
                     // Without a passphrase, nothing could open it again.
                     Ok(Command::Lock) if self.settings.app_lock => return End::Lock,
+                    // The window has forgotten everything already.
+                    Ok(Command::Lock) => {
+                        self.emit(Event::Unlocked);
+                        self.greet().await;
+                    }
                     Ok(Command::DeleteAllData) => return End::DeleteAll,
                     Ok(order) => self.handle(order).await,
                     Err(_) => return End::Quit,
@@ -165,6 +165,18 @@ impl<C: Connect> Core<C> {
                 Ok(report) = self.heard.recv() => self.hear(report).await,
             }
         }
+    }
+
+    /// Tells the window everything. Only changes are reported from then on.
+    async fn greet(&mut self) {
+        self.emit(Event::Settings(Box::new(self.settings.clone())));
+        // The window may know something from before it was locked.
+        self.emit(Event::Notice(Notice::Online));
+        self.emit(Event::Failures(Vec::new()));
+        self.said_offline = false;
+        self.failures.clear();
+        self.tell_offline();
+        self.refresh().await;
     }
 
     /// Ends every task and closes the database. A mail that is being sent gets

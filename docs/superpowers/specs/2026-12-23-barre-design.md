@@ -331,7 +331,8 @@ Decided in milestone 6:
 - Incoming is checked before outgoing. A wrong password then counts as one
   failure at the provider, not two. Nothing is stored before both accept it.
 - A certificate that nobody vouches for can be accepted only for servers that
-  are not in Barre's own list. It counts for one host and port. If both servers
+  are not in Barre's own list. The host decides, not the address: a company
+  domain can be at Google. It counts for one host and port. If both servers
   show the same one, Barre asks once.
 - Removing the last account of a server also forgets its certificate.
 - The passphrase protects the key in the keyring, not the database, so setting,
@@ -342,8 +343,9 @@ Decided in milestone 6:
 - The first 4 wrong passphrases cost nothing. Then the wait doubles from 1 second
   up to 5 minutes. A try counts before it is checked, and starting Barre again
   does not reset it.
-- After locking, a mail that is already being sent may finish for up to a
-  minute. The window shows no mail from the first moment.
+- The window covers itself first and then tells the engine to lock. The engine
+  finishes what it is doing, such as removing an account, and closes the
+  database. A mail that is already being sent may take up to a minute.
 - Setting another passphrase or turning the lock off does not ask for the old
   one. Whoever sits at an unlocked Barre can read everything anyway.
 - "Forgot passphrase" on the lock screen deletes all data after a question. It

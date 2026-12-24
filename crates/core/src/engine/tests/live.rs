@@ -228,3 +228,20 @@ fn a_passphrase_given_too_early_is_not_called_wrong() {
     let (wait, checked) = answer();
     assert!(wait > 0 && !checked);
 }
+
+/// The window covers itself before it knows whether the engine can lock.
+#[test]
+fn without_a_passphrase_a_lock_is_answered_with_the_mail() {
+    let setup = Setup::new(2);
+    let run = setup.start();
+    run.rows(2);
+    run.engine.send(Command::Lock);
+    run.wait("unlocked", |event| {
+        assert!(!matches!(event, Event::Locked));
+        matches!(event, Event::Unlocked).then_some(())
+    });
+    run.wait("accounts", |event| {
+        matches!(event, Event::Accounts(all) if !all.is_empty()).then_some(())
+    });
+    run.rows(2);
+}

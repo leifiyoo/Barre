@@ -175,3 +175,24 @@ fn the_seconds_are_counted_in_words() {
     assert!(failure("Wrong passphrase.", 1).ends_with(" in 1 second."));
     assert!(failure("Wrong passphrase.", 2).ends_with(" in 2 seconds."));
 }
+
+/// The engine may be busy, for example with removing an account.
+#[gpui::test]
+fn the_window_is_covered_before_the_engine_answers(cx: &mut TestAppContext) {
+    let (shell, cx) = protected(cx);
+    cx.simulate_keystrokes("j");
+    cx.run_until_parked();
+    shell.update_in(cx, |shell, window, cx| {
+        assert!(shell.model().read(cx).opened.is_some());
+        shell.lock_when(|_| true, window, cx);
+        assert!(shell.is_locked());
+        let model = shell.model().read(cx);
+        assert!(model.rows.is_empty() && model.opened.is_none());
+    });
+    cx.run_until_parked();
+    assert!(is_locked(&shell, cx));
+    cx.simulate_input("grüße an alle");
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert!(!is_locked(&shell, cx));
+}
