@@ -141,6 +141,8 @@ pub fn apply(mode: Mode, settings: &Settings, system_scale: f32, cx: &mut App) {
     let look = Look::new(colors, settings, system_scale);
     cx.set_global(look);
     let preference = match settings.reduce_motion {
+        // The clock of a test stands still, and so would everything that moves.
+        MotionChoice::System if cfg!(test) => gpui_base::ReduceMotionPreference::Reduce,
         MotionChoice::System => gpui_base::ReduceMotionPreference::System,
         MotionChoice::Reduced => gpui_base::ReduceMotionPreference::Reduce,
         MotionChoice::Full => gpui_base::ReduceMotionPreference::Allow,

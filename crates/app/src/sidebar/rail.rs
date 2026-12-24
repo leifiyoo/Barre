@@ -1,112 +1,179 @@
-//! The narrow column of icons at the left edge. It holds what is used every
-//! day. All other folders open from the title of the list.
+//! The sidebar: what is used every day, one click away. A small window shows
+//! only its icons. All other folders open from the title of the list.
+
+use std::rc::Rc;
 
 use barre_core::protocol::View;
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Action, App, Div, Entity, InteractiveElement, IntoElement, ParentElement, Role, SharedString,
-    Stateful, StatefulInteractiveElement, Styled, div, px,
+    Action, App, Div, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
+    SharedString, Stateful, StatefulInteractiveElement, Styled, Window, div, px,
 };
 use gpui_component::tooltip::Tooltip;
-use gpui_component::{Icon, v_flex};
+use gpui_component::{Icon, h_flex, v_flex};
 
 use super::unread_label;
-use crate::keys;
-use crate::layout::RAIL;
+use crate::layout::{BAR, GAP, has_names, sidebar_width};
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::by_keyboard;
+use crate::{keys, motion};
 
-pub fn rail(model: &Entity<Model>, cx: &App) -> impl IntoElement + use<> {
+const HEIGHT: f32 = 36.0;
+const SPACE: f32 = 4.0;
+
+pub type Go = Rc<dyn Fn(View, &mut Window, &mut App)>;
+
+/// `go` shows a view.
+pub fn rail(
+    model: &Entity<Model>,
+    go: Go,
+    window: &mut Window,
+    cx: &mut App,
+) -> impl IntoElement + use<> {
     let look = *cx.look();
+    let named = has_names(window, cx);
     let data = model.read(cx);
     let unread = data.unread();
-    let views = [
+    let update = data.update.version();
+    let places = [
         (View::AllInboxes, "Inbox", IconName::Tray, unread),
         (View::Flagged, "Flagged", IconName::Flag, 0),
+        (View::AllDrafts, "Drafts", IconName::Drafts, 0),
         (View::AllSent, "Sent", IconName::Sent, 0),
+        (View::AllArchived, "Archive", IconName::Archive, 0),
     ];
-    let views = views.map(|(view, name, icon, unread)| {
+    let chosen = places.iter().position(|(view, ..)| data.view == *view);
+    let views = places.map(|(view, name, icon, unread)| {
         let active = data.view == view;
-        let model = model.clone();
-        let spoken = match unread_label(unread) {
+        let count = unread_label(unread);
+        let spoken = match &count {
             Some(count) => format!("{name}, {count} unread"),
             None => name.to_owned(),
         };
-        item(name, icon, name, cx)
+        let go = go.clone();
+        item(name, icon, name, named, cx)
             .aria_label(spoken)
             .aria_selected(active)
-            .hover(move |item| item.bg(if active { look.selected } else { look.hover }))
-            .when(active, |item| item.bg(look.selected).text_color(look.ink))
-            .when(unread > 0, |item| item.child(dot(cx)))
-            .on_click(move |_, _, cx| {
-                model.update(cx, |model, cx| {
-                    model.show(view.clone());
-                    cx.notify();
-                });
+            .when(active, |item| {
+                item.text_color(look.ink).font_weight(FontWeight::MEDIUM)
             })
+            .when(!active, |item| item.hover(|item| item.bg(look.hover)))
+            .map(|item| match count {
+                Some(count) if named => item.child(
+                    div()
+                        .flex_none()
+                        .text_size(look.text_small())
+                        .text_color(look.ink_secondary)
+                        .child(count),
+                ),
+                Some(_) => item.child(dot(cx)),
+                None => item,
+            })
+            .on_click(move |_, window, cx| go(view.clone(), window, cx))
     });
-    let update = data.update.version().map(|version| {
+    let update = update.map(|version| {
         let name = format!("Update to {version}");
-        item("show-update", IconName::Download, name, cx)
+        item("show-update", IconName::Download, name, named, cx)
             .hover(|item| item.bg(look.hover))
-            .child(dot(cx))
+            .when(!named, |item| item.child(dot(cx)))
             .on_click(runs(|| Box::new(keys::ShowUpdate)))
     });
+    let tools = [
+        item("search-everything", IconName::Search, "Search", named, cx)
+            .on_click(runs(|| Box::new(keys::SearchAll))),
+        item("open-settings", IconName::Settings, "Settings", named, cx)
+            .on_click(runs(|| Box::new(keys::OpenSettings))),
+    ];
+    let tools = tools.map(|tool| tool.hover(|item| item.bg(look.hover)));
+    let pill = pill(chosen, window, cx);
     v_flex()
         .id("rail")
         .role(Role::Navigation)
         .aria_label("Barre")
-        .w(look.size(RAIL))
+        .w(sidebar_width(window, cx))
         .h_full()
         .flex_none()
-        .items_center()
-        .py_2()
-        .gap_1()
-        .children(views)
+        .px_3()
+        .pb_3()
+        // The first item stands beside the title of the list.
+        .pt(px(GAP) + look.size((BAR - HEIGHT) / 2.0))
+        .gap(px(SPACE))
+        .child(
+            v_flex()
+                .relative()
+                .gap(px(SPACE))
+                .child(pill)
+                .children(views),
+        )
         .child(div().flex_1())
         .children(update)
-        .child(
-            item("search-everything", IconName::Search, "Search", cx)
-                .hover(|item| item.bg(look.hover))
-                .on_click(runs(|| Box::new(keys::SearchAll))),
-        )
-        .child(
-            item("open-settings", IconName::Settings, "Settings", cx)
-                .hover(|item| item.bg(look.hover))
-                .on_click(runs(|| Box::new(keys::OpenSettings))),
-        )
+        .children(tools)
+}
+
+/// Lies behind the chosen place and slides to the next one.
+fn pill(chosen: Option<usize>, window: &mut Window, cx: &mut App) -> impl IntoElement + use<> {
+    let look = *cx.look();
+    // Without a place it fades where it was.
+    let last = window.use_keyed_state("rail-last", cx, |_, _| 0);
+    if let Some(place) = chosen {
+        last.update(cx, |last, _| *last = place);
+    }
+    let place = *last.read(cx) as f32;
+    let place = motion::follow("rail-pill", place, window, cx);
+    let shown = motion::surface("rail-pill-shown", chosen.is_some(), window, cx);
+    let step = look.size(HEIGHT) + px(SPACE);
+    div()
+        .absolute()
+        .left_0()
+        .right_0()
+        .top(step * place)
+        .h(look.size(HEIGHT))
+        .rounded(px(10.0))
+        .bg(look.selected)
+        .opacity(shown)
 }
 
 fn runs(
     action: fn() -> Box<dyn Action>,
-) -> impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut App) + 'static {
+) -> impl Fn(&gpui::ClickEvent, &mut Window, &mut App) + 'static {
     move |_, window, cx| window.dispatch_action(action(), cx)
 }
 
-/// An icon alone. Its name shows when the pointer rests on it.
+/// An icon with its name, or alone. Then the name shows when the pointer rests on it.
 fn item(
     id: &'static str,
     icon: IconName,
     name: impl Into<SharedString>,
+    named: bool,
     cx: &App,
 ) -> Stateful<Div> {
     let look = *cx.look();
     let name = name.into();
-    by_keyboard(div().id(id), &look)
+    by_keyboard(h_flex().id(id), &look)
         .role(Role::Button)
         .aria_label(name.clone())
         .debug_selector(move || format!("rail-{id}"))
         .relative()
-        .size(look.size(36.0))
+        .h(look.size(HEIGHT))
+        .w_full()
         .flex_none()
-        .flex()
-        .items_center()
-        .justify_center()
+        .gap_2p5()
         .rounded(px(10.0))
+        .text_size(look.text())
         .text_color(look.ink_secondary)
-        .tooltip(move |window, cx| Tooltip::new(name.clone()).build(window, cx))
-        .child(Icon::new(icon).size(look.size(18.0)))
+        .map(|item| match named {
+            true => item.px_2p5(),
+            false => {
+                let name = name.clone();
+                item.justify_center()
+                    .tooltip(move |window, cx| Tooltip::new(name.clone()).build(window, cx))
+            }
+        })
+        .child(Icon::new(icon).size(look.size(18.0)).flex_none())
+        .when(named, |item| {
+            item.child(div().flex_1().min_w_0().truncate().child(name))
+        })
 }
 
 /// Something new waits behind the icon.

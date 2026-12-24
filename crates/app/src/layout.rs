@@ -4,9 +4,14 @@ use gpui::{App, Pixels, Window, px};
 
 use crate::theme::ActiveLook;
 
-/// The icons at the left edge.
-pub const RAIL: f32 = 52.0;
-const LIST: f32 = 352.0;
+/// The sidebar with icons alone.
+const RAIL: f32 = 60.0;
+/// The sidebar with icons and names.
+const SIDEBAR: f32 = 208.0;
+/// From this width on the names have room.
+const WITH_NAMES: f32 = 1100.0;
+/// The list beside a mail.
+const LIST: f32 = 360.0;
 /// The room around the sheet that the mail lies on.
 pub const GAP: f32 = 8.0;
 /// The line above the list and the message.
@@ -32,8 +37,24 @@ pub fn reader_is_wide(window: &Window, cx: &App) -> bool {
     reader_width(window.viewport_size().width.as_f32() / growth(cx)) >= WIDE_READER
 }
 
+/// Beside an open mail. Without one, the list has the whole window.
 pub fn list_width(cx: &App) -> Pixels {
     px((LIST * growth(cx)).round())
+}
+
+/// Whether the sidebar shows names beside its icons.
+pub fn has_names(window: &Window, cx: &App) -> bool {
+    window.viewport_size().width.as_f32() / growth(cx) >= WITH_NAMES
+}
+
+pub fn sidebar_width(window: &Window, cx: &App) -> Pixels {
+    cx.look().size(sidebar_for(
+        window.viewport_size().width.as_f32() / growth(cx),
+    ))
+}
+
+fn sidebar_for(width: f32) -> f32 {
+    if width >= WITH_NAMES { SIDEBAR } else { RAIL }
 }
 
 /// Smaller text leaves the panes as they are.
@@ -52,7 +73,7 @@ fn panes_for(width: f32) -> Panes {
 
 fn reader_width(width: f32) -> f32 {
     match panes_for(width) {
-        Panes::Two => width - RAIL - LIST - GAP,
+        Panes::Two => width - sidebar_for(width) - LIST - GAP,
         Panes::One => width - 2.0 * GAP,
     }
 }

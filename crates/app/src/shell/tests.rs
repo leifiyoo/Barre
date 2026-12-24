@@ -321,3 +321,36 @@ fn a_mail_that_no_composer_sent_says_why_it_failed(cx: &mut TestAppContext) {
     let error = model(&shell, cx, |model| model.error.clone());
     assert_eq!(error.as_deref(), Some("The address is not valid."));
 }
+
+#[gpui::test]
+fn the_list_has_the_window_until_a_mail_opens(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let width = |cx: &mut VisualTestContext| cx.debug_bounds("row-1").unwrap().size.width;
+    let wide = width(cx);
+    assert!(wide > px(900.0), "{wide:?}");
+    cx.simulate_keystrokes("j");
+    cx.run_until_parked();
+    assert!(width(cx) < px(360.0));
+    shell.update(cx, |shell, cx| {
+        shell.model.update(cx, |model, cx| {
+            model.close();
+            cx.notify();
+        });
+    });
+    cx.run_until_parked();
+    assert_eq!(width(cx), wide);
+}
+
+#[gpui::test]
+fn the_sidebar_shows_every_kind_of_mail(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    for (name, view) in [
+        ("rail-Drafts", View::AllDrafts),
+        ("rail-Sent", View::AllSent),
+        ("rail-Archive", View::AllArchived),
+        ("rail-Inbox", View::AllInboxes),
+    ] {
+        crate::reader::tests::click(name, cx);
+        assert_eq!(model(&shell, cx, |model| model.view.clone()), view);
+    }
+}

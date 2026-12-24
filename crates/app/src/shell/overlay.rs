@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{Sizable, h_flex};
 
 use super::Shell;
-use crate::layout::{BAR, GAP, Panes, RAIL, panes};
+use crate::layout::{BAR, GAP, Panes, panes, sidebar_width};
 use crate::list::one_line;
 use crate::motion;
 use crate::theme::{ActiveLook, IconName};
@@ -33,7 +33,11 @@ impl Shell {
     }
 
     /// All folders, below the title of the list.
-    pub(super) fn folder_panel(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
+    pub(super) fn folder_panel(
+        &self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Option<impl IntoElement + use<>> {
         if !self.folders_open {
             return None;
         }
@@ -63,8 +67,8 @@ impl Shell {
             .child(sidebar::folders(&self.model, cx));
         let place = div()
             .absolute()
-            .left(look.size(RAIL) + px(GAP))
-            .top(look.size(BAR - 4.0))
+            .left(sidebar_width(window, cx) + px(GAP))
+            .top(look.size(BAR - 4.0) + px(GAP))
             .bottom(px(GAP))
             .flex()
             .items_start()

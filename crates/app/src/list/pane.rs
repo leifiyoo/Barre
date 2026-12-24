@@ -32,6 +32,8 @@ pub struct ListPane {
     leaving: Option<Leaving>,
     /// Ends the motion. Rows that scroll in later must not move.
     gap_closed: Option<Task<()>>,
+    /// 0 if the list has the window, 1 beside a mail, and between while it moves.
+    pub narrow: f32,
     _model: Subscription,
 }
 
@@ -52,6 +54,7 @@ impl ListPane {
             before: (View::AllInboxes, Rc::default()),
             leaving: None,
             gap_closed: None,
+            narrow: 0.0,
             model,
             search: None,
             focus,
@@ -109,7 +112,7 @@ impl ListPane {
             return row.into_any_element();
         }
         let date = short_date(leaving.first.date, now(), &self.zone);
-        let ghost = row::row(&leaving.first, date, false, (place, 1), cx);
+        let ghost = row::row(&leaving.first, date, false, (place, 1), self.narrow, cx);
         div()
             .relative()
             .child(motion::close(
@@ -196,16 +199,23 @@ impl ListPane {
                 let selected = self.model.read(cx).selection.contains(id);
                 let current = self.model.read(cx).selection.is_current(id);
                 let date = short_date(message.date, now, &self.zone);
-                let row = row::row(message, date, selected, (place, rows.len()), cx)
-                    // The window keeps the focus for the shortcuts. Screen readers
-                    // read this row in its place.
-                    .when(current, StatefulInteractiveElement::aria_active_descendant)
-                    .on_click(cx.listener(move |this, event, window, cx| {
-                        this.click(id, event, window, cx);
-                    }))
-                    .debug_selector(|| format!("row-{place}"))
-                    .context_menu(row_menu(self.model.clone(), message))
-                    .into_any_element();
+                let row = row::row(
+                    message,
+                    date,
+                    selected,
+                    (place, rows.len()),
+                    self.narrow,
+                    cx,
+                )
+                // The window keeps the focus for the shortcuts. Screen readers
+                // read this row in its place.
+                .when(current, StatefulInteractiveElement::aria_active_descendant)
+                .on_click(cx.listener(move |this, event, window, cx| {
+                    this.click(id, event, window, cx);
+                }))
+                .debug_selector(|| format!("row-{place}"))
+                .context_menu(row_menu(self.model.clone(), message))
+                .into_any_element();
                 self.moved(place, row, cx)
             })
             .collect()

@@ -2,100 +2,49 @@ use barre_core::mime::is_bidi_control;
 use barre_core::protocol::{Density, Row};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Div, FontWeight, InteractiveElement, IntoElement, ParentElement, Pixels, Role, Stateful,
-    StatefulInteractiveElement, Styled, div, px,
+    AnyElement, App, Div, FontWeight, InteractiveElement, IntoElement, ParentElement, Pixels, Role,
+    Stateful, StatefulInteractiveElement, Styled, div, px,
 };
-use gpui_component::{Icon, h_flex, v_flex};
+use gpui_component::{Icon, h_flex};
 
+use crate::motion;
 use crate::theme::{ActiveLook, IconName, Look};
 use crate::ui::avatar;
+
+/// The column of the senders while the list has the window.
+const SENDER: f32 = 200.0;
+/// The room for a date.
+const DATE: f32 = 72.0;
+const LINE: f32 = 20.0;
 
 /// Every row has the same height, so the list never has to measure 100,000 of
 /// them.
 pub fn height(look: &Look) -> Pixels {
     match look.density {
-        Density::Comfortable => look.size(64.0),
+        Density::Comfortable => look.size(60.0),
         Density::Compact => look.size(34.0),
     }
 }
 
 /// One message. `place` and `total` are for screen readers.
+///
+/// With `narrow` 0 the row is one line in columns, with 1 two lines. Between them
+/// each part travels to its other place.
 pub fn row(
     row: &Row,
     date: String,
     selected: bool,
     (place, total): (usize, usize),
+    narrow: f32,
     cx: &mut App,
 ) -> Stateful<Div> {
     let look = *cx.look();
-    let subject = match row.subject.trim() {
-        "" => "(No subject)",
-        subject => subject,
-    };
-    let quiet = |text: String| {
-        div()
-            .flex_none()
-            .text_size(look.text_small())
-            .text_color(look.ink_secondary)
-            .child(text)
-    };
-    let small_icon = |icon| {
-        Icon::new(icon)
-            .size(look.size(13.0))
-            .flex_none()
-            .text_color(look.ink_secondary)
-    };
-    let from = div()
-        .min_w_0()
-        .truncate()
-        .font_weight(match row.unread {
-            true => FontWeight::SEMIBOLD,
-            false => FontWeight::MEDIUM,
-        })
-        .child(one_line(&row.from));
-    let subject = div()
-        .flex_1()
-        .min_w_0()
-        .truncate()
-        // What was read steps back.
-        .when(!row.unread, |line| line.text_color(look.ink_secondary))
-        .child(one_line(subject));
-    let mut marks = Vec::new();
-    if row.flagged {
-        marks.push(small_icon(IconName::FlagFill).into_any_element());
-    }
-    if row.attachments {
-        marks.push(small_icon(IconName::Paperclip).into_any_element());
-    }
-    let dot = div()
-        .size(px(7.0))
-        .flex_none()
-        .rounded_full()
-        .when(row.unread, |dot| dot.bg(look.accent));
-    let line = || h_flex().w_full().min_w_0().gap_1p5();
-    let date = quiet(date);
     let compact = look.density == Density::Compact;
     let text = match compact {
-        false => v_flex()
-            .gap_0p5()
-            .child(line().child(from.flex_1()).child(date))
-            .child(
-                line()
-                    .child(subject)
-                    .children(marks)
-                    .when(row.unread, |line| line.child(dot)),
-            ),
-        true => v_flex().child(
-            line()
-                .child(dot)
-                .child(from.w(look.size(104.0)).flex_none())
-                .child(subject)
-                .children(marks)
-                .child(date),
-        ),
+        true => one_row(row, date, narrow, &look),
+        false => two_rows(row, date, narrow, &look),
     };
-    let picture = (!compact).then(|| avatar(&row.address, look.size(38.0), cx));
-
+    let picture = (!compact).then(|| avatar(&row.address, look.size(36.0), cx));
     h_flex()
         .id(("message", row.id.0 as u64))
         .role(Role::ListItem)
@@ -109,14 +58,122 @@ pub fn row(
         .gap_3()
         .rounded(px(12.0))
         .text_size(look.text())
-        .line_height(look.size(20.0))
+        .line_height(look.size(LINE))
         .text_color(look.ink)
         .children(picture)
-        .child(text.flex_1().min_w_0())
+        .child(text.flex_1().min_w_0().h_full())
         .map(|row| match selected {
             true => row.bg(look.selected),
             false => row.hover(|row| row.bg(look.hover)),
         })
+}
+
+fn two_rows(row: &Row, date: String, narrow: f32, look: &Look) -> Div {
+    // First down and then to the left, or the subject would cross the sender.
+    let down = (narrow * 3.0).min(1.0);
+    let left = ((narrow - 0.25) / 0.75).max(0.0);
+    let between =
+        |wide: f32, slim: f32, part| motion::between(look.size(wide), look.size(slim), part);
+    let from = sender(row)
+        .absolute()
+        .left_0()
+        .top(between(20.0, 10.0, down));
+    let from = match narrow >= 1.0 {
+        true => from.right(look.size(DATE)),
+        false => from.w(look.size(SENDER - 16.0)),
+    };
+    let words = h_flex()
+        .absolute()
+        .left(between(SENDER, 0.0, left))
+        .right(between(DATE, 0.0, down))
+        .top(between(20.0, 30.0, down))
+        .gap_2()
+        .children(words(row, narrow, look))
+        .children(marks(row, look));
+    let date = quiet(date, look)
+        .absolute()
+        .right_0()
+        .top(between(20.0, 10.0, down));
+    div().relative().child(from).child(words).child(date)
+}
+
+fn one_row(row: &Row, date: String, narrow: f32, look: &Look) -> Div {
+    let from = motion::between(look.size(SENDER - 24.0), look.size(104.0), narrow);
+    h_flex()
+        .gap_2()
+        .child(sender(row).w(from).flex_none())
+        .children(words(row, narrow, look))
+        .children(marks(row, look))
+        .child(quiet(date, look).flex_none())
+}
+
+fn sender(row: &Row) -> Div {
+    div()
+        .min_w_0()
+        .truncate()
+        .font_weight(match row.unread {
+            true => FontWeight::SEMIBOLD,
+            false => FontWeight::MEDIUM,
+        })
+        .child(one_line(&row.from))
+}
+
+/// The subject, and how the mail begins as far as there is room.
+fn words(row: &Row, narrow: f32, look: &Look) -> impl Iterator<Item = Div> + use<> {
+    let subject = match row.subject.trim() {
+        "" => "(No subject)",
+        subject => subject,
+    };
+    let alone = narrow >= 1.0;
+    let subject = div()
+        .min_w_0()
+        .truncate()
+        // What was read steps back.
+        .when(!row.unread, |line| line.text_color(look.ink_secondary))
+        .when(row.unread && !alone, |line| {
+            line.font_weight(FontWeight::MEDIUM)
+        })
+        .when(alone, |line| line.flex_1())
+        .child(one_line(subject));
+    let preview = (!alone).then(|| {
+        div()
+            .flex_1()
+            .min_w_0()
+            .truncate()
+            .text_color(look.ink_secondary)
+            .opacity(1.0 - narrow)
+            .child(one_line(&row.preview))
+    });
+    std::iter::once(subject).chain(preview)
+}
+
+fn marks(row: &Row, look: &Look) -> Vec<AnyElement> {
+    let icon = |icon| {
+        Icon::new(icon)
+            .size(look.size(13.0))
+            .flex_none()
+            .text_color(look.ink_secondary)
+            .into_any_element()
+    };
+    let mut marks = Vec::new();
+    if row.flagged {
+        marks.push(icon(IconName::FlagFill));
+    }
+    if row.attachments {
+        marks.push(icon(IconName::Paperclip));
+    }
+    if row.unread {
+        let dot = div().size(px(7.0)).flex_none().rounded_full();
+        marks.push(dot.bg(look.accent).into_any_element());
+    }
+    marks
+}
+
+fn quiet(text: String, look: &Look) -> Div {
+    div()
+        .text_size(look.text_small())
+        .text_color(look.ink_secondary)
+        .child(text)
 }
 
 fn date_for_ear(row: &Row, _: &App) -> String {

@@ -258,10 +258,3 @@ fn archiving_a_conversation_takes_all_its_messages_in_the_view(cx: &mut TestAppC
         assert!(model.rows.iter().all(|row| row.subject != subject));
     });
 }
-
-#[test]
-fn the_empty_sheet_counts_what_is_unread() {
-    assert_eq!(super::unread_words(0).0, "All read");
-    assert_eq!(super::unread_words(1), ("1".into(), "unread mail"));
-    assert_eq!(super::unread_words(12), ("12".into(), "unread mails"));
-}

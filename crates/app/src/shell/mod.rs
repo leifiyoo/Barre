@@ -1,4 +1,4 @@
-//! The main window: a rail of icons, the list, and the mail on its sheet.
+//! The main window: the sidebar, the list, and the mail on its sheet.
 
 mod actions;
 #[cfg(test)]
@@ -17,6 +17,7 @@ pub mod tests;
 mod undo;
 mod update;
 
+use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -35,7 +36,7 @@ use crate::args::{Args, Screen};
 use crate::ask::Ask;
 use crate::composer::{Kind, Start};
 use crate::keys;
-use crate::layout::{GAP, Panes, list_width, panes};
+use crate::layout::{GAP, Panes, list_width, panes, sidebar_width};
 use crate::list::ListPane;
 use crate::lock::{AutoLock, LockScreen};
 use crate::model::Model;
@@ -175,25 +176,99 @@ impl Shell {
         self.model.read(cx).open.is_some() || self.writing.is_some()
     }
 
-    /// The icons and the list lie on the window itself. The mail is the only sheet
-    /// on it, so there is one edge to look at and not three.
+    /// The list fills the window. A mail comes in from the right, and the list
+    /// makes room for it. Both keep their final width inside, so that nothing is laid
+    /// out anew while they move.
     fn mail(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let alone = panes(window, cx) == Panes::One;
-        let reading = self.reading(cx);
-        let list = div()
-            .h_full()
-            .map(|pane| match alone {
-                true => pane.flex_1().min_w_0(),
-                false => pane.w(list_width(cx)).flex_none(),
+        let part = motion::surface("mail-comes-in", self.reading(cx), window, cx);
+        let shown = self.read_or_written(window, cx);
+        let side = sidebar_width(window, cx);
+        let all = window.viewport_size().width;
+        let (list, reader) = match alone {
+            true => (all - side - px(GAP), all),
+            false => {
+                let beside = list_width(cx);
+                let list = motion::between(all - side - px(GAP), beside, part);
+                (list, all - side - beside)
+            }
+        };
+        let look = *cx.look();
+        // One column covers the other, so only the list beside a mail gets narrow.
+        self.list.update(cx, |list, _| {
+            list.narrow = if alone { 1.0 } else { part };
+        });
+        let covered = alone && part >= 1.0;
+        let undo = self.undo_pill(cx);
+        let rail = (!covered).then(|| self.rail(window, cx));
+        div()
+            .size_full()
+            .relative()
+            .overflow_hidden()
+            .flex()
+            .children(rail)
+            .when(!covered, |row| {
+                row.child(
+                    div().h_full().flex_none().w(list).py(px(GAP)).child(
+                        div()
+                            .size_full()
+                            .rounded(px(12.0))
+                            .overflow_hidden()
+                            // Without a mail the list is the sheet.
+                            .bg(look.canvas.opacity(if alone { 1.0 } else { 1.0 - part }))
+                            .child(self.list.clone()),
+                    ),
+                )
             })
-            .child(self.list.clone());
+            .child(
+                div()
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .left(all - reader * part)
+                    .w(reader)
+                    .p(px(GAP))
+                    .map(|place| match alone {
+                        true => place
+                            .bg(look.frame)
+                            .when(part > 0.0, |place| place.occlude()),
+                        false => place.pl_0(),
+                    })
+                    .child(sheet(cx).child(shown)),
+            )
+            .children(self.folder_panel(window, cx))
+            .children(undo)
+            .into_any_element()
+    }
+
+    pub(super) fn rail(
+        &self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let this = cx.weak_entity();
+        let go = move |view: View, window: &mut Window, cx: &mut App| {
+            // Fails only when the window is gone.
+            let _ = this.update(cx, |this, cx| {
+                window.focus(&this.focus, cx);
+                this.model.update(cx, |model, cx| {
+                    model.show(view);
+                    cx.notify();
+                });
+            });
+        };
+        sidebar::rail(&self.model, Rc::new(go), window, cx)
+    }
+
+    /// What lies on the sheet.
+    fn read_or_written(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let below = self.writes_below(window, cx);
         self.reader.update(cx, |reader, _| reader.answering = below);
         let composer = self.writing.as_ref().map(|open| open.composer.clone());
         if let Some(composer) = composer {
             composer.update(cx, |composer, cx| composer.set_small(below, cx));
         }
-        let shown = match &self.writing {
+        match &self.writing {
             Some(writing) if below => v_flex()
                 .size_full()
                 .child(div().flex_1().min_h_0().child(self.reader.clone()))
@@ -208,29 +283,7 @@ impl Shell {
             )
             .into_any_element(),
             None => self.reader.clone().into_any_element(),
-        };
-        let undo = self.undo_pill(cx);
-        div()
-            .size_full()
-            .relative()
-            .flex()
-            .when(!alone || !reading, |row| {
-                row.child(sidebar::rail(&self.model, cx)).child(list)
-            })
-            .when(!alone || reading, |row| {
-                row.child(
-                    div()
-                        .h_full()
-                        .flex_1()
-                        .min_w_0()
-                        .p(px(GAP))
-                        .when(!alone, |place| place.pl_0())
-                        .child(sheet(cx).child(shown)),
-                )
-            })
-            .children(self.folder_panel(cx))
-            .children(undo)
-            .into_any_element()
+        }
     }
 }
 
