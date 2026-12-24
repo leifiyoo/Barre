@@ -156,8 +156,8 @@ impl CommandSearch {
                 vec![(*name).to_owned(), (*address).to_owned()]
             });
             groups.push(("People", people.into_iter().map(person).collect()));
+            groups.push(("Folders", best(words, folders(model), 4, texts)));
         }
-        groups.push(("Folders", best(words, folders(model), 4, texts)));
         let links = model.opened.iter();
         let links = links.flat_map(|opened| links::links(&opened.message.body));
         groups.push(("Links", best(words, links.map(link), 5, texts_of_link)));
