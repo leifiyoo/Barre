@@ -87,6 +87,8 @@ pub(super) struct Core<C> {
     pub mail_files: i64,
     /// The message that is being opened. A newer one replaces it.
     pub opening: Option<JoinHandle<()>>,
+    /// Draws more pages of the documents in the open message.
+    pub paging: JoinSet<()>,
     /// The search that waits for the servers.
     pub looking: Option<JoinHandle<()>>,
     /// What they found the last time.
@@ -154,6 +156,7 @@ impl<C: Connect> Core<C> {
             open: None,
             mail_files: 0,
             opening: None,
+            paging: JoinSet::new(),
             looking: None,
             elsewhere: None,
             undo: None,

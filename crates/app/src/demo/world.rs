@@ -247,6 +247,7 @@ impl World {
                 let empty = "The files in the demo are empty.";
                 self.emit(Event::Notice(Notice::Error(empty.into())));
             }
+            Command::ShowPages { .. } => {}
         }
     }
 

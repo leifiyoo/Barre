@@ -11,6 +11,7 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
 use super::connect::Connect;
 use super::pages::{Canvas, Rest};
 use super::pictures::{far_pictures, load_at_once};
+use super::previews::previews_in;
 use super::run::Core;
 use crate::log;
 use crate::protocol::{AccountId, Event, MessageId, Notice, Opened, PageSize, Settings};
@@ -40,6 +41,7 @@ impl<C: Connect> Core<C> {
         if let Some(before) = self.opening.take() {
             before.abort();
         }
+        self.paging.abort_all();
         self.open = Some(id);
         // A click that came too late must not count for the next message.
         self.wanted = watch::Sender::new(false);
@@ -76,7 +78,7 @@ pub(super) struct Opening<C> {
     jobs: HashMap<AccountId, Sender<Job>>,
     pub settings: Settings,
     events: Sender<Event>,
-    readers: Arc<Semaphore>,
+    pub readers: Arc<Semaphore>,
 }
 
 impl<C: Connect> Opening<C> {
@@ -267,9 +269,11 @@ fn is_from(message: &Message, name: &str, address: &str) -> bool {
 impl Rest {
     /// Takes the page out of the message: the window has no use for it.
     pub fn of(message: &mut Message) -> Self {
+        let own = pictures_in(message);
         Self {
             page: message.page.take(),
-            own: pictures_in(message),
+            files: previews_in(message, &own),
+            own,
             far: far_pictures(message),
         }
     }

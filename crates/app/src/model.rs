@@ -21,7 +21,7 @@ mod forget;
 mod reading;
 mod servers;
 
-pub use reading::{Design, Sheet};
+pub use reading::{Design, Document, Sheet};
 pub use servers::Servers;
 
 pub struct Model {
@@ -50,6 +50,8 @@ pub struct Model {
     open_row: Option<Row>,
     /// Pictures of the open message only, so the memory is bounded.
     pub pictures: HashMap<String, Arc<RenderImage>>,
+    /// The attached documents of the open message, by their part.
+    pub documents: HashMap<u32, Document>,
     /// How the open message looks.
     pub design: Design,
     /// The user wants only the text of the open message.
@@ -107,6 +109,7 @@ impl Model {
             conversation: Rc::default(),
             open_row: None,
             pictures: HashMap::new(),
+            documents: HashMap::new(),
             design: Design::None,
             as_text: false,
             images_wanted: false,
@@ -208,6 +211,7 @@ impl Model {
             | Event::Conversation(..)
             | Event::Opened(..)
             | Event::Image(..)
+            | Event::Sheet { .. }
             | Event::Page(..) => {}
             Event::Suggested(words, people) => self.suggested = (words, people),
             Event::Found(words, rows) => self.found = Some((words, rows)),

@@ -49,6 +49,11 @@ pub enum Command {
         id: MessageId,
         part: u32,
     },
+    /// The pages of a document after the first. Answered by `Event::Sheet`.
+    ShowPages {
+        id: MessageId,
+        part: u32,
+    },
     Unsubscribe(MessageId),
     /// Answered by the new account, or by `Notice::NotAdded`.
     AddAccount(NewAccount),

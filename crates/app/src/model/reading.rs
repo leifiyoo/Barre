@@ -31,6 +31,20 @@ pub struct Sheet {
     pub incomplete: bool,
 }
 
+/// An attached document. Its pages are among the pictures of the message.
+#[derive(Default)]
+pub struct Document {
+    pub pages: u32,
+    /// Why it cannot be shown.
+    pub refused: Option<String>,
+    /// The user asked for all pages.
+    pub all: bool,
+}
+
+fn sheet_key(part: u32, number: u32) -> String {
+    format!("part:{part}/{number}")
+}
+
 impl Model {
     pub fn close(&mut self) {
         self.open = None;
@@ -39,6 +53,7 @@ impl Model {
         self.open_row = None;
         self.images_wanted = false;
         self.as_text = false;
+        self.documents.clear();
         self.set_design(Design::None);
         self.unused
             .extend(self.pictures.drain().map(|(_, picture)| picture));
@@ -51,6 +66,35 @@ impl Model {
         } else {
             self.unused.push(picture);
         }
+    }
+
+    /// Keeps a page of a document if its message is still open. Without a picture it
+    /// is the reason why there is none.
+    pub fn add_sheet(
+        &mut self,
+        id: MessageId,
+        part: u32,
+        number: u32,
+        sheet: Result<(Arc<RenderImage>, u32), String>,
+    ) {
+        if self.open != Some(id) || self.locked {
+            self.unused.extend(sheet.ok().map(|(picture, _)| picture));
+            return;
+        }
+        let document = self.documents.entry(part).or_default();
+        match sheet {
+            Ok((picture, pages)) => {
+                document.pages = pages;
+                self.add_picture(id, sheet_key(part, number), picture);
+            }
+            // The pages before it stay.
+            Err(reason) if number == 0 => document.refused = Some(reason),
+            Err(_) => {}
+        }
+    }
+
+    pub fn sheet(&self, part: u32, number: u32) -> Option<Arc<RenderImage>> {
+        self.pictures.get(&sheet_key(part, number)).cloned()
     }
 
     /// Shows a page if its message is still open.

@@ -20,6 +20,7 @@ mod open_file;
 mod outbox;
 mod pages;
 mod pictures;
+mod previews;
 mod report;
 mod restart;
 mod run;

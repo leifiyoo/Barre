@@ -32,6 +32,13 @@ impl Shell {
                         let image = cx.background_spawn(async move { to_image(&bitmap) });
                         image.await.map(Ready::Picture)
                     }
+                    Event::Sheet {
+                        sheet: Ok(sheet), ..
+                    } => {
+                        let sheet = sheet.clone();
+                        let image = cx.background_spawn(async move { to_image(&sheet.bitmap) });
+                        image.await.map(Ready::Picture)
+                    }
                     Event::Page(_, Some(page)) => {
                         let page = page.clone();
                         let sheet = cx.background_spawn(async move { to_sheet(&page) });
@@ -110,6 +117,19 @@ impl Shell {
                     if let Some(Ready::Picture(picture)) = ready {
                         model.add_picture(id, key, picture);
                     }
+                }
+                Event::Sheet {
+                    id,
+                    part,
+                    number,
+                    sheet,
+                } => {
+                    let sheet = match (sheet, ready) {
+                        (Ok(sheet), Some(Ready::Picture(picture))) => Ok((picture, sheet.pages)),
+                        (Ok(_), _) => Err("This document cannot be shown here.".into()),
+                        (Err(reason), _) => Err(reason),
+                    };
+                    model.add_sheet(id, part, number, sheet);
                 }
                 Event::Page(id, _) => {
                     let sheet = match ready {

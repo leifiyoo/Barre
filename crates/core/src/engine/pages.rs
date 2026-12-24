@@ -4,6 +4,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use barre_mime::Preview;
 use barre_worker::Look;
 use tokio::sync::{Notify, watch};
 use tokio::time::sleep;
@@ -37,6 +38,8 @@ pub(super) struct Rest {
     pub page: Option<String>,
     /// The parts of the mail with its pictures.
     pub own: Vec<u32>,
+    /// Attachments that can be shown.
+    pub files: Vec<(u32, Preview)>,
     /// Pictures on servers.
     pub far: Vec<String>,
 }
@@ -75,9 +78,15 @@ impl Canvas {
 impl<C: Connect> Opening<C> {
     /// For a page it goes on until another message is opened.
     pub(super) async fn show_rest(self: &Arc<Self>, rest: Rest) -> Result<(), SyncError> {
-        let Rest { page, own, mut far } = rest;
+        let Rest {
+            page,
+            own,
+            files,
+            mut far,
+        } = rest;
         let Some(canvas) = page.map(Canvas::new) else {
             self.show_pictures(own, None).await?;
+            self.show_previews(files).await?;
             self.show_far_pictures(far, None).await;
             return Ok(());
         };
@@ -94,6 +103,7 @@ impl<C: Connect> Opening<C> {
         }
         let pictures = async {
             self.show_pictures(own, Some(&canvas)).await?;
+            self.show_previews(files).await?;
             self.show_far_pictures(far, Some(&canvas)).await;
             Ok(())
         };
