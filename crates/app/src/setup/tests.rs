@@ -198,6 +198,10 @@ fn the_wait_for_the_browser_can_be_cancelled(cx: &mut TestAppContext) {
     page.read_with(cx, |page, _| {
         assert!(page.waiting && page.page.is_some());
     });
+    // The user came back from the browser. The page can still be opened again.
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    page.read_with(cx, |page, _| assert!(page.page.is_some()));
     page.update(cx, |page, cx| {
         page.stop_waiting(cx);
         assert!(!page.waiting && page.browser == Some(Service::Google));

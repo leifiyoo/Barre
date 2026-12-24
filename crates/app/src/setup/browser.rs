@@ -26,6 +26,9 @@ impl Setup {
     }
 
     pub(super) fn sign_in_with(&mut self, service: Service, cx: &mut Context<Self>) {
+        if self.waiting {
+            return;
+        }
         self.browser = Some(service);
         self.page = None;
         self.sign_in(NewLogin::Browser(service), None, cx);
@@ -98,8 +101,13 @@ impl Setup {
                     open_link(page, cx);
                 }
             });
-        let cancel = Self::quiet_button("cancel-sign-in", "Cancel")
-            .on_click(cx.listener(|this, _, _, cx| this.stop_waiting(cx)));
+        let cancel = Self::quiet_button("cancel-sign-in", "Cancel").on_click(cx.listener(
+            |this, _, window, cx| {
+                this.stop_waiting(cx);
+                // The button that had it is gone.
+                this.focus_step(window, cx);
+            },
+        ));
         gpui_component::v_flex()
             .w_full()
             .gap_3()
@@ -118,9 +126,10 @@ impl Setup {
         let links = self.offered.iter().map(|&service| {
             Self::quiet_button(service.name(), label(service))
                 .disabled(self.waiting)
-                .on_click(cx.listener(move |this, _, _, cx| {
+                .on_click(cx.listener(move |this, _, window, cx| {
                     this.error = None;
                     this.sign_in_with(service, cx);
+                    this.focus_step(window, cx);
                     cx.notify();
                 }))
         });
