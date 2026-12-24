@@ -15,28 +15,28 @@ impl Setup {
         (setup, ids)
     }
 
-    fn folder(&self, path: &str) -> FolderId {
+    pub(super) fn folder(&self, path: &str) -> FolderId {
         let places = self.vault.store().places(self.account).unwrap();
         places.into_iter().find(|one| one.path == path).unwrap().id
     }
 
-    fn in_folder(&self, path: &str) -> Vec<String> {
+    pub(super) fn in_folder(&self, path: &str) -> Vec<String> {
         let view = View::Folder(self.folder(path));
         let rows = self.vault.store().rows(&view, 10, 0).unwrap();
         rows.into_iter().map(|row| row.subject).collect()
     }
 
-    fn on_server(&self, path: &str) -> usize {
+    pub(super) fn on_server(&self, path: &str) -> usize {
         self.fake.lock().folders[path].mails.len()
     }
 
-    fn shift(&self, ids: &[MessageId], role: Role) {
+    pub(super) fn shift(&self, ids: &[MessageId], role: Role) {
         let target = Target::Role(role);
         self.vault.store().shift(ids, None, target).unwrap();
     }
 
     /// What it was told, without what it was asked.
-    fn told(&self) -> Vec<String> {
+    pub(super) fn told(&self) -> Vec<String> {
         let log = self.fake.lock().log.clone();
         let told = |line: &String| {
             ["set", "move", "expunge", "append"]

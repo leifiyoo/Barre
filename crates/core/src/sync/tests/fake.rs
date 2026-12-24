@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
+use super::gmail;
 use barre_net::{
     BodyPart, Flags, FolderState, IdleEvent, MailSession, NetError, RemoteFolder, RemoteHeader,
     Role, UidRange,
@@ -15,6 +16,8 @@ pub struct Mail {
     pub raw: Vec<u8>,
     pub received: i64,
     pub changed: u64,
+    /// Gmail shows one mail in several folders, with the same number.
+    pub gmail: Option<u64>,
 }
 
 #[derive(Default)]
@@ -102,6 +105,7 @@ impl Fake {
             raw,
             received: super::NOW + i64::from(uid),
             changed,
+            gmail: None,
         };
         folder.mails.insert(uid, mail);
         uid
@@ -217,8 +221,8 @@ impl MailSession for Fake {
                 size: mail.raw.len() as u32,
                 received: mail.received,
                 raw: mail.raw.clone(),
-                gmail_id: None,
-                gmail_thread: None,
+                gmail_id: mail.gmail,
+                gmail_thread: mail.gmail,
             })
             .collect()
         })
@@ -277,6 +281,7 @@ impl MailSession for Fake {
             taken.collect()
         })?;
         let mut server = self.lock();
+        let moved = gmail::after_move(&mut server, moved, path);
         let target = server.folders.get_mut(path).unwrap();
         for mail in moved {
             target.mails.insert(target.next, mail);
