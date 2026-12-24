@@ -66,6 +66,17 @@ impl Model {
         all
     }
 
+    /// One message of each line: the open one, or else the newest.
+    fn single(&self, lines: &[MessageId]) -> Vec<MessageId> {
+        let one = |id: &MessageId| {
+            let line = self.rows.iter().find(|row| row.id == *id);
+            let open = self.open;
+            open.filter(|open| line.is_some_and(|line| line.others.contains(open)))
+                .unwrap_or(*id)
+        };
+        lines.iter().map(one).collect()
+    }
+
     /// Marks one more row, or with `range` all up to it. Closes the open
     /// message if it is not among them.
     pub fn mark(&mut self, id: MessageId, range: bool) {
@@ -93,11 +104,21 @@ impl Model {
     /// Runs `command` on the targets, which leave the list, and opens the
     /// message after them.
     pub fn move_targets(&mut self, command: impl FnOnce(Vec<MessageId>) -> Command) {
-        let ids = self.targets();
+        let ids = self.whole(&self.targets());
+        self.leave_with(ids, command);
+    }
+
+    /// Only one message of a conversation is spam. Anyone can write a mail that
+    /// joins one, and it must not take the others with it.
+    pub fn spam_targets(&mut self) {
+        let ids = self.single(&self.targets());
+        self.leave_with(ids, Command::Spam);
+    }
+
+    fn leave_with(&mut self, ids: Vec<MessageId>, command: impl FnOnce(Vec<MessageId>) -> Command) {
         if ids.is_empty() {
             return;
         }
-        let ids = self.whole(&ids);
         let was_open = self.open.is_some();
         let next = self.selection.leave(&self.rows);
         self.close();
@@ -121,13 +142,9 @@ impl Model {
             .all(|id| line(id).or(self.row(*id)).is_some_and(has));
         // Unread is the one that is there when the flag is not.
         let gone = on == (flag == Flag::Seen);
-        let ids = if gone {
-            self.whole(&ids)
-        } else {
-            let open = |line: &Row| self.open.filter(|open| line.others.contains(open));
-            ids.iter()
-                .map(|id| line(id).and_then(open).unwrap_or(*id))
-                .collect()
+        let ids = match gone {
+            true => self.whole(&ids),
+            false => self.single(&ids),
         };
         self.set(ids, flag, on);
     }

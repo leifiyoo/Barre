@@ -170,3 +170,19 @@ fn a_flag_goes_to_one_message_and_leaves_all() {
     settle(&mut model);
     assert_eq!(flags(&model), 0);
 }
+
+/// Anyone can write a mail that joins a conversation.
+#[test]
+fn spam_takes_one_message_and_leaves_the_rest_of_the_conversation() {
+    let mut model = model(DemoState::Normal);
+    let line = model.rows.iter().find(|row| !row.others.is_empty());
+    let line = line.cloned().unwrap();
+    model.selection.click(line.id);
+    model.spam_targets();
+    settle(&mut model);
+    let left = model.rows.iter().find(|row| line.others.contains(&row.id));
+    assert_eq!(
+        left.map(|row| row.others.len() + 1),
+        Some(line.others.len())
+    );
+}
