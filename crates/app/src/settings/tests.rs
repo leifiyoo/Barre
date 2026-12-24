@@ -91,9 +91,15 @@ fn an_accepted_certificate_is_listed_and_can_be_removed(cx: &mut TestAppContext)
     pane.update(cx, |pane, cx| pane.show(Section::Security, cx));
     cx.run_until_parked();
     let place = cx.debug_bounds("remove-pin").unwrap().center();
+    let left = |cx: &VisualTestContext| {
+        model.read_with(cx, |model, _| model.settings.pinned_certificates.len())
+    };
     cx.simulate_click(place, gpui::Modifiers::default());
     cx.run_until_parked();
-    let left = model.read_with(cx, |model, _| model.settings.pinned_certificates.len());
-    assert_eq!(left, 0);
+    // It asks first, because the account then stops working.
+    assert_eq!(left(cx), 1);
+    cx.dispatch_action(gpui_base::actions::Confirm { secondary: false });
+    cx.run_until_parked();
+    assert_eq!(left(cx), 0);
     assert!(cx.debug_bounds("remove-pin").is_none());
 }

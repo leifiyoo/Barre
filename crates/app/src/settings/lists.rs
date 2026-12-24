@@ -93,11 +93,7 @@ pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
         let model = model.clone();
         let remove = icon_button(("remove-pin", place), IconName::Close, "Remove")
             .small()
-            .on_click(move |_, _, cx| {
-                change(&model, cx, |settings| {
-                    settings.pinned_certificates.retain(|one| *one != pin);
-                });
-            });
+            .on_click(move |_, window, cx| ask_remove_pin(&model, &pin, window, cx));
         v_flex()
             .child(row(
                 format!("{host}, port {port}"),
@@ -110,6 +106,34 @@ pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
         .child(heading("Accepted certificates", cx))
         .children(all);
     Some(list.into_any_element())
+}
+
+fn ask_remove_pin(
+    model: &Entity<Model>,
+    pin: &PinnedCertificate,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let (model, pin) = (model.clone(), pin.clone());
+    window.open_alert_dialog(cx, move |dialog, _, _| {
+        let (model, pin) = (model.clone(), pin.clone());
+        dialog
+            .confirm()
+            .title("Remove this certificate?")
+            .description(format!(
+                "Barre then no longer connects to {}, unless its certificate is trusted by \
+                 this computer. To accept one again, remove the account and add it again.",
+                pin.host
+            ))
+            .ok_text("Remove")
+            .ok_variant(ButtonVariant::Danger)
+            .on_ok(move |_, _, cx| {
+                change(&model, cx, |settings| {
+                    settings.pinned_certificates.retain(|one| *one != pin);
+                });
+                true
+            })
+    });
 }
 
 pub fn app_lock(model: &Entity<Model>, cx: &App) -> AnyElement {
