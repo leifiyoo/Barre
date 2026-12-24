@@ -1,3 +1,4 @@
+use std::cell::Cell;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -26,6 +27,19 @@ pub fn open(state: DemoState, cx: &mut TestAppContext) -> (Entity<Shell>, &mut V
     cx.simulate_resize(size(px(1280.0), px(800.0)));
     cx.run_until_parked();
     (shell.unwrap(), cx)
+}
+
+thread_local! {
+    static IDLE: Cell<Duration> = const { Cell::new(Duration::ZERO) };
+}
+
+/// Tests run on threads of their own.
+pub fn idle() -> Duration {
+    IDLE.get()
+}
+
+pub fn set_idle(idle: Duration) {
+    IDLE.set(idle);
 }
 
 impl Shell {

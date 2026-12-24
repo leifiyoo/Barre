@@ -1,4 +1,4 @@
-use barre_core::protocol::{AccountId, Command};
+use barre_core::protocol::{AccountId, Command, Settings};
 use gpui::{
     AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
     Window,
@@ -149,12 +149,26 @@ impl Shell {
             return;
         }
         if self.model.read(cx).settings.app_lock {
-            // Before the lock, while the database can still take the draft.
-            self.put_away_composer(cx);
-            self.model.read(cx).send(Command::Lock);
+            self.lock_now(cx);
         } else {
             ask_passphrase(&self.model, window, cx);
         }
+    }
+
+    pub(crate) fn lock_when(
+        &mut self,
+        when: impl FnOnce(&Settings) -> bool,
+        cx: &mut Context<Self>,
+    ) {
+        if self.lock.is_none() && when(&self.model.read(cx).settings) {
+            self.lock_now(cx);
+        }
+    }
+
+    fn lock_now(&mut self, cx: &mut Context<Self>) {
+        // Before the lock, while the database can still take the draft.
+        self.put_away_composer(cx);
+        self.model.read(cx).send(Command::Lock);
     }
 
     /// The engine has locked. Drops everything that shows or holds mail.

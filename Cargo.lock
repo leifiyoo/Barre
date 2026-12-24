@@ -621,6 +621,7 @@ version = "0.1.0"
 dependencies = [
  "async-channel 2.5.0",
  "barre-core",
+ "barre-platform",
  "gpui",
  "gpui-base",
  "gpui-component",

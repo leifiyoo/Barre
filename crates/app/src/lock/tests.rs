@@ -8,7 +8,7 @@ use gpui_component::WindowExt;
 use super::failure;
 use crate::demo::DemoState;
 use crate::shell::Shell;
-use crate::shell::tests::open;
+use crate::shell::tests::{open, set_idle};
 
 fn send(shell: &Entity<Shell>, cx: &mut VisualTestContext, command: Command) {
     shell.read_with(cx, |shell, cx| shell.model().read(cx).send(command));
@@ -110,6 +110,17 @@ fn pass(cx: &mut VisualTestContext, seconds: u64) {
 
 fn is_locked(shell: &Entity<Shell>, cx: &mut VisualTestContext) -> bool {
     shell.read_with(cx, |shell, _| shell.is_locked())
+}
+
+#[gpui::test]
+fn it_locks_when_nobody_is_there(cx: &mut TestAppContext) {
+    let (shell, cx) = protected(cx);
+    set_idle(Duration::from_secs(299));
+    pass(cx, 6);
+    assert!(!is_locked(&shell, cx));
+    set_idle(Duration::from_secs(300));
+    pass(cx, 6);
+    assert!(is_locked(&shell, cx));
 }
 
 #[gpui::test]

@@ -181,6 +181,18 @@ pub enum LockAfter {
     OneHour,
 }
 
+impl LockAfter {
+    pub fn time(self) -> Duration {
+        let minutes = match self {
+            Self::OneMinute => 1,
+            Self::FiveMinutes => 5,
+            Self::FifteenMinutes => 15,
+            Self::OneHour => 60,
+        };
+        Duration::from_secs(minutes * 60)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -10,6 +10,7 @@ pub mod tests;
 mod undo;
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use barre_core::protocol::{Engine, MessageId, ThemeChoice, Ticket, View};
 use gpui::prelude::FluentBuilder;
@@ -23,7 +24,7 @@ use crate::composer::{Kind, Start};
 use crate::keys;
 use crate::layout::{Panes, panes_for};
 use crate::list::ListPane;
-use crate::lock::LockScreen;
+use crate::lock::{AutoLock, LockScreen};
 use crate::model::Model;
 use crate::motion;
 use crate::reader::ReaderPane;
@@ -66,9 +67,17 @@ pub struct Shell {
     search: Option<Subscription>,
     /// Hides the undo pill after a while.
     undo_timer: Option<Task<()>>,
+    _auto_lock: AutoLock,
     _events: Task<()>,
     _subscriptions: [Subscription; 2],
 }
+
+/// How long nobody touched the computer.
+#[cfg(not(test))]
+const IDLE: fn() -> Duration = barre_platform::idle::idle_time;
+/// Tests must not depend on whether somebody sits at the computer.
+#[cfg(test)]
+const IDLE: fn() -> Duration = tests::idle;
 
 impl Shell {
     pub fn new(
@@ -100,6 +109,7 @@ impl Shell {
             system_scale,
             search: None,
             undo_timer: None,
+            _auto_lock: AutoLock::start(IDLE, window, cx),
             _events: Self::listen(&engine, window, cx),
             _subscriptions: [
                 cx.observe_window_appearance(window, |this, window, cx| this.restyle(window, cx)),

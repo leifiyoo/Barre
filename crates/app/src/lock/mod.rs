@@ -1,5 +1,6 @@
 //! The app lock: the screen while locked, and setting a passphrase.
 
+mod auto;
 mod passphrase;
 #[cfg(test)]
 mod tests;
@@ -16,6 +17,7 @@ use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::{Disableable, Icon, Sizable, v_flex};
 
+pub use auto::AutoLock;
 pub use passphrase::{PassphraseForm, PassphraseSet};
 
 use crate::model::Model;
