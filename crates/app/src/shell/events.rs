@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use barre_core::mime::{Bitmap, Page as Drawn};
+use barre_core::mime::{Bitmap, Page as Drawn, PageLink};
 use barre_core::protocol::{Command, Engine, Event, Notice, UndoSend};
 use gpui::{AppContext, Context, RenderImage, Task, Window};
 use image::{Frame, RgbaImage};
@@ -213,8 +213,27 @@ fn to_sheet(page: &Drawn) -> Option<Sheet> {
         tiles: tiles.collect::<Option<_>>()?,
         width: page.width,
         height: page.height,
-        links: page.links.clone(),
+        links: page
+            .links
+            .iter()
+            .filter_map(|link| clip(link, page))
+            .collect(),
         incomplete: !page.missing.is_empty(),
+    })
+}
+
+/// The part of a link that lies on the page. The rest would take clicks that are
+/// meant for our own buttons.
+fn clip(link: &PageLink, page: &Drawn) -> Option<PageLink> {
+    let (x, y) = (link.x.max(0.0), link.y.max(0.0));
+    let width = (link.x + link.width).min(page.width) - x;
+    let height = (link.y + link.height).min(page.height) - y;
+    (width > 0.0 && height > 0.0).then(|| PageLink {
+        x,
+        y,
+        width,
+        height,
+        ..link.clone()
     })
 }
 
@@ -241,6 +260,39 @@ mod tests {
         };
         assert!(to_image(&bitmap(16)).is_some());
         assert!(to_image(&bitmap(15)).is_none());
+    }
+
+    #[test]
+    fn a_link_ends_where_the_page_does() {
+        let page = Drawn {
+            bitmap: Bitmap {
+                width: 1,
+                height: 1,
+                rgba: vec![0; 4],
+            },
+            width: 100.0,
+            height: 50.0,
+            links: Vec::new(),
+            missing: Vec::new(),
+        };
+        let clipped = |x, y, width, height| {
+            let link = barre_core::mime::link("https://example.com", "", false)?;
+            let link = PageLink {
+                x,
+                y,
+                width,
+                height,
+                text: String::new(),
+                link,
+            };
+            clip(&link, &page).map(|it| (it.x, it.y, it.width, it.height))
+        };
+        assert_eq!(
+            clipped(-10.0, -900.0, 500.0, 2_000.0),
+            Some((0.0, 0.0, 100.0, 50.0))
+        );
+        assert_eq!(clipped(0.0, -40.0, 100.0, 40.0), None);
+        assert_eq!(clipped(5.0, 5.0, 10.0, 10.0), Some((5.0, 5.0, 10.0, 10.0)));
     }
 
     #[test]

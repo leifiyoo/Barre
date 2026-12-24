@@ -47,6 +47,7 @@ impl ReaderPane {
             .aria_value(text)
             .debug_selector(|| "page".into())
             .relative()
+            .overflow_hidden()
             .w_full()
             .aspect_ratio(width / height)
             .child(
