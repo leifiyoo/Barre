@@ -456,7 +456,11 @@ Decided in milestone 10:
   itself. The switch and the question in the setup are hidden then.
 - A newer version shows as a line above "Settings" in the sidebar, not as a
   notification or a dialog. A check that failed is mentioned only on the About
-  page.
+  page. Barre tries again an hour later.
+- "Install and restart" asks once more which version is the newest. An older one may
+  be gone from the server by then.
+- After a failed update the installer starts the old Barre with `--update-failed`,
+  and the About page says so.
 - `barre.exe --uninstall` takes back what Barre wrote into Windows, because only
   Barre knows that. The uninstaller calls it.
 - Without a console, a start that fails is explained in a message box.

@@ -30,7 +30,8 @@ Barre connects only to:
   and `autoconfig.thunderbird.net`, also if they redirect. They get the domain,
   not the address.
 - the update server, if checks are on: at the start and once a day. It learns the
-  IP address and that this is Barre, nothing else.
+  IP address and that this is Barre, nothing else. It may send Barre on to another
+  server, at most 3 times and only over HTTPS. GitHub does that for each file.
 - what you click: a link, "Load images", "Unsubscribe"
 - servers with images, for senders you trust or if you always load images
 
@@ -175,8 +176,8 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
   repository or in CI.
 - Barre downloads and starts an installer only after a click.
 - The installer needs no administrator rights. It writes new files beside the old
-  ones and swaps each in one step.
+  ones and swaps each in one step. If the second swap fails, the first is undone.
 - Uninstalling removes the entries in Windows and the sandbox. It asks whether to
-  delete the mail as well.
+  delete the mail as well. Unencrypted copies of attachments are always deleted.
 - Before a public release: an independent security review. Until then the
   README says Barre is not audited.
