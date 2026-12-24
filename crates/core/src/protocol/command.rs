@@ -18,6 +18,9 @@ pub enum Command {
     /// which `MessageId::is_file` is true.
     OpenMail(PathBuf),
     LoadImages(MessageId),
+    /// Asks for the picture of a site, as `site_of` names it. Only for mail on
+    /// screen whose sender is proven.
+    Face(String),
     /// How large designed mails are drawn. Counts until the next one.
     PageSize(PageSize),
     Set {

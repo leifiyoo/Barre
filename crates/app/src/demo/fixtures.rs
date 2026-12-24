@@ -75,6 +75,14 @@ pub fn person(name: &str, email: &str) -> Address {
     }
 }
 
+/// A sender with a site of its own, which has a picture.
+pub fn company(name: &str, email: &str) -> Address {
+    Address {
+        name: Some(name.into()),
+        email: email.into(),
+    }
+}
+
 /// A read message from a known sender in the iCloud inbox. The fixtures change
 /// what differs.
 pub fn mail(from: Address, subject: &str, date: i64, body: Vec<Block>) -> Mail {

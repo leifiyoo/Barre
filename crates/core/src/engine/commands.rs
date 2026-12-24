@@ -30,6 +30,7 @@ impl<C: Connect> Core<C> {
             Command::TrustCertificate(id, sha256) => self.trust_certificate(id, sha256).await,
             Command::Block(address) => self.block(address).await,
             Command::Unsubscribe(id) => self.unsubscribe(id).await,
+            Command::Face(site) => self.show_face(site),
             Command::LoadImages(id) => self.load_images(id),
             Command::PageSize(size) => self.set_page_size(size),
             Command::Set { ids, flag, on } => self.set_flag(ids, flag, on).await,
@@ -117,7 +118,11 @@ impl<C: Connect> Core<C> {
         }
         let regroup = settings.conversations != self.settings.conversations;
         let pins = settings.pinned_certificates != self.settings.pinned_certificates;
+        let forget = self.settings.sender_pictures && !settings.sender_pictures;
         self.settings = settings;
+        if forget {
+            self.forget_faces().await;
+        }
         self.emit(Event::Settings(Box::new(self.settings.clone())));
         if regroup {
             self.show_rows().await;

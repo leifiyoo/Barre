@@ -11,6 +11,7 @@ use super::add::Checking;
 use super::changes::Undo;
 use super::compose::Writing;
 use super::connect::Connect;
+use super::faces::Faces;
 use super::find::Elsewhere;
 use super::open::MOST_READERS;
 use super::pictures::MOST_FETCHED;
@@ -109,6 +110,7 @@ pub(super) struct Core<C> {
     pub wanted: watch::Sender<bool>,
     /// The space that the window has for a designed mail.
     pub page_size: watch::Sender<PageSize>,
+    pub faces: Faces,
     /// Mailing lists that are being left.
     pub leaving: JoinSet<()>,
     /// Attachments that are open in other programs.
@@ -172,6 +174,7 @@ impl<C: Connect> Core<C> {
             fetchers: Arc::new(Semaphore::new(MOST_FETCHED)),
             wanted: watch::Sender::new(false),
             page_size: watch::Sender::new(PageSize::default()),
+            faces: Faces::default(),
             leaving: JoinSet::new(),
             taken_out,
             taking_out: JoinSet::new(),

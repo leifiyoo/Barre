@@ -14,6 +14,9 @@ const MOST_FOUND: usize = 20;
 const MOST_TOGETHER: usize = 200;
 /// The folders of mail that was thrown away.
 const GONE: &str = "SELECT id FROM folder WHERE role IN ('\"Trash\"', '\"Spam\"')";
+/// Whether the sender is who it says. In spam nobody gets that honor.
+const PROVEN: &str = "coalesce(m.proven, 0) AND m.id NOT IN (SELECT message FROM placement
+    WHERE deleted = 0 AND folder IN (SELECT id FROM folder WHERE role = '\"Spam\"'))";
 
 impl Store {
     /// A part of a view, newest first. A message that is in the view twice, as
@@ -70,7 +73,7 @@ impl Store {
     pub fn conversation(&self, id: MessageId) -> Result<Vec<Row>, StoreError> {
         let mut all = self.db.prepare_cached(&format!(
             "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, max(p.date),
-                min(p.seen), max(p.flagged), m.attachments, 1
+                min(p.seen), max(p.flagged), m.attachments, 1, {PROVEN}
             FROM message m JOIN placement p ON p.message = m.id
             WHERE m.thread = (SELECT thread FROM message WHERE id = ?1)
                 AND p.deleted = 0 AND (m.id = ?1 OR p.folder NOT IN ({GONE}))
@@ -152,14 +155,14 @@ impl Store {
                 max(1, (SELECT count(*) FROM message o WHERE o.thread = m.thread
                     AND EXISTS (SELECT 1 FROM placement WHERE message = o.id AND deleted = 0
                         AND folder NOT IN ({GONE})))),
-                m.thread
+                {PROVEN}, m.thread
             FROM ({from} ORDER BY date DESC, message DESC LIMIT ?1 OFFSET ?2) p
             JOIN message m ON m.id = p.message
             ORDER BY p.date DESC, m.id DESC"
         ))?;
         let edges: [Box<dyn ToSql>; 2] = [Box::new(limit), Box::new(offset)];
         let rows = all.query_map(params_from_iter(edges.into_iter().chain(values)), |row| {
-            Ok((line(row)?, row.get(10)?))
+            Ok((line(row)?, row.get(11)?))
         })?;
         let mut rows: Vec<(Row, i64)> = rows.collect::<Result<_, _>>()?;
         let mut seen = HashSet::new();
@@ -177,7 +180,7 @@ impl Store {
     pub fn worth_announcing(&self, ids: &[MessageId]) -> Result<Vec<Row>, StoreError> {
         let mut one = self.db.prepare_cached(
             "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, p.date, p.seen,
-                p.flagged, m.attachments, 1
+                p.flagged, m.attachments, 1, 0
             FROM placement p JOIN message m ON m.id = p.message
                 JOIN folder f ON f.id = p.folder JOIN account a ON a.id = f.account
             WHERE p.message = ?1 AND p.deleted = 0 AND p.seen = 0 AND a.notify = 1
@@ -205,6 +208,7 @@ fn line(row: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
         flagged: row.get(7)?,
         attachments: row.get(8)?,
         count: row.get(9)?,
+        proven: row.get(10)?,
         others: Vec::new(),
         opens: id,
     })

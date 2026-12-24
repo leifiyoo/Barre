@@ -32,6 +32,7 @@ unicode-normalization = "0.1.26"
 unicode-security = "0.1.3"
 jiff = "1.1.1"
 zeroize = { version = "1.9.2", features = ["derive"] }
+psl = "2.1.284"
 
 [dev-dependencies]
 barre-page.workspace = true

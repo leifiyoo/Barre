@@ -70,6 +70,7 @@ mod tests {
                 unread: true,
                 flagged: false,
                 attachments: false,
+                proven: false,
                 count: 1,
                 others: Vec::new(),
                 opens: MessageId(id),

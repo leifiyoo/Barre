@@ -1,14 +1,40 @@
 //! Mails with a design, as shops and newsletters send them. The files are ours, so
 //! they are read right here.
 
-use barre_core::mime::{Bitmap, ParseOptions, Unsubscribe, decode_image, parse};
+use barre_core::mime::{Bitmap, ParseOptions, Unsubscribe, decode_face, decode_image, parse};
 use barre_core::protocol::Role;
 
-use super::fixtures::{GMAIL, ICLOUD, Mail, mail, person};
+use super::fixtures::{GMAIL, ICLOUD, Mail, company, mail};
 use super::mails::{DAY, HOUR};
 
 /// The user trusts it, so its pictures come at once.
 pub const SHOP: &str = "Alder & Pine";
+pub const SHOP_ADDRESS: &str = "hello@alder-pine.example";
+
+/// The signs of the companies, by their site.
+const SIGNS: [(&str, &[u8]); 4] = [
+    (
+        "alder-pine.example",
+        include_bytes!("../../assets/demo/sign-alder.png"),
+    ),
+    (
+        "fieldnotes.example",
+        include_bytes!("../../assets/demo/sign-field.png"),
+    ),
+    (
+        "harbor-roastery.example",
+        include_bytes!("../../assets/demo/sign-harbor.png"),
+    ),
+    (
+        "city-library.example",
+        include_bytes!("../../assets/demo/sign-library.png"),
+    ),
+];
+
+pub fn sign(site: &str) -> Option<Bitmap> {
+    let (_, file) = SIGNS.iter().find(|(name, _)| *name == site)?;
+    decode_face(file).ok()
+}
 
 const PICTURES: [(&str, &[u8]); 7] = [
     ("ridge", include_bytes!("../../assets/demo/ridge.png")),
@@ -38,7 +64,7 @@ fn address(name: &str) -> String {
 pub fn designs(now: i64) -> Vec<Mail> {
     let mut digest = designed(
         mail(
-            person("Field Notes Weekly", "news"),
+            company("Field Notes Weekly", "news@fieldnotes.example"),
             "Five gardens worth a detour this winter",
             now - 2 * HOUR,
             Vec::new(),
@@ -52,7 +78,7 @@ pub fn designs(now: i64) -> Vec<Mail> {
         "https://news.example.com/unsubscribe".into(),
     ));
     let mut sale = mail(
-        person(SHOP, "hello"),
+        company(SHOP, SHOP_ADDRESS),
         "Up to 40% off winter coats",
         now - 5 * HOUR,
         Vec::new(),
@@ -61,7 +87,7 @@ pub fn designs(now: i64) -> Vec<Mail> {
         "https://shop.example.com/unsubscribe".into(),
     ));
     let receipt = mail(
-        person("Harbor Roastery", "orders"),
+        company("Harbor Roastery", "orders@harbor-roastery.example"),
         "Your order 48213 is on its way",
         now - DAY - HOUR,
         Vec::new(),

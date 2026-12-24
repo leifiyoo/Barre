@@ -1,6 +1,6 @@
 /// One entry for each version of the database. Released entries never change:
 /// a later version adds a new one at the end.
-pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER, WRITING, RECIPIENTS];
+pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER, WRITING, RECIPIENTS, FACES];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
 /// named by it, so an old file could otherwise turn up under a new message.
@@ -205,4 +205,20 @@ DROP TABLE search_before;
 CREATE TRIGGER message_gone AFTER DELETE ON message BEGIN
     DELETE FROM message_search WHERE rowid = old.id;
 END;
+";
+
+/// The pictures of companies, and whose mail may have one.
+const FACES: &str = "
+-- 1 if the provider found that the sender is who it says, 0 if not. NULL if
+-- nobody looked yet.
+ALTER TABLE message ADD COLUMN proven INTEGER;
+
+CREATE TABLE face(
+    -- Such as `shop.co.uk`, for all addresses below it.
+    site TEXT PRIMARY KEY,
+    -- Pixels, four bytes each. NULL if the site has no picture.
+    picture BLOB,
+    -- When it was asked for.
+    asked INTEGER NOT NULL
+);
 ";

@@ -20,6 +20,7 @@ impl<C: Connect> Core<C> {
             Ok(accounts) => {
                 for account in accounts {
                     self.start(account.id).await;
+                    self.check_older_senders(account.id);
                 }
             }
             Err(error) => self.fail(&error),

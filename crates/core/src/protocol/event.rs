@@ -35,6 +35,8 @@ pub enum Event {
     Conversation(MessageId, Vec<Row>),
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),
+    /// The answer to `Face`, if the site has a picture. Always a square.
+    Face(String, Arc<Bitmap>),
     /// A page of an attached document, or why it cannot be shown.
     Sheet {
         id: MessageId,
@@ -108,6 +110,9 @@ pub struct Row {
     pub unread: bool,
     pub flagged: bool,
     pub attachments: bool,
+    /// The provider found that the sender is who it says, and it is not in spam.
+    /// Only then a picture may speak for them.
+    pub proven: bool,
     /// Messages in the conversation, in all folders.
     pub count: u32,
     /// The older messages of the conversation in this view, if the line stands

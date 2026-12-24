@@ -23,7 +23,9 @@ use crate::sandbox::Reader;
 use crate::store::{FolderPlace, MailFiles, Store, StoreError};
 
 use bodies::Background;
+pub(crate) use bodies::checks_of;
 pub use bodies::{LARGEST_BODY, offline_since};
+pub(crate) use changes::now;
 pub use jobs::Job;
 pub use schedule::Backoff;
 

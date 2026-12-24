@@ -211,6 +211,7 @@ impl Model {
             | Event::Conversation(..)
             | Event::Opened(..)
             | Event::Image(..)
+            | Event::Face(..)
             | Event::Sheet { .. }
             | Event::Page(..) => {}
             Event::Suggested(words, people) => self.suggested = (words, people),

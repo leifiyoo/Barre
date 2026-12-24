@@ -6,6 +6,7 @@ mod changes;
 mod conversations;
 mod damage;
 mod drafts;
+mod faces;
 mod find;
 mod leaks;
 mod live;
@@ -51,13 +52,22 @@ impl Setup {
         Self::with_user(count, None)
     }
 
+    /// An account at a provider that says what it found out about senders.
+    fn at_gmail(count: u32) -> Self {
+        Self::with_server(count, None, "imap.gmail.com")
+    }
+
     /// The incoming server wants another name than the outgoing one.
     fn with_user(count: u32, imap_user: Option<&str>) -> Self {
+        Self::with_server(count, imap_user, "mail.example.com")
+    }
+
+    fn with_server(count: u32, imap_user: Option<&str>, host: &str) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let secrets = Arc::new(MemorySecrets::default());
         let (mut store, _) = Store::open_with_keyring(&database(dir.path()), &*secrets).unwrap();
         let server = ServerAddress {
-            host: "mail.example.com".into(),
+            host: host.into(),
             port: 993,
             start_tls: false,
             user: None,

@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use barre_core::faces::site_of;
 use barre_core::mime::{Address, Bitmap, Block, ImageRef, Message};
 use barre_core::protocol::{AccountId, Event, Folder, MessageId, Opened, Role, Row, View};
 
@@ -151,6 +152,7 @@ pub(super) fn sender(message: &Message) -> (String, String) {
 pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
     let headers = &mail.message.headers;
     let (from, address) = sender(&mail.message);
+    let proven = site_of(&address).is_some_and(|site| designs::sign(&site).is_some());
     let words = plain_text(&mail.message.body);
     let words: Vec<_> = words.split_whitespace().take(40).collect();
     Row {
@@ -163,6 +165,7 @@ pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
         unread: mail.unread,
         flagged: mail.flagged,
         attachments: !mail.message.attachments.is_empty(),
+        proven,
         count: 1,
         others: Vec::new(),
         opens: id,

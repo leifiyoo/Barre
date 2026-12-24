@@ -1,0 +1,188 @@
+//! The pictures of companies beside their mail. They come from the company's own
+//! site and are kept, so a site is asked about once a month, whatever it sends.
+
+use std::sync::Arc;
+
+use barre_mime::{Bitmap, FACE, ParseOptions, Verdict};
+use barre_net::{StrangerError, on_page};
+use tokio::sync::Semaphore;
+use tokio::task::JoinSet;
+
+use super::connect::Connect;
+use super::report::Report;
+use super::run::Core;
+use crate::faces::site_of;
+use crate::protocol::{AccountId, Event};
+use crate::store::Face;
+use crate::sync::{SyncError, Vault, checks_of, now};
+
+/// Sites that are asked at the same time.
+const MOST_ASKED: usize = 4;
+/// Older mail gets its sender checked when it is opened.
+const LOOK_BACK: usize = 300;
+
+/// What runs for the pictures. Dropping it ends all of it.
+pub(super) struct Faces {
+    turns: Arc<Semaphore>,
+    tasks: JoinSet<()>,
+}
+
+impl Default for Faces {
+    fn default() -> Self {
+        Self {
+            turns: Arc::new(Semaphore::new(MOST_ASKED)),
+            tasks: JoinSet::new(),
+        }
+    }
+}
+
+impl<C: Connect> Core<C> {
+    /// The window shows mail from this site and asks once for each.
+    pub fn show_face(&mut self, site: String) {
+        // The window only knows sites that `site_of` named. This makes sure.
+        let is_site = site_of(&format!("x@{site}")).as_deref() == Some(&site);
+        if !self.settings.sender_pictures || !is_site {
+            return;
+        }
+        let (connect, views) = (self.connect.clone(), self.views.clone());
+        let (events, turns) = (self.events.clone(), self.faces.turns.clone());
+        while self.faces.tasks.try_join_next().is_some() {}
+        self.faces.tasks.spawn(async move {
+            let Ok(_turn) = turns.acquire_owned().await else {
+                return;
+            };
+            let show = |rgba: Vec<u8>| {
+                let face = Bitmap {
+                    width: FACE,
+                    height: FACE,
+                    rgba,
+                };
+                // Fails only when the window is gone.
+                let _ = events.try_send(Event::Face(site.clone(), Arc::new(face)));
+            };
+            let name = site.clone();
+            let known = views.run(move |views| Ok(views.store().face(&name, now())?));
+            match known.await {
+                Ok(Face::Picture(rgba)) => return show(rgba),
+                Ok(Face::Old(rgba)) => show(rgba),
+                Ok(Face::Unknown) => {}
+                // Without a picture the sender has a gradient, so nothing is wrong.
+                Ok(Face::None) | Err(_) => return,
+            }
+            let Ok(found) = look_up(&connect, &views, &site).await else {
+                return;
+            };
+            let (name, rgba) = (site.clone(), found.map(|face| face.rgba));
+            let kept = rgba.clone();
+            let keep = views
+                .run(move |views| Ok(views.store().set_face(&name, kept.as_deref(), now())?));
+            if keep.await.is_ok()
+                && let Some(rgba) = rgba
+            {
+                show(rgba);
+            }
+        });
+    }
+
+    /// The user does not want them any more: nothing asks, and nothing is kept.
+    pub async fn forget_faces(&mut self) {
+        self.faces = Faces::default();
+        self.write(|views| Ok(views.store().forget_faces()?)).await;
+    }
+
+    /// Checks the senders of mail that came before Barre did that.
+    pub fn check_older_senders(&mut self, account: AccountId) {
+        let (views, reports) = (self.views.clone(), self.reports.clone());
+        self.faces.tasks.spawn(async move {
+            let checked = check_older(&views, account).await;
+            if checked.is_ok_and(|any| any) {
+                // Fails only while Barre ends.
+                let _ = reports.try_send(Report::Changed);
+            }
+        });
+    }
+}
+
+/// The error means that nobody could be asked, so it says nothing about the site.
+async fn look_up(
+    connect: &impl Connect,
+    views: &Arc<Vault>,
+    site: &str,
+) -> Result<Option<Bitmap>, StrangerError> {
+    let start = format!("https://{site}/");
+    match look_at(connect, views, &start).await {
+        // Some answer only under this name, or send everyone to a login.
+        Err(_) | Ok(None) => look_at(connect, views, &format!("https://www.{site}/")).await,
+        found => found,
+    }
+}
+
+async fn look_at(
+    connect: &impl Connect,
+    views: &Arc<Vault>,
+    start: &str,
+) -> Result<Option<Bitmap>, StrangerError> {
+    if let Some(face) = one(connect, views, format!("{start}apple-touch-icon.png")).await? {
+        return Ok(Some(face));
+    }
+    let page = connect.site_file(start.to_owned()).await;
+    if let Ok(page) = page {
+        let named = views.run(move |views| Ok(views.reader.icons(page).unwrap_or_default()));
+        let named = named.await.unwrap_or_default();
+        for icon in named.iter().take(3).filter_map(|icon| on_page(start, icon)) {
+            // It may be on another server that does not answer.
+            if let Ok(Some(face)) = one(connect, views, icon).await {
+                return Ok(Some(face));
+            }
+        }
+    }
+    one(connect, views, format!("{start}favicon.ico")).await
+}
+
+/// `None` if there is no picture that fits.
+async fn one(
+    connect: &impl Connect,
+    views: &Arc<Vault>,
+    url: String,
+) -> Result<Option<Bitmap>, StrangerError> {
+    let file = match connect.site_file(url).await {
+        Ok(file) => file,
+        Err(StrangerError::Unreachable | StrangerError::Broken) => {
+            return Err(StrangerError::Unreachable);
+        }
+        Err(_) => return Ok(None),
+    };
+    let face = views.run(move |views| Ok(views.reader.face(file).ok()));
+    Ok(face.await.ok().flatten())
+}
+
+/// True if any of them was sent by who it says.
+async fn check_older(views: &Arc<Vault>, account: AccountId) -> Result<bool, SyncError> {
+    let found = views.run(move |views| {
+        let store = views.store();
+        let Some(servers) = store.servers(account)? else {
+            return Ok((Vec::new(), ParseOptions::default()));
+        };
+        let options = checks_of(&servers.imap.host);
+        let ids = match options.trusted_authserv.is_empty() {
+            true => Vec::new(),
+            false => store.unproven(account, LOOK_BACK)?,
+        };
+        Ok((ids, options))
+    });
+    let (ids, options) = found.await?;
+    let mut any = false;
+    // One after the other, so that the mail on screen comes first.
+    for id in ids {
+        let options = options.clone();
+        let checked = views.run(move |views| {
+            let read = views.read_body(id, options)?;
+            let proven =
+                matches!(&read, Some(Ok(mail)) if mail.headers.auth.dmarc == Verdict::Pass);
+            views.store().set_proven(id, proven)?;
+            Ok(proven)
+        });
+        any |= checked.await?;
+    }
+    Ok(any)
+}

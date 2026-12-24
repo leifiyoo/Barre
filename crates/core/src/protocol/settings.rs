@@ -25,6 +25,8 @@ pub struct Settings {
     pub show_content: bool,
     pub sound: bool,
     pub remote_images: RemoteImages,
+    /// Get the pictures of companies from their sites.
+    pub sender_pictures: bool,
     /// Addresses whose remote images load without asking.
     pub trusted_senders: Vec<String>,
     /// Addresses whose new mail goes to spam.
@@ -53,6 +55,7 @@ impl Default for Settings {
             show_content: false,
             sound: true,
             remote_images: RemoteImages::default(),
+            sender_pictures: true,
             trusted_senders: Vec::new(),
             blocked_senders: Vec::new(),
             strip_tracking: true,

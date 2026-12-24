@@ -1,7 +1,7 @@
 use barre_core::mime::{Block, Span};
 use barre_core::protocol::Role;
 
-use super::fixtures::{GMAIL, ICLOUD, Mail, bold, mail, p, person};
+use super::fixtures::{GMAIL, ICLOUD, Mail, bold, company, mail, p, person};
 
 use super::designs::designs;
 use super::tricky::tricky;
@@ -163,7 +163,10 @@ fn older(now: i64) -> Vec<Mail> {
     list.into_iter()
         .map(|(name, address, subject, text, days)| {
             let mail = mail(
-                person(name, address),
+                match address {
+                    "library" => company(name, "desk@city-library.example"),
+                    _ => person(name, address),
+                },
                 subject,
                 now - days * DAY,
                 vec![p(text)],

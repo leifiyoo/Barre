@@ -5,6 +5,7 @@ use barre_net::{MailSession, NetError};
 
 use super::{Mailbox, SyncError, Vault};
 use crate::protocol::{KeepOffline, MessageId};
+use crate::providers::trusted_authserv;
 use crate::sandbox::WorkerError;
 use crate::store::{BodyState, Location};
 
@@ -191,11 +192,27 @@ impl<S: MailSession> Mailbox<S> {
 /// fetched again.
 fn store_body(vault: &Vault, id: MessageId, raw: Vec<u8>) -> Result<(), SyncError> {
     vault.files.write(id, &raw)?;
-    match vault.reader.parse(raw, ParseOptions::default()) {
+    let options = {
+        let store = vault.store();
+        let account = store.facts(id)?.map(|facts| facts.account);
+        let servers = account.map(|account| store.servers(account)).transpose()?;
+        let host = servers.flatten().map(|servers| servers.imap.host);
+        host.map_or_else(ParseOptions::default, |host| checks_of(&host))
+    };
+    match vault.reader.parse(raw, options) {
         Ok(message) => Ok(vault.store().set_body(id, &message)?),
         Err(WorkerError::Start(_)) => Err(SyncError::Worker),
         // A hostile mail can take the full 10 seconds. It gets them once.
         Err(error) => Ok(vault.store().set_body_problem(id, &error.to_string())?),
+    }
+}
+
+/// Reads what the provider with this server found out about a sender.
+pub(crate) fn checks_of(imap_host: &str) -> ParseOptions {
+    let names = trusted_authserv(imap_host).iter();
+    ParseOptions {
+        trusted_authserv: names.map(ToString::to_string).collect(),
+        ..ParseOptions::default()
     }
 }
 

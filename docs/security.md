@@ -32,6 +32,11 @@ Barre connects only to:
 - the update server, if checks are on: at the start and once a day. It learns the
   IP address and that this is Barre, nothing else. It may send Barre on to another
   server, at most 3 times and only over HTTPS. GitHub does that for each file.
+- the sites of companies whose mail is in the list, for their logos, unless you
+  turn that off. Only if Gmail or iCloud found that the sender is who it says, and
+  never for spam or a person at a mail provider. A site is asked about once a month,
+  or once a week if it has no logo. It learns the IP address and that some mail app
+  asks, not which mail or address. It may name an icon on another server.
 - what you click: a link, "Load images", "Unsubscribe"
 - servers with images, for senders you trust or if you always load images
 
@@ -180,7 +185,9 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
 ### Privacy
 
 - No telemetry, no accounts with us.
-- Avatars are generated locally. No Gravatar or favicon lookups.
+- No picture service such as Gravatar: it would learn who writes to you. Logos come
+  from the company's own site and are read in the sandbox. A sender without a
+  checked address never gets one, because a logo makes a forged mail look real.
 - Autoconfig sends only the domain of the address, over HTTPS, to the domain
   itself and then to the Mozilla database. The setup screen says so.
 - Notifications can hide sender and subject.

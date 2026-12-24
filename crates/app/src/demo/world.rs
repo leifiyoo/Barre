@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use async_channel::Sender;
 use barre_core::protocol::{
     Account, AccountId, AccountState, Command, Event, Flag, FolderId, MessageId, Notice, PageSize,
@@ -92,7 +94,7 @@ impl World {
             images: false,
             settings: Settings {
                 check_updates: (state == DemoState::Update).then_some(true),
-                trusted_senders: vec!["hello@example.com".into()],
+                trusted_senders: vec![super::designs::SHOP_ADDRESS.into()],
                 ..Settings::default()
             },
             passphrase: None,
@@ -149,6 +151,11 @@ impl World {
                 self.images = true;
                 self.send_images(id, true);
                 self.paint();
+            }
+            Command::Face(site) => {
+                if let Some(sign) = super::designs::sign(&site) {
+                    self.emit(Event::Face(site, Arc::new(sign)));
+                }
             }
             Command::PageSize(size) => {
                 self.page_size = size;

@@ -62,6 +62,10 @@ pub(super) trait Connect: Clone + Send + Sync + 'static {
     /// Gets a picture that a mail names.
     fn picture(&self, url: String) -> impl Future<Output = Result<Vec<u8>, StrangerError>> + Send;
 
+    /// Gets the start page or an icon of the site of a sender.
+    fn site_file(&self, url: String)
+    -> impl Future<Output = Result<Vec<u8>, StrangerError>> + Send;
+
     /// Leaves a mailing list at an address that a mail names.
     fn one_click(&self, url: String) -> impl Future<Output = Result<(), StrangerError>> + Send;
 }
@@ -122,6 +126,12 @@ impl Connect for OverTls {
     async fn picture(&self, url: String) -> Result<Vec<u8>, StrangerError> {
         let web = self.strangers.clone();
         let got = tokio::task::spawn_blocking(move || web.picture(&url)).await;
+        got.unwrap_or(Err(StrangerError::Unreachable))
+    }
+
+    async fn site_file(&self, url: String) -> Result<Vec<u8>, StrangerError> {
+        let web = self.strangers.clone();
+        let got = tokio::task::spawn_blocking(move || web.site_file(&url)).await;
         got.unwrap_or(Err(StrangerError::Unreachable))
     }
 

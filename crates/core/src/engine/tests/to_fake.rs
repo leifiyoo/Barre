@@ -295,6 +295,10 @@ impl Connect for ToFake {
         })
     }
 
+    async fn site_file(&self, url: String) -> Result<Vec<u8>, StrangerError> {
+        self.picture(url).await
+    }
+
     async fn one_click(&self, url: String) -> Result<(), StrangerError> {
         let mut web = self.web.lock().unwrap();
         self.visit_page(&url);

@@ -1,4 +1,4 @@
-use barre_mime::{Headers, Message};
+use barre_mime::{Headers, Message, Verdict};
 use rusqlite::{OptionalExtension, Transaction, params};
 
 use super::accounts::to_json;
@@ -122,11 +122,14 @@ impl Store {
         let words: Vec<_> = message.text.split_whitespace().take(60).collect();
         let step = self.db.transaction()?;
         let known = step
-            .prepare_cached("UPDATE message SET preview = ?2, attachments = ?3 WHERE id = ?1")?
+            .prepare_cached(
+                "UPDATE message SET preview = ?2, attachments = ?3, proven = ?4 WHERE id = ?1",
+            )?
             .execute(params![
                 id.0,
                 start(&words.join(" "), LONGEST_PREVIEW),
-                !message.attachments.is_empty()
+                !message.attachments.is_empty(),
+                message.headers.auth.dmarc == Verdict::Pass
             ])?;
         // The message may have been deleted while it was read.
         if known > 0 {
