@@ -11,6 +11,7 @@ use super::add::Checking;
 use super::changes::Undo;
 use super::compose::Writing;
 use super::connect::Connect;
+use super::find::Elsewhere;
 use super::open::MOST_READERS;
 use super::report::Report;
 use super::vaults::Opened;
@@ -78,6 +79,10 @@ pub(super) struct Core<C> {
     trouble: Option<String>,
     /// The message that is being opened. A newer one replaces it.
     pub opening: Option<JoinHandle<()>>,
+    /// The search that waits for the servers.
+    pub looking: Option<JoinHandle<()>>,
+    /// What they found the last time.
+    pub elsewhere: Option<Elsewhere>,
     pub undo: Option<Undo>,
     pub writing: Writing,
     /// The account that the user is adding.
@@ -127,6 +132,8 @@ impl<C: Connect> Core<C> {
             said_offline: false,
             trouble: None,
             opening: None,
+            looking: None,
+            elsewhere: None,
             undo: None,
             writing: Writing::default(),
             checking: None,
@@ -182,8 +189,8 @@ impl<C: Connect> Core<C> {
     /// Ends every task and closes the database. A mail that is being sent gets
     /// this long. After that, Barre looks for it in the sent folder the next time.
     pub async fn close(mut self, patience: Duration) {
-        if let Some(task) = self.opening.take() {
-            task.abort();
+        for task in [self.opening.take(), self.looking.take()] {
+            task.inspect(JoinHandle::abort);
         }
         let sending = std::mem::take(&mut self.sending);
         let (vault, views) = (Arc::downgrade(&self.vault), Arc::downgrade(&self.views));
@@ -246,6 +253,7 @@ impl<C: Connect> Core<C> {
             Report::New(new) => self.announce(new).await,
             Report::Refused(reason) => self.say(reason),
             Report::Checked(number, found) => self.checked(number, *found).await,
+            Report::Searched(answer) => self.searched(answer).await,
             Report::Online(id) => {
                 self.offline.remove(&id);
                 self.tell_offline();

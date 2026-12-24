@@ -3,6 +3,7 @@ mod adding;
 mod browser;
 mod changes;
 mod drafts;
+mod find;
 mod live;
 mod outbox;
 mod outbox_pins;

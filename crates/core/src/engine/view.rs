@@ -83,19 +83,10 @@ impl<C: Connect> Core<C> {
     }
 
     async fn read_rows(&self, limit: usize) -> Result<Vec<Row>, SyncError> {
-        let view = self.view.clone();
+        let (view, elsewhere) = (self.view.clone(), self.found_elsewhere());
         self.views
-            .run(move |views| Ok(views.store().rows(&view, limit, 0)?))
+            .run(move |views| Ok(views.store().rows_and(&view, &elsewhere, limit, 0)?))
             .await
-    }
-
-    pub async fn find(&self, words: String) {
-        let asked = words.clone();
-        let found = self.views.run(move |views| Ok(views.store().find(&asked)?));
-        match found.await {
-            Ok(rows) => self.emit(Event::Found(words, rows)),
-            Err(error) => self.fail(&error),
-        }
     }
 
     pub async fn announce(&self, new: Vec<MessageId>) {

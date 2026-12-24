@@ -16,6 +16,12 @@ pub enum Event {
     Rows(View, Vec<Row>),
     /// The answer to `Find`, best first.
     Found(String, Vec<Row>),
+    /// The answer to `SearchServer`. The list has the new messages.
+    Searched {
+        words: String,
+        /// A sentence, if a server gave no answer.
+        problem: Option<String>,
+    },
     /// The answer to `Suggest`, those written to most often first.
     Suggested(String, Vec<Address>),
     Opened(MessageId, Box<Opened>),

@@ -13,6 +13,7 @@ impl<C: Connect> Core<C> {
             Command::Show(view) => self.show(view).await,
             Command::Open(id) => self.open_message(id),
             Command::Find(words) => self.find(words).await,
+            Command::SearchServer(words) => self.search_server(words),
             Command::Sync(id) => self.sync_now(id).await,
             Command::AddAccount(new) => self.add_account(new).await,
             Command::StopAdding => self.stop_adding(),
@@ -45,10 +46,9 @@ impl<C: Connect> Core<C> {
             Command::SetPassphrase(new) => self.set_passphrase(new).await,
             // They end `Core::run`, or there is nothing to do.
             Command::Lock | Command::Unlock(_) | Command::DeleteAllData => {}
-            Command::SaveAttachment { .. }
-            | Command::Unsubscribe(_)
-            | Command::Block(_)
-            | Command::SearchServer(_) => self.say("Barre cannot do this yet."),
+            Command::SaveAttachment { .. } | Command::Unsubscribe(_) | Command::Block(_) => {
+                self.say("Barre cannot do this yet.")
+            }
         }
     }
 

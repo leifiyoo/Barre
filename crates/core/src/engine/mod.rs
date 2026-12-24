@@ -9,6 +9,7 @@ mod check;
 mod commands;
 mod compose;
 mod connect;
+mod find;
 mod letter;
 mod listen;
 mod live;
