@@ -18,6 +18,11 @@ impl Selection {
         self.marked.contains(&id)
     }
 
+    /// Whether the keyboard is at this row.
+    pub fn is_current(&self, id: MessageId) -> bool {
+        self.current == Some(id)
+    }
+
     pub fn len(&self) -> usize {
         self.marked.len()
     }
@@ -60,21 +65,31 @@ impl Selection {
         self.current = Some(id);
     }
 
+    /// The place next to the row that was touched last.
+    pub fn beside(&self, down: bool, rows: &[Row]) -> usize {
+        match rows.iter().position(|row| Some(row.id) == self.current) {
+            Some(place) if down => (place + 1).min(rows.len().saturating_sub(1)),
+            Some(place) => place.saturating_sub(1),
+            None => 0,
+        }
+    }
+
+    pub fn all(&mut self, rows: &[Row]) {
+        self.marked = rows.iter().map(|row| row.id).collect();
+    }
+
     /// Moves down one row and returns its place. Stops at the last row.
     pub fn next(&mut self, rows: &[Row]) -> Option<usize> {
-        self.step(rows, |place| (place + 1).min(rows.len().saturating_sub(1)))
+        self.step(true, rows)
     }
 
     /// Moves up one row and returns its place. Stops at the first row.
     pub fn prev(&mut self, rows: &[Row]) -> Option<usize> {
-        self.step(rows, |place| place.saturating_sub(1))
+        self.step(false, rows)
     }
 
-    fn step(&mut self, rows: &[Row], go: impl Fn(usize) -> usize) -> Option<usize> {
-        let place = match rows.iter().position(|row| Some(row.id) == self.current) {
-            Some(place) => go(place),
-            None => 0,
-        };
+    fn step(&mut self, down: bool, rows: &[Row]) -> Option<usize> {
+        let place = self.beside(down, rows);
         self.click(rows.get(place)?.id);
         Some(place)
     }

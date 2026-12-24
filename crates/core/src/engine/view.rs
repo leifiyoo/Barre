@@ -9,6 +9,8 @@ use crate::sync::{SyncError, Vault};
 /// More than fits on a screen. A long list takes a moment to read, so its start
 /// comes first.
 const FIRST: usize = 200;
+/// SQLite counts with a sign.
+const ALL: usize = usize::MAX >> 1;
 
 impl<C: Connect> Core<C> {
     pub async fn show_accounts(&mut self) {
@@ -41,13 +43,15 @@ impl<C: Connect> Core<C> {
         self.view = view;
         match self.read_rows(FIRST).await {
             Ok(rows) => {
-                // Two placements of one message count as one line, so this can
-                // be shorter than asked for without being the end.
-                let messages: usize = rows.iter().map(|row| 1 + row.others.len()).sum();
-                let more = messages >= FIRST / 2;
-                self.emit(Event::Rows(self.view.clone(), rows));
-                if more {
-                    self.show_rows().await;
+                self.emit(Event::Rows(self.view.clone(), rows.clone()));
+                // A message counts once for each folder it is in, so a short
+                // answer does not mean that this was all.
+                match self.read_rows(ALL).await {
+                    Ok(all) if all != rows => {
+                        self.emit(Event::Rows(self.view.clone(), all));
+                    }
+                    Ok(_) => {}
+                    Err(error) => self.fail(&error),
                 }
             }
             Err(error) => self.fail(&error),
@@ -78,7 +82,7 @@ impl<C: Connect> Core<C> {
 
     /// The whole view.
     pub async fn show_rows(&self) {
-        match self.read_rows(usize::MAX >> 1).await {
+        match self.read_rows(ALL).await {
             Ok(rows) => self.emit(Event::Rows(self.view.clone(), rows)),
             Err(error) => self.fail(&error),
         }

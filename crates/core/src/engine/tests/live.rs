@@ -50,7 +50,7 @@ fn a_database_that_does_not_open_can_be_deleted() {
     let setup = Setup::new(3);
     setup.secrets.delete("database-key").unwrap();
     let run = setup.start();
-    assert!(run.error().contains("key"));
+    assert!(run.cannot_open().contains("key"));
     run.engine
         .send(Command::Send(Ticket(4), Outgoing::default()));
     run.wait("the mail comes back", |event| match event {
@@ -87,6 +87,19 @@ impl Running {
             assert!(!matches!(event, Event::Rows(..) | Event::Accounts(_)));
             matches!(event, Event::Unlocked).then_some(())
         });
+    }
+}
+
+/// The window can lock while the engine still tries to open the mail.
+#[test]
+fn a_passphrase_is_answered_also_if_the_mail_cannot_be_opened() {
+    let setup = Setup::protected(1);
+    std::fs::write(database(setup.dir.path()), [7; 8192]).unwrap();
+    let run = setup.start();
+    run.locked();
+    for _ in 0..2 {
+        run.unlock();
+        assert!(run.cannot_open().contains("damaged"));
     }
 }
 

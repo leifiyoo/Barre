@@ -25,6 +25,7 @@ pub(super) struct Listener {
 
 impl Listener {
     /// Other computers cannot reach it.
+    #[allow(clippy::disallowed_methods, reason = "the browser comes back to it")]
     pub async fn open() -> Result<Self, OAuthError> {
         let socket = TcpListener::bind(("127.0.0.1", 0)).await;
         let socket = socket.map_err(|_| OAuthError::NoPort)?;

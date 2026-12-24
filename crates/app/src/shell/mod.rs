@@ -4,8 +4,11 @@ mod actions;
 #[cfg(test)]
 mod ask_tests;
 mod asks;
+mod broken;
 mod compose;
 mod events;
+#[cfg(test)]
+mod mark_tests;
 mod notices;
 mod overlay;
 mod pages;
@@ -21,14 +24,15 @@ use barre_core::protocol::{Engine, MessageId, ThemeChoice, Ticket, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
-    ParentElement, Render, Styled, Subscription, Task, Window, div, px,
+    ParentElement, Render, Role, StatefulInteractiveElement, Styled, Subscription, Task, Window,
+    div,
 };
 
 use crate::args::{Args, Screen};
 use crate::ask::Ask;
 use crate::composer::{Kind, Start};
 use crate::keys;
-use crate::layout::{Panes, panes_for};
+use crate::layout::{Panes, list_width, panes};
 use crate::list::ListPane;
 use crate::lock::{AutoLock, LockScreen};
 use crate::model::Model;
@@ -39,8 +43,6 @@ use crate::theme::ActiveLook;
 use compose::Writing;
 use notices::Notices;
 use pages::Page;
-
-const LIST_WIDTH: f32 = 360.0;
 
 pub struct Shell {
     model: Entity<Model>,
@@ -159,16 +161,20 @@ impl Shell {
         shell
     }
 
+    fn reading(&self, cx: &Context<Self>) -> bool {
+        self.model.read(cx).open.is_some() || self.writing.is_some()
+    }
+
     fn mail(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let look = *cx.look();
-        let panes = panes_for(window.viewport_size().width.as_f32());
-        let reading = self.model.read(cx).open.is_some() || self.writing.is_some();
+        let panes = panes(window, cx);
+        let reading = self.reading(cx);
         let list = div()
             .h_full()
             .bg(look.canvas)
             .map(|pane| match panes {
                 Panes::One => pane.flex_1().min_w_0(),
-                _ => pane.w(px(LIST_WIDTH)).flex_none(),
+                _ => pane.w(list_width(cx)).flex_none(),
             })
             .child(self.list.clone());
         let reader = div()
@@ -208,6 +214,11 @@ impl Render for Shell {
                 true => "Barre Mail",
                 false => "Barre",
             })
+            // Without a name and a role, screen readers would not learn where the
+            // focus is.
+            .id("shell")
+            .role(Role::Group)
+            .aria_label("Barre")
             .track_focus(&self.focus)
             .size_full()
             .bg(look.canvas)
@@ -235,6 +246,15 @@ impl Render for Shell {
             }))
             .on_action(cx.listener(|this, _: &keys::Next, _, cx| this.step(true, cx)))
             .on_action(cx.listener(|this, _: &keys::Previous, _, cx| this.step(false, cx)))
+            .on_action(cx.listener(|this, _: &keys::MarkNext, window, cx| {
+                this.mark(window, cx, |list, cx| list.extend(true, cx));
+            }))
+            .on_action(cx.listener(|this, _: &keys::MarkPrevious, window, cx| {
+                this.mark(window, cx, |list, cx| list.extend(false, cx));
+            }))
+            .on_action(cx.listener(|this, _: &keys::MarkAll, window, cx| {
+                this.mark(window, cx, |list, cx| list.mark_all(cx));
+            }))
             .on_action(cx.listener(|this, _: &keys::SearchMail, window, cx| {
                 this.list
                     .update(cx, |list, cx| list.start_search(window, cx));

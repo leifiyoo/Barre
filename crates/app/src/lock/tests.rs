@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use barre_core::protocol::Command;
+use barre_core::protocol::{Command, Event};
 use barre_core::secrecy::SecretString;
 use gpui::{Entity, TestAppContext, VisualTestContext};
 use gpui_component::WindowExt;
@@ -121,6 +121,17 @@ fn it_locks_when_nobody_is_there(cx: &mut TestAppContext) {
     set_idle(Duration::from_secs(300));
     pass(cx, 6);
     assert!(is_locked(&shell, cx));
+}
+
+/// The lock would hide why there is no mail, and there is none to protect.
+#[gpui::test]
+fn it_does_not_lock_over_the_page_that_says_why_there_is_no_mail(cx: &mut TestAppContext) {
+    let (shell, cx) = protected(cx);
+    let reason = Event::CannotOpen("The disk is full.".into());
+    shell.update_in(cx, |shell, window, cx| shell.take(reason, None, window, cx));
+    set_idle(Duration::from_secs(300));
+    pass(cx, 6);
+    assert!(!is_locked(&shell, cx));
 }
 
 #[gpui::test]

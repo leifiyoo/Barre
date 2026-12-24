@@ -172,7 +172,8 @@ impl<C: Connect> Core<C> {
     pub async fn run(&mut self, orders: &Receiver<Command>) -> End {
         self.greet().await;
         self.start_all().await;
-        self.refresh().await;
+        // Some may not have started.
+        self.show_accounts().await;
         self.clean_up();
         loop {
             let refresh_at = self.refresh_at;
@@ -206,7 +207,10 @@ impl<C: Connect> Core<C> {
         self.said_offline = false;
         self.failures.clear();
         self.tell_offline();
-        self.refresh().await;
+        self.show_accounts().await;
+        self.show(self.view.clone()).await;
+        self.show_conversation().await;
+        self.show_failures().await;
     }
 
     /// Ends every task and closes the database. A mail that is being sent gets

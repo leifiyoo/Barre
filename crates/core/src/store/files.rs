@@ -60,13 +60,18 @@ impl MailFiles {
         }
         // A crash leaves the old file or the new one, never half of it.
         let half = path.with_extension("new");
-        let mut file = File::create(&half)?;
-        file.write_all(&[VERSION])?;
-        file.write_all(&nonce)?;
-        file.write_all(&sealed)?;
-        file.sync_all()?;
-        drop(file);
-        Ok(fs::rename(&half, &path)?)
+        let written = File::create(&half).and_then(|mut file| {
+            file.write_all(&[VERSION])?;
+            file.write_all(&nonce)?;
+            file.write_all(&sealed)?;
+            file.sync_all()
+        });
+        let written = written.and_then(|()| fs::rename(&half, &path));
+        if written.is_err() {
+            // On a full disk, every byte counts.
+            let _ = fs::remove_file(&half);
+        }
+        Ok(written?)
     }
 
     /// `None` if there is no file.
@@ -158,6 +163,16 @@ mod tests {
 
     fn files(folder: &Path, key: u8) -> MailFiles {
         MailFiles::new(folder.into(), &DbKey::from_bytes(&[key; 32])).unwrap()
+    }
+
+    #[test]
+    fn a_message_that_cannot_be_written_leaves_nothing_behind() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = files(dir.path(), 1);
+        // No file can take the place of a folder.
+        fs::create_dir_all(files.path(MessageId(7))).unwrap();
+        files.write(MessageId(7), MAIL).unwrap_err();
+        assert!(!files.path(MessageId(7)).with_extension("new").exists());
     }
 
     #[test]

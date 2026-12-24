@@ -222,6 +222,19 @@ fn the_message_on_screen_is_meant_before_its_conversation_is_known() {
     assert!(model.rows.iter().any(|row| row.id == line.id));
 }
 
+/// Such as one from a file. The next key would act on others than the one that
+/// is read.
+#[test]
+fn marking_all_closes_a_message_that_is_not_in_the_list() {
+    let mut model = model(DemoState::Normal);
+    let id = open_first(&mut model);
+    model.mark_all();
+    assert_eq!(model.open, Some(id));
+    model.open = Some(MessageId(-1));
+    model.mark_all();
+    assert_eq!(model.open, None);
+}
+
 #[test]
 fn good_news_is_shown_until_an_error_comes() {
     let mut model = model(DemoState::Normal);

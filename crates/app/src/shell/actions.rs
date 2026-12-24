@@ -3,6 +3,8 @@ use gpui::{Context, Window};
 
 use super::Shell;
 use crate::keys;
+use crate::layout::{Panes, panes};
+use crate::list::ListPane;
 
 impl Shell {
     pub(super) fn step(&mut self, down: bool, cx: &mut Context<Self>) {
@@ -57,6 +59,19 @@ impl Shell {
             let start = self.undo_start.take();
             self.hide_undo(cx);
             self.undo_start = start;
+        }
+    }
+
+    /// Marks rows only while the list is on screen. Nobody would see it otherwise,
+    /// and the next key would act on all of them.
+    pub(super) fn mark(
+        &mut self,
+        window: &Window,
+        cx: &mut Context<Self>,
+        mark: impl FnOnce(&mut ListPane, &mut Context<ListPane>),
+    ) {
+        if panes(window, cx) != Panes::One || !self.reading(cx) {
+            self.list.update(cx, mark);
         }
     }
 

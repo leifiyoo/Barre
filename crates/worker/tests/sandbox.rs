@@ -5,6 +5,7 @@
 //! would try, and answers whether it worked. Outside it tries the same, to show
 //! that the attempts themselves are right.
 #![allow(clippy::unwrap_used)]
+#![allow(clippy::disallowed_methods, reason = "it tries to break out")]
 
 use std::io::{stdin, stdout};
 use std::net::{TcpListener, TcpStream, UdpSocket};

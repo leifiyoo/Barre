@@ -52,6 +52,10 @@ impl Strangers {
         Self::with(RootCerts::PlatformVerifier, Names::System)
     }
 
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "what the user clicked in a mail, and pictures of trusted senders"
+    )]
     fn with(roots: RootCerts, names: Names) -> Self {
         let tls = TlsConfig::builder()
             .root_certs(roots)

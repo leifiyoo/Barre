@@ -2,6 +2,7 @@
 
 mod args;
 mod ask;
+mod capture;
 mod command;
 mod composer;
 mod demo;
@@ -37,11 +38,14 @@ use barre_core::log;
 use barre_core::protocol::{Engine, Settings};
 use barre_core::secrets::SystemSecrets;
 use barre_platform::instance;
+use barre_platform::process::{disable_crash_dumps, restrict_dll_search};
 use demo::DemoEngine;
 use shell::Shell;
 use theme::{Assets, Mode, fonts};
 
 fn main() -> ExitCode {
+    // First of all, so that nothing loads or crashes before.
+    let strict = [restrict_dll_search(), disable_crash_dumps()];
     // `args()` panics on text that is not Unicode. No flag of ours has any, so
     // replaced characters end up in the "does not know" sentence.
     let given = std::env::args_os().map(|arg| arg.to_string_lossy().into_owned());
@@ -79,7 +83,16 @@ fn main() -> ExitCode {
     let started = running.clone();
     gpui_platform::application()
         .with_assets(Assets)
-        .run(move |cx| start(args, asks, failed_to_start, &started, cx));
+        .run(move |cx| {
+            start(
+                args,
+                strict == [true; 2],
+                asks,
+                failed_to_start,
+                &started,
+                cx,
+            )
+        });
     // The last draft was handed over while the window closed.
     if let Some(engine) = running.get() {
         engine.finish();
@@ -93,6 +106,7 @@ fn main() -> ExitCode {
 
 fn start(
     args: Args,
+    strict: bool,
     asks: Receiver<Ask>,
     failed: Arc<AtomicBool>,
     running: &OnceLock<Arc<dyn Engine>>,
@@ -103,7 +117,7 @@ fn start(
     keys::bind(cx);
     // Until the engine reports the settings.
     theme::apply(Mode::Light, &Settings::default(), 1.0, cx);
-    let engine = match engine(&args) {
+    let engine = match engine(&args, strict) {
         Ok(engine) => engine,
         Err(error) => {
             eprintln!("Barre could not start: {error}");
@@ -149,7 +163,7 @@ fn start(
     cx.activate(true);
 }
 
-fn engine(args: &Args) -> io::Result<Arc<dyn Engine>> {
+fn engine(args: &Args, strict: bool) -> io::Result<Arc<dyn Engine>> {
     if args.demo {
         return Ok(Arc::new(DemoEngine::new(args.state, list::now())));
     }
@@ -160,6 +174,9 @@ fn engine(args: &Args) -> io::Result<Arc<dyn Engine>> {
         let _ = log::start(&folder);
     }
     log::note(concat!("Barre ", env!("CARGO_PKG_VERSION"), " starts"));
+    if !strict {
+        log::note("Windows refused a rule for this process");
+    }
     Ok(Arc::new(MailEngine::start(
         places,
         Arc::new(SystemSecrets::new()),

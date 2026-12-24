@@ -52,6 +52,9 @@ pub enum Event {
     Locked,
     /// With the right passphrase.
     Unlocked,
+    /// The stored mail cannot be opened, with the reason. Nothing works until
+    /// `OpenAgain` or `DeleteAllData` helped.
+    CannotOpen(String),
     /// All data is being deleted, also while locked. Nothing from before may be
     /// shown again: whoever asked for it may not know the passphrase.
     StartedOver,

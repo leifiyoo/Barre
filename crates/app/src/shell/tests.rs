@@ -3,12 +3,28 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use barre_core::protocol::{MessageId, Row, Settings, View};
-use gpui::{EntityInputHandler, TestAppContext, VisualTestContext, size};
+use gpui::{EntityInputHandler, TestAppContext, VisualTestContext, px, size};
 use gpui_component::Root;
 
 use super::*;
 use crate::demo::{DemoEngine, DemoState};
 use crate::theme::{self, Mode};
+
+#[gpui::test]
+fn a_screen_reader_reads_the_message_that_the_keyboard_is_at(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_accessibility_activation();
+    cx.simulate_keystrokes("j j");
+    cx.run_until_parked();
+    let sender = model(&shell, cx, |model| model.rows[1].from.clone());
+    let tree = cx
+        .update(|window, _| window.debug_a11y_tree_json())
+        .unwrap();
+    let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
+    let place = tree["active_descendant_focus"].as_str().unwrap_or_default();
+    let read = tree["nodes"][place].to_string();
+    assert!(read.contains(&sender), "at {place:?}: {read}");
+}
 
 /// Opens the main window on invented mail.
 pub fn open(state: DemoState, cx: &mut TestAppContext) -> (Entity<Shell>, &mut VisualTestContext) {

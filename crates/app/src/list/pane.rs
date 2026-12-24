@@ -136,6 +136,23 @@ impl ListPane {
         }
     }
 
+    /// Marks one more row, or one less on the way back.
+    pub fn extend(&mut self, down: bool, cx: &mut Context<Self>) {
+        let model = self.model.read(cx);
+        let place = model.selection.beside(down, &model.rows);
+        if let Some(id) = model.rows.get(place).map(|row| row.id) {
+            self.mark(id, true, cx);
+            self.scroll.scroll_to_item(place, ScrollStrategy::Nearest);
+        }
+    }
+
+    pub fn mark_all(&mut self, cx: &mut Context<Self>) {
+        self.model.update(cx, |model, cx| {
+            model.mark_all();
+            cx.notify();
+        });
+    }
+
     fn click(
         &mut self,
         id: MessageId,
@@ -175,8 +192,12 @@ impl ListPane {
             .map(|(place, message)| {
                 let id = message.id;
                 let selected = self.model.read(cx).selection.contains(id);
+                let current = self.model.read(cx).selection.is_current(id);
                 let date = short_date(message.date, now, &self.zone);
                 let row = row::row(message, date, selected, (place, rows.len()), cx)
+                    // The window keeps the focus for the shortcuts. Screen readers
+                    // read this row in its place.
+                    .when(current, StatefulInteractiveElement::aria_active_descendant)
                     .on_click(cx.listener(move |this, event, window, cx| {
                         this.click(id, event, window, cx);
                     }))

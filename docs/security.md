@@ -27,14 +27,17 @@ Barre connects only to:
 - your mail servers
 - Google or Microsoft sign-in
 - while adding an account with a domain that Barre does not know: that domain
-  and `autoconfig.thunderbird.net`. They get the domain, not the address.
+  and `autoconfig.thunderbird.net`, also if they redirect. They get the domain,
+  not the address.
 - the update server, if checks are on
 - what you click: a link, "Load images", "Unsubscribe"
 - servers with images, for senders you trust or if you always load images
 
 Windows checks the certificates. It may ask the issuer whether one was revoked.
 
-A test records every connection and fails on any other.
+A test with a fake network records the hosts that the engine asks for while it
+adds an account, syncs, opens a hostile mail and sends. Clippy refuses the usual
+ways to open a socket outside of `barre-net`.
 
 ### Connections
 
@@ -68,7 +71,8 @@ A test records every connection and fails on any other.
 - An opened attachment is written, not encrypted, to `open` in the folder of
   Barre. It is emptied on start, lock and exit.
 - Secrets are wiped from memory after use (`zeroize`, `secrecy`).
-- No crash dumps. Logs contain no mail content, addresses or secrets.
+- Logs contain no mail content, addresses or secrets. The tests of `barre-core`
+  stop if one of the words from the invented mails gets in.
 - "Delete all data" removes database, files, opened attachments, keys and tokens.
 
 ### App lock
@@ -106,11 +110,15 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
 
 ### Process
 
-- DLLs load from system and program folders only.
+- DLLs load from system and program folders only. Barre sets this before anything
+  else.
+- A crash writes neither a report nor a dump. This was tried with a wrong memory
+  access and with `abort`. The worker inherits it.
 - One instance at a time. A second start hands over a `mailto:` link or the path
   of an `.eml` file. Any program of the user can send that, so nothing else is
   accepted, and nothing is sent without the user.
-- Optional: hide the window from screen capture.
+- Optional: hide the window from screen capture. Screenshots and shared screens
+  then show what is behind it.
 
 ### Reading mail
 

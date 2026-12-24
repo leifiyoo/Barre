@@ -13,6 +13,9 @@ actions!(
         Delete,
         Next,
         Previous,
+        MarkNext,
+        MarkPrevious,
+        MarkAll,
         SearchMail,
         SearchAll,
         Send,
@@ -34,7 +37,7 @@ actions!(
 const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
-pub const SHORTCUTS: [(&str, &str); 21] = [
+pub const SHORTCUTS: [(&str, &str); 23] = [
     ("Write", "C"),
     ("Reply", "R"),
     ("Reply all", "A"),
@@ -46,6 +49,8 @@ pub const SHORTCUTS: [(&str, &str); 21] = [
     ("Mark as read or unread", "U"),
     ("Next message", "J"),
     ("Previous message", "K"),
+    ("Select more", "Shift J or K"),
+    ("Select all", "Ctrl A"),
     ("Undo", "Z"),
     ("Search mail", "/"),
     ("Search everything", "Ctrl K"),
@@ -88,6 +93,11 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("k", Previous, letters),
         KeyBinding::new("down", Next, letters),
         KeyBinding::new("up", Previous, letters),
+        KeyBinding::new("shift-j", MarkNext, letters),
+        KeyBinding::new("shift-k", MarkPrevious, letters),
+        KeyBinding::new("shift-down", MarkNext, letters),
+        KeyBinding::new("shift-up", MarkPrevious, letters),
+        KeyBinding::new("ctrl-a", MarkAll, letters),
         KeyBinding::new("z", Undo, letters),
         KeyBinding::new("/", SearchMail, letters),
         KeyBinding::new("ctrl-k", SearchAll, Some("Barre")),

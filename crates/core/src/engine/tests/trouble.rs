@@ -133,7 +133,7 @@ fn a_database_that_cannot_be_opened_is_explained() {
     std::fs::write(database(setup.dir.path()), "not a database".repeat(500)).unwrap();
     let _ = std::fs::remove_file(setup.dir.path().join("mail.db-wal"));
     let run = setup.start();
-    let error = run.error();
+    let error = run.cannot_open();
     assert!(error.contains("cannot be read"), "{error}");
     // The setup screen waits for this one.
     let login = NewLogin::Password("a password".into());

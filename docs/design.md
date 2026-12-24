@@ -33,6 +33,7 @@ Three panes. No top bar, no dividers where space is enough.
 - Hero: the open message.
 - One primary action: Reply.
 - Below 1000 px the sidebar collapses, below 720 px list and reader take turns.
+  With larger text this happens earlier.
 - Remote images blocked: one quiet row above the body with "Load images". It says
   what the sender learns.
 - A conversation is one line in the list with its number of messages. In the
@@ -129,12 +130,14 @@ seconds until the next try. Nothing about the mail is visible.
 | certificate changed | account paused, old and new fingerprint |
 | send failed | message stays in Outbox with the reason and "Retry" |
 | mailbox full | banner with the server's reason |
+| mail cannot be opened | fills the window: the reason, "Try again", "Delete all data" |
 
 ## Keyboard
 
 `C` write, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
-`J` `K` next and previous, `/` search, `Ctrl K` command search, `Ctrl Enter`
-send, `Ctrl B` bold and `Ctrl I` italic while writing, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
+`J` `K` next and previous, `Shift J` `Shift K` select more, `Ctrl A` select all,
+`/` search, `Ctrl K` command search, `Ctrl Enter` send, `Ctrl B` bold and
+`Ctrl I` italic while writing, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
 
 ## Tokens
 
@@ -175,7 +178,7 @@ motion keeps the change and drops the travel.
 ## Accessibility
 
 Everything works by keyboard. Text contrast at least 4.5:1. Text size and
-reduced motion are settings. Links in a message are opened by keyboard through
+reduced motion are settings. A contrast theme of Windows replaces our colors. Links in a message are opened by keyboard through
 the command search. Every text has a role and a name for screen readers.
 
 ## Copy

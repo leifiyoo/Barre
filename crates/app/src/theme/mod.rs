@@ -5,6 +5,8 @@ pub mod fonts;
 mod icons;
 mod text_scale;
 
+use barre_platform::contrast::ContrastColors;
+
 pub use apply::{ActiveLook, Look, apply, resolve};
 pub use icons::{Assets, IconName};
 pub use text_scale::system_text_scale;
@@ -28,6 +30,23 @@ pub struct Palette {
     pub accent: u32,
     pub on_accent: u32,
     pub negative: u32,
+}
+
+impl Palette {
+    /// Whether the text is lighter than what is behind it.
+    fn mode(&self) -> Mode {
+        let light = |color: u32| {
+            color
+                .to_be_bytes()
+                .iter()
+                .map(|&one| u32::from(one))
+                .sum::<u32>()
+        };
+        match light(self.ink) > light(self.canvas) {
+            true => Mode::Dark,
+            false => Mode::Light,
+        }
+    }
 }
 
 pub const fn palette(mode: Mode) -> Palette {
@@ -55,6 +74,32 @@ pub const fn palette(mode: Mode) -> Palette {
             negative: 0xFF5266,
         },
     }
+}
+
+/// The colors of a contrast theme of Windows in our roles. Such a theme has few
+/// colors, so gray text gets the full one, and lines can be seen.
+pub fn contrast_palette(colors: ContrastColors) -> Palette {
+    let ContrastColors { window, text, link } = colors;
+    Palette {
+        canvas: window,
+        sidebar: window,
+        selected: mix(window, text, 12),
+        hairline: text,
+        ink: text,
+        ink_secondary: text,
+        accent: link,
+        on_accent: window,
+        negative: text,
+    }
+}
+
+/// `percent` of the second color in the first.
+fn mix(one: u32, other: u32, percent: u32) -> u32 {
+    let channel = |shift: u32| {
+        let part = |color: u32| (color >> shift) & 0xFF;
+        ((part(one) * (100 - percent) + part(other) * percent) / 100) << shift
+    };
+    channel(16) | channel(8) | channel(0)
 }
 
 #[cfg(test)]
@@ -92,8 +137,34 @@ mod tests {
                 assert!(contrast(p.ink_secondary, bg) >= 4.5);
                 assert!(contrast(p.accent, bg) >= 3.0);
             }
+            // Links and warnings are text too.
+            for bg in [p.canvas, p.sidebar] {
+                assert!(contrast(p.accent, bg) >= 4.5);
+                assert!(contrast(p.negative, bg) >= 4.5);
+            }
             assert!(contrast(p.on_accent, p.accent) >= 4.5);
             assert!(contrast(p.on_accent, p.negative) >= 4.5);
+        }
+    }
+
+    /// The four contrast themes that Windows 11 comes with.
+    #[test]
+    fn text_is_readable_in_the_contrast_themes() {
+        for (window, text, link) in [
+            (0x202020, 0xFFFFFF, 0x75E9FC),
+            (0xFFFAEF, 0x3D3D3D, 0x1C5E75),
+            (0x2D3236, 0xFFFFFF, 0x70EBDE),
+            (0x000000, 0xFFFFFF, 0x8080FF),
+        ] {
+            let p = contrast_palette(ContrastColors { window, text, link });
+            assert_eq!(p.mode() == Mode::Light, window == 0xFFFAEF);
+            for bg in [p.canvas, p.sidebar, p.selected] {
+                assert!(contrast(p.ink, bg) >= 7.0);
+                assert!(contrast(p.ink_secondary, bg) >= 7.0);
+            }
+            assert!(contrast(p.on_accent, p.accent) >= 4.5);
+            assert!(contrast(p.on_accent, p.negative) >= 7.0);
+            assert!(contrast(p.selected, p.canvas) > 1.2);
         }
     }
 }

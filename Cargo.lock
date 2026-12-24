@@ -628,6 +628,7 @@ dependencies = [
  "gpui_platform",
  "image",
  "jiff 1.1.1",
+ "raw-window-handle",
  "serde_json",
  "tempfile",
  "windows-registry",

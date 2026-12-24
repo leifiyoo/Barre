@@ -35,6 +35,7 @@ enum State<C> {
 /// What opens the mail again.
 enum Way {
     Unlock(SecretString),
+    Again,
     DeleteAll,
 }
 
@@ -74,11 +75,14 @@ impl<C: Connect> Live<C> {
                 State::Locked => match self.wait(&orders, LOCKED).await {
                     Some(Way::Unlock(given)) => self.unlock(given).await,
                     Some(Way::DeleteAll) => self.start_over().await,
+                    Some(Way::Again) => State::Locked,
                     None => return,
                 },
                 State::Broken => match self.wait(&orders, NOT_OPEN).await {
                     Some(Way::DeleteAll) => self.start_over().await,
-                    Some(Way::Unlock(_)) => State::Broken,
+                    Some(Way::Again) => self.open(None).await,
+                    // The window locked before it heard that nothing is open.
+                    Some(Way::Unlock(given)) => self.unlock(given).await,
                     None => return,
                 },
             }
@@ -103,7 +107,7 @@ impl<C: Connect> Live<C> {
                 State::Locked
             }
             Err(error) => {
-                self.fail(&error);
+                self.cannot_open(&error);
                 State::Broken
             }
         }
@@ -115,6 +119,7 @@ impl<C: Connect> Live<C> {
             match orders.recv().await.ok()? {
                 Command::Unlock(given) => return Some(Way::Unlock(given)),
                 Command::DeleteAllData => return Some(Way::DeleteAll),
+                Command::OpenAgain => return Some(Way::Again),
                 other => self.turn_down(&other, why),
             }
         }
@@ -174,15 +179,15 @@ impl<C: Connect> Live<C> {
         match deleted.await.unwrap_or(Err(SyncError::Stopped)) {
             Ok(()) => self.open(None).await,
             Err(error) => {
-                self.fail(&error);
+                self.cannot_open(&error);
                 State::Broken
             }
         }
     }
 
-    fn fail(&self, error: &SyncError) {
+    fn cannot_open(&self, error: &SyncError) {
         log::note(&log::describe(error));
-        self.emit(Event::Notice(Notice::Error(error.to_string())));
+        self.emit(Event::CannotOpen(error.to_string()));
     }
 
     fn emit(&self, event: Event) {

@@ -1,8 +1,9 @@
 use barre_core::protocol::{Density, MotionChoice, Settings, TextSize, ThemeChoice};
+use barre_platform::contrast::contrast_colors;
 use gpui::{App, Global, Hsla, Pixels, WindowAppearance, px, rgb};
 use gpui_component::{Theme, ThemeMode};
 
-use super::{Mode, fonts, palette};
+use super::{Mode, Palette, contrast_palette, fonts, palette};
 
 /// The look of our own views: colors, text sizes and row heights.
 #[derive(Debug, Clone, Copy)]
@@ -24,8 +25,7 @@ pub struct Look {
 impl Global for Look {}
 
 impl Look {
-    pub fn new(mode: Mode, settings: &Settings, system_scale: f32) -> Self {
-        let colors = palette(mode);
+    pub fn new(colors: Palette, settings: &Settings, system_scale: f32) -> Self {
         let hsla = |color: u32| Hsla::from(rgb(color));
         let own = match settings.text_size {
             TextSize::Small => 0.92,
@@ -52,6 +52,11 @@ impl Look {
     /// A size that grows with the text, such as a font size or a row height.
     pub fn size(&self, normal: f32) -> Pixels {
         px((normal * self.scale).round())
+    }
+
+    /// How much larger text is than normal.
+    pub fn scale(&self) -> f32 {
+        self.scale
     }
 
     /// Lists and the sidebar.
@@ -99,7 +104,13 @@ pub fn resolve(choice: ThemeChoice, appearance: WindowAppearance) -> Mode {
 
 /// Puts our tokens into every component and makes them the current `Look`.
 pub fn apply(mode: Mode, settings: &Settings, system_scale: f32, cx: &mut App) {
-    let look = Look::new(mode, settings, system_scale);
+    // Whoever chose a contrast theme in Windows needs it here too, whatever the
+    // setting of Barre says.
+    let (mode, colors) = match contrast_colors().map(contrast_palette) {
+        Some(colors) => (colors.mode(), colors),
+        None => (mode, palette(mode)),
+    };
+    let look = Look::new(colors, settings, system_scale);
     cx.set_global(look);
     let preference = match settings.reduce_motion {
         MotionChoice::System => gpui_base::ReduceMotionPreference::System,
@@ -262,7 +273,7 @@ mod tests {
     fn text_grows_with_the_setting_and_with_windows_up_to_a_limit() {
         let mut settings = Settings::default();
         let body = |settings: &Settings, system| {
-            Look::new(Mode::Light, settings, system)
+            Look::new(palette(Mode::Light), settings, system)
                 .text_body()
                 .as_f32()
         };

@@ -47,6 +47,22 @@ Measured with a 100,000 message mailbox: inbox visible within 1 s of start,
 search results within 200 ms, scrolling at the display's refresh rate, typing
 never waits on network or disk.
 
+Measured on 24 December 2026 with 100,000 invented messages, release build:
+
+| What | Result |
+| --- | --- |
+| engine start to the first 200 rows, to all rows | 71 ms, 0.70 s |
+| program start to window | 0.9 s, 1.2 s the first time |
+| search | 4 to 183 ms |
+| back to the inbox | 14 ms |
+| idle | 0 % CPU |
+| 600 scroll steps | 14 % of one core |
+| memory | 180 MB, and flat after opening 2,400 messages |
+
+Not measured: the refresh rate itself, 24 hours of running, and the step from an
+older database with this many messages. Repeat rows 1, 3 and 4 with
+`cargo test --release -p barre-core --lib quality_targets -- --ignored --nocapture`.
+
 ## Providers
 
 | Provider | Receive | Send | Sign-in |
@@ -410,3 +426,21 @@ Decided in milestone 8:
 - A mail from a file is only in memory. It can be answered and forwarded, but not
   moved or flagged. Results of login checks in it are ignored.
 - The demo may run beside Barre, because it has no data.
+
+Decided in milestone 9:
+
+- The speed test is an ignored test of `barre-core`, not a benchmark with a tool
+  of its own. It needs the internals of the engine.
+- A start shows the 200 newest messages first and reads the rest after that.
+- If the stored mail cannot be opened, a page says why and offers "Try again" and
+  "Delete all data". Barre does not lock over this page. Accounts and folders are
+  read before the mail counts as open. Damage that shows up later is named in a
+  sentence, and Barre keeps running.
+- On a full disk Barre says so and removes the half-written file.
+- A contrast theme of Windows replaces the colors of Barre. A change while Barre
+  runs counts only if Windows reports new colors.
+- Panes follow the text size: a window counts as smaller by as much as the text is
+  larger. At 160 % a window of 1200 px shows two panes.
+- Keys mark messages only while the list is on screen.
+- `J` and `K` move what a screen reader reads, while the window keeps the focus for
+  the shortcuts.

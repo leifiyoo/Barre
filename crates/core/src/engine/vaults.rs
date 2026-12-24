@@ -40,6 +40,11 @@ pub fn vaults(
     };
     let files = || MailFiles::new(data.join(FILES), &key);
     let again = Store::open(&database, &key)?;
+    // Opening reads only the first pages. Damage in what the window needs has to
+    // show up here, where the user is offered a way out.
+    for account in again.accounts()? {
+        again.folders(account.id)?;
+    }
     let mut settings = store.settings()?;
     // The keyring knows. The two could differ after Barre ended in between.
     settings.app_lock = is_locked(secrets).map_err(StoreError::from)?;

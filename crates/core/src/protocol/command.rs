@@ -65,6 +65,8 @@ pub enum Command {
     SetPassphrase(Option<SecretString>),
     Lock,
     Unlock(SecretString),
+    /// Tries once more after `CannotOpen`.
+    OpenAgain,
     DeleteAllData,
     Block(String),
     Trust(String),

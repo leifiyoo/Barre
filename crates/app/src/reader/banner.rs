@@ -45,6 +45,8 @@ impl ReaderPane {
             h_flex()
                 .w_full()
                 .min_h(look.size(40.0))
+                // The button goes below the text where both do not fit.
+                .flex_wrap()
                 .pl_3()
                 .pr_1p5()
                 .py_1p5()
@@ -110,7 +112,7 @@ impl ReaderPane {
                             .flex_none()
                             .text_color(look.ink_secondary),
                     )
-                    .child(div().flex_1().min_w_0().child(BLOCKED))
+                    .child(div().flex_1().min_w(look.size(140.0)).child(BLOCKED))
                     .child(
                         pill_button("load-images", "Load images")
                             .on_click(cx.listener(|this, _, _, cx| this.load_images(cx))),

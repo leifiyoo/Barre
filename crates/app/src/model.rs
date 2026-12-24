@@ -148,6 +148,8 @@ impl Model {
         match event {
             // The setup screen opens it.
             Event::OpenBrowser(_) | Event::OpenFile(_) => {}
+            // The window shows a page for it.
+            Event::CannotOpen(_) => {}
             Event::Accounts(accounts) => {
                 self.folders
                     .retain(|id, _| accounts.iter().any(|account| account.id == *id));

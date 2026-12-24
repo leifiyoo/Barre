@@ -58,6 +58,7 @@ async fn open_as(
         .map_err(|_| NetError::Timeout)?
 }
 
+#[allow(clippy::disallowed_methods, reason = "the mail servers of an account")]
 async fn reach(server: &Server) -> Result<TcpStream, NetError> {
     let addresses = lookup_host((server.host.as_str(), server.port))
         .await

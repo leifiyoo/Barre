@@ -49,7 +49,7 @@ impl<C: Connect> Core<C> {
             Command::SaveDraft(mail) => self.save_draft(mail).await,
             Command::SetPassphrase(new) => self.set_passphrase(new).await,
             // They end `Core::run`, or there is nothing to do.
-            Command::Lock | Command::Unlock(_) | Command::DeleteAllData => {}
+            Command::Lock | Command::Unlock(_) | Command::OpenAgain | Command::DeleteAllData => {}
             Command::SaveAttachment { id, part, to } => self.save_attachment(id, part, to),
             Command::OpenAttachment { id, part } => self.open_attachment(id, part),
         }

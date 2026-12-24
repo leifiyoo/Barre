@@ -4,13 +4,17 @@ mod attachments;
 mod browser;
 mod changes;
 mod conversations;
+mod damage;
 mod drafts;
 mod find;
+mod leaks;
 mod live;
 mod mail_file;
 mod mail_web;
+mod network;
 mod outbox;
 mod outbox_pins;
+mod speed;
 mod to_fake;
 mod trouble;
 
@@ -75,26 +79,10 @@ impl Setup {
             },
         };
         store.add_account(&new).unwrap();
-        let fake = Fake::new();
-        for n in 1..=count {
-            fake.deliver("INBOX", raw(n));
-        }
         Self {
             dir,
             secrets,
-            to: ToFake {
-                fake,
-                refuse: Arc::default(),
-                pins: Arc::default(),
-                open: Arc::default(),
-                most: usize::MAX,
-                users: Arc::default(),
-                outbox: Arc::default(),
-                found: Arc::default(),
-                asked: Arc::default(),
-                page: Arc::default(),
-                web: Arc::default(),
-            },
+            to: ToFake::with_mail(count),
         }
     }
 
