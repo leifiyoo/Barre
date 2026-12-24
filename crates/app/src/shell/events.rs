@@ -8,6 +8,7 @@ use image::{Frame, RgbaImage};
 use super::Shell;
 use super::pages::Page;
 use crate::args::Screen;
+use crate::capture;
 use crate::keys;
 use crate::settings::Section;
 use crate::theme;
@@ -152,6 +153,7 @@ impl Shell {
         let choice = self.theme.unwrap_or(settings.theme);
         let mode = theme::resolve(choice, window.appearance());
         theme::apply(mode, &settings, self.system_scale, cx);
+        capture::hide(window, settings.hide_from_capture);
     }
 }
 
