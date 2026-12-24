@@ -116,7 +116,7 @@ impl ReaderPane {
                     .aria_label(text.clone())
                     .w_full()
                     .p_3()
-                    .rounded(px(12.0))
+                    .rounded(px(8.0))
                     .bg(look.hover)
                     .font_family(cx.theme().mono_font_family.clone())
                     .text_size(look.text())
@@ -181,7 +181,7 @@ impl ReaderPane {
             .role(Role::Image)
             .aria_label(description.to_owned())
             .w_full()
-            .rounded(px(12.0))
+            .rounded(px(8.0))
             .overflow_hidden();
         if let Some(picture) = self.model.read(cx).pictures.get(&key) {
             return frame
@@ -190,7 +190,7 @@ impl ReaderPane {
                         .max_w_full()
                         .max_h(px(560.0))
                         .object_fit(ObjectFit::ScaleDown)
-                        .rounded(px(12.0)),
+                        .rounded(px(8.0)),
                 )
                 .into_any_element();
         }

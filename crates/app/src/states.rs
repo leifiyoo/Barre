@@ -43,7 +43,7 @@ pub fn notice(text: impl Into<SharedString>, cx: &App) -> gpui::Stateful<Div> {
         .pr_1p5()
         .py_1p5()
         .gap_2()
-        .rounded(px(12.0))
+        .rounded(px(8.0))
         .bg(look.hover)
         .text_size(look.text())
         .child(
