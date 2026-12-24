@@ -27,11 +27,11 @@ pub fn restrict_dll_search() -> bool {
 /// A crash leaves no copy of the memory, where mail and keys are in the clear.
 /// False if Windows refuses.
 pub fn disable_crash_dumps() -> bool {
-    // SAFETY: it only changes a setting of this process. Windows then ends a
-    // crashed process without its error reporting. Processes that this one starts
-    // get the setting too.
+    // SAFETY: it only changes a setting of this process. Windows 11 then writes
+    // neither a report nor a dump, after a wrong memory access and after `abort`.
+    // Both were tried. Processes that this one starts get the setting too.
     unsafe { SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX) };
-    // Some ways to end a process are reported all the same.
+    // If another Windows reports it all the same, then without the heap.
     // SAFETY: it only changes a setting of this process.
     unsafe { WerSetFlags(WITHOUT_HEAP) }.is_ok()
 }
