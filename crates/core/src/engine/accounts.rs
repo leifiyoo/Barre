@@ -2,7 +2,7 @@
 
 use super::connect::Connect;
 use super::run::Core;
-use crate::protocol::{Account, AccountId, AccountState, PinnedCertificate};
+use crate::protocol::{Account, AccountId, AccountState, PinnedCertificate, ServerAddress};
 
 impl<C: Connect> Core<C> {
     pub async fn update_account(&mut self, account: Account) {
@@ -31,9 +31,37 @@ impl<C: Connect> Core<C> {
             Ok(views.sweep_files()?)
         })
         .await;
+        self.forget_certificates().await;
         self.tell_offline();
         self.show_accounts().await;
         self.show_rows().await;
+    }
+
+    /// Drops those that no account needs any more. A new account at the same
+    /// server asks again.
+    async fn forget_certificates(&mut self) {
+        let servers = self.views.run(|views| {
+            let store = views.store();
+            let mut all = Vec::new();
+            for account in store.accounts()? {
+                all.extend(store.servers(account.id)?);
+            }
+            Ok(all)
+        });
+        let servers = match servers.await {
+            Ok(servers) => servers,
+            Err(error) => return self.fail(&error),
+        };
+        let mut settings = self.settings.clone();
+        settings.pinned_certificates.retain(|pin| {
+            let needs = |at: &ServerAddress| pin.is_for(&at.host, at.port);
+            servers
+                .iter()
+                .any(|one| needs(&one.imap) || needs(&one.smtp))
+        });
+        if settings != self.settings {
+            self.set_settings(settings).await;
+        }
     }
 
     pub async fn sign_out(&mut self, id: AccountId) {

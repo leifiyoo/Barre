@@ -224,3 +224,42 @@ fn a_wrong_password_is_not_stored_when_signing_in_again() {
     assert!(run.reason().contains("has changed"));
     run.state(|state| matches!(state, AccountState::CertificateChanged { .. }));
 }
+
+#[test]
+fn removing_an_account_leaves_nothing_of_it() {
+    let setup = Setup::new(2);
+    let run = setup.start();
+    run.rows(2);
+    let old = PinnedCertificate {
+        host: "mail.example.com".into(),
+        port: 993,
+        sha256: [7; 32],
+    };
+    let new_pin = PinnedCertificate {
+        host: "mail.home.example".into(),
+        port: 993,
+        sha256: [8; 32],
+    };
+    run.engine.send(Command::SetSettings(Box::new(Settings {
+        pinned_certificates: vec![old.clone()],
+        ..Settings::default()
+    })));
+    run.add(NewAccount {
+        pins: vec![new_pin.clone()],
+        ..own_server()
+    });
+    let id = run.wait("the new account", |event| match event {
+        Event::Accounts(all) => all.iter().find(|one| one.id.0 > 1).map(|one| one.id),
+        _ => None,
+    });
+    run.engine.send(Command::Show(View::AllInboxes));
+    run.rows(4);
+    run.engine.send(Command::RemoveAccount(id));
+    run.rows(2);
+    drop(run);
+    let store = setup.store();
+    assert!(store.login(id).unwrap().is_none());
+    assert!(store.servers(id).unwrap().is_none());
+    // The other account still needs its own.
+    assert_eq!(store.settings().unwrap().pinned_certificates, [old]);
+}
