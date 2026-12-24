@@ -1,6 +1,6 @@
 use gpui::{
     Context, InteractiveElement, IntoElement, ParentElement, Role, StatefulInteractiveElement,
-    Styled, div,
+    Styled, Window, div,
 };
 use gpui_component::h_flex;
 
@@ -32,9 +32,14 @@ impl Shell {
     }
 
     /// Says what just happened and takes it back on a click.
-    pub(super) fn undo_pill(&self, cx: &Context<Self>) -> Option<impl IntoElement + use<>> {
+    pub(super) fn undo_pill(
+        &self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<impl IntoElement + use<>> {
         let look = *cx.look();
-        let what = self.model.read(cx).undoable.clone()?;
+        let what = self.model.read(cx).undoable.clone();
+        let (what, part) = motion::staying("undo-pill-here", what, window, cx)?;
         Some(
             h_flex()
                 .absolute()
@@ -43,7 +48,7 @@ impl Shell {
                 .left_0()
                 .right_0()
                 .justify_center()
-                .child(motion::open(
+                .child(motion::risen(
                     h_flex()
                         .id("undo-pill")
                         .role(Role::Status)
@@ -77,7 +82,7 @@ impl Shell {
                                 })
                                 .child("Undo"),
                         ),
-                    "undo-pill-opens",
+                    part,
                 )),
         )
     }

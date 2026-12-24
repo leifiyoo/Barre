@@ -4,8 +4,8 @@
 use std::time::Duration;
 
 use gpui::{
-    Animation, AnimationElement, AnimationExt, App, ElementId, IntoElement, Pixels, Styled, Window,
-    px,
+    Animation, AnimationElement, AnimationExt, App, ElementId, IntoElement, ParentElement, Pixels,
+    Styled, Window, div, px,
 };
 use gpui_base::animation::cubic_bezier;
 use gpui_base::motion::{Spring, spring};
@@ -32,6 +32,15 @@ pub fn surface(id: impl Into<ElementId>, here: bool, window: &mut Window, cx: &m
     spring(id.into(), target, SURFACE, window, cx).clamp(0.0, 1.0)
 }
 
+/// The size of an icon that was just chosen: it swells for a moment.
+pub fn pop(id: impl Into<ElementId>, chosen: bool, window: &mut Window, cx: &mut App) -> f32 {
+    let part = surface(id, chosen, window, cx);
+    match chosen {
+        true => 1.0 + 0.8 * part * (1.0 - part),
+        false => 1.0,
+    }
+}
+
 /// Between two sizes or places.
 pub fn between(from: Pixels, to: Pixels, part: f32) -> Pixels {
     from + (to - from) * part
@@ -44,6 +53,11 @@ fn curve(duration: Duration) -> Animation {
 /// For something that takes the place of what is there.
 pub fn fade_in() -> Animation {
     curve(OPEN)
+}
+
+/// A picture may take its time, nobody waits for it.
+pub fn scene_in() -> Animation {
+    curve(OPEN * 2)
 }
 
 /// Fades in and rises a little. `id` has to change for it to run again.
@@ -85,7 +99,7 @@ pub fn arrive<E: Styled + IntoElement + 'static>(
     })
 }
 
-/// Moves up from `distance` below to its place.
+/// From `distance` below to its place, or from above if that is negative.
 pub fn glide<E: Styled + IntoElement + 'static>(
     element: E,
     id: impl Into<ElementId>,
@@ -94,4 +108,86 @@ pub fn glide<E: Styled + IntoElement + 'static>(
     element.with_animation(id, curve(SWAP), move |element, part| {
         element.relative().top(distance * (1.0 - part))
     })
+}
+
+/// Between one row and the next.
+const STEP: Duration = Duration::from_millis(16);
+
+/// How long it takes until `count` rows are there.
+pub fn in_turn_for(count: usize) -> Duration {
+    STEP * u32::try_from(count).unwrap_or(0) + SWAP
+}
+
+/// One of several that come in one after the other.
+pub fn in_turn<E: Styled + IntoElement + 'static>(
+    element: E,
+    id: impl Into<ElementId>,
+    place: usize,
+) -> AnimationElement<E> {
+    let all = in_turn_for(place);
+    let wait = 1.0 - SWAP.as_secs_f32() / all.as_secs_f32();
+    element.with_animation(id, Animation::new(all), move |element, time| {
+        let part = after(wait, time);
+        element
+            .relative()
+            .top(px(12.0 * (1.0 - part)))
+            .opacity(part)
+    })
+}
+
+/// A pill at the foot of the window, on its way in or out.
+pub fn risen(element: impl IntoElement, part: f32) -> impl IntoElement {
+    div()
+        .relative()
+        .top(px(12.0 * (1.0 - part)))
+        .opacity(part)
+        .child(element)
+}
+
+/// Shows only what takes longer than a moment.
+pub fn later<E: Styled + IntoElement + 'static>(
+    element: E,
+    id: impl Into<ElementId>,
+) -> AnimationElement<E> {
+    element.with_animation(id, Animation::new(OPEN), |element, time| {
+        element.opacity(after(0.5, time))
+    })
+}
+
+/// Waits for a part of the time, and slows down at the end.
+fn after(wait: f32, time: f32) -> f32 {
+    let left = 1.0 - ((time - wait) / (1.0 - wait)).clamp(0.0, 1.0);
+    1.0 - left * left * left
+}
+
+/// Keeps what is gone until it has left. Returns it with how far it is in. Has to
+/// be called in every frame, also while there is nothing.
+pub fn staying<T: Clone + 'static>(
+    id: &'static str,
+    now: Option<T>,
+    window: &mut Window,
+    cx: &mut App,
+) -> Option<(T, f32)> {
+    let part = surface((id, 0_usize), now.is_some(), window, cx);
+    let last = window.use_keyed_state((id, 1_usize), cx, |_, _| None::<T>);
+    if now.is_some() {
+        last.update(cx, |last, _| last.clone_from(&now));
+    } else if part <= 0.0 {
+        last.update(cx, |last, _| *last = None);
+    }
+    let shown = now.or_else(|| last.read(cx).clone())?;
+    (part > 0.0).then_some((shown, part))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_wait_ends_in_place() {
+        assert_eq!(after(0.5, 0.0), 0.0);
+        assert_eq!(after(0.5, 0.5), 0.0);
+        assert_eq!(after(0.5, 1.0), 1.0);
+        assert_eq!(after(0.0, 1.0), 1.0);
+    }
 }

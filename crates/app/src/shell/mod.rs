@@ -202,7 +202,7 @@ impl Shell {
             list.narrow = if alone { 1.0 } else { part };
         });
         let covered = alone && part >= 1.0;
-        let undo = self.undo_pill(cx);
+        let undo = self.undo_pill(window, cx);
         let rail = (!covered).then(|| self.rail(window, cx));
         div()
             .size_full()
@@ -363,6 +363,6 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_install_update))
             .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
-            .children(self.error_pill(cx))
+            .children(self.error_pill(window, cx))
     }
 }

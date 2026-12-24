@@ -2,6 +2,7 @@
 
 use std::time::Duration;
 
+use gpui::prelude::FluentBuilder;
 use gpui::{
     Context, InteractiveElement, IntoElement, MouseButton, ParentElement, Role,
     StatefulInteractiveElement, Styled, Window, div, px,
@@ -35,10 +36,11 @@ impl Shell {
     /// All folders, below the title of the list.
     pub(super) fn folder_panel(
         &self,
-        window: &Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<impl IntoElement + use<>> {
-        if !self.folders_open {
+        let part = motion::surface("folders-open", self.folders_open, window, cx);
+        if part <= 0.0 && !self.folders_open {
             return None;
         }
         let look = *cx.look();
@@ -49,8 +51,10 @@ impl Shell {
         let around = div()
             .absolute()
             .inset_0()
-            .occlude()
-            .on_mouse_down(MouseButton::Left, close);
+            // On its way out it is in nobody's way.
+            .when(self.folders_open, |around| {
+                around.occlude().on_mouse_down(MouseButton::Left, close)
+            });
         let panel = div()
             .id("folder-panel")
             .debug_selector(|| "folder-panel".into())
@@ -68,15 +72,20 @@ impl Shell {
         let place = div()
             .absolute()
             .left(sidebar_width(window, cx) + px(GAP))
-            .top(look.size(BAR - 4.0) + px(GAP))
+            // Comes out from below the title.
+            .top(look.size(BAR - 4.0) + px(GAP) - px(10.0 * (1.0 - part)))
             .bottom(px(GAP))
             .flex()
             .items_start()
             .child(panel);
-        Some(motion::swap(
-            div().absolute().inset_0().child(around).child(place),
-            "folders-open",
-        ))
+        Some(
+            div()
+                .absolute()
+                .inset_0()
+                .opacity(part)
+                .child(around)
+                .child(place),
+        )
     }
 
     pub(super) fn start_error_timer(&mut self, cx: &mut Context<Self>) {
@@ -97,14 +106,20 @@ impl Shell {
     }
 
     /// Something went wrong, or worked, that belongs to no place on screen.
-    pub(super) fn error_pill(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
+    pub(super) fn error_pill(
+        &self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<impl IntoElement + use<>> {
         if self.lock.is_some() {
             return None;
         }
         let look = *cx.look();
         let model = self.model.read(cx);
         let failed = model.error.is_some();
-        let text = one_line(model.error.as_ref().or(model.news.as_ref())?);
+        let text = model.error.as_ref().or(model.news.as_ref());
+        let now = text.map(|text| (one_line(text), failed));
+        let ((text, failed), part) = motion::staying("error-pill-here", now, window, cx)?;
         let hide = icon_button("hide-error", IconName::Close, "Close")
             .small()
             .on_click(cx.listener(|this, _, _, cx| this.hide_error(cx)));
@@ -141,7 +156,7 @@ impl Shell {
             .right_0()
             .px_4()
             .justify_center();
-        Some(place.child(motion::open(pill, "error-pill-opens")))
+        Some(place.child(motion::risen(pill, part)))
     }
 }
 
