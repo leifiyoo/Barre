@@ -90,7 +90,7 @@ impl Shell {
             }
             _ => {}
         }
-        if let Event::Notice(Notice::Error(_)) = &event {
+        if let Event::Notice(Notice::Error(_) | Notice::Done(_)) = &event {
             self.start_error_timer(cx);
         }
         self.model.update(cx, |model, cx| {

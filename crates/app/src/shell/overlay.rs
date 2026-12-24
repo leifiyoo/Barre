@@ -77,23 +77,31 @@ impl Shell {
 
     pub(super) fn hide_error(&mut self, cx: &mut Context<Self>) {
         self.error_timer = None;
-        self.model.update(cx, |model, _| model.error = None);
+        self.model.update(cx, |model, _| {
+            model.error = None;
+            model.news = None;
+        });
         cx.notify();
     }
 
-    /// Something went wrong that belongs to no place on screen.
+    /// Something went wrong, or worked, that belongs to no place on screen.
     pub(super) fn error_pill(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
         if self.lock.is_some() {
             return None;
         }
         let look = *cx.look();
-        let text = one_line(self.model.read(cx).error.as_ref()?);
+        let model = self.model.read(cx);
+        let failed = model.error.is_some();
+        let text = one_line(model.error.as_ref().or(model.news.as_ref())?);
         let hide = icon_button("hide-error", IconName::Close, "Close")
             .small()
             .on_click(cx.listener(|this, _, _, cx| this.hide_error(cx)));
         let pill = h_flex()
             .id("error-pill")
-            .role(Role::Alert)
+            .role(match failed {
+                true => Role::Alert,
+                false => Role::Status,
+            })
             .aria_label(text.clone())
             .occlude()
             .max_w(look.size(440.0))
@@ -104,7 +112,10 @@ impl Shell {
             .rounded(look.size(16.0))
             .bg(look.sidebar)
             .text_size(look.text())
-            .text_color(look.negative)
+            .text_color(match failed {
+                true => look.negative,
+                false => look.ink,
+            })
             .child(div().flex_1().min_w_0().child(text))
             .child(hide);
         // Above the place of the undo pill, which may be there too.

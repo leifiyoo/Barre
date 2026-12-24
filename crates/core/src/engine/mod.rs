@@ -16,13 +16,16 @@ mod listen;
 mod live;
 mod open;
 mod outbox;
+mod pictures;
 mod report;
 mod restart;
 mod run;
+mod senders;
 mod start;
 #[cfg(test)]
 mod tests;
 mod tokens;
+mod unsubscribe;
 mod vaults;
 mod view;
 
@@ -65,7 +68,7 @@ impl MailEngine {
     /// Returns at once. The database is opened behind the window.
     pub fn start(places: Places, secrets: Arc<dyn SecretStore>) -> io::Result<Self> {
         let reader = Arc::new(Worker::new(places.worker));
-        Self::start_with(places.data, secrets, reader, OverTls)
+        Self::start_with(places.data, secrets, reader, OverTls::default())
     }
 
     fn start_with(

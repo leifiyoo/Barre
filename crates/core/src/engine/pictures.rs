@@ -1,0 +1,152 @@
+//! Pictures that lie on a server of the sender. Getting one tells them that the
+//! mail was opened, so it takes a click or a sender that the user trusts.
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use barre_mime::{Block, ImageRef, Message};
+use tokio::sync::Notify;
+use tokio::task::JoinSet;
+
+use super::connect::Connect;
+use super::open::{MOST_PICTURES, Opening, visit};
+use super::run::Core;
+use crate::protocol::{Event, MessageId, Notice, RemoteImages, Settings};
+use crate::store::MessageFacts;
+
+/// Pictures that are fetched at the same time, for all messages together.
+pub(super) const MOST_FETCHED: usize = 4;
+/// For all pictures of one message.
+const LARGEST_SUM: u64 = 50 * 1024 * 1024;
+
+impl<C: Connect> Core<C> {
+    /// Lets the task that opened the message go on.
+    pub fn load_images(&self, id: MessageId) {
+        if self.open == Some(id) && self.settings.remote_images != RemoteImages::Never {
+            self.wanted.notify_one();
+        }
+    }
+}
+
+/// Whether the pictures come without a click.
+pub(super) fn load_at_once(
+    settings: &Settings,
+    message: &Message,
+    facts: &MessageFacts,
+    trusted: bool,
+) -> bool {
+    // Anybody can write the address of a trusted sender into a mail.
+    let honest = !message.headers.auth.failed() && !facts.spam;
+    honest
+        && match settings.remote_images {
+            RemoteImages::Always => true,
+            RemoteImages::Ask => trusted,
+            RemoteImages::Never => false,
+        }
+}
+
+pub(super) fn far_pictures(message: &Message) -> Vec<String> {
+    let mut urls = Vec::new();
+    visit(&message.body, &mut |block| {
+        if let Block::Image(ImageRef::Remote { url, .. }) = block
+            && !urls.contains(url)
+            && urls.len() < MOST_PICTURES
+        {
+            urls.push(url.clone());
+        }
+    });
+    urls
+}
+
+impl<C: Connect> Opening<C> {
+    /// Ends with the task that opened the message, so when another one opens.
+    pub(super) async fn show_far_pictures(self: &Arc<Self>, urls: Vec<String>, wanted: &Notify) {
+        if urls.is_empty() {
+            return;
+        }
+        if !self.at_once.load(Ordering::Relaxed) {
+            wanted.notified().await;
+        }
+        let left = Arc::new(AtomicU64::new(LARGEST_SUM));
+        let mut all = JoinSet::new();
+        for url in urls {
+            let (this, left) = (self.clone(), left.clone());
+            all.spawn(async move { this.show_far_picture(url, &left).await });
+        }
+        let mut shown = false;
+        while let Some(one) = all.join_next().await {
+            shown |= one.unwrap_or(false);
+        }
+        if !shown {
+            let why = "The images could not be loaded.";
+            self.emit(Event::Notice(Notice::Error(why.into())));
+        }
+    }
+
+    /// False if it stays an empty frame.
+    async fn show_far_picture(&self, url: String, left: &AtomicU64) -> bool {
+        let bytes = {
+            let Ok(_turn) = self.fetchers.acquire().await else {
+                return false;
+            };
+            if left.load(Ordering::Relaxed) == 0 {
+                return false;
+            }
+            let Ok(bytes) = self.connect.picture(url.clone()).await else {
+                return false;
+            };
+            bytes
+        };
+        let size = bytes.len() as u64;
+        let less = |left: u64| Some(left.saturating_sub(size));
+        let _ = left.try_update(Ordering::Relaxed, Ordering::Relaxed, less);
+        let Ok(turn) = self.turn().await else {
+            return false;
+        };
+        let picture = self.views.run(move |views| {
+            let _turn = turn;
+            Ok(views.reader.image(bytes).ok())
+        });
+        let Ok(Some(picture)) = picture.await else {
+            return false;
+        };
+        self.emit(Event::Image(self.id, url, Arc::new(picture)));
+        true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use barre_mime::Verdict;
+
+    use super::*;
+    use crate::protocol::AccountId;
+
+    #[test]
+    fn trust_does_not_count_for_a_mail_that_somebody_else_wrote() {
+        let settings = |remote_images| Settings {
+            remote_images,
+            ..Settings::default()
+        };
+        let [ask, always, never] =
+            [RemoteImages::Ask, RemoteImages::Always, RemoteImages::Never].map(settings);
+        let mut message = Message::default();
+        let mut facts = MessageFacts {
+            account: AccountId(1),
+            from_name: String::new(),
+            from_address: "mia@example.com".into(),
+            draft: false,
+            spam: false,
+        };
+        assert!(load_at_once(&ask, &message, &facts, true));
+        assert!(!load_at_once(&ask, &message, &facts, false));
+        assert!(load_at_once(&always, &message, &facts, false));
+        assert!(!load_at_once(&never, &message, &facts, true));
+        facts.spam = true;
+        assert!(!load_at_once(&always, &message, &facts, true));
+        facts.spam = false;
+        message.headers.auth.dmarc = Verdict::Fail;
+        assert!(!load_at_once(&ask, &message, &facts, true));
+        assert!(!load_at_once(&always, &message, &facts, true));
+    }
+}

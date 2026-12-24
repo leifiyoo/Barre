@@ -1,6 +1,6 @@
 use barre_net::{
     Discovered, ImapSession, Login, MailSession, NetError, OAuthError, OAuthProvider, Security,
-    SendError, Server, Service, Tokens,
+    SendError, Server, Service, StrangerError, Strangers, Tokens,
 };
 use secrecy::SecretString;
 
@@ -58,10 +58,18 @@ pub(super) trait Connect: Clone + Send + Sync + 'static {
         service: Service,
         refresh: SecretString,
     ) -> impl Future<Output = Result<(), OAuthError>> + Send;
+
+    /// Gets a picture that a mail names.
+    fn picture(&self, url: String) -> impl Future<Output = Result<Vec<u8>, StrangerError>> + Send;
+
+    /// Leaves a mailing list at an address that a mail names.
+    fn one_click(&self, url: String) -> impl Future<Output = Result<(), StrangerError>> + Send;
 }
 
-#[derive(Clone)]
-pub(super) struct OverTls;
+#[derive(Clone, Default)]
+pub(super) struct OverTls {
+    strangers: Strangers,
+}
 
 impl Connect for OverTls {
     type Session = ImapSession;
@@ -109,6 +117,18 @@ impl Connect for OverTls {
     async fn revoke(&self, service: Service, refresh: SecretString) -> Result<(), OAuthError> {
         let provider = OAuthProvider::of(service).ok_or(OAuthError::NotOffered)?;
         barre_net::revoke(&provider, &refresh).await
+    }
+
+    async fn picture(&self, url: String) -> Result<Vec<u8>, StrangerError> {
+        let web = self.strangers.clone();
+        let got = tokio::task::spawn_blocking(move || web.picture(&url)).await;
+        got.unwrap_or(Err(StrangerError::Unreachable))
+    }
+
+    async fn one_click(&self, url: String) -> Result<(), StrangerError> {
+        let web = self.strangers.clone();
+        let done = tokio::task::spawn_blocking(move || web.one_click(&url)).await;
+        done.unwrap_or(Err(StrangerError::Unreachable))
     }
 }
 

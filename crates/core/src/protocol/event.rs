@@ -217,6 +217,8 @@ pub enum Notice {
     CannotUnlock(String),
     /// A sentence for the user.
     Error(String),
+    /// The same about something that worked.
+    Done(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

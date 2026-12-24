@@ -6,6 +6,7 @@ mod conversations;
 mod drafts;
 mod find;
 mod live;
+mod mail_web;
 mod outbox;
 mod outbox_pins;
 mod to_fake;
@@ -90,6 +91,7 @@ impl Setup {
                 found: Arc::default(),
                 asked: Arc::default(),
                 page: Arc::default(),
+                web: Arc::default(),
             },
         }
     }

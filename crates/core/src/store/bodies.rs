@@ -44,6 +44,7 @@ pub struct MessageFacts {
     pub from_address: String,
     /// The user can go on writing it.
     pub draft: bool,
+    pub spam: bool,
 }
 
 const LOCATION: &str = "SELECT p.message, f.id, f.account, f.path, p.uid, m.size
@@ -167,7 +168,9 @@ impl Store {
                 EXISTS (SELECT 1 FROM placement p JOIN folder f ON f.id = p.folder
                     WHERE p.message = message.id AND f.role = '\"Drafts\"')
                 OR EXISTS (SELECT 1 FROM outgoing
-                    WHERE message = message.id AND state = 'Failed')
+                    WHERE message = message.id AND state = 'Failed'),
+                EXISTS (SELECT 1 FROM placement p JOIN folder f ON f.id = p.folder
+                    WHERE p.message = message.id AND p.deleted = 0 AND f.role = '\"Spam\"')
             FROM message WHERE id = ?1",
         )?;
         let facts = one.query_row([id.0], |row| {
@@ -176,6 +179,7 @@ impl Store {
                 from_name: row.get(1)?,
                 from_address: row.get(2)?,
                 draft: row.get(3)?,
+                spam: row.get(4)?,
             })
         });
         Ok(facts.optional()?)

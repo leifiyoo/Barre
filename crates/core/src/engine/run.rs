@@ -3,8 +3,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_channel::{Receiver, Sender, unbounded};
-use tokio::sync::Semaphore;
-use tokio::task::{AbortHandle, JoinHandle};
+use tokio::sync::{Notify, Semaphore};
+use tokio::task::{AbortHandle, JoinHandle, JoinSet};
 use tokio::time::{Instant, sleep, sleep_until, timeout};
 
 use super::add::Checking;
@@ -13,6 +13,7 @@ use super::compose::Writing;
 use super::connect::Connect;
 use super::find::Elsewhere;
 use super::open::MOST_READERS;
+use super::pictures::MOST_FETCHED;
 use super::report::Report;
 use super::vaults::Opened;
 use crate::log;
@@ -93,6 +94,11 @@ pub(super) struct Core<C> {
     /// What the window knows about mails that were not sent.
     pub failures: Vec<(MessageId, String)>,
     pub readers: Arc<Semaphore>,
+    pub fetchers: Arc<Semaphore>,
+    /// The user wants the pictures of the open message.
+    pub wanted: Arc<Notify>,
+    /// Mailing lists that are being left.
+    pub leaving: JoinSet<()>,
     /// When to show changes, if there are any.
     refresh_at: Option<Instant>,
     /// How long showing them took the last time.
@@ -143,6 +149,9 @@ impl<C: Connect> Core<C> {
             checks: 0,
             failures: Vec::new(),
             readers: Arc::new(Semaphore::new(MOST_READERS)),
+            fetchers: Arc::new(Semaphore::new(MOST_FETCHED)),
+            wanted: Arc::default(),
+            leaving: JoinSet::new(),
             refresh_at: None,
             effort: Duration::ZERO,
         }

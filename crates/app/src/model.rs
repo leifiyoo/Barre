@@ -61,6 +61,8 @@ pub struct Model {
     pub failures: HashMap<MessageId, String>,
     /// A sentence to show once.
     pub error: Option<String>,
+    /// The same about something that worked. One of both at a time.
+    pub news: Option<String>,
     pub locked: bool,
     pub unlock_failed: Option<UnlockFailed>,
     pub unsaved: Unsaved,
@@ -101,6 +103,7 @@ impl Model {
             offline: false,
             failures: HashMap::new(),
             error: None,
+            news: None,
             locked: false,
             unlock_failed: None,
             unsaved: Unsaved::default(),
@@ -213,7 +216,15 @@ impl Model {
             Notice::CannotUnlock(reason) => {
                 self.unlock_failed = Some(UnlockFailed { reason, wait: 0 });
             }
-            Notice::Error(sentence) => self.error = Some(sentence),
+            Notice::Error(sentence) => {
+                self.error = Some(sentence);
+                self.news = None;
+            }
+            Notice::Done(sentence) => {
+                self.news = Some(sentence);
+                self.error = None;
+                self.news = None;
+            }
         }
     }
 

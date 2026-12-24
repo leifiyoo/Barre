@@ -9,7 +9,10 @@ impl<C: Connect> Core<C> {
     pub async fn hear(&mut self, report: Report) {
         match report {
             Report::Changed => self.refresh_soon(),
-            Report::New(new) => self.announce(new).await,
+            Report::New(new) => {
+                let new = self.sort_out(new).await;
+                self.announce(new).await;
+            }
             Report::Refused(reason) => self.say(reason),
             Report::Checked(number, found) => self.checked(number, *found).await,
             Report::Searched(answer) => self.searched(answer).await,

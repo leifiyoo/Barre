@@ -68,6 +68,7 @@ impl Fake {
             ("Drafts", Some(Role::Drafts)),
             ("Sent", Some(Role::Sent)),
             ("Trash", Some(Role::Trash)),
+            ("Spam", Some(Role::Spam)),
         ] {
             let folder = Folder {
                 role,
