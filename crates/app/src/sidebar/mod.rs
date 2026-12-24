@@ -17,7 +17,7 @@ use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
 use item::Entry;
 pub use item::folder_icon;
-pub use rail::{SPACE, pill, place, rail};
+pub use rail::{Place, SPACE, pill, place, rail};
 
 const WIDTH: f32 = 256.0;
 

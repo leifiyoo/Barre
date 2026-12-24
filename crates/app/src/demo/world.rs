@@ -95,6 +95,7 @@ impl World {
             settings: Settings {
                 check_updates: (state == DemoState::Update).then_some(true),
                 trusted_senders: vec![super::designs::SHOP_ADDRESS.into()],
+                hidden_addresses: super::fixtures::hidden_addresses(),
                 ..Settings::default()
             },
             passphrase: None,

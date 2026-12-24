@@ -42,7 +42,7 @@ use crate::lock::{AutoLock, LockScreen};
 use crate::model::Model;
 use crate::motion;
 use crate::reader::ReaderPane;
-use crate::sidebar;
+use crate::sidebar::{self, Place};
 use crate::theme::ActiveLook;
 use crate::ui::Faces;
 use compose::Writing;
@@ -252,17 +252,21 @@ impl Shell {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let this = cx.weak_entity();
-        let go = move |view: View, window: &mut Window, cx: &mut App| {
+        let go = move |place: Place, window: &mut Window, cx: &mut App| {
             // Fails only when the window is gone.
-            let _ = this.update(cx, |this, cx| {
-                window.focus(&this.focus, cx);
-                this.model.update(cx, |model, cx| {
-                    model.show(view);
-                    cx.notify();
-                });
+            let _ = this.update(cx, |this, cx| match place {
+                Place::Addresses => this.show_addresses(window, cx),
+                Place::Mail(view) => {
+                    this.show_mail(window, cx);
+                    this.model.update(cx, |model, cx| {
+                        model.show(view);
+                        cx.notify();
+                    });
+                }
             });
         };
-        sidebar::rail(&self.model, Rc::new(go), window, cx)
+        let addresses = matches!(self.page, Page::Addresses(..));
+        sidebar::rail(&self.model, addresses, Rc::new(go), window, cx)
     }
 
     /// What lies on the sheet.
@@ -332,6 +336,9 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_write))
             .on_action(cx.listener(Self::on_write_to))
             .on_action(cx.listener(Self::on_settings))
+            .on_action(cx.listener(|this, _: &keys::ShowAddresses, window, cx| {
+                this.show_addresses(window, cx);
+            }))
             .on_action(cx.listener(Self::on_lock))
             .on_action(cx.listener(Self::on_search_all))
             .on_action(cx.listener(|this, _: &keys::Reply, window, cx| {

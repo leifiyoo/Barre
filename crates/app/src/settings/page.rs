@@ -26,7 +26,7 @@ pub fn change(model: &Entity<Model>, cx: &mut App, change: impl FnOnce(&mut Sett
 }
 
 /// The same with a gray line below the title, for what a title cannot say.
-fn row_with_note(
+pub fn row_with_note(
     title: &'static str,
     note: &'static str,
     value: impl IntoElement,

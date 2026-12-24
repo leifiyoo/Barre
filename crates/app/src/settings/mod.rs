@@ -20,7 +20,7 @@ use gpui::{
 use gpui_component::{Sizable, h_flex, v_flex};
 
 pub use lists::{ask_delete_all, ask_passphrase, fingerprint};
-pub use page::{change, picker, quiet};
+pub use page::{change, group, heading, picker, quiet, row_with_note};
 
 use crate::layout::{GAP, has_names, sidebar_width};
 use crate::model::Model;
@@ -32,7 +32,7 @@ use crate::ui::icon_button;
 use accounts::AccountForm;
 
 /// Rows wider than this are hard to follow from title to value.
-const PAGE_WIDTH: f32 = 640.0;
+pub const PAGE_WIDTH: f32 = 640.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {

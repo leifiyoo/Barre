@@ -2,7 +2,9 @@ use barre_core::mime::{
     Address, Attachment, AuthResults, Block, Headers, Link, LinkWarning, Message, Risk, Span,
     Verdict,
 };
-use barre_core::protocol::{Account, AccountId, AccountState, Folder, FolderId, KeepOffline, Role};
+use barre_core::protocol::{
+    Account, AccountId, AccountState, Folder, FolderId, HiddenAddress, KeepOffline, Role, Service,
+};
 
 /// One invented message and where it is.
 #[derive(Clone)]
@@ -31,11 +33,24 @@ pub fn accounts() -> Vec<Account> {
         aliases: Vec::new(),
         keep_offline: KeepOffline::Year,
         only_here: 0,
-        service: None,
+        service: (id == GMAIL).then_some(Service::Google),
         notify: true,
         state: AccountState::Ready,
     })
     .into()
+}
+
+/// What the user gave to a shop and a library.
+pub fn hidden_addresses() -> Vec<HiddenAddress> {
+    let all = [
+        ("Harbor Roastery", "studio+harbor-7kq2@example.com"),
+        ("City Library", "dusty.maples-0q@icloud.example"),
+    ];
+    let made = all.map(|(label, address)| HiddenAddress {
+        address: address.into(),
+        label: label.into(),
+    });
+    made.into()
 }
 
 /// Folder ids are the account id times 10 plus the place in this list.

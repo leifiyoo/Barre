@@ -21,10 +21,12 @@ pub enum Screen {
     Appearance,
     Lock,
     Search,
+    /// Hide My Email.
+    Addresses,
 }
 
 impl Screen {
-    const ALL: [(&str, Self); 9] = [
+    const ALL: [(&str, Self); 10] = [
         ("mail", Self::Mail),
         ("message", Self::Message),
         ("newsletter", Self::Newsletter),
@@ -34,6 +36,7 @@ impl Screen {
         ("appearance", Self::Appearance),
         ("lock", Self::Lock),
         ("search", Self::Search),
+        ("addresses", Self::Addresses),
     ];
 }
 

@@ -105,6 +105,18 @@ impl ListPane {
         cx.notify();
     }
 
+    /// Searches as if the user had typed it.
+    pub fn search_for(&mut self, words: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.start_search(window, cx);
+        if let Some(search) = &self.search {
+            let input = search.input.clone();
+            input.update(cx, |input, cx| {
+                input.set_value(words.to_owned(), window, cx)
+            });
+        }
+        self.look_for(words.to_owned(), cx);
+    }
+
     fn look_for(&mut self, words: String, cx: &mut Context<Self>) {
         let Some(search) = &self.search else { return };
         let view = if words.is_empty() {

@@ -7,6 +7,7 @@ use gpui_base::TextSelection;
 use gpui_component::WindowExt;
 
 use super::{Shell, sheet};
+use crate::addresses::{AddressesPane, MailTo};
 use crate::command::{Chosen, CommandSearch, Target};
 use crate::keys;
 use crate::layout::GAP;
@@ -21,6 +22,8 @@ pub enum Page {
     Mail,
     /// With what listens to it, which ends when the page closes.
     Settings(Entity<SettingsPane>, #[allow(dead_code)] Subscription),
+    /// Beside the sidebar, like the mail.
+    Addresses(Entity<AddressesPane>, #[allow(dead_code)] Subscription),
     Setup(Entity<Setup>, #[allow(dead_code)] Subscription),
     /// The stored mail cannot be opened.
     Broken {
@@ -40,6 +43,10 @@ impl Shell {
             (Some(lock), _) => lock.clone().into_any_element(),
             (None, Page::Mail) => return self.mail(window, cx),
             (None, Page::Settings(page, _)) => return page.clone().into_any_element(),
+            (None, Page::Addresses(page, _)) => {
+                let page = page.clone();
+                return self.beside_sidebar(page, window, cx);
+            }
             (None, Page::Setup(page, _)) => page.clone().into_any_element(),
             (None, Page::Broken { reason, trying }) => Self::broken(reason, *trying, cx),
         };
@@ -48,6 +55,53 @@ impl Shell {
             .p(px(GAP))
             .child(sheet(cx).child(alone))
             .into_any_element()
+    }
+
+    fn beside_sidebar(
+        &self,
+        page: impl IntoElement,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let sheet = sheet(cx).child(page);
+        div()
+            .size_full()
+            .flex()
+            .child(self.rail(window, cx))
+            .child(
+                div()
+                    .h_full()
+                    .flex_1()
+                    .min_w_0()
+                    .py(px(GAP))
+                    .pr(px(GAP))
+                    .child(sheet),
+            )
+            .into_any_element()
+    }
+
+    /// Whether nothing is lost when another page takes the place of this one.
+    fn can_leave(&self) -> bool {
+        self.lock.is_none() && matches!(self.page, Page::Mail | Page::Addresses(..))
+    }
+
+    pub(super) fn show_addresses(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.can_leave() || matches!(self.page, Page::Addresses(..)) {
+            return;
+        }
+        self.folders_open = false;
+        self.put_away_composer(cx);
+        let model = self.model.clone();
+        let page = cx.new(|cx| AddressesPane::new(model, window, cx));
+        let events = cx.subscribe_in(&page, window, |this, _, event: &MailTo, window, cx| {
+            let words = format!("to:{}", event.0);
+            this.show_mail(window, cx);
+            this.list
+                .update(cx, |list, cx| list.search_for(&words, window, cx));
+        });
+        self.page = Page::Addresses(page, events);
+        window.focus(&self.focus, cx);
+        cx.notify();
     }
 
     pub(super) fn show_mail(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -87,7 +141,7 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.shows_mail() {
+        if self.can_leave() {
             self.folders_open = false;
             self.put_away_composer(cx);
             self.open_settings(Section::Accounts, window, cx);
@@ -153,6 +207,7 @@ impl Shell {
                 let page = page.clone();
                 page.update(cx, |page, cx| page.back(cx));
             }
+            Page::Addresses(..) => self.show_mail(window, cx),
             Page::Broken { .. } => {}
         }
         true
@@ -239,9 +294,11 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if !self.shows_mail() || window.has_active_dialog(cx) {
+        if !self.can_leave() || window.has_active_dialog(cx) {
             return;
         }
+        // What is found belongs to the mail.
+        self.show_mail(window, cx);
         let model = self.model.clone();
         let search = cx.new(|cx| CommandSearch::new(model, window, cx));
         self.search = Some(

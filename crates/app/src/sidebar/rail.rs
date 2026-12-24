@@ -24,11 +24,20 @@ const HEIGHT: f32 = 36.0;
 /// Between two places.
 pub const SPACE: f32 = 4.0;
 
-pub type Go = Rc<dyn Fn(View, &mut Window, &mut App)>;
+/// What a place in the sidebar shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Place {
+    Mail(View),
+    /// The addresses that the user gives out.
+    Addresses,
+}
 
-/// `go` shows a view.
+pub type Go = Rc<dyn Fn(Place, &mut Window, &mut App)>;
+
+/// `go` shows a place. While the addresses are on screen, no view is chosen.
 pub fn rail(
     model: &Entity<Model>,
+    shows_addresses: bool,
     go: Go,
     window: &mut Window,
     cx: &mut App,
@@ -39,16 +48,30 @@ pub fn rail(
     let unread = data.unread();
     let update = data.update.version();
     let places = [
-        (View::AllInboxes, "Inbox", IconName::Tray, unread),
-        (View::Flagged, "Flagged", IconName::Flag, 0),
-        (View::AllDrafts, "Drafts", IconName::Drafts, 0),
-        (View::AllSent, "Sent", IconName::Sent, 0),
-        (View::AllArchived, "Archive", IconName::Archive, 0),
+        (
+            Place::Mail(View::AllInboxes),
+            "Inbox",
+            IconName::Tray,
+            unread,
+        ),
+        (Place::Mail(View::Flagged), "Flagged", IconName::Flag, 0),
+        (Place::Mail(View::AllDrafts), "Drafts", IconName::Drafts, 0),
+        (Place::Mail(View::AllSent), "Sent", IconName::Sent, 0),
+        (
+            Place::Mail(View::AllArchived),
+            "Archive",
+            IconName::Archive,
+            0,
+        ),
+        (Place::Addresses, "Hide My Email", IconName::At, 0),
     ];
-    let view_now = data.view.clone();
-    let chosen = places.iter().position(|(view, ..)| view_now == *view);
-    let views = places.map(|(view, name, icon, unread)| {
-        let active = view_now == view;
+    let now = match shows_addresses {
+        true => Place::Addresses,
+        false => Place::Mail(data.view.clone()),
+    };
+    let chosen = places.iter().position(|(goal, ..)| now == *goal);
+    let views = places.map(|(goal, name, icon, unread)| {
+        let active = now == goal;
         let count = unread_label(unread);
         let spoken = match &count {
             Some(count) => format!("{name}, {count} unread"),
@@ -74,7 +97,7 @@ pub fn rail(
                 Some(_) => item.child(dot(cx)),
                 None => item,
             })
-            .on_click(move |_, window, cx| go(view.clone(), window, cx))
+            .on_click(move |_, window, cx| go(goal.clone(), window, cx))
     });
     let update = update.map(|version| {
         let name = format!("Update to {version}");

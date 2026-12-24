@@ -202,6 +202,7 @@ impl Shell {
             Screen::Composer => self.on_write(&keys::Write, window, cx),
             Screen::Appearance => self.open_settings(Section::Appearance, window, cx),
             Screen::Settings => self.open_settings(Section::Accounts, window, cx),
+            Screen::Addresses => self.show_addresses(window, cx),
             Screen::Setup => self.open_setup(window, cx),
             Screen::Search => self.on_search_all(&keys::SearchAll, window, cx),
             Screen::Lock => self.model.read(cx).send(Command::Lock),

@@ -21,6 +21,7 @@ actions!(
         Send,
         Undo,
         OpenSettings,
+        ShowAddresses,
         ShowUpdate,
         InstallUpdate,
         Lock,
