@@ -17,6 +17,7 @@ blitz-dom = { version = "=0.3.0-beta.8", default-features = false, features = ["
 blitz-html = { version = "=0.3.0-beta.8", default-features = false }
 blitz-paint = { version = "=0.3.0-beta.8", default-features = false }
 blitz-traits = { version = "=0.3.0-beta.8", default-features = false }
+hayro = "0.10.0"
 parley = { version = "0.14.0", default-features = false, features = ["std"] }
 serde = { version = "1.0.230", features = ["derive"] }
 # For the values of `display`. The renderer has the same version.
