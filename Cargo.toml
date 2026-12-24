@@ -12,6 +12,7 @@ publish = false
 [workspace.dependencies]
 barre-core = { path = "crates/core" }
 barre-mime = { path = "crates/mime" }
+barre-page = { path = "crates/page" }
 barre-net = { path = "crates/net" }
 barre-platform = { path = "crates/platform" }
 barre-worker = { path = "crates/worker" }
@@ -43,4 +44,53 @@ opt-level = 3
 opt-level = 3
 
 [profile.dev.package.blake2]
+opt-level = 3
+
+# They draw a mail. Without this it takes a second instead of 50 ms.
+[profile.dev.package.blitz-dom]
+opt-level = 3
+
+[profile.dev.package.blitz-html]
+opt-level = 3
+
+[profile.dev.package.blitz-paint]
+opt-level = 3
+
+[profile.dev.package.stylo]
+opt-level = 3
+
+[profile.dev.package.taffy]
+opt-level = 3
+
+[profile.dev.package.parley]
+opt-level = 3
+
+[profile.dev.package.fontique]
+opt-level = 3
+
+[profile.dev.package.harfrust]
+opt-level = 3
+
+[profile.dev.package.skrifa]
+opt-level = 3
+
+[profile.dev.package.vello_common]
+opt-level = 3
+
+[profile.dev.package.vello_cpu]
+opt-level = 3
+
+[profile.dev.package.anyrender_vello_cpu]
+opt-level = 3
+
+[profile.dev.package.image]
+opt-level = 3
+
+[profile.dev.package.png]
+opt-level = 3
+
+[profile.dev.package.fdeflate]
+opt-level = 3
+
+[profile.dev.package.zune-jpeg]
 opt-level = 3

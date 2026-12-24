@@ -1,0 +1,200 @@
+//! The renderer with mails that want something from it.
+
+use std::collections::HashMap;
+
+use barre_mime::{LinkWarning, Page};
+use barre_page::{Look, PageError, draw};
+
+const LOOK: Look = Look {
+    width: 600.0,
+    scale: 1.0,
+    strip_tracking: true,
+};
+
+fn page(html: &str) -> Page {
+    let drawn = draw(html, HashMap::new(), LOOK);
+    let page = drawn.unwrap_or_else(|error| panic!("{html}: {error}"));
+    let bitmap = &page.bitmap;
+    assert_eq!(
+        bitmap.rgba.len(),
+        (bitmap.width * bitmap.height * 4) as usize
+    );
+    page
+}
+
+fn color(page: &Page, x: u32, y: u32) -> [u8; 3] {
+    let start = ((y * page.bitmap.width + x) * 4) as usize;
+    let [red, green, blue] = page.bitmap.rgba[start..start + 3] else {
+        panic!("outside of the page");
+    };
+    [red, green, blue]
+}
+
+fn picture(width: u32, height: u32) -> Vec<u8> {
+    let red = image::RgbaImage::from_pixel(width, height, image::Rgba([255, 0, 0, 255]));
+    let mut file = std::io::Cursor::new(Vec::new());
+    assert!(red.write_to(&mut file, image::ImageFormat::Png).is_ok());
+    file.into_inner()
+}
+
+#[test]
+fn colors_and_sizes_are_those_of_the_mail() {
+    let page = page(
+        "<body style='margin:0;background:#00FF00'><div style='height:50px;width:300px;background:#0000FF'></div><div style='height:50px'></div>",
+    );
+    assert_eq!((page.width, page.height), (600.0, 100.0));
+    assert_eq!(color(&page, 10, 10), [0, 0, 255]);
+    assert_eq!(color(&page, 400, 10), [0, 255, 0]);
+    assert_eq!(color(&page, 10, 90), [0, 255, 0]);
+}
+
+#[test]
+fn a_page_without_a_color_is_white() {
+    assert_eq!(color(&page("<p>Hello</p>"), 599, 0), [255, 255, 255]);
+}
+
+#[test]
+fn a_picture_is_shown_if_it_is_here_and_named_if_not() {
+    let html = "<body style='margin:0'><img src='https://a.example/a.png' width='100' height='40'>";
+    let without = page(html);
+    assert_eq!(without.missing, ["https://a.example/a.png"]);
+    assert_eq!(color(&without, 50, 20), [0xED, 0xED, 0xED]);
+    let files = HashMap::from([("https://a.example/a.png".to_owned(), picture(10, 4))]);
+    let with = draw(html, files, LOOK).unwrap();
+    assert!(with.missing.is_empty());
+    assert_eq!(color(&with, 50, 20), [255, 0, 0]);
+}
+
+#[test]
+fn a_background_is_asked_for_too() {
+    let page = page("<div style=\"height:40px;background:url('https://a.example/b.png')\">x</div>");
+    assert_eq!(page.missing, ["https://a.example/b.png"]);
+}
+
+#[test]
+fn nobody_hears_of_pictures_that_only_report() {
+    let page = page(
+        "<p>Hi</p><img src='https://t.example/1' width=1 height=1>
+        <img src='https://t.example/2' style='width:1px'>
+        <div style='display:none'><img src='https://t.example/3'></div>
+        <img src='file:///C:/Windows/win.ini'><img src='//server/share/x.png'>",
+    );
+    assert_eq!(page.missing, Vec::<String>::new());
+}
+
+#[test]
+fn a_damaged_picture_leaves_the_rest() {
+    let files = HashMap::from([
+        ("part:1".to_owned(), vec![1, 2, 3]),
+        ("part:2".to_owned(), Vec::new()),
+    ]);
+    let html = "<img src='part:1'><img src='part:2'><p>Text</p>";
+    assert!(draw(html, files, LOOK).unwrap().height > 10.0);
+}
+
+#[test]
+fn a_large_picture_is_made_smaller() {
+    let files = HashMap::from([("part:1".to_owned(), picture(3_000, 2_000))]);
+    let html = "<body style='margin:0'><img src='part:1' style='width:300px'>";
+    let page = draw(html, files, LOOK).unwrap();
+    assert_eq!(color(&page, 150, 100), [255, 0, 0]);
+}
+
+#[test]
+fn links_have_a_place_and_are_judged() {
+    let page = page(
+        "<body style='margin:0'><a href='https://evil.example/?utm_source=a' style='display:block;height:30px'>paypal.com</a>
+        <a href='https://shop.example/'><table><tr><td>Shop</td></tr></table></a>
+        <a href='javascript:alert(1)'>x</a><a href='https://hidden.example' style='display:none'>x</a>",
+    );
+    let [bad, good] = page.links.as_slice() else {
+        panic!("{:?}", page.links);
+    };
+    assert_eq!(
+        (bad.x, bad.y, bad.width, bad.height),
+        (0.0, 0.0, 600.0, 30.0)
+    );
+    assert_eq!(bad.link.url, "https://evil.example/");
+    assert_eq!(bad.link.warning, Some(LinkWarning::TextNamesOtherHost));
+    assert_eq!((good.text.as_str(), good.link.warning), ("Shop", None));
+    assert!(good.width > 1.0 && good.height > 1.0);
+}
+
+#[test]
+fn a_style_sheet_cannot_add_text_or_cover_a_link() {
+    let page = page(
+        "<style>a::after{content:'paypal.com';display:block;height:500px}
+        .over{position:fixed;top:0;left:0;height:20px}</style>
+        <body style='margin:0'><a href='https://a.example'>x</a><div class=over>y</div>",
+    );
+    assert!(page.height < 100.0, "{}", page.height);
+}
+
+#[test]
+fn columns_share_the_width_as_the_mail_asks() {
+    let cell =
+        |color: &str, word: &str| format!("<td width='33%' bgcolor={color} height=20>{word}</td>");
+    let cells = cell("red", "a") + &cell("lime", &"long ".repeat(30)) + &cell("blue", "b");
+    let page = page(&format!(
+        "<body style='margin:0'><table width='100%' cellspacing=0 cellpadding=0><tr>{cells}</table>"
+    ));
+    assert_eq!(color(&page, 190, 3), [255, 0, 0]);
+    assert_eq!(color(&page, 410, 3), [0, 0, 255]);
+}
+
+#[test]
+fn a_wide_mail_gets_smaller() {
+    let page = page("<table width=1000 bgcolor=blue><tr><td>Hello</td></tr></table>");
+    assert!(page.width >= 1000.0, "{}", page.width);
+    assert!(page.bitmap.width <= 600, "{}", page.bitmap.width);
+}
+
+#[test]
+fn a_long_mail_is_less_sharp_and_a_huge_one_is_refused() {
+    let look = Look { scale: 2.0, ..LOOK };
+    let of = |height: u32| {
+        let html = format!("<body style='margin:0'><div style='height:{height}px'>x</div>");
+        draw(&html, HashMap::new(), look)
+    };
+    let long = of(20_000).unwrap().bitmap;
+    assert!(long.width < 1_200 && long.rgba.len() <= 60_000_000);
+    assert_eq!(of(4_000_000).err(), Some(PageError::TooLong));
+    assert_eq!(draw("", HashMap::new(), look).err(), None);
+}
+
+#[test]
+fn strange_numbers_and_broken_html_do_no_harm() {
+    for html in [
+        "<table width=99999999999 height=-5><tr><td colspan=100000 rowspan=100000>x",
+        "<div style='width:1e30px;height:1e30px;margin:-1e30px'>x</div>",
+        "<div style='font-size:9000px'>x</div>",
+        "<img width=1e9 height=1e9 src='https://a.example/a.png'>",
+        "<a href='https://a.example'><a href='https://b.example'>x",
+        "<style>a{color:</style><style>*{display:none}</style><p>x",
+        "&#x1F600; \u{5B57} \u{0E01} \u{0905} \u{05D0} \u{202E}abc",
+        "<ul><li><ol start=-5><li value=99999999999>x",
+    ] {
+        // Refused is fine. A page that is too large for the pipe is not.
+        if let Ok(page) = draw(html, HashMap::new(), LOOK) {
+            assert!(page.bitmap.rgba.len() <= 60_000_000, "{html}");
+        }
+    }
+    let look = Look {
+        width: f32::NAN,
+        scale: f32::INFINITY,
+        strip_tracking: false,
+    };
+    assert!(draw("<p>x</p>", HashMap::new(), look).is_ok());
+}
+
+/// Such a mail made simpler readers run out of stack.
+#[test]
+fn deep_mails_are_drawn_or_refused() {
+    let inside = std::thread::Builder::new().stack_size(16 * 1024 * 1024);
+    let done = inside.spawn(|| {
+        let deep = "<div>".repeat(400);
+        let tables = "<table><tr><td>".repeat(30);
+        draw(&deep, HashMap::new(), LOOK).is_ok() | draw(&tables, HashMap::new(), LOOK).is_ok()
+    });
+    assert!(done.unwrap().join().is_ok());
+}
