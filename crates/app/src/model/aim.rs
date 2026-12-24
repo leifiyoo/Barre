@@ -56,7 +56,7 @@ impl Model {
     }
 
     /// With the older messages of the conversations that the lines stand for.
-    fn whole(&self, lines: &[MessageId]) -> Vec<MessageId> {
+    pub fn whole(&self, lines: &[MessageId]) -> Vec<MessageId> {
         let mut all = Vec::new();
         for id in lines {
             all.push(*id);

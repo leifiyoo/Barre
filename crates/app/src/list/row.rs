@@ -2,8 +2,9 @@ use barre_core::mime::is_bidi_control;
 use barre_core::protocol::{Density, Row};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, App, Div, FontWeight, InteractiveElement, IntoElement, ParentElement, Pixels, Role,
-    Stateful, StatefulInteractiveElement, Styled, div, px,
+    AnyElement, App, Div, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
+    Pixels, Role, Stateful, StatefulInteractiveElement, Styled, Transformation, Window, div, px,
+    size,
 };
 use gpui_component::{Icon, h_flex};
 
@@ -36,17 +37,20 @@ pub fn row(
     selected: bool,
     (place, total): (usize, usize),
     narrow: f32,
+    window: &mut Window,
     cx: &mut App,
 ) -> Stateful<Div> {
     let look = *cx.look();
+    let marks = marks(row, window, cx);
     let compact = look.density == Density::Compact;
     let text = match compact {
-        true => one_row(row, date, narrow, &look),
-        false => two_rows(row, date, narrow, &look),
+        true => one_row(row, date, marks, narrow, &look),
+        false => two_rows(row, date, marks, narrow, &look),
     };
     let picture = (!compact).then(|| avatar(&row.address, row.proven, look.size(36.0), cx));
     h_flex()
         .id(("message", row.id.0 as u64))
+        .relative()
         .role(Role::ListItem)
         .aria_label(spoken(row, &date_for_ear(row, cx)))
         .aria_selected(selected)
@@ -68,7 +72,7 @@ pub fn row(
         })
 }
 
-fn two_rows(row: &Row, date: String, narrow: f32, look: &Look) -> Div {
+fn two_rows(row: &Row, date: String, marks: Vec<AnyElement>, narrow: f32, look: &Look) -> Div {
     // First down and then to the left, or the subject would cross the sender.
     let down = (narrow * 3.0).min(1.0);
     let left = ((narrow - 0.25) / 0.75).max(0.0);
@@ -89,7 +93,7 @@ fn two_rows(row: &Row, date: String, narrow: f32, look: &Look) -> Div {
         .top(between(20.0, 30.0, down))
         .gap_2()
         .children(words(row, narrow, look))
-        .children(marks(row, look));
+        .children(marks);
     let date = quiet(date, look)
         .absolute()
         .right_0()
@@ -97,13 +101,13 @@ fn two_rows(row: &Row, date: String, narrow: f32, look: &Look) -> Div {
     div().relative().child(from).child(words).child(date)
 }
 
-fn one_row(row: &Row, date: String, narrow: f32, look: &Look) -> Div {
+fn one_row(row: &Row, date: String, marks: Vec<AnyElement>, narrow: f32, look: &Look) -> Div {
     let from = motion::between(look.size(SENDER - 24.0), look.size(104.0), narrow);
     h_flex()
         .gap_2()
         .child(sender(row).w(from).flex_none())
         .children(words(row, narrow, look))
-        .children(marks(row, look))
+        .children(marks)
         .child(quiet(date, look).flex_none())
 }
 
@@ -147,24 +151,37 @@ fn words(row: &Row, narrow: f32, look: &Look) -> impl Iterator<Item = Div> + use
     std::iter::once(subject).chain(preview)
 }
 
-fn marks(row: &Row, look: &Look) -> Vec<AnyElement> {
+/// The flag jumps up when it is set, and the dot shrinks when the mail was read.
+fn marks(row: &Row, window: &mut Window, cx: &mut App) -> Vec<AnyElement> {
+    let look = *cx.look();
+    let mut part = |name, here: bool| {
+        let id = ElementId::from((name, row.id.0 as u64));
+        motion::follow(id, if here { 1.0 } else { 0.0 }, window, cx).max(0.0)
+    };
+    let (flag, dot) = (part("flag", row.flagged), part("dot", row.unread));
     let icon = |icon| {
         Icon::new(icon)
             .size(look.size(13.0))
             .flex_none()
             .text_color(look.ink_secondary)
-            .into_any_element()
     };
     let mut marks = Vec::new();
-    if row.flagged {
-        marks.push(icon(IconName::FlagFill));
+    if flag > 0.01 {
+        let flag = icon(IconName::FlagFill).transform(Transformation::scale(size(flag, flag)));
+        marks.push(flag.into_any_element());
     }
     if row.attachments {
-        marks.push(icon(IconName::Paperclip));
+        marks.push(icon(IconName::Paperclip).into_any_element());
     }
-    if row.unread {
-        let dot = div().size(px(7.0)).flex_none().rounded_full();
-        marks.push(dot.bg(look.accent).into_any_element());
+    if dot > 0.01 {
+        let dot = div()
+            .size(px(7.0 * dot))
+            .flex_none()
+            .rounded_full()
+            .bg(look.accent);
+        // Keeps its room, or the words beside it would tremble.
+        let room = h_flex().size(px(7.0)).flex_none().justify_center();
+        marks.push(room.child(dot).into_any_element());
     }
     marks
 }

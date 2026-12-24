@@ -1,10 +1,12 @@
 //! The message list in the middle pane.
 
+mod change;
 mod date;
+mod empty;
 mod head;
-mod leave;
 mod menu;
 mod pane;
+mod quick;
 mod row;
 mod selection;
 mod servers;
