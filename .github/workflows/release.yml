@@ -1,0 +1,46 @@
+name: Release
+
+# A tag such as v0.2.0 builds the installer and puts it into a draft. The owner
+# signs release.txt at home and publishes, see docs/release.md.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      OPENSSL_SRC_PERL: C:\Strawberry\perl\bin\perl.exe
+      BARRE_UPDATE_ADDRESS: ${{ vars.BARRE_UPDATE_ADDRESS }}
+      BARRE_UPDATE_KEY: ${{ vars.BARRE_UPDATE_KEY }}
+      BARRE_GOOGLE_CLIENT_ID: ${{ vars.BARRE_GOOGLE_CLIENT_ID }}
+      BARRE_GOOGLE_CLIENT_SECRET: ${{ secrets.BARRE_GOOGLE_CLIENT_SECRET }}
+      BARRE_MICROSOFT_CLIENT_ID: ${{ vars.BARRE_MICROSOFT_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: The tag names the version of the program
+        run: |
+          $data = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+          $version = ($data.packages | Where-Object name -eq 'barre').version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "The program is $version." }
+      - run: cargo test --workspace --locked
+      - run: cargo install cargo-about --version 0.9.3 --locked --features cli
+      - run: |
+          choco install nsis -y --no-progress
+          "C:\Program Files (x86)\NSIS" >> $env:GITHUB_PATH
+      - run: .\packaging\build.ps1
+      - name: Put it into a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem dist -File | ForEach-Object FullName
+          gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --draft --generate-notes $files
