@@ -49,9 +49,10 @@ boxes and lines.
   answer goes to another address than the one beside the sender, it shows that
   address. For a draft it says "Continue writing". A newsletter has no
   line, the menu can answer it.
-- A newsletter is drawn the way its sender made it, on a light card. "Show as text"
-  in the menu turns it into plain text that can be selected. Letters between people
-  are always text.
+- A newsletter is drawn the way its sender made it, on a light card. Its
+  text can be marked by dragging, a word with two clicks and a paragraph with three,
+  and copied. A drag over a link does not open it. "Show as text" in the menu turns
+  the mail into plain text. Letters between people are always text.
 - Remote images blocked: one quiet row above the body with "Load images". It says
   that the sender learns of the reading. That they also see the IP address is the
   tooltip of the button, and is read out.

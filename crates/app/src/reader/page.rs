@@ -7,12 +7,15 @@ use barre_core::mime::{PageLink, Place};
 use barre_core::protocol::{Command, ConfirmLinks, Opened, PageSize};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, Bounds, Context, Corners, InteractiveElement, IntoElement, ParentElement, Pixels,
-    Role, StatefulInteractiveElement, Styled, Window, canvas, div, point, px, relative, size,
+    AnyElement, Bounds, Context, Corners, HitboxBehavior, InteractiveElement, IntoElement,
+    ParentElement, Pixels, Role, StatefulInteractiveElement, Styled, Window, canvas, div, point,
+    px, relative, size,
 };
+use gpui_base::TextSelection;
 use gpui_component::tooltip::Tooltip;
 
 use super::menu::{Pointed, Thing};
+use super::page_text::{Frame, PageText};
 use super::{ReaderPane, links};
 use crate::model::{Design, Sheet};
 use crate::theme::ActiveLook;
@@ -23,7 +26,12 @@ const RADIUS: Pixels = px(8.0);
 
 impl ReaderPane {
     /// `None` if the message is to be shown as text.
-    pub(super) fn page(&self, opened: &Opened, cx: &Context<Self>) -> Option<AnyElement> {
+    pub(super) fn page(
+        &mut self,
+        opened: &Opened,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
         let model = self.model.read(cx);
         if model.as_text {
             return None;
@@ -35,6 +43,10 @@ impl ReaderPane {
             Design::None => return None,
         };
         let confirm = model.settings.confirm_links;
+        let known = self.page_text.clone();
+        let marks = known.filter(|text| text.is_of(&sheet.lines));
+        let marks = marks.unwrap_or_else(|| PageText::new(sheet.lines.clone(), window, cx));
+        self.page_text = Some(marks.clone());
         let (width, height) = (sheet.width.max(1.0), sheet.height.max(1.0));
         let text = opened.message.text.clone();
         let places = sheet.links.iter();
@@ -55,8 +67,12 @@ impl ReaderPane {
             .aspect_ratio(width / height)
             .child(
                 canvas(
-                    |_, _, _| {},
-                    move |bounds, (), window, _| paint(&sheet, bounds, window),
+                    |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
+                    move |bounds, hitbox, window, cx| {
+                        paint(&sheet, bounds, window);
+                        let zoom = bounds.size.width.as_f32() / width;
+                        marks.paint(Frame { bounds, zoom }, &hitbox, window, cx);
+                    },
                 )
                 .absolute()
                 .size_full(),
@@ -124,6 +140,10 @@ fn area(
         .on_click(move |_, window, cx| {
             // Another link may lie below this one.
             cx.stop_propagation();
+            // The click only ended a drag over the text.
+            if TextSelection::has_selection(window, cx) {
+                return;
+            }
             links::click(&target, confirm, window, cx);
         })
 }

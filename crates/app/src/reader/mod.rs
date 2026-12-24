@@ -7,12 +7,14 @@ mod conversation;
 mod header;
 mod leaving;
 mod links;
+mod marked;
 mod menu;
 #[cfg(test)]
 mod menu_tests;
 mod page;
 #[cfg(test)]
 mod page_tests;
+mod page_text;
 #[cfg(test)]
 mod preview_tests;
 mod previews;
@@ -35,6 +37,7 @@ use crate::model::Model;
 use crate::motion;
 use crate::theme::ActiveLook;
 use menu::Pointed;
+use page_text::PageText;
 
 /// Longer lines are hard to follow.
 pub const TEXT_WIDTH: f32 = 680.0;
@@ -49,6 +52,8 @@ pub struct ReaderPane {
     shown: Option<MessageId>,
     /// The last size that the engine was told.
     page_size: Option<PageSize>,
+    /// The text on the page that is shown, for marking.
+    page_text: Option<PageText>,
     /// All older messages of the conversation are listed.
     all_older: bool,
     /// Runs while an unread message is open. Another message replaces it.
@@ -73,6 +78,7 @@ impl ReaderPane {
             scroll: ScrollHandle::new(),
             shown: None,
             page_size: None,
+            page_text: None,
             all_older: false,
             mark_read: None,
             saving: None,
@@ -95,6 +101,7 @@ impl ReaderPane {
         self.shown = model.open;
         self.scroll = ScrollHandle::new();
         self.all_older = false;
+        self.page_text = None;
         self.pointed.point(None);
         let unread = model
             .open
@@ -138,7 +145,7 @@ impl Render for ReaderPane {
         let Some(opened) = self.model.read(cx).opened.clone() else {
             return self.nothing_open(cx);
         };
-        let page = self.page(&opened, cx);
+        let page = self.page(&opened, window, cx);
         let width = match page {
             Some(_) => page::PAGE_WIDTH,
             None => TEXT_WIDTH,

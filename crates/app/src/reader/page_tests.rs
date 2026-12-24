@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use barre_core::mime::{Link, LinkWarning, PageLink, Place};
-use gpui::TestAppContext;
+use barre_core::mime::{Link, LinkWarning, PageLetter, PageLine, PageLink, Place};
+use gpui::{Modifiers, MouseButton, MouseDownEvent, TestAppContext, point};
 use gpui_component::WindowExt;
 
 use super::tests::{change, click, open_row};
@@ -31,9 +31,76 @@ fn sheet(warning: Option<LinkWarning>) -> Sheet {
                 warning,
             },
         }],
-        lines: Arc::new([]),
+        lines: Arc::new([
+            line("Two words", 0.0, 20.0),
+            line("below", 0.0, 60.0),
+            line("Shop", 320.0, 120.0),
+        ]),
         incomplete: true,
     }
+}
+
+/// Every letter is 20 wide.
+fn line(text: &str, left: f32, top: f32) -> PageLine {
+    let letters = (0..text.len()).map(|place| PageLetter {
+        bytes: 1,
+        left: left + 20.0 * place as f32,
+        right: left + 20.0 * place as f32 + 20.0,
+    });
+    PageLine {
+        text: text.into(),
+        top,
+        height: 30.0,
+        letters: letters.collect(),
+        goes_on: false,
+    }
+}
+
+#[gpui::test]
+fn the_text_of_a_page_is_marked_and_copied(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let id = open_row(&shell, cx, |_| true);
+    change(&shell, cx, |model| model.add_page(id, Some(sheet(None))));
+    let page = cx.debug_bounds("page").unwrap();
+    let at = |x: f32, y: f32| {
+        let zoom = page.size.width / 600.0;
+        page.origin + point(zoom * x, zoom * y)
+    };
+    let copied = |cx: &mut gpui::VisualTestContext| {
+        cx.run_until_parked();
+        cx.simulate_keystrokes("ctrl-c");
+        cx.read_from_clipboard().and_then(|item| item.text())
+    };
+    let none = Modifiers::default();
+    cx.simulate_mouse_down(at(82.0, 30.0), MouseButton::Left, none);
+    cx.simulate_mouse_move(at(90.0, 70.0), MouseButton::Left, none);
+    cx.simulate_mouse_move(at(62.0, 75.0), MouseButton::Left, none);
+    cx.simulate_mouse_up(at(62.0, 75.0), MouseButton::Left, none);
+    assert_eq!(copied(cx).as_deref(), Some("words\nbel"));
+
+    // Two clicks mark a word.
+    let press = |click_count| MouseDownEvent {
+        button: MouseButton::Left,
+        position: at(100.0, 30.0),
+        modifiers: none,
+        click_count,
+        first_mouse: false,
+    };
+    for count in [1, 2] {
+        cx.simulate_event(press(count));
+        cx.simulate_mouse_up(at(100.0, 30.0), MouseButton::Left, none);
+    }
+    assert_eq!(copied(cx).as_deref(), Some("words"));
+
+    // A drag over the text of a link does not open it.
+    cx.simulate_mouse_down(at(322.0, 135.0), MouseButton::Left, none);
+    cx.simulate_mouse_move(at(340.0, 135.0), MouseButton::Left, none);
+    cx.simulate_mouse_move(at(382.0, 135.0), MouseButton::Left, none);
+    cx.simulate_mouse_up(at(382.0, 135.0), MouseButton::Left, none);
+    assert_eq!(copied(cx).as_deref(), Some("Sho"));
+    assert_eq!(cx.opened_url(), None);
+    cx.simulate_click(at(340.0, 135.0), none);
+    assert_eq!(cx.opened_url().as_deref(), Some("https://example.com/"));
 }
 
 #[gpui::test]

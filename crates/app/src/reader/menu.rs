@@ -116,8 +116,12 @@ impl ReaderPane {
                 _ => menu,
             };
             let selected = TextSelection::selected_text(window, cx).trim().to_owned();
+            let menu = menu.item(
+                item("Copy", IconName::Copy)
+                    .disabled(selected.is_empty())
+                    .on_click(copy(selected)),
+            );
             let menu = if designed {
-                // A picture has no text to select.
                 let this = this.clone();
                 menu.item(
                     item("Show as text", IconName::File).on_click(move |_, _, cx| {
@@ -126,11 +130,7 @@ impl ReaderPane {
                     }),
                 )
             } else {
-                menu.item(
-                    item("Copy", IconName::Copy)
-                        .disabled(selected.is_empty())
-                        .on_click(copy(selected)),
-                )
+                menu
             };
             menu.item(
                 item("Copy all text", IconName::List)
