@@ -60,7 +60,7 @@ Measured on 24 December 2026 with 100,000 invented messages, release build:
 | memory | 180 MB, and flat after opening 2,400 messages |
 
 Not measured: the refresh rate itself, 24 hours of running, and the step from an
-older database with this many messages. Repeat the first four with
+older database with this many messages. Repeat rows 1, 3 and 4 with
 `cargo test --release -p barre-core --lib quality_targets -- --ignored --nocapture`.
 
 ## Providers
@@ -433,12 +433,14 @@ Decided in milestone 9:
   of its own. It needs the internals of the engine.
 - A start shows the 200 newest messages first and reads the rest after that.
 - If the stored mail cannot be opened, a page says why and offers "Try again" and
-  "Delete all data". Damage that shows up later is named in a sentence, and Barre
-  keeps running.
+  "Delete all data". Barre does not lock over this page. Accounts and folders are
+  read before the mail counts as open. Damage that shows up later is named in a
+  sentence, and Barre keeps running.
 - On a full disk Barre says so and removes the half-written file.
 - A contrast theme of Windows replaces the colors of Barre. A change while Barre
   runs counts only if Windows reports new colors.
 - Panes follow the text size: a window counts as smaller by as much as the text is
   larger. At 160 % a window of 1200 px shows two panes.
+- Keys mark messages only while the list is on screen.
 - `J` and `K` move what a screen reader reads, while the window keeps the focus for
   the shortcuts.
