@@ -4,6 +4,7 @@ mod access;
 mod engine;
 mod fixtures;
 mod mails;
+mod moving;
 mod outgoing;
 #[cfg(test)]
 mod tests;

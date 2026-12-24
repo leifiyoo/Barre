@@ -88,7 +88,7 @@ fn open_file(
     folder: &TakenOut,
 ) -> Result<Option<Event>, SyncError> {
     let failed = |why: &str| Some(Event::Notice(Notice::Error(why.to_owned())));
-    let raw = views.files.read(id)?;
+    let raw = views.raw(id)?;
     let message = raw.map(|raw| views.reader.parse(raw, ParseOptions::default()));
     let file = match message {
         Some(Ok(message)) => {
@@ -118,7 +118,7 @@ fn open_file(
 
 /// The error is a sentence.
 fn content(views: &Vault, id: MessageId, part: u32) -> Result<Result<Vec<u8>, String>, SyncError> {
-    let Some(raw) = views.files.read(id)? else {
+    let Some(raw) = views.raw(id)? else {
         return Ok(Err("The message is not on this computer.".into()));
     };
     let taken = views.reader.attachment(raw, part);

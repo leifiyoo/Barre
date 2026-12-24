@@ -7,6 +7,7 @@ mod conversations;
 mod drafts;
 mod find;
 mod live;
+mod mail_file;
 mod mail_web;
 mod outbox;
 mod outbox_pins;

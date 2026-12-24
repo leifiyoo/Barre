@@ -11,6 +11,7 @@ impl<C: Connect> Core<C> {
     pub async fn handle(&mut self, command: Command) {
         match command {
             Command::Show(view) => self.show(view).await,
+            Command::OpenMail(path) => self.open_mail_file(path),
             Command::Open(id) => {
                 self.open_message(id);
                 self.show_conversation().await;

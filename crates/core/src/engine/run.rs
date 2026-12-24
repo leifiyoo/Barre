@@ -81,6 +81,8 @@ pub(super) struct Core<C> {
     pub trouble: Option<String>,
     /// The message in the reader.
     pub open: Option<MessageId>,
+    /// The number of the last mail from a file. They count down.
+    pub mail_files: i64,
     /// The message that is being opened. A newer one replaces it.
     pub opening: Option<JoinHandle<()>>,
     /// The search that waits for the servers.
@@ -146,6 +148,7 @@ impl<C: Connect> Core<C> {
             said_offline: false,
             trouble: None,
             open: None,
+            mail_files: 0,
             opening: None,
             looking: None,
             elsewhere: None,

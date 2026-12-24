@@ -1,6 +1,7 @@
 //! Opens a message: from this computer if it is there, else from the server.
 
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -26,6 +27,16 @@ const NOT_HERE: &str =
 
 impl<C: Connect> Core<C> {
     pub fn open_message(&mut self, id: MessageId) {
+        self.start_opening(id, None);
+    }
+
+    /// Shows a mail that is in no mailbox.
+    pub fn open_mail_file(&mut self, path: PathBuf) {
+        self.mail_files -= 1;
+        self.start_opening(MessageId(self.mail_files), Some(path));
+    }
+
+    fn start_opening(&mut self, id: MessageId, file: Option<PathBuf>) {
         if let Some(before) = self.opening.take() {
             before.abort();
         }
@@ -35,6 +46,7 @@ impl<C: Connect> Core<C> {
         let wanted = self.wanted.clone();
         let opening = Opening {
             id,
+            file,
             connect: self.connect.clone(),
             at_once: AtomicBool::new(false),
             fetchers: self.fetchers.clone(),
@@ -54,20 +66,25 @@ impl<C: Connect> Core<C> {
 
 pub(super) struct Opening<C> {
     pub id: MessageId,
+    pub file: Option<PathBuf>,
     pub connect: C,
     /// The pictures on servers come without a click.
     pub at_once: AtomicBool,
     pub fetchers: Arc<Semaphore>,
     pub views: Arc<Vault>,
     jobs: HashMap<AccountId, Sender<Job>>,
-    settings: Settings,
+    pub settings: Settings,
     events: Sender<Event>,
     readers: Arc<Semaphore>,
 }
 
 impl<C: Connect> Opening<C> {
     async fn run(self: Arc<Self>, wanted: Arc<Notify>) {
-        let failed = match self.open().await {
+        let opened = match &self.file {
+            Some(path) => self.open_file(path.clone()).await,
+            None => self.open().await,
+        };
+        let failed = match opened {
             Ok(Ok(far)) => return self.show_far_pictures(far, &wanted).await,
             Ok(Err(sentence)) => sentence,
             Err(error) => {
@@ -196,15 +213,12 @@ impl<C: Connect> Opening<C> {
     }
 
     /// Pictures inside the mail need no connection, so they are always shown.
-    async fn show_pictures(&self, parts: Vec<u32>) -> Result<(), SyncError> {
+    pub(super) async fn show_pictures(&self, parts: Vec<u32>) -> Result<(), SyncError> {
         if parts.is_empty() {
             return Ok(());
         }
         let id = self.id;
-        let raw = self
-            .views
-            .run(move |views| Ok(views.files.read(id)?))
-            .await?;
+        let raw = self.views.run(move |views| Ok(views.raw(id)?)).await?;
         let Some(raw) = raw.map(Arc::new) else {
             return Ok(());
         };
@@ -234,7 +248,7 @@ fn is_from(message: &Message, name: &str, address: &str) -> bool {
         })
 }
 
-fn pictures_in(message: &Message) -> Vec<u32> {
+pub(super) fn pictures_in(message: &Message) -> Vec<u32> {
     let mut parts = Vec::new();
     visit(&message.body, &mut |block| {
         if let Block::Image(ImageRef::Inline { part }) = block

@@ -50,6 +50,8 @@ pub struct Vault {
     store: Mutex<Store>,
     pub files: MailFiles,
     pub reader: Arc<dyn Reader>,
+    /// The last mail that was opened from a file. It is only in memory.
+    outside: Mutex<Option<(MessageId, Vec<u8>)>>,
 }
 
 impl Vault {
@@ -58,7 +60,22 @@ impl Vault {
             store: Mutex::new(store),
             files,
             reader,
+            outside: Mutex::default(),
         }
+    }
+
+    pub fn keep_outside(&self, id: MessageId, raw: Vec<u8>) {
+        *self.outside.lock().unwrap_or_else(PoisonError::into_inner) = Some((id, raw));
+    }
+
+    /// The whole mail, if it is on this computer.
+    pub fn raw(&self, id: MessageId) -> Result<Option<Vec<u8>>, StoreError> {
+        if !id.is_file() {
+            return self.files.read(id);
+        }
+        let outside = self.outside.lock().unwrap_or_else(PoisonError::into_inner);
+        let found = outside.as_ref().filter(|(known, _)| *known == id);
+        Ok(found.map(|(_, raw)| raw.clone()))
     }
 
     /// A panic elsewhere cannot leave a half done step: SQLite takes it back.

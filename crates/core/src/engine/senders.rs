@@ -17,7 +17,7 @@ impl<C: Connect> Core<C> {
         }
         self.set_settings(settings).await;
         // It may be from them, and then its pictures load now.
-        if let Some(id) = self.open {
+        if let Some(id) = self.open.filter(|id| !id.is_file()) {
             self.open_message(id);
         }
     }
