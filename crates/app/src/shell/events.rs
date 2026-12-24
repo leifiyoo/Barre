@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use barre_core::mime::{Bitmap, Page as Drawn, PageLink, Place};
-use barre_core::protocol::{Command, Engine, Event, Notice, UndoSend};
+use barre_core::protocol::{Asked, Command, Engine, Event, Notice, UndoSend};
 use gpui::{AppContext, Context, RenderImage, Task, Window, WindowBackgroundAppearance};
 use image::{Frame, RgbaImage};
 
@@ -104,7 +104,7 @@ impl Shell {
             Event::Notice(Notice::NotSaved { ticket, reason }) => {
                 self.draft_answered(*ticket, Some(reason), cx);
             }
-
+            Event::Answer(Asked::Text(ticket), answer) => self.helped(*ticket, answer, cx),
             Event::OpenFile(path) if self.lock.is_none() => cx.open_with_system(path),
             Event::OpenBrowser(page) => {
                 if let Page::Setup(setup, _) = &self.page {

@@ -108,6 +108,19 @@ impl Shell {
         }
     }
 
+    /// Claude wrote a text, or did not.
+    pub(super) fn helped(
+        &self,
+        ticket: Ticket,
+        answer: &Result<String, String>,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(open) = &self.writing {
+            open.composer
+                .update(cx, |composer, cx| composer.helped(ticket, answer, cx));
+        }
+    }
+
     /// The engine answered a save.
     pub(super) fn draft_answered(
         &mut self,

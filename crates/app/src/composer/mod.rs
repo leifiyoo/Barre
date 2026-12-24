@@ -6,6 +6,7 @@ mod card;
 mod draft_tests;
 mod fields;
 mod files;
+mod help;
 mod marks;
 mod original;
 mod recipients;
@@ -98,6 +99,8 @@ pub struct Composer {
     before: Vec<SharedString>,
     error: Option<String>,
     phase: Phase,
+    /// Claude is asked for a text.
+    help: Option<help::Help>,
     /// Saves that the engine has not answered yet.
     asked: u32,
     /// Waits for a pause in the writing.
@@ -202,6 +205,7 @@ impl Composer {
             before: Vec::new(),
             error: None,
             phase: Phase::Writing,
+            help: None,
             asked: 0,
             saving: None,
             check: None,
@@ -270,6 +274,7 @@ impl Composer {
 
     /// Closes. What was written goes to the drafts.
     pub fn close(&mut self, cx: &mut Context<Self>) {
+        self.close_help(cx);
         let let_go = self.start.refused && !self.touched(cx);
         self.save(cx);
         self.leave(let_go, cx);

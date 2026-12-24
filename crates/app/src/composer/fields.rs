@@ -154,7 +154,8 @@ impl Composer {
                             .text_color(look.ink_secondary)
                             .on_click(cx.listener(|this, _, _, cx| this.choose_files(cx))),
                     )
-                    .child(self.mark_buttons(cx)),
+                    .child(self.mark_buttons(cx))
+                    .children(self.help_button(cx)),
             )
             .debug_selector(|| "composer-actions".into())
             .child(self.send_button(cx))
@@ -246,6 +247,10 @@ impl Composer {
                             .children(self.file_rows(cx))
                             .children(self.error_line(cx)),
                     )
+                    .children(
+                        self.help_panel(cx)
+                            .map(|panel| div().w_full().flex_none().px_6().child(panel)),
+                    )
                     .child(self.actions(cx).px_6()),
             )
     }
@@ -264,7 +269,11 @@ impl Render for Composer {
         div()
             .key_context("Composer")
             .on_action(cx.listener(|this, _: &keys::Send, _, cx| this.send(cx)))
-            .on_action(cx.listener(|this, _: &keys::Close, _, cx| this.close(cx)))
+            .on_action(cx.listener(|this, _: &keys::Close, _, cx| {
+                if !this.close_help(cx) {
+                    this.close(cx);
+                }
+            }))
             .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| {
                 this.attach(paths.paths().to_vec(), cx);
             }))
