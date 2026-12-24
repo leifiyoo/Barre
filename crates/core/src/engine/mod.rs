@@ -2,7 +2,9 @@
 
 mod account;
 mod accounts;
+mod add;
 mod changes;
+mod check;
 mod commands;
 mod compose;
 mod connect;

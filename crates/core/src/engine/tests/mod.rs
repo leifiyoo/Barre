@@ -1,4 +1,5 @@
 mod accounts;
+mod adding;
 mod changes;
 mod drafts;
 mod outbox;
@@ -9,7 +10,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::time::Instant;
 
-use barre_net::{Login, NetError, SendError, Server};
+use barre_net::{Discovered, Login, NetError, SendError, Server};
 use tempfile::TempDir;
 
 use super::*;
@@ -35,6 +36,9 @@ struct ToFake {
     most: usize,
     users: Arc<Mutex<Vec<String>>>,
     outbox: Arc<Mutex<Outbox>>,
+    /// What the internet knows about a domain, and which ones were asked for.
+    found: Arc<Mutex<Option<Discovered>>>,
+    asked: Arc<Mutex<Vec<String>>>,
 }
 
 #[derive(Default)]
@@ -49,6 +53,8 @@ struct Outbox {
     slow: [Duration; 2],
     users: Vec<String>,
     pins: Vec<Option<[u8; 32]>>,
+    /// Servers that were only checked.
+    checked: Vec<Server>,
 }
 
 /// Counts the connections that are open.
@@ -117,6 +123,19 @@ impl Connect for ToFake {
         outbox.sent.push((to.to_vec(), raw.to_vec()));
         Ok(())
     }
+
+    async fn check_smtp(&self, server: &Server, _: &Login) -> Result<(), SendError> {
+        let [slow, _] = self.outbox.lock().unwrap().slow;
+        tokio::time::sleep(slow).await;
+        let mut outbox = self.outbox.lock().unwrap();
+        outbox.checked.push(server.clone());
+        outbox.refuse.clone().map_or(Ok(()), Err)
+    }
+
+    async fn discover(&self, domain: String) -> Option<Discovered> {
+        self.asked.lock().unwrap().push(domain);
+        self.found.lock().unwrap().clone()
+    }
 }
 
 struct Setup {
@@ -144,6 +163,7 @@ impl Setup {
         };
         let new = NewStoredAccount {
             address: "me@example.com".into(),
+            name: "me@example.com".into(),
             servers: Servers {
                 imap: ServerAddress {
                     user: imap_user.map(ToOwned::to_owned),
@@ -175,6 +195,8 @@ impl Setup {
                 most: usize::MAX,
                 users: Arc::default(),
                 outbox: Arc::default(),
+                found: Arc::default(),
+                asked: Arc::default(),
             },
         }
     }

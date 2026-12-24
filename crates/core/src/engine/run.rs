@@ -8,6 +8,7 @@ use tokio::sync::Semaphore;
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
 
+use super::add::Checking;
 use super::changes::Undo;
 use super::compose::Writing;
 use super::connect::Connect;
@@ -65,6 +66,9 @@ pub(super) struct Core<C> {
     pub opening: Option<JoinHandle<()>>,
     pub undo: Option<Undo>,
     pub writing: Writing,
+    /// The account that the user is adding.
+    pub checking: Option<Checking>,
+    pub checks: u64,
     /// What the window knows about mails that were not sent.
     pub failures: Vec<(MessageId, String)>,
     pub readers: Arc<Semaphore>,
@@ -115,6 +119,8 @@ impl<C: Connect> Core<C> {
             opening: None,
             undo: None,
             writing: Writing::default(),
+            checking: None,
+            checks: 0,
             failures: Vec::new(),
             readers: Arc::new(Semaphore::new(MOST_READERS)),
             refresh_at: None,
@@ -185,6 +191,7 @@ impl<C: Connect> Core<C> {
             Report::Changed => self.refresh_soon(),
             Report::New(new) => self.announce(new).await,
             Report::Refused(reason) => self.say(reason),
+            Report::Checked(number, found) => self.checked(number, *found).await,
             Report::Online(id) => {
                 self.offline.remove(&id);
                 self.tell_offline();

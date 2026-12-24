@@ -165,6 +165,7 @@ impl Model {
             Notice::Sent(_)
             | Notice::NotSent { .. }
             | Notice::TakenBack(_)
+            | Notice::NotAdded(_)
             | Notice::Saved(_)
             | Notice::NotSaved { .. } => {}
             Notice::UnlockFailed => self.unlock_failed = true,

@@ -11,6 +11,8 @@ use crate::protocol::{Account, AccountId, AccountState, KeepOffline, Servers};
 /// What is known when an account is added.
 pub struct NewStoredAccount {
     pub address: String,
+    /// The name in the sidebar.
+    pub name: String,
     pub servers: Servers,
     pub login: StoredLogin,
 }
@@ -31,12 +33,13 @@ impl Store {
         step.execute(
             "INSERT INTO account(
                 address, name, sender_name, signature, aliases, keep_offline, notify, servers, user
-            ) VALUES (?1, ?1, '', '', '[]', ?2, 1, ?3, ?4)",
+            ) VALUES (?1, ?5, '', '', '[]', ?2, 1, ?3, ?4)",
             params![
                 new.address,
                 to_json(&KeepOffline::default())?,
                 to_json(&new.servers)?,
-                user
+                user,
+                new.name
             ],
         )?;
         let id = AccountId(step.last_insert_rowid());

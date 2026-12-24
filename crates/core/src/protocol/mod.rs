@@ -8,7 +8,9 @@ mod event;
 mod settings;
 
 pub use command::{Command, NewAccount, NewLogin, Outgoing, ServerAddress, Servers};
-pub use event::{Account, AccountState, Event, Flag, Folder, Notice, Opened, Role, Row, View};
+pub use event::{
+    Account, AccountState, Event, Flag, Folder, NotAdded, Notice, Opened, Role, Row, View,
+};
 pub use settings::{
     ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, PinnedCertificate, RemoteImages,
     Settings, TextSize, ThemeChoice, UndoSend,

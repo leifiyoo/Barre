@@ -89,9 +89,10 @@ fn a_refused_sign_in_keeps_the_password(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter");
     cx.simulate_input("secret");
     let page = setup(&shell, cx).unwrap();
-    page.update(cx, |page, cx| {
+    page.update_in(cx, |page, window, cx| {
         page.waiting = true;
-        assert!(page.failed("The password is wrong.", cx));
+        let why = NotAdded::Reason("The password is wrong.".into());
+        page.not_added(why, window, cx);
         assert!(!page.waiting);
         assert_eq!(page.error.as_deref(), Some("The password is wrong."));
         assert_eq!(page.password.read(cx).value(), "secret");

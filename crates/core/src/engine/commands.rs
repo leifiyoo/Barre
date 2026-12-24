@@ -11,6 +11,8 @@ impl<C: Connect> Core<C> {
             Command::Open(id) => self.open_message(id),
             Command::Find(words) => self.find(words).await,
             Command::Sync(id) => self.sync_now(id).await,
+            Command::AddAccount(new) => self.add_account(new).await,
+            Command::StopAdding => self.stop_adding(),
             Command::UpdateAccount(account) => self.update_account(account).await,
             Command::RemoveAccount(id) => self.remove_account(id).await,
             Command::SignIn(id, login) => self.sign_in(id, login).await,
@@ -39,7 +41,6 @@ impl<C: Connect> Core<C> {
             Command::SaveDraft(mail) => self.save_draft(mail).await,
             Command::SaveAttachment { .. }
             | Command::Unsubscribe(_)
-            | Command::AddAccount(_)
             | Command::SetPassphrase(_)
             | Command::Lock
             | Command::Unlock(_)

@@ -72,6 +72,7 @@ impl Setup {
         };
         let new = NewStoredAccount {
             address: "me@example.com".into(),
+            name: "me@example.com".into(),
             servers: crate::protocol::Servers {
                 imap: server.clone(),
                 smtp: server,

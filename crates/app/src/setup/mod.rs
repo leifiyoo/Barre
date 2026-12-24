@@ -6,7 +6,9 @@ mod steps;
 #[cfg(test)]
 mod tests;
 
-use barre_core::protocol::{AccountId, AccountState, Command, NewAccount, NewLogin, Servers};
+use barre_core::protocol::{
+    AccountId, AccountState, Command, NewAccount, NewLogin, NotAdded, Servers,
+};
 use barre_core::providers::Provider;
 use barre_core::secrecy::SecretString;
 use gpui::prelude::FluentBuilder;
@@ -193,6 +195,7 @@ impl Setup {
             address,
             login,
             servers,
+            pins: Vec::new(),
         }));
     }
 
@@ -235,19 +238,29 @@ impl Setup {
         cx.emit(SetupDone);
     }
 
-    /// False if this was not about the sign-in.
-    pub fn failed(&mut self, reason: &str, cx: &mut Context<Self>) -> bool {
-        let about_this = self.waiting;
-        if about_this {
-            self.waiting = false;
-            self.error = Some(reason.to_owned());
-            cx.notify();
+    /// Shows why the sign-in did not work. What was typed stays.
+    pub fn not_added(&mut self, why: NotAdded, _: &mut Window, cx: &mut Context<Self>) {
+        if !self.waiting {
+            return;
         }
-        about_this
+        self.waiting = false;
+        self.error = Some(match why {
+            NotAdded::Reason(reason) => reason,
+            NotAdded::NoServers(domain) => {
+                format!("Barre did not find the mail servers of {domain}. Enter them here.")
+            }
+            NotAdded::Certificate(pin) => {
+                format!("{} has a certificate that is not trusted.", pin.host)
+            }
+        });
+        cx.notify();
     }
 
     /// One step back. Leaves on the first one, if there is mail to go back to.
     pub fn back(&mut self, cx: &mut Context<Self>) {
+        if self.waiting {
+            self.model.read(cx).send(Command::StopAdding);
+        }
         match self.step {
             Step::SignIn if self.again.is_some() => cx.emit(SetupDone),
             Step::SignIn => {

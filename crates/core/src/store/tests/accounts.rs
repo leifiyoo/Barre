@@ -22,6 +22,7 @@ pub(super) fn add(store: &mut Store, address: &str) -> AccountId {
     };
     let new = NewStoredAccount {
         address: address.into(),
+        name: address.into(),
         servers: Servers {
             imap: server("imap.example.com"),
             smtp: server("smtp.example.com"),

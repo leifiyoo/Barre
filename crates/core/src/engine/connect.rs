@@ -1,4 +1,6 @@
-use barre_net::{ImapSession, Login, MailSession, NetError, Security, SendError, Server};
+use barre_net::{
+    Discovered, ImapSession, Login, MailSession, NetError, Security, SendError, Server,
+};
 
 use crate::protocol::{AccountState, ServerAddress, Settings};
 use crate::store::StoredLogin;
@@ -23,6 +25,16 @@ pub(super) trait Connect: Clone + Send + Sync + 'static {
         raw: &[u8],
         begin: impl Future<Output = bool> + Send,
     ) -> impl Future<Output = Result<(), SendError>> + Send;
+
+    /// Signs in to the server for sending and leaves.
+    fn check_smtp(
+        &self,
+        server: &Server,
+        login: &Login,
+    ) -> impl Future<Output = Result<(), SendError>> + Send;
+
+    /// Asks the internet for the mail servers of a domain.
+    fn discover(&self, domain: String) -> impl Future<Output = Option<Discovered>> + Send;
 }
 
 #[derive(Clone)]
@@ -45,6 +57,15 @@ impl Connect for OverTls {
         begin: impl Future<Output = bool> + Send,
     ) -> Result<(), SendError> {
         barre_net::send(server, login, from, to, raw, begin).await
+    }
+
+    async fn check_smtp(&self, server: &Server, login: &Login) -> Result<(), SendError> {
+        barre_net::check_smtp(server, login).await
+    }
+
+    async fn discover(&self, domain: String) -> Option<Discovered> {
+        let asked = move || barre_net::discover(&domain, &barre_net::Web::new());
+        tokio::task::spawn_blocking(asked).await.ok().flatten()
     }
 }
 

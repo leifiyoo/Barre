@@ -3,7 +3,7 @@ use std::sync::Arc;
 use barre_mime::{Address, Bitmap, Message};
 use serde::{Deserialize, Serialize};
 
-use super::{AccountId, FolderId, KeepOffline, MessageId, Settings, Ticket};
+use super::{AccountId, FolderId, KeepOffline, MessageId, PinnedCertificate, Settings, Ticket};
 
 /// Something the engine reports. No `Debug`, for the same reason as `Command`.
 #[derive(Clone)]
@@ -177,10 +177,23 @@ pub enum Notice {
         ticket: Ticket,
         reason: String,
     },
+    /// The answer to `AddAccount` or `SignIn`. Nothing was stored.
+    NotAdded(NotAdded),
     /// The passphrase was wrong.
     UnlockFailed,
     /// A sentence for the user.
     Error(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NotAdded {
+    /// A sentence for the user.
+    Reason(String),
+    /// Nobody knows the mail servers of this domain. The user has to.
+    NoServers(String),
+    /// The system does not trust this server. The user can compare the
+    /// certificate and send `AddAccount` again with it.
+    Certificate(PinnedCertificate),
 }
 
 #[cfg(test)]

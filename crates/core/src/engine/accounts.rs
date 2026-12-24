@@ -2,8 +2,7 @@
 
 use super::connect::Connect;
 use super::run::Core;
-use crate::protocol::{Account, AccountId, AccountState, NewLogin, PinnedCertificate};
-use crate::store::StoredLogin;
+use crate::protocol::{Account, AccountId, AccountState, PinnedCertificate};
 
 impl<C: Connect> Core<C> {
     pub async fn update_account(&mut self, account: Account) {
@@ -35,25 +34,6 @@ impl<C: Connect> Core<C> {
         self.tell_offline();
         self.show_accounts().await;
         self.show_rows().await;
-    }
-
-    pub async fn sign_in(&mut self, id: AccountId, login: NewLogin) {
-        let NewLogin::Password(password) = login else {
-            self.say("Barre cannot sign in with the browser yet.");
-            return;
-        };
-        let done = self.write(move |views| {
-            let store = views.store();
-            // It can differ from the address.
-            let Some(user) = store.user_name(id)? else {
-                return Ok(());
-            };
-            Ok(store.set_login(id, Some(&StoredLogin::Password { user, password }))?)
-        });
-        if done.await {
-            self.start(id).await;
-            self.show_accounts().await;
-        }
     }
 
     pub async fn sign_out(&mut self, id: AccountId) {

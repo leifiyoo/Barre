@@ -177,6 +177,7 @@ impl World {
             }
             // Nothing to talk to and nothing to write in the demo.
             Command::Unsubscribe(_)
+            | Command::StopAdding
             | Command::Sync(_)
             | Command::SearchServer(_)
             | Command::SaveAttachment { .. } => {}
