@@ -77,7 +77,6 @@ impl Shell {
             .size_full()
             .items_center()
             .justify_center()
-            .bg(look.canvas)
             .text_size(look.text())
             .child(
                 v_flex()
