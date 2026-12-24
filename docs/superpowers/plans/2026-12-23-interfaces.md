@@ -115,9 +115,9 @@ pub async fn connect(server: &Server, login: &Login) -> Result<ImapSession, NetE
 // `begin` runs before the server gets the text. False stops it.
 pub async fn send(server: &Server, login: &Login, from: &str, to: &[String], raw: &[u8], begin: impl Future<Output = bool>) -> Result<(), SendError>;
 pub fn discover(domain: &str, http: &dyn Http) -> Option<Discovered>;
-pub fn authorize(provider: &OAuthProvider, open: &dyn Fn(&str)) -> Result<Tokens, OAuthError>;
-pub fn refresh(provider: &OAuthProvider, refresh: &SecretString) -> Result<Tokens, OAuthError>;
-pub fn revoke(provider: &OAuthProvider, token: &SecretString) -> Result<(), OAuthError>;
+pub async fn authorize(provider: &OAuthProvider, address: &str, open: impl FnOnce(String)) -> Result<Tokens, OAuthError>;
+pub async fn refresh(provider: &OAuthProvider, refresh: &SecretString) -> Result<Tokens, OAuthError>;
+pub async fn revoke(provider: &OAuthProvider, refresh: &SecretString) -> Result<(), OAuthError>;
 ```
 
 ## `barre-core`
