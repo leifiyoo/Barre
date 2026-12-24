@@ -2,8 +2,8 @@ use barre_core::mime::{Block, ImageRef, TableRow};
 use barre_core::protocol::{Command, ConfirmLinks, Opened};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ObjectFit, ParentElement,
-    Role, StatefulInteractiveElement, Styled, StyledImage, Window, div, img, px, relative,
+    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
+    StatefulInteractiveElement, Styled, Window, div, img, px, relative,
 };
 use gpui_base::SelectableText;
 use gpui_component::{ActiveTheme, Icon, h_flex, v_flex};
@@ -24,6 +24,15 @@ impl Drawing {
         self.next += 1;
         self.next
     }
+}
+
+/// A picture is never higher than this.
+const HIGHEST_PICTURE: f32 = 560.0;
+
+/// The largest width of a picture, and its width for each unit of height.
+fn fit(width: f32, height: f32) -> (f32, f32) {
+    let ratio = width.max(1.0) / height.max(1.0);
+    (width.min(HIGHEST_PICTURE * ratio).max(1.0), ratio)
 }
 
 impl ReaderPane {
@@ -184,13 +193,17 @@ impl ReaderPane {
             .rounded(px(8.0))
             .overflow_hidden();
         if let Some(picture) = self.model.read(cx).pictures.get(&key) {
+            let size = picture.size(0);
+            let (width, ratio) = fit(size.width.0 as f32, size.height.0 as f32);
+            // The picture alone would keep its full height in a narrow column.
             return frame
                 .child(
-                    img(picture.clone())
-                        .max_w_full()
-                        .max_h(px(560.0))
-                        .object_fit(ObjectFit::ScaleDown)
-                        .rounded(px(8.0)),
+                    div()
+                        .debug_selector(|| "picture".into())
+                        .w_full()
+                        .max_w(px(width))
+                        .aspect_ratio(ratio)
+                        .child(img(picture.clone()).size_full().rounded(px(8.0))),
                 )
                 .into_any_element();
         }
@@ -218,5 +231,17 @@ impl ReaderPane {
                 cx.notify();
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_picture_keeps_its_shape_and_stays_low_enough() {
+        assert_eq!(fit(300.0, 150.0), (300.0, 2.0));
+        assert_eq!(fit(560.0, 1120.0), (280.0, 0.5));
+        assert_eq!(fit(0.0, 0.0), (1.0, 1.0));
     }
 }
