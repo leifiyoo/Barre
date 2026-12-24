@@ -27,6 +27,22 @@ fn several_messages_are_marked_by_keyboard(cx: &mut TestAppContext) {
     assert_eq!(marked(cx), all);
 }
 
+#[gpui::test]
+fn a_screen_reader_reads_the_message_that_the_keyboard_is_at(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_accessibility_activation();
+    cx.simulate_keystrokes("j j");
+    cx.run_until_parked();
+    let sender = model(&shell, cx, |model| model.rows[1].from.clone());
+    let tree = cx
+        .update(|window, _| window.debug_a11y_tree_json())
+        .unwrap();
+    let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
+    let place = tree["active_descendant_focus"].as_str().unwrap_or_default();
+    let read = tree["nodes"][place].to_string();
+    assert!(read.contains(&sender), "at {place:?}: {read}");
+}
+
 /// Opens the main window on invented mail.
 pub fn open(state: DemoState, cx: &mut TestAppContext) -> (Entity<Shell>, &mut VisualTestContext) {
     cx.update(|cx| {

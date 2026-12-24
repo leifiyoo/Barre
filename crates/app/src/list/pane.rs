@@ -193,8 +193,12 @@ impl ListPane {
             .map(|(place, message)| {
                 let id = message.id;
                 let selected = self.model.read(cx).selection.contains(id);
+                let current = self.model.read(cx).selection.is_current(id);
                 let date = short_date(message.date, now, &self.zone);
                 let row = row::row(message, date, selected, (place, rows.len()), cx)
+                    // The window keeps the focus for the shortcuts. Screen readers
+                    // read this row in its place.
+                    .when(current, StatefulInteractiveElement::aria_active_descendant)
                     .on_click(cx.listener(move |this, event, window, cx| {
                         this.click(id, event, window, cx);
                     }))

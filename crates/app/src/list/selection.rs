@@ -18,6 +18,11 @@ impl Selection {
         self.marked.contains(&id)
     }
 
+    /// Whether the keyboard is at this row.
+    pub fn is_current(&self, id: MessageId) -> bool {
+        self.current == Some(id)
+    }
+
     pub fn len(&self) -> usize {
         self.marked.len()
     }

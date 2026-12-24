@@ -22,7 +22,8 @@ use barre_core::protocol::{Engine, MessageId, ThemeChoice, Ticket, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
-    ParentElement, Render, Styled, Subscription, Task, Window, div,
+    ParentElement, Render, Role, StatefulInteractiveElement, Styled, Subscription, Task, Window,
+    div,
 };
 
 use crate::args::{Args, Screen};
@@ -207,6 +208,11 @@ impl Render for Shell {
                 true => "Barre Mail",
                 false => "Barre",
             })
+            // Without a name and a role, screen readers would not learn where the
+            // focus is.
+            .id("shell")
+            .role(Role::Group)
+            .aria_label("Barre")
             .track_focus(&self.focus)
             .size_full()
             .bg(look.canvas)
