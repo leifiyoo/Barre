@@ -7,7 +7,7 @@ use barre_mime::{ParseOptions, Risk, name_risk, safe_file_name};
 
 use super::connect::Connect;
 use super::run::Core;
-use super::taken_out::{TakenOut, reason, save};
+use super::taken_out::{Mark, TakenOut, reason, save};
 use crate::log;
 use crate::protocol::{Event, MessageId, Notice};
 use crate::sync::{SyncError, Vault};
@@ -73,7 +73,10 @@ fn save_file(
         Err(sentence) => Err(sentence),
     };
     Ok(Some(Event::Notice(match done {
-        Ok(()) => Notice::Done(format!("Saved {name}.")),
+        Ok(Mark::Set) => Notice::Done(format!("Saved {name}.")),
+        Ok(Mark::Missing) => Notice::Done(format!(
+            "Saved {name}. This disk cannot mark it as a download, so Windows will not warn you."
+        )),
         Err(why) => Notice::Error(format!("{name} was not saved. {why}")),
     })))
 }

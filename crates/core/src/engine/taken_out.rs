@@ -9,33 +9,51 @@ use crate::log;
 
 const FOLDER: &str = "open";
 
+/// Whether Windows knows that a file is from the internet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Mark {
+    Set,
+    /// A USB stick with FAT has no place for it.
+    Missing,
+}
+
 /// Writes a file that Windows treats like a download: it warns before a program
 /// starts, and Office opens documents without their macros.
 ///
-/// The file has its name only when it is whole and marked.
-pub(super) fn save(to: &Path, bytes: &[u8]) -> io::Result<()> {
+/// The file has its name only when it is whole.
+pub(super) fn save(to: &Path, bytes: &[u8]) -> io::Result<Mark> {
     let mut half = to.as_os_str().to_owned();
-    half.push(".part");
+    half.push(format!(".{:08x}.part", random()? as u32));
     let half = PathBuf::from(half);
-    let written = write_marked(&half, bytes).and_then(|()| fs::rename(&half, to));
+    // Fails if there is one with this name. Only what is ours is removed below.
+    let file = File::create_new(&half)?;
+    let written = fill(file, &half, bytes).and_then(|mark| {
+        fs::rename(&half, to)?;
+        Ok(mark)
+    });
     if written.is_err() {
-        // It may never have been there.
+        // The reason is reported, and this would be another.
         let _ = fs::remove_file(&half);
     }
     written
 }
 
-fn write_marked(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    // Not over a file of the user that happens to have this name.
-    let mut file = File::create_new(path)?;
-    let mut mark = path.as_os_str().to_owned();
-    mark.push(":Zone.Identifier");
-    // A USB stick with FAT has no place for the mark. The file is still wanted.
-    if fs::write(mark, "[ZoneTransfer]\r\nZoneId=3\r\n").is_err() {
-        log::note("a file was saved without the mark of a download");
-    }
+fn fill(mut file: File, path: &Path, bytes: &[u8]) -> io::Result<Mark> {
+    let mut stream = path.as_os_str().to_owned();
+    stream.push(":Zone.Identifier");
+    let mark = match fs::write(stream, "[ZoneTransfer]\r\nZoneId=3\r\n") {
+        Ok(()) => Mark::Set,
+        Err(_) => Mark::Missing,
+    };
     file.write_all(bytes)?;
-    file.sync_all()
+    file.sync_all()?;
+    Ok(mark)
+}
+
+fn random() -> io::Result<u64> {
+    let mut number = [0; 8];
+    getrandom::fill(&mut number).map_err(io::Error::other)?;
+    Ok(u64::from_ne_bytes(number))
 }
 
 /// Why a file is not there, for the user.
@@ -44,7 +62,7 @@ pub(super) fn reason(error: &io::Error) -> &'static str {
         io::ErrorKind::PermissionDenied => "Windows does not allow it, or the file is in use.",
         io::ErrorKind::StorageFull => "The disk is full.",
         io::ErrorKind::NotFound => "This folder does not exist.",
-        io::ErrorKind::AlreadyExists => "A half saved file is in the way.",
+        io::ErrorKind::Unsupported => "Windows could not mark it as a download.",
         _ => "The disk did not take it.",
     }
 }
@@ -73,13 +91,14 @@ impl TakenOut {
             return Ok(None);
         }
         // A folder for each, because two files can have the same name.
-        let mut number = [0; 8];
-        getrandom::fill(&mut number).map_err(io::Error::other)?;
-        let folder = format!("{:016x}", u64::from_ne_bytes(number));
-        let folder = self.folder.join(folder);
+        let folder = self.folder.join(format!("{:016x}", random()?));
         fs::create_dir_all(&folder)?;
         let path = folder.join(name);
-        save(&path, bytes)?;
+        if save(&path, bytes)? == Mark::Missing {
+            // The other program would trust it like a file of the user.
+            remove(&path);
+            return Err(io::ErrorKind::Unsupported.into());
+        }
         // Changes would be lost, so the other program should ask for a place.
         let mut rights = fs::metadata(&path)?.permissions();
         rights.set_readonly(true);
@@ -130,4 +149,23 @@ fn remove(file: &Path) {
     }
     // The folder then stays, which is noted.
     let _ = fs::remove_file(file);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_save_leaves_the_files_of_the_user_alone() {
+        let folder = tempfile::tempdir().unwrap();
+        let mine = folder.path().join("a.txt.part");
+        fs::write(&mine, "mine").unwrap();
+        assert_eq!(save(&folder.path().join("a.txt"), b"x").unwrap(), Mark::Set);
+        // Nothing can take the place of a folder.
+        let taken = folder.path().join("b.txt");
+        fs::create_dir_all(taken.join("inside")).unwrap();
+        save(&taken, b"x").unwrap_err();
+        assert_eq!(fs::read_to_string(&mine).unwrap(), "mine");
+        assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 3);
+    }
 }
