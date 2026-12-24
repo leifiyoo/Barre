@@ -53,7 +53,7 @@ pub(super) async fn append(
 ) -> Result<(), NetError> {
     let command = format!("APPEND {} {}", quoted(path)?, names(flags));
     session
-        .run_with(&command, raw, Limit::UPLOAD, &mut |_| {})
+        .run_with(&[(&command, raw)], Limit::UPLOAD, &mut |_| {})
         .await
 }
 

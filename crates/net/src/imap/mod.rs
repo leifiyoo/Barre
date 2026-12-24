@@ -6,6 +6,7 @@ mod fetch;
 mod folders;
 mod idle;
 mod login;
+mod search;
 mod utf7;
 
 pub(crate) use command::reason;
@@ -19,9 +20,8 @@ use async_imap::Session;
 use crate::metered::Metered;
 use crate::{
     BodyPart, Flags, FolderState, IdleEvent, MailSession, NetError, RemoteFolder, RemoteHeader,
-    TlsStream, UidRange,
+    SearchFor, TlsStream, UidRange,
 };
-use command::Limit;
 
 type Stream = Metered<TlsStream>;
 
@@ -102,18 +102,7 @@ impl MailSession for ImapSession {
         idle::wait(self, timeout).await
     }
 
-    async fn search(&mut self, text: &str) -> Result<Vec<u32>, NetError> {
-        let mut found = Vec::new();
-        self.run_with(
-            "UID SEARCH CHARSET UTF-8 TEXT",
-            text.as_bytes(),
-            Limit::SMALL,
-            &mut |answer| {
-                fetch::take_uids(answer, &mut found);
-            },
-        )
-        .await?;
-        found.sort_unstable();
-        Ok(found)
+    async fn search(&mut self, wanted: &SearchFor) -> Result<Vec<u32>, NetError> {
+        search::search(self, wanted).await
     }
 }

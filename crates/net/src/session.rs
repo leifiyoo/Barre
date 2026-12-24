@@ -1,5 +1,7 @@
 use std::time::Duration;
 
+use jiff::civil::Date;
+
 use crate::NetError;
 
 /// A signed-in connection to a mailbox. `core` syncs through this, so its tests
@@ -53,7 +55,24 @@ pub trait MailSession: Send {
         &mut self,
         timeout: Duration,
     ) -> impl Future<Output = Result<IdleEvent, NetError>> + Send;
-    fn search(&mut self, text: &str) -> impl Future<Output = Result<Vec<u32>, NetError>> + Send;
+    /// In ascending order.
+    fn search(
+        &mut self,
+        wanted: &SearchFor,
+    ) -> impl Future<Output = Result<Vec<u32>, NetError>> + Send;
+}
+
+/// What to look for in the open folder. Everything has to be true.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SearchFor {
+    /// Anywhere in the message.
+    pub text: Vec<String>,
+    pub from: Vec<String>,
+    pub to: Vec<String>,
+    /// Arrived before this day.
+    pub before: Option<Date>,
+    /// Arrived on this day or later.
+    pub since: Option<Date>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

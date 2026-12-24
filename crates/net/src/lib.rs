@@ -22,7 +22,7 @@ pub use oauth::{OAuthError, OAuthProvider, Service, Tokens, authorize, refresh, 
 pub use server::{Login, Security, Server};
 pub use session::{
     BodyPart, Flags, FolderState, IdleEvent, MailSession, RemoteFolder, RemoteHeader, Role,
-    UidRange,
+    SearchFor, UidRange,
 };
 pub use smtp::{SendError, check_smtp, send};
 pub use stream::{TlsStream, open, open_within};

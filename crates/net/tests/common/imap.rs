@@ -124,6 +124,12 @@ impl FakeImap {
     }
 }
 
+/// The size of the content that follows this line.
+fn literal(command: &str) -> Option<usize> {
+    let (_, size) = command.strip_suffix('}')?.rsplit_once('{')?;
+    size.parse().ok()
+}
+
 pub async fn talk(
     client: impl AsyncRead + AsyncWrite + Unpin,
     script: &Script,
@@ -155,19 +161,20 @@ pub async fn talk(
         if command == "IDLE" {
             idle = tag.to_owned();
         }
-        let literal = command
-            .strip_suffix('}')
-            .and_then(|start| start.rsplit_once('{'))
-            .and_then(|(_, size)| size.parse::<usize>().ok());
-        if let Some(size) = literal
+        while let Some(size) = literal(&command)
             && script.takes_literal(tag, &command)
         {
             client.write_all(b"+ go on\r\n").await?;
             client.flush().await?;
             let mut content = vec![0; size];
             client.read_exact(&mut content).await?;
-            client.read_line(&mut String::new()).await?;
             command.push_str(&String::from_utf8_lossy(&content));
+            let mut rest = String::new();
+            client.read_line(&mut rest).await?;
+            command.push_str(rest.trim_end_matches(['\r', '\n']));
+            if rest.trim_end().is_empty() {
+                break;
+            }
         }
         log.lock().unwrap().push(command.clone());
         match script.answer(tag, &command) {
