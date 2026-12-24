@@ -5,6 +5,7 @@ mod changes;
 mod commands;
 mod compose;
 mod connect;
+mod letter;
 mod listen;
 mod open;
 mod outbox;
