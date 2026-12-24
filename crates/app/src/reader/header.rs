@@ -98,7 +98,11 @@ impl ReaderPane {
             .from
             .first()
             .map(|from| from.email.clone());
-        let known = opened.known_sender;
+        // Whoever wrote before is known, but only the user can trust them.
+        let trusted = sender.as_ref().is_some_and(|sender| {
+            let all = &model.settings.trusted_senders;
+            all.iter().any(|one| one.eq_ignore_ascii_case(sender))
+        });
         let kept = !self.shows_file(cx);
         let model = self.model.clone();
         icon_button("more", IconName::More, "More")
@@ -146,7 +150,7 @@ impl ReaderPane {
                     menu = menu.item(leave_list(&model, id, list));
                 }
                 if let Some(sender) = sender.clone() {
-                    if !known {
+                    if !trusted {
                         menu = menu.item(
                             PopupMenuItem::new("Trust sender")
                                 .on_click(send(Command::Trust(sender.clone()))),
