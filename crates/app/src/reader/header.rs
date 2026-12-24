@@ -16,7 +16,7 @@ use crate::layout::{BAR, Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
 use crate::model::Design;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{avatar, icon_button, menu_icon, short_host};
+use crate::ui::{avatar, icon_button, menu_icon, short_host, title};
 
 /// The names of `people`, at most five of them.
 fn names(people: &[Address]) -> String {
@@ -202,17 +202,13 @@ impl ReaderPane {
             "" => "(No subject)".into(),
             subject => one_line(subject),
         };
-        div()
+        title(subject.clone(), look.text_title())
             .id("subject")
             .role(Role::Heading)
             .aria_level(1)
-            .aria_label(subject.clone())
+            .aria_label(subject)
             .w_full()
             .line_clamp(3)
-            .text_size(look.text_title())
-            .line_height(look.size(30.0))
-            .font_weight(FontWeight::SEMIBOLD)
-            .child(subject)
     }
 
     /// Sender and date.
@@ -275,12 +271,12 @@ impl ReaderPane {
         h_flex()
             .w_full()
             .gap_3()
-            .child(avatar(&from.email, look.size(36.0), cx))
+            .child(avatar(&from.email, look.size(40.0), cx))
             .child(
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .text_size(look.size(14.0))
+                    .text_size(look.text_body())
                     .child(who)
                     .child(quiet().child(format!("To {to}"))),
             )

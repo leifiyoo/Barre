@@ -201,9 +201,10 @@ impl Composer {
                     .aria_label("Subject")
                     .px_0()
                     .mt_4()
-                    .h(look.size(36.0))
+                    .h(look.size(40.0))
                     .text_size(look.text_title())
-                    .line_height(look.size(32.0))
+                    .line_height(look.size(36.0))
+                    .font_family(crate::theme::fonts::DISPLAY)
                     .font_weight(FontWeight::SEMIBOLD),
             )
             // Shows where the text begins.

@@ -14,8 +14,8 @@ use crate::ui::avatar;
 /// them.
 pub fn height(look: &Look) -> Pixels {
     match look.density {
-        Density::Comfortable => look.size(56.0),
-        Density::Compact => look.size(32.0),
+        Density::Comfortable => look.size(64.0),
+        Density::Compact => look.size(34.0),
     }
 }
 
@@ -94,7 +94,7 @@ pub fn row(
                 .child(date),
         ),
     };
-    let picture = (!compact).then(|| avatar(&row.address, look.size(32.0), cx));
+    let picture = (!compact).then(|| avatar(&row.address, look.size(38.0), cx));
 
     h_flex()
         .id(("message", row.id.0 as u64))
@@ -106,10 +106,10 @@ pub fn row(
         .h(height(&look))
         .w_full()
         .px_2p5()
-        .gap_2p5()
-        .rounded(px(10.0))
+        .gap_3()
+        .rounded(px(12.0))
         .text_size(look.text())
-        .line_height(look.size(18.0))
+        .line_height(look.size(20.0))
         .text_color(look.ink)
         .children(picture)
         .child(text.flex_1().min_w_0())

@@ -6,11 +6,11 @@ use crate::theme::ActiveLook;
 
 /// The icons at the left edge.
 pub const RAIL: f32 = 52.0;
-const LIST: f32 = 328.0;
+const LIST: f32 = 352.0;
 /// The room around the sheet that the mail lies on.
 pub const GAP: f32 = 8.0;
 /// The line above the list and the message.
-pub const BAR: f32 = 52.0;
+pub const BAR: f32 = 56.0;
 /// Sender, address and the whole date side by side.
 const WIDE_READER: f32 = 480.0;
 

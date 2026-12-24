@@ -1,7 +1,7 @@
 use barre_core::protocol::View;
 use gpui::{
-    AppContext, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
-    StatefulInteractiveElement, Styled, Window, div, px,
+    AppContext, Context, InteractiveElement, IntoElement, ParentElement, Role,
+    StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::{Icon, Sizable, h_flex};
@@ -52,19 +52,16 @@ impl ListPane {
             .aria_label(spoken)
             .debug_selector(|| "choose-folder".into())
             .min_w_0()
-            .h(look.size(32.0))
+            .h(look.size(36.0))
             .px_2p5()
             .gap_1p5()
-            .rounded(px(8.0))
+            .rounded_full()
             .hover(|button| button.bg(look.hover))
             .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::ShowFolders), cx))
             .child(
-                div()
+                crate::ui::title(title, look.size(20.0))
                     .min_w_0()
-                    .truncate()
-                    .text_size(look.size(16.0))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(title),
+                    .truncate(),
             )
             .child(
                 Icon::new(IconName::CaretDown)

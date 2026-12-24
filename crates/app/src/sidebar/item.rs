@@ -74,12 +74,12 @@ impl Entry {
 fn line(id: impl Into<ElementId>, icon: IconName, name: SharedString, cx: &App) -> Stateful<Div> {
     let look = *cx.look();
     by_keyboard(h_flex().id(id), &look)
-        .h(look.size(30.0))
+        .h(look.size(34.0))
         .w_full()
         .flex_none()
-        .px_2()
-        .gap_2()
-        .rounded(px(8.0))
+        .px_2p5()
+        .gap_2p5()
+        .rounded(px(10.0))
         .text_size(look.text())
         .hover(|row| row.bg(look.hover))
         .child(
