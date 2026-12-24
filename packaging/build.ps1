@@ -22,7 +22,9 @@ $target = 'x86_64-pc-windows-msvc'
 # A clean Windows does not have the C runtime of Visual Studio. The paths of this
 # computer are nobody's business.
 $home_ = $env:USERPROFILE
-$env:RUSTFLAGS = "-C target-feature=+crt-static --remap-path-prefix=$home_=~ --remap-path-prefix=$PWD=barre"
+# Separated by a character that no path has.
+$flags = '-C', 'target-feature=+crt-static', "--remap-path-prefix=$home_=~", "--remap-path-prefix=$PWD=barre"
+$env:CARGO_ENCODED_RUSTFLAGS = $flags -join [char]0x1f
 Invoke-Checked cargo @('build', '--release', '--locked', '--target', $target, '-p', 'barre', '-p', 'barre-worker')
 
 $data = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
@@ -46,7 +48,9 @@ foreach ($part in @('sqlcipher-src', 'sqlcipher\LICENSE-sqlcipher', 'SQLCipher')
 
 Add-Signature "$from\barre.exe"
 Add-Signature "$from\barre-worker.exe"
-Invoke-Checked makensis @('/V2', '/WX', "/DVERSION=$version", "/DFROM=$from", "/DLICENSES=$licenses", "/DOUT=$installer", 'packaging\barre.nsi')
+$given = @("/DVERSION=$version", "/DFROM=$from", "/DLICENSES=$licenses", "/DOUT=$installer")
+if ($env:BARRE_SIGN) { $given += "/DSIGN=$env:BARRE_SIGN" }
+Invoke-Checked makensis (@('/V2', '/WX') + $given + 'packaging\barre.nsi')
 Add-Signature $installer
 
 # Barre reads exactly these three lines, see crates\core\src\update\release.rs.
