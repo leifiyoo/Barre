@@ -132,8 +132,21 @@ fn a_database_that_cannot_be_opened_is_explained() {
     let setup = Setup::new(0);
     std::fs::write(database(setup.dir.path()), "not a database".repeat(500)).unwrap();
     let _ = std::fs::remove_file(setup.dir.path().join("mail.db-wal"));
-    let error = setup.start().error();
+    let run = setup.start();
+    let error = run.error();
     assert!(error.contains("cannot be read"), "{error}");
+    // The setup screen waits for this one.
+    let login = NewLogin::Password("a password".into());
+    run.engine
+        .send(Command::SignIn(crate::protocol::AccountId(1), login));
+    let why = run.wait("an answer", |event| match event {
+        Event::Notice(Notice::NotAdded(why)) => Some(why),
+        _ => None,
+    });
+    assert_eq!(
+        why,
+        crate::protocol::NotAdded::Reason("The mail on this computer cannot be opened.".into())
+    );
 }
 
 /// Such as a virus scanner that blocks it, or a full disk elsewhere.

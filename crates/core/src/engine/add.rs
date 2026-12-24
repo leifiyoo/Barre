@@ -15,6 +15,7 @@ use crate::providers::Provider;
 use crate::store::{NewStoredAccount, StoredLogin};
 
 const NO_BROWSER: &str = "Barre cannot sign in with the browser yet.";
+const NOT_STORED: &str = "The sign-in could not be saved on this computer.";
 const HERE_ALREADY: &str = "This account is already here.";
 
 /// The sign-in that is being checked. Dropping it ends the check.
@@ -134,6 +135,8 @@ impl<C: Connect> Core<C> {
                 {
                     self.start(id).await;
                     self.show_accounts().await;
+                } else {
+                    self.not_added(NotAdded::Reason(NOT_STORED.into()));
                 }
             }
             Checked::Refused(why) => self.not_added(why),

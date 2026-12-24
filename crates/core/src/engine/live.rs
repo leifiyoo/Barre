@@ -12,7 +12,7 @@ use super::run::{Core, End};
 use super::vaults::{self, vaults};
 use crate::lock::{self, UnlockError};
 use crate::log;
-use crate::protocol::{Command, Event, Notice};
+use crate::protocol::{Command, Event, NotAdded, Notice};
 use crate::sandbox::Reader;
 use crate::secrets::{SecretError, SecretStore};
 use crate::store::{DbKey, StoreError};
@@ -149,6 +149,9 @@ impl<C: Connect> Live<C> {
                 Some(ticket) => Notice::NotSaved { ticket, reason },
                 None => return,
             },
+            Command::AddAccount(_) | Command::SignIn(..) => {
+                Notice::NotAdded(NotAdded::Reason(reason))
+            }
             _ => return,
         };
         self.emit(Event::Notice(notice));
