@@ -7,7 +7,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, div, px,
 };
 use gpui_component::button::ButtonVariant;
-use gpui_component::{Icon, Sizable, WindowExt, h_flex, v_flex};
+use gpui_component::{Icon, Sizable, WindowExt, h_flex};
 
 use super::ReaderPane;
 use crate::theme::{ActiveLook, IconName};
@@ -39,6 +39,14 @@ fn is_program(file: &Attachment) -> bool {
     file.risk == Risk::Executable || name_risk(&file.name) == Risk::Executable
 }
 
+/// A picture and a document are told apart before the name is read.
+fn icon_of(mime: &str) -> IconName {
+    match mime.starts_with("image/") {
+        true => IconName::Image,
+        false => IconName::File,
+    }
+}
+
 impl ReaderPane {
     pub(super) fn attachments(
         &self,
@@ -54,7 +62,16 @@ impl ReaderPane {
             .iter()
             .map(|file| self.attachment(id, file, cx))
             .collect();
-        Some(v_flex().w_full().pt_2().gap_1().children(rows))
+        Some(
+            h_flex()
+                .w_full()
+                .flex_wrap()
+                // The names start where the text starts.
+                .mx(px(-8.0))
+                .gap_x_2()
+                .gap_y_1()
+                .children(rows),
+        )
     }
 
     fn attachment(
@@ -68,7 +85,7 @@ impl ReaderPane {
         let (icon, color) = if risky {
             (IconName::Warning, look.negative)
         } else {
-            (IconName::Paperclip, look.ink_secondary)
+            (icon_of(&file.mime), look.ink_secondary)
         };
         let detail = if risky {
             format!("Program, {}", size_label(file.size))
@@ -94,14 +111,12 @@ impl ReaderPane {
                     this.model.read(cx).send(open);
                 }
             }))
-            .w_full()
-            .h(look.size(36.0))
-            .pl_3()
-            .pr_1p5()
+            .max_w_full()
+            .h(look.size(32.0))
+            .pl_2()
+            .pr_1()
             .gap_2()
             .rounded(px(8.0))
-            .border_1()
-            .border_color(look.hairline)
             .text_size(look.text())
             .child(
                 Icon::new(icon)
@@ -111,7 +126,6 @@ impl ReaderPane {
             )
             .child(
                 div()
-                    .flex_1()
                     .min_w_0()
                     .truncate()
                     .font_weight(FontWeight::MEDIUM)
@@ -126,6 +140,7 @@ impl ReaderPane {
             .child(
                 icon_button(("save", u64::from(file.part)), IconName::Download, "Save")
                     .small()
+                    .text_color(look.ink_secondary)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         // Else the row would open it as well.
                         cx.stop_propagation();
