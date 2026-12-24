@@ -1,18 +1,20 @@
 //! What settings pages are made of.
 
+use std::rc::Rc;
+
 use barre_core::protocol::{Command, Settings};
 use gpui::{
     AnyElement, App, Div, Entity, FontWeight, IntoElement, ParentElement, SharedString, Styled,
-    Window, div, px,
+    Window, div,
 };
-use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_component::switch::Switch;
-use gpui_component::{Sizable, h_flex, v_flex};
+use gpui_component::{h_flex, v_flex};
 
 use super::rows::{Control, Row};
 use crate::model::Model;
 use crate::theme::ActiveLook;
+use crate::ui::{plain_button, segments};
 
 /// Changes the settings at once. The engine stores them and reports them back.
 pub fn change(model: &Entity<Model>, cx: &mut App, change: impl FnOnce(&mut Settings)) {
@@ -23,11 +25,36 @@ pub fn change(model: &Entity<Model>, cx: &mut App, change: impl FnOnce(&mut Sett
     });
 }
 
+/// The same with a gray line below the title, for what a title cannot say.
+fn row_with_note(
+    title: &'static str,
+    note: &'static str,
+    value: impl IntoElement,
+    cx: &App,
+) -> Div {
+    if note.is_empty() {
+        return row(title, value, cx);
+    }
+    let words = v_flex()
+        .flex_1()
+        .min_w(cx.look().size(160.0))
+        .py_2()
+        .child(title)
+        .child(quiet(note, cx).text_size(cx.look().text_small()));
+    h_flex()
+        .w_full()
+        .min_h(cx.look().size(52.0))
+        .gap_4()
+        .child(words)
+        .child(div().flex_none().child(value))
+}
+
 /// A title with its value on the right.
 pub fn row(title: impl Into<SharedString>, value: impl IntoElement, cx: &App) -> Div {
     h_flex()
         .w_full()
-        .min_h(cx.look().size(44.0))
+        .min_h(cx.look().size(52.0))
+        .flex_wrap()
         .gap_4()
         .justify_between()
         .child(div().min_w_0().child(title.into()))
@@ -39,7 +66,7 @@ pub fn heading(text: &'static str, cx: &App) -> Div {
         .pt_6()
         .pb_1()
         .font_weight(FontWeight::SEMIBOLD)
-        .text_size(cx.look().size(14.0))
+        .text_size(cx.look().size(16.0))
         .child(text)
 }
 
@@ -56,13 +83,20 @@ pub fn rows(table: &'static [Row], model: &Entity<Model>, cx: &App) -> AnyElemen
                 change(&model, cx, |settings| set(settings, on));
             }),
             Control::Pick { options, get, set } => {
-                let names = options.iter().map(|name| (*name).into()).collect();
-                picker(entry.title, names, get(settings), move |place, cx| {
+                let names: Vec<SharedString> = options.iter().map(|name| (*name).into()).collect();
+                let chosen = get(settings);
+                let set = move |place, cx: &mut App| {
                     change(&model, cx, |settings| set(settings, place));
-                })
+                };
+                // More words would not fit beside the title in a small window.
+                let length: usize = options.iter().map(|name| name.chars().count()).sum();
+                match options.len() <= 3 && length <= 20 {
+                    true => segments(&entry.title.into(), &names, chosen, &Rc::new(set), cx),
+                    false => picker(entry.title, names, chosen, set),
+                }
             }
         };
-        row(entry.title, value, cx)
+        row_with_note(entry.title, entry.note, value, cx)
     });
     v_flex().w_full().children(all).into_any_element()
 }
@@ -89,15 +123,10 @@ pub fn picker(
 ) -> AnyElement {
     let title = title.into();
     let shown = options.get(chosen).cloned().unwrap_or_default();
-    let set = std::rc::Rc::new(set);
-    Button::new(title.clone())
-        .ghost()
-        .small()
-        .label(shown.clone())
+    let set = Rc::new(set);
+    plain_button(title.clone(), shown.clone())
         .dropdown_caret(true)
         .accessibility_label(format!("{title}: {shown}"))
-        // Lines the text up with the switches.
-        .mr(px(-8.0))
         .dropdown_menu_with_anchor(gpui::Anchor::TopRight, move |menu, _, _| {
             let all = options.iter().enumerate();
             all.fold(menu, |menu, (place, name)| {

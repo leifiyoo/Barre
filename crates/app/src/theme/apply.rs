@@ -98,6 +98,14 @@ impl Look {
             false => self.ink.opacity(0.0),
         }
     }
+
+    /// What lies on a fill.
+    pub fn raised(&self) -> Hsla {
+        match self.ink.l > self.canvas.l {
+            true => self.ink.opacity(0.14),
+            false => self.canvas,
+        }
+    }
 }
 
 /// Reads the current look.

@@ -4,6 +4,7 @@ mod avatar;
 mod bits;
 mod host;
 mod keyboard;
+mod segments;
 
 pub use avatar::avatar;
 pub use bits::{
@@ -11,3 +12,4 @@ pub use bits::{
 };
 pub use host::short_host;
 pub use keyboard::by_keyboard;
+pub use segments::segments;

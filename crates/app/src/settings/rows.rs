@@ -6,6 +6,8 @@ use barre_core::protocol::{
 /// A setting with a title on the left and its value on the right.
 pub struct Row {
     pub title: &'static str,
+    /// What the title cannot say. Mostly empty.
+    pub note: &'static str,
     pub control: Control,
 }
 
@@ -25,8 +27,12 @@ pub enum Control {
 
 macro_rules! switch {
     ($title:literal, $field:ident) => {
+        switch!($title, $field, "")
+    };
+    ($title:literal, $field:ident, $note:literal) => {
         Row {
             title: $title,
+            note: $note,
             control: Control::Switch {
                 get: |settings| settings.$field,
                 set: |settings, on| settings.$field = on,
@@ -37,8 +43,12 @@ macro_rules! switch {
 
 macro_rules! pick {
     ($title:literal, $field:ident, [$($label:literal => $value:expr),+ $(,)?]) => {
+        pick!($title, $field, "", [$($label => $value),+])
+    };
+    ($title:literal, $field:ident, $note:literal, [$($label:literal => $value:expr),+ $(,)?]) => {
         Row {
             title: $title,
+            note: $note,
             control: Control::Pick {
                 options: &[$($label),+],
                 get: |settings| {
@@ -95,17 +105,25 @@ pub const MAIL: &[Row] = &[
 ];
 
 pub const NOTIFICATIONS: &[Row] = &[
-    switch!("Show sender and subject", show_content),
+    switch!(
+        "Show sender and subject",
+        show_content,
+        "Anyone who sees your screen can read them."
+    ),
     switch!("Sound", sound),
 ];
 
 pub const PRIVACY: &[Row] = &[
-    pick!("Remote images", remote_images, [
+    pick!("Remote images", remote_images, "Loading them tells the sender that you read the mail.", [
         "Ask" => RemoteImages::Ask,
         "Always load" => RemoteImages::Always,
         "Never load" => RemoteImages::Never,
     ]),
-    switch!("Remove tracking from links", strip_tracking),
+    switch!(
+        "Remove tracking from links",
+        strip_tracking,
+        "Takes out the parts of a link that only follow you."
+    ),
     pick!("Ask before opening links", confirm_links, [
         "Always" => ConfirmLinks::Always,
         "If suspicious" => ConfirmLinks::Suspicious,
@@ -121,11 +139,16 @@ pub const SECURITY: &[Row] = &[
         "15 minutes" => LockAfter::FifteenMinutes,
         "1 hour" => LockAfter::OneHour,
     ]),
-    switch!("Hide from screen capture", hide_from_capture),
+    switch!(
+        "Hide from screen capture",
+        hide_from_capture,
+        "Screenshots and shared screens do not show Barre."
+    ),
 ];
 
 pub const ABOUT: &[Row] = &[Row {
     title: "Check for updates",
+    note: "",
     control: Control::Switch {
         get: |settings| settings.check_updates.unwrap_or(false),
         set: |settings, on| settings.check_updates = Some(on),

@@ -26,7 +26,7 @@ use crate::layout::{GAP, Panes, panes};
 use crate::model::Model;
 use crate::shell::sheet;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{by_keyboard, icon_button};
+use crate::ui::{by_keyboard, icon_button, title};
 use accounts::AccountForm;
 
 /// Rows wider than this are hard to follow from title to value.
@@ -121,16 +121,16 @@ impl SettingsPane {
                 .role(Role::Tab)
                 .aria_label(name)
                 .aria_selected(active)
-                .h(look.size(28.0))
-                .px_2()
-                .gap_2()
-                .rounded(px(8.0))
+                .h(look.size(36.0))
+                .px_2p5()
+                .gap_2p5()
+                .rounded(px(10.0))
                 .when(narrow, |row| row.justify_center())
                 .when(active, |row| {
                     row.bg(look.selected).font_weight(FontWeight::MEDIUM)
                 })
                 .when(!active, |row| row.hover(|row| row.bg(look.hover)))
-                .child(Icon::new(icon).size(look.size(16.0)))
+                .child(Icon::new(icon).size(look.size(18.0)))
                 .when(!narrow, |row| row.child(name))
                 .on_click(cx.listener(move |this, _, _, cx| this.show(section, cx)))
         });
@@ -151,9 +151,7 @@ impl SettingsPane {
                                 cx.emit(SettingsEvent::Close);
                             })),
                     )
-                    .when(!narrow, |row| {
-                        row.child(div().font_weight(FontWeight::SEMIBOLD).child("Settings"))
-                    }),
+                    .when(!narrow, |row| row.child(title("Settings", look.size(20.0)))),
             )
             .child(
                 v_flex()
@@ -252,12 +250,9 @@ impl Render for SettingsPane {
                                     .py_8()
                                     .child(
                                         h_flex().gap_2().pb_3().children(back).child(
-                                            div()
+                                            crate::ui::title(title, look.text_title())
                                                 .min_w_0()
-                                                .truncate()
-                                                .text_size(look.text_title())
-                                                .font_weight(FontWeight::SEMIBOLD)
-                                                .child(title),
+                                                .truncate(),
                                         ),
                                     )
                                     .children(content),
