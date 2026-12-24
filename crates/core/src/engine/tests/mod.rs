@@ -5,6 +5,7 @@ mod drafts;
 mod live;
 mod outbox;
 mod outbox_pins;
+mod to_fake;
 mod trouble;
 
 use std::path::Path;
@@ -14,6 +15,7 @@ use std::time::Instant;
 
 use barre_net::{Discovered, Login, NetError, SendError, Server};
 use tempfile::TempDir;
+use to_fake::ToFake;
 
 use super::*;
 use crate::protocol::{
@@ -24,121 +26,6 @@ use crate::secrets::MemorySecrets;
 use crate::store::{NewStoredAccount, Store, StoredLogin};
 use crate::sync::tests::Plain;
 use crate::sync::tests::fake::{Fake, raw};
-
-/// Signs in to the mailbox in memory.
-#[derive(Clone)]
-struct ToFake {
-    fake: Fake,
-    /// What a sign-in is answered with instead.
-    refuse: Arc<Mutex<Option<NetError>>>,
-    /// Certificates that were accepted.
-    pins: Arc<Mutex<Vec<Option<[u8; 32]>>>>,
-    open: Arc<AtomicUsize>,
-    /// How many connections the server accepts at a time.
-    most: usize,
-    users: Arc<Mutex<Vec<String>>>,
-    outbox: Arc<Mutex<Outbox>>,
-    /// What the internet knows about a domain, and which ones were asked for.
-    found: Arc<Mutex<Option<Discovered>>>,
-    asked: Arc<Mutex<Vec<String>>>,
-}
-
-#[derive(Default)]
-struct Outbox {
-    /// What the server took, with everybody who gets it.
-    sent: Vec<(Vec<String>, Vec<u8>)>,
-    /// What it answers instead.
-    refuse: Option<SendError>,
-    /// It keeps a copy even if the answer gets lost.
-    keeps: bool,
-    /// How long it takes until it wants the text, and until it answers.
-    slow: [Duration; 2],
-    users: Vec<String>,
-    pins: Vec<Option<[u8; 32]>>,
-    /// Servers that were only checked.
-    checked: Vec<Server>,
-}
-
-/// Counts the connections that are open.
-struct Counted(Arc<AtomicUsize>);
-
-impl Drop for Counted {
-    fn drop(&mut self) {
-        self.0.fetch_sub(1, Ordering::SeqCst);
-    }
-}
-
-impl Connect for ToFake {
-    type Session = Fake;
-
-    async fn imap(&self, server: Server, login: Login) -> Result<Fake, NetError> {
-        self.pins.lock().unwrap().push(server.pinned);
-        if let Some(error) = self.refuse.lock().unwrap().clone() {
-            return Err(error);
-        }
-        if self.open.load(Ordering::SeqCst) >= self.most {
-            return Err(NetError::Unreachable);
-        }
-        if let Login::Password { user, .. } = login {
-            self.users.lock().unwrap().push(user);
-        }
-        self.open.fetch_add(1, Ordering::SeqCst);
-        Ok(self.fake.counted(Arc::new(Counted(self.open.clone()))))
-    }
-
-    async fn smtp(
-        &self,
-        server: &Server,
-        login: &Login,
-        from: &str,
-        to: &[String],
-        raw: &[u8],
-        begin: impl Future<Output = bool> + Send,
-    ) -> Result<(), SendError> {
-        assert_eq!(from, "me@example.com");
-        if let Login::Password { user, .. } = login {
-            self.outbox.lock().unwrap().users.push(user.clone());
-        }
-        let refuse = {
-            let mut outbox = self.outbox.lock().unwrap();
-            outbox.pins.push(server.pinned);
-            outbox.refuse.clone()
-        };
-        // Such an answer comes before the server gets anything.
-        if let Some(SendError::Net(NetError::CertificateChanged { .. })) = &refuse {
-            return refuse.map_or(Ok(()), Err);
-        }
-        let [before, after] = self.outbox.lock().unwrap().slow;
-        tokio::time::sleep(before).await;
-        assert!(begin.await);
-        tokio::time::sleep(after).await;
-        let mut outbox = self.outbox.lock().unwrap();
-        if let Some(error) = outbox.refuse.clone() {
-            if outbox.keeps {
-                self.fake.deliver("Sent", raw.to_vec());
-            }
-            outbox
-                .sent
-                .extend((error == SendError::Unsure).then(|| (to.to_vec(), raw.to_vec())));
-            return Err(error);
-        }
-        outbox.sent.push((to.to_vec(), raw.to_vec()));
-        Ok(())
-    }
-
-    async fn check_smtp(&self, server: &Server, _: &Login) -> Result<(), SendError> {
-        let [slow, _] = self.outbox.lock().unwrap().slow;
-        tokio::time::sleep(slow).await;
-        let mut outbox = self.outbox.lock().unwrap();
-        outbox.checked.push(server.clone());
-        outbox.refuse.clone().map_or(Ok(()), Err)
-    }
-
-    async fn discover(&self, domain: String) -> Option<Discovered> {
-        self.asked.lock().unwrap().push(domain);
-        self.found.lock().unwrap().clone()
-    }
-}
 
 struct Setup {
     dir: TempDir,
