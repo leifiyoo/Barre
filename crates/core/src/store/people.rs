@@ -38,6 +38,23 @@ impl Store {
         Ok(earlier.exists(params![address, id.0])?)
     }
 
+    /// Everything in the inboxes that one of the addresses sent.
+    pub fn inbox_mail_from(&self, senders: &[String]) -> Result<Vec<MessageId>, StoreError> {
+        let mut one = self.db.prepare_cached(
+            "SELECT DISTINCT m.id FROM message m JOIN placement p ON p.message = m.id
+                JOIN folder f ON f.id = p.folder
+            WHERE m.from_address = ?1 AND p.deleted = 0 AND f.role = '\"Inbox\"'",
+        )?;
+        let mut found = Vec::new();
+        for sender in senders {
+            let rows = one.query_map([address_key(sender)], |row| Ok(MessageId(row.get(0)?)))?;
+            for id in rows {
+                found.push(id?);
+            }
+        }
+        Ok(found)
+    }
+
     /// People the user wrote to whose address, or a word of whose name, starts
     /// like this. Those written to most often come first.
     pub fn people_like(&self, words: &str) -> Result<Vec<Address>, StoreError> {

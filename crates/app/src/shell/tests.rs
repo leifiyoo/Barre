@@ -20,7 +20,16 @@ pub fn open(state: DemoState, cx: &mut TestAppContext) -> (Entity<Shell>, &mut V
     let engine = Arc::new(DemoEngine::new(state, 1_798_000_000));
     let mut shell = None;
     let (_, cx) = cx.add_window_view(|window, cx| {
-        let new = cx.new(|cx| Shell::new(engine, Args::default(), 1.0, window, cx));
+        let new = cx.new(|cx| {
+            Shell::new(
+                engine,
+                Args::default(),
+                async_channel::unbounded().1,
+                1.0,
+                window,
+                cx,
+            )
+        });
         shell = Some(new.clone());
         Root::new(new, window, cx)
     });
@@ -95,7 +104,11 @@ impl Shell {
     }
 }
 
-fn model<R>(shell: &Entity<Shell>, cx: &VisualTestContext, read: impl FnOnce(&Model) -> R) -> R {
+pub fn model<R>(
+    shell: &Entity<Shell>,
+    cx: &VisualTestContext,
+    read: impl FnOnce(&Model) -> R,
+) -> R {
     shell.read_with(cx, |shell, cx| read(shell.model.read(cx)))
 }
 
@@ -251,4 +264,44 @@ fn marking_other_rows_closes_the_message(cx: &mut TestAppContext) {
         list.mark(rows[1].id, false, cx);
     });
     assert!(model(&shell, cx, |model| model.open.is_none()));
+}
+
+#[gpui::test]
+fn a_click_on_a_notification_opens_the_message(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let id = model(&shell, cx, |model| model.rows[2].id);
+    let click = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            shell.update(cx, |shell, cx| {
+                shell.open_announced(Some(id), window, cx);
+            });
+        });
+        cx.run_until_parked();
+        model(&shell, cx, |model| model.open)
+    };
+    cx.dispatch_action(keys::OpenSettings);
+    assert!(click(cx).is_some());
+    assert!(shell.read_with(cx, |shell, _| shell.settings().is_none()));
+    cx.update(|window, cx| shell.update(cx, |shell, cx| shell.cover(window, cx)));
+    let before = model(&shell, cx, |model| model.open);
+    cx.update(|_, cx| {
+        shell.update(cx, |shell, cx| {
+            shell.model.update(cx, |model, _| model.close())
+        })
+    });
+    assert_eq!((before.is_some(), click(cx)), (true, None));
+}
+
+#[gpui::test]
+fn a_mail_that_no_composer_sent_says_why_it_failed(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let refused = barre_core::protocol::Event::Notice(barre_core::protocol::Notice::NotSent {
+        ticket: Ticket(u64::MAX),
+        reason: "The address is not valid.".into(),
+    });
+    shell.update_in(cx, |shell, window, cx| {
+        shell.take(refused, None, window, cx)
+    });
+    let error = model(&shell, cx, |model| model.error.clone());
+    assert_eq!(error.as_deref(), Some("The address is not valid."));
 }

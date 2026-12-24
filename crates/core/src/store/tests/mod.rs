@@ -3,6 +3,7 @@ mod actions;
 mod messages;
 mod outgoing;
 mod people;
+mod search;
 mod speed;
 
 use std::path::PathBuf;

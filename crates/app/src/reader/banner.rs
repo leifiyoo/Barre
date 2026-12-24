@@ -1,5 +1,5 @@
-use barre_core::mime::{Block, ImageRef, Verdict};
-use barre_core::protocol::Opened;
+use barre_core::mime::{Block, ImageRef};
+use barre_core::protocol::{Opened, RemoteImages};
 use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div, px};
 use gpui_component::{Icon, h_flex};
 
@@ -8,22 +8,17 @@ use crate::states::notice;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::pill_button;
 
+const FORGED: &str = "This message may not come from the address it shows.";
+const FROM_FILE: &str =
+    "Opened from a file. It is not in your mailbox, and nobody checked who sent it.";
+const BLOCKED: &str =
+    "Images are blocked. Loading them shows the sender your IP address and that you read this.";
+
 /// What the reader should know about the sender. One warning at most: the
 /// worst.
 pub fn sender_warning(opened: &Opened) -> Option<&'static str> {
-    let auth = opened.message.headers.auth;
-    // DMARC sums up the other two. Without it, one failed check counts unless
-    // the other passed: forwarding breaks SPF, and mailing lists break DKIM.
-    let failed = match auth.dmarc {
-        Verdict::Fail => true,
-        Verdict::Pass => false,
-        Verdict::Unknown => matches!(
-            (auth.spf, auth.dkim),
-            (Verdict::Fail, Verdict::Fail | Verdict::Unknown) | (Verdict::Unknown, Verdict::Fail)
-        ),
-    };
-    if failed {
-        Some("This message may not come from the address it shows.")
+    if opened.message.headers.auth.failed() {
+        Some(FORGED)
     } else if !opened.known_sender {
         Some("First message from this sender.")
     } else {
@@ -59,8 +54,13 @@ impl ReaderPane {
                 .text_size(look.text())
         };
         let mut rows = Vec::new();
-        if let Some(warning) = sender_warning(opened) {
-            let serious = opened.known_sender || warning.starts_with("This");
+        // Anybody can write a file, so there is nothing to say about its sender.
+        let warning = match self.shows_file(cx) {
+            true => Some(FROM_FILE),
+            false => sender_warning(opened),
+        };
+        if let Some(warning) = warning {
+            let serious = warning == FORGED;
             let color = if serious {
                 look.negative
             } else {
@@ -98,7 +98,9 @@ impl ReaderPane {
             let text = format!("Not sent. {}", crate::list::one_line(reason));
             rows.push(notice(text, cx).child(retry).into_any_element());
         }
-        let blocked = !opened.images_allowed && !model.images_wanted;
+        // Whoever never wants them does not need to hear of them each time.
+        let never = model.settings.remote_images == RemoteImages::Never;
+        let blocked = !opened.images_allowed && !model.images_wanted && !never;
         if blocked && has_remote_images(&opened.message.body) {
             rows.push(
                 row()
@@ -108,7 +110,7 @@ impl ReaderPane {
                             .flex_none()
                             .text_color(look.ink_secondary),
                     )
-                    .child(div().flex_1().min_w_0().child("Images are blocked"))
+                    .child(div().flex_1().min_w_0().child(BLOCKED))
                     .child(
                         pill_button("load-images", "Load images")
                             .on_click(cx.listener(|this, _, _, cx| this.load_images(cx))),
@@ -123,7 +125,7 @@ impl ReaderPane {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use barre_core::mime::{AuthResults, Message};
+    use barre_core::mime::{AuthResults, Message, Verdict};
 
     fn opened(spf: Verdict, dkim: Verdict, dmarc: Verdict, known_sender: bool) -> Opened {
         let mut message = Message::default();

@@ -1,9 +1,14 @@
 mod accounts;
 mod adding;
+mod attachments;
 mod browser;
 mod changes;
+mod conversations;
 mod drafts;
+mod find;
 mod live;
+mod mail_file;
+mod mail_web;
 mod outbox;
 mod outbox_pins;
 mod to_fake;
@@ -88,6 +93,7 @@ impl Setup {
                 found: Arc::default(),
                 asked: Arc::default(),
                 page: Arc::default(),
+                web: Arc::default(),
             },
         }
     }
@@ -207,11 +213,16 @@ fn new_mail_arrives_without_asking() {
     }
     setup.to.fake.deliver("INBOX", raw(2));
     let new = run.wait("new mail", |event| match event {
-        Event::NewMail(rows) => Some(rows),
+        Event::NewMail(new) => Some(new),
         _ => None,
     });
-    assert_eq!(new[0].subject, "mail 2");
-    run.rows(2);
+    // What it is about stays hidden unless the user wants it.
+    assert_eq!((new.len(), new[0].text.as_str()), (1, "1 new message"));
+    let rows = run.rows(2);
+    assert_eq!(
+        (new[0].open, rows[0].subject.as_str()),
+        (Some(rows[0].id), "mail 2")
+    );
 }
 
 #[test]

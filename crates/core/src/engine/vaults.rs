@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use super::taken_out::{self, TakenOut};
 use crate::lock::{forget_key, is_locked};
 use crate::log;
 use crate::protocol::Settings;
@@ -19,6 +20,7 @@ pub struct Opened {
     pub settings: Settings,
     /// For setting another passphrase.
     pub key: Arc<DbKey>,
+    pub taken_out: Arc<TakenOut>,
 }
 
 /// Opens the stored mail twice, for the accounts and for the window. The window
@@ -30,6 +32,7 @@ pub fn vaults(
     reader: Arc<dyn Reader>,
     key: Option<DbKey>,
 ) -> Result<Opened, SyncError> {
+    taken_out::clear(&data);
     let database = data.join(DATABASE);
     let (store, key) = match key {
         Some(key) => (Store::open(&database, &key)?, key),
@@ -49,10 +52,11 @@ pub fn vaults(
         views: Arc::new(views),
         settings,
         key: Arc::new(key),
+        taken_out: Arc::new(TakenOut::new(&data)),
     })
 }
 
-/// Deletes the mail, the settings, the key and the log. Nothing else in the
+/// Deletes the mail, the settings, the key, opened attachments and the log. Nothing else in the
 /// folder is touched.
 ///
 /// The key goes first: without it, nobody can read what is left if this stops
@@ -61,6 +65,7 @@ pub fn delete_all(data: &Path, secrets: &dyn SecretStore) -> Result<(), SyncErro
     forget_key(secrets).map_err(StoreError::from)?;
     Store::delete(&data.join(DATABASE))?;
     MailFiles::delete_all(&data.join(FILES))?;
+    taken_out::clear(data);
     log::clear();
     log::note("all data was deleted");
     Ok(())

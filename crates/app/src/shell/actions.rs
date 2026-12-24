@@ -29,7 +29,10 @@ impl Shell {
     }
 
     pub(super) fn on_spam(&mut self, _: &keys::Spam, _: &mut Window, cx: &mut Context<Self>) {
-        self.move_targets(Command::Spam, cx);
+        self.model.update(cx, |model, cx| {
+            model.spam_targets();
+            cx.notify();
+        });
     }
 
     pub(super) fn on_flag(&mut self, _: &keys::ToggleFlag, _: &mut Window, cx: &mut Context<Self>) {

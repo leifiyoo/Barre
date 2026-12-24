@@ -10,6 +10,8 @@ use crate::sync::Job;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Undo {
     Move(Vec<Moved>),
+    /// A sender was blocked, and their mail moved.
+    Block(String, Vec<Moved>),
     Send(MessageId, Ticket),
 }
 
@@ -83,6 +85,11 @@ impl<C: Connect> Core<C> {
         let done = match self.undo.take() {
             None => return,
             Some(Undo::Move(moved)) => {
+                self.write(move |views| Ok(views.store().shift_back(&moved)?))
+                    .await
+            }
+            Some(Undo::Block(sender, moved)) => {
+                self.unblock(&sender).await;
                 self.write(move |views| Ok(views.store().shift_back(&moved)?))
                     .await
             }

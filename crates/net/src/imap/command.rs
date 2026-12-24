@@ -70,26 +70,37 @@ impl ImapSession {
         self.end(done.unwrap_or(Err(NetError::Timeout)))
     }
 
-    /// Sends a command that ends with `content`. The server gets its length
-    /// first, so nothing in it can be taken for a command.
+    /// Sends a command in which each part ends with some content. The server gets
+    /// its length first, so nothing in it can be taken for a command.
     pub(super) async fn run_with(
         &mut self,
-        command: &str,
-        content: &[u8],
+        parts: &[(&str, &[u8])],
         limit: Limit,
         each: Reader<'_>,
     ) -> Result<(), NetError> {
         self.start(limit)?;
-        let command = format!("{command} {{{}}}", content.len());
+        let line = |(command, content): &(&str, &[u8])| format!("{command} {{{}}}", content.len());
         let talk = async {
+            let Some((first, rest)) = parts.split_first() else {
+                return Err(NetError::Protocol);
+            };
+            let mut content = first.1;
+            let command = line(first);
             let tag = self.session.run_command(&command).await.map_err(convert)?;
-            if let Some(refused) = self.wait_for_go(&tag, each).await? {
-                return Err(refused);
+            for next in rest.iter().map(Some).chain([None]) {
+                if let Some(refused) = self.wait_for_go(&tag, each).await? {
+                    return Err(refused);
+                }
+                let stream = self.session.get_mut();
+                stream.write_all(content).await?;
+                if let Some(next) = next {
+                    stream.write_all(b" ").await?;
+                    stream.write_all(line(next).as_bytes()).await?;
+                    content = next.1;
+                }
+                stream.write_all(b"\r\n").await?;
+                stream.flush().await?;
             }
-            let stream = self.session.get_mut();
-            stream.write_all(content).await?;
-            stream.write_all(b"\r\n").await?;
-            stream.flush().await?;
             self.finish(&tag, each).await
         };
         let done = timeout(limit.time, talk).await;

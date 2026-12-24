@@ -6,6 +6,7 @@ use sha2::{Digest, Sha256};
 use super::accounts::to_json;
 use super::line::{date_of, line_of};
 use super::people::{add_contacts, has_contacts};
+use super::search::recipients_of;
 use super::threads::thread_of;
 use super::waiting::apply_waiting;
 use super::{Store, StoreError};
@@ -104,6 +105,23 @@ impl Store {
         )?;
         let all = all.query_map([folder.0], |row| row.get(0))?;
         Ok(all.collect::<Result<_, _>>()?)
+    }
+
+    /// Those of the messages that are here.
+    pub fn messages_at(
+        &self,
+        folder: FolderId,
+        uids: &[u32],
+    ) -> Result<Vec<MessageId>, StoreError> {
+        let mut one = self
+            .db
+            .prepare_cached("SELECT message FROM placement WHERE folder = ?1 AND uid = ?2")?;
+        let mut all = Vec::new();
+        for uid in uids {
+            let id = one.query_row(params![folder.0, uid], |row| row.get(0));
+            all.extend(id.optional()?.map(MessageId));
+        }
+        Ok(all)
     }
 
     /// True if any flag was different.
@@ -249,9 +267,15 @@ pub(super) fn insert(
     step.prepare_cached("UPDATE message SET thread = ?2 WHERE id = ?1")?
         .execute([id, thread])?;
     step.prepare_cached(
-        "INSERT INTO message_search(rowid, sender, subject, text) VALUES (?1, ?2, ?3, '')",
+        "INSERT INTO message_search(rowid, sender, recipients, subject, text)
+        VALUES (?1, ?2, ?3, ?4, '')",
     )?
-    .execute(params![id, format!("{name} {address}"), subject])?;
+    .execute(params![
+        id,
+        format!("{name} {address}"),
+        recipients_of(headers),
+        subject
+    ])?;
     Ok(id)
 }
 

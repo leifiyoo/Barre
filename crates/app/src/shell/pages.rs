@@ -38,7 +38,7 @@ impl Shell {
         }
     }
 
-    fn show_mail(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn show_mail(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.page = Page::Mail;
         window.focus(&self.focus, cx);
         cx.notify();
@@ -180,6 +180,7 @@ impl Shell {
         if self.lock.is_some() {
             return;
         }
+        self.notices.clear();
         window.close_all_dialogs(cx);
         self.put_away_composer(cx);
         self.sending.clear();
@@ -196,6 +197,7 @@ impl Shell {
 
     /// Everything is being deleted. Nothing of it may come back.
     pub(super) fn start_over(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.notices.clear();
         window.close_all_dialogs(cx);
         // Not saved, unlike anywhere else.
         self.writing = None;

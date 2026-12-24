@@ -4,9 +4,11 @@ mod access;
 mod engine;
 mod fixtures;
 mod mails;
+mod moving;
 mod outgoing;
 #[cfg(test)]
 mod tests;
+mod together;
 mod tricky;
 mod view;
 mod world;

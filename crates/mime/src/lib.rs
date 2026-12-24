@@ -14,6 +14,7 @@ mod draft;
 mod headers;
 mod html;
 mod image;
+mod mailto;
 mod name;
 mod parse;
 mod plain;
@@ -28,8 +29,10 @@ pub use body::{
 pub use build::{BuildError, build, mailbox};
 pub use draft::{Draft, DraftFile};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
+pub use html::links::page as page_link;
 pub use html::{HtmlOptions, to_blocks};
 pub use image::{ImageError, decode_image};
+pub use mailto::{Mailto, mailto};
 pub use name::{is_bidi_control, name_risk, safe_file_name};
 pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, attachment, parse};
 pub use rich::{FORWARDED, to_html};

@@ -47,7 +47,6 @@ fn recent(now: i64) -> Vec<Mail> {
             ],
         )
         .unread()
-        .count(3)
         .file("samples.pdf", "application/pdf", 245_760, Risk::Normal)
         .file("greens.png", "image/png", 1_887_436, Risk::Normal),
         mail(
@@ -83,8 +82,7 @@ fn recent(now: i64) -> Vec<Mail> {
                 p("I put us in the quiet car."),
             ],
         )
-        .flagged()
-        .count(2),
+        .flagged(),
     ]
 }
 
@@ -234,6 +232,19 @@ fn elsewhere(now: i64) -> Vec<Mail> {
             vec![p("Two nights, breakfast included.")],
         )
         .at(ICLOUD, Role::Archive),
+        mail(
+            person("Ada Novak", "ada"),
+            "Train tickets",
+            now - 6 * DAY,
+            vec![p("Window or aisle? I would book tonight.")],
+        )
+        .at(ICLOUD, Role::Archive),
+        mail(
+            person("Mia Berger", "mia"),
+            "Studio visit on Thursday",
+            now - 5 * HOUR,
+            vec![p("Shall we meet at the studio on Thursday?")],
+        ),
         mail(
             person("Prize Office", "prize"),
             "You have been selected",

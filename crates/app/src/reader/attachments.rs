@@ -11,7 +11,7 @@ use gpui_component::{Icon, Sizable, WindowExt, h_flex, v_flex};
 
 use super::ReaderPane;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::icon_button;
+use crate::ui::{by_keyboard, icon_button};
 
 /// `240 KB`, in steps of 1024 like Windows.
 pub fn size_label(bytes: u64) -> String {
@@ -76,11 +76,24 @@ impl ReaderPane {
             size_label(file.size)
         };
         let name = safe_file_name(&file.name);
-        let clicked = file.clone();
-        h_flex()
-            .id(("attachment", u64::from(file.part)))
-            .role(Role::ListItem)
-            .aria_label(format!("{name}, {detail}"))
+        let (clicked, part) = (file.clone(), file.part);
+        let opened = clicked.clone();
+        by_keyboard(h_flex().id(("attachment", u64::from(part))), &look)
+            .role(Role::Button)
+            .aria_label(match risky {
+                true => format!("Save {name}, {detail}"),
+                false => format!("Open {name}, {detail}"),
+            })
+            .cursor_pointer()
+            .hover(|row| row.bg(look.hover()))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                if risky {
+                    this.save(id, &opened, window, cx);
+                } else {
+                    let open = Command::OpenAttachment { id, part };
+                    this.model.read(cx).send(open);
+                }
+            }))
             .w_full()
             .h(look.size(40.0))
             .pl_3()
@@ -113,6 +126,8 @@ impl ReaderPane {
                 icon_button(("save", u64::from(file.part)), IconName::Download, "Save")
                     .small()
                     .on_click(cx.listener(move |this, _, window, cx| {
+                        // Else the row would open it as well.
+                        cx.stop_propagation();
                         this.save(id, &clicked, window, cx);
                     })),
             )

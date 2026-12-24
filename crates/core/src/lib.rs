@@ -3,9 +3,11 @@
 pub mod engine;
 pub mod lock;
 pub mod log;
+pub mod notify;
 pub mod protocol;
 pub mod providers;
 pub mod sandbox;
+pub mod search;
 pub mod secrets;
 pub mod store;
 pub mod sync;

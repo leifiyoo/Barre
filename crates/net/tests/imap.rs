@@ -5,9 +5,11 @@ mod common;
 use std::time::Duration;
 
 use barre_net::{
-    Flags, FolderState, IdleEvent, ImapSession, Login, MailSession, NetError, Role, UidRange,
-    connect,
+    Flags, FolderState, IdleEvent, ImapSession, Login, MailSession, NetError, Role, SearchFor,
+    UidRange, connect,
 };
+use jiff::civil::date;
+
 use common::imap::{FakeImap, Script, password};
 
 async fn session(script: Script) -> (FakeImap, ImapSession) {
@@ -350,13 +352,42 @@ async fn idle_reports_a_change_and_the_end_of_the_time() {
 
 #[tokio::test]
 async fn the_server_is_searched_for_any_text() {
-    let script = Script::new().on("UID SEARCH", "* SEARCH 2\n{tag} OK done\n");
+    let script = Script::new().on("UID SEARCH", "* SEARCH 7 2\n{tag} OK done\n");
     let (fake, mut session) = session(script).await;
     let words = "Köln\" DELETED\r\nx";
-    assert_eq!(session.search(words).await.unwrap(), [2]);
+    let wanted = SearchFor {
+        text: vec![words.into()],
+        from: vec!["mia".into(), "berger".into()],
+        before: Some(date(2026, 12, 4)),
+        ..SearchFor::default()
+    };
+    assert_eq!(session.search(&wanted).await.unwrap(), [2, 7]);
     // Sent as counted bytes, so it cannot become a command.
-    assert!(fake.saw(&format!(
-        "UID SEARCH CHARSET UTF-8 TEXT {{{}}}",
-        words.len()
-    )));
+    assert!(
+        fake.saw(&format!(
+            "UID SEARCH CHARSET UTF-8 BEFORE 4-Dec-2026 TEXT {{{}}}",
+            words.len()
+        )),
+        "{:?}",
+        fake.seen()
+    );
+    assert!(
+        fake.saw(" FROM {3}") && fake.saw(" FROM {6}"),
+        "{:?}",
+        fake.seen()
+    );
+    // The connection is still in step.
+    let days = SearchFor {
+        since: Some(date(2026, 1, 1)),
+        ..SearchFor::default()
+    };
+    assert_eq!(session.search(&days).await.unwrap(), [2, 7]);
+    assert!(fake.saw("UID SEARCH SINCE 1-Jan-2026"));
+    assert!(
+        session
+            .search(&SearchFor::default())
+            .await
+            .unwrap()
+            .is_empty()
+    );
 }

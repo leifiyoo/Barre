@@ -3,16 +3,19 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_channel::{Receiver, Sender, unbounded};
-use tokio::sync::Semaphore;
-use tokio::task::{AbortHandle, JoinHandle};
+use tokio::sync::{Notify, Semaphore};
+use tokio::task::{AbortHandle, JoinHandle, JoinSet};
 use tokio::time::{Instant, sleep, sleep_until, timeout};
 
 use super::add::Checking;
 use super::changes::Undo;
 use super::compose::Writing;
 use super::connect::Connect;
+use super::find::Elsewhere;
 use super::open::MOST_READERS;
+use super::pictures::MOST_FETCHED;
 use super::report::Report;
+use super::taken_out::TakenOut;
 use super::vaults::Opened;
 use crate::log;
 use crate::protocol::{AccountId, AccountState, Command, Event, MessageId, Notice, Settings, View};
@@ -73,11 +76,19 @@ pub(super) struct Core<C> {
     /// Accounts that cannot go on without the user.
     pub problems: HashMap<AccountId, AccountState>,
     pub offline: HashSet<AccountId>,
-    said_offline: bool,
+    pub said_offline: bool,
     /// The last trouble that the user heard of.
-    trouble: Option<String>,
+    pub trouble: Option<String>,
+    /// The message in the reader.
+    pub open: Option<MessageId>,
+    /// The number of the last mail from a file. They count down.
+    pub mail_files: i64,
     /// The message that is being opened. A newer one replaces it.
     pub opening: Option<JoinHandle<()>>,
+    /// The search that waits for the servers.
+    pub looking: Option<JoinHandle<()>>,
+    /// What they found the last time.
+    pub elsewhere: Option<Elsewhere>,
     pub undo: Option<Undo>,
     pub writing: Writing,
     /// The account that the user is adding.
@@ -86,6 +97,15 @@ pub(super) struct Core<C> {
     /// What the window knows about mails that were not sent.
     pub failures: Vec<(MessageId, String)>,
     pub readers: Arc<Semaphore>,
+    pub fetchers: Arc<Semaphore>,
+    /// The user wants the pictures of the open message.
+    pub wanted: Arc<Notify>,
+    /// Mailing lists that are being left.
+    pub leaving: JoinSet<()>,
+    /// Attachments that are open in other programs.
+    pub taken_out: Arc<TakenOut>,
+    /// Attachments that are being saved or opened.
+    pub taking_out: JoinSet<()>,
     /// When to show changes, if there are any.
     refresh_at: Option<Instant>,
     /// How long showing them took the last time.
@@ -106,6 +126,7 @@ impl<C: Connect> Core<C> {
             views,
             settings,
             key,
+            taken_out,
         } = opened;
         Self {
             vault,
@@ -126,13 +147,22 @@ impl<C: Connect> Core<C> {
             offline: HashSet::new(),
             said_offline: false,
             trouble: None,
+            open: None,
+            mail_files: 0,
             opening: None,
+            looking: None,
+            elsewhere: None,
             undo: None,
             writing: Writing::default(),
             checking: None,
             checks: 0,
             failures: Vec::new(),
             readers: Arc::new(Semaphore::new(MOST_READERS)),
+            fetchers: Arc::new(Semaphore::new(MOST_FETCHED)),
+            wanted: Arc::default(),
+            leaving: JoinSet::new(),
+            taken_out,
+            taking_out: JoinSet::new(),
             refresh_at: None,
             effort: Duration::ZERO,
         }
@@ -182,11 +212,14 @@ impl<C: Connect> Core<C> {
     /// Ends every task and closes the database. A mail that is being sent gets
     /// this long. After that, Barre looks for it in the sent folder the next time.
     pub async fn close(mut self, patience: Duration) {
-        if let Some(task) = self.opening.take() {
-            task.abort();
+        for task in [self.opening.take(), self.looking.take()] {
+            task.inspect(JoinHandle::abort);
         }
         let sending = std::mem::take(&mut self.sending);
         let (vault, views) = (Arc::downgrade(&self.vault), Arc::downgrade(&self.views));
+        let taken_out = self.taken_out.clone();
+        // Fails only while the runtime ends, and the next start empties it too.
+        let _ = tokio::task::spawn_blocking(move || taken_out.close()).await;
         drop(self);
         let closed = async || {
             while vault.strong_count() + views.strong_count() > 0 {
@@ -236,72 +269,9 @@ impl<C: Connect> Core<C> {
         self.refresh_at = None;
         self.show_accounts().await;
         self.show_rows().await;
+        self.show_conversation().await;
         self.show_failures().await;
         self.effort = start.elapsed();
-    }
-
-    async fn hear(&mut self, report: Report) {
-        match report {
-            Report::Changed => self.refresh_soon(),
-            Report::New(new) => self.announce(new).await,
-            Report::Refused(reason) => self.say(reason),
-            Report::Checked(number, found) => self.checked(number, *found).await,
-            Report::Online(id) => {
-                self.offline.remove(&id);
-                self.tell_offline();
-                self.send_waiting(id).await;
-            }
-            Report::Offline(id, reason) => {
-                // Said once, not after each try.
-                if self.offline.insert(id)
-                    && let Some(reason) = reason
-                {
-                    self.say(reason);
-                }
-                self.tell_offline();
-            }
-            Report::Trouble(sentence) => {
-                // Said once, not after each try.
-                if self.trouble.as_ref() != Some(&sentence) {
-                    self.say(&sentence);
-                    self.trouble = Some(sentence);
-                }
-            }
-            // It can come late, from before the user signed in again.
-            Report::Stopped(id, run, _)
-                if self.running.get(&id).is_none_or(|one| one.run != run) => {}
-            Report::Stopped(id, _, state) => {
-                self.running.remove(&id);
-                self.offline.remove(&id);
-                self.problems.insert(id, state);
-                self.tell_offline();
-                self.refresh_soon();
-            }
-        }
-    }
-
-    /// What waited for the network goes out now.
-    async fn send_waiting(&self, id: AccountId) {
-        let back = self
-            .views
-            .run(move |views| Ok(views.store().network_back(id)?));
-        match back.await {
-            Ok(()) => self.wake_outboxes(),
-            Err(error) => self.fail(&error),
-        }
-    }
-
-    /// Offline is when no account gets through. One broken server is not.
-    pub fn tell_offline(&mut self) {
-        let all =
-            !self.running.is_empty() && self.running.keys().all(|id| self.offline.contains(id));
-        if all != self.said_offline {
-            self.said_offline = all;
-            self.emit(Event::Notice(match all {
-                true => Notice::Offline,
-                false => Notice::Online,
-            }));
-        }
     }
 
     /// Something on this computer went wrong.

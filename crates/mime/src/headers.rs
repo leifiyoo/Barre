@@ -68,6 +68,24 @@ pub struct AuthResults {
     pub dmarc: Verdict,
 }
 
+impl AuthResults {
+    /// True if the mail probably does not come from the address it shows.
+    pub fn failed(self) -> bool {
+        // DMARC sums up the other two. Without it, one failed check counts
+        // unless the other passed: forwarding breaks SPF, and mailing lists
+        // break DKIM.
+        match self.dmarc {
+            Verdict::Fail => true,
+            Verdict::Pass => false,
+            Verdict::Unknown => matches!(
+                (self.spf, self.dkim),
+                (Verdict::Fail, Verdict::Fail | Verdict::Unknown)
+                    | (Verdict::Unknown, Verdict::Fail)
+            ),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Verdict {
     Pass,

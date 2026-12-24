@@ -2,8 +2,9 @@
 
 use super::connect::Connect;
 use super::run::Core;
+use crate::notify::announcements;
 use crate::protocol::{Event, MessageId, Row, View};
-use crate::sync::SyncError;
+use crate::sync::{SyncError, Vault};
 
 /// More than fits on a screen. A long list takes a moment to read, so its start
 /// comes first.
@@ -42,7 +43,8 @@ impl<C: Connect> Core<C> {
             Ok(rows) => {
                 // Two placements of one message count as one line, so this can
                 // be shorter than asked for without being the end.
-                let more = rows.len() >= FIRST / 2;
+                let messages: usize = rows.iter().map(|row| 1 + row.others.len()).sum();
+                let more = messages >= FIRST / 2;
                 self.emit(Event::Rows(self.view.clone(), rows));
                 if more {
                     self.show_rows().await;
@@ -83,17 +85,32 @@ impl<C: Connect> Core<C> {
     }
 
     async fn read_rows(&self, limit: usize) -> Result<Vec<Row>, SyncError> {
-        let view = self.view.clone();
-        self.views
-            .run(move |views| Ok(views.store().rows(&view, limit, 0)?))
-            .await
+        let (view, elsewhere) = (self.view.clone(), self.found_elsewhere());
+        let together = self.settings.conversations;
+        let read = move |views: &Vault| {
+            let store = views.store();
+            if together && !matches!(view, View::Search(_)) {
+                return Ok(store.conversations(&view, limit)?);
+            }
+            let mut rows = store.rows_and(&view, &elsewhere, limit, 0)?;
+            if !together {
+                rows.iter_mut().for_each(|row| row.count = 1);
+            }
+            Ok(rows)
+        };
+        self.views.run(read).await
     }
 
-    pub async fn find(&self, words: String) {
-        let asked = words.clone();
-        let found = self.views.run(move |views| Ok(views.store().find(&asked)?));
-        match found.await {
-            Ok(rows) => self.emit(Event::Found(words, rows)),
+    /// The other mails around the open one.
+    pub async fn show_conversation(&self) {
+        let Some(id) = self.open.filter(|_| self.settings.conversations) else {
+            return;
+        };
+        let read = self
+            .views
+            .run(move |views| Ok(views.store().conversation(id)?));
+        match read.await {
+            Ok(rows) => self.emit(Event::Conversation(id, rows)),
             Err(error) => self.fail(&error),
         }
     }
@@ -101,10 +118,13 @@ impl<C: Connect> Core<C> {
     pub async fn announce(&self, new: Vec<MessageId>) {
         let rows = self
             .views
-            .run(move |views| Ok(views.store().rows_of(&new)?));
+            .run(move |views| Ok(views.store().worth_announcing(&new)?));
         match rows.await {
             Ok(rows) if rows.is_empty() => {}
-            Ok(rows) => self.emit(Event::NewMail(rows)),
+            Ok(rows) => self.emit(Event::NewMail(announcements(
+                &rows,
+                self.settings.show_content,
+            ))),
             Err(error) => self.fail(&error),
         }
     }

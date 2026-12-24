@@ -3,24 +3,32 @@
 mod account;
 mod accounts;
 mod add;
+mod attachments;
 mod browser;
 mod changes;
 mod check;
 mod commands;
 mod compose;
 mod connect;
+mod find;
+mod hear;
 mod letter;
 mod listen;
 mod live;
 mod open;
+mod open_file;
 mod outbox;
+mod pictures;
 mod report;
 mod restart;
 mod run;
+mod senders;
 mod start;
+mod taken_out;
 #[cfg(test)]
 mod tests;
 mod tokens;
+mod unsubscribe;
 mod vaults;
 mod view;
 
@@ -63,7 +71,7 @@ impl MailEngine {
     /// Returns at once. The database is opened behind the window.
     pub fn start(places: Places, secrets: Arc<dyn SecretStore>) -> io::Result<Self> {
         let reader = Arc::new(Worker::new(places.worker));
-        Self::start_with(places.data, secrets, reader, OverTls)
+        Self::start_with(places.data, secrets, reader, OverTls::default())
     }
 
     fn start_with(

@@ -1,8 +1,9 @@
 //! Servers and sign-in services in memory.
 
+use std::collections::HashMap;
 use std::time::SystemTime;
 
-use barre_net::{OAuthError, Service, Tokens};
+use barre_net::{OAuthError, Service, StrangerError, Tokens};
 use secrecy::{ExposeSecret, SecretString};
 
 use super::*;
@@ -24,6 +25,19 @@ pub struct ToFake {
     pub found: Arc<Mutex<Option<Discovered>>>,
     pub asked: Arc<Mutex<Vec<String>>>,
     pub page: Arc<Mutex<Page>>,
+    pub web: Arc<Mutex<Web>>,
+}
+
+/// Servers that mails name.
+#[derive(Default)]
+pub struct Web {
+    pub pictures: HashMap<String, Vec<u8>>,
+    pub asked: Vec<String>,
+    /// Every other picture is larger than Barre takes.
+    pub floods: bool,
+    /// Every request to leave a list is refused.
+    pub stays: bool,
+    pub left: Vec<String>,
 }
 
 #[derive(Default)]
@@ -204,5 +218,24 @@ impl Connect for ToFake {
         page.revoked
             .push((service, refresh.expose_secret().to_owned()));
         page.refuse.map_or(Ok(()), Err)
+    }
+
+    async fn picture(&self, url: String) -> Result<Vec<u8>, StrangerError> {
+        let mut web = self.web.lock().unwrap();
+        let picture = web.pictures.get(&url).cloned();
+        web.asked.push(url);
+        picture.ok_or(match web.floods {
+            true => StrangerError::TooLarge,
+            false => StrangerError::Unreachable,
+        })
+    }
+
+    async fn one_click(&self, url: String) -> Result<(), StrangerError> {
+        let mut web = self.web.lock().unwrap();
+        web.left.push(url);
+        match web.stays {
+            true => Err(StrangerError::Refused),
+            false => Ok(()),
+        }
     }
 }

@@ -41,6 +41,13 @@ macro_rules! ids {
 }
 ids!(AccountId, FolderId, MessageId);
 
+impl MessageId {
+    /// A mail that was opened from a file. It is in no mailbox.
+    pub const fn is_file(self) -> bool {
+        self.0 < 0
+    }
+}
+
 /// Names one `Send`, so that its answer cannot be taken for that of another.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Ticket(pub u64);

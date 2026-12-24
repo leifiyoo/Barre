@@ -207,7 +207,7 @@ impl Vault {
         id: MessageId,
         options: ParseOptions,
     ) -> Result<Option<Result<Message, WorkerError>>, SyncError> {
-        let raw = match self.files.read(id) {
+        let raw = match self.raw(id) {
             Ok(raw) => raw,
             // The server still has it.
             Err(crate::store::StoreError::FileDamaged) => None,

@@ -2,7 +2,7 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use barre_core::protocol::{AccountState, Command, MessageId, Row, View};
+use barre_core::protocol::{AccountState, MessageId, Row, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, ClickEvent, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
@@ -17,7 +17,6 @@ use super::leave::{Leaving, gap};
 use super::{row, short_date};
 use crate::model::Model;
 use crate::theme::ActiveLook;
-use crate::ui::pill_button;
 use crate::{motion, states};
 
 pub struct ListPane {
@@ -200,18 +199,10 @@ impl ListPane {
         }
         let quiet = div().text_size(look.text()).text_color(look.ink_secondary);
         let place = v_flex().size_full().pt_16().items_center().gap_3();
-        if let View::Search(words) = model.view.clone() {
+        if matches!(model.view, View::Search(_)) {
             return place
                 .child(quiet.child("Nothing found"))
-                .child(
-                    pill_button("search-server", "Search the server").on_click(cx.listener(
-                        move |this, _, _, cx| {
-                            this.model
-                                .read(cx)
-                                .send(Command::SearchServer(words.clone()));
-                        },
-                    )),
-                )
+                .children(self.servers(cx))
                 .into_any_element();
         }
         place.child(quiet.child("No mail")).into_any_element()
@@ -284,5 +275,15 @@ impl Render for ListPane {
                         )
                     }),
             )
+            .when(count > 0, |pane| {
+                pane.children(self.servers(cx).map(|servers| {
+                    h_flex()
+                        .flex_none()
+                        .justify_center()
+                        .px_4()
+                        .py_2()
+                        .child(servers)
+                }))
+            })
     }
 }

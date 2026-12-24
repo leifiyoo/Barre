@@ -3,7 +3,9 @@
 mod attachments;
 mod banner;
 mod blocks;
+mod conversation;
 mod header;
+mod leaving;
 mod links;
 mod spans;
 #[cfg(test)]
@@ -35,6 +37,8 @@ pub struct ReaderPane {
     scroll: ScrollHandle,
     /// The message the pane showed last, to notice a new one.
     shown: Option<MessageId>,
+    /// All older messages of the conversation are listed.
+    all_older: bool,
     /// Runs while an unread message is open. Another message replaces it.
     mark_read: Option<Task<()>>,
     /// The dialog that asks where to save a file.
@@ -52,6 +56,7 @@ impl ReaderPane {
             model,
             scroll: ScrollHandle::new(),
             shown: None,
+            all_older: false,
             mark_read: None,
             saving: None,
         }
@@ -70,6 +75,7 @@ impl ReaderPane {
         }
         self.shown = model.open;
         self.scroll = ScrollHandle::new();
+        self.all_older = false;
         let unread = model
             .open
             // Without a line nobody knows, and marking it again does no harm.
@@ -115,6 +121,8 @@ impl Render for ReaderPane {
             .pt_3()
             .pb_8()
             .gap_4()
+            .child(self.subject(&opened, cx))
+            .children(self.older(cx))
             .child(self.header(&opened, window, cx))
             .children(self.banners(&opened, cx))
             .child(self.body(&opened, window, cx))
@@ -125,7 +133,8 @@ impl Render for ReaderPane {
                         window.dispatch_action(Box::new(keys::Reply), cx);
                     },
                 ),
-            ));
+            ))
+            .children(self.newer(cx));
         v_flex()
             .size_full()
             .child(self.toolbar(&opened, window, cx))

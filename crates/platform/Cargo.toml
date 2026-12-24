@@ -19,15 +19,20 @@ multiple_unsafe_ops_per_block = "deny"
 
 [dependencies]
 thiserror = "2.0.23"
+windows-registry = "0.6.1"
 
 [dependencies.windows]
 version = "0.62.2"
 features = [
+    "Data_Xml_Dom",
+    "Foundation",
+    "UI_Notifications",
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
     "Win32_Security",
     "Win32_Security_Authorization",
     "Win32_Security_Isolation",
+    "Win32_System_DataExchange",
     "Win32_System_JobObjects",
     "Win32_System_Power",
     "Win32_System_RemoteDesktop",

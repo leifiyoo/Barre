@@ -7,7 +7,7 @@ use std::time::Duration;
 use super::gmail;
 use barre_net::{
     BodyPart, Flags, FolderState, IdleEvent, MailSession, NetError, RemoteFolder, RemoteHeader,
-    Role, UidRange,
+    Role, SearchFor, UidRange,
 };
 
 #[derive(Clone)]
@@ -68,6 +68,7 @@ impl Fake {
             ("Drafts", Some(Role::Drafts)),
             ("Sent", Some(Role::Sent)),
             ("Trash", Some(Role::Trash)),
+            ("Spam", Some(Role::Spam)),
         ] {
             let folder = Folder {
                 role,
@@ -327,7 +328,16 @@ impl MailSession for Fake {
         Ok(IdleEvent::TimedOut)
     }
 
-    async fn search(&mut self, _: &str) -> Result<Vec<u32>, NetError> {
-        Err(NetError::Protocol)
+    /// Knows only text, as one word.
+    async fn search(&mut self, wanted: &SearchFor) -> Result<Vec<u32>, NetError> {
+        let wanted = wanted.text.clone();
+        self.ask(format!("search {}", self.open), |folder, _| {
+            let mails = folder.mails.iter();
+            let fits = mails.filter(|(_, mail)| {
+                let raw = String::from_utf8_lossy(&mail.raw);
+                wanted.iter().all(|word| raw.contains(word))
+            });
+            fits.map(|(uid, _)| *uid).collect()
+        })
     }
 }

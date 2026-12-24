@@ -1,6 +1,7 @@
 //! The Barre desktop app.
 
 mod args;
+mod ask;
 mod command;
 mod composer;
 mod demo;
@@ -29,10 +30,13 @@ use gpui::{App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions
 use gpui_component::Root;
 
 use args::Args;
+use ask::Ask;
+use async_channel::Receiver;
 use barre_core::engine::MailEngine;
 use barre_core::log;
 use barre_core::protocol::{Engine, Settings};
 use barre_core::secrets::SystemSecrets;
+use barre_platform::instance;
 use demo::DemoEngine;
 use shell::Shell;
 use theme::{Assets, Mode, fonts};
@@ -41,20 +45,41 @@ fn main() -> ExitCode {
     // `args()` panics on text that is not Unicode. No flag of ours has any, so
     // replaced characters end up in the "does not know" sentence.
     let given = std::env::args_os().map(|arg| arg.to_string_lossy().into_owned());
-    let args = match args::parse_args(given.skip(1)) {
+    let mut args = match args::parse_args(given.skip(1)) {
         Ok(args) => args,
         Err(message) => {
             eprintln!("{message}");
             return ExitCode::from(2);
         }
     };
+    let (asked, asks) = async_channel::unbounded();
+    let given = args.open.take().map(ask::whole).unwrap_or_default();
+    // The demo has no data that two could write to.
+    let _alone = if args.demo {
+        None
+    } else {
+        let later = asked.clone();
+        // Fails only when the window is gone.
+        let tell = move |text: String| drop(later.try_send(Ask::read(&text)));
+        match instance::start("Barre", &given, tell) {
+            instance::Start::First(alone) => Some(alone),
+            instance::Start::HandedOver => return ExitCode::SUCCESS,
+            instance::Start::NoAnswer => {
+                eprintln!("Barre runs already but does not answer.");
+                return ExitCode::FAILURE;
+            }
+        }
+    };
+    if !given.is_empty() {
+        let _ = asked.try_send(Ask::read(&given));
+    }
     let failed = Arc::new(AtomicBool::new(false));
     let failed_to_start = failed.clone();
     let running = Arc::new(OnceLock::new());
     let started = running.clone();
     gpui_platform::application()
         .with_assets(Assets)
-        .run(move |cx| start(args, failed_to_start, &started, cx));
+        .run(move |cx| start(args, asks, failed_to_start, &started, cx));
     // The last draft was handed over while the window closed.
     if let Some(engine) = running.get() {
         engine.finish();
@@ -66,7 +91,13 @@ fn main() -> ExitCode {
     }
 }
 
-fn start(args: Args, failed: Arc<AtomicBool>, running: &OnceLock<Arc<dyn Engine>>, cx: &mut App) {
+fn start(
+    args: Args,
+    asks: Receiver<Ask>,
+    failed: Arc<AtomicBool>,
+    running: &OnceLock<Arc<dyn Engine>>,
+    cx: &mut App,
+) {
     gpui_component::init(cx);
     fonts::load(cx);
     keys::bind(cx);
@@ -103,7 +134,8 @@ fn start(args: Args, failed: Arc<AtomicBool>, running: &OnceLock<Arc<dyn Engine>
         ..Default::default()
     };
     let window = cx.open_window(options, move |window, cx| {
-        let shell = cx.new(|cx| Shell::new(engine, args, theme::system_text_scale(), window, cx));
+        let shell =
+            cx.new(|cx| Shell::new(engine, args, asks, theme::system_text_scale(), window, cx));
         cx.new(|cx| Root::new(shell, window, cx))
     });
     cx.spawn(async move |cx| {

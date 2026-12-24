@@ -209,8 +209,8 @@ fn new_mail_is_announced_even_if_the_connection_ends_then() {
     setup.to.fake.deliver("INBOX", raw(2));
     setup.to.fake.lock().drop_on = Some("select Trash".into());
     let new = setup.start().wait("new mail", |event| match event {
-        Event::NewMail(rows) => Some(rows),
+        Event::NewMail(new) => Some(new),
         _ => None,
     });
-    assert_eq!(new[0].subject, "mail 2");
+    assert_eq!((new.len(), new[0].text.as_str()), (1, "1 new message"));
 }

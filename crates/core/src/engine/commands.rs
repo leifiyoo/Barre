@@ -11,8 +11,13 @@ impl<C: Connect> Core<C> {
     pub async fn handle(&mut self, command: Command) {
         match command {
             Command::Show(view) => self.show(view).await,
-            Command::Open(id) => self.open_message(id),
+            Command::OpenMail(path) => self.open_mail_file(path),
+            Command::Open(id) => {
+                self.open_message(id);
+                self.show_conversation().await;
+            }
             Command::Find(words) => self.find(words).await,
+            Command::SearchServer(words) => self.search_server(words),
             Command::Sync(id) => self.sync_now(id).await,
             Command::AddAccount(new) => self.add_account(new).await,
             Command::StopAdding => self.stop_adding(),
@@ -23,9 +28,9 @@ impl<C: Connect> Core<C> {
             Command::SetSettings(settings) => self.set_settings(*settings).await,
             Command::Trust(address) => self.trust(address).await,
             Command::TrustCertificate(id, sha256) => self.trust_certificate(id, sha256).await,
-            // Pictures in the mail are shown anyway, and those on a server come
-            // with milestone 8.
-            Command::LoadImages(_) => {}
+            Command::Block(address) => self.block(address).await,
+            Command::Unsubscribe(id) => self.unsubscribe(id).await,
+            Command::LoadImages(id) => self.load_images(id),
             Command::Set { ids, flag, on } => self.set_flag(ids, flag, on).await,
             Command::Move { ids, to } => self.relocate(ids, Target::Folder(to), "Moved").await,
             Command::Archive(ids) => {
@@ -45,10 +50,8 @@ impl<C: Connect> Core<C> {
             Command::SetPassphrase(new) => self.set_passphrase(new).await,
             // They end `Core::run`, or there is nothing to do.
             Command::Lock | Command::Unlock(_) | Command::DeleteAllData => {}
-            Command::SaveAttachment { .. }
-            | Command::Unsubscribe(_)
-            | Command::Block(_)
-            | Command::SearchServer(_) => self.say("Barre cannot do this yet."),
+            Command::SaveAttachment { id, part, to } => self.save_attachment(id, part, to),
+            Command::OpenAttachment { id, part } => self.open_attachment(id, part),
         }
     }
 
@@ -110,24 +113,20 @@ impl<C: Connect> Core<C> {
         {
             return;
         }
+        let regroup = settings.conversations != self.settings.conversations;
         let pins = settings.pinned_certificates != self.settings.pinned_certificates;
         self.settings = settings;
         self.emit(Event::Settings(Box::new(self.settings.clone())));
+        if regroup {
+            self.show_rows().await;
+            self.show_conversation().await;
+        }
         if pins {
             // A certificate that is no longer accepted must not stay in use.
             let running: Vec<_> = self.running.keys().copied().collect();
             for id in running {
                 self.start(id).await;
             }
-        }
-    }
-
-    async fn trust(&mut self, address: String) {
-        let mut settings = self.settings.clone();
-        let known = &settings.trusted_senders;
-        if !known.iter().any(|one| one.eq_ignore_ascii_case(&address)) {
-            settings.trusted_senders.push(address);
-            self.set_settings(settings).await;
         }
     }
 }

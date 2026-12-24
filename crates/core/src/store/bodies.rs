@@ -4,6 +4,7 @@ use rusqlite::{OptionalExtension, Transaction, params};
 use super::accounts::to_json;
 use super::line::{line_of, start};
 use super::people::add_contacts;
+use super::search::recipients_of;
 use super::threads::thread_of;
 use super::{FolderPlace, Store, StoreError};
 use crate::protocol::{AccountId, FolderId, MessageId, Role};
@@ -43,6 +44,7 @@ pub struct MessageFacts {
     pub from_address: String,
     /// The user can go on writing it.
     pub draft: bool,
+    pub spam: bool,
 }
 
 const LOCATION: &str = "SELECT p.message, f.id, f.account, f.path, p.uid, m.size
@@ -131,8 +133,14 @@ impl Store {
             fill_headers(&step, id.0, &message.headers)?;
             step.prepare_cached("INSERT OR REPLACE INTO body(message, problem) VALUES (?1, NULL)")?
                 .execute([id.0])?;
-            step.prepare_cached("UPDATE message_search SET text = ?2 WHERE rowid = ?1")?
-                .execute(params![id.0, start(&message.text, LONGEST_SEARCH_TEXT)])?;
+            step.prepare_cached(
+                "UPDATE message_search SET text = ?2, recipients = ?3 WHERE rowid = ?1",
+            )?
+            .execute(params![
+                id.0,
+                start(&message.text, LONGEST_SEARCH_TEXT),
+                recipients_of(&message.headers)
+            ])?;
         }
         Ok(step.commit()?)
     }
@@ -160,7 +168,9 @@ impl Store {
                 EXISTS (SELECT 1 FROM placement p JOIN folder f ON f.id = p.folder
                     WHERE p.message = message.id AND f.role = '\"Drafts\"')
                 OR EXISTS (SELECT 1 FROM outgoing
-                    WHERE message = message.id AND state = 'Failed')
+                    WHERE message = message.id AND state = 'Failed'),
+                EXISTS (SELECT 1 FROM placement p JOIN folder f ON f.id = p.folder
+                    WHERE p.message = message.id AND p.deleted = 0 AND f.role = '\"Spam\"')
             FROM message WHERE id = ?1",
         )?;
         let facts = one.query_row([id.0], |row| {
@@ -169,6 +179,7 @@ impl Store {
                 from_name: row.get(1)?,
                 from_address: row.get(2)?,
                 draft: row.get(3)?,
+                spam: row.get(4)?,
             })
         });
         Ok(facts.optional()?)

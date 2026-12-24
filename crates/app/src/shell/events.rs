@@ -65,6 +65,7 @@ impl Shell {
                 .take_if(|(ticket, _)| Some(*ticket) != *sent);
         }
         match &event {
+            Event::NewMail(new) => self.tell_of(new.clone(), window, cx),
             Event::Notice(Notice::Sent(Some(ticket))) => self.sent(*ticket, cx),
             Event::Notice(Notice::NotSent { ticket, reason }) => {
                 self.not_sent(*ticket, reason, cx);
@@ -74,6 +75,7 @@ impl Shell {
             Event::Notice(Notice::NotSaved { ticket, reason }) => {
                 self.draft_answered(*ticket, Some(reason), cx);
             }
+            Event::OpenFile(path) if self.lock.is_none() => cx.open_with_system(path),
             Event::OpenBrowser(page) => {
                 if let Page::Setup(setup, _) = &self.page {
                     setup
@@ -89,7 +91,7 @@ impl Shell {
             }
             _ => {}
         }
-        if let Event::Notice(Notice::Error(_)) = &event {
+        if let Event::Notice(Notice::Error(_) | Notice::Done(_)) = &event {
             self.start_error_timer(cx);
         }
         self.model.update(cx, |model, cx| {
@@ -124,6 +126,7 @@ impl Shell {
         }
         self.answer_waiting(window, cx);
         self.bring_back(window, cx);
+        self.answer_asked(window, cx);
         if undoable {
             self.start_undo_timer(cx);
         }

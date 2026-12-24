@@ -1,0 +1,49 @@
+//! Leaves a mailing list.
+
+use barre_core::mime::{Unsubscribe, page_link};
+use barre_core::protocol::{Command, ConfirmLinks, MessageId};
+use gpui::{App, Entity, Window};
+use gpui_component::WindowExt;
+use gpui_component::menu::PopupMenuItem;
+
+use super::click_link;
+use crate::model::Model;
+
+/// The sender chose the address, so everything but the request that is made for
+/// this asks first and names it.
+pub(super) fn leave_list(
+    model: &Entity<Model>,
+    id: MessageId,
+    list: &Unsubscribe,
+) -> PopupMenuItem {
+    let (model, list) = (model.clone(), list.clone());
+    let label = match list {
+        Unsubscribe::Page(_) => "Unsubscribe on the web",
+        _ => "Unsubscribe",
+    };
+    PopupMenuItem::new(label).on_click(move |_, window, cx| match &list {
+        Unsubscribe::OneClick(_) => model.read(cx).send(Command::Unsubscribe(id)),
+        Unsubscribe::Mail { to, .. } => ask(model.clone(), id, to, window, cx),
+        Unsubscribe::Page(url) => {
+            if let Some(link) = page_link(url) {
+                click_link(&link, ConfirmLinks::Always, window, cx);
+            }
+        }
+    })
+}
+
+fn ask(model: Entity<Model>, id: MessageId, to: &str, window: &mut Window, cx: &mut App) {
+    let to = to.to_owned();
+    window.open_alert_dialog(cx, move |dialog, _, _| {
+        let model = model.clone();
+        dialog
+            .confirm()
+            .title("Send a mail to unsubscribe?")
+            .description(format!("It goes to {to} and shows them your address."))
+            .ok_text("Send")
+            .on_ok(move |_, _, cx| {
+                model.read(cx).send(Command::Unsubscribe(id));
+                true
+            })
+    });
+}

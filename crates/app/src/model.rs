@@ -16,6 +16,11 @@ use crate::list::{Selection, one_line};
 
 mod accounts;
 mod aim;
+mod forget;
+mod reading;
+mod servers;
+
+pub use servers::Servers;
 
 pub struct Model {
     engine: Arc<dyn Engine>,
@@ -24,6 +29,8 @@ pub struct Model {
     pub greeted: bool,
     /// What the command search asked for, and the answer.
     pub found: Option<(String, Vec<Row>)>,
+    /// The last search that the servers were asked for.
+    pub servers: Option<(String, Servers)>,
     /// People for the start of a name in the composer.
     pub suggested: (String, Vec<Address>),
     pub folders: HashMap<AccountId, Vec<Folder>>,
@@ -35,12 +42,16 @@ pub struct Model {
     /// The message in the reader. The content follows a moment later.
     pub open: Option<MessageId>,
     pub opened: Option<Rc<Opened>>,
+    /// It and the others of its conversation, oldest first.
+    pub conversation: Rc<Vec<Row>>,
     /// Its line as it was when it was opened. The list may not have it.
     open_row: Option<Row>,
     /// Pictures of the open message only, so the memory is bounded.
     pub pictures: HashMap<String, Arc<RenderImage>>,
     /// The user asked for the remote pictures of the open message.
     pub images_wanted: bool,
+    /// False for invented mail.
+    pub real: bool,
     /// Pictures of closed messages. The window still has to free them.
     unused: Vec<Arc<RenderImage>>,
     pub settings: Settings,
@@ -53,6 +64,8 @@ pub struct Model {
     pub failures: HashMap<MessageId, String>,
     /// A sentence to show once.
     pub error: Option<String>,
+    /// The same about something that worked. One of both at a time.
+    pub news: Option<String>,
     pub locked: bool,
     pub unlock_failed: Option<UnlockFailed>,
     pub unsaved: Unsaved,
@@ -67,12 +80,13 @@ pub struct UnlockFailed {
 }
 
 impl Model {
-    pub fn new(engine: Arc<dyn Engine>) -> Self {
+    pub fn new(engine: Arc<dyn Engine>, real: bool) -> Self {
         Self {
             engine,
             accounts: Vec::new(),
             greeted: false,
             found: None,
+            servers: None,
             suggested: Default::default(),
             folders: HashMap::new(),
             view: View::AllInboxes,
@@ -81,9 +95,11 @@ impl Model {
             selection: Selection::default(),
             open: None,
             opened: None,
+            conversation: Rc::default(),
             open_row: None,
             pictures: HashMap::new(),
             images_wanted: false,
+            real,
             unused: Vec::new(),
             settings: Settings::default(),
             undoable: None,
@@ -91,6 +107,7 @@ impl Model {
             offline: false,
             failures: HashMap::new(),
             error: None,
+            news: None,
             locked: false,
             unlock_failed: None,
             unsaved: Unsaved::default(),
@@ -130,7 +147,7 @@ impl Model {
         }
         match event {
             // The setup screen opens it.
-            Event::OpenBrowser(_) => {}
+            Event::OpenBrowser(_) | Event::OpenFile(_) => {}
             Event::Accounts(accounts) => {
                 self.folders
                     .retain(|id, _| accounts.iter().any(|account| account.id == *id));
@@ -152,14 +169,24 @@ impl Model {
                 self.rows = Rc::new(rows);
                 self.loaded = true;
             }
-            Event::Opened(id, opened) if self.open == Some(id) => {
+            Event::Opened(id, opened) if self.open == Some(id) || id.is_file() => {
+                if self.open != Some(id) {
+                    // It is in no list.
+                    self.close();
+                    self.selection = Selection::default();
+                    self.open = Some(id);
+                }
                 self.opened = Some(Rc::new(*opened));
+            }
+            Event::Conversation(id, rows) if self.open == Some(id) => {
+                self.conversation = Rc::new(rows);
             }
             // Answers to a question that nobody asks any more. Pictures go
             // through `add_picture`.
-            Event::Rows(..) | Event::Opened(..) | Event::Image(..) => {}
+            Event::Rows(..) | Event::Conversation(..) | Event::Opened(..) | Event::Image(..) => {}
             Event::Suggested(words, people) => self.suggested = (words, people),
             Event::Found(words, rows) => self.found = Some((words, rows)),
+            Event::Searched { words, problem } => self.servers_answered(&words, problem),
             Event::Failures(failures) => self.failures = failures.into_iter().collect(),
             Event::NewMail(_) => {}
             Event::Undoable { what, .. } => self.undoable = Some(what),
@@ -173,17 +200,6 @@ impl Model {
             Event::StartedOver => self.start_over(),
             Event::Notice(notice) => self.notice(notice),
         }
-    }
-
-    /// Forgets everything, also what a lock keeps.
-    fn start_over(&mut self) {
-        self.close();
-        *self = Self {
-            unused: std::mem::take(&mut self.unused),
-            // A late answer must not match a new mail.
-            tickets: self.tickets,
-            ..Self::new(self.engine.clone())
-        };
     }
 
     fn notice(&mut self, notice: Notice) {
@@ -210,29 +226,15 @@ impl Model {
             Notice::CannotUnlock(reason) => {
                 self.unlock_failed = Some(UnlockFailed { reason, wait: 0 });
             }
-            Notice::Error(sentence) => self.error = Some(sentence),
+            Notice::Error(sentence) => {
+                self.error = Some(sentence);
+                self.news = None;
+            }
+            Notice::Done(sentence) => {
+                self.news = Some(sentence);
+                self.error = None;
+            }
         }
-    }
-
-    /// Drops everything that came out of a mail.
-    fn lock(&mut self) {
-        self.close();
-        let engine = self.engine.clone();
-        let unused = std::mem::take(&mut self.unused);
-        let settings = std::mem::take(&mut self.settings);
-        *self = Self {
-            settings,
-            unused,
-            locked: true,
-            // A late answer must not match a new mail.
-            tickets: self.tickets,
-            // Reported only when it changes. No mail in it.
-            offline: self.offline,
-            failures: std::mem::take(&mut self.failures),
-            // Nobody else has these. They are not shown until it is unlocked.
-            unsaved: std::mem::take(&mut self.unsaved),
-            ..Self::new(engine)
-        };
     }
 
     pub fn show(&mut self, view: View) {
@@ -244,29 +246,6 @@ impl Model {
             self.view = view;
         }
         self.send(Command::Show(self.view.clone()));
-    }
-
-    pub fn close(&mut self) {
-        self.open = None;
-        self.opened = None;
-        self.open_row = None;
-        self.images_wanted = false;
-        self.unused
-            .extend(self.pictures.drain().map(|(_, picture)| picture));
-    }
-
-    /// Keeps a picture if its message is still open.
-    pub fn add_picture(&mut self, id: MessageId, key: String, picture: Arc<RenderImage>) {
-        if self.open == Some(id) && !self.locked {
-            self.unused.extend(self.pictures.insert(key, picture));
-        } else {
-            self.unused.push(picture);
-        }
-    }
-
-    /// Pictures that nobody shows any more.
-    pub fn take_unused_pictures(&mut self) -> Vec<Arc<RenderImage>> {
-        std::mem::take(&mut self.unused)
     }
 
     /// The unread messages of all inboxes.

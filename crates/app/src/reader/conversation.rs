@@ -1,0 +1,163 @@
+use barre_core::protocol::{MessageId, Row};
+use gpui::prelude::FluentBuilder;
+use gpui::{
+    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
+    StatefulInteractiveElement, Styled, div, px,
+};
+use gpui_component::{h_flex, v_flex};
+use jiff::tz::TimeZone;
+
+use super::ReaderPane;
+use crate::list::{now, one_line, short_date};
+use crate::theme::ActiveLook;
+use crate::ui::{avatar, by_keyboard};
+
+/// Lines above the open message. With more, it would start further down than
+/// the eye does.
+const FEW: usize = 3;
+
+/// The messages before and after the open one.
+fn around(rows: &[Row], open: Option<MessageId>) -> (&[Row], &[Row]) {
+    let place = rows.iter().position(|row| Some(row.id) == open);
+    let Some((older, rest)) = place.and_then(|place| rows.split_at_checked(place)) else {
+        return (&[], &[]);
+    };
+    (older, rest.get(1..).unwrap_or_default())
+}
+
+impl ReaderPane {
+    /// The older messages of the conversation, folded. The last few, until the
+    /// user asks for all.
+    pub(super) fn older(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let model = self.model.read(cx);
+        let rows = model.conversation.clone();
+        let (older, _) = around(&rows, model.open);
+        // One line that says "1 older message" would only cost a click.
+        let hidden = match older.len().saturating_sub(FEW) {
+            1 => 0,
+            _ if self.all_older => 0,
+            hidden => hidden,
+        };
+        let look = *cx.look();
+        let more = (hidden > 0).then(|| {
+            let label = format!("{hidden} older messages");
+            by_keyboard(
+                div()
+                    .id("all-older")
+                    .role(Role::Button)
+                    .aria_label(label.clone())
+                    .px_2()
+                    .py_1p5()
+                    .rounded(px(8.0))
+                    .text_size(look.text())
+                    .text_color(look.ink_secondary)
+                    .hover(|line| line.bg(look.hover())),
+                &look,
+            )
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.all_older = true;
+                cx.notify();
+            }))
+            .child(label)
+        });
+        let shown = older.get(hidden..).unwrap_or_default();
+        self.folded("older", more.map(IntoElement::into_any_element), shown, cx)
+    }
+
+    pub(super) fn newer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let model = self.model.read(cx);
+        let rows = model.conversation.clone();
+        let (_, newer) = around(&rows, model.open);
+        self.folded("newer", None, newer, cx)
+    }
+
+    fn folded(
+        &self,
+        name: &'static str,
+        more: Option<AnyElement>,
+        rows: &[Row],
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        if rows.is_empty() {
+            return None;
+        }
+        let lines: Vec<_> = rows.iter().map(|row| self.line(row, cx)).collect();
+        Some(
+            v_flex()
+                .id(name)
+                .role(Role::List)
+                .aria_label(match name {
+                    "older" => "Older messages of the conversation",
+                    _ => "Newer messages of the conversation",
+                })
+                .w_full()
+                // The text of a line stands below the text around it.
+                .px_neg_2()
+                .children(more)
+                .children(lines)
+                .into_any_element(),
+        )
+    }
+
+    fn line(&self, row: &Row, cx: &mut Context<Self>) -> AnyElement {
+        let look = *cx.look();
+        let id = row.id;
+        let date = short_date(row.date, now(), &TimeZone::system());
+        let from = one_line(&row.from);
+        let state = if row.unread { "Unread, " } else { "" };
+        let line = h_flex()
+            .id(("folded", id.0 as u64))
+            .role(Role::Button)
+            .aria_label(format!("{state}{from}, {date}"))
+            .debug_selector(move || format!("folded-{}", id.0))
+            .w_full()
+            .min_w_0()
+            .h(look.size(36.0))
+            .px_2()
+            .gap_2p5()
+            .rounded(px(8.0))
+            .text_size(look.text())
+            .hover(|line| line.bg(look.hover()));
+        by_keyboard(line, &look)
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.model.update(cx, |model, cx| {
+                    model.turn_to(id);
+                    cx.notify();
+                });
+            }))
+            .child(avatar(&row.address, look.size(24.0), cx))
+            .child(
+                div()
+                    .flex_none()
+                    .max_w_1_3()
+                    .truncate()
+                    .when(row.unread, |name| name.font_weight(FontWeight::SEMIBOLD))
+                    .child(from),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .text_color(look.ink_secondary)
+                    .child(one_line(&row.preview)),
+            )
+            .when(row.unread, |line| {
+                line.child(
+                    div()
+                        .size(px(6.0))
+                        .flex_none()
+                        .rounded_full()
+                        .bg(look.accent),
+                )
+            })
+            .child(
+                div()
+                    .flex_none()
+                    .text_size(look.size(12.0))
+                    .text_color(look.ink_secondary)
+                    .child(date),
+            )
+            .into_any_element()
+    }
+}

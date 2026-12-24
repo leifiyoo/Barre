@@ -1,6 +1,6 @@
 //! The parts of settings pages that are not a plain row.
 
-use barre_core::protocol::{Command, PinnedCertificate};
+use barre_core::protocol::{Command, PinnedCertificate, Settings};
 use gpui::{
     AnyElement, App, AppContext, Entity, InteractiveElement, IntoElement, ParentElement,
     StatefulInteractiveElement, Styled, Window, div, px,
@@ -62,25 +62,39 @@ pub fn notify_accounts(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
     all.collect()
 }
 
-pub fn trusted_senders(model: &Entity<Model>, cx: &App) -> AnyElement {
-    let senders = model.read(cx).settings.trusted_senders.clone();
-    let none = senders.is_empty().then(|| quiet("None", cx).py_2());
-    let all = senders.into_iter().enumerate().map(|(place, address)| {
+/// Addresses that the user can take off a list again.
+fn senders(
+    title: &'static str,
+    list: fn(&mut Settings) -> &mut Vec<String>,
+    model: &Entity<Model>,
+    cx: &App,
+) -> AnyElement {
+    let addresses = list(&mut model.read(cx).settings.clone()).clone();
+    let none = addresses.is_empty().then(|| quiet("None", cx).py_2());
+    let all = addresses.into_iter().enumerate().map(|(place, address)| {
         let (model, gone) = (model.clone(), address.clone());
-        let remove = icon_button(("remove-sender", place), IconName::Close, "Remove")
+        let remove = icon_button((title, place), IconName::Close, "Remove")
             .small()
             .on_click(move |_, _, cx| {
                 change(&model, cx, |settings| {
-                    settings.trusted_senders.retain(|one| *one != gone);
+                    list(settings).retain(|one| *one != gone);
                 });
             });
         row(address, remove, cx)
     });
     v_flex()
-        .child(heading("Trusted senders", cx))
+        .child(heading(title, cx))
         .children(none)
         .children(all)
         .into_any_element()
+}
+
+pub fn trusted_senders(model: &Entity<Model>, cx: &App) -> AnyElement {
+    senders("Trusted senders", |all| &mut all.trusted_senders, model, cx)
+}
+
+pub fn blocked_senders(model: &Entity<Model>, cx: &App) -> AnyElement {
+    senders("Blocked senders", |all| &mut all.blocked_senders, model, cx)
 }
 
 pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {

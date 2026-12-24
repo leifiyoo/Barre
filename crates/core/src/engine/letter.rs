@@ -42,7 +42,7 @@ pub(super) fn take_along(
             continue;
         }
         if open.as_ref().is_none_or(|(open, ..)| open != id) {
-            let Some(raw) = views.files.read(*id)? else {
+            let Some(raw) = views.raw(*id)? else {
                 return Ok(Err(NOT_HERE.into()));
             };
             match views.reader.parse(raw.clone(), ParseOptions::default()) {

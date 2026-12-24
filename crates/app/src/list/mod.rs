@@ -6,6 +6,7 @@ mod leave;
 mod pane;
 mod row;
 mod selection;
+mod servers;
 
 pub use date::{long_date, short_date};
 pub use pane::{ListPane, now};

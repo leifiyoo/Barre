@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use barre_mime::{Address, Bitmap, Message};
@@ -6,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use super::{
     AccountId, FolderId, KeepOffline, MessageId, PinnedCertificate, Service, Settings, Ticket,
 };
+use crate::notify::Announcement;
 
 /// Something the engine reports. No `Debug`, for the same reason as `Command`.
 #[derive(Clone)]
@@ -16,12 +18,22 @@ pub enum Event {
     Rows(View, Vec<Row>),
     /// The answer to `Find`, best first.
     Found(String, Vec<Row>),
+    /// The answer to `SearchServer`. The list has the new messages.
+    Searched {
+        words: String,
+        /// A sentence, if a server gave no answer.
+        problem: Option<String>,
+    },
     /// The answer to `Suggest`, those written to most often first.
     Suggested(String, Vec<Address>),
     Opened(MessageId, Box<Opened>),
+    /// The open message and the others of its conversation, oldest first.
+    /// Reported again when something changes.
+    Conversation(MessageId, Vec<Row>),
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),
-    NewMail(Vec<Row>),
+    /// Unread mail that just arrived, of accounts that announce it.
+    NewMail(Vec<Announcement>),
     /// All mails in the outbox that were not sent, with the reasons. Reported
     /// when that changes.
     Failures(Vec<(MessageId, String)>),
@@ -35,6 +47,8 @@ pub enum Event {
     Settings(Box<Settings>),
     /// The sign-in page of a service. The user continues there.
     OpenBrowser(String),
+    /// An attachment that the user wants to see. It is no program.
+    OpenFile(PathBuf),
     Locked,
     /// With the right passphrase.
     Unlocked,
@@ -75,8 +89,13 @@ pub struct Row {
     pub unread: bool,
     pub flagged: bool,
     pub attachments: bool,
-    /// Messages in the conversation.
+    /// Messages in the conversation, in all folders.
     pub count: u32,
+    /// The older messages of the conversation in this view, if the line stands
+    /// for all of them.
+    pub others: Vec<MessageId>,
+    /// What to open: the first unread message, or else the newest.
+    pub opens: MessageId,
 }
 
 #[derive(Clone)]
@@ -201,6 +220,8 @@ pub enum Notice {
     CannotUnlock(String),
     /// A sentence for the user.
     Error(String),
+    /// The same about something that worked.
+    Done(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

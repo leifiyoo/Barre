@@ -1,8 +1,12 @@
 //! The main window: sidebar, message list and reader side by side.
 
 mod actions;
+#[cfg(test)]
+mod ask_tests;
+mod asks;
 mod compose;
 mod events;
+mod notices;
 mod overlay;
 mod pages;
 #[cfg(test)]
@@ -12,6 +16,7 @@ mod undo;
 use std::sync::Arc;
 use std::time::Duration;
 
+use async_channel::Receiver;
 use barre_core::protocol::{Engine, MessageId, ThemeChoice, Ticket, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -20,6 +25,7 @@ use gpui::{
 };
 
 use crate::args::{Args, Screen};
+use crate::ask::Ask;
 use crate::composer::{Kind, Start};
 use crate::keys;
 use crate::layout::{Panes, panes_for};
@@ -31,6 +37,7 @@ use crate::reader::ReaderPane;
 use crate::sidebar;
 use crate::theme::ActiveLook;
 use compose::Writing;
+use notices::Notices;
 use pages::Page;
 
 const LIST_WIDTH: f32 = 360.0;
@@ -67,6 +74,11 @@ pub struct Shell {
     search: Option<Subscription>,
     /// Hides the undo pill after a while.
     undo_timer: Option<Task<()>>,
+    notices: Notices,
+    /// What Windows wants opened, until mail is on screen.
+    asked: Option<Ask>,
+    _asks: Task<()>,
+    _clicks: Task<()>,
     _auto_lock: AutoLock,
     _events: Task<()>,
     _subscriptions: [Subscription; 2],
@@ -83,13 +95,15 @@ impl Shell {
     pub fn new(
         engine: Arc<dyn Engine>,
         args: Args,
+        asks: Receiver<Ask>,
         system_scale: f32,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
-        let model = cx.new(|_| Model::new(engine.clone()));
+        let model = cx.new(|_| Model::new(engine.clone(), !args.demo));
+        let (notices, clicks) = Notices::start(!args.demo && !cfg!(test));
         let shell = Self {
             list: cx.new(|cx| ListPane::new(model.clone(), focus.clone(), cx)),
             reader: cx.new(|cx| ReaderPane::new(model.clone(), cx)),
@@ -109,6 +123,10 @@ impl Shell {
             system_scale,
             search: None,
             undo_timer: None,
+            notices,
+            asked: None,
+            _asks: Self::wait_for_asks(asks, window, cx),
+            _clicks: Self::wait_for_clicks(clicks, window, cx),
             _auto_lock: AutoLock::start(IDLE, window, cx),
             _events: Self::listen(&engine, window, cx),
             _subscriptions: [
@@ -132,7 +150,10 @@ impl Shell {
         let this = cx.entity().downgrade();
         window.on_window_should_close(cx, move |_, cx| {
             // Fails only when the window is gone already.
-            let _ = this.update(cx, |this, cx| this.keep_writing(cx));
+            let _ = this.update(cx, |this, cx| {
+                this.keep_writing(cx);
+                this.notices.end();
+            });
             true
         });
         shell
@@ -199,6 +220,7 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_undo))
             .on_action(cx.listener(Self::on_close))
             .on_action(cx.listener(Self::on_write))
+            .on_action(cx.listener(Self::on_write_to))
             .on_action(cx.listener(Self::on_settings))
             .on_action(cx.listener(Self::on_lock))
             .on_action(cx.listener(Self::on_search_all))

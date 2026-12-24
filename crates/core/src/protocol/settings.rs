@@ -27,6 +27,8 @@ pub struct Settings {
     pub remote_images: RemoteImages,
     /// Addresses whose remote images load without asking.
     pub trusted_senders: Vec<String>,
+    /// Addresses whose new mail goes to spam.
+    pub blocked_senders: Vec<String>,
     pub strip_tracking: bool,
     pub confirm_links: ConfirmLinks,
     pub app_lock: bool,
@@ -52,6 +54,7 @@ impl Default for Settings {
             sound: true,
             remote_images: RemoteImages::default(),
             trusted_senders: Vec::new(),
+            blocked_senders: Vec::new(),
             strip_tracking: true,
             confirm_links: ConfirmLinks::default(),
             app_lock: false,

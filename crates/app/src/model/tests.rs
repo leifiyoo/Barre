@@ -1,8 +1,10 @@
+use barre_core::protocol::Flag;
+
 use super::*;
 use crate::demo::{DemoEngine, DemoState};
 
 fn model(state: DemoState) -> Model {
-    let mut model = Model::new(Arc::new(DemoEngine::new(state, 1_798_000_000)));
+    let mut model = Model::new(Arc::new(DemoEngine::new(state, 1_798_000_000)), false);
     settle(&mut model);
     model
 }
@@ -130,4 +132,101 @@ fn from_offers_every_address_of_every_account() {
     assert!(all[..3].iter().all(|one| one.name == all[0].name));
     let owner = model.account_of("M@alias.example");
     assert_eq!(owner.map(|one| one.id), Some(model.accounts[0].id));
+}
+
+#[test]
+fn the_servers_are_asked_once_for_a_search() {
+    let mut model = model(DemoState::Normal);
+    model.search_servers();
+    assert_eq!(model.servers, None);
+    model.show(View::Search("zebra".into()));
+    model.search_servers();
+    assert_eq!(model.servers_searched(), Some(&Servers::Asked));
+    settle(&mut model);
+    assert_eq!(model.servers_searched(), Some(&Servers::Answered(None)));
+    // The answer is about other words.
+    model.show(View::Search("horse".into()));
+    assert_eq!(model.servers_searched(), None);
+}
+
+#[test]
+fn a_flag_goes_to_one_message_and_leaves_all() {
+    let mut model = model(DemoState::Normal);
+    let line = model.rows.iter().find(|row| !row.others.is_empty());
+    let id = line.unwrap().id;
+    model.open(id);
+    settle(&mut model);
+    let flags = |model: &Model| -> usize {
+        let mut all = model.conversation.iter();
+        all.by_ref().filter(|row| row.flagged).count()
+    };
+    model.turn_to(model.conversation[0].id);
+    settle(&mut model);
+    model.toggle(Flag::Flagged, |row| row.flagged);
+    settle(&mut model);
+    assert_eq!(flags(&model), 1);
+    assert!(model.conversation[0].flagged && model.open_line().unwrap().flagged);
+    model.toggle(Flag::Flagged, |row| row.flagged);
+    settle(&mut model);
+    assert_eq!(flags(&model), 0);
+}
+
+/// Anyone can write a mail that joins a conversation.
+#[test]
+fn spam_takes_one_message_and_leaves_the_rest_of_the_conversation() {
+    let mut model = model(DemoState::Normal);
+    let line = model.rows.iter().find(|row| !row.others.is_empty());
+    let line = line.cloned().unwrap();
+    model.selection.click(line.id);
+    model.spam_targets();
+    settle(&mut model);
+    let left = model.rows.iter().find(|row| line.others.contains(&row.id));
+    assert_eq!(
+        left.map(|row| row.others.len() + 1),
+        Some(line.others.len())
+    );
+}
+
+#[test]
+fn an_action_on_one_message_means_the_one_on_screen() {
+    let mut model = model(DemoState::Normal);
+    let line = model.rows.iter().find(|row| !row.others.is_empty());
+    let line = line.cloned().unwrap();
+    // It stays in the conversation but leaves the line.
+    let archived = line.others[0];
+    model.send(Command::Archive(vec![archived]));
+    settle(&mut model);
+    model.open(line.id);
+    settle(&mut model);
+    model.turn_to(archived);
+    settle(&mut model);
+    model.toggle(Flag::Flagged, |row| row.flagged);
+    settle(&mut model);
+    let flagged = |id| model.row(id).unwrap().flagged;
+    assert!(flagged(archived) && !flagged(line.id));
+}
+
+#[test]
+fn the_message_on_screen_is_meant_before_its_conversation_is_known() {
+    let mut model = model(DemoState::Normal);
+    let line = model.rows.iter().find(|row| !row.others.is_empty());
+    let line = line.cloned().unwrap();
+    model.open(line.id);
+    settle(&mut model);
+    model.turn_to(line.others[0]);
+    settle(&mut model);
+    // As in the trash, whose messages belong to no conversation.
+    model.conversation = Rc::default();
+    model.spam_targets();
+    settle(&mut model);
+    assert!(model.rows.iter().any(|row| row.id == line.id));
+}
+
+#[test]
+fn good_news_is_shown_until_an_error_comes() {
+    let mut model = model(DemoState::Normal);
+    model.apply(Event::Notice(Notice::Done("Saved a.pdf.".into())));
+    assert_eq!(model.news.as_deref(), Some("Saved a.pdf."));
+    model.apply(Event::Notice(Notice::Error("The disk is full.".into())));
+    assert_eq!((model.news, model.error.is_some()), (None, true));
 }

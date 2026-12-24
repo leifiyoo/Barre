@@ -21,6 +21,7 @@ pub struct World {
     pub(super) accounts: Vec<Account>,
     pub(super) mails: Vec<(MessageId, Mail)>,
     pub(super) view: View,
+    open: Option<MessageId>,
     pub(super) settings: Settings,
     pub(super) passphrase: Option<SecretString>,
     /// Wrong passphrases in a row.
@@ -75,6 +76,7 @@ impl World {
             accounts,
             mails: (1..).map(MessageId).zip(list).collect(),
             view: View::AllInboxes,
+            open: None,
             settings: Settings::default(),
             passphrase: None,
             wrong: 0,
@@ -106,10 +108,19 @@ impl World {
                 self.view = view;
                 self.emit(Event::Rows(self.view.clone(), self.rows()));
             }
-            Command::Open(id) => self.open(id),
+            Command::Open(id) => {
+                self.open = Some(id);
+                self.open(id);
+            }
             Command::Find(words) => {
                 let rows = self.find_words(&words);
                 self.emit(Event::Found(words, rows));
+            }
+            // All its mail is here already.
+            Command::SearchServer(words) => {
+                let problem = (self.state == DemoState::Offline)
+                    .then(|| "Not searched, because there is no connection: iCloud.".into());
+                self.emit(Event::Searched { words, problem });
             }
             Command::Suggest(words) => self.suggest(words),
             Command::LoadImages(id) => self.send_images(id, true),
@@ -152,6 +163,7 @@ impl World {
             Command::SetSettings(settings) => {
                 self.settings = *settings.clone();
                 self.emit(Event::Settings(settings));
+                self.refresh();
             }
             Command::SetPassphrase(passphrase) => {
                 self.settings.app_lock = passphrase.is_some();
@@ -163,6 +175,9 @@ impl World {
             Command::Trust(address) => {
                 self.settings.trusted_senders.push(address);
                 self.emit(Event::Settings(Box::new(self.settings.clone())));
+                if let Some(id) = self.open {
+                    self.open(id);
+                }
             }
             Command::DeleteAllData => {
                 self.accounts.clear();
@@ -180,14 +195,23 @@ impl World {
                     .filter(|(_, mail)| sender(&mail.message).1 == address)
                     .map(|(id, _)| *id)
                     .collect();
+                self.settings.blocked_senders.push(address);
+                self.emit(Event::Settings(Box::new(self.settings.clone())));
                 self.relocate_to(&from, "Sender blocked", Role::Spam);
             }
             // Nothing to talk to and nothing to write in the demo.
-            Command::Unsubscribe(_)
-            | Command::StopAdding
-            | Command::Sync(_)
-            | Command::SearchServer(_)
-            | Command::SaveAttachment { .. } => {}
+            Command::Unsubscribe(_) => {
+                self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
+            }
+            Command::StopAdding | Command::Sync(_) => {}
+            Command::OpenMail(_) => {
+                let none = "The demo opens no files.";
+                self.emit(Event::Notice(Notice::Error(none.into())));
+            }
+            Command::SaveAttachment { .. } | Command::OpenAttachment { .. } => {
+                let empty = "The files in the demo are empty.";
+                self.emit(Event::Notice(Notice::Error(empty.into())));
+            }
         }
     }
 
@@ -209,6 +233,9 @@ impl World {
             self.emit(Event::Folders(account.id, self.folders(account.id)));
         }
         self.emit(Event::Rows(self.view.clone(), self.rows()));
+        if let Some(id) = self.open {
+            self.emit(Event::Conversation(id, self.conversation(id)));
+        }
     }
 
     pub(super) fn change(&mut self, ids: &[MessageId], change: impl Fn(&mut Mail)) {
@@ -224,36 +251,6 @@ impl World {
             change(account);
         }
         self.refresh();
-    }
-
-    fn relocate_to(&mut self, ids: &[MessageId], done: &str, role: Role) {
-        self.relocate(ids, done, |mail| folder(owner(mail.folder), role));
-    }
-
-    fn relocate(&mut self, ids: &[MessageId], done: &str, to: impl Fn(&Mail) -> FolderId) {
-        let mut moved = Vec::new();
-        for (id, mail) in &mut self.mails {
-            if ids.contains(id) {
-                moved.push((*id, Some(mail.folder)));
-                mail.folder = to(mail);
-            }
-        }
-        if !moved.is_empty() {
-            self.undo = moved;
-            self.undo_sent = None;
-            self.emit(Event::Undoable {
-                what: done.into(),
-                sent: None,
-            });
-        }
-        self.refresh();
-    }
-
-    fn delete(&mut self, ids: &[MessageId]) {
-        self.mails.retain(|(id, mail)| {
-            !(ids.contains(id) && mail.folder == folder(owner(mail.folder), Role::Trash))
-        });
-        self.relocate_to(ids, "Deleted", Role::Trash);
     }
 
     fn undo(&mut self) {

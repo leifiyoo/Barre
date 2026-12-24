@@ -14,6 +14,9 @@ use super::{AccountId, FolderId, MessageId, PinnedCertificate, Settings, Ticket}
 pub enum Command {
     Show(View),
     Open(MessageId),
+    /// Shows a mail from a file. Answered by `Event::Opened` with a number for
+    /// which `MessageId::is_file` is true.
+    OpenMail(PathBuf),
     LoadImages(MessageId),
     Set {
         ids: Vec<MessageId>,
@@ -38,6 +41,11 @@ pub enum Command {
         id: MessageId,
         part: u32,
         to: PathBuf,
+    },
+    /// Answered by `Event::OpenFile`.
+    OpenAttachment {
+        id: MessageId,
+        part: u32,
     },
     Unsubscribe(MessageId),
     /// Answered by the new account, or by `Notice::NotAdded`.

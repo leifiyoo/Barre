@@ -1,4 +1,4 @@
-use barre_core::mime::{Address, Unsubscribe};
+use barre_core::mime::Address;
 use barre_core::protocol::{Command, Opened};
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -10,6 +10,7 @@ use gpui_component::{Icon, Sizable, h_flex, v_flex};
 use jiff::tz::TimeZone;
 
 use super::ReaderPane;
+use super::leaving::leave_list;
 use crate::keys;
 use crate::layout::{Panes, panes_for};
 use crate::list::{long_date, now, one_line, short_date};
@@ -30,6 +31,11 @@ fn names(people: &[Address]) -> String {
 }
 
 impl ReaderPane {
+    /// The open mail comes from a file and is in no mailbox.
+    pub(super) fn shows_file(&self, cx: &Context<Self>) -> bool {
+        self.model.read(cx).open.is_some_and(|id| id.is_file())
+    }
+
     /// Buttons above the message. They stay while it scrolls.
     pub(super) fn toolbar(
         &self,
@@ -39,6 +45,7 @@ impl ReaderPane {
     ) -> impl IntoElement + use<> {
         let look = *cx.look();
         let alone = panes_for(window.viewport_size().width.as_f32()) == Panes::One;
+        let kept = !self.shows_file(cx);
         h_flex()
             .h(look.size(52.0))
             .flex_none()
@@ -54,16 +61,22 @@ impl ReaderPane {
                 )
             })
             .child(div().flex_1())
-            .child(
-                icon_button("archive", IconName::Archive, "Archive")
-                    .small()
-                    .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Archive), cx)),
-            )
-            .child(
-                icon_button("delete", IconName::Trash, "Delete")
-                    .small()
-                    .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Delete), cx)),
-            )
+            .when(kept, |bar| {
+                bar.child(
+                    icon_button("archive", IconName::Archive, "Archive")
+                        .small()
+                        .on_click(|_, window, cx| {
+                            window.dispatch_action(Box::new(keys::Archive), cx)
+                        }),
+                )
+                .child(
+                    icon_button("delete", IconName::Trash, "Delete")
+                        .small()
+                        .on_click(|_, window, cx| {
+                            window.dispatch_action(Box::new(keys::Delete), cx)
+                        }),
+                )
+            })
             .child(
                 icon_button("reply-top", IconName::Reply, "Reply")
                     .small()
@@ -75,7 +88,7 @@ impl ReaderPane {
     fn more(&self, opened: &Opened, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let model = self.model.read(cx);
         let open = model.open;
-        let row = open.and_then(|id| model.row(id));
+        let row = model.open_line();
         let flagged = row.is_some_and(|row| row.flagged);
         let unread = row.is_some_and(|row| row.unread);
         let list = opened.message.headers.unsubscribe.clone();
@@ -85,7 +98,12 @@ impl ReaderPane {
             .from
             .first()
             .map(|from| from.email.clone());
-        let known = opened.known_sender;
+        // Whoever wrote before is known, but only the user can trust them.
+        let trusted = sender.as_ref().is_some_and(|sender| {
+            let all = &model.settings.trusted_senders;
+            all.iter().any(|one| one.eq_ignore_ascii_case(sender))
+        });
+        let kept = !self.shows_file(cx);
         let model = self.model.clone();
         icon_button("more", IconName::More, "More")
             .small()
@@ -106,7 +124,11 @@ impl ReaderPane {
                         "Forward",
                         Icon::new(IconName::Forward),
                         Box::new(keys::Forward),
-                    )
+                    );
+                if !kept {
+                    return menu;
+                }
+                menu = menu
                     .separator()
                     .menu_with_icon(
                         if flagged { "Remove flag" } else { "Flag" },
@@ -125,15 +147,10 @@ impl ReaderPane {
                     .menu_with_icon("Spam", Icon::new(IconName::Spam), Box::new(keys::Spam))
                     .separator();
                 if let (Some(id), Some(list)) = (open, &list) {
-                    let label = match list {
-                        Unsubscribe::Page(_) => "Unsubscribe on the web",
-                        _ => "Unsubscribe",
-                    };
-                    menu = menu
-                        .item(PopupMenuItem::new(label).on_click(send(Command::Unsubscribe(id))));
+                    menu = menu.item(leave_list(&model, id, list));
                 }
                 if let Some(sender) = sender.clone() {
-                    if !known {
+                    if !trusted {
                         menu = menu.item(
                             PopupMenuItem::new("Trust sender")
                                 .on_click(send(Command::Trust(sender.clone()))),
@@ -149,7 +166,26 @@ impl ReaderPane {
             })
     }
 
-    /// Subject, sender and date.
+    pub(super) fn subject(&self, opened: &Opened, cx: &Context<Self>) -> impl IntoElement + use<> {
+        let look = cx.look();
+        let subject = match opened.message.headers.subject.trim() {
+            "" => "(No subject)".into(),
+            subject => one_line(subject),
+        };
+        div()
+            .id("subject")
+            .role(Role::Heading)
+            .aria_level(1)
+            .aria_label(subject.clone())
+            .w_full()
+            .line_clamp(3)
+            .text_size(look.text_title())
+            .line_height(look.size(26.0))
+            .font_weight(FontWeight::SEMIBOLD)
+            .child(subject)
+    }
+
+    /// Sender and date.
     pub(super) fn header(
         &self,
         opened: &Opened,
@@ -158,10 +194,6 @@ impl ReaderPane {
     ) -> impl IntoElement + use<> {
         let look = *cx.look();
         let headers = &opened.message.headers;
-        let subject = match headers.subject.trim() {
-            "" => "(No subject)".into(),
-            subject => one_line(subject),
-        };
         let from = headers.from.first().cloned().unwrap_or_default();
         let date = headers
             .date
@@ -209,37 +241,19 @@ impl ReaderPane {
                     .child(div().flex_none().child(domain)),
             );
         let to = names(&[headers.to.as_slice(), headers.cc.as_slice()].concat());
-        v_flex()
+        h_flex()
             .w_full()
-            .gap_4()
+            .gap_3()
+            .child(avatar(&from.email, look.size(36.0), cx))
             .child(
-                div()
-                    .id("subject")
-                    .role(Role::Heading)
-                    .aria_level(1)
-                    .aria_label(subject.clone())
-                    .w_full()
-                    .line_clamp(3)
-                    .text_size(look.text_title())
-                    .line_height(look.size(26.0))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(subject),
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .text_size(look.size(14.0))
+                    .child(who)
+                    .child(quiet().child(format!("To {to}"))),
             )
-            .child(
-                h_flex()
-                    .w_full()
-                    .gap_3()
-                    .child(avatar(&from.email, look.size(36.0), cx))
-                    .child(
-                        v_flex()
-                            .flex_1()
-                            .min_w_0()
-                            .text_size(look.size(14.0))
-                            .child(who)
-                            .child(quiet().child(format!("To {to}"))),
-                    )
-                    .child(quiet().flex_none().child(date)),
-            )
+            .child(quiet().flex_none().child(date))
     }
 }
 

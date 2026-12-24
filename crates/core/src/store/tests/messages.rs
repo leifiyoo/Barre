@@ -134,6 +134,34 @@ fn answers_join_the_conversation_in_any_order() {
 }
 
 #[test]
+fn a_conversation_is_one_line() {
+    let (_dir, mut store, _, [inbox, archive, _, spam, _]) = mailbox();
+    let mut batch = [1, 2, 3, 4, 9].map(|n| new(n, &n.to_string()));
+    for message in &mut batch[..4] {
+        message.gmail_thread = Some(8);
+    }
+    batch[0].flags.seen = true;
+    batch[3].flags.seen = true;
+    let ids = store.upsert_headers(inbox, &batch).unwrap();
+    let mut elsewhere = [new(5, "5"), new(6, "6")];
+    elsewhere[0].gmail_thread = Some(8);
+    elsewhere[1].gmail_thread = Some(8);
+    let kept = store.upsert_headers(archive, &elsewhere[..1]).unwrap();
+    store.upsert_headers(spam, &elsewhere[1..]).unwrap();
+    let rows = store.conversations(&View::AllInboxes, 10).unwrap();
+    assert_eq!(subjects(&rows), ["9", "4"]);
+    assert_eq!(rows[1].others, [ids[2], ids[1], ids[0]]);
+    assert_eq!((rows[1].count, rows[1].unread), (5, true));
+    // The oldest unread one.
+    assert_eq!(rows[1].opens, ids[1]);
+    assert_eq!(rows[0].opens, rows[0].id);
+    let all = store.conversation(ids[0]).unwrap();
+    assert_eq!(subjects(&all), ["1", "2", "3", "4", "5"]);
+    assert_eq!(all[4].id, kept[0]);
+    assert!(!all[0].unread && all[1].unread);
+}
+
+#[test]
 fn gmail_says_what_belongs_together() {
     let (_dir, mut store, _, [inbox, ..]) = mailbox();
     let mut batch = [new(1, "one"), new(2, "two")];
@@ -291,4 +319,19 @@ fn the_whole_message_fills_in_headers_that_are_missing() {
     let row = row.unwrap();
     assert_eq!((row.subject.as_str(), row.count), ("Rent", 2));
     assert!(!row.address.is_empty());
+}
+
+#[test]
+fn only_unread_mail_of_accounts_that_want_it_is_announced() {
+    let (_dir, mut store, account, [inbox, archive, ..]) = mailbox();
+    let mut read = new(2, "two");
+    read.flags.seen = true;
+    let mut ids = store.upsert_headers(inbox, &[new(1, "one"), read]).unwrap();
+    ids.extend(store.upsert_headers(archive, &[new(3, "three")]).unwrap());
+    assert_eq!(subjects(&store.worth_announcing(&ids).unwrap()), ["one"]);
+    let mut changed = store.accounts().unwrap().remove(0);
+    assert_eq!(changed.id, account);
+    changed.notify = false;
+    store.update_account(&changed).unwrap();
+    assert_eq!(store.worth_announcing(&ids).unwrap(), []);
 }

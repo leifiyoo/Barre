@@ -214,3 +214,43 @@ fn a_screen_reader_gets_the_text_of_the_message(cx: &mut TestAppContext) {
         assert!(tree.matches(text).count() >= wanted, "{text} is missing");
     }
 }
+
+#[gpui::test]
+fn a_conversation_opens_at_its_first_unread_message(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let studio = |row: &Row| row.subject == "Studio visit on Thursday";
+    let line = open_row(&shell, cx, studio);
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let all = model.read_with(cx, |model, _| {
+        assert_eq!(model.open, Some(line));
+        model.conversation.clone()
+    });
+    assert_eq!(all.len(), 3);
+    assert!(all.windows(2).all(|two| two[0].date < two[1].date));
+    // The other two are folded above it. One click unfolds another.
+    let first = all[0].id;
+    let place = cx
+        .debug_bounds(Box::leak(format!("folded-{}", first.0).into_boxed_str()))
+        .unwrap();
+    cx.simulate_click(place.center(), gpui::Modifiers::default());
+    cx.run_until_parked();
+    model.read_with(cx, |model, _| {
+        assert_eq!(model.open, Some(first));
+        // The list still marks the conversation, so the keys act on it.
+        assert_eq!(model.targets(), [line]);
+        assert_eq!(model.conversation.len(), 3);
+    });
+}
+
+#[gpui::test]
+fn archiving_a_conversation_takes_all_its_messages_in_the_view(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let line = open_row(&shell, cx, |row| row.others.len() == 1);
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let subject = model.read_with(cx, |model, _| model.row(line).unwrap().subject.clone());
+    cx.simulate_keystrokes("e");
+    cx.run_until_parked();
+    model.read_with(cx, |model, _| {
+        assert!(model.rows.iter().all(|row| row.subject != subject));
+    });
+}
