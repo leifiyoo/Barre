@@ -30,6 +30,8 @@ pub fn row(title: impl Into<SharedString>, value: impl IntoElement, cx: &App) ->
         .min_h(cx.look().size(44.0))
         .gap_4()
         .justify_between()
+        .border_b_1()
+        .border_color(cx.look().hairline)
         .child(div().min_w_0().child(title.into()))
         .child(div().flex_none().child(value))
 }

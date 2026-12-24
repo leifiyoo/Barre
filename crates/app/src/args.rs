@@ -15,18 +15,21 @@ pub enum Screen {
     Composer,
     Setup,
     Settings,
+    /// A page of the settings full of rows.
+    Appearance,
     Lock,
     Search,
 }
 
 impl Screen {
-    const ALL: [(&str, Self); 8] = [
+    const ALL: [(&str, Self); 9] = [
         ("mail", Self::Mail),
         ("message", Self::Message),
         ("newsletter", Self::Newsletter),
         ("composer", Self::Composer),
         ("setup", Self::Setup),
         ("settings", Self::Settings),
+        ("appearance", Self::Appearance),
         ("lock", Self::Lock),
         ("search", Self::Search),
     ];
