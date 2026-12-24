@@ -5,7 +5,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use barre_net::{Flags, MailSession, NetError};
 use tokio::time::Instant;
 
-use super::{Mailbox, Progress, SyncError};
+use super::{Changes, Mailbox, Progress, SyncError};
 use crate::protocol::{Flag, FolderId, Role};
 use crate::store::{Change, FolderPlace, Waiting};
 
@@ -13,11 +13,23 @@ use crate::store::{Change, FolderPlace, Waiting};
 const LATER: i64 = 10 * 60;
 
 impl<S: MailSession> Mailbox<S> {
-    /// Does everything that waits, in order. Returns why the server refused some
-    /// of it. Those messages are where they were.
-    pub async fn push(&mut self, progress: Progress<'_>) -> Result<Vec<String>, SyncError> {
+    /// Does everything that waits, in order. What the server refuses is as it was
+    /// before.
+    pub async fn push(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError> {
+        self.push_all(progress).await?;
+        Ok(self.take_found())
+    }
+
+    /// Does it if it is time.
+    pub(super) async fn push_due(&mut self, progress: Progress<'_>) -> Result<(), SyncError> {
+        match self.push_at {
+            Some(at) if at <= Instant::now() => self.push_all(progress).await,
+            _ => Ok(()),
+        }
+    }
+
+    async fn push_all(&mut self, progress: Progress<'_>) -> Result<(), SyncError> {
         let account = self.account;
-        let mut refused = Vec::new();
         let mut touched: Vec<FolderPlace> = Vec::new();
         loop {
             let next = move |vault: &super::Vault| Ok(vault.store().next_change(account, now())?);
@@ -50,8 +62,8 @@ impl<S: MailSession> Mailbox<S> {
             };
             self.vault.run(settle).await?;
             if let Some(reason) = reason {
-                if !refused.contains(&reason) {
-                    refused.push(reason);
+                if !self.found.refused.contains(&reason) {
+                    self.found.refused.push(reason);
                 }
                 progress();
             } else if let Some(place) = place
@@ -70,7 +82,7 @@ impl<S: MailSession> Mailbox<S> {
             let wait = u64::try_from(at - now()).unwrap_or(0).max(1);
             Instant::now() + Duration::from_secs(wait)
         });
-        Ok(refused)
+        Ok(())
     }
 
     async fn change(

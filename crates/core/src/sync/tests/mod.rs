@@ -1,4 +1,5 @@
 mod bodies;
+mod broken;
 mod changes;
 pub(crate) mod fake;
 mod moves;
@@ -51,7 +52,7 @@ impl Reader for Plain {
 }
 
 struct Setup {
-    _dir: TempDir,
+    dir: TempDir,
     fake: Fake,
     vault: Arc<Vault>,
     reader: Arc<Plain>,
@@ -87,7 +88,7 @@ impl Setup {
             reader,
             fake: Fake::new(),
             account,
-            _dir: dir,
+            dir,
         }
     }
 

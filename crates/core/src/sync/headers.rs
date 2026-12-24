@@ -6,7 +6,8 @@ use barre_mime::{Headers, ParseOptions};
 use barre_net::{MailSession, RemoteHeader};
 use sha2::{Digest, Sha256};
 
-use super::{Changes, Mailbox, SyncError, Vault};
+use super::{Mailbox, SyncError, Vault};
+use crate::protocol::Role;
 use crate::sandbox::{Reader, WorkerError};
 use crate::store::{FolderPlace, MessageKey, NewMessage};
 
@@ -17,7 +18,7 @@ impl<S: MailSession> Mailbox<S> {
         &mut self,
         place: &FolderPlace,
         headers: Vec<RemoteHeader>,
-        changes: &mut Changes,
+        changed: &mut bool,
     ) -> Result<(), SyncError> {
         if headers.is_empty() {
             return Ok(());
@@ -27,8 +28,10 @@ impl<S: MailSession> Mailbox<S> {
             .vault
             .run(move |vault| store_headers(vault, &folder, headers))
             .await?;
-        changes.any = true;
-        changes.new.extend(new);
+        *changed = true;
+        if place.role == Some(Role::Inbox) {
+            self.found.new.extend(new);
+        }
         Ok(())
     }
 }

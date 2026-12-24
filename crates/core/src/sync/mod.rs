@@ -88,7 +88,7 @@ impl Vault {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Changes {
     pub any: bool,
-    /// Messages that the account did not have before.
+    /// Messages in the inbox that the account did not have before.
     pub new: Vec<MessageId>,
     /// Why the server refused something that the user did.
     pub refused: Vec<String>,
@@ -111,6 +111,9 @@ pub struct Mailbox<S> {
     background: Background,
     /// When to tell the server what the user did, if there is anything.
     push_at: Option<Instant>,
+    /// What nobody was told yet. The mail is stored by then, so if the
+    /// connection ends, the next one would not call it new.
+    found: Changes,
 }
 
 impl<S: MailSession> Mailbox<S> {
@@ -125,7 +128,13 @@ impl<S: MailSession> Mailbox<S> {
             background: Background::default(),
             // Something can wait from the last time.
             push_at: Some(Instant::now()),
+            found: Changes::default(),
         }
+    }
+
+    /// What was found since the last time. Also after an error.
+    pub fn take_found(&mut self) -> Changes {
+        std::mem::take(&mut self.found)
     }
 
     pub fn push_at(&self) -> Option<Instant> {
@@ -149,20 +158,12 @@ impl<S: MailSession> Mailbox<S> {
             })
             .await?;
         progress();
-        let mut all = Changes::default();
         let mut whole = true;
         for place in in_order(places) {
             self.serve_jobs().await?;
-            if self.push_at.is_some_and(|at| at <= Instant::now()) {
-                all.refused.extend(self.push(progress).await?);
-            }
+            self.push_due(progress).await?;
             match self.sync_folder(&place, progress).await {
-                Ok(changes) => {
-                    all.any |= changes.any;
-                    if place.role == Some(Role::Inbox) {
-                        all.new = changes.new;
-                    }
-                }
+                Ok(()) => {}
                 // A folder that the server does not let us read is no reason
                 // to miss the others.
                 Err(SyncError::Net(NetError::Refused(_))) => whole = false,
@@ -185,7 +186,7 @@ impl<S: MailSession> Mailbox<S> {
                 Ok(store.set_synced(account)?)
             })
             .await?;
-        Ok(all)
+        Ok(self.take_found())
     }
 
     /// Finds out what became of mails that may have been sent.
@@ -210,10 +211,10 @@ impl<S: MailSession> Mailbox<S> {
         let inbox = places
             .into_iter()
             .find(|place| place.role == Some(Role::Inbox));
-        match inbox {
-            Some(inbox) => self.sync_folder(&inbox, progress).await,
-            None => Ok(Changes::default()),
+        if let Some(inbox) = inbox {
+            self.sync_folder(&inbox, progress).await?;
         }
+        Ok(self.take_found())
     }
 
     async fn select(&mut self, path: &str) -> Result<FolderState, SyncError> {

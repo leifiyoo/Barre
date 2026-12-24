@@ -140,13 +140,19 @@ impl<C: Connect> Runner<C> {
         self.vault
             .run(move |vault| Ok(vault.store().restart_changes(id)?))
             .await?;
-        let mut mailbox = Mailbox::new(session, self.id, self.vault.clone(), self.jobs.clone());
+        let mailbox = Mailbox::new(session, self.id, self.vault.clone(), self.jobs.clone());
+        let mut open = Open {
+            // In a new account, all of it is old mail.
+            announce: self.is_synced().await?,
+            runner: self,
+            mailbox,
+        };
         let progress = || self.report(Report::Changed);
-        let first = !self.is_synced().await?;
-        let changes = mailbox.sync_all(&progress).await?;
-        self.take(&changes, !first);
+        let changes = open.mailbox.sync_all(&progress).await?;
+        open.tell(&changes);
+        open.announce = true;
         let arrived = Notify::new();
-        tokio::try_join!(self.serve(mailbox, &arrived), self.listen(&arrived))?;
+        tokio::try_join!(self.serve(&mut open, &arrived), self.listen(&arrived))?;
         Ok(())
     }
 
@@ -157,47 +163,33 @@ impl<C: Connect> Runner<C> {
             .await
     }
 
-    fn take(&self, changes: &Changes, announce: bool) {
-        if announce && !changes.new.is_empty() {
-            self.report(Report::New(changes.new.clone()));
-        }
-        for reason in &changes.refused {
-            self.report(Report::Refused(reason.clone()));
-        }
-        self.report(Report::Changed);
-    }
-
     /// The working connection: jobs first, then new mail, then the bodies.
-    async fn serve(
-        &self,
-        mut mailbox: Mailbox<C::Session>,
-        arrived: &Notify,
-    ) -> Result<(), SyncError> {
+    async fn serve(&self, open: &mut Open<'_, C>, arrived: &Notify) -> Result<(), SyncError> {
         let progress = || self.report(Report::Changed);
         let mut next_pass = Instant::now() + FULL_PASS;
         let mut bodies = 0;
         let mut more = true;
         loop {
             let mut pass = Instant::now() >= next_pass;
-            let push_at = mailbox.push_at();
+            let push_at = open.mailbox.push_at();
             tokio::select! {
                 biased;
                 job = self.jobs.recv() => match job {
-                    Ok(job) => pass |= mailbox.serve(job).await?,
+                    Ok(job) => pass |= open.mailbox.serve(job).await?,
                     Err(_) => return Ok(()),
                 },
                 () = sleep_until(push_at.unwrap_or(next_pass)), if push_at.is_some() => {
-                    let refused = mailbox.push(&progress).await?;
-                    self.take(&Changes { refused, ..Changes::default() }, false);
+                    let changes = open.mailbox.push(&progress).await?;
+                    open.tell(&changes);
                 }
                 () = arrived.notified() => {
-                    let changes = mailbox.sync_inbox(&progress).await?;
-                    self.take(&changes, true);
+                    let changes = open.mailbox.sync_inbox(&progress).await?;
+                    open.tell(&changes);
                     more = true;
                 }
                 () = sleep_until(next_pass), if !more => pass = true,
                 () = std::future::ready(()), if more => {
-                    more = mailbox.fetch_next_body(self.since).await?;
+                    more = open.mailbox.fetch_next_body(self.since).await?;
                     bodies += 1;
                     // The previews appear in groups, not one by one.
                     if !more || bodies % 20 == 0 {
@@ -206,11 +198,40 @@ impl<C: Connect> Runner<C> {
                 }
             }
             if pass {
-                let changes = mailbox.sync_all(&progress).await?;
-                self.take(&changes, true);
+                let changes = open.mailbox.sync_all(&progress).await?;
+                open.tell(&changes);
                 next_pass = Instant::now() + FULL_PASS;
                 more = true;
             }
+        }
+    }
+}
+
+/// A connection that works. When it ends, for whatever reason, the user still
+/// hears what it found.
+struct Open<'a, C: Connect> {
+    runner: &'a Runner<C>,
+    mailbox: Mailbox<C::Session>,
+    announce: bool,
+}
+
+impl<C: Connect> Open<'_, C> {
+    fn tell(&self, changes: &Changes) {
+        if self.announce && !changes.new.is_empty() {
+            self.runner.report(Report::New(changes.new.clone()));
+        }
+        for reason in &changes.refused {
+            self.runner.report(Report::Refused(reason.clone()));
+        }
+        self.runner.report(Report::Changed);
+    }
+}
+
+impl<C: Connect> Drop for Open<'_, C> {
+    fn drop(&mut self) {
+        let rest = self.mailbox.take_found();
+        if rest != Changes::default() {
+            self.tell(&rest);
         }
     }
 }

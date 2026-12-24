@@ -85,7 +85,7 @@ async fn a_refusal_puts_the_message_back_and_says_why() {
     let (setup, ids) = Setup::synced(1).await;
     setup.shift(&ids, Role::Archive);
     setup.fake.lock().refuse = Some("move".into());
-    let refused = setup.mailbox().push(&nothing).await.unwrap();
+    let refused = setup.mailbox().push(&nothing).await.unwrap().refused;
     assert_eq!(refused.len(), 1);
     assert!(refused[0].contains("not today"), "{refused:?}");
     assert_eq!(setup.subjects(), ["mail 1"]);
