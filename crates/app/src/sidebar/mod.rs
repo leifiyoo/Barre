@@ -4,12 +4,13 @@
 mod item;
 mod rail;
 
-use barre_core::protocol::{Account, AccountState, Folder, Role, View};
+use barre_core::protocol::{Account, AccountState, Role, View};
+use gpui::prelude::FluentBuilder;
 use gpui::{
     App, Entity, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement,
     Styled, div,
 };
-use gpui_component::v_flex;
+use gpui_component::{Icon, h_flex, v_flex};
 
 use crate::list::one_line;
 use crate::model::Model;
@@ -29,7 +30,8 @@ pub fn unread_label(count: u32) -> Option<String> {
     }
 }
 
-/// Every view and folder. It gets as high as it needs, or scrolls.
+/// All folders of all accounts, one click away. What the rail has is not
+/// repeated here.
 pub fn folders(model: &Entity<Model>, cx: &App) -> impl IntoElement + use<> {
     let look = *cx.look();
     let data = model.read(cx);
@@ -41,29 +43,23 @@ pub fn folders(model: &Entity<Model>, cx: &App) -> impl IntoElement + use<> {
         .p_1p5()
         .gap_0p5()
         .overflow_y_scroll();
+    let draw = |entry: Entry| entry.draw(model, cx);
+    let outbox = outbox(data).map(draw);
     match data.accounts.as_slice() {
-        // The views would only say the same as its folders.
-        [only] => list.children(alone(model, only, cx)),
+        // The name of the only account would say nothing.
+        [only] => list
+            .children(outbox)
+            .children(of_account(data, only).map(draw)),
         accounts => list
-            .children(views(model, cx))
-            .child(div().h_2().flex_none())
-            .children(
-                accounts
-                    .iter()
-                    .flat_map(|account| self::account(model, account, cx)),
-            ),
+            .child(draw(
+                Entry::new(View::AllInboxes, "All inboxes", IconName::Tray).unread(data.unread()),
+            ))
+            .children(outbox)
+            .children(accounts.iter().flat_map(|account| {
+                let name = name_of(account, cx).into_any_element();
+                std::iter::once(name).chain(of_account(data, account).map(draw))
+            })),
     }
-}
-
-fn views(model: &Entity<Model>, cx: &App) -> Vec<gpui::AnyElement> {
-    let data = model.read(cx);
-    let mut views = vec![
-        Entry::new(View::AllInboxes, "All inboxes", IconName::Tray).unread(data.unread()),
-        Entry::new(View::Flagged, "Flagged", IconName::Flag),
-        Entry::new(View::AllSent, "Sent", IconName::Sent),
-    ];
-    views.extend(outbox(data));
-    views.into_iter().map(|one| one.draw(model, cx)).collect()
 }
 
 /// It is normally empty, and then it is only noise.
@@ -73,64 +69,47 @@ fn outbox(data: &Model) -> Option<Entry> {
     wanted.then(|| Entry::new(View::Outbox, "Outbox", IconName::Clock).unread(failed))
 }
 
-/// The folders of the only account.
-fn alone(model: &Entity<Model>, account: &Account, cx: &App) -> Vec<gpui::AnyElement> {
-    let data = model.read(cx);
-    let mut entries =
-        vec![Entry::new(View::AllInboxes, "Inbox", IconName::Tray).unread(data.unread())];
-    entries.push(Entry::new(View::Flagged, "Flagged", IconName::Flag));
+fn of_account(data: &Model, account: &Account) -> impl Iterator<Item = Entry> {
     let folders = data.folders.get(&account.id).into_iter().flatten();
-    let others = folders.filter(|folder| !matches!(folder.role, Some(Role::Inbox | Role::Flagged)));
-    entries.extend(others.map(of_folder));
-    entries.extend(outbox(data));
-    entries.into_iter().map(|one| one.draw(model, cx)).collect()
+    folders.map(|folder| {
+        // Unread mail in spam and trash is no reason to look.
+        let unread = match folder.role {
+            Some(Role::Spam | Role::Trash) => 0,
+            _ => folder.unread,
+        };
+        let name = one_line(&folder.name);
+        Entry::new(View::Folder(folder.id), &name, folder_icon(folder.role)).unread(unread)
+    })
 }
 
-/// One line, and below it the folders while one of them is shown.
-fn account(model: &Entity<Model>, account: &Account, cx: &App) -> Vec<gpui::AnyElement> {
-    let data = model.read(cx);
-    let folders = data.folders.get(&account.id).map_or(&[][..], Vec::as_slice);
-    let open = data.shown_account() == Some(account.id);
-    let inbox = folders
-        .iter()
-        .find(|folder| folder.role == Some(Role::Inbox))
-        .or(folders.first());
-    let target = match (open, inbox) {
-        (false, Some(inbox)) => View::Folder(inbox.id),
-        _ => View::AllInboxes,
-    };
-    let warn = !matches!(account.state, AccountState::Ready | AccountState::FirstSync);
-    let unread = inbox.map_or(0, |inbox| inbox.unread);
-    let own = Entry::new(
-        target,
-        &one_line(&account.name),
-        match open {
-            true => IconName::CaretDown,
-            false => IconName::CaretRight,
-        },
-    )
-    .unread(if open { 0 } else { unread })
-    .heads(account.id, open, warn);
-    let mut lines = vec![own.draw(model, cx)];
-    if open {
-        lines.extend(
-            folders
-                .iter()
-                .map(|it| of_folder(it).inside().draw(model, cx)),
-        );
-        lines.push(div().h_2().flex_none().into_any_element());
-    }
-    lines
-}
-
-fn of_folder(folder: &Folder) -> Entry {
-    // Unread mail in spam and trash is no reason to look.
-    let unread = match folder.role {
-        Some(Role::Spam | Role::Trash) => 0,
-        _ => folder.unread,
-    };
-    let name = one_line(&folder.name);
-    Entry::new(View::Folder(folder.id), &name, folder_icon(folder.role)).unread(unread)
+/// Stands above the folders of an account.
+fn name_of(account: &Account, cx: &App) -> impl IntoElement + use<> {
+    let look = cx.look();
+    let trouble = !matches!(account.state, AccountState::Ready | AccountState::FirstSync);
+    let name = one_line(&account.name);
+    h_flex()
+        .id(("account", account.id.0 as u64))
+        .role(gpui::Role::Label)
+        .aria_label(match trouble {
+            true => format!("{name}, needs attention"),
+            false => name.clone(),
+        })
+        .flex_none()
+        .px_2()
+        .pt_3()
+        .pb_1()
+        .gap_1p5()
+        .text_size(look.text_small())
+        .text_color(look.ink_secondary)
+        .child(div().min_w_0().truncate().child(name))
+        .when(trouble, |line| {
+            line.child(
+                Icon::new(IconName::Warning)
+                    .size(look.size(14.0))
+                    .flex_none()
+                    .text_color(look.negative),
+            )
+        })
 }
 
 #[cfg(test)]
