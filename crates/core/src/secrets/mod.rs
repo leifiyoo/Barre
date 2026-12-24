@@ -69,3 +69,8 @@ pub(crate) fn load_or_create_db_key(
     secrets.set(DB_KEY, value.as_slice())?;
     Ok(key)
 }
+
+/// Whatever that key opened can never be read again.
+pub(crate) fn forget_key(secrets: &dyn SecretStore) -> Result<(), SecretError> {
+    secrets.delete(DB_KEY)
+}

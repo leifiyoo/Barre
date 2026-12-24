@@ -1,12 +1,11 @@
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
 use async_channel::{Receiver, Sender, unbounded};
 use tokio::sync::Semaphore;
-use tokio::task::JoinHandle;
-use tokio::time::{Instant, sleep_until};
+use tokio::task::{AbortHandle, JoinHandle};
+use tokio::time::{Instant, sleep, sleep_until, timeout};
 
 use super::add::Checking;
 use super::changes::Undo;
@@ -14,15 +13,15 @@ use super::compose::Writing;
 use super::connect::Connect;
 use super::open::MOST_READERS;
 use super::report::Report;
-use super::vaults::vaults;
+use super::vaults::Opened;
 use crate::log;
 use crate::protocol::{AccountId, AccountState, Command, Event, MessageId, Notice, Settings, View};
-use crate::sandbox::Reader;
-use crate::secrets::SecretStore;
 use crate::sync::{Job, SyncError, Vault};
 
 /// Changes that come quickly after each other are shown together.
 const PAUSE: Duration = Duration::from_millis(250);
+/// For what cannot be stopped in the middle, such as reading a file.
+const LAST_READ: Duration = Duration::from_secs(10);
 
 /// The task of an account, and how to ask it for something.
 pub(super) struct Running {
@@ -38,6 +37,14 @@ impl Drop for Running {
     fn drop(&mut self) {
         self.task.abort();
     }
+}
+
+/// Why `Core::run` ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum End {
+    /// The window is gone.
+    Quit,
+    DeleteAll,
 }
 
 /// Takes one command or report after the other.
@@ -56,6 +63,8 @@ pub(super) struct Core<C> {
     pub view: View,
     pub running: HashMap<AccountId, Running>,
     pub runs: u64,
+    /// Everything that sends, also from accounts that were stopped since.
+    pub sending: Vec<AbortHandle>,
     /// Accounts that cannot go on without the user.
     pub problems: HashMap<AccountId, AccountState>,
     pub offline: HashSet<AccountId>,
@@ -79,28 +88,14 @@ pub(super) struct Core<C> {
 }
 
 impl<C: Connect> Core<C> {
-    /// `None` if the database cannot be opened. The window hears why.
-    pub async fn open(
-        data: PathBuf,
-        secrets: Arc<dyn SecretStore>,
-        reader: Arc<dyn Reader>,
+    pub fn new(
+        (vault, views, settings): Opened,
         connect: C,
         events: Sender<Event>,
         busy: Sender<()>,
-    ) -> Option<Self> {
-        let opened = tokio::task::spawn_blocking(move || vaults(data, &*secrets, reader));
-        let opened = opened.await.unwrap_or(Err(SyncError::Stopped));
-        let (vault, views, settings) = match opened {
-            Ok(opened) => opened,
-            Err(error) => {
-                log::note(&log::describe(&error));
-                let notice = Notice::Error(error.to_string());
-                let _ = events.try_send(Event::Notice(notice));
-                return None;
-            }
-        };
+    ) -> Self {
         let (reports, heard) = unbounded();
-        Some(Self {
+        Self {
             vault,
             views,
             connect,
@@ -112,6 +107,7 @@ impl<C: Connect> Core<C> {
             view: View::AllInboxes,
             running: HashMap::new(),
             runs: 0,
+            sending: Vec::new(),
             problems: HashMap::new(),
             offline: HashSet::new(),
             said_offline: false,
@@ -125,10 +121,11 @@ impl<C: Connect> Core<C> {
             readers: Arc::new(Semaphore::new(MOST_READERS)),
             refresh_at: None,
             effort: Duration::ZERO,
-        })
+        }
     }
 
-    pub async fn run(mut self, orders: Receiver<Command>) {
+    /// Works until something else has to happen with the mail as a whole.
+    pub async fn run(&mut self, orders: &Receiver<Command>) -> End {
         self.emit(Event::Settings(Box::new(self.settings.clone())));
         self.refresh().await;
         self.start_all().await;
@@ -139,12 +136,37 @@ impl<C: Connect> Core<C> {
             tokio::select! {
                 biased;
                 order = orders.recv() => match order {
+                    Ok(Command::DeleteAllData) => return End::DeleteAll,
                     Ok(order) => self.handle(order).await,
-                    Err(_) => return,
+                    Err(_) => return End::Quit,
                 },
                 () = sleep_until(refresh_at.unwrap_or_else(Instant::now)),
                     if refresh_at.is_some() => self.refresh().await,
                 Ok(report) = self.heard.recv() => self.hear(report).await,
+            }
+        }
+    }
+
+    /// Ends every task and closes the database. A mail that is being sent gets
+    /// this long. After that, Barre looks for it in the sent folder the next time.
+    pub async fn close(mut self, patience: Duration) {
+        if let Some(task) = self.opening.take() {
+            task.abort();
+        }
+        let sending = std::mem::take(&mut self.sending);
+        let (vault, views) = (Arc::downgrade(&self.vault), Arc::downgrade(&self.views));
+        drop(self);
+        let closed = async || {
+            while vault.strong_count() + views.strong_count() > 0 {
+                sleep(Duration::from_millis(5)).await;
+            }
+        };
+        if timeout(patience, closed()).await.is_err() {
+            for task in sending {
+                task.abort();
+            }
+            if timeout(LAST_READ, closed()).await.is_err() {
+                log::note("the database was still in use while closing it");
             }
         }
     }

@@ -39,12 +39,13 @@ impl<C: Connect> Core<C> {
             Command::Send(ticket, mail) => self.send_mail(ticket, mail).await,
             Command::Retry(id) => self.send_again(id).await,
             Command::SaveDraft(mail) => self.save_draft(mail).await,
+            // Ends `Core::run`, so it never gets here.
+            Command::DeleteAllData => {}
             Command::SaveAttachment { .. }
             | Command::Unsubscribe(_)
             | Command::SetPassphrase(_)
             | Command::Lock
             | Command::Unlock(_)
-            | Command::DeleteAllData
             | Command::Block(_)
             | Command::SearchServer(_) => self.say("Barre cannot do this yet."),
         }

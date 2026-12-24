@@ -65,11 +65,13 @@ impl<C: Connect> Core<C> {
         };
         // It ends by itself after `outbox` is dropped.
         let busy = self.busy.clone();
-        drop(tokio::spawn(async move {
+        let sending = tokio::spawn(async move {
             let broke = || log::note("the outbox ended unexpectedly, starting it again");
             keep_running(move || sender.clone().run(), broke).await;
             drop(busy);
-        }));
+        });
+        self.sending.retain(|task| !task.is_finished());
+        self.sending.push(sending.abort_handle());
         let runner = Runner {
             id,
             run,
