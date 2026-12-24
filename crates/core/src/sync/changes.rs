@@ -7,10 +7,12 @@ use tokio::time::Instant;
 
 use super::{Changes, Mailbox, Progress, SyncError};
 use crate::protocol::{Flag, FolderId, Role};
-use crate::store::{Change, FolderPlace, Waiting};
+use crate::store::{Change, FolderPlace, LATER, Waiting};
 
-/// A draft that the server does not take is offered again after this.
-const LATER: i64 = 10 * 60;
+/// A mail that cannot be read on this computer is looked at again after this.
+const TOMORROW: i64 = 24 * 60 * 60;
+const UNREADABLE: &str =
+    "A mail on this computer cannot be read, so it was not uploaded to the mail server.";
 
 impl<S: MailSession> Mailbox<S> {
     /// Does everything that waits, in order. What the server refuses is as it was
@@ -42,11 +44,12 @@ impl<S: MailSession> Mailbox<S> {
                 _ => None,
             };
             let done = self.change(&waiting, place.as_ref(), progress).await;
-            let reason = match done {
-                Ok(()) => None,
+            let (reason, wait) = match done {
+                Ok(()) => (None, LATER),
                 Err(SyncError::Net(error @ (NetError::Refused(_) | NetError::MailboxFull(_)))) => {
-                    Some(error.to_string())
+                    (Some(error.to_string()), LATER)
                 }
+                Err(SyncError::Unreadable) => (Some(UNREADABLE.to_owned()), TOMORROW),
                 Err(error) => return Err(error),
             };
             let refusal = reason.is_some();
@@ -55,7 +58,7 @@ impl<S: MailSession> Mailbox<S> {
                 match (refusal, waiting.change) {
                     (false, _) => store.change_done(&waiting)?,
                     // What the user wrote stays here until the server has it.
-                    (true, Change::Append) => store.put_off(&waiting, now() + LATER)?,
+                    (true, Change::Append) => store.put_off(&waiting, now() + wait)?,
                     (true, _) => store.change_refused(&waiting)?,
                 }
                 Ok(())
@@ -140,7 +143,9 @@ impl<S: MailSession> Mailbox<S> {
         let Some(id) = waiting.messages.first().map(|one| one.message) else {
             return Ok(());
         };
-        let raw = self.vault.run(move |vault| Ok(vault.files.read(id)?));
+        let raw = self
+            .vault
+            .run(move |vault| vault.files.read(id).map_err(|_| SyncError::Unreadable));
         let Some(raw) = raw.await? else {
             return Ok(());
         };

@@ -48,9 +48,11 @@ pub fn describe(error: &SyncError) -> String {
         SyncError::Store(StoreError::Io(error)) => {
             format!("A file could not be used: {:?}.", error.kind())
         }
-        SyncError::Net(_) | SyncError::Store(_) | SyncError::Worker | SyncError::Stopped => {
-            error.to_string()
-        }
+        SyncError::Net(_)
+        | SyncError::Store(_)
+        | SyncError::Worker
+        | SyncError::Unreadable
+        | SyncError::Stopped => error.to_string(),
     }
 }
 

@@ -98,7 +98,11 @@ async fn a_lost_answer_does_not_move_a_message_twice() {
     setup.shift(&ids[..1], Role::Archive);
     setup.fake.lock().drop_after = Some("move".into());
     setup.mailbox().push(&nothing).await.unwrap_err();
-    setup.vault.store().restart_changes(setup.account).unwrap();
+    setup
+        .vault
+        .store()
+        .restart_changes(setup.account, 0)
+        .unwrap();
     setup.mailbox().push(&nothing).await.unwrap();
     assert_eq!(setup.told().len(), 1);
     assert_eq!(

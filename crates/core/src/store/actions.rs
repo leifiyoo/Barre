@@ -208,8 +208,13 @@ pub(super) fn remove(step: &Transaction<'_>, message: i64, folder: i64) -> Resul
     let only_here = step
         .prepare_cached(not_uploaded)?
         .exists([message, folder])?;
-    step.prepare_cached("DELETE FROM action WHERE message = ?1 AND folder = ?2 AND doing = 0")?
-        .execute([message, folder])?;
+    // The server may have a mail whose upload was cut off. It is looked for before
+    // it is removed.
+    step.prepare_cached(
+        "DELETE FROM action WHERE message = ?1 AND folder = ?2
+            AND (doing = 0 OR (doing = 2 AND kind = 'Append'))",
+    )?
+    .execute([message, folder])?;
     if only_here {
         step.prepare_cached("DELETE FROM placement WHERE message = ?1 AND folder = ?2")?
             .execute([message, folder])?;

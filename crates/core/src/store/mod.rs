@@ -3,6 +3,7 @@
 mod accounts;
 mod actions;
 mod bodies;
+mod cut_off;
 mod error;
 mod files;
 mod folders;
@@ -30,6 +31,7 @@ mod written;
 pub use accounts::{NewStoredAccount, StoredLogin};
 pub use actions::{Moved, Moves, Target};
 pub use bodies::{BodyState, Location, MessageFacts};
+pub(crate) use cut_off::LATER;
 pub use error::StoreError;
 pub use files::MailFiles;
 pub use folders::{FolderPlace, SyncState};

@@ -13,6 +13,7 @@ use super::connect::Connect;
 use super::report::Report;
 use crate::log;
 use crate::protocol::{AccountId, AccountState};
+use crate::sync::changes::now;
 use crate::sync::{Backoff, Changes, Job, Mailbox, SyncError, Vault};
 
 /// Folders other than the inbox are compared this often.
@@ -137,9 +138,12 @@ impl<C: Connect> Runner<C> {
         let session = self.open().await?;
         self.report(Report::Online(self.id));
         let id = self.id;
-        self.vault
-            .run(move |vault| Ok(vault.store().restart_changes(id)?))
-            .await?;
+        let given_up = self
+            .vault
+            .run(move |vault| Ok(vault.store().restart_changes(id, now())?));
+        for sentence in given_up.await? {
+            self.report(Report::Refused(sentence));
+        }
         let mailbox = Mailbox::new(session, self.id, self.vault.clone(), self.jobs.clone());
         let mut open = Open {
             // In a new account, all of it is old mail.

@@ -154,7 +154,9 @@ CREATE TABLE action(
     due INTEGER NOT NULL DEFAULT 0,
     -- 0 waits, 1 the server was asked and has not answered, 2 it was asked and
     -- the connection ended.
-    doing INTEGER NOT NULL DEFAULT 0
+    doing INTEGER NOT NULL DEFAULT 0,
+    -- How often the connection ended meanwhile.
+    tries INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX action_message ON action(message);
 CREATE INDEX action_folder ON action(folder);

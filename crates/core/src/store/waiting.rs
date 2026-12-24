@@ -4,6 +4,7 @@
 use rusqlite::{OptionalExtension, Transaction, params};
 
 use super::accounts::from_json;
+use super::cut_off::put_off;
 use super::{FolderPlace, Store, StoreError};
 use crate::protocol::{AccountId, Flag, FolderId, MessageId};
 
@@ -92,16 +93,6 @@ impl Store {
         Ok(one.query_row([account.0, super::written::NEVER], |row| row.get(0))?)
     }
 
-    /// Nobody knows how far these came when the connection ended.
-    pub fn restart_changes(&self, account: AccountId) -> Result<(), StoreError> {
-        self.db.execute(
-            "UPDATE action SET doing = 2
-            WHERE doing = 1 AND folder IN (SELECT id FROM folder WHERE account = ?1)",
-            [account.0],
-        )?;
-        Ok(())
-    }
-
     /// The server did it, or the message is gone there.
     pub fn change_done(&mut self, done: &Waiting) -> Result<(), StoreError> {
         let step = self.db.transaction()?;
@@ -143,25 +134,14 @@ impl Store {
     }
 
     /// The server has no room or no wish for it now. It is tried again later.
-    pub fn put_off(&self, waiting: &Waiting, until: i64) -> Result<(), StoreError> {
+    pub fn put_off(&mut self, waiting: &Waiting, until: i64) -> Result<(), StoreError> {
+        let step = self.db.transaction()?;
         for one in &waiting.messages {
-            // A draft can be replaced while the server is busy with it. Nobody
-            // needs the old one then.
-            let dropped = self.db.execute(
-                "DELETE FROM action WHERE id = ?1 AND kind = 'Append'
-                    AND EXISTS (SELECT 1 FROM action a
-                        WHERE a.message = action.message AND a.folder = action.folder
-                            AND a.kind = 'Remove')",
-                [one.action],
-            )?;
-            if dropped == 0 {
-                self.db.execute(
-                    "UPDATE action SET doing = 0, due = ?2 WHERE id = ?1",
-                    [one.action, until],
-                )?;
-            }
+            step.prepare_cached("UPDATE action SET doing = 0 WHERE id = ?1")?
+                .execute([one.action])?;
+            put_off(&step, one.action, until)?;
         }
-        Ok(())
+        Ok(step.commit()?)
     }
 
     /// Forgets places that the server did not confirm although it was asked.

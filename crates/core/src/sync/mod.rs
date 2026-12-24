@@ -34,6 +34,9 @@ pub enum SyncError {
     Store(#[from] StoreError),
     #[error("Barre could not start the process that reads messages.")]
     Worker,
+    /// The file of a mail that should be uploaded.
+    #[error("A stored message cannot be read.")]
+    Unreadable,
     #[error("Barre stopped in the middle of this.")]
     Stopped,
 }
@@ -161,7 +164,10 @@ impl<S: MailSession> Mailbox<S> {
         let mut whole = true;
         for place in in_order(places) {
             self.serve_jobs().await?;
-            self.push_due(progress).await?;
+            // New mail first. A change can break the connection.
+            if place.role != Some(Role::Inbox) {
+                self.push_due(progress).await?;
+            }
             match self.sync_folder(&place, progress).await {
                 Ok(()) => {}
                 // A folder that the server does not let us read is no reason
@@ -175,6 +181,7 @@ impl<S: MailSession> Mailbox<S> {
             }
         }
         self.settle(unsure).await?;
+        self.push_due(progress).await?;
         self.vault
             .run(move |vault| {
                 let mut store = vault.store();
