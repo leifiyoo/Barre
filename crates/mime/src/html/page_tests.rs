@@ -131,3 +131,28 @@ fn a_huge_page_is_read_as_text() {
     assert_eq!(page(&format!("{start}{}", "a".repeat(MOST))), None);
     assert_eq!(page(&format!("{start}{}", "<b>".repeat(MOST_TAGS))), None);
 }
+
+/// Taking something out of finished HTML could put a tag together.
+#[test]
+fn nothing_comes_together_from_pieces() {
+    let red = "<table bgcolor=red><tr><td>x</td></tr></table>";
+    for html in [
+        "<style><@import;/style><iframe src=https://a.example></iframe></style>",
+        "<style>a{}<@font-face}/style><script>alert(1)</script></style>",
+        "src=\"cid:<a href=\"https://a.example/<script>alert(1)</script>\">x</a>",
+        "<@import;script>alert(1)</script>",
+    ] {
+        let page = read(&format!("{red}{html}"), &HashMap::new()).unwrap();
+        let sheets: Vec<_> = sheets(&page)
+            .filter_map(|(from, to)| page.get(from..to))
+            .collect();
+        let mut rest = page.clone();
+        for sheet in sheets {
+            rest = rest.replace(sheet, "");
+        }
+        assert!(
+            !rest.contains("<iframe") && !rest.contains("<script"),
+            "{page}"
+        );
+    }
+}

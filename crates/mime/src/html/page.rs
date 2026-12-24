@@ -6,7 +6,6 @@
 //! has neither scripts nor a network.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::LazyLock;
 
 use ammonia::{Builder, UrlRelative};
 use html5ever::tokenizer::Tag;
@@ -45,7 +44,11 @@ const BODY: [&str; 7] = [
     "text",
 ];
 
-static CLEANER: LazyLock<Builder<'static>> = LazyLock::new(|| {
+/// `cid:` names a picture by a word of the sender. It becomes the number of the
+/// part, which the rest of Barre knows. This happens while the page is written:
+/// a change to finished HTML could open a tag that was only text before.
+fn cleaner(parts: &HashMap<String, u32>) -> Builder<'static> {
+    let parts = parts.clone();
     let mut cleaner = Builder::empty();
     let dropped = DROPPED.into_iter().filter(|&tag| tag != "style");
     cleaner
@@ -69,9 +72,16 @@ static CLEANER: LazyLock<Builder<'static>> = LazyLock::new(|| {
         .url_schemes(HashSet::from(["https", "http", "mailto", "cid"]))
         .url_relative(UrlRelative::Deny)
         .link_rel(None)
-        .strip_comments(true);
+        .strip_comments(true)
+        .attribute_filter(move |tag, name, value| {
+            let Some(id) = value.trim().strip_prefix("cid:") else {
+                return Some(value.into());
+            };
+            let part = parts.get(id).or_else(|| parts.get(&percent(id)))?;
+            (tag == "img" && name == "src").then(|| format!("part:{part}").into())
+        });
     cleaner
-});
+}
 
 /// The cleaned page, if somebody designed this mail. `parts` are the pictures
 /// inside the mail: their addresses become `part:` and the number.
@@ -80,7 +90,10 @@ pub fn read(html: &str, parts: &HashMap<String, u32>) -> Option<String> {
         return None;
     }
     let body = body(html);
-    let clean = without_foreign_rules(&CLEANER.clean(html).to_string());
+    // Before the cleaner, so that nothing it leaves out can come back together.
+    let clean = cleaner(parts)
+        .clean(&without_foreign_rules(html))
+        .to_string();
     let pieces = split(&clean);
     if pieces.cut || !is_designed(body.as_ref(), &pieces.list, &clean) {
         return None;
@@ -93,7 +106,7 @@ pub fn read(html: &str, parts: &HashMap<String, u32>) -> Option<String> {
         }
     }
     page.push('>');
-    page.push_str(&with_parts(&clean, parts));
+    page.push_str(&clean);
     page.push_str("</body></html>");
     Some(page)
 }
@@ -192,7 +205,7 @@ fn is_color(value: &str) -> bool {
     )
 }
 
-/// Where the style sheets of a cleaned page start and end.
+/// Where the style sheets start and end.
 fn sheets(html: &str) -> impl Iterator<Item = (usize, usize)> + '_ {
     let mut place = 0;
     std::iter::from_fn(move || {
@@ -228,26 +241,6 @@ fn without_foreign_rules(html: &str) -> String {
     }
     kept.push_str(html.get(done..).unwrap_or_default());
     kept
-}
-
-/// `cid:` names a picture by a word of the sender. The number of the part is what
-/// the rest of Barre knows.
-fn with_parts(html: &str, parts: &HashMap<String, u32>) -> String {
-    let mut out = String::with_capacity(html.len());
-    let mut rest = html;
-    while let Some((before, after)) = rest.split_once("src=\"cid:") {
-        out.push_str(before);
-        let (name, after) = after.split_once('"').unwrap_or((after, ""));
-        let name = name.replace("&amp;", "&");
-        let decoded = percent(&name);
-        match parts.get(&name).or_else(|| parts.get(&decoded)) {
-            Some(part) => out.push_str(&format!("src=\"part:{part}\"")),
-            None => out.push_str("src=\"\""),
-        }
-        rest = after;
-    }
-    out.push_str(rest);
-    out
 }
 
 fn percent(text: &str) -> String {
