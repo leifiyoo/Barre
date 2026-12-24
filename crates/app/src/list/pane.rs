@@ -9,11 +9,13 @@ use gpui::{
     ParentElement, Render, Role, ScrollStrategy, StatefulInteractiveElement, Styled, Subscription,
     Task, UniformListScrollHandle, Window, div, px, uniform_list,
 };
+use gpui_component::menu::ContextMenuExt;
 use gpui_component::{h_flex, v_flex};
 use jiff::tz::TimeZone;
 
 use super::head::Search;
 use super::leave::{Leaving, gap};
+use super::menu::row_menu;
 use super::{row, short_date};
 use crate::model::Model;
 use crate::theme::ActiveLook;
@@ -201,6 +203,8 @@ impl ListPane {
                     .on_click(cx.listener(move |this, event, window, cx| {
                         this.click(id, event, window, cx);
                     }))
+                    .debug_selector(|| format!("row-{place}"))
+                    .context_menu(row_menu(self.model.clone(), message))
                     .into_any_element();
                 self.moved(place, row, cx)
             })
