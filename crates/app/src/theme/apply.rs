@@ -168,13 +168,11 @@ pub fn apply(mode: Mode, settings: &Settings, system_scale: f32, glass: bool, cx
             Mode::Dark => ThemeMode::Dark,
         };
     });
-    Theme::update(cx, |theme| {
-        paint(theme, &look);
-        if glass {
-            // Only the root of the window has this color, and it lies on the glass.
-            theme.tokens.background = look.canvas.opacity(0.0).into();
-        }
-    });
+    Theme::update(cx, |theme| paint(theme, &look));
+    // Only the root of the window has this color, and it lies on the glass. A step of
+    // its own: where a color and its token change together, the color wins.
+    let root = look.canvas.opacity(if glass { 0.0 } else { 1.0 });
+    Theme::update(cx, |theme| theme.tokens.background = root.into());
 }
 
 fn paint(theme: &mut Theme, look: &Look) {
@@ -365,6 +363,19 @@ mod tests {
                 };
                 apply(Mode::Light, &settings, 1.0, false, cx);
                 assert_eq!(cx.reduce_motion(), reduced);
+            }
+        });
+    }
+
+    #[gpui::test]
+    fn the_root_is_see_through_on_glass_and_only_there(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            gpui_component::init(cx);
+            let settings = Settings::default();
+            for (mode, glass) in [(Mode::Dark, true), (Mode::Dark, false), (Mode::Light, true)] {
+                apply(mode, &settings, 1.0, glass, cx);
+                let alpha = Theme::global(cx).tokens.background.color.a;
+                assert_eq!(alpha, if glass { 0.0 } else { 1.0 }, "{mode:?} {glass}");
             }
         });
     }
