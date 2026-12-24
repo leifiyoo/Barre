@@ -5,6 +5,7 @@ mod error;
 mod http;
 mod imap;
 mod metered;
+mod oauth;
 mod server;
 mod session;
 mod smtp;
@@ -17,6 +18,7 @@ pub use autoconfig::{Discovered, Found, UserName, discover};
 pub use error::NetError;
 pub use http::{Http, Web};
 pub use imap::{ImapSession, connect};
+pub use oauth::{OAuthError, OAuthProvider, Service, Tokens, authorize, refresh, revoke};
 pub use server::{Login, Security, Server};
 pub use session::{
     BodyPart, Flags, FolderState, IdleEvent, MailSession, RemoteFolder, RemoteHeader, Role,
