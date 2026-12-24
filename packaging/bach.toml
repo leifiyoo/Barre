@@ -1,0 +1,33 @@
+# The installer of Barre, for one user and without administrator rights.
+# packaging/build.ps1 fills dist\files and gives the version.
+
+[app]
+name = "Barre"
+# Names the entry in Windows. Another one would install a second Barre.
+id = "Barre"
+version = "0.0.0"
+publisher = "Leif Weber"
+description = "Mail that stays on your computer."
+executable = "barre.exe"
+icon = "../crates/app/assets/barre.ico"
+
+[files]
+source = "../dist/files"
+
+[installer]
+folder = "Barre"
+# Barre speaks only English.
+languages = ["en"]
+desktop_shortcut = false
+# The accent of docs/design.md.
+accent = "#0074D0"
+
+# Only Barre knows what it wrote into Windows and where its keys are. It asks
+# whether to delete the mail as well.
+[[run]]
+name = "Barre"
+file = "barre.exe"
+arguments = "--uninstall --ask"
+when = "uninstall"
+# Nobody answers when Barre is removed without a window. The mail stays then.
+timeout_minutes = 5

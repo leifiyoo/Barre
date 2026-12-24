@@ -46,11 +46,15 @@ foreach ($part in @('sqlcipher-src', 'sqlcipher\LICENSE-sqlcipher', 'SQLCipher')
     Add-Content -Encoding utf8 $licenses ("`n" + '=' * 80 + "`n$($part[2])`n`n$text")
 }
 
-Add-Signature "$from\barre.exe"
-Add-Signature "$from\barre-worker.exe"
-$given = @("/DVERSION=$version", "/DFROM=$from", "/DLICENSES=$licenses", "/DOUT=$installer")
-if ($env:BARRE_SIGN) { $given += "/DSIGN=$env:BARRE_SIGN" }
-Invoke-Checked makensis (@('/V2', '/WX') + $given + 'packaging\barre.nsi')
+# Bach installs whatever lies in this folder, see packaging\bach.toml.
+$files = Join-Path $dist 'files'
+if (Test-Path $files) { Remove-Item -Recurse -Force $files }
+New-Item -ItemType Directory $files | Out-Null
+Copy-Item "$from\barre.exe", "$from\barre-worker.exe", $licenses $files
+Add-Signature "$files\barre.exe"
+Add-Signature "$files\barre-worker.exe"
+Invoke-Checked bach @('build', '--strict', '--app-version', $version, '--out', $installer, 'packaging\bach.toml')
+Invoke-Checked bach @('verify', $installer)
 Add-Signature $installer
 
 # Barre reads exactly these three lines, see crates\core\src\update\release.rs.

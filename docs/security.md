@@ -188,8 +188,8 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
   checksum. The public key is part of the program. The secret one is never in the
   repository or in CI.
 - Barre downloads and starts an installer only after a click.
-- The installer needs no administrator rights. It writes new files beside the old
-  ones and swaps each in one step. If the second swap fails, the first is undone.
+- The installer needs no administrator rights. It checks each file against its
+  SHA-256, unpacks beside the old files, and puts the old ones back if a step fails.
 - Uninstalling removes the entries in Windows and the sandbox. It asks whether to
   delete the mail as well. Unencrypted copies of attachments are always deleted.
 - Before a public release: an independent security review. Until then the

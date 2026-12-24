@@ -27,5 +27,9 @@ A release has three files that Barre reads (`barre-<version>-setup.exe`,
    `minisign -S -s <secret key> -m release.txt`.
 4. Add `release.txt.minisig` to the draft and publish it.
 
-To build on your own computer, run `packaging\build.ps1`. It needs NSIS and
+To build on your own computer, run `packaging\build.ps1`. It needs
+[Bach](https://github.com/usebach/bach) (`npm install -g @usebach/cli@0.11.5`) and
 `cargo install cargo-about --version 0.9.3 --locked --features cli`.
+
+`bach preview packaging\bach.toml` shows the window without installing anything,
+and `--uninstall` the one for removing Barre. Both need a build in `dist\files`.

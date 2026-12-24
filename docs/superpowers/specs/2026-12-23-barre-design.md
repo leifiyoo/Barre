@@ -450,8 +450,9 @@ Decided in milestone 9:
 
 Decided in milestone 10:
 
-- The installer is an NSIS script of our own. `cargo-packager` cannot ask about the
-  mail and brings its own updater.
+- The installer is made with Bach from `packaging/bach.toml`. It replaced an NSIS
+  script of our own on 2026-12-24. Barre keeps its own updates: only its own list is
+  signed with a key that no server has.
 - Barre is installed for one user, in `%LOCALAPPDATA%\Programs\Barre`, without
   administrator rights. The mail stays in `%LOCALAPPDATA%\Barre`.
 - The C runtime is part of the programs. A clean Windows does not have it.
@@ -462,10 +463,12 @@ Decided in milestone 10:
   page. Barre tries again an hour later.
 - "Install and restart" asks once more which version is the newest. An older one may
   be gone from the server by then.
-- After a failed update the installer starts the old Barre with `--update-failed`,
-  and the About page says so.
+- For an update, a copy of Barre waits up to 30 seconds for Barre to end, runs the
+  installer without a window and starts Barre again. After a failed one it does so
+  with `--update-failed`, and the About page says so.
 - `barre.exe --uninstall` takes back what Barre wrote into Windows, because only
-  Barre knows that. The uninstaller calls it.
+  Barre knows that. The uninstaller calls it with `--ask`, and Barre asks whether to
+  delete the mail. Bach can delete a folder, but not the key in the keyring.
 - Without a console, a start that fails is explained in a message box.
 
 Decided after the first try with a real iCloud account:
