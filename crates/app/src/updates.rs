@@ -10,7 +10,7 @@ use crate::demo::DemoState;
 use crate::places;
 
 /// It waits for this Barre to end, replaces it and starts the new one.
-const QUIETLY: &str = "/S";
+const QUIETLY: [&str; 2] = ["/S", "/UPDATE"];
 
 /// What the window knows about a newer version.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -82,7 +82,7 @@ impl Updater for FromWeb {
         let release = found.as_ref().ok_or(UpdateError::NoAnswer);
         let install = |release: &Release| {
             let path = update::download(&self.web, &self.source, release, &self.folder)?;
-            Command::new(path).arg(QUIETLY).spawn()?;
+            Command::new(path).args(QUIETLY).spawn()?;
             Ok::<_, UpdateError>(())
         };
         let started = release.and_then(install);

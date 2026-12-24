@@ -1,5 +1,8 @@
 //! The Barre desktop app.
 
+// While Barre is being built, messages go to the console.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod args;
 mod ask;
 mod capture;
@@ -54,7 +57,7 @@ fn main() -> ExitCode {
     let mut args = match args::parse_args(given.skip(1)) {
         Ok(args) => args,
         Err(message) => {
-            eprintln!("{message}");
+            tell(&message);
             return ExitCode::from(2);
         }
     };
@@ -62,6 +65,7 @@ fn main() -> ExitCode {
         return match removal::uninstall(args.delete_data) {
             Ok(()) => ExitCode::SUCCESS,
             Err(message) => {
+                // The uninstaller has a window of its own.
                 eprintln!("{message}");
                 ExitCode::FAILURE
             }
@@ -75,12 +79,12 @@ fn main() -> ExitCode {
     } else {
         let later = asked.clone();
         // Fails only when the window is gone.
-        let tell = move |text: String| drop(later.try_send(Ask::read(&text)));
-        match instance::start("Barre", &given, tell) {
+        let hand_over = move |text: String| drop(later.try_send(Ask::read(&text)));
+        match instance::start("Barre", &given, hand_over) {
             instance::Start::First(alone) => Some(alone),
             instance::Start::HandedOver => return ExitCode::SUCCESS,
             instance::Start::NoAnswer => {
-                eprintln!("Barre runs already but does not answer.");
+                tell("Barre runs already but does not answer.");
                 return ExitCode::FAILURE;
             }
         }
@@ -115,6 +119,15 @@ fn main() -> ExitCode {
     }
 }
 
+/// Says why there is no window.
+fn tell(message: &str) {
+    if cfg!(debug_assertions) {
+        eprintln!("{message}");
+    } else {
+        barre_platform::process::tell("Barre", message);
+    }
+}
+
 fn start(
     args: Args,
     strict: bool,
@@ -131,7 +144,7 @@ fn start(
     let engine = match engine(&args, strict) {
         Ok(engine) => engine,
         Err(error) => {
-            eprintln!("Barre could not start: {error}");
+            tell(&format!("Barre could not start: {error}"));
             failed.store(true, Ordering::Relaxed);
             cx.quit();
             return;
@@ -165,7 +178,7 @@ fn start(
     });
     cx.spawn(async move |cx| {
         if let Err(error) = window.await {
-            eprintln!("Barre could not open its window: {error}");
+            tell(&format!("Barre could not open its window: {error}"));
             failed.store(true, Ordering::Relaxed);
             cx.update(|cx| cx.quit());
         }
