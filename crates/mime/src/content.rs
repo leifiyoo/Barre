@@ -7,13 +7,14 @@ use mail_parser::{MessagePart, PartFlags, PartKind};
 use crate::plain::{self, Flow};
 use crate::text::{cut_note, one_line};
 use crate::{
-    Attachment, Block, HtmlOptions, ImageRef, ParseOptions, Risk, charset, name_risk,
+    Attachment, Block, HtmlOptions, ImageRef, ParseOptions, Risk, charset, html, name_risk,
     safe_file_name, to_blocks,
 };
 
 pub struct Content {
     pub body: Vec<Block>,
     pub text: String,
+    pub page: Option<String>,
     pub attachments: Vec<Attachment>,
 }
 
@@ -24,7 +25,7 @@ const MOST_TEXT: usize = 2 * 1024 * 1024;
 const MOST_HTML_PARTS: usize = 20;
 
 pub fn read(mail: &mail_parser::Message<'_>, options: &ParseOptions) -> Content {
-    let html = HtmlOptions {
+    let from_html = HtmlOptions {
         strip_tracking: options.strip_tracking,
         parts: pictures(mail),
     };
@@ -43,7 +44,7 @@ pub fn read(mail: &mail_parser::Message<'_>, options: &ParseOptions) -> Content 
         let blocks = match (part.kind(), charset::text(&part)) {
             (PartKind::Html, Some(text)) => {
                 pages += 1;
-                let blocks = to_blocks(&text, &html);
+                let blocks = to_blocks(&text, &from_html);
                 find_pictures(&blocks, &mut shown);
                 blocks
             }
@@ -80,8 +81,20 @@ pub fn read(mail: &mail_parser::Message<'_>, options: &ParseOptions) -> Content 
     Content {
         body,
         text,
+        page: page(mail, &from_html),
         attachments: files.iter().map(describe).collect(),
     }
+}
+
+/// Some programs split a letter with pictures into many parts. Those are no
+/// designs, so only a mail with a single one is drawn.
+fn page(mail: &mail_parser::Message<'_>, options: &HtmlOptions) -> Option<String> {
+    let mut parts = mail.html_body();
+    let part = parts.next()?;
+    if parts.next().is_some() || !matches!(part.kind(), PartKind::Html) {
+        return None;
+    }
+    html::page::read(&charset::text(&part)?, &options.parts)
 }
 
 /// The text that the sender wrote as an alternative to the HTML.

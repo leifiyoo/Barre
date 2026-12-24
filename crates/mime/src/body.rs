@@ -3,7 +3,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use crate::Headers;
 use crate::bounded::{self, few, few_lists, few_tables};
 
-/// A parsed mail. The body is plain blocks: no HTML gets past the parser.
+/// A parsed mail. The body is plain blocks.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(remote = "Self")]
 pub struct Message {
@@ -12,6 +12,9 @@ pub struct Message {
     pub body: Vec<Block>,
     /// The body as plain text, for search and replies.
     pub text: String,
+    /// Cleaned HTML, if somebody designed this mail. Only `barre-page` may read it,
+    /// inside the sandbox.
+    pub page: Option<String>,
     #[serde(deserialize_with = "few")]
     pub attachments: Vec<Attachment>,
 }
@@ -135,4 +138,27 @@ pub struct Bitmap {
     pub height: u32,
     #[serde(with = "serde_bytes")]
     pub rgba: Vec<u8>,
+}
+
+/// A mail the way its sender designed it.
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+pub struct Page {
+    pub bitmap: Bitmap,
+    /// The size in the units of the page. The bitmap is sharper than that.
+    pub width: f32,
+    pub height: f32,
+    pub links: Vec<PageLink>,
+    /// Pictures on servers that the page wants and did not get.
+    pub missing: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PageLink {
+    pub x: f32,
+    pub y: f32,
+    pub width: f32,
+    pub height: f32,
+    /// What stands there, for screen readers.
+    pub text: String,
+    pub link: Link,
 }

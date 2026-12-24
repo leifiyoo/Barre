@@ -33,6 +33,7 @@ pub fn parse(raw: &[u8], options: &ParseOptions) -> Result<Message, ParseError> 
         headers: headers::read(&mail.headers(), &options.trusted_authserv),
         body: content.body,
         text: content.text,
+        page: content.page,
         attachments: content.attachments,
     })
 }

@@ -42,20 +42,34 @@ pub enum Picture {
     },
 }
 
+/// The width and height that the mail asks for.
+fn size<'a>(
+    attribute: &impl Fn(&str) -> Option<&'a str>,
+    style: &Style,
+) -> (Option<f32>, Option<f32>) {
+    let of = |name| attribute(name).and_then(style::pixels);
+    (style.width.or(of("width")), style.height.or(of("height")))
+}
+
+/// Nobody can see a picture of one or two pixels.
+pub fn is_pixel<'a>(attribute: &impl Fn(&str) -> Option<&'a str>) -> bool {
+    let style = style::read(attribute("style").unwrap_or_default());
+    let (width, height) = size(attribute, &style);
+    [width, height]
+        .into_iter()
+        .flatten()
+        .any(|size| size <= 2.0)
+}
+
 /// Nothing if nobody can see it. Then it is there to report that the mail was
 /// opened.
 pub fn picture(tag: &Tag) -> Option<Picture> {
-    let style = style::read(attribute(tag, "style").unwrap_or_default());
-    let size = |name| attribute(tag, name).and_then(style::pixels);
-    let width = style.width.or(size("width"));
-    let height = style.height.or(size("height"));
-    let pixel = [width, height]
-        .into_iter()
-        .flatten()
-        .any(|size| size <= 2.0);
+    let of_tag = |name: &str| attribute(tag, name);
+    let style = style::read(of_tag("style").unwrap_or_default());
+    let (width, height) = size(&of_tag, &style);
     let mut shown = Shown::default();
     shown.enter(tag, &style);
-    if pixel || !shown.has_pictures() {
+    if is_pixel(&of_tag) || !shown.has_pictures() {
         return None;
     }
     let alt = one_line(attribute(tag, "alt").unwrap_or_default());

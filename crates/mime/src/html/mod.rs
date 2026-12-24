@@ -1,9 +1,10 @@
-//! HTML mail as plain blocks. No HTML gets past this module.
+//! HTML mail as plain blocks, and as a cleaned page if somebody designed it.
 
 mod blocks;
 mod frames;
 mod hosts;
 pub mod links;
+pub mod page;
 mod pieces;
 mod sanitize;
 mod shown;

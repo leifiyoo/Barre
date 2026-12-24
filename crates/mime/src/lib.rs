@@ -24,12 +24,14 @@ mod unsubscribe;
 mod webp;
 
 pub use body::{
-    Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, Message, Risk, Span, TableRow,
+    Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, Message, Page, PageLink, Risk, Span,
+    TableRow,
 };
 pub use build::{BuildError, build, mailbox};
 pub use draft::{Draft, DraftFile};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
-pub use html::links::page as page_link;
+pub use html::links::{link, page as page_link};
+pub use html::page::is_pixel;
 pub use html::{HtmlOptions, to_blocks};
 pub use image::{ImageError, decode_image};
 pub use mailto::{Mailto, mailto};

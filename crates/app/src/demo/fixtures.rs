@@ -96,6 +96,7 @@ pub fn mail(from: Address, subject: &str, date: i64, body: Vec<Block>) -> Mail {
             },
             text: plain_text(&body),
             body,
+            page: None,
             attachments: Vec::new(),
         },
         unread: false,
