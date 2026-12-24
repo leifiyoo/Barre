@@ -31,6 +31,11 @@ fn names(people: &[Address]) -> String {
 }
 
 impl ReaderPane {
+    /// The open mail comes from a file and is in no mailbox.
+    pub(super) fn shows_file(&self, cx: &Context<Self>) -> bool {
+        self.model.read(cx).open.is_some_and(|id| id.is_file())
+    }
+
     /// Buttons above the message. They stay while it scrolls.
     pub(super) fn toolbar(
         &self,
@@ -40,6 +45,7 @@ impl ReaderPane {
     ) -> impl IntoElement + use<> {
         let look = *cx.look();
         let alone = panes_for(window.viewport_size().width.as_f32()) == Panes::One;
+        let kept = !self.shows_file(cx);
         h_flex()
             .h(look.size(52.0))
             .flex_none()
@@ -55,16 +61,22 @@ impl ReaderPane {
                 )
             })
             .child(div().flex_1())
-            .child(
-                icon_button("archive", IconName::Archive, "Archive")
-                    .small()
-                    .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Archive), cx)),
-            )
-            .child(
-                icon_button("delete", IconName::Trash, "Delete")
-                    .small()
-                    .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Delete), cx)),
-            )
+            .when(kept, |bar| {
+                bar.child(
+                    icon_button("archive", IconName::Archive, "Archive")
+                        .small()
+                        .on_click(|_, window, cx| {
+                            window.dispatch_action(Box::new(keys::Archive), cx)
+                        }),
+                )
+                .child(
+                    icon_button("delete", IconName::Trash, "Delete")
+                        .small()
+                        .on_click(|_, window, cx| {
+                            window.dispatch_action(Box::new(keys::Delete), cx)
+                        }),
+                )
+            })
             .child(
                 icon_button("reply-top", IconName::Reply, "Reply")
                     .small()
@@ -87,6 +99,7 @@ impl ReaderPane {
             .first()
             .map(|from| from.email.clone());
         let known = opened.known_sender;
+        let kept = !self.shows_file(cx);
         let model = self.model.clone();
         icon_button("more", IconName::More, "More")
             .small()
@@ -107,7 +120,11 @@ impl ReaderPane {
                         "Forward",
                         Icon::new(IconName::Forward),
                         Box::new(keys::Forward),
-                    )
+                    );
+                if !kept {
+                    return menu;
+                }
+                menu = menu
                     .separator()
                     .menu_with_icon(
                         if flagged { "Remove flag" } else { "Flag" },

@@ -1,8 +1,9 @@
-use barre_core::mime::{Link, LinkWarning, is_bidi_control};
+use barre_core::mime::{Link, LinkWarning, is_bidi_control, mailto};
 use barre_core::protocol::ConfirmLinks;
 use gpui::{App, ParentElement, Styled, Window, div};
 use gpui_component::{WindowExt, v_flex};
 
+use crate::keys::WriteTo;
 use crate::theme::ActiveLook;
 
 /// What a click on a link may do.
@@ -61,6 +62,10 @@ pub fn judge(link: &Link, setting: ConfirmLinks) -> Verdict {
 
 /// A click on a link in a message.
 pub fn click(link: &Link, setting: ConfirmLinks, window: &mut Window, cx: &mut App) {
+    if mailto(&link.url).is_some() {
+        let link = link.url.clone();
+        return window.dispatch_action(Box::new(WriteTo { link }), cx);
+    }
     match judge(link, setting) {
         Verdict::Open => open_link(&link.url, cx),
         Verdict::Ask(reason) => ask(link, reason, window, cx),

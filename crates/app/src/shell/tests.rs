@@ -20,7 +20,16 @@ pub fn open(state: DemoState, cx: &mut TestAppContext) -> (Entity<Shell>, &mut V
     let engine = Arc::new(DemoEngine::new(state, 1_798_000_000));
     let mut shell = None;
     let (_, cx) = cx.add_window_view(|window, cx| {
-        let new = cx.new(|cx| Shell::new(engine, Args::default(), 1.0, window, cx));
+        let new = cx.new(|cx| {
+            Shell::new(
+                engine,
+                Args::default(),
+                async_channel::unbounded().1,
+                1.0,
+                window,
+                cx,
+            )
+        });
         shell = Some(new.clone());
         Root::new(new, window, cx)
     });
@@ -95,7 +104,11 @@ impl Shell {
     }
 }
 
-fn model<R>(shell: &Entity<Shell>, cx: &VisualTestContext, read: impl FnOnce(&Model) -> R) -> R {
+pub fn model<R>(
+    shell: &Entity<Shell>,
+    cx: &VisualTestContext,
+    read: impl FnOnce(&Model) -> R,
+) -> R {
     shell.read_with(cx, |shell, cx| read(shell.model.read(cx)))
 }
 

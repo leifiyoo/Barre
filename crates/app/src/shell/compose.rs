@@ -158,6 +158,12 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let new = self.empty_mail(cx);
+        self.write(new, window, cx);
+    }
+
+    /// With the sender and the signature.
+    pub(super) fn empty_mail(&self, cx: &Context<Self>) -> Start {
         let mut new = Start::default();
         let model = self.model.read(cx);
         if let Some(account) = model.writing_account() {
@@ -166,7 +172,7 @@ impl Shell {
                 new.mail.draft.text = format!("\n\n{}", account.signature);
             }
         }
-        self.write(new, window, cx);
+        new
     }
 
     /// Runs an answer that had to wait for its message.

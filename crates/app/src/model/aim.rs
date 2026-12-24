@@ -98,7 +98,11 @@ impl Model {
     pub fn targets(&self) -> Vec<MessageId> {
         let marked = self.selection.ids(&self.rows);
         if marked.is_empty() {
-            self.open.into_iter().collect()
+            // A mail from a file is in no mailbox.
+            self.open
+                .filter(|open| !open.is_file())
+                .into_iter()
+                .collect()
         } else {
             marked
         }
@@ -160,6 +164,9 @@ impl Model {
                 Flag::Flagged => row.flagged = on,
                 Flag::Answered => {}
             }
+        }
+        if ids.iter().all(|id| id.is_file()) {
+            return;
         }
         self.send(Command::Set { ids, flag, on });
     }

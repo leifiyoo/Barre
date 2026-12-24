@@ -126,6 +126,7 @@ impl Shell {
         }
         self.answer_waiting(window, cx);
         self.bring_back(window, cx);
+        self.answer_asked(window, cx);
         if undoable {
             self.start_undo_timer(cx);
         }

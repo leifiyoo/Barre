@@ -65,6 +65,13 @@ pub struct SignInAgain {
     pub account: i64,
 }
 
+/// Starts a mail from a `mailto:` link.
+#[derive(Clone, PartialEq, gpui::Action)]
+#[action(namespace = barre, no_json)]
+pub struct WriteTo {
+    pub link: String,
+}
+
 pub fn bind(cx: &mut App) {
     let letters = Some(LETTERS);
     cx.bind_keys([

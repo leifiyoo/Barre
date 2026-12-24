@@ -17,6 +17,7 @@ use crate::list::{Selection, one_line};
 mod accounts;
 mod aim;
 mod forget;
+mod reading;
 mod servers;
 
 pub use servers::Servers;
@@ -49,6 +50,8 @@ pub struct Model {
     pub pictures: HashMap<String, Arc<RenderImage>>,
     /// The user asked for the remote pictures of the open message.
     pub images_wanted: bool,
+    /// False for invented mail.
+    pub real: bool,
     /// Pictures of closed messages. The window still has to free them.
     unused: Vec<Arc<RenderImage>>,
     pub settings: Settings,
@@ -77,7 +80,7 @@ pub struct UnlockFailed {
 }
 
 impl Model {
-    pub fn new(engine: Arc<dyn Engine>) -> Self {
+    pub fn new(engine: Arc<dyn Engine>, real: bool) -> Self {
         Self {
             engine,
             accounts: Vec::new(),
@@ -96,6 +99,7 @@ impl Model {
             open_row: None,
             pictures: HashMap::new(),
             images_wanted: false,
+            real,
             unused: Vec::new(),
             settings: Settings::default(),
             undoable: None,
@@ -165,7 +169,13 @@ impl Model {
                 self.rows = Rc::new(rows);
                 self.loaded = true;
             }
-            Event::Opened(id, opened) if self.open == Some(id) => {
+            Event::Opened(id, opened) if self.open == Some(id) || id.is_file() => {
+                if self.open != Some(id) {
+                    // It is in no list.
+                    self.close();
+                    self.selection = Selection::default();
+                    self.open = Some(id);
+                }
                 self.opened = Some(Rc::new(*opened));
             }
             Event::Conversation(id, rows) if self.open == Some(id) => {
@@ -237,30 +247,6 @@ impl Model {
             self.view = view;
         }
         self.send(Command::Show(self.view.clone()));
-    }
-
-    pub fn close(&mut self) {
-        self.open = None;
-        self.opened = None;
-        self.conversation = Rc::default();
-        self.open_row = None;
-        self.images_wanted = false;
-        self.unused
-            .extend(self.pictures.drain().map(|(_, picture)| picture));
-    }
-
-    /// Keeps a picture if its message is still open.
-    pub fn add_picture(&mut self, id: MessageId, key: String, picture: Arc<RenderImage>) {
-        if self.open == Some(id) && !self.locked {
-            self.unused.extend(self.pictures.insert(key, picture));
-        } else {
-            self.unused.push(picture);
-        }
-    }
-
-    /// Pictures that nobody shows any more.
-    pub fn take_unused_pictures(&mut self) -> Vec<Arc<RenderImage>> {
-        std::mem::take(&mut self.unused)
     }
 
     /// The unread messages of all inboxes.

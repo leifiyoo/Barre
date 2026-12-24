@@ -29,7 +29,7 @@ impl Screen {
     ];
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Args {
     /// Show invented mail instead of real accounts.
     pub demo: bool,
@@ -37,6 +37,8 @@ pub struct Args {
     pub theme: Option<ThemeChoice>,
     pub state: DemoState,
     pub screen: Screen,
+    /// A mail link or a mail file.
+    pub open: Option<String>,
 }
 
 /// Reads the flags after the program name. The error is a sentence for the user.
@@ -48,6 +50,15 @@ pub fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String
             "--theme" => parsed.theme = Some(pick(&arg, args.next(), &THEMES)?),
             "--state" => parsed.state = pick(&arg, args.next(), &DemoState::ALL)?,
             "--screen" => parsed.screen = pick(&arg, args.next(), &Screen::ALL)?,
+            // Windows puts in what a web page wrote, so nothing after it is read
+            // as an option.
+            "--open" => {
+                parsed.open = Some(args.next().ok_or("--open needs a link or a file.")?);
+                return match args.next() {
+                    Some(_) => Err("--open takes one link or file.".into()),
+                    None => Ok(parsed),
+                };
+            }
             other => return Err(format!("Barre does not know the option \"{other}\".")),
         }
     }
@@ -112,6 +123,14 @@ mod tests {
         assert_eq!(args.screen, Screen::Lock);
         let error = parse(&["--state", "broken"]).unwrap_err();
         assert!(error.contains("broken") && error.contains("offline"));
+    }
+
+    #[test]
+    fn nothing_that_is_opened_becomes_an_option() {
+        let args = parse(&["--open", "--demo"]).unwrap();
+        assert_eq!((args.demo, args.open.as_deref()), (false, Some("--demo")));
+        assert!(parse(&["--open"]).is_err());
+        assert!(parse(&["--open", "mailto:a@b.example", "--demo"]).is_err());
     }
 
     #[test]

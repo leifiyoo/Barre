@@ -8,6 +8,9 @@ use crate::states::notice;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::pill_button;
 
+const FORGED: &str = "This message may not come from the address it shows.";
+const FROM_FILE: &str =
+    "Opened from a file. It is not in your mailbox, and nobody checked who sent it.";
 const BLOCKED: &str =
     "Images are blocked. Loading them shows the sender your IP address and that you read this.";
 
@@ -15,7 +18,7 @@ const BLOCKED: &str =
 /// worst.
 pub fn sender_warning(opened: &Opened) -> Option<&'static str> {
     if opened.message.headers.auth.failed() {
-        Some("This message may not come from the address it shows.")
+        Some(FORGED)
     } else if !opened.known_sender {
         Some("First message from this sender.")
     } else {
@@ -51,8 +54,13 @@ impl ReaderPane {
                 .text_size(look.text())
         };
         let mut rows = Vec::new();
-        if let Some(warning) = sender_warning(opened) {
-            let serious = opened.known_sender || warning.starts_with("This");
+        // Anybody can write a file, so there is nothing to say about its sender.
+        let warning = match self.shows_file(cx) {
+            true => Some(FROM_FILE),
+            false => sender_warning(opened),
+        };
+        if let Some(warning) = warning {
+            let serious = warning == FORGED;
             let color = if serious {
                 look.negative
             } else {
