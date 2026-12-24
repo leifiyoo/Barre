@@ -4,6 +4,7 @@ use std::fs;
 use std::process::{Command as Program, Stdio};
 
 use super::*;
+use crate::engine::vaults::vaults;
 use crate::store::{BodyState, MailFiles};
 
 /// Tells the program that this test starts where to work, and with which key.
@@ -47,6 +48,30 @@ fn a_damaged_database_is_named_and_can_be_tried_again() {
     fs::write(&file, good).unwrap();
     run.engine.send(Command::OpenAgain);
     run.rows(3);
+}
+
+/// The page that says why has a way out. A window without accounts has none.
+#[test]
+fn mail_that_opens_has_accounts_to_show() {
+    let setup = Setup::new(0);
+    let folder = setup.dir.path();
+    let file = database(folder);
+    let good = fs::read(&file).unwrap();
+    let mut opened = 0;
+    for page in 0..good.len() / 4096 {
+        let mut bytes = good.clone();
+        bytes[page * 4096..][..4096].fill(7);
+        fs::write(&file, bytes).unwrap();
+        let reader = Arc::new(Plain::default());
+        if let Ok(mail) = vaults(folder.into(), &*setup.secrets, reader, None) {
+            opened += 1;
+            let store = mail.views.store();
+            let folders = |account: &Account| store.folders(account.id);
+            let read = store.accounts().and_then(|all| folders(&all[0]));
+            assert!(read.is_ok(), "page {page}");
+        }
+    }
+    assert!(opened > 0);
 }
 
 /// Opening reads only the first pages.
