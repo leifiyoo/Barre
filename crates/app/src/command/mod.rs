@@ -64,7 +64,7 @@ type Entry = (
 );
 
 const ACTIONS: [Entry; 11] = [
-    ("Write", "C", IconName::Write, false, || {
+    ("New mail", "C", IconName::Write, false, || {
         Box::new(keys::Write)
     }),
     ("Reply", "R", IconName::Reply, true, || {

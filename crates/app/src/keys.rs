@@ -40,7 +40,7 @@ const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
 pub const SHORTCUTS: [(&str, &str); 23] = [
-    ("Write", "C"),
+    ("New mail", "C"),
     ("Reply", "R"),
     ("Reply all", "A"),
     ("Forward", "F"),
