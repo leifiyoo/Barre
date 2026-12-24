@@ -4,6 +4,7 @@ mod changes;
 mod drafts;
 mod live;
 mod outbox;
+mod outbox_pins;
 mod trouble;
 
 use std::path::Path;

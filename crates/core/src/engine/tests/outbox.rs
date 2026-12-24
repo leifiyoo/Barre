@@ -26,14 +26,14 @@ pub(super) fn mail(subject: &str) -> Outgoing {
 }
 
 impl Setup {
-    fn sent(&self) -> Vec<(Vec<String>, String)> {
+    pub(super) fn sent(&self) -> Vec<(Vec<String>, String)> {
         let outbox = self.to.outbox.lock().unwrap();
         let all = outbox.sent.iter();
         all.map(|(to, raw)| (to.clone(), String::from_utf8_lossy(raw).into_owned()))
             .collect()
     }
 
-    fn answer_sending_with(&self, error: Option<SendError>) {
+    pub(super) fn answer_sending_with(&self, error: Option<SendError>) {
         self.to.outbox.lock().unwrap().refuse = error;
     }
 
@@ -111,7 +111,7 @@ impl Running {
     }
 }
 
-fn until(what: &str, wanted: impl Fn() -> bool) {
+pub(super) fn until(what: &str, wanted: impl Fn() -> bool) {
     let end = Instant::now() + Duration::from_secs(10);
     while !wanted() {
         assert!(Instant::now() < end, "never: {what}");
@@ -460,42 +460,4 @@ fn each_server_gets_the_name_that_it_wants() {
     until("sent", || setup.sent().len() == 1);
     assert_eq!(setup.to.users.lock().unwrap()[0], "me");
     assert_eq!(setup.to.outbox.lock().unwrap().users, ["mia-login"]);
-}
-
-#[test]
-fn a_changed_certificate_for_sending_also_waits_for_the_user() {
-    let setup = Setup::new(1);
-    let run = setup.ready();
-    let changed = NetError::CertificateChanged {
-        fingerprint: [7; 32],
-    };
-    setup.answer_sending_with(Some(changed.into()));
-    run.engine.send(Command::Send(Ticket(1), mail("Visit")));
-    let account = run.state(|state| matches!(state, AccountState::CertificateChanged { .. }));
-    setup.answer_sending_with(None);
-    run.engine
-        .send(Command::TrustCertificate(account.id, [7; 32]));
-    until("sent", || setup.sent().len() == 1);
-    let pins = setup.to.outbox.lock().unwrap().pins.clone();
-    assert_eq!(pins, [None, Some([7; 32])]);
-}
-
-/// The server for sending can be the same host with another certificate.
-#[test]
-fn a_certificate_counts_only_for_its_port() {
-    let setup = Setup::new(1);
-    // Turns the time for undo off.
-    drop(setup.ready());
-    setup.refuse(Some(NetError::CertificateChanged {
-        fingerprint: [7; 32],
-    }));
-    let run = setup.start();
-    let account = run.state(|state| matches!(state, AccountState::CertificateChanged { .. }));
-    setup.refuse(None);
-    run.engine
-        .send(Command::TrustCertificate(account.id, [7; 32]));
-    run.state(|state| *state == AccountState::Ready);
-    run.engine.send(Command::Send(Ticket(1), mail("Visit")));
-    until("sent", || setup.sent().len() == 1);
-    assert_eq!(setup.to.outbox.lock().unwrap().pins, [None]);
 }
