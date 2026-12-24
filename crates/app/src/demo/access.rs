@@ -1,0 +1,67 @@
+//! Adding accounts and unlocking, as the demo does it.
+
+use barre_core::protocol::{
+    Account, AccountId, AccountState, Event, KeepOffline, NewAccount, NotAdded, Notice,
+    PinnedCertificate,
+};
+use barre_core::providers::Provider;
+use barre_core::secrecy::{ExposeSecret, SecretString};
+
+use super::fixtures::GMAIL;
+use super::world::World;
+
+impl World {
+    /// An unknown domain has servers of its own, so that all questions of the
+    /// setup can be seen.
+    pub(super) fn add_account(&mut self, new: NewAccount) {
+        let NewAccount {
+            address,
+            servers,
+            pins,
+            ..
+        } = new;
+        let provider = Provider::of(&address);
+        let refusal = match (servers, address.rsplit_once('@')) {
+            _ if provider != Provider::Other => None,
+            (None, Some((_, domain))) => Some(NotAdded::NoServers(domain.to_owned())),
+            (Some(servers), _) if pins.is_empty() => {
+                Some(NotAdded::Certificate(PinnedCertificate {
+                    host: servers.imap.host,
+                    port: servers.imap.port,
+                    sha256: std::array::from_fn(|i| (i as u8).wrapping_mul(73).wrapping_add(9)),
+                }))
+            }
+            _ => None,
+        };
+        if let Some(refusal) = refusal {
+            return self.emit(Event::Notice(Notice::NotAdded(refusal)));
+        }
+        let id = self.accounts.iter().map(|account| account.id.0).max();
+        self.accounts.push(Account {
+            id: AccountId(id.unwrap_or(GMAIL.0) + 1),
+            name: provider.name().unwrap_or(&address).to_owned(),
+            address,
+            sender_name: String::new(),
+            signature: String::new(),
+            aliases: Vec::new(),
+            keep_offline: KeepOffline::Year,
+            only_here: 0,
+            notify: true,
+            state: AccountState::Ready,
+        });
+        self.refresh();
+    }
+
+    pub(super) fn unlock(&self, given: &SecretString) {
+        let fits = match &self.passphrase {
+            Some(right) => right.expose_secret() == given.expose_secret(),
+            None => !given.expose_secret().is_empty(),
+        };
+        if fits {
+            self.emit(Event::Unlocked);
+            self.refresh();
+        } else {
+            self.emit(Event::Notice(Notice::UnlockFailed));
+        }
+    }
+}

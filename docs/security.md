@@ -26,7 +26,8 @@ Barre connects only to:
 
 - your mail servers
 - Google or Microsoft sign-in
-- autoconfig, while adding an account
+- while adding an account with a domain that Barre does not know: that domain
+  and `autoconfig.thunderbird.net`. They get the domain, not the address.
 - the update server, if checks are on
 - what you click: a link, "Load images", "Unsubscribe"
 
@@ -41,7 +42,7 @@ A test records every connection and fails on any other.
   dropped before the handshake.
 - No "ignore certificate errors" switch. A self-signed server (Proton Bridge,
   self-hosting) gets its certificate pinned for host and port, confirmed by the
-  user.
+  user. Servers from Barre's own list are never pinned.
   A changed certificate stops the account and says so.
 
 ### Login

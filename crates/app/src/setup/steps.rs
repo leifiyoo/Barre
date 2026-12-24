@@ -1,15 +1,15 @@
 //! What each step shows.
 
 use barre_core::providers::Provider;
-use gpui::{AnyElement, AppContext, Context, IntoElement, Styled, px};
+use gpui::{AnyElement, Context, IntoElement, Styled, px};
 use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::input::Input;
 use gpui_component::{Icon, Sizable};
 
 use super::provider::browser_sign_in;
-use super::servers::ServerForm;
 use super::{Setup, Step};
 use crate::reader::open_link;
+use crate::settings::quiet;
 use crate::theme::IconName;
 use crate::ui::primary_button;
 
@@ -95,12 +95,18 @@ impl Setup {
         } else if self.servers.is_none() && self.again.is_none() {
             let open = Self::quiet_button("servers", "Server settings").on_click(cx.listener(
                 |this, _, window, cx| {
-                    let address = this.address.read(cx).value();
-                    this.servers = Some(cx.new(|cx| ServerForm::new(&address, window, cx)));
+                    this.show_servers(window, cx);
                     cx.notify();
                 },
             ));
             parts.push(open.into_any_element());
+            let domain = self.address.read(cx).value();
+            let domain = domain.rsplit('@').next().unwrap_or_default().trim();
+            let who = format!(
+                "To find the mail servers, Barre asks {domain} and a public list by Mozilla. \
+                 They see the domain, not your address."
+            );
+            parts.push(quiet(who, cx).text_center().into_any_element());
         }
         parts
     }

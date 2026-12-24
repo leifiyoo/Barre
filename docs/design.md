@@ -67,7 +67,11 @@ One question per step, centered, 400 wide.
    - Outlook: "Sign in with Microsoft".
    - iCloud, Yahoo, Fastmail: password field, quiet link "Create app password"
      that opens the provider's page.
-   - Other: password field. "Server settings" opens host, port and security.
+   - Other: password field. "Server settings" opens host, port, security and
+     user name. It also opens by itself if Barre finds no servers. Below it, who
+     is asked for them.
+   - A server that nobody vouches for: "Trust this server?" with its
+     fingerprint.
 3. First account only: "Protect Barre with a passphrase". "Set passphrase" or
    "Not now".
 4. Once: "Look for new versions of Barre?". "Check for updates" or "Not now".

@@ -1,14 +1,14 @@
 //! Adding an account, one question at a time.
 
+mod answers;
+mod certificate;
 mod provider;
 mod servers;
 mod steps;
 #[cfg(test)]
 mod tests;
 
-use barre_core::protocol::{
-    AccountId, AccountState, Command, NewAccount, NewLogin, NotAdded, Servers,
-};
+use barre_core::protocol::{AccountId, Command, NewAccount, NewLogin, PinnedCertificate, Servers};
 use barre_core::providers::Provider;
 use barre_core::secrecy::SecretString;
 use gpui::prelude::FluentBuilder;
@@ -20,7 +20,7 @@ use gpui_component::input::{InputEvent, InputState};
 use gpui_component::{Icon, Sizable, h_flex, v_flex};
 
 use crate::composer::is_address;
-use crate::lock::{PassphraseForm, PassphraseSet};
+use crate::lock::PassphraseForm;
 use crate::model::Model;
 use crate::settings::change;
 use crate::theme::{ActiveLook, IconName};
@@ -53,6 +53,8 @@ pub struct Setup {
     /// Gmail with an app password instead of the browser.
     with_password: bool,
     servers: Option<Entity<ServerForm>>,
+    /// Certificates that the user accepted for this account.
+    pins: Vec<PinnedCertificate>,
     /// Waiting for the answer of the provider.
     waiting: bool,
     error: Option<String>,
@@ -84,6 +86,7 @@ impl Setup {
             provider: Provider::Other,
             with_password: false,
             servers: None,
+            pins: Vec::new(),
             waiting: false,
             error: None,
             _form: None,
@@ -195,31 +198,8 @@ impl Setup {
             address,
             login,
             servers,
-            pins: Vec::new(),
+            pins: self.pins.clone(),
         }));
-    }
-
-    /// The engine reported its accounts. Goes on if the new one is there.
-    pub fn accounts_changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let address = self.address.read(cx).value();
-        let model = self.model.read(cx);
-        let account = model.account_of(address.trim());
-        let ready = account.is_some_and(|account| account.state != AccountState::SignInExpired);
-        if !self.waiting || !ready {
-            return;
-        }
-        self.waiting = false;
-        if self.can_leave || model.settings.app_lock {
-            cx.emit(SetupDone);
-            return;
-        }
-        let model = self.model.clone();
-        let form = cx.new(|cx| PassphraseForm::new(model, window, cx));
-        self._form = Some(cx.subscribe(&form, |this, _, _: &PassphraseSet, cx| {
-            this.after_passphrase(cx)
-        }));
-        self.step = Step::Passphrase(form);
-        cx.notify();
     }
 
     fn after_passphrase(&mut self, cx: &mut Context<Self>) {
@@ -238,24 +218,6 @@ impl Setup {
         cx.emit(SetupDone);
     }
 
-    /// Shows why the sign-in did not work. What was typed stays.
-    pub fn not_added(&mut self, why: NotAdded, _: &mut Window, cx: &mut Context<Self>) {
-        if !self.waiting {
-            return;
-        }
-        self.waiting = false;
-        self.error = Some(match why {
-            NotAdded::Reason(reason) => reason,
-            NotAdded::NoServers(domain) => {
-                format!("Barre did not find the mail servers of {domain}. Enter them here.")
-            }
-            NotAdded::Certificate(pin) => {
-                format!("{} has a certificate that is not trusted.", pin.host)
-            }
-        });
-        cx.notify();
-    }
-
     /// One step back. Leaves on the first one, if there is mail to go back to.
     pub fn back(&mut self, cx: &mut Context<Self>) {
         if self.waiting {
@@ -267,6 +229,7 @@ impl Setup {
                 self.step = Step::Address;
                 self.with_password = false;
                 self.servers = None;
+                self.pins.clear();
                 self.waiting = false;
                 self.error = None;
             }

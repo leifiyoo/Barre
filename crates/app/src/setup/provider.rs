@@ -17,11 +17,20 @@ pub struct Typed<'a> {
     pub start_tls: bool,
 }
 
-/// Checks both servers. The error names the field.
-pub fn read_servers(imap: &Typed, smtp: &Typed) -> Result<Servers, String> {
+/// Checks both servers. The error names the field. Without a user name, it is
+/// the address.
+pub fn read_servers(imap: &Typed, smtp: &Typed, user: &str) -> Result<Servers, String> {
+    let user = user.trim();
+    let user = (!user.is_empty()).then(|| user.to_owned());
+    let read = |name, typed| {
+        read_server(name, typed).map(|server| ServerAddress {
+            user: user.clone(),
+            ..server
+        })
+    };
     Ok(Servers {
-        imap: read_server("incoming", imap)?,
-        smtp: read_server("outgoing", smtp)?,
+        imap: read("incoming", imap)?,
+        smtp: read("outgoing", smtp)?,
     })
 }
 
@@ -60,13 +69,17 @@ mod tests {
             start_tls: false,
         };
         let good = typed("mail.example.com", " 993 ");
-        let servers = read_servers(&good, &good).unwrap();
+        let servers = read_servers(&good, &good, " ").unwrap();
         assert_eq!(
             (servers.imap.host.as_str(), servers.imap.port),
             ("mail.example.com", 993)
         );
+        assert_eq!(servers.imap.user, None);
+        let servers = read_servers(&good, &good, " robin ").unwrap();
+        assert_eq!(servers.imap.user.as_deref(), Some("robin"));
+        assert_eq!(servers.smtp.user, servers.imap.user);
         // Proton Bridge runs on this computer.
-        assert!(read_servers(&typed("127.0.0.1", "1143"), &good).is_ok());
+        assert!(read_servers(&typed("127.0.0.1", "1143"), &good, "").is_ok());
         for host in [
             "",
             "mail example.com",
@@ -74,11 +87,11 @@ mod tests {
             "a..b",
             "a\r\nb",
         ] {
-            let error = read_servers(&typed(host, "993"), &good).unwrap_err();
+            let error = read_servers(&typed(host, "993"), &good, "").unwrap_err();
             assert!(error.contains("incoming"), "{host:?}");
         }
         for port in ["", "0", "65536", "imap"] {
-            let error = read_servers(&good, &typed("a.example", port)).unwrap_err();
+            let error = read_servers(&good, &typed("a.example", port), "").unwrap_err();
             assert!(error.contains("outgoing port"), "{port:?}");
         }
     }

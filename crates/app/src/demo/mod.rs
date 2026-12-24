@@ -1,5 +1,6 @@
 //! An engine with invented mail. It needs no network and no files.
 
+mod access;
 mod engine;
 mod fixtures;
 mod mails;
