@@ -22,11 +22,17 @@ use url::Url;
 use crate::public::is_public;
 
 pub const LARGEST_PICTURE: u64 = 10 * 1024 * 1024;
+/// Of a file from the site of a sender. Of a longer one only the start counts.
+const LARGEST_OF_SITE: u64 = 512 * 1024;
 /// For everything together, redirects as well.
 const PATIENCE: Duration = Duration::from_secs(20);
+/// Nobody waits for the picture of a sender, and some sites never answer a program.
+const PATIENCE_WITH_SITE: Duration = Duration::from_secs(8);
 const REDIRECTS: u32 = 5;
 /// Says nothing about the app or this computer. Some servers want a browser.
 const USER_AGENT: &str = "Mozilla/5.0";
+/// Honest and still the same for everyone. Some sites refuse the short one.
+const SITE_USER_AGENT: &str = "Mozilla/5.0 (compatible; mail app)";
 const PORT: u16 = 443;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -94,6 +100,21 @@ impl Strangers {
         }
     }
 
+    /// The start page or an icon of the site of a sender. It says nothing about
+    /// the mail, only that somebody asks.
+    pub fn site_file(&self, url: &str) -> Result<Vec<u8>, StrangerError> {
+        let get = self.0.get(&allowed(url)?).config();
+        let get = get.timeout_global(Some(PATIENCE_WITH_SITE)).build();
+        let answer = get.header("user-agent", SITE_USER_AGENT).call();
+        let mut bytes = Vec::new();
+        let mut answer = answer.map_err(reason)?;
+        let mut start = answer.body_mut().as_reader().take(LARGEST_OF_SITE);
+        start
+            .read_to_end(&mut bytes)
+            .map_err(|_| StrangerError::Broken)?;
+        Ok(bytes)
+    }
+
     /// Leaves a mailing list after RFC 8058. The list must answer at this
     /// address. A redirect could turn the request into another one.
     pub fn one_click(&self, url: &str) -> Result<(), StrangerError> {
@@ -114,6 +135,12 @@ impl Default for Strangers {
     fn default() -> Self {
         Self::new()
     }
+}
+
+/// The address that `named` means on a page. `None` if Barre may not go there.
+pub fn on_page(page: &str, named: &str) -> Option<String> {
+    let url = Url::parse(page).ok()?.join(named).ok()?;
+    allowed(url.as_str()).ok()
 }
 
 fn allowed(url: &str) -> Result<String, StrangerError> {

@@ -209,3 +209,39 @@ fn unsubscribing_sends_one_request_and_follows_nothing() {
     assert_eq!(got, Err(StrangerError::Refused));
     assert_eq!(seen.lock().unwrap().len(), 1);
 }
+
+#[test]
+fn a_site_learns_only_that_somebody_asks() {
+    let (web, seen) = serve(|_| file(&[7; 600 * 1024]));
+    let start = web.site_file("https://list.example/").unwrap();
+    // The rest of a long page does not matter.
+    assert_eq!(start.len(), 512 * 1024);
+    let request = seen.lock().unwrap().join("\n").to_lowercase();
+    assert!(
+        !request.contains("barre") && !request.contains("cookie"),
+        "{request}"
+    );
+    assert_eq!(
+        web.site_file("http://list.example/"),
+        Err(StrangerError::NotAllowed)
+    );
+    assert_eq!(
+        web.site_file("https://192.168.0.1/"),
+        Err(StrangerError::NotAllowed)
+    );
+}
+
+#[test]
+fn an_icon_is_looked_for_where_the_page_says() {
+    let page = "https://home.example/start/";
+    for (named, url) in [
+        ("/a.png", Some("https://home.example/a.png")),
+        ("b.png", Some("https://home.example/start/b.png")),
+        ("//cdn.example/c.png", Some("https://cdn.example/c.png")),
+        ("http://home.example/d.png", None),
+        ("data:image/png;base64,AAAA", None),
+        ("https://home.example:8443/e.png", None),
+    ] {
+        assert_eq!(on_page(page, named).as_deref(), url, "{named}");
+    }
+}
