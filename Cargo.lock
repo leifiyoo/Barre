@@ -622,6 +622,7 @@ dependencies = [
  "async-channel 2.5.0",
  "barre-core",
  "barre-platform",
+ "embed-resource",
  "gpui",
  "gpui-base",
  "gpui-component",

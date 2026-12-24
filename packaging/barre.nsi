@@ -32,6 +32,8 @@ VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "MIT or Apache-2.0"
 
+!define MUI_ICON "..\crates\app\assets\barre.ico"
+!define MUI_UNICON "..\crates\app\assets\barre.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\barre.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Start Barre"
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE OnFolder
