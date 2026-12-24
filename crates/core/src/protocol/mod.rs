@@ -7,6 +7,7 @@ mod command;
 mod event;
 mod settings;
 
+pub use barre_net::Service;
 pub use command::{Command, NewAccount, NewLogin, Outgoing, ServerAddress, Servers};
 pub use event::{
     Account, AccountState, Event, Flag, Folder, NotAdded, Notice, Opened, Role, Row, View,

@@ -1,6 +1,6 @@
 //! What Barre knows about the large mail providers without asking anybody.
 
-use crate::protocol::{ServerAddress, Servers};
+use crate::protocol::{ServerAddress, Servers, Service};
 
 /// Whose mailbox an address is, and how it signs in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -20,6 +20,8 @@ pub enum Provider {
 const IMAP: u16 = 993;
 const SMTP: u16 = 465;
 const SMTP_START_TLS: u16 = 587;
+/// For work and school accounts at Microsoft.
+const WORK_SMTP: &str = "smtp.office365.com";
 
 impl Provider {
     /// Guesses by the domain. A company domain at Google or Microsoft counts as
@@ -50,17 +52,23 @@ impl Provider {
         }
     }
 
+    /// Who signs its users in with the browser.
+    pub fn service(self) -> Option<Service> {
+        match self {
+            Self::Gmail => Some(Service::Google),
+            Self::Microsoft => Some(Service::Microsoft),
+            _ => None,
+        }
+    }
+
     /// `None` if Barre has to look for them.
     pub fn servers(self, address: &str) -> Option<Servers> {
         let imap = |host: &str| server(host, IMAP);
         let smtp = |host: &str| server(host, SMTP);
         let before_at = || Some(address.trim().rsplit_once('@')?.0.to_owned());
         let (imap, smtp) = match self {
-            Self::Gmail => (imap("imap.gmail.com"), smtp("smtp.gmail.com")),
-            Self::Microsoft => (
-                imap("outlook.office365.com"),
-                start_tls("smtp-mail.outlook.com"),
-            ),
+            Self::Gmail => return Some(servers_of(Service::Google, address)),
+            Self::Microsoft => return Some(servers_of(Service::Microsoft, address)),
             // It wants the name for receiving and the whole address for sending.
             Self::ICloud => (
                 as_user(imap("imap.mail.me.com"), before_at()),
@@ -131,6 +139,31 @@ impl Provider {
     }
 }
 
+/// Where the mail of somebody is who signed in with the browser. The address can
+/// be at a company domain.
+pub fn servers_of(service: Service, address: &str) -> Servers {
+    match service {
+        Service::Google => Servers {
+            imap: server("imap.gmail.com", IMAP),
+            smtp: server("smtp.gmail.com", SMTP),
+        },
+        Service::Microsoft => Servers {
+            imap: server("outlook.office365.com", IMAP),
+            smtp: start_tls(match Provider::of(address) {
+                Provider::Microsoft => "smtp-mail.outlook.com",
+                _ => WORK_SMTP,
+            }),
+        },
+    }
+}
+
+/// The service whose tokens this server takes.
+pub fn service_at(imap_host: &str) -> Option<Service> {
+    Service::ALL
+        .into_iter()
+        .find(|service| servers_of(*service, "").imap.host == imap_host)
+}
+
 /// Whether the server belongs to one of these providers, whatever the address of
 /// the user is. Such a server always has a good certificate.
 pub fn is_theirs(host: &str) -> bool {
@@ -149,6 +182,7 @@ pub fn is_theirs(host: &str) -> bool {
     .into_iter()
     .filter_map(|address| Provider::of(address).servers(address))
     .flat_map(|servers| [servers.imap.host, servers.smtp.host])
+    .chain([WORK_SMTP.to_owned()])
     .any(|theirs| theirs.eq_ignore_ascii_case(host))
 }
 
