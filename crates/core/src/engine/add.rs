@@ -11,7 +11,7 @@ use crate::protocol::{
     AccountId, AccountState, Event, NewAccount, NewLogin, NotAdded, Notice, PinnedCertificate,
     Settings,
 };
-use crate::providers::{Provider, service_at};
+use crate::providers::{Provider, service_of};
 use crate::store::{NewStoredAccount, StoredLogin};
 
 const OTHER_SERVERS: &str = "The servers of this account belong to somebody else.";
@@ -79,7 +79,7 @@ impl<C: Connect> Core<C> {
         };
         // Nobody but the service itself gets to see a token.
         if let NewLogin::Browser(service) = login
-            && service_at(&servers.imap.host) != Some(service)
+            && service_of(&servers) != Some(service)
         {
             return self.not_added(NotAdded::Reason(OTHER_SERVERS.into()));
         }

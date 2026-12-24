@@ -6,6 +6,7 @@ use secrecy::SecretString;
 
 use super::tokens::Proof;
 use crate::protocol::{AccountState, ServerAddress, Settings};
+use crate::providers::takes_token;
 
 /// Makes connections to mail servers. Tests use a mailbox in memory.
 pub(super) trait Connect: Clone + Send + Sync + 'static {
@@ -129,17 +130,26 @@ pub(super) fn server(address: &ServerAddress, settings: &Settings) -> Server {
 }
 
 /// With the name that this server wants, if that is not the usual one.
-pub(super) fn login_at(address: &ServerAddress, user: &str, proof: &Proof) -> Login {
+pub(super) fn login_at(
+    address: &ServerAddress,
+    user: &str,
+    proof: &Proof,
+) -> Result<Login, NetError> {
     let user = address.user.as_deref().unwrap_or(user).to_owned();
     match proof {
-        Proof::Password(password) => Login::Password {
+        Proof::Password(password) => Ok(Login::Password {
             user,
             password: password.clone(),
-        },
-        Proof::Token(token) => Login::OAuth {
+        }),
+        Proof::Token(service, token) if takes_token(*service, &address.host) => Ok(Login::OAuth {
             user,
             token: token.clone(),
-        },
+        }),
+        // Callers check this before. A token must not leak if one forgets it.
+        Proof::Token(service, _) => Err(NetError::Refused(format!(
+            "it does not belong to {}",
+            service.name()
+        ))),
     }
 }
 

@@ -82,11 +82,13 @@ impl<C: Connect> Check<C> {
     /// One after the other: a wrong password then counts as one try, not two.
     pub async fn both(&self, servers: &Servers, user: &str, proof: &Proof) -> Result<(), Refusal> {
         let at = server(&servers.imap, &self.settings);
-        let login_here = login_at(&servers.imap, user, proof);
+        let login_here = login_at(&servers.imap, user, proof)
+            .map_err(|error| self.refusal(&at, user, &error.into()))?;
         let session = self.connect.imap(at.clone(), login_here).await;
         drop(session.map_err(|error| self.refusal(&at, user, &error.into()))?);
         let at = server(&servers.smtp, &self.settings);
-        let login_here = login_at(&servers.smtp, user, proof);
+        let login_here = login_at(&servers.smtp, user, proof)
+            .map_err(|error| self.refusal(&at, user, &error.into()))?;
         let checked = self.connect.check_smtp(&at, &login_here).await;
         checked.map_err(|error| self.refusal(&at, user, &error))
     }

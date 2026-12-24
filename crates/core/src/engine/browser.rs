@@ -57,7 +57,7 @@ impl<C: Connect> Check<C> {
             service,
             refresh,
         };
-        Ok((login, Proof::Token(tokens.access)))
+        Ok((login, Proof::Token(service, tokens.access)))
     }
 
     /// Why a mail server does not take a token that is a minute old.

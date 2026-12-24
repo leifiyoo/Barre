@@ -20,6 +20,10 @@ pub enum Provider {
 const IMAP: u16 = 993;
 const SMTP: u16 = 465;
 const SMTP_START_TLS: u16 = 587;
+const GMAIL_IMAP: &str = "imap.gmail.com";
+const GMAIL_SMTP: &str = "smtp.gmail.com";
+const OUTLOOK_IMAP: &str = "outlook.office365.com";
+const OUTLOOK_SMTP: &str = "smtp-mail.outlook.com";
 /// For work and school accounts at Microsoft.
 const WORK_SMTP: &str = "smtp.office365.com";
 
@@ -144,24 +148,33 @@ impl Provider {
 pub fn servers_of(service: Service, address: &str) -> Servers {
     match service {
         Service::Google => Servers {
-            imap: server("imap.gmail.com", IMAP),
-            smtp: server("smtp.gmail.com", SMTP),
+            imap: server(GMAIL_IMAP, IMAP),
+            smtp: server(GMAIL_SMTP, SMTP),
         },
         Service::Microsoft => Servers {
-            imap: server("outlook.office365.com", IMAP),
+            imap: server(OUTLOOK_IMAP, IMAP),
             smtp: start_tls(match Provider::of(address) {
-                Provider::Microsoft => "smtp-mail.outlook.com",
+                Provider::Microsoft => OUTLOOK_SMTP,
                 _ => WORK_SMTP,
             }),
         },
     }
 }
 
-/// The service whose tokens this server takes.
-pub fn service_at(imap_host: &str) -> Option<Service> {
-    Service::ALL
-        .into_iter()
-        .find(|service| servers_of(*service, "").imap.host == imap_host)
+/// The service that both servers belong to.
+pub fn service_of(servers: &Servers) -> Option<Service> {
+    Service::ALL.into_iter().find(|service| {
+        takes_token(*service, &servers.imap.host) && takes_token(*service, &servers.smtp.host)
+    })
+}
+
+/// Whether a token of this service may be shown to the server.
+pub fn takes_token(service: Service, host: &str) -> bool {
+    let theirs: &[&str] = match service {
+        Service::Google => &[GMAIL_IMAP, GMAIL_SMTP],
+        Service::Microsoft => &[OUTLOOK_IMAP, OUTLOOK_SMTP, WORK_SMTP],
+    };
+    theirs.iter().any(|one| one.eq_ignore_ascii_case(host))
 }
 
 /// Whether the server belongs to one of these providers, whatever the address of

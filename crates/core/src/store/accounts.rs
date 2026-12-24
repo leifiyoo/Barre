@@ -8,7 +8,7 @@ use zeroize::Zeroizing;
 
 use super::{Store, StoreError};
 use crate::protocol::{Account, AccountId, AccountState, KeepOffline, Servers};
-use crate::providers::service_at;
+use crate::providers::service_of;
 
 /// What is known when an account is added.
 pub struct NewStoredAccount {
@@ -102,7 +102,7 @@ impl Store {
                 keep_offline: from_json(row, 6)?,
                 notify: row.get(7)?,
                 only_here: row.get(9)?,
-                service: service_at(&from_json::<Servers>(row, 10)?.imap.host),
+                service: service_of(&from_json(row, 10)?),
                 state: match row.get(8)? {
                     true => AccountState::Ready,
                     false => AccountState::FirstSync,

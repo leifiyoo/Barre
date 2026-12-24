@@ -22,7 +22,7 @@ const EARLY: Duration = Duration::from_secs(5 * 60);
 #[derive(Clone)]
 pub(super) enum Proof {
     Password(SecretString),
-    Token(SecretString),
+    Token(Service, SecretString),
 }
 
 /// The sign-in of one account, for all its connections.
@@ -66,9 +66,9 @@ impl<C: Connect> SignIn<C> {
     pub async fn login(&self, at: &ServerAddress) -> Result<Login, NetError> {
         let proof = match &self.kind {
             Kind::Password(password) => Proof::Password(password.clone()),
-            Kind::Browser(tokens) => Proof::Token(tokens.access(None).await?),
+            Kind::Browser(tokens) => Proof::Token(tokens.service, tokens.access(None).await?),
         };
-        Ok(login_at(at, &self.user, &proof))
+        login_at(at, &self.user, &proof)
     }
 
     /// After a server refused `login`: the same with a newer token. A token can
@@ -83,7 +83,7 @@ impl<C: Connect> SignIn<C> {
             return Ok(None);
         };
         let token = tokens.access(Some(token)).await?;
-        Ok(Some(login_at(at, &self.user, &Proof::Token(token))))
+        login_at(at, &self.user, &Proof::Token(tokens.service, token)).map(Some)
     }
 }
 

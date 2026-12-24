@@ -124,6 +124,35 @@ fn a_company_address_goes_to_the_servers_of_the_service() {
     assert_eq!(stored.imap.host, "outlook.office365.com");
 }
 
+/// The user typed the outgoing server when there was still a password.
+#[test]
+fn a_token_does_not_go_to_a_foreign_outgoing_server() {
+    let setup = Setup::empty(1);
+    let mut store = setup.store();
+    let mut servers = crate::providers::servers_of(Service::Google, "me@example.com");
+    servers.smtp.host = "smtp.evil.example".into();
+    let password = StoredLogin::Password {
+        user: "me@example.com".into(),
+        password: "invented".into(),
+    };
+    let new = NewStoredAccount {
+        address: "me@example.com".into(),
+        name: "Mine".into(),
+        servers,
+        login: password,
+    };
+    let id = store.add_account(&new).unwrap();
+    drop(store);
+    let run = setup.start();
+    let account = run.state(|state| *state == AccountState::Ready);
+    assert_eq!(account.service, None);
+    run.engine
+        .send(Command::SignIn(id, NewLogin::Browser(Service::Google)));
+    assert!(run.reason().contains("belong to somebody else"));
+    assert!(setup.checked().is_empty());
+    assert_eq!(setup.to.page.lock().unwrap().given, 0);
+}
+
 #[test]
 fn giving_up_closes_the_wait_for_the_browser() {
     let setup = Setup::empty(1);
