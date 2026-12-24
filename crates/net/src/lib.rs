@@ -27,6 +27,6 @@ pub use session::{
     SearchFor, UidRange,
 };
 pub use smtp::{SendError, check_smtp, send};
-pub use strangers::{StrangerError, Strangers};
+pub use strangers::{LARGEST_PICTURE, StrangerError, Strangers};
 pub use stream::{TlsStream, open, open_within};
 pub use tls::tls_config;

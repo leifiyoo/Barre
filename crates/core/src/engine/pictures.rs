@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use barre_mime::{Block, ImageRef, Message, Verdict};
+use barre_net::{LARGEST_PICTURE, StrangerError};
 use tokio::sync::Notify;
 use tokio::task::JoinSet;
 
@@ -94,17 +95,25 @@ impl<C: Connect> Opening<C> {
             let Ok(_turn) = self.fetchers.acquire().await else {
                 return false;
             };
-            if left.load(Ordering::Relaxed) == 0 {
+            // The largest one is taken off before, because others load meanwhile.
+            let less = |left: u64| left.checked_sub(LARGEST_PICTURE);
+            let taken = left.try_update(Ordering::Relaxed, Ordering::Relaxed, less);
+            if taken.is_err() {
                 return false;
             }
-            let Ok(bytes) = self.connect.picture(url.clone()).await else {
+            let picture = self.connect.picture(url.clone()).await;
+            let used = match &picture {
+                Ok(bytes) => bytes.len() as u64,
+                // Nobody knows how much of it came.
+                Err(StrangerError::TooLarge | StrangerError::Broken) => LARGEST_PICTURE,
+                Err(_) => 0,
+            };
+            left.fetch_add(LARGEST_PICTURE.saturating_sub(used), Ordering::Relaxed);
+            let Ok(bytes) = picture else {
                 return false;
             };
             bytes
         };
-        let size = bytes.len() as u64;
-        let less = |left: u64| Some(left.saturating_sub(size));
-        let _ = left.try_update(Ordering::Relaxed, Ordering::Relaxed, less);
         let Ok(turn) = self.turn().await else {
             return false;
         };

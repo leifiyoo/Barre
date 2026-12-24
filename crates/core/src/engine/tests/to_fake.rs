@@ -33,6 +33,8 @@ pub struct ToFake {
 pub struct Web {
     pub pictures: HashMap<String, Vec<u8>>,
     pub asked: Vec<String>,
+    /// Every other picture is larger than Barre takes.
+    pub floods: bool,
     /// Every request to leave a list is refused.
     pub stays: bool,
     pub left: Vec<String>,
@@ -222,7 +224,10 @@ impl Connect for ToFake {
         let mut web = self.web.lock().unwrap();
         let picture = web.pictures.get(&url).cloned();
         web.asked.push(url);
-        picture.ok_or(StrangerError::Unreachable)
+        picture.ok_or(match web.floods {
+            true => StrangerError::TooLarge,
+            false => StrangerError::Unreachable,
+        })
     }
 
     async fn one_click(&self, url: String) -> Result<(), StrangerError> {

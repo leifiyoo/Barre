@@ -58,7 +58,7 @@ impl Running {
     }
 
     /// Everything that was asked for before is done.
-    fn settle(&self) {
+    pub(super) fn settle(&self) {
         self.engine.send(Command::Find("nothing".into()));
         self.wait("an answer", |event| {
             matches!(event, Event::Found(..)).then_some(())
@@ -237,4 +237,24 @@ fn undo_takes_the_block_back() {
     run.rows(1);
     run.engine.send(Command::Block("ME@example.com".into()));
     assert_eq!(run.error(), "This is your own address.");
+}
+
+#[test]
+fn pictures_that_are_too_large_count_as_well() {
+    let many: String = (0..30)
+        .map(|n| format!("<img src='https://img.example/{n}.png' alt='A'>"))
+        .collect();
+    let mut mail = from("news@example.com", "");
+    mail.extend(many.into_bytes());
+    let setup = Setup::with_mail(&[mail]);
+    setup.to.web.lock().unwrap().floods = true;
+    let run = setup.start();
+    let id = run.rows(1)[0].id;
+    run.opened(id);
+    run.engine.send(Command::LoadImages(id));
+    run.picture();
+    run.settle();
+    // One that fits, and at most 50 MB of those that do not.
+    let asked = setup.asked();
+    assert!((2..=6).contains(&asked), "{asked}");
 }

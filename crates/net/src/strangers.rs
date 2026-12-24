@@ -37,6 +37,8 @@ pub enum StrangerError {
     Unreachable,
     #[error("The server refused the request.")]
     Refused,
+    #[error("The connection broke off.")]
+    Broken,
     #[error("The answer is too large.")]
     TooLarge,
 }
@@ -81,7 +83,7 @@ impl Strangers {
         let read = answer.body_mut().as_reader().take(LARGEST_PICTURE + 1);
         let mut read = read;
         read.read_to_end(&mut bytes)
-            .map_err(|_| StrangerError::Unreachable)?;
+            .map_err(|_| StrangerError::Broken)?;
         match bytes.len() as u64 > LARGEST_PICTURE {
             true => Err(StrangerError::TooLarge),
             false => Ok(bytes),
