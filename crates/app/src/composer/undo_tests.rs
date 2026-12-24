@@ -59,7 +59,7 @@ fn undo_works_after_the_settings_were_opened(cx: &mut TestAppContext) {
     assert_text(&shell, cx, "Long letter");
 }
 
-fn answer(shell: &Entity<Shell>, cx: &mut VisualTestContext, notice: Notice) {
+pub fn answer(shell: &Entity<Shell>, cx: &mut VisualTestContext, notice: Notice) {
     shell.update_in(cx, |shell, window, cx| {
         shell.take(Event::Notice(notice), None, window, cx);
     });

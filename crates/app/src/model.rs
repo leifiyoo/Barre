@@ -11,6 +11,7 @@ use barre_core::protocol::{
 };
 use gpui::RenderImage;
 
+use crate::composer::Unsaved;
 use crate::list::{Selection, one_line};
 
 mod accounts;
@@ -54,6 +55,7 @@ pub struct Model {
     pub error: Option<String>,
     pub locked: bool,
     pub unlock_failed: bool,
+    pub unsaved: Unsaved,
 }
 
 impl Model {
@@ -83,6 +85,7 @@ impl Model {
             error: None,
             locked: false,
             unlock_failed: false,
+            unsaved: Unsaved::default(),
         }
     }
 
@@ -159,7 +162,11 @@ impl Model {
             Notice::Offline => self.offline = true,
             Notice::Online => self.offline = false,
             // The window has the mail and deals with it.
-            Notice::Sent(_) | Notice::NotSent { .. } | Notice::TakenBack(_) => {}
+            Notice::Sent(_)
+            | Notice::NotSent { .. }
+            | Notice::TakenBack(_)
+            | Notice::Saved(_)
+            | Notice::NotSaved { .. } => {}
             Notice::UnlockFailed => self.unlock_failed = true,
             Notice::Error(sentence) => self.error = Some(sentence),
         }
@@ -180,6 +187,8 @@ impl Model {
             // Reported only when it changes. No mail in it.
             offline: self.offline,
             failures: std::mem::take(&mut self.failures),
+            // Nobody else has these. They are not shown until it is unlocked.
+            unsaved: std::mem::take(&mut self.unsaved),
             ..Self::new(engine)
         };
     }

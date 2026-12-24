@@ -17,6 +17,9 @@ mod suggest;
 mod tests;
 #[cfg(test)]
 mod undo_tests;
+mod unsaved;
+#[cfg(test)]
+mod unsaved_tests;
 
 use barre_core::mime::{Address, Attachment, Draft, DraftFile, to_html};
 use barre_core::protocol::{Outgoing, Ticket};
@@ -25,6 +28,7 @@ use gpui_component::input::{InputEvent, InputState, TextareaState};
 
 pub use recipients::{format_recipients, is_address, not_an_address, parse_recipients};
 pub use start::{Kind, Me, start};
+pub use unsaved::Unsaved;
 
 use crate::model::Model;
 
@@ -53,6 +57,9 @@ pub struct Start {
     pub kept: Vec<Attachment>,
     /// The drafts do not have all of it yet, though it was not changed since.
     pub unsaved: bool,
+    /// Open again because it could not be saved. If the user closes it like that,
+    /// it does not come back once more.
+    pub refused: bool,
 }
 
 pub struct Composer {
@@ -82,6 +89,8 @@ pub struct Composer {
     before: Vec<SharedString>,
     error: Option<String>,
     phase: Phase,
+    /// Saves that the engine has not answered yet.
+    asked: u32,
     /// Waits for a pause in the writing.
     saving: Option<Task<()>>,
     /// Shows the check for a moment.
@@ -166,6 +175,7 @@ impl Composer {
             before: Vec::new(),
             error: None,
             phase: Phase::Writing,
+            asked: 0,
             saving: None,
             check: None,
             model,
@@ -233,7 +243,9 @@ impl Composer {
 
     /// Closes. What was written goes to the drafts.
     pub fn close(&mut self, cx: &mut Context<Self>) {
+        let let_go = self.start.refused && !self.touched(cx);
         self.save(cx);
+        self.leave(let_go, cx);
         if self.phase == Phase::Writing && self.reading > 0 {
             self.model.update(cx, |model, cx| {
                 model.error = Some(CLOSED_TOO_EARLY.into());

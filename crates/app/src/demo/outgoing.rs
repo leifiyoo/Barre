@@ -61,6 +61,9 @@ impl World {
         self.mails.push((id, new));
         if ticket.is_none() {
             self.writing = writing.map(|one| (one, id));
+            if let Some(ticket) = writing {
+                self.emit(Event::Notice(Notice::Saved(ticket)));
+            }
         }
         let before = replaces.and_then(|old| Some((old, self.find(old)?.folder)));
         if let Some((old, _)) = before {

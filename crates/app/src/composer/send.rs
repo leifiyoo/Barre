@@ -24,7 +24,7 @@ impl Composer {
             let ticket = self.model.update(cx, |model, _| model.next_ticket());
             self.phase = Phase::Sending(ticket);
             // Undo opens it again, and closing it then has to keep it.
-            self.start.unsaved = self.is_changed(cx);
+            self.start.unsaved = self.is_changed(cx) || self.asked > 0;
             self.start.mail = mail.clone();
             cx.emit(ComposerEvent::Sending(ticket, Box::new(self.start.clone())));
             self.hand_over(Command::Send(ticket, mail), cx);

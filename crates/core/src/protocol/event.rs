@@ -165,6 +165,13 @@ pub enum Notice {
     },
     /// `Undo` stopped a mail. It is stored nowhere, except for its draft.
     TakenBack(Ticket),
+    /// The answer to `SaveDraft`, with the number of its composer.
+    Saved(Ticket),
+    /// The draft is not stored, or only as it was before.
+    NotSaved {
+        ticket: Ticket,
+        reason: String,
+    },
     /// The passphrase was wrong.
     UnlockFailed,
     /// A sentence for the user.

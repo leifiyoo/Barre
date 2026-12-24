@@ -41,6 +41,12 @@ impl Shell {
         self.on_undo(&keys::Undo, window, cx);
     }
 
+    /// What the shell does when the composer says that it is closed.
+    pub fn close_writing(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.writing = None;
+        window.focus(&self.focus, cx);
+    }
+
     pub fn sidebar_hidden(&self) -> bool {
         self.sidebar_hidden
     }

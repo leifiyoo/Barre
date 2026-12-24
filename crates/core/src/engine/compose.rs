@@ -178,7 +178,7 @@ impl<C: Connect> Core<C> {
             }
             Ok(Ok((id, parts)))
         });
-        match stored.await {
+        let reason = match stored.await {
             Ok(Ok((id, parts))) => {
                 if let Some(ticket) = ticket {
                     self.writing.keep(Saved {
@@ -186,12 +186,20 @@ impl<C: Connect> Core<C> {
                         draft: Some(id),
                         parts,
                     });
+                    self.emit(Event::Notice(Notice::Saved(ticket)));
                 }
                 self.push();
-                self.refresh_soon();
+                return self.refresh_soon();
             }
-            Ok(Err(reason)) => self.say(format!("The draft was not saved. {reason}")),
-            Err(error) => self.fail(&error),
+            Ok(Err(reason)) => reason,
+            Err(error) => {
+                crate::log::note(&crate::log::describe(&error));
+                error.to_string()
+            }
+        };
+        match ticket {
+            Some(ticket) => self.emit(Event::Notice(Notice::NotSaved { ticket, reason })),
+            None => self.say(format!("The draft was not saved. {reason}")),
         }
     }
 }
