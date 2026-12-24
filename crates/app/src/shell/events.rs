@@ -68,6 +68,11 @@ impl Shell {
             Event::Notice(Notice::NotSent { ticket, reason }) => {
                 self.not_sent(*ticket, reason, cx);
             }
+            Event::Notice(Notice::TakenBack(ticket)) => self.taken_back(*ticket, window, cx),
+            Event::Notice(Notice::Saved(ticket)) => self.draft_answered(*ticket, None, cx),
+            Event::Notice(Notice::NotSaved { ticket, reason }) => {
+                self.draft_answered(*ticket, Some(reason), cx);
+            }
             _ => {}
         }
         if let Event::Notice(Notice::Error(reason)) = &event {
@@ -111,6 +116,7 @@ impl Shell {
             self.start_with(screen, window, cx);
         }
         self.answer_waiting(window, cx);
+        self.bring_back(window, cx);
         if undoable {
             self.start_undo_timer(cx);
         }

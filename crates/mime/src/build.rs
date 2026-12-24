@@ -53,6 +53,11 @@ pub fn build(draft: &Draft) -> Result<Vec<u8>, BuildError> {
     mail.write_to_vec().map_err(|_| BuildError::Failed)
 }
 
+/// An address as mail servers know it, or an error if it is not complete.
+pub fn mailbox(one: &Address) -> Result<String, BuildError> {
+    Ok(address(one)?.email.into_owned())
+}
+
 fn addresses(list: &[Address]) -> Result<Written<'_>, BuildError> {
     let list = list.iter().map(|one| address(one).map(Written::Address));
     Ok(Written::List(list.collect::<Result<_, _>>()?))

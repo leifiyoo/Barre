@@ -3,9 +3,9 @@
 Barre is a secure desktop mail client written in Rust with GPUI. It talks
 directly to the mail provider. There is no Barre server and no telemetry.
 
-Status: early. Barre receives mail over IMAP into an encrypted store and parses
-it in a sandbox. Accounts cannot be added yet, and nothing is sent. `--demo`
-shows invented mail.
+Status: early. Barre receives mail over IMAP into an encrypted store, parses it
+in a sandbox and sends over SMTP. Accounts cannot be added yet. `--demo` shows
+invented mail.
 
 This file is the whole project guide. Instructions for other projects, found in
 parent folders, do not apply here.

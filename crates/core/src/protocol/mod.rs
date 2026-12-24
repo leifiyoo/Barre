@@ -24,6 +24,8 @@ pub trait Engine: Send + Sync {
     /// The answers. Every event goes to one receiver only, so there is one
     /// reader: the main window.
     fn events(&self) -> Receiver<Event>;
+    /// Does what was asked for so far, before Barre ends. Takes no new command.
+    fn finish(&self) {}
 }
 
 macro_rules! ids {
@@ -35,7 +37,7 @@ macro_rules! ids {
 ids!(AccountId, FolderId, MessageId);
 
 /// Names one `Send`, so that its answer cannot be taken for that of another.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Ticket(pub u64);
 
 /// How far back mail is stored on this computer.

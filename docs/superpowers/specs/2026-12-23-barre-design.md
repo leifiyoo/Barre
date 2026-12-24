@@ -275,3 +275,47 @@ Decided in milestone 4:
 - The log holds account numbers and kinds of errors. It starts over at 512 KB
   and keeps one old file.
 - "Load images" does nothing until milestone 8.
+
+Decided in milestone 5:
+
+- A sent mail waits in the outbox for the undo time and 2 seconds more, so a
+  click in the last moment counts. After that undo says "This mail is already on
+  its way." The mail opens again only once it was really stopped.
+- Barre retries after 30 seconds, then later and later, up to 15 minutes. After
+  8 answers of "try again later" the mail counts as not sent. A mail that waits
+  for the network goes out as soon as it is back.
+- If the connection breaks after the content was sent, Barre does not know
+  whether the server has the mail. It looks into the Sent folder. If it is not
+  there, the mail stays in the outbox and the user decides. It is never sent
+  twice without being asked.
+- A rejected sign-in or certificate also leaves the mail in the outbox with the
+  reason.
+- Barre puts a copy into the Sent folder, except at Gmail, which does it by
+  itself. Microsoft is settled in milestone 7. Until then two copies are better
+  than none.
+- Actions show at once and wait until the server has them, also after a
+  restart. A sync does not undo what still waits.
+- A mail that comes back under a new number is recognized by its content, so
+  opening it does not fetch it again.
+- A draft is saved 2 seconds after the last change and when the window closes.
+  The server gets it 10 seconds later.
+- A draft that could not be saved counts as changed. If its window is closed
+  already, it opens again with the reason, once.
+- While a mail is in the outbox, its draft is hidden.
+- A draft whose sender belongs to no account stays on this computer. Any provider
+  could be the wrong one.
+- Barre takes up to 5 seconds after its window closed to finish what was asked
+  for, also a mail that is being sent.
+- New mail is fetched before waiting changes go to the server. A change that
+  broke the connection 4 times waits 10 minutes, so it cannot block the account.
+- Uploading a mail may take 20 minutes, other steps far less.
+- Removing an account says how many of its mails only this computer has.
+- Formatting is written as plain marks: `**bold**`, `*italic*`, `- item` and
+  `[text](https://...)`. They stay visible while writing. If there are any, the
+  mail also has an HTML part. The plain part keeps them, so a draft opens again
+  as it was.
+- Quoted and forwarded text is never formatted, and a sender's name loses its
+  marks in an answer. Otherwise a stranger could hide a link in the user's own
+  mail.
+- Suggestions are up to 5 people the user wrote to, most often first. A whole
+  address that was typed is never swapped for a suggestion.

@@ -1,12 +1,13 @@
-use barre_mime::Headers;
+use barre_mime::{Address, Headers};
 use rusqlite::{Transaction, params};
 
+use super::line::{LONGEST_NAME, address_key, start};
 use super::look::{look, shows_other_address};
-use super::messages::{LONGEST_NAME, address_key, start};
 use super::{Store, StoreError};
 use crate::protocol::MessageId;
 
 const MOST_RECIPIENTS: usize = 200;
+const MOST_SUGGESTED: usize = 5;
 
 impl Store {
     /// Whether the sender of a message is somebody the user knows: written to
@@ -37,6 +38,39 @@ impl Store {
         Ok(earlier.exists(params![address, id.0])?)
     }
 
+    /// People the user wrote to whose address, or a word of whose name, starts
+    /// like this. Those written to most often come first.
+    pub fn people_like(&self, words: &str) -> Result<Vec<Address>, StoreError> {
+        let words = words.trim().to_lowercase();
+        if words.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut all = self.db.prepare_cached(
+            "SELECT address, name, count(*), max(message) FROM (
+                SELECT address, name, message FROM contact ORDER BY name <> '', message
+            ) GROUP BY address ORDER BY 3 DESC, 4 DESC",
+        )?;
+        let mut rows = all.query([])?;
+        let mut found = Vec::new();
+        while found.len() < MOST_SUGGESTED
+            && let Some(row) = rows.next()?
+        {
+            let (address, name): (String, String) = (row.get(0)?, row.get(1)?);
+            let lower = name.to_lowercase();
+            let mut parts = lower.split_whitespace();
+            if address.starts_with(&words)
+                || lower.starts_with(&words)
+                || parts.any(|part| part.starts_with(&words))
+            {
+                found.push(Address {
+                    name: (!name.is_empty()).then_some(name),
+                    email: address,
+                });
+            }
+        }
+        Ok(found)
+    }
+
     /// Whether a sender looks like somebody else. Asked only for addresses that
     /// the user never wrote to.
     fn is_borrowed(&self, name: &str, address: &str) -> Result<bool, StoreError> {
@@ -65,10 +99,10 @@ pub(super) fn add_contacts(
         let name = start(to.name.as_deref().unwrap_or_default(), LONGEST_NAME);
         let address = address_key(&to.email);
         step.prepare_cached(
-            "INSERT OR IGNORE INTO contact(message, address, address_look, name_look)
-            VALUES (?1, ?2, ?3, ?4)",
+            "INSERT OR IGNORE INTO contact(message, address, address_look, name_look, name)
+            VALUES (?1, ?2, ?3, ?4, ?5)",
         )?
-        .execute(params![id, address, look(&address), look(&name)])?;
+        .execute(params![id, address, look(&address), look(&name), name])?;
     }
     Ok(())
 }

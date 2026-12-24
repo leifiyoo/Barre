@@ -5,43 +5,23 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use async_channel::{Receiver, Sender};
-use barre_net::{IdleEvent, Login, MailSession, NetError, Server};
+use barre_net::{Login, NetError, Server};
 use tokio::sync::Notify;
 use tokio::time::{Instant, sleep, sleep_until};
 
 use super::connect::Connect;
+use super::report::Report;
 use crate::log;
-use crate::protocol::{AccountId, AccountState, MessageId, Role};
-use crate::store::FolderPlace;
+use crate::protocol::{AccountId, AccountState};
+use crate::sync::changes::now;
 use crate::sync::{Backoff, Changes, Job, Mailbox, SyncError, Vault};
 
 /// Folders other than the inbox are compared this often.
 const FULL_PASS: Duration = Duration::from_secs(10 * 60);
-/// Servers may end a connection that was idle for 30 minutes.
-const RENEW: Duration = Duration::from_secs(25 * 60);
-
 /// After so long, a connection that ends was a good one.
 pub(super) const STABLE: Duration = Duration::from_secs(60);
-/// How often to look for new mail if the server allows only one connection.
-const ASK: Duration = Duration::from_secs(60);
-
 /// A busy server gets at least this long before the next sign-in.
 const BUSY: Duration = Duration::from_secs(2 * 60);
-
-/// What an account reports to the engine.
-pub(super) enum Report {
-    /// The lists changed.
-    Changed,
-    New(Vec<MessageId>),
-    Online(AccountId),
-    /// With the reason, if the user can do something about it.
-    Offline(AccountId, Option<NetError>),
-    /// Something on this computer keeps failing, as a sentence.
-    Trouble(String),
-    /// The account stops until the user did something. With the number of the
-    /// run.
-    Stopped(AccountId, u64, AccountState),
-}
 
 #[derive(Clone)]
 pub(super) struct Runner<C> {
@@ -157,13 +137,26 @@ impl<C: Connect> Runner<C> {
     async fn work(&self) -> Result<(), SyncError> {
         let session = self.open().await?;
         self.report(Report::Online(self.id));
-        let mut mailbox = Mailbox::new(session, self.id, self.vault.clone(), self.jobs.clone());
+        let id = self.id;
+        let given_up = self
+            .vault
+            .run(move |vault| Ok(vault.store().restart_changes(id, now())?));
+        for sentence in given_up.await? {
+            self.report(Report::Refused(sentence));
+        }
+        let mailbox = Mailbox::new(session, self.id, self.vault.clone(), self.jobs.clone());
+        let mut open = Open {
+            // In a new account, all of it is old mail.
+            announce: self.is_synced().await?,
+            runner: self,
+            mailbox,
+        };
         let progress = || self.report(Report::Changed);
-        let first = !self.is_synced().await?;
-        let changes = mailbox.sync_all(&progress).await?;
-        self.take(&changes, !first);
+        let changes = open.mailbox.sync_all(&progress).await?;
+        open.tell(&changes);
+        open.announce = true;
         let arrived = Notify::new();
-        tokio::try_join!(self.serve(mailbox, &arrived), self.listen(&arrived))?;
+        tokio::try_join!(self.serve(&mut open, &arrived), self.listen(&arrived))?;
         Ok(())
     }
 
@@ -174,39 +167,33 @@ impl<C: Connect> Runner<C> {
             .await
     }
 
-    fn take(&self, changes: &Changes, announce: bool) {
-        if announce && !changes.new.is_empty() {
-            self.report(Report::New(changes.new.clone()));
-        }
-        self.report(Report::Changed);
-    }
-
     /// The working connection: jobs first, then new mail, then the bodies.
-    async fn serve(
-        &self,
-        mut mailbox: Mailbox<C::Session>,
-        arrived: &Notify,
-    ) -> Result<(), SyncError> {
+    async fn serve(&self, open: &mut Open<'_, C>, arrived: &Notify) -> Result<(), SyncError> {
         let progress = || self.report(Report::Changed);
         let mut next_pass = Instant::now() + FULL_PASS;
         let mut bodies = 0;
         let mut more = true;
         loop {
             let mut pass = Instant::now() >= next_pass;
+            let push_at = open.mailbox.push_at();
             tokio::select! {
                 biased;
                 job = self.jobs.recv() => match job {
-                    Ok(job) => pass |= mailbox.serve(job).await?,
+                    Ok(job) => pass |= open.mailbox.serve(job).await?,
                     Err(_) => return Ok(()),
                 },
+                () = sleep_until(push_at.unwrap_or(next_pass)), if push_at.is_some() => {
+                    let changes = open.mailbox.push(&progress).await?;
+                    open.tell(&changes);
+                }
                 () = arrived.notified() => {
-                    let changes = mailbox.sync_inbox(&progress).await?;
-                    self.take(&changes, true);
+                    let changes = open.mailbox.sync_inbox(&progress).await?;
+                    open.tell(&changes);
                     more = true;
                 }
                 () = sleep_until(next_pass), if !more => pass = true,
                 () = std::future::ready(()), if more => {
-                    more = mailbox.fetch_next_body(self.since).await?;
+                    more = open.mailbox.fetch_next_body(self.since).await?;
                     bodies += 1;
                     // The previews appear in groups, not one by one.
                     if !more || bodies % 20 == 0 {
@@ -215,71 +202,40 @@ impl<C: Connect> Runner<C> {
                 }
             }
             if pass {
-                let changes = mailbox.sync_all(&progress).await?;
-                self.take(&changes, true);
+                let changes = open.mailbox.sync_all(&progress).await?;
+                open.tell(&changes);
                 next_pass = Instant::now() + FULL_PASS;
                 more = true;
             }
         }
     }
+}
 
-    /// The waiting connection. Some servers allow only one, or end this one now
-    /// and then. That never ends the working connection: it looks for new mail
-    /// every minute until waiting works again.
-    async fn listen(&self, arrived: &Notify) -> Result<(), SyncError> {
-        const MOST_ROUNDS: u32 = 15;
-        let id = self.id;
-        let places = self
-            .vault
-            .run(move |vault| Ok(vault.store().places(id)?))
-            .await?;
-        let is_inbox = |place: &FolderPlace| place.role == Some(Role::Inbox);
-        let Some(inbox) = places.into_iter().find(is_inbox) else {
-            return Ok(());
-        };
-        let mut rounds = 0;
-        loop {
-            let start = Instant::now();
-            let error = self.wait_at(&inbox.path, arrived).await;
-            log::note(&format!(
-                "account {}, waiting: {}",
-                id.0,
-                log::describe(&error.clone().into())
-            ));
-            if matches!(error, NetError::CertificateChanged { .. }) {
-                return Err(error.into());
-            }
-            // If the network is gone, the working connection finds out now.
-            arrived.notify_one();
-            if start.elapsed() > STABLE {
-                rounds = 0;
-            }
-            for _ in 0..rounds {
-                sleep(ASK).await;
-                arrived.notify_one();
-            }
-            rounds = (rounds * 2 + 1).min(MOST_ROUNDS);
+/// A connection that works. When it ends, for whatever reason, the user still
+/// hears what it found.
+struct Open<'a, C: Connect> {
+    runner: &'a Runner<C>,
+    mailbox: Mailbox<C::Session>,
+    announce: bool,
+}
+
+impl<C: Connect> Open<'_, C> {
+    fn tell(&self, changes: &Changes) {
+        if self.announce && !changes.new.is_empty() {
+            self.runner.report(Report::New(changes.new.clone()));
         }
+        for reason in &changes.refused {
+            self.runner.report(Report::Refused(reason.clone()));
+        }
+        self.runner.report(Report::Changed);
     }
+}
 
-    /// Waits until the connection ends. The server speaks up when the inbox
-    /// changes.
-    async fn wait_at(&self, inbox: &str, arrived: &Notify) -> NetError {
-        let waiting = async {
-            let session = self.connect.imap(self.server.clone(), self.login.clone());
-            let mut session = session.await?;
-            session.select(inbox).await?;
-            // Something could have arrived before this connection listened.
-            arrived.notify_one();
-            loop {
-                if session.idle(RENEW).await? == IdleEvent::Changed {
-                    arrived.notify_one();
-                }
-            }
-        };
-        let ended: Result<std::convert::Infallible, NetError> = waiting.await;
-        match ended {
-            Err(error) => error,
+impl<C: Connect> Drop for Open<'_, C> {
+    fn drop(&mut self) {
+        let rest = self.mailbox.take_found();
+        if rest != Changes::default() {
+            self.tell(&rest);
         }
     }
 }

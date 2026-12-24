@@ -31,6 +31,7 @@ pub fn accounts() -> Vec<Account> {
         signature: "Robin".into(),
         aliases: Vec::new(),
         keep_offline: KeepOffline::Year,
+        only_here: 0,
         notify: true,
         state: AccountState::Ready,
     })

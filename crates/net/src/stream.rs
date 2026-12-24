@@ -23,10 +23,33 @@ pub async fn open(server: &Server) -> Result<TlsStream, NetError> {
 }
 
 pub async fn open_within(server: &Server, patience: Duration) -> Result<TlsStream, NetError> {
+    open_as(server, patience, Language::Imap).await
+}
+
+/// What the server speaks before the encryption, with `STARTTLS`.
+#[derive(Debug, Clone, Copy)]
+enum Language {
+    Imap,
+    Smtp,
+}
+
+/// Connects and encrypts to send mail.
+pub(crate) async fn open_smtp(server: &Server) -> Result<TlsStream, NetError> {
+    open_as(server, PATIENCE, Language::Smtp).await
+}
+
+async fn open_as(
+    server: &Server,
+    patience: Duration,
+    language: Language,
+) -> Result<TlsStream, NetError> {
     let opening = async {
         let mut stream = reach(server).await?;
         if server.security == Security::StartTls {
-            starttls::imap(&mut stream).await?;
+            match language {
+                Language::Imap => starttls::imap(&mut stream).await?,
+                Language::Smtp => starttls::smtp(&mut stream).await?,
+            }
         }
         encrypt(stream, server).await
     };

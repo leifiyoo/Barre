@@ -113,12 +113,15 @@ impl AccountForm {
 
     fn remove(&mut self, address: SharedString, window: &mut Window, cx: &mut Context<Self>) {
         let (model, id) = (self.model.clone(), self.id);
+        let accounts = &model.read(cx).accounts;
+        let account = accounts.iter().find(|account| account.id == id);
+        let lost = what_is_lost(account.map_or(0, |account| account.only_here));
         window.open_alert_dialog(cx, move |dialog, _, _| {
             let model = model.clone();
             dialog
                 .confirm()
                 .title(format!("Remove {address}?"))
-                .description("Its mail and sign-in are deleted from this computer. The server keeps everything.")
+                .description(lost.clone())
                 .ok_text("Remove")
                 .ok_variant(ButtonVariant::Danger)
                 .on_ok(move |_, _, cx| {
@@ -209,6 +212,23 @@ impl AccountForm {
     }
 }
 
+/// What goes with an account. Some mails can be on this computer only.
+fn what_is_lost(only_here: u32) -> SharedString {
+    const DELETED: &str = "Its mail and sign-in are deleted from this computer.";
+    match only_here {
+        0 => format!("{DELETED} The server keeps everything."),
+        1 => format!(
+            "{DELETED} One of the mails, a draft or one from the outbox, is not on the server \
+             yet. It will be lost."
+        ),
+        some => format!(
+            "{DELETED} {some} of the mails, drafts or from the outbox, are not on the server \
+             yet. They will be lost."
+        ),
+    }
+    .into()
+}
+
 #[cfg(test)]
 impl AccountForm {
     pub fn type_name(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -223,6 +243,13 @@ impl AccountForm {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mails_that_would_be_lost_are_named() {
+        assert!(what_is_lost(0).ends_with("The server keeps everything."));
+        assert!(what_is_lost(1).ends_with("It will be lost."));
+        assert!(what_is_lost(3).contains(" 3 of the mails"));
+    }
 
     #[test]
     fn aliases_are_addresses_only() {

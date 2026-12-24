@@ -1,4 +1,6 @@
 mod bodies;
+mod broken;
+mod changes;
 pub(crate) mod fake;
 mod moves;
 
@@ -50,7 +52,7 @@ impl Reader for Plain {
 }
 
 struct Setup {
-    _dir: TempDir,
+    dir: TempDir,
     fake: Fake,
     vault: Arc<Vault>,
     reader: Arc<Plain>,
@@ -86,7 +88,7 @@ impl Setup {
             reader,
             fake: Fake::new(),
             account,
-            _dir: dir,
+            dir,
         }
     }
 
@@ -192,7 +194,8 @@ async fn condstore_asks_only_for_changes() {
     mailbox.sync_all(&nothing).await.unwrap();
     assert_eq!(setup.fake.asked("flags 1:* since Some(5)"), 1);
     assert_eq!(setup.fake.asked("headers"), 1);
-    assert_eq!(setup.fake.asked("uids"), 2);
+    // Once for each folder.
+    assert_eq!(setup.fake.asked("uids"), 5);
 }
 
 #[tokio::test]

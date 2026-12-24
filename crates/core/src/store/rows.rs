@@ -14,7 +14,9 @@ impl Store {
     /// A part of a view, newest first. A message that is in the view twice, as
     /// with Gmail's labels, is returned once, so the part can be a bit shorter.
     pub fn rows(&self, view: &View, limit: usize, offset: usize) -> Result<Vec<Row>, StoreError> {
-        const HERE: &str = "SELECT message, date, seen, flagged FROM placement WHERE deleted = 0";
+        // A draft whose mail is in the outbox would be a second copy to send.
+        const HERE: &str = "SELECT message, date, seen, flagged FROM placement WHERE deleted = 0
+            AND message NOT IN (SELECT replaces FROM outgoing WHERE replaces IS NOT NULL)";
         const BY_ROLE: &str = "AND folder IN (SELECT id FROM folder WHERE role = ?3)";
         // Mail that was thrown away is found only in its folder.
         const KEPT: &str =
@@ -40,8 +42,12 @@ impl Store {
                     Some(Box::new(words)),
                 )
             }
-            // Comes with sending.
-            View::Outbox => return Ok(Vec::new()),
+            View::Outbox => (
+                "SELECT o.message, m.date, 1 AS seen, 0 AS flagged
+                FROM outgoing o JOIN message m ON m.id = o.message"
+                    .into(),
+                None,
+            ),
         };
         let mut all = self.db.prepare_cached(&format!(
             "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, p.date, p.seen,

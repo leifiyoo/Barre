@@ -11,8 +11,10 @@ use barre_core::protocol::{
 };
 use gpui::RenderImage;
 
+use crate::composer::Unsaved;
 use crate::list::{Selection, one_line};
 
+mod accounts;
 mod aim;
 
 pub struct Model {
@@ -22,6 +24,8 @@ pub struct Model {
     pub greeted: bool,
     /// What the command search asked for, and the answer.
     pub found: Option<(String, Vec<Row>)>,
+    /// People for the start of a name in the composer.
+    pub suggested: (String, Vec<Address>),
     pub folders: HashMap<AccountId, Vec<Folder>>,
     pub view: View,
     pub rows: Rc<Vec<Row>>,
@@ -51,6 +55,7 @@ pub struct Model {
     pub error: Option<String>,
     pub locked: bool,
     pub unlock_failed: bool,
+    pub unsaved: Unsaved,
 }
 
 impl Model {
@@ -60,6 +65,7 @@ impl Model {
             accounts: Vec::new(),
             greeted: false,
             found: None,
+            suggested: Default::default(),
             folders: HashMap::new(),
             view: View::AllInboxes,
             rows: Rc::default(),
@@ -79,6 +85,7 @@ impl Model {
             error: None,
             locked: false,
             unlock_failed: false,
+            unsaved: Unsaved::default(),
         }
     }
 
@@ -97,7 +104,11 @@ impl Model {
         if self.locked
             && !matches!(
                 event,
-                Event::Unlocked | Event::Notice(_) | Event::Settings(_)
+                Event::Unlocked
+                    | Event::Notice(_)
+                    | Event::Settings(_)
+                    // With the reasons of the server, but without mail.
+                    | Event::Failures(_)
             )
         {
             return;
@@ -130,7 +141,9 @@ impl Model {
             // Answers to a question that nobody asks any more. Pictures go
             // through `add_picture`.
             Event::Rows(..) | Event::Opened(..) | Event::Image(..) => {}
+            Event::Suggested(words, people) => self.suggested = (words, people),
             Event::Found(words, rows) => self.found = Some((words, rows)),
+            Event::Failures(failures) => self.failures = failures.into_iter().collect(),
             Event::NewMail(_) => {}
             Event::Undoable { what, .. } => self.undoable = Some(what),
             Event::Settings(settings) => self.settings = *settings,
@@ -149,10 +162,11 @@ impl Model {
             Notice::Offline => self.offline = true,
             Notice::Online => self.offline = false,
             // The window has the mail and deals with it.
-            Notice::Sent(_) | Notice::NotSent { .. } => {}
-            Notice::SendFailed { id, reason } => {
-                self.failures.insert(id, reason);
-            }
+            Notice::Sent(_)
+            | Notice::NotSent { .. }
+            | Notice::TakenBack(_)
+            | Notice::Saved(_)
+            | Notice::NotSaved { .. } => {}
             Notice::UnlockFailed => self.unlock_failed = true,
             Notice::Error(sentence) => self.error = Some(sentence),
         }
@@ -173,6 +187,8 @@ impl Model {
             // Reported only when it changes. No mail in it.
             offline: self.offline,
             failures: std::mem::take(&mut self.failures),
+            // Nobody else has these. They are not shown until it is unlocked.
+            unsaved: std::mem::take(&mut self.unsaved),
             ..Self::new(engine)
         };
     }
@@ -228,57 +244,10 @@ impl Model {
             .find(|folder| folder.id == id)
     }
 
-    /// Every address the user can write from, with the name others see.
-    pub fn own_addresses(&self) -> Vec<Address> {
-        let ids = self.accounts.iter().map(|account| account.id);
-        ids.flat_map(|id| self.addresses_of(id)).collect()
-    }
-
-    /// The main address of an account, then its aliases.
-    pub fn addresses_of(&self, id: AccountId) -> Vec<Address> {
-        let Some(account) = self.accounts.iter().find(|account| account.id == id) else {
-            return Vec::new();
-        };
-        let aliases = account.aliases.iter().map(|alias| Address {
-            email: alias.clone(),
-            ..account.as_sender()
-        });
-        std::iter::once(account.as_sender())
-            .chain(aliases)
-            .collect()
-    }
-
-    pub fn account_of(&self, email: &str) -> Option<&Account> {
-        self.accounts.iter().find(|account| {
-            let mut all = std::iter::once(&account.address).chain(&account.aliases);
-            all.any(|own| own.eq_ignore_ascii_case(email))
-        })
-    }
-
     /// Sends a message from the outbox again.
     pub fn retry(&mut self, id: MessageId) {
         self.failures.remove(&id);
         self.send(Command::Retry(id));
-    }
-
-    /// The account of the folder on screen. `None` for views of all accounts.
-    pub fn shown_account(&self) -> Option<AccountId> {
-        let View::Folder(id) = &self.view else {
-            return None;
-        };
-        let mut all = self.folders.iter();
-        let found = all.find(|(_, folders)| folders.iter().any(|folder| folder.id == *id));
-        found.map(|(account, _)| *account)
-    }
-
-    /// The account that writes new mail: that of the open folder, else the one
-    /// from the settings, else the first.
-    pub fn writing_account(&self) -> Option<&Account> {
-        let find = |id: AccountId| self.accounts.iter().find(move |account| account.id == id);
-        self.shown_account()
-            .and_then(find)
-            .or_else(|| self.settings.default_account.and_then(find))
-            .or(self.accounts.first())
     }
 
     /// The name above the list.

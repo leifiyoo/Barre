@@ -41,6 +41,14 @@ impl Shell {
         cx.notify();
     }
 
+    /// The window closes, and with it the composer.
+    pub(super) fn keep_writing(&mut self, cx: &mut Context<Self>) {
+        if let Some(writing) = &self.writing {
+            let composer = writing.composer.clone();
+            composer.update(cx, |composer, cx| composer.save(cx));
+        }
+    }
+
     /// The engine took a mail. Keeps it for undo.
     pub(super) fn sent(&mut self, ticket: Ticket, cx: &mut Context<Self>) {
         self.undo_start = self.take_sending(ticket);
@@ -62,10 +70,68 @@ impl Shell {
         });
         if !shown {
             self.model.update(cx, |model, _| {
-                model.send(Command::SaveDraft(start.mail));
+                let mut start = *start;
+                let ticket = start.mail.writing.unwrap_or_else(|| model.next_ticket());
+                start.mail.writing = Some(ticket);
+                model.send(Command::SaveDraft(start.mail.clone()));
+                model.unsaved.wait(1, start);
                 model.error = Some(format!("{reason} The mail is in the drafts."));
             });
             self.start_error_timer(cx);
+        }
+    }
+
+    /// Undo stopped a mail, so it is open again.
+    pub(super) fn taken_back(
+        &mut self,
+        ticket: Ticket,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let stopped = self.undo_start.take_if(|(one, _)| *one == ticket);
+        if let Some((_, start)) = stopped {
+            self.write(*start, window, cx);
+        }
+    }
+
+    /// The engine answered a save.
+    pub(super) fn draft_answered(
+        &mut self,
+        ticket: Ticket,
+        reason: Option<&str>,
+        cx: &mut Context<Self>,
+    ) {
+        let open = self.writing.as_ref().map(|open| open.composer.clone());
+        let known = open.is_some_and(|composer| {
+            composer.update(cx, |composer, cx| composer.answered(ticket, reason, cx))
+        });
+        if !known {
+            self.model.update(cx, |model, cx| {
+                if let Some(sentence) = model.unsaved.answered(ticket, reason) {
+                    model.error = Some(sentence);
+                    cx.notify();
+                }
+            });
+        }
+    }
+
+    /// Opens a mail again that could not be saved, once there is room for it.
+    pub(super) fn bring_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.writing.is_some() || !self.shows_mail() {
+            return;
+        }
+        let next = self.model.update(cx, |model, _| {
+            let next = model.unsaved.next()?;
+            // The composer says it.
+            model.error = None;
+            Some(next)
+        });
+        if let Some((start, reason)) = next {
+            self.write(start, window, cx);
+            if let Some(writing) = &self.writing {
+                let composer = writing.composer.clone();
+                composer.update(cx, |composer, cx| composer.explain(&reason, cx));
+            }
         }
     }
 
@@ -143,6 +209,12 @@ impl Shell {
             true => Vec::new(),
             false => opened.message.attachments.clone(),
         };
-        self.write(Start { mail, kept }, window, cx);
+        let start = Start {
+            mail,
+            kept,
+            unsaved: false,
+            refused: false,
+        };
+        self.write(start, window, cx);
     }
 }

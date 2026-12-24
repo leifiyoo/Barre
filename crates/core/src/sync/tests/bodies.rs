@@ -101,7 +101,7 @@ async fn a_damaged_file_is_fetched_again() {
     mailbox.fetch_next_body(0).await.unwrap();
     let id = setup.rows()[0].id;
     let file = setup
-        ._dir
+        .dir
         .path()
         .join(format!("mail/{:02x}/{}.mail", id.0, id.0));
     std::fs::write(file, "broken").unwrap();

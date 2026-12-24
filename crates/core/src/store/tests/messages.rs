@@ -45,6 +45,7 @@ pub(super) fn new(n: u32, subject: &str) -> NewMessage {
         uid: n,
         flags: Flags::default(),
         key,
+        content: Some(key),
         headers: Headers {
             message_id: Some(format!("{n}@example.com")),
             from: vec![address("Mia@example.com")],

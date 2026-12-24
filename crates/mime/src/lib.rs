@@ -17,6 +17,7 @@ mod image;
 mod name;
 mod parse;
 mod plain;
+mod rich;
 mod text;
 mod unsubscribe;
 mod webp;
@@ -24,10 +25,11 @@ mod webp;
 pub use body::{
     Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, Message, Risk, Span, TableRow,
 };
-pub use build::{BuildError, build};
+pub use build::{BuildError, build, mailbox};
 pub use draft::{Draft, DraftFile};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
 pub use html::{HtmlOptions, to_blocks};
 pub use image::{ImageError, decode_image};
 pub use name::{is_bidi_control, name_risk, safe_file_name};
 pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, attachment, parse};
+pub use rich::{FORWARDED, to_html};

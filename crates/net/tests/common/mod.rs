@@ -3,6 +3,7 @@
 #![allow(clippy::unwrap_used, reason = "only tests use it")]
 
 pub mod imap;
+pub mod smtp;
 
 use std::sync::Arc;
 

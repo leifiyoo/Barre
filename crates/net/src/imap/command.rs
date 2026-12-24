@@ -44,6 +44,11 @@ impl Limit {
         bytes: 50 * 1024 * 1024 + 64 * 1024,
         time: Duration::from_secs(600),
     };
+    /// 50 MB go up in 20 minutes at 350 kbit/s. The answer is a line.
+    pub(super) const UPLOAD: Self = Self {
+        bytes: 1024 * 1024,
+        time: Duration::from_secs(1200),
+    };
 }
 
 pub(super) type Reader<'a> = &'a mut (dyn FnMut(&Response<'_>) + Send);

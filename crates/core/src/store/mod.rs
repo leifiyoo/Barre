@@ -1,17 +1,22 @@
 //! The encrypted mail database.
 
 mod accounts;
+mod actions;
 mod bodies;
+mod cut_off;
 mod error;
 mod files;
 mod folders;
 mod gone;
 mod key;
+mod line;
 mod lock;
 mod look;
 mod messages;
 mod migrate;
+mod outgoing;
 mod people;
+mod rescue;
 mod rows;
 mod schema;
 mod search;
@@ -19,14 +24,22 @@ mod settings;
 #[cfg(test)]
 mod tests;
 mod threads;
+mod unsure;
+mod waiting;
+mod written;
 
 pub use accounts::{NewStoredAccount, StoredLogin};
+pub use actions::{Moved, Moves, Target};
 pub use bodies::{BodyState, Location, MessageFacts};
+pub(crate) use cut_off::LATER;
 pub use error::StoreError;
 pub use files::MailFiles;
 pub use folders::{FolderPlace, SyncState};
 pub use key::DbKey;
 pub use messages::{MessageKey, NewMessage};
+pub use outgoing::{Copy, Delay, Envelope};
+pub use waiting::{Affected, Change, Waiting};
+pub use written::People;
 
 use std::fs;
 use std::path::Path;

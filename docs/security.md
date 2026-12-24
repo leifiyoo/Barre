@@ -114,6 +114,18 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
   confirmation.
 - "Unsubscribe" uses the `List-Unsubscribe` header and only runs on click.
 
+### Writing mail
+
+- The message is sent only over the encrypted connection to the account's own
+  server, from an address of that account.
+- A draft without a known sender is not uploaded.
+- Recipients, subject and file names cannot add header lines or SMTP commands.
+- The HTML part is built from the user's text with everything escaped. Only
+  `https`, `http` and `mailto` become links, and never inside quoted or
+  forwarded text.
+- Barre does not send a mail again if the server may already have it. It notes
+  that before the server gets the text, so a crash changes nothing.
+
 ### Privacy
 
 - No telemetry, no accounts with us.

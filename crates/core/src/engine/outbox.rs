@@ -1,0 +1,220 @@
+//! Sends what waits in the outbox of an account, one mail after the other.
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use async_channel::{Receiver, Sender};
+use barre_net::{Login, NetError, SendError, Server};
+use tokio::time::sleep;
+
+use super::connect::Connect;
+use super::report::Report;
+use crate::log;
+use crate::protocol::{AccountId, MessageId};
+use crate::store::{Copy, Delay, Envelope};
+use crate::sync::changes::now;
+use crate::sync::{Job, SyncError, Vault};
+
+/// Nothing is due earlier, so this is only a second look at the clock. The
+/// computer may have slept.
+const LOOK: u64 = 60;
+/// So often a server may put a mail off before the user hears of it.
+const MOST_TRIES: u32 = 8;
+const NO_COPY: &str =
+    "The mail was sent. This account has no folder for sent mail, so there is no copy.";
+const DAMAGED: &str = "Barre can no longer read this mail on this computer.";
+
+#[derive(Clone)]
+pub(super) struct Outbox<C> {
+    pub id: AccountId,
+    pub server: Server,
+    pub login: Login,
+    pub copy: Copy,
+    pub vault: Arc<Vault>,
+    pub connect: C,
+    /// Something new is in the outbox. Closed when the account stops.
+    pub wake: Receiver<()>,
+    pub jobs: Sender<Job>,
+    pub reports: Sender<Report>,
+}
+
+impl<C: Connect> Outbox<C> {
+    /// Ends between two mails, never in the middle of one: then nobody would
+    /// know whether it was sent.
+    pub async fn run(self) {
+        while !self.wake.is_closed() {
+            let id = self.id;
+            let next = self
+                .vault
+                .run(move |vault| Ok(vault.store().next_outgoing(id)?));
+            let wait = match next.await {
+                Ok(Some((mail, due))) if due <= now() => {
+                    if let Err(error) = self.send(mail).await {
+                        self.trouble(&error);
+                    }
+                    continue;
+                }
+                Ok(Some((_, due))) => u64::try_from(due - now()).unwrap_or(0).clamp(1, LOOK),
+                Ok(None) => LOOK,
+                Err(error) => {
+                    self.trouble(&error);
+                    LOOK
+                }
+            };
+            tokio::select! {
+                _ = self.wake.recv() => {}
+                () = sleep(Duration::from_secs(wait)) => {}
+            }
+        }
+    }
+
+    async fn send(&self, id: MessageId) -> Result<(), SyncError> {
+        let begun = self.vault.run(move |vault| {
+            let envelope = vault.store().begin_sending(id)?;
+            let raw = match envelope {
+                Some(_) => vault.files.read(id).unwrap_or_default(),
+                None => None,
+            };
+            Ok((envelope, raw))
+        });
+        let (Some(envelope), raw) = begun.await? else {
+            return Ok(());
+        };
+        let Some(raw) = raw else {
+            return self.failed(id, DAMAGED.into()).await;
+        };
+        let to = recipients(&envelope);
+        let sent = self
+            .connect
+            .smtp(
+                &self.server,
+                &self.login,
+                &envelope.from,
+                &to,
+                &raw,
+                self.begin(id),
+            )
+            .await;
+        let copy = self.copy;
+        match sent {
+            Ok(()) => {
+                let store = move |vault: &Vault| Ok(vault.store().sent(id, copy)?);
+                if !self.vault.run(store).await? {
+                    self.report(Report::Refused(NO_COPY.into()));
+                }
+                self.report(Report::Changed);
+                self.ask(match copy {
+                    Copy::Ours => Job::Push,
+                    Copy::Theirs => Job::SyncNow,
+                });
+                Ok(())
+            }
+            Err(SendError::Unsure) => {
+                log::note("a mail may have been sent, looking for it");
+                self.vault
+                    .run(move |vault| Ok(vault.store().send_unsure(id)?))
+                    .await?;
+                self.ask(Job::SyncNow);
+                Ok(())
+            }
+            Err(error) => match delay(&error) {
+                Some(Delay::Server) if envelope.tries >= MOST_TRIES => {
+                    log::note("a mail was put off too often");
+                    self.failed(id, error.to_string()).await
+                }
+                Some(why) => {
+                    log::note("a mail could not be sent yet");
+                    let due = now()
+                        + pause(match why {
+                            Delay::Server => envelope.tries,
+                            Delay::Network => envelope.offline,
+                        });
+                    self.vault
+                        .run(move |vault| Ok(vault.store().send_later(id, due, why)?))
+                        .await
+                }
+                None => {
+                    log::note("a mail was refused");
+                    self.failed(id, error.to_string()).await
+                }
+            },
+        }
+    }
+
+    /// Writes down that the server gets the text now. False if that did not work:
+    /// then it must not get it.
+    async fn begin(&self, id: MessageId) -> bool {
+        let noted = self
+            .vault
+            .run(move |vault| Ok(vault.store().send_started(id)?))
+            .await;
+        if let Err(error) = &noted {
+            self.trouble(error);
+        }
+        noted.is_ok()
+    }
+
+    async fn failed(&self, id: MessageId, reason: String) -> Result<(), SyncError> {
+        self.vault
+            .run(move |vault| Ok(vault.store().send_failed(id, &reason)?))
+            .await?;
+        self.report(Report::Changed);
+        Ok(())
+    }
+
+    fn trouble(&self, error: &SyncError) {
+        log::note(&log::describe(error));
+        self.report(Report::Trouble(error.to_string()));
+    }
+
+    fn report(&self, report: Report) {
+        // Fails only when the engine is going away.
+        let _ = self.reports.try_send(report);
+    }
+
+    /// Lost if the account just stopped. It looks by itself when it starts.
+    fn ask(&self, job: Job) {
+        let _ = self.jobs.try_send(job);
+    }
+}
+
+/// Everybody who gets the mail, once.
+fn recipients(envelope: &Envelope) -> Vec<String> {
+    let people = &envelope.people;
+    let mut all = Vec::new();
+    for one in people.to.iter().chain(&people.cc).chain(&people.bcc) {
+        // It was checked before the mail was taken over. If not, the server
+        // refuses it and names it.
+        let address = barre_mime::mailbox(one).unwrap_or_else(|_| one.email.clone());
+        if !all.contains(&address) {
+            all.push(address);
+        }
+    }
+    all
+}
+
+/// Whether trying again later can help.
+fn delay(error: &SendError) -> Option<Delay> {
+    match error {
+        SendError::Later(_) | SendError::Net(NetError::Busy) => Some(Delay::Server),
+        SendError::Net(NetError::Unreachable | NetError::Timeout) | SendError::Stopped => {
+            Some(Delay::Network)
+        }
+        _ => None,
+    }
+}
+
+/// Seconds until the next try: half a minute at first, 15 minutes at most.
+fn pause(tries: u32) -> i64 {
+    (30 << tries.min(5)).min(15 * 60)
+}
+
+/// These put a mail into the sent folder themselves. A second copy from Barre
+/// would show it twice.
+pub(super) fn copy_at(host: &str) -> Copy {
+    let host = host.to_ascii_lowercase();
+    match host.as_str() {
+        "smtp.gmail.com" | "smtp.googlemail.com" => Copy::Theirs,
+        _ => Copy::Ours,
+    }
+}

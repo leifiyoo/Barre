@@ -8,6 +8,7 @@ use gpui_component::input::{Input, InputState, Textarea};
 use gpui_component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_component::{Disableable, Icon, Sizable, h_flex, v_flex};
 
+use super::marks::Mark;
 use super::{Composer, Phase};
 use crate::keys;
 use crate::theme::{ActiveLook, IconName};
@@ -61,6 +62,7 @@ impl Composer {
                         // Fails only when the composer is gone.
                         let _ = this.update(cx, |this, cx| {
                             this.from = address.clone();
+                            this.save_soon(cx);
                             cx.notify();
                         });
                     }),
@@ -106,16 +108,16 @@ impl Render for Composer {
                         })),
                 )
             });
+        let [cc, bcc] = [("Cc", &self.cc), ("Bcc", &self.bcc)].map(|(label, field)| {
+            let row = self.row(label, cx).child(self.input(label, field));
+            self.with_people(row, field, cx)
+        });
         let fields = v_flex()
             .w_full()
             .text_size(look.size(14.0))
             .children(self.sender_row(cx))
-            .child(to)
-            .when(copies, |fields| {
-                fields
-                    .child(self.row("Cc", cx).child(self.input("Cc", &self.cc)))
-                    .child(self.row("Bcc", cx).child(self.input("Bcc", &self.bcc)))
-            })
+            .child(self.with_people(to, &self.to, cx))
+            .when(copies, |fields| fields.child(cc).child(bcc))
             .child(
                 self.row("Subject", cx)
                     .child(self.input("Subject", &self.subject)),
@@ -134,9 +136,14 @@ impl Render for Composer {
             .flex_none()
             .justify_between()
             .child(
-                icon_button("attach", IconName::Plus, "Attach files")
+                h_flex()
                     .ml(px(-6.0))
-                    .on_click(cx.listener(|this, _, _, cx| this.choose_files(cx))),
+                    .gap_2()
+                    .child(
+                        icon_button("attach", IconName::Plus, "Attach files")
+                            .on_click(cx.listener(|this, _, _, cx| this.choose_files(cx))),
+                    )
+                    .child(self.mark_buttons(cx)),
             )
             .debug_selector(|| "composer-actions".into())
             .child(self.send_button(cx));
@@ -187,6 +194,13 @@ impl Render for Composer {
                                 // lines it up with the labels.
                                 div()
                                     .debug_selector(|| "composer-text".into())
+                                    .key_context("MailText")
+                                    .on_action(cx.listener(|this, _: &keys::Bold, window, cx| {
+                                        this.mark(Mark::Bold, window, cx);
+                                    }))
+                                    .on_action(cx.listener(|this, _: &keys::Italic, window, cx| {
+                                        this.mark(Mark::Italic, window, cx);
+                                    }))
                                     .flex_1()
                                     .min_h(look.size(TEXT_HEIGHT))
                                     .mx(px(-10.0))

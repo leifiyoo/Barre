@@ -14,10 +14,15 @@ pub enum Event {
     Rows(View, Vec<Row>),
     /// The answer to `Find`, best first.
     Found(String, Vec<Row>),
+    /// The answer to `Suggest`, those written to most often first.
+    Suggested(String, Vec<Address>),
     Opened(MessageId, Box<Opened>),
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),
     NewMail(Vec<Row>),
+    /// All mails in the outbox that were not sent, with the reasons. Reported
+    /// when that changes.
+    Failures(Vec<(MessageId, String)>),
     /// The last command can be taken back.
     Undoable {
         /// What it did, such as "Archived".
@@ -89,6 +94,8 @@ pub struct Account {
     pub aliases: Vec<String>,
     pub keep_offline: KeepOffline,
     pub notify: bool,
+    /// Mails that the server does not have: in the outbox, or drafts that wait.
+    pub only_here: u32,
     pub state: AccountState,
 }
 
@@ -100,6 +107,14 @@ impl Account {
             name: (!name.is_empty()).then(|| name.to_owned()),
             email: self.address.clone(),
         }
+    }
+
+    /// The account that an address belongs to. It can be the main address of one
+    /// and an alias of another: then the first counts.
+    pub fn owner<'a>(all: &'a [Self], email: &str) -> Option<&'a Self> {
+        let same = |address: &String| address.eq_ignore_ascii_case(email);
+        let main = all.iter().find(|one| same(&one.address));
+        main.or_else(|| all.iter().find(|one| one.aliases.iter().any(same)))
     }
 }
 
@@ -150,13 +165,53 @@ pub enum Notice {
         ticket: Ticket,
         reason: String,
     },
-    /// The message stays in the outbox.
-    SendFailed {
-        id: MessageId,
+    /// `Undo` stopped a mail. It is stored nowhere, except for its draft.
+    TakenBack(Ticket),
+    /// The answer to `SaveDraft`, with the number of its composer.
+    Saved(Ticket),
+    /// The draft is not stored, or only as it was before.
+    NotSaved {
+        ticket: Ticket,
         reason: String,
     },
     /// The passphrase was wrong.
     UnlockFailed,
     /// A sentence for the user.
     Error(String),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn account(id: i64, address: &str, aliases: &[&str]) -> Account {
+        Account {
+            id: AccountId(id),
+            address: address.into(),
+            name: String::new(),
+            sender_name: String::new(),
+            signature: String::new(),
+            aliases: aliases.iter().map(|&alias| alias.to_owned()).collect(),
+            keep_offline: KeepOffline::Month,
+            notify: true,
+            only_here: 0,
+            state: AccountState::Ready,
+        }
+    }
+
+    #[test]
+    fn a_main_address_counts_more_than_an_alias() {
+        let all = [
+            account(
+                1,
+                "mia@home.example",
+                &["mia@work.example", "m@home.example"],
+            ),
+            account(2, "mia@work.example", &[]),
+        ];
+        let owner = |email| Account::owner(&all, email).map(|one| one.id.0);
+        assert_eq!(owner("Mia@Work.example"), Some(2));
+        assert_eq!(owner("m@home.example"), Some(1));
+        assert_eq!(owner("jon@home.example"), None);
+    }
 }

@@ -135,3 +135,44 @@ fn settings_survive_a_restart() {
     let store = Store::open(&dir.path().join("mail.db"), &key(1)).unwrap();
     assert_eq!(store.settings().unwrap(), changed);
 }
+
+#[test]
+fn people_are_suggested_by_how_often_they_were_written_to() {
+    let (_dir, mut store, _, [_, _, sent, ..]) = mailbox();
+    let mut mails = Vec::new();
+    for (uid, (name, email)) in [
+        ("Mia Berger", "mb@example.com"),
+        ("", "mia@example.com"),
+        ("Mia", "mia@example.com"),
+        ("Jonas Mianik", "jonas@example.com"),
+        ("Damian", "damian@example.com"),
+        ("100%", "percent@example.com"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut mail = new(uid as u32 + 1, "Hello");
+        mail.headers.to = vec![barre_mime::Address {
+            name: (!name.is_empty()).then(|| name.to_owned()),
+            ..address(email)
+        }];
+        mails.push(mail);
+    }
+    store.upsert_headers(sent, &mails).unwrap();
+    let like = |words: &str| -> Vec<String> {
+        let people = store.people_like(words).unwrap();
+        people.into_iter().map(|one| one.email).collect()
+    };
+    assert_eq!(
+        like("MIA"),
+        ["mia@example.com", "jonas@example.com", "mb@example.com"]
+    );
+    assert_eq!(like("mia b"), ["mb@example.com"]);
+    assert_eq!(like("%"), [""; 0]);
+    assert_eq!(like(" "), [""; 0]);
+    // The name is kept, even if one mail had none.
+    assert_eq!(
+        store.people_like("mia@").unwrap()[0].name.as_deref(),
+        Some("Mia")
+    );
+}

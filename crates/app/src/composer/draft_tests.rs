@@ -183,3 +183,19 @@ fn an_address_is_written_only_once() {
     let all = [person("a@x.com"), person("Mia <mia@exam")];
     assert_eq!(super::format_recipients(&all), "a@x.com, Mia <mia@exam");
 }
+
+#[gpui::test]
+fn a_new_mail_starts_from_the_default_account(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let gmail = shell.update(cx, |shell, cx| {
+        shell.model().update(cx, |model, _| {
+            let gmail = model.accounts[1].clone();
+            model.settings.default_account = Some(gmail.id);
+            gmail.address
+        })
+    });
+    cx.simulate_keystrokes("c");
+    let new = composer(&shell, cx).unwrap();
+    let from = new.read_with(cx, |composer, _| composer.from.email.clone());
+    assert_eq!(from, gmail);
+}

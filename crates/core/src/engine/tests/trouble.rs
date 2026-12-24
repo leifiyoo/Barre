@@ -181,3 +181,23 @@ fn stored_mail_opens_without_a_connection() {
         matches!(event, Event::Notice(Notice::Online)).then_some(())
     });
 }
+
+/// The mail is stored by then, so no later sync would call it new.
+#[test]
+fn new_mail_is_announced_even_if_the_connection_ends_then() {
+    let setup = Setup::new(1);
+    let run = setup.start();
+    run.state(|state| *state == AccountState::Ready);
+    run.wait("a preview", |event| match event {
+        Event::Rows(_, rows) => rows.iter().all(|row| !row.preview.is_empty()).then_some(()),
+        _ => None,
+    });
+    drop(run);
+    setup.to.fake.deliver("INBOX", raw(2));
+    setup.to.fake.lock().drop_on = Some("select Trash".into());
+    let new = setup.start().wait("new mail", |event| match event {
+        Event::NewMail(rows) => Some(rows),
+        _ => None,
+    });
+    assert_eq!(new[0].subject, "mail 2");
+}

@@ -46,11 +46,16 @@ Opens in the reader pane. The list stays.
 |                                                                    |
 |  See you at ten.                                                   |
 |                                                                    |
-|  [+]                                                      [ Send ] |
+|  [+]  [B] [I] [list] [link]                               [ Send ] |
 ```
 
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
 "From" shows only with more than one address.
+
+Below To, Cc and Bcc: up to 5 people the user wrote to, name and address. Arrows
+choose, `Enter` or `Tab` takes one, `Esc` closes the list. Bold, italic, list and
+link put plain marks around the selection. The text is saved by itself, without
+a message.
 
 ## Add account
 
@@ -111,7 +116,7 @@ Mark, one passphrase field, "Unlock". Nothing about the mail is visible.
 
 `C` write, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
 `J` `K` next and previous, `/` search, `Ctrl K` command search, `Ctrl Enter`
-send, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
+send, `Ctrl B` bold and `Ctrl I` italic while writing, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
 
 ## Tokens
 

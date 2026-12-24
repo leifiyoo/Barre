@@ -158,12 +158,12 @@ fn part(text: &str) -> Result<&str, NetError> {
     }
 }
 
-fn plain_answer(user: &str, password: &SecretString) -> Result<String, NetError> {
+pub(crate) fn plain_answer(user: &str, password: &SecretString) -> Result<String, NetError> {
     let (user, password) = (part(user)?, part(password.expose_secret())?);
     Ok(format!("\0{user}\0{password}"))
 }
 
-fn oauth_answer(user: &str, token: &SecretString) -> Result<String, NetError> {
+pub(crate) fn oauth_answer(user: &str, token: &SecretString) -> Result<String, NetError> {
     let (user, token) = (part(user)?, part(token.expose_secret())?);
     Ok(format!("user={user}\u{1}auth=Bearer {token}\u{1}\u{1}"))
 }

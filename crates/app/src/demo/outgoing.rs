@@ -20,7 +20,10 @@ impl World {
             draft,
             parts,
             replaces,
+            writing,
         } = outgoing;
+        let saved = self.writing.filter(|(one, _)| Some(*one) == writing);
+        let replaces = saved.map(|(_, id)| id).or(replaces);
         let account = self
             .accounts
             .iter()
@@ -56,12 +59,19 @@ impl World {
         }
         let id = MessageId(self.mails.iter().map(|(id, _)| id.0).max().unwrap_or(0) + 1);
         self.mails.push((id, new));
+        if ticket.is_none() {
+            self.writing = writing.map(|one| (one, id));
+            if let Some(ticket) = writing {
+                self.emit(Event::Notice(Notice::Saved(ticket)));
+            }
+        }
         let before = replaces.and_then(|old| Some((old, self.find(old)?.folder)));
         if let Some((old, _)) = before {
             self.change(&[old], |mail| mail.folder = REPLACED);
         }
         if ticket.is_some() {
             self.undo = vec![(id, None)];
+            self.undo_sent = ticket;
             self.undo
                 .extend(before.map(|(old, place)| (old, Some(place))));
             self.emit(Event::Notice(Notice::Sent(ticket)));

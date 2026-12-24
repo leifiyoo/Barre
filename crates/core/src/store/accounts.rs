@@ -50,7 +50,15 @@ impl Store {
     pub fn accounts(&self) -> Result<Vec<Account>, StoreError> {
         let mut all = self.db.prepare_cached(
             "SELECT id, address, name, sender_name, signature, aliases, keep_offline, notify,
-                synced
+                synced,
+                (SELECT count(*) FROM message m WHERE m.account = account.id
+                    AND (m.id IN (SELECT message FROM outgoing)
+                        OR (m.id IN (SELECT message FROM action WHERE kind = 'Append')
+                            AND NOT EXISTS (SELECT 1 FROM placement
+                                WHERE message = m.id AND uid > 0)
+                            -- A draft whose mail is in the outbox.
+                            AND m.id NOT IN (SELECT replaces FROM outgoing
+                                WHERE replaces IS NOT NULL))))
             FROM account ORDER BY id",
         )?;
         let all = all.query_map([], |row| {
@@ -63,6 +71,7 @@ impl Store {
                 aliases: from_json(row, 5)?,
                 keep_offline: from_json(row, 6)?,
                 notify: row.get(7)?,
+                only_here: row.get(9)?,
                 state: match row.get(8)? {
                     true => AccountState::Ready,
                     false => AccountState::FirstSync,

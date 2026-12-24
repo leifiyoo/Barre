@@ -1,4 +1,7 @@
 mod accounts;
+mod changes;
+mod drafts;
+mod outbox;
 mod trouble;
 
 use std::path::Path;
@@ -6,7 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::time::Instant;
 
-use barre_net::{Login, NetError, Server};
+use barre_net::{Login, NetError, SendError, Server};
 use tempfile::TempDir;
 
 use super::*;
@@ -31,6 +34,19 @@ struct ToFake {
     /// How many connections the server accepts at a time.
     most: usize,
     users: Arc<Mutex<Vec<String>>>,
+    outbox: Arc<Mutex<Outbox>>,
+}
+
+#[derive(Default)]
+struct Outbox {
+    /// What the server took, with everybody who gets it.
+    sent: Vec<(Vec<String>, Vec<u8>)>,
+    /// What it answers instead.
+    refuse: Option<SendError>,
+    /// It keeps a copy even if the answer gets lost.
+    keeps: bool,
+    /// How long it takes until it wants the text, and until it answers.
+    slow: [Duration; 2],
 }
 
 /// Counts the connections that are open.
@@ -58,6 +74,34 @@ impl Connect for ToFake {
         }
         self.open.fetch_add(1, Ordering::SeqCst);
         Ok(self.fake.counted(Arc::new(Counted(self.open.clone()))))
+    }
+
+    async fn smtp(
+        &self,
+        _: &Server,
+        _: &Login,
+        from: &str,
+        to: &[String],
+        raw: &[u8],
+        begin: impl Future<Output = bool> + Send,
+    ) -> Result<(), SendError> {
+        assert_eq!(from, "me@example.com");
+        let [before, after] = self.outbox.lock().unwrap().slow;
+        tokio::time::sleep(before).await;
+        assert!(begin.await);
+        tokio::time::sleep(after).await;
+        let mut outbox = self.outbox.lock().unwrap();
+        if let Some(error) = outbox.refuse.clone() {
+            if outbox.keeps {
+                self.fake.deliver("Sent", raw.to_vec());
+            }
+            outbox
+                .sent
+                .extend((error == SendError::Unsure).then(|| (to.to_vec(), raw.to_vec())));
+            return Err(error);
+        }
+        outbox.sent.push((to.to_vec(), raw.to_vec()));
+        Ok(())
     }
 }
 
@@ -104,6 +148,7 @@ impl Setup {
                 open: Arc::default(),
                 most: usize::MAX,
                 users: Arc::default(),
+                outbox: Arc::default(),
             },
         }
     }

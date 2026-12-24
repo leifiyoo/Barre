@@ -1,4 +1,4 @@
-use barre_net::{ImapSession, Login, MailSession, NetError, Security, Server};
+use barre_net::{ImapSession, Login, MailSession, NetError, Security, SendError, Server};
 
 use crate::protocol::{ServerAddress, Settings};
 use crate::store::StoredLogin;
@@ -12,6 +12,17 @@ pub(super) trait Connect: Clone + Send + Sync + 'static {
         server: Server,
         login: Login,
     ) -> impl Future<Output = Result<Self::Session, NetError>> + Send;
+
+    /// `begin` runs before the server gets the text.
+    fn smtp(
+        &self,
+        server: &Server,
+        login: &Login,
+        from: &str,
+        to: &[String],
+        raw: &[u8],
+        begin: impl Future<Output = bool> + Send,
+    ) -> impl Future<Output = Result<(), SendError>> + Send;
 }
 
 #[derive(Clone)]
@@ -22,6 +33,18 @@ impl Connect for OverTls {
 
     async fn imap(&self, server: Server, login: Login) -> Result<ImapSession, NetError> {
         barre_net::connect(&server, &login).await
+    }
+
+    async fn smtp(
+        &self,
+        server: &Server,
+        login: &Login,
+        from: &str,
+        to: &[String],
+        raw: &[u8],
+        begin: impl Future<Output = bool> + Send,
+    ) -> Result<(), SendError> {
+        barre_net::send(server, login, from, to, raw, begin).await
     }
 }
 

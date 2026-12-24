@@ -37,6 +37,20 @@ impl Shell {
         self.sending.push((ticket, start));
     }
 
+    pub fn undo_now(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.on_undo(&keys::Undo, window, cx);
+    }
+
+    /// What the shell does when the composer says that it is closed.
+    pub fn close_writing(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.writing = None;
+        window.focus(&self.focus, cx);
+    }
+
+    pub fn sidebar_hidden(&self) -> bool {
+        self.sidebar_hidden
+    }
+
     pub fn is_locked(&self) -> bool {
         self.lock.is_some()
     }

@@ -5,27 +5,32 @@ mod attach;
 mod draft_tests;
 mod fields;
 mod files;
+mod marks;
 mod recipients;
+mod save;
+#[cfg(test)]
+mod save_tests;
+mod send;
 mod start;
+mod suggest;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod undo_tests;
+mod unsaved;
+#[cfg(test)]
+mod unsaved_tests;
 
-use std::time::Duration;
-
-use barre_core::mime::{Address, Attachment, Draft, DraftFile};
-use barre_core::protocol::{Command, Outgoing, Ticket};
+use barre_core::mime::{Address, Attachment, Draft, DraftFile, to_html};
+use barre_core::protocol::{Outgoing, Ticket};
 use gpui::{AppContext, Context, Entity, EventEmitter, SharedString, Subscription, Task, Window};
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 
 pub use recipients::{format_recipients, is_address, not_an_address, parse_recipients};
 pub use start::{Kind, Me, start};
+pub use unsaved::Unsaved;
 
 use crate::model::Model;
-
-/// How long the check stays before the composer closes.
-const CHECK_STAYS: Duration = Duration::from_millis(600);
 
 const CLOSED_TOO_EARLY: &str =
     "You closed the mail before its files were attached. The draft does not have them.";
@@ -50,6 +55,11 @@ pub struct Start {
     pub mail: Outgoing,
     /// The attachments that `mail.parts` points to, to show them.
     pub kept: Vec<Attachment>,
+    /// The drafts do not have all of it yet, though it was not changed since.
+    pub unsaved: bool,
+    /// Open again because it could not be saved. If the user closes it like that,
+    /// it does not come back once more.
+    pub refused: bool,
 }
 
 pub struct Composer {
@@ -64,6 +74,8 @@ pub struct Composer {
     text: Entity<TextareaState>,
     /// Shows Cc and Bcc.
     copies: bool,
+    /// The recipient being typed, to offer people for it.
+    typing: Option<suggest::Typing>,
     /// Attachments of stored messages.
     start: Start,
     files: Vec<DraftFile>,
@@ -77,9 +89,13 @@ pub struct Composer {
     before: Vec<SharedString>,
     error: Option<String>,
     phase: Phase,
+    /// Saves that the engine has not answered yet.
+    asked: u32,
+    /// Waits for a pause in the writing.
+    saving: Option<Task<()>>,
     /// Shows the check for a moment.
     check: Option<Task<()>>,
-    _keys: [Subscription; 2],
+    _fields: [Subscription; 5],
 }
 
 impl EventEmitter<ComposerEvent> for Composer {}
@@ -87,10 +103,14 @@ impl EventEmitter<ComposerEvent> for Composer {}
 impl Composer {
     pub fn new(
         model: Entity<Model>,
-        start: Start,
+        mut start: Start,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        // By this the engine knows which draft the next save replaces.
+        if start.mail.writing.is_none() {
+            start.mail.writing = Some(model.update(cx, |model, _| model.next_ticket()));
+        }
         let draft = &start.mail.draft;
         let mut field =
             |value: String| cx.new(|cx| InputState::new(window, cx).default_value(value));
@@ -104,24 +124,34 @@ impl Composer {
         } else {
             text.update(cx, |text, cx| text.focus(window, cx));
         }
-        // The text field takes `Ctrl Enter` for itself, so it never gets to
-        // the shortcut.
-        let send = |this: &mut Self, event: &InputEvent, cx: &mut Context<Self>| {
-            if matches!(
-                event,
-                InputEvent::PressEnter {
-                    secondary: true,
-                    ..
-                }
-            ) {
-                this.send(cx);
-            }
+        let on_input = |this: &mut Self, event: &InputEvent, cx: &mut Context<Self>| match event {
+            InputEvent::Change => this.save_soon(cx),
+            // The fields take `Ctrl Enter` for themselves, so it never gets to
+            // the shortcut.
+            InputEvent::PressEnter {
+                secondary: true, ..
+            } => this.send(cx),
+            _ => {}
         };
         let own = model.read(cx).own_addresses();
         let mut composer = Self {
-            _keys: [
-                cx.subscribe(&text, move |this, _, event, cx| send(this, event, cx)),
-                cx.subscribe(&subject, move |this, _, event, cx| send(this, event, cx)),
+            _fields: [
+                cx.subscribe(&to, move |this, field, event, cx| {
+                    on_input(this, event, cx);
+                    this.on_people(&field, event, cx);
+                }),
+                cx.subscribe(&cc, move |this, field, event, cx| {
+                    on_input(this, event, cx);
+                    this.on_people(&field, event, cx);
+                }),
+                cx.subscribe(&bcc, move |this, field, event, cx| {
+                    on_input(this, event, cx);
+                    this.on_people(&field, event, cx);
+                }),
+                cx.subscribe(&subject, move |this, _, event, cx| {
+                    on_input(this, event, cx)
+                }),
+                cx.subscribe(&text, move |this, _, event, cx| on_input(this, event, cx)),
             ],
             // Empty if the account is gone. Then the user has to choose.
             from: match own.iter().any(|own| own.email == draft.from.email) {
@@ -135,6 +165,7 @@ impl Composer {
             subject,
             text,
             copies: !draft.cc.is_empty() || !draft.bcc.is_empty(),
+            typing: None,
             files: draft.files.clone(),
             files_changed: false,
             reading: 0,
@@ -144,6 +175,8 @@ impl Composer {
             before: Vec::new(),
             error: None,
             phase: Phase::Writing,
+            asked: 0,
+            saving: None,
             check: None,
             model,
         };
@@ -159,10 +192,6 @@ impl Composer {
         values.push(self.text.read(cx).value());
         values.push(self.from.email.clone().into());
         values
-    }
-
-    fn is_changed(&self, cx: &Context<Self>) -> bool {
-        self.files_changed || self.values(cx) != self.before
     }
 
     /// Everything that was written, and the first thing that is wrong with it.
@@ -190,14 +219,15 @@ impl Composer {
             error = Some("Choose the address to send from.".into());
         }
         let old = &self.start.mail;
+        let text = self.text.read(cx).value().to_string();
         let draft = Draft {
             from: self.from.clone(),
             to,
             cc,
             bcc,
             subject: start::clean_subject(&self.subject.read(cx).value()),
-            text: self.text.read(cx).value().to_string(),
-            html: None,
+            html: to_html(&text),
+            text,
             in_reply_to: old.draft.in_reply_to.clone(),
             references: old.draft.references.clone(),
             files: self.files.clone(),
@@ -206,75 +236,16 @@ impl Composer {
             draft,
             parts: old.parts.clone(),
             replaces: old.replaces,
+            writing: old.writing,
         };
         (mail, error)
     }
 
-    pub fn send(&mut self, cx: &mut Context<Self>) {
-        if self.phase != Phase::Writing {
-            return;
-        }
-        let (mail, error) = self.collect(cx);
-        self.error = match self.reading {
-            0 => error,
-            _ => Some("The files are still being attached. Send again in a moment.".into()),
-        };
-        if self.error.is_none() {
-            let ticket = self.model.update(cx, |model, _| model.next_ticket());
-            self.phase = Phase::Sending(ticket);
-            self.start.mail = mail.clone();
-            cx.emit(ComposerEvent::Sending(ticket, Box::new(self.start.clone())));
-            self.hand_over(Command::Send(ticket, mail), cx);
-        }
-        cx.notify();
-    }
-
-    /// The draft this mail replaces is about to go, so the reader lets go of
-    /// it. Otherwise it could be continued with its old text.
-    fn hand_over(&self, command: Command, cx: &mut Context<Self>) {
-        let old = self.start.mail.replaces;
-        self.model.update(cx, |model, cx| {
-            model.send(command);
-            if old.is_some() && model.open == old {
-                model.close();
-                cx.notify();
-            }
-        });
-    }
-
-    /// The engine took the mail. Shows the check for a moment.
-    pub fn sent(&mut self, ticket: Ticket, cx: &mut Context<Self>) {
-        if self.phase != Phase::Sending(ticket) {
-            return;
-        }
-        self.phase = Phase::Sent;
-        self.check = Some(cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(CHECK_STAYS).await;
-            // Fails only when the composer is gone.
-            let _ = this.update(cx, |_, cx| cx.emit(ComposerEvent::Closed));
-        }));
-        cx.notify();
-    }
-
-    /// The engine could not take the mail. Nothing written is lost.
-    /// False if this was about another one.
-    pub fn failed(&mut self, ticket: Ticket, reason: &str, cx: &mut Context<Self>) -> bool {
-        let about_this = self.phase == Phase::Sending(ticket);
-        if about_this {
-            self.phase = Phase::Writing;
-            self.error = Some(reason.to_owned());
-            cx.notify();
-        }
-        about_this
-    }
-
     /// Closes. What was written goes to the drafts.
     pub fn close(&mut self, cx: &mut Context<Self>) {
-        // Once it is with the engine, a draft would be a second copy.
-        if self.phase == Phase::Writing && self.is_changed(cx) {
-            let (mail, _) = self.collect(cx);
-            self.hand_over(Command::SaveDraft(mail), cx);
-        }
+        let let_go = self.start.refused && !self.touched(cx);
+        self.save(cx);
+        self.leave(let_go, cx);
         if self.phase == Phase::Writing && self.reading > 0 {
             self.model.update(cx, |model, cx| {
                 model.error = Some(CLOSED_TOO_EARLY.into());

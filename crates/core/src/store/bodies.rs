@@ -2,7 +2,7 @@ use barre_mime::{Headers, Message};
 use rusqlite::{OptionalExtension, Transaction, params};
 
 use super::accounts::to_json;
-use super::messages::{line_of, start};
+use super::line::{line_of, start};
 use super::people::add_contacts;
 use super::threads::thread_of;
 use super::{FolderPlace, Store, StoreError};
@@ -41,6 +41,7 @@ pub struct MessageFacts {
     pub account: AccountId,
     pub from_name: String,
     pub from_address: String,
+    /// The user can go on writing it.
     pub draft: bool,
 }
 
@@ -94,9 +95,9 @@ impl Store {
 
     /// `None` if the message is in no folder any more.
     pub fn location(&self, message: MessageId) -> Result<Option<Location>, StoreError> {
-        let mut one = self
-            .db
-            .prepare_cached(&format!("{LOCATION} WHERE p.message = ?1 LIMIT 1"))?;
+        let mut one = self.db.prepare_cached(&format!(
+            "{LOCATION} WHERE p.message = ?1 AND p.uid > 0 LIMIT 1"
+        ))?;
         Ok(one.query_row([message.0], location).optional()?)
     }
 
@@ -158,6 +159,8 @@ impl Store {
             "SELECT account, from_name, from_address,
                 EXISTS (SELECT 1 FROM placement p JOIN folder f ON f.id = p.folder
                     WHERE p.message = message.id AND f.role = '\"Drafts\"')
+                OR EXISTS (SELECT 1 FROM outgoing
+                    WHERE message = message.id AND state = 'Failed')
             FROM message WHERE id = ?1",
         )?;
         let facts = one.query_row([id.0], |row| {

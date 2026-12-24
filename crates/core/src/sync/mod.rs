@@ -1,6 +1,7 @@
 //! Keeps the local copy of a mailbox like the one on the server.
 
 mod bodies;
+pub(crate) mod changes;
 mod flags;
 mod folder;
 mod headers;
@@ -14,6 +15,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use async_channel::Receiver;
 use barre_net::{FolderState, MailSession, NetError};
 use thiserror::Error;
+use tokio::time::Instant;
 
 use crate::protocol::{AccountId, MessageId, Role};
 use crate::sandbox::Reader;
@@ -32,9 +34,15 @@ pub enum SyncError {
     Store(#[from] StoreError),
     #[error("Barre could not start the process that reads messages.")]
     Worker,
+    /// The file of a mail that should be uploaded.
+    #[error("A stored message cannot be read.")]
+    Unreadable,
     #[error("Barre stopped in the middle of this.")]
     Stopped,
 }
+
+const UNSURE: &str =
+    "The connection was lost at the last moment. Barre cannot tell whether this mail was sent.";
 
 /// Everything on this computer that a sync works with.
 pub struct Vault {
@@ -83,8 +91,10 @@ impl Vault {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Changes {
     pub any: bool,
-    /// Messages that the account did not have before.
+    /// Messages in the inbox that the account did not have before.
     pub new: Vec<MessageId>,
+    /// Why the server refused something that the user did.
+    pub refused: Vec<String>,
 }
 
 /// Hears about every batch, so the list fills while a sync is running.
@@ -102,6 +112,11 @@ pub struct Mailbox<S> {
     /// Folders whose flags were all compared since the connection was made.
     compared: Vec<String>,
     background: Background,
+    /// When to tell the server what the user did, if there is anything.
+    push_at: Option<Instant>,
+    /// What nobody was told yet. The mail is stored by then, so if the
+    /// connection ends, the next one would not call it new.
+    found: Changes,
 }
 
 impl<S: MailSession> Mailbox<S> {
@@ -114,7 +129,19 @@ impl<S: MailSession> Mailbox<S> {
             jobs,
             compared: Vec::new(),
             background: Background::default(),
+            // Something can wait from the last time.
+            push_at: Some(Instant::now()),
+            found: Changes::default(),
         }
+    }
+
+    /// What was found since the last time. Also after an error.
+    pub fn take_found(&mut self) -> Changes {
+        std::mem::take(&mut self.found)
+    }
+
+    pub fn push_at(&self) -> Option<Instant> {
+        self.push_at
     }
 
     pub fn session(&mut self) -> &mut S {
@@ -125,32 +152,36 @@ impl<S: MailSession> Mailbox<S> {
     /// is really gone: it could have moved into one that was read earlier.
     pub async fn sync_all(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError> {
         let (account, folders) = (self.account, self.session.folders().await?);
-        let places = self
+        let (places, mut unsure) = self
             .vault
             .run(move |vault| {
                 let mut store = vault.store();
                 store.set_folders(account, &folders)?;
-                Ok(store.places(account)?)
+                Ok((store.places(account)?, store.unsure(account)?))
             })
             .await?;
         progress();
-        let mut all = Changes::default();
         let mut whole = true;
         for place in in_order(places) {
             self.serve_jobs().await?;
+            // New mail first. A change can break the connection.
+            if place.role != Some(Role::Inbox) {
+                self.push_due(progress).await?;
+            }
             match self.sync_folder(&place, progress).await {
-                Ok(changes) => {
-                    all.any |= changes.any;
-                    if place.role == Some(Role::Inbox) {
-                        all.new = changes.new;
-                    }
-                }
+                Ok(()) => {}
                 // A folder that the server does not let us read is no reason
                 // to miss the others.
                 Err(SyncError::Net(NetError::Refused(_))) => whole = false,
                 Err(error) => return Err(error),
             }
+            // Whatever happens to the other folders, the copy would be here.
+            if place.role == Some(Role::Sent) {
+                self.settle(std::mem::take(&mut unsure)).await?;
+            }
         }
+        self.settle(unsure).await?;
+        self.push_due(progress).await?;
         self.vault
             .run(move |vault| {
                 let mut store = vault.store();
@@ -162,7 +193,19 @@ impl<S: MailSession> Mailbox<S> {
                 Ok(store.set_synced(account)?)
             })
             .await?;
-        Ok(all)
+        Ok(self.take_found())
+    }
+
+    /// Finds out what became of mails that may have been sent.
+    async fn settle(&mut self, mails: Vec<MessageId>) -> Result<(), SyncError> {
+        let settle = move |vault: &Vault| {
+            let mut store = vault.store();
+            for id in mails {
+                store.settle(id, UNSURE)?;
+            }
+            Ok(())
+        };
+        self.vault.run(settle).await
     }
 
     /// Fetches what arrived in the inbox.
@@ -175,10 +218,10 @@ impl<S: MailSession> Mailbox<S> {
         let inbox = places
             .into_iter()
             .find(|place| place.role == Some(Role::Inbox));
-        match inbox {
-            Some(inbox) => self.sync_folder(&inbox, progress).await,
-            None => Ok(Changes::default()),
+        if let Some(inbox) = inbox {
+            self.sync_folder(&inbox, progress).await?;
         }
+        Ok(self.take_found())
     }
 
     async fn select(&mut self, path: &str) -> Result<FolderState, SyncError> {

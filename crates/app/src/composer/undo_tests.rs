@@ -59,7 +59,7 @@ fn undo_works_after_the_settings_were_opened(cx: &mut TestAppContext) {
     assert_text(&shell, cx, "Long letter");
 }
 
-fn answer(shell: &Entity<Shell>, cx: &mut VisualTestContext, notice: Notice) {
+pub fn answer(shell: &Entity<Shell>, cx: &mut VisualTestContext, notice: Notice) {
     shell.update_in(cx, |shell, window, cx| {
         shell.take(Event::Notice(notice), None, window, cx);
     });
@@ -128,4 +128,18 @@ fn with_undo_off_a_sent_mail_offers_none(cx: &mut TestAppContext) {
     cx.run_until_parked();
     // Not even for the step before it: undo would stop the mail instead.
     assert!(shell.read_with(cx, |shell, cx| shell.model().read(cx).undoable.is_none()));
+}
+
+/// The mail can be on its way already. Opened again, it would be sent twice.
+#[gpui::test]
+fn undo_waits_until_the_engine_stopped_the_mail(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    write_and_send(cx);
+    cx.executor().advance_clock(Duration::from_secs(1));
+    cx.run_until_parked();
+    shell.update_in(cx, |shell, window, cx| {
+        shell.undo_now(window, cx);
+        assert!(shell.composer().is_none());
+    });
+    assert_text(&shell, cx, "Long letter");
 }

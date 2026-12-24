@@ -27,6 +27,23 @@ pub fn format_recipients(people: &[Address]) -> String {
     all.join(", ")
 }
 
+/// The entry that is being typed: where it starts, and its words.
+pub(super) fn last_entry(text: &str) -> (usize, &str) {
+    let (mut start, mut quoted, mut bracketed) = (0, false, false);
+    for (at, c) in text.char_indices() {
+        match c {
+            '"' => quoted = !quoted,
+            '<' if !quoted => bracketed = true,
+            '>' if !quoted => bracketed = false,
+            ',' | ';' if !quoted && !bracketed => start = at + 1,
+            _ => {}
+        }
+    }
+    let entry = text.get(start..).unwrap_or_default();
+    let spaces = entry.len() - entry.trim_start().len();
+    (start + spaces, entry.trim())
+}
+
 /// Splits at separators, but not inside quotes or angle brackets.
 fn split(text: &str) -> Vec<String> {
     let mut entries = vec![String::new()];
@@ -114,6 +131,14 @@ mod tests {
                 Ok(person(Some("Berger, Mia"), "m@x.com"))
             ]
         );
+    }
+
+    #[test]
+    fn the_last_entry_is_the_one_being_typed() {
+        assert_eq!(last_entry("mia"), (0, "mia"));
+        assert_eq!(last_entry("ü@x.com;  Mi a "), (11, "Mi a"));
+        assert_eq!(last_entry("a@x.com, "), (9, ""));
+        assert_eq!(last_entry("\"Berger, M"), (0, "\"Berger, M"));
     }
 
     #[test]

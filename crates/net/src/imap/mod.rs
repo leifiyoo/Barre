@@ -8,7 +8,9 @@ mod idle;
 mod login;
 mod utf7;
 
+pub(crate) use command::reason;
 pub use login::connect;
+pub(crate) use login::{oauth_answer, plain_answer};
 
 use std::time::Duration;
 

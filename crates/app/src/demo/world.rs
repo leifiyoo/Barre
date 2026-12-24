@@ -1,7 +1,7 @@
 use async_channel::Sender;
 use barre_core::protocol::{
     Account, AccountId, AccountState, Command, Event, Flag, FolderId, KeepOffline, MessageId,
-    Notice, Role, Settings, View,
+    Notice, Role, Settings, Ticket, View,
 };
 use barre_core::secrecy::{ExposeSecret, SecretString};
 
@@ -25,6 +25,10 @@ pub struct World {
     passphrase: Option<SecretString>,
     /// Where the last moved messages were. `None` for one that was new.
     pub(super) undo: Vec<(MessageId, Option<FolderId>)>,
+    /// The draft of the composer that saved last.
+    pub(super) writing: Option<(Ticket, MessageId)>,
+    /// The mail that undo would stop.
+    pub(super) undo_sent: Option<Ticket>,
 }
 
 impl World {
@@ -70,6 +74,8 @@ impl World {
             settings: Settings::default(),
             passphrase: None,
             undo: Vec::new(),
+            writing: None,
+            undo_sent: None,
         }
     }
 
@@ -81,10 +87,8 @@ impl World {
             DemoState::Offline => self.emit(Event::Notice(Notice::Offline)),
             DemoState::SendFailed => {
                 if let Some((id, _)) = self.mails.iter().find(|(_, mail)| mail.folder == OUTBOX) {
-                    self.emit(Event::Notice(Notice::SendFailed {
-                        id: *id,
-                        reason: "The server refused the address nils@example.com.".into(),
-                    }));
+                    let reason = "The server refused the address nils@example.com.";
+                    self.emit(Event::Failures(vec![(*id, reason.into())]));
                 }
             }
             _ => {}
@@ -102,6 +106,7 @@ impl World {
                 let rows = self.find_words(&words);
                 self.emit(Event::Found(words, rows));
             }
+            Command::Suggest(words) => self.suggest(words),
             Command::LoadImages(id) => self.send_images(id, true),
             Command::Set { ids, flag, on } => {
                 self.change(&ids, |mail| match flag {
@@ -183,7 +188,13 @@ impl World {
 
     /// Reports accounts, folders and the current view again.
     pub(super) fn refresh(&self) {
-        self.emit(Event::Accounts(self.accounts.clone()));
+        let mut accounts = self.accounts.clone();
+        for account in &mut accounts {
+            let mut all = self.mails.iter();
+            let waits = all.any(|(_, mail)| mail.folder == OUTBOX && account.id == ICLOUD);
+            account.only_here = waits.into();
+        }
+        self.emit(Event::Accounts(accounts));
         for account in &self.accounts {
             self.emit(Event::Folders(account.id, self.folders(account.id)));
         }
@@ -219,6 +230,7 @@ impl World {
         }
         if !moved.is_empty() {
             self.undo = moved;
+            self.undo_sent = None;
             self.emit(Event::Undoable {
                 what: done.into(),
                 sent: None,
@@ -241,6 +253,9 @@ impl World {
                 None => self.mails.retain(|(other, _)| *other != id),
             }
         }
+        if let Some(ticket) = self.undo_sent.take() {
+            self.emit(Event::Notice(Notice::TakenBack(ticket)));
+        }
         self.refresh();
     }
 
@@ -254,6 +269,7 @@ impl World {
             signature: String::new(),
             aliases: Vec::new(),
             keep_offline: KeepOffline::Year,
+            only_here: 0,
             notify: true,
             state: AccountState::Ready,
         });

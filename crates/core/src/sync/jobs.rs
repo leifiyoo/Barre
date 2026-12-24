@@ -1,5 +1,6 @@
 use barre_net::{MailSession, NetError};
 use tokio::sync::oneshot;
+use tokio::time::Instant;
 
 use super::{Mailbox, SyncError};
 use crate::protocol::MessageId;
@@ -12,6 +13,8 @@ pub enum Job {
     Fetch(MessageId, oneshot::Sender<()>),
     /// Look for changes in all folders now.
     SyncNow,
+    /// The user changed something, and the server should know.
+    Push,
 }
 
 impl<S: MailSession> Mailbox<S> {
@@ -27,6 +30,10 @@ impl<S: MailSession> Mailbox<S> {
     pub async fn serve(&mut self, job: Job) -> Result<bool, SyncError> {
         match job {
             Job::SyncNow => Ok(true),
+            Job::Push => {
+                self.push_at = Some(Instant::now());
+                Ok(false)
+            }
             // Another message was opened meanwhile.
             Job::Fetch(_, done) if done.is_closed() => Ok(false),
             Job::Fetch(id, done) => {

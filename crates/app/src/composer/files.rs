@@ -59,6 +59,7 @@ impl Composer {
                     Ok(files) => {
                         this.files_changed = true;
                         this.files.extend(files);
+                        this.save_soon(cx);
                         this.error = None;
                     }
                     Err(error) => this.error = Some(error),
@@ -123,6 +124,7 @@ impl Composer {
                             .small()
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.remove_file(place);
+                                this.save_soon(cx);
                                 cx.notify();
                             })),
                     )

@@ -1,18 +1,15 @@
-use barre_mime::{Address, Headers};
+use barre_mime::Headers;
 use barre_net::Flags;
 use rusqlite::{OptionalExtension, Transaction, params};
 use sha2::{Digest, Sha256};
 
 use super::accounts::to_json;
+use super::line::{date_of, line_of};
 use super::people::{add_contacts, has_contacts};
 use super::threads::thread_of;
+use super::waiting::apply_waiting;
 use super::{Store, StoreError};
 use crate::protocol::{FolderId, MessageId, Role};
-
-/// Strangers choose these texts, so each has an end.
-const LONGEST_SUBJECT: usize = 1_000;
-pub(super) const LONGEST_NAME: usize = 200;
-const LONGEST_ADDRESS: usize = 320;
 
 /// A message in a folder, as far as its headers tell.
 #[derive(Debug, Clone)]
@@ -20,6 +17,9 @@ pub struct NewMessage {
     pub uid: u32,
     pub flags: Flags,
     pub key: MessageKey,
+    /// Its headers and size, without the time of arrival. `None` if Barre wrote
+    /// it and no server has it yet.
+    pub content: Option<MessageKey>,
     pub headers: Headers,
     /// When the server got it, in seconds since 1970.
     pub received: i64,
@@ -45,6 +45,18 @@ impl Store {
             let (known, key) = find(&step, account, folder, message.uid, message.key)?;
             let id = match known {
                 Some(id) => id,
+                None if let Some(id) = expected(&step, folder, message)? => {
+                    step.prepare_cached(
+                        "UPDATE message SET key = ?2, content = ?3, size = ?4 WHERE id = ?1",
+                    )?
+                    .execute(params![
+                        id,
+                        key,
+                        message.content,
+                        message.size
+                    ])?;
+                    id
+                }
                 None => {
                     let id = insert(&step, account, message, &key)?;
                     new.push(MessageId(id));
@@ -56,6 +68,7 @@ impl Store {
                 add_contacts(&step, id, &message.headers)?;
             }
         }
+        apply_waiting(&step, folder)?;
         step.commit()?;
         Ok(new)
     }
@@ -79,15 +92,16 @@ impl Store {
                 None => unknown.push(*uid),
             }
         }
+        apply_waiting(&step, folder)?;
         step.commit()?;
         Ok(unknown)
     }
 
     /// In ascending order.
     pub fn uids(&self, folder: FolderId) -> Result<Vec<u32>, StoreError> {
-        let mut all = self
-            .db
-            .prepare_cached("SELECT uid FROM placement WHERE folder = ?1 ORDER BY uid")?;
+        let mut all = self.db.prepare_cached(
+            "SELECT uid FROM placement WHERE folder = ?1 AND uid > 0 ORDER BY uid",
+        )?;
         let all = all.query_map([folder.0], |row| row.get(0))?;
         Ok(all.collect::<Result<_, _>>()?)
     }
@@ -118,6 +132,7 @@ impl Store {
                     flags.deleted
                 ])?;
         }
+        apply_waiting(&step, folder)?;
         step.commit()?;
         Ok(changed > 0)
     }
@@ -148,7 +163,7 @@ fn find(
         return Ok((None, key));
     };
     let mut twin = step.prepare_cached(
-        "SELECT 1 FROM placement WHERE message = ?1 AND folder = ?2 AND uid <> ?3",
+        "SELECT 1 FROM placement WHERE message = ?1 AND folder = ?2 AND uid > 0 AND uid <> ?3",
     )?;
     if !twin.exists(params![id, folder.0, uid])? {
         return Ok((Some(id), key));
@@ -162,6 +177,37 @@ fn find(
     Ok((by_key(step, account, &own)?, own))
 }
 
+/// The message that Barre moved or wrote into this folder, if this is the one.
+/// The server can give it another time of arrival.
+///
+/// The `Message-ID` alone says nothing, because everyone who got the mail can
+/// send another one with it. It counts only for a mail of our own that is not
+/// on the server yet: its id is random and nobody has seen it.
+fn expected(
+    step: &Transaction<'_>,
+    folder: FolderId,
+    message: &NewMessage,
+) -> Result<Option<i64>, StoreError> {
+    let mut one = step.prepare_cached(
+        "SELECT m.id FROM placement p JOIN message m ON m.id = p.message
+        WHERE p.folder = ?1 AND p.uid < 0
+            AND (m.content = ?2 OR (m.content IS NULL AND m.message_id = ?3
+                AND EXISTS (SELECT 1 FROM written WHERE message = m.id)))
+            AND NOT EXISTS (SELECT 1 FROM action a WHERE a.message = m.id AND a.doing = 0
+                AND (a.target = ?1 OR (a.folder = ?1 AND a.kind = 'Append')))
+        LIMIT 2",
+    )?;
+    let asked = params![folder.0, message.content, message.headers.message_id];
+    let found: Vec<i64> = one
+        .query_map(asked, |row| row.get(0))?
+        .collect::<Result<_, _>>()?;
+    // Of two, nobody knows which one it is.
+    Ok(match found.as_slice() {
+        [one] => Some(*one),
+        _ => None,
+    })
+}
+
 fn by_key(
     step: &Transaction<'_>,
     account: i64,
@@ -173,7 +219,7 @@ fn by_key(
         .optional()?)
 }
 
-fn insert(
+pub(super) fn insert(
     step: &Transaction<'_>,
     account: i64,
     new: &NewMessage,
@@ -183,8 +229,9 @@ fn insert(
     let (name, address, subject) = line_of(headers);
     step.prepare_cached(
         "INSERT INTO message(
-            account, key, thread, message_id, from_name, from_address, subject, date, size
-        ) VALUES (?1, ?2, 0, ?3, ?4, ?5, ?6, ?7, ?8)",
+            account, key, thread, message_id, from_name, from_address, subject, date, size,
+            content
+        ) VALUES (?1, ?2, 0, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
     )?
     .execute(params![
         account,
@@ -194,7 +241,8 @@ fn insert(
         address,
         subject,
         date_of(headers.date, new.received),
-        new.size
+        new.size,
+        new.content
     ])?;
     let id = step.last_insert_rowid();
     let thread = thread_of(step, account, id, headers, new.gmail_thread)?;
@@ -207,16 +255,6 @@ fn insert(
     Ok(id)
 }
 
-/// What the list shows: name, address and subject.
-pub(super) fn line_of(headers: &Headers) -> (String, String, String) {
-    let from = headers.from.first();
-    (
-        start(from.map_or("", Address::label), LONGEST_NAME),
-        from.map_or(String::new(), |from| address_key(&from.email)),
-        start(&headers.subject, LONGEST_SUBJECT),
-    )
-}
-
 fn put(
     step: &Transaction<'_>,
     folder: FolderId,
@@ -224,6 +262,9 @@ fn put(
     message: i64,
     flags: Flags,
 ) -> Result<(), StoreError> {
+    // The server confirms what Barre did.
+    step.prepare_cached("DELETE FROM placement WHERE folder = ?1 AND message = ?2 AND uid < 0")?
+        .execute([folder.0, message])?;
     step.prepare_cached(
         "INSERT OR REPLACE INTO placement(
             folder, uid, message, date, seen, flagged, answered, draft, deleted
@@ -240,41 +281,4 @@ fn put(
         flags.deleted
     ])?;
     Ok(())
-}
-
-/// Two ways to write one address compare as equal.
-pub(super) fn address_key(address: &str) -> String {
-    start(address.trim(), LONGEST_ADDRESS).to_lowercase()
-}
-
-pub(super) fn start(text: &str, most: usize) -> String {
-    text.chars().take(most).collect()
-}
-
-/// The sender chooses the date in the mail, so a mail could sit on top of the
-/// list for years. The time of arrival counts then. It is wrong only for mail
-/// that was copied from another provider, and there the date is much older.
-fn date_of(written: Option<i64>, received: i64) -> i64 {
-    const WEEK: i64 = 7 * 24 * 60 * 60;
-    match written {
-        Some(written) if received <= 0 || written < received - WEEK => written,
-        _ => received,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_mail_from_the_future_does_not_stay_on_top() {
-        let now = 1_800_000_000;
-        assert_eq!(date_of(Some(now + 90_000), now), now);
-        assert_eq!(date_of(Some(now - 60), now), now);
-        assert_eq!(date_of(None, now), now);
-        // Copied from another provider.
-        assert_eq!(date_of(Some(now - 90_000_000), now), now - 90_000_000);
-        // A server without dates.
-        assert_eq!(date_of(Some(now), 0), now);
-    }
 }

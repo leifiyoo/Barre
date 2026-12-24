@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use barre_core::mime::{Bitmap, Block, ImageRef, Message};
+use barre_core::mime::{Address, Bitmap, Block, ImageRef, Message};
 use barre_core::protocol::{AccountId, Event, Folder, MessageId, Opened, Role, Row, View};
 
 use super::fixtures::{Mail, folder, folders, plain_text};
@@ -27,6 +27,23 @@ impl World {
             .collect();
         rows.sort_by_key(|row| (-row.date, row.id));
         rows
+    }
+
+    pub(super) fn suggest(&self, words: String) {
+        let start = words.trim().to_lowercase();
+        let mut people: Vec<Address> = Vec::new();
+        for (_, mail) in &self.mails {
+            for person in &mail.message.headers.from {
+                let name = person.label().to_lowercase();
+                let fits = person.email.starts_with(&start)
+                    || name.split_whitespace().any(|part| part.starts_with(&start));
+                let known = people.iter().any(|known| known.email == person.email);
+                if fits && !known && people.len() < 5 {
+                    people.push(person.clone());
+                }
+            }
+        }
+        self.emit(Event::Suggested(words, people));
     }
 
     /// The newest messages with these words, whatever the list shows.

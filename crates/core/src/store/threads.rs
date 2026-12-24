@@ -4,7 +4,7 @@ use barre_mime::Headers;
 use rusqlite::{OptionalExtension, Transaction, params};
 
 use super::StoreError;
-use super::messages::start;
+use super::line::start;
 
 /// A long discussion has some dozens. More only cost time.
 const MOST_REFERENCES: usize = 100;

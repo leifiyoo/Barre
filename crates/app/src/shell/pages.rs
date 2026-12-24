@@ -160,7 +160,7 @@ impl Shell {
     /// The engine has locked. Drops everything that shows or holds mail.
     pub(super) fn cover(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         window.close_all_dialogs(cx);
-        self.writing = None;
+        self.put_away_composer(cx);
         self.sending.clear();
         self.answer_later = None;
         self.hide_undo(cx);
