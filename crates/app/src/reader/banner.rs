@@ -45,14 +45,14 @@ impl ReaderPane {
         let row = || {
             h_flex()
                 .w_full()
-                .min_h(look.size(40.0))
+                .min_h(look.size(36.0))
                 // The button goes below the text where both do not fit.
                 .flex_wrap()
                 .pl_3()
                 .pr_1p5()
                 .py_1p5()
                 .gap_2()
-                .rounded(px(12.0))
+                .rounded(px(8.0))
                 .bg(look.hover)
                 .text_size(look.text())
         };

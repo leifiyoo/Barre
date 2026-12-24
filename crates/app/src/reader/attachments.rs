@@ -68,7 +68,7 @@ impl ReaderPane {
         let (icon, color) = if risky {
             (IconName::Warning, look.negative)
         } else {
-            (IconName::File, look.ink_secondary)
+            (IconName::Paperclip, look.ink_secondary)
         };
         let detail = if risky {
             format!("Program, {}", size_label(file.size))
@@ -95,12 +95,13 @@ impl ReaderPane {
                 }
             }))
             .w_full()
-            .h(look.size(40.0))
+            .h(look.size(36.0))
             .pl_3()
             .pr_1p5()
             .gap_2()
-            .rounded(px(12.0))
-            .bg(look.hover)
+            .rounded(px(8.0))
+            .border_1()
+            .border_color(look.hairline)
             .text_size(look.text())
             .child(
                 Icon::new(icon)

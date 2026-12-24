@@ -27,7 +27,7 @@ use crate::keys;
 use crate::model::Model;
 use crate::motion;
 use crate::theme::ActiveLook;
-use crate::ui::primary_button;
+use crate::ui::plain_button;
 
 /// Longer lines are hard to follow.
 pub const TEXT_WIDTH: f32 = 680.0;
@@ -131,6 +131,18 @@ impl ReaderPane {
     }
 }
 
+fn answers(draft: bool) -> impl IntoElement {
+    let reply = plain_button("reply", if draft { "Edit" } else { "Reply" })
+        .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Reply), cx));
+    let forward = plain_button("forward", "Forward")
+        .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Forward), cx));
+    h_flex()
+        .pt_2()
+        .gap_2()
+        .child(reply)
+        .when(!draft, |row| row.child(forward))
+}
+
 impl Render for ReaderPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let Some(opened) = self.model.read(cx).opened.clone() else {
@@ -145,7 +157,7 @@ impl Render for ReaderPane {
             .w_full()
             .max_w(cx.look().size(width))
             .px_6()
-            .pt_3()
+            .pt_6()
             .pb_8()
             .gap_4()
             .child(self.subject(&opened, cx))
@@ -157,13 +169,7 @@ impl Render for ReaderPane {
                 None => text.child(self.body(&opened, window, cx)),
             })
             .children(self.attachments(&opened, cx))
-            .child(h_flex().pt_2().child(
-                primary_button("reply", if opened.draft { "Edit" } else { "Reply" }).on_click(
-                    |_, window, cx| {
-                        window.dispatch_action(Box::new(keys::Reply), cx);
-                    },
-                ),
-            ))
+            .child(answers(opened.draft))
             .children(self.newer(cx));
         v_flex()
             .size_full()

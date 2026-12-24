@@ -10,7 +10,7 @@ use jiff::tz::TimeZone;
 use super::ReaderPane;
 use crate::list::{now, one_line, short_date};
 use crate::theme::ActiveLook;
-use crate::ui::{avatar, by_keyboard};
+use crate::ui::by_keyboard;
 
 /// Lines above the open message. With more, it would start further down than
 /// the eye does.
@@ -112,7 +112,7 @@ impl ReaderPane {
             .debug_selector(move || format!("folded-{}", id.0))
             .w_full()
             .min_w_0()
-            .h(look.size(36.0))
+            .h(look.size(32.0))
             .px_2()
             .gap_2p5()
             .rounded(px(8.0))
@@ -125,7 +125,6 @@ impl ReaderPane {
                     cx.notify();
                 });
             }))
-            .child(avatar(&row.address, look.size(24.0), cx))
             .child(
                 div()
                     .flex_none()

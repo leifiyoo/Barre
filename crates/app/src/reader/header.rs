@@ -6,13 +6,13 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::menu::{DropdownMenu, PopupMenuItem};
-use gpui_component::{Icon, Sizable, h_flex, v_flex};
+use gpui_component::{Icon, h_flex, v_flex};
 use jiff::tz::TimeZone;
 
 use super::ReaderPane;
 use super::leaving::leave_list;
 use crate::keys;
-use crate::layout::{Panes, panes, reader_is_wide};
+use crate::layout::{BAR, Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
 use crate::model::Design;
 use crate::theme::{ActiveLook, IconName};
@@ -47,42 +47,44 @@ impl ReaderPane {
         let look = *cx.look();
         let alone = panes(window, cx) == Panes::One;
         let kept = !self.shows_file(cx);
+        let flagged = self
+            .model
+            .read(cx)
+            .open_line()
+            .is_some_and(|row| row.flagged);
+        let button = |id, icon, name, action: fn() -> Box<dyn gpui::Action>| {
+            icon_button(id, icon, name)
+                .on_click(move |_, window, cx| window.dispatch_action(action(), cx))
+        };
+        let (flag, name) = match flagged {
+            true => (IconName::FlagFill, "Remove flag"),
+            false => (IconName::Flag, "Flag"),
+        };
         h_flex()
-            .h(look.size(52.0))
+            .h(look.size(BAR))
             .flex_none()
-            .px_4()
+            .px_3()
             .gap_1()
+            .border_b_1()
+            .border_color(look.hairline)
             .when(alone, |bar| {
-                bar.child(
-                    icon_button("back", IconName::Back, "Back to the list")
-                        .small()
-                        .on_click(|_, window, cx| {
-                            window.dispatch_action(Box::new(keys::Close), cx)
-                        }),
-                )
+                bar.child(button("back", IconName::Back, "Back to the list", || {
+                    Box::new(keys::Close)
+                }))
+            })
+            .when(kept, |bar| {
+                bar.child(button("archive", IconName::Archive, "Archive", || {
+                    Box::new(keys::Archive)
+                }))
+                .child(button("delete", IconName::Trash, "Delete", || {
+                    Box::new(keys::Delete)
+                }))
+                .child(button("flag", flag, name, || Box::new(keys::ToggleFlag)))
             })
             .child(div().flex_1())
-            .when(kept, |bar| {
-                bar.child(
-                    icon_button("archive", IconName::Archive, "Archive")
-                        .small()
-                        .on_click(|_, window, cx| {
-                            window.dispatch_action(Box::new(keys::Archive), cx)
-                        }),
-                )
-                .child(
-                    icon_button("delete", IconName::Trash, "Delete")
-                        .small()
-                        .on_click(|_, window, cx| {
-                            window.dispatch_action(Box::new(keys::Delete), cx)
-                        }),
-                )
-            })
-            .child(
-                icon_button("reply-top", IconName::Reply, "Reply")
-                    .small()
-                    .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Reply), cx)),
-            )
+            .child(button("reply-top", IconName::Reply, "Reply", || {
+                Box::new(keys::Reply)
+            }))
             .child(self.more(opened, cx))
     }
 
@@ -90,7 +92,6 @@ impl ReaderPane {
         let model = self.model.read(cx);
         let open = model.open;
         let row = model.open_line();
-        let flagged = row.is_some_and(|row| row.flagged);
         let unread = row.is_some_and(|row| row.unread);
         let list = opened.message.headers.unsubscribe.clone();
         let sender = opened
@@ -108,9 +109,9 @@ impl ReaderPane {
         let as_text = model.as_text;
         let designed = !matches!(model.design, Design::None);
         let model = self.model.clone();
-        icon_button("more", IconName::More, "More")
-            .small()
-            .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, _| {
+        icon_button("more", IconName::More, "More").dropdown_menu_with_anchor(
+            Anchor::TopRight,
+            move |menu, _, _| {
                 let send = |command: Command| {
                     let model = model.clone();
                     move |_: &gpui::ClickEvent, _: &mut Window, cx: &mut gpui::App| {
@@ -156,11 +157,6 @@ impl ReaderPane {
                 menu = menu
                     .separator()
                     .menu_with_icon(
-                        if flagged { "Remove flag" } else { "Flag" },
-                        Icon::new(IconName::Flag),
-                        Box::new(keys::ToggleFlag),
-                    )
-                    .menu_with_icon(
                         if unread {
                             "Mark as read"
                         } else {
@@ -188,7 +184,8 @@ impl ReaderPane {
                     );
                 }
                 menu
-            })
+            },
+        )
     }
 
     pub(super) fn subject(&self, opened: &Opened, cx: &Context<Self>) -> impl IntoElement + use<> {
