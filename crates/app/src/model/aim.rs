@@ -87,6 +87,16 @@ impl Model {
             true => self.selection.shift_click(id, &self.rows),
             false => self.selection.ctrl_click(id),
         }
+        self.close_unmarked();
+    }
+
+    pub fn mark_all(&mut self) {
+        self.selection.all(&self.rows);
+        self.close_unmarked();
+    }
+
+    /// What is on screen must be among what the next key acts on.
+    fn close_unmarked(&mut self) {
         let line = self.open.and_then(|open| self.line_of(open));
         if self.open.is_some() && !line.is_some_and(|line| self.selection.contains(line.id)) {
             self.close();

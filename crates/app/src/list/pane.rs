@@ -148,8 +148,7 @@ impl ListPane {
 
     pub fn mark_all(&mut self, cx: &mut Context<Self>) {
         self.model.update(cx, |model, cx| {
-            let rows = model.rows.clone();
-            model.selection.all(&rows);
+            model.mark_all();
             cx.notify();
         });
     }

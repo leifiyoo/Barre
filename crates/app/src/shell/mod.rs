@@ -7,6 +7,8 @@ mod asks;
 mod broken;
 mod compose;
 mod events;
+#[cfg(test)]
+mod mark_tests;
 mod notices;
 mod overlay;
 mod pages;
@@ -159,10 +161,14 @@ impl Shell {
         shell
     }
 
+    fn reading(&self, cx: &Context<Self>) -> bool {
+        self.model.read(cx).open.is_some() || self.writing.is_some()
+    }
+
     fn mail(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let look = *cx.look();
         let panes = panes(window, cx);
-        let reading = self.model.read(cx).open.is_some() || self.writing.is_some();
+        let reading = self.reading(cx);
         let list = div()
             .h_full()
             .bg(look.canvas)
@@ -240,14 +246,14 @@ impl Render for Shell {
             }))
             .on_action(cx.listener(|this, _: &keys::Next, _, cx| this.step(true, cx)))
             .on_action(cx.listener(|this, _: &keys::Previous, _, cx| this.step(false, cx)))
-            .on_action(cx.listener(|this, _: &keys::MarkNext, _, cx| {
-                this.list.update(cx, |list, cx| list.extend(true, cx));
+            .on_action(cx.listener(|this, _: &keys::MarkNext, window, cx| {
+                this.mark(window, cx, |list, cx| list.extend(true, cx));
             }))
-            .on_action(cx.listener(|this, _: &keys::MarkPrevious, _, cx| {
-                this.list.update(cx, |list, cx| list.extend(false, cx));
+            .on_action(cx.listener(|this, _: &keys::MarkPrevious, window, cx| {
+                this.mark(window, cx, |list, cx| list.extend(false, cx));
             }))
-            .on_action(cx.listener(|this, _: &keys::MarkAll, _, cx| {
-                this.list.update(cx, |list, cx| list.mark_all(cx));
+            .on_action(cx.listener(|this, _: &keys::MarkAll, window, cx| {
+                this.mark(window, cx, |list, cx| list.mark_all(cx));
             }))
             .on_action(cx.listener(|this, _: &keys::SearchMail, window, cx| {
                 this.list
