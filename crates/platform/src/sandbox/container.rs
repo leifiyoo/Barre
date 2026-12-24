@@ -1,5 +1,7 @@
+use std::collections::BTreeSet;
 use std::ffi::c_void;
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
 
 use windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, HLOCAL, LocalFree};
 use windows::Win32::Security::Authorization::{
@@ -17,6 +19,11 @@ use windows::core::{HSTRING, PWSTR, Result};
 /// `FILE_GENERIC_READ | FILE_GENERIC_EXECUTE`
 const READ_AND_RUN: u32 = 0x0012_00A9;
 
+/// The names that this process registered. Windows takes a registration apart and
+/// builds it again even if the name is there. Two at once fail, and so does a
+/// program that starts in between.
+static REGISTERED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+
 /// The identity of the sandbox.
 pub struct Container(PSID);
 
@@ -25,17 +32,29 @@ impl Container {
     /// the name for this user. That also makes an empty folder in
     /// `AppData\Local\Packages`, the only one that the container may write to.
     pub fn new(name: &str) -> Result<Self> {
-        let name = HSTRING::from(name);
+        let mut registered = REGISTERED.lock().unwrap_or_else(PoisonError::into_inner);
+        if registered.contains(name) {
+            return Self::known(&HSTRING::from(name));
+        }
+        let made = Self::register(&HSTRING::from(name))?;
+        registered.insert(name.to_owned());
+        Ok(made)
+    }
+
+    fn register(name: &HSTRING) -> Result<Self> {
         let about = windows::core::w!("Reads messages without access to anything else");
         // SAFETY: All strings are valid for the time of the call.
-        let made = unsafe { CreateAppContainerProfile(&name, &name, about, None) };
+        let made = unsafe { CreateAppContainerProfile(name, name, about, None) };
         match made {
-            Err(error) if error.code() == ERROR_ALREADY_EXISTS.into() => {
-                // SAFETY: As above.
-                unsafe { DeriveAppContainerSidFromAppContainerName(&name) }.map(Self)
-            }
+            Err(error) if error.code() == ERROR_ALREADY_EXISTS.into() => Self::known(name),
             made => made.map(Self),
         }
+    }
+
+    /// Only computes the identity from the name.
+    fn known(name: &HSTRING) -> Result<Self> {
+        // SAFETY: The string is valid for the time of the call.
+        unsafe { DeriveAppContainerSidFromAppContainerName(name) }.map(Self)
     }
 
     pub fn sid(&self) -> PSID {
@@ -103,6 +122,8 @@ impl Drop for Container {
 
 /// Removes the name and its folder for this user, if they are there.
 pub fn forget(name: &str) -> Result<()> {
+    let mut registered = REGISTERED.lock().unwrap_or_else(PoisonError::into_inner);
+    registered.remove(name);
     // SAFETY: The string is valid for the time of the call.
     unsafe { DeleteAppContainerProfile(&HSTRING::from(name)) }
 }
@@ -120,6 +141,22 @@ impl Drop for Local {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The first sync reads many mails at once, each in a process of its own.
+    #[test]
+    fn many_can_ask_for_the_container_at_once() {
+        let name = format!("Barre.TestMany{}", std::process::id());
+        let failed: Vec<_> = std::thread::scope(|scope| {
+            let ask = || (0..10).filter_map(|_| Container::new(&name).err());
+            let threads: Vec<_> = (0..8)
+                .map(|_| scope.spawn(move || ask().collect::<Vec<_>>()))
+                .collect();
+            let failed = threads.into_iter().flat_map(|one| one.join().unwrap());
+            failed.collect()
+        });
+        forget(&name).unwrap();
+        assert!(failed.is_empty(), "{} failed: {failed:?}", failed.len());
+    }
 
     #[test]
     fn a_forgotten_container_leaves_no_folder() {
