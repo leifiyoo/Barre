@@ -1,0 +1,98 @@
+//! What the uninstaller calls before it deletes the program.
+
+use std::path::Path;
+use std::{fs, io};
+
+use barre_core::engine::delete_all_data;
+use barre_core::secrets::{SecretStore, SystemSecrets};
+use barre_core::update;
+use barre_platform::{instance, mail_app, notify, sandbox};
+
+use crate::places;
+use crate::shell::APP_ID;
+
+/// Takes Barre out of Windows. The mail stays unless `with_data` is set, so that
+/// a later installation finds it. The error is a sentence for the user.
+pub fn uninstall(with_data: bool) -> Result<(), String> {
+    // Two at once would write what the other one deletes.
+    let instance::Start::First(_alone) = instance::start("Barre", "", |_| {}) else {
+        return Err("Barre is still running. Close it first.".into());
+    };
+    // The data first: if that fails, the user can start Barre and try again.
+    let data = places::places().ok_or("Windows does not name a folder for its data.")?;
+    delete_copies(&data.data)?;
+    if with_data {
+        delete_data(&data.data, &SystemSecrets::new())?;
+    }
+    let left = [
+        mail_app::unregister().is_err().then_some("the mail app"),
+        notify::forget(APP_ID)
+            .is_err()
+            .then_some("the notifications"),
+        (!sandbox::forget_container()).then_some("the sandbox"),
+    ];
+    let left: Vec<_> = left.into_iter().flatten().collect();
+    match left.as_slice() {
+        [] => Ok(()),
+        left => Err(format!("Windows kept the entry of {}.", left.join(", "))),
+    }
+}
+
+/// Installers, and attachments that lie there unencrypted after a crash. No later
+/// start would delete them.
+fn delete_copies(data: &Path) -> Result<(), String> {
+    for name in ["update", "open"] {
+        update::clear(&data.join(name)).map_err(failed)?;
+    }
+    Ok(())
+}
+
+fn failed(error: io::Error) -> String {
+    format!("A folder of Barre could not be deleted: {error}")
+}
+
+fn delete_data(data: &Path, secrets: &dyn SecretStore) -> Result<(), String> {
+    delete_all_data(data, secrets)?;
+    // The engine deletes only a log that it writes itself.
+    update::clear(&data.join("log")).map_err(failed)?;
+    match fs::remove_dir(data) {
+        // Files of somebody else stay.
+        Err(error) if error.kind() == io::ErrorKind::DirectoryNotEmpty => Ok(()),
+        Err(error) if error.kind() != io::ErrorKind::NotFound => Err(failed(error)),
+        _ => Ok(()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use barre_core::secrets::MemorySecrets;
+
+    use super::*;
+
+    #[test]
+    fn only_what_barre_wrote_is_deleted() {
+        let folder = tempfile::tempdir().unwrap();
+        let data = folder.path().join("Barre");
+        let secrets = MemorySecrets::default();
+        for with_other in [false, true] {
+            for name in ["mail", "update", "log", "open"] {
+                fs::create_dir_all(data.join(name)).unwrap();
+            }
+            fs::write(data.join("mail.db"), "x").unwrap();
+            fs::write(data.join("update/a.exe"), "x").unwrap();
+            secrets.set("database-key", &[1; 32]).unwrap();
+            if with_other {
+                fs::write(data.join("notes.txt"), "mine").unwrap();
+            }
+            delete_copies(&data).unwrap();
+            assert!(!data.join("open").exists() && !data.join("update").exists());
+            assert!(data.join("mail.db").exists() && data.join("log").exists());
+            delete_data(&data, &secrets).unwrap();
+            assert!(secrets.get("database-key").unwrap().is_none());
+            assert_eq!(data.exists(), with_other);
+        }
+        assert_eq!(fs::read_dir(&data).unwrap().count(), 1);
+        // Nothing was ever stored.
+        delete_data(&folder.path().join("missing"), &secrets).unwrap();
+    }
+}

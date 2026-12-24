@@ -105,7 +105,7 @@ Defaults are the safe choice.
 | Privacy | remote images (Ask), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
 | Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
 | Shortcuts | list of all shortcuts |
-| About | version, check for updates (asked on first run), licenses, open log folder |
+| About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder |
 
 ## Command search
 

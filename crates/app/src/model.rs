@@ -13,6 +13,7 @@ use gpui::RenderImage;
 
 use crate::composer::Unsaved;
 use crate::list::{Selection, one_line};
+use crate::updates::Update;
 
 mod accounts;
 mod aim;
@@ -69,6 +70,9 @@ pub struct Model {
     pub locked: bool,
     pub unlock_failed: Option<UnlockFailed>,
     pub unsaved: Unsaved,
+    /// This build can look for a newer version.
+    pub updates: bool,
+    pub update: Update,
 }
 
 /// Why the lock screen is still there.
@@ -111,6 +115,8 @@ impl Model {
             locked: false,
             unlock_failed: None,
             unsaved: Unsaved::default(),
+            updates: false,
+            update: Update::None,
         }
     }
 

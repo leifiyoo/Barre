@@ -22,7 +22,7 @@ mod tls;
 
 pub use autoconfig::{Discovered, Found, UserName, discover};
 pub use error::NetError;
-pub use http::{Http, Web};
+pub use http::{Download, Http, Web};
 pub use imap::{ImapSession, connect};
 pub use oauth::{OAuthError, OAuthProvider, Service, Tokens, authorize, refresh, revoke};
 pub use server::{Login, Security, Server};

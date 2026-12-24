@@ -10,7 +10,7 @@ use super::Shell;
 use super::pages::Page;
 
 /// Never change it: Windows keeps the choices of the user under this name.
-const APP_ID: &str = "Barre.Mail";
+pub const APP_ID: &str = "Barre.Mail";
 
 pub struct Notices {
     /// `None` for invented mail and once the window closes.

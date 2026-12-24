@@ -214,7 +214,8 @@ impl Setup {
     }
 
     fn after_passphrase(&mut self, cx: &mut Context<Self>) {
-        if self.model.read(cx).settings.check_updates.is_some() {
+        let model = self.model.read(cx);
+        if !model.updates || model.settings.check_updates.is_some() {
             cx.emit(SetupDone);
             return;
         }

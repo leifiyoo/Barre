@@ -33,7 +33,7 @@ mod vaults;
 mod view;
 
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -56,6 +56,11 @@ pub struct Places {
     pub data: PathBuf,
     /// `barre-worker.exe`.
     pub worker: PathBuf,
+}
+
+/// Without an engine, for the uninstaller. The error is a sentence.
+pub fn delete_all_data(data: &Path, secrets: &dyn SecretStore) -> Result<(), String> {
+    vaults::delete_all(data, secrets).map_err(|error| error.to_string())
 }
 
 /// The real engine. Dropping it ends every task and closes the database.

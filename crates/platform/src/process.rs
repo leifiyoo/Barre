@@ -7,7 +7,8 @@ use windows::Win32::System::ErrorReporting::{WER_FAULT_REPORTING, WerSetFlags};
 use windows::Win32::System::LibraryLoader::{
     LOAD_LIBRARY_SEARCH_DEFAULT_DIRS, SetDefaultDllDirectories, SetDllDirectoryW,
 };
-use windows::core::w;
+use windows::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
+use windows::core::{HSTRING, w};
 
 /// `WER_FAULT_REPORTING_FLAG_NOHEAP`, which the `windows` crate leaves out.
 const WITHOUT_HEAP: WER_FAULT_REPORTING = WER_FAULT_REPORTING(1);
@@ -34,4 +35,12 @@ pub fn disable_crash_dumps() -> bool {
     // If another Windows reports it all the same, then without the heap.
     // SAFETY: it only changes a setting of this process.
     unsafe { WerSetFlags(WITHOUT_HEAP) }.is_ok()
+}
+
+/// Shows a sentence in a small window of Windows and waits until it is closed. For
+/// the time when Barre has no window of its own.
+pub fn tell(title: &str, text: &str) {
+    let (title, text) = (HSTRING::from(title), HSTRING::from(text));
+    // SAFETY: both strings live until the call returns.
+    unsafe { MessageBoxW(None, &text, &title, MB_OK | MB_ICONERROR) };
 }

@@ -15,6 +15,7 @@ mod pages;
 #[cfg(test)]
 pub mod tests;
 mod undo;
+mod update;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -41,8 +42,10 @@ use crate::reader::ReaderPane;
 use crate::sidebar;
 use crate::theme::ActiveLook;
 use compose::Writing;
+pub use notices::APP_ID;
 use notices::Notices;
 use pages::Page;
+use update::Updates;
 
 pub struct Shell {
     model: Entity<Model>,
@@ -77,6 +80,7 @@ pub struct Shell {
     /// Hides the undo pill after a while.
     undo_timer: Option<Task<()>>,
     notices: Notices,
+    updates: Updates,
     /// What Windows wants opened, until mail is on screen.
     asked: Option<Ask>,
     _asks: Task<()>,
@@ -105,6 +109,8 @@ impl Shell {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         let model = cx.new(|_| Model::new(engine.clone(), !args.demo));
+        let updates = Updates::new(&args, cx);
+        model.update(cx, |model, _| model.updates = updates.possible());
         let (notices, clicks) = Notices::start(!args.demo && !cfg!(test));
         let shell = Self {
             list: cx.new(|cx| ListPane::new(model.clone(), focus.clone(), cx)),
@@ -126,6 +132,7 @@ impl Shell {
             search: None,
             undo_timer: None,
             notices,
+            updates,
             asked: None,
             _asks: Self::wait_for_asks(asks, window, cx),
             _clicks: Self::wait_for_clicks(clicks, window, cx),
@@ -152,13 +159,16 @@ impl Shell {
         let this = cx.entity().downgrade();
         window.on_window_should_close(cx, move |_, cx| {
             // Fails only when the window is gone already.
-            let _ = this.update(cx, |this, cx| {
-                this.keep_writing(cx);
-                this.notices.end();
-            });
+            let _ = this.update(cx, |this, cx| this.leave(cx));
             true
         });
         shell
+    }
+
+    /// The window is about to close.
+    fn leave(&mut self, cx: &mut Context<Self>) {
+        self.keep_writing(cx);
+        self.notices.end();
     }
 
     fn reading(&self, cx: &Context<Self>) -> bool {
@@ -260,6 +270,8 @@ impl Render for Shell {
                     .update(cx, |list, cx| list.start_search(window, cx));
             }))
             .on_action(cx.listener(Self::on_toggle_sidebar))
+            .on_action(cx.listener(Self::on_show_update))
+            .on_action(cx.listener(Self::on_install_update))
             .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
             .children(self.error_pill(cx))

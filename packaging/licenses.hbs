@@ -1,0 +1,13 @@
+Barre is made with the work of many others. These are the libraries inside it and
+their licenses. The source of each is at the address behind its name.
+{{#each licenses}}
+
+================================================================================
+{{{name}}}
+
+{{#each used_by}}
+- {{crate.name}} {{crate.version}}  https://crates.io/crates/{{crate.name}}/{{crate.version}}
+{{/each}}
+
+{{{text}}}
+{{/each}}

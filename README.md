@@ -9,6 +9,11 @@ accounts. It needs a client of your own, see
 [the setup](docs/google-login.md). `--demo` shows invented mail. Not audited, and
 version 1 will have no end-to-end encryption.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/mail-dark.png">
+  <img alt="Barre with an open message, showing invented mail" src="docs/images/mail-light.png">
+</picture>
+
 - Your mail stays on your computer and at your provider. No Barre server, no
   telemetry.
 - Mail, passwords and tokens are stored encrypted. The key is in the system
@@ -23,6 +28,7 @@ version 1 will have no end-to-end encryption.
 - [Security](docs/security.md)
 - [UI](docs/design.md)
 - [Privacy](docs/privacy.md)
+- [Releasing](docs/release.md)
 - [Google and Microsoft sign-in setup](docs/google-login.md)
 - [Contributing with agents](AGENTS.md)
 

@@ -246,6 +246,14 @@ pub fn log_folder(cx: &App) -> Option<AnyElement> {
     Some(row("Log folder", open, cx).into_any_element())
 }
 
+/// `None` if Barre was not installed.
+pub fn libraries(cx: &App) -> Option<AnyElement> {
+    let file = places::licenses()?;
+    let open =
+        pill_button("libraries", "Open").on_click(move |_, _, cx| cx.open_with_system(&file));
+    Some(row("Licenses of the libraries", open, cx).into_any_element())
+}
+
 pub fn licenses(cx: &App) -> AnyElement {
     let show = pill_button("licenses", "Show").on_click(|_, window, cx| {
         window.open_dialog(cx, |dialog, _, cx| {

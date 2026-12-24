@@ -29,7 +29,9 @@ Barre connects only to:
 - while adding an account with a domain that Barre does not know: that domain
   and `autoconfig.thunderbird.net`, also if they redirect. They get the domain,
   not the address.
-- the update server, if checks are on
+- the update server, if checks are on: at the start and once a day. It learns the
+  IP address and that this is Barre, nothing else. It may send Barre on to another
+  server, at most 3 times and only over HTTPS. GitHub does that for each file.
 - what you click: a link, "Load images", "Unsubscribe"
 - servers with images, for senders you trust or if you always load images
 
@@ -167,6 +169,15 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
 
 - `Cargo.lock` is committed. CI runs `cargo deny` and `cargo audit`.
 - Parsers that see mail or server data are fuzzed.
-- Releases and updates are signed.
+- A release is a list and an installer. The list names version, file and SHA-256,
+  and a minisign key signs it. Barre checks the signature before it reads the
+  list, takes only a higher version, and deletes an installer with another
+  checksum. The public key is part of the program. The secret one is never in the
+  repository or in CI.
+- Barre downloads and starts an installer only after a click.
+- The installer needs no administrator rights. It writes new files beside the old
+  ones and swaps each in one step. If the second swap fails, the first is undone.
+- Uninstalling removes the entries in Windows and the sandbox. It asks whether to
+  delete the mail as well. Unencrypted copies of attachments are always deleted.
 - Before a public release: an independent security review. Until then the
   README says Barre is not audited.

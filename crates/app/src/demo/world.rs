@@ -77,7 +77,10 @@ impl World {
             mails: (1..).map(MessageId).zip(list).collect(),
             view: View::AllInboxes,
             open: None,
-            settings: Settings::default(),
+            settings: Settings {
+                check_updates: (state == DemoState::Update).then_some(true),
+                ..Settings::default()
+            },
             passphrase: None,
             wrong: 0,
             undo: Vec::new(),
