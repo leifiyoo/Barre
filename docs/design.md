@@ -65,8 +65,9 @@ One question per step, centered, 400 wide.
 2. By provider:
    - Gmail: "Sign in with Google". Below it, quiet: "Use an app password".
    - Outlook: "Sign in with Microsoft".
-   - iCloud, Yahoo, AOL, Fastmail, GMX, WEB.DE: password field, quiet link "Create app password"
-     that opens the provider's page.
+   - iCloud, Yahoo, AOL, Fastmail: password field, quiet link "Create app
+     password" that opens the provider's page.
+   - GMX, WEB.DE: password field and "Server settings".
    - Other: password field. "Server settings" opens host, port, security and
      user name. It also opens by itself if Barre finds no servers. Below it, who
      is asked for them.

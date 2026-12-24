@@ -100,6 +100,9 @@ impl Setup {
                 },
             ));
             parts.push(open.into_any_element());
+            if self.provider != Provider::Other {
+                return parts;
+            }
             let domain = self.address.read(cx).value();
             let domain = domain.rsplit('@').next().unwrap_or_default().trim();
             let who = format!(
