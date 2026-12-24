@@ -1,5 +1,6 @@
 //! Small files from the web, such as the server names of a provider.
 
+use std::io::{self, Write};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -12,12 +13,21 @@ const LARGEST: u64 = 256 * 1024;
 /// For everything together, redirects as well.
 const PATIENCE: Duration = Duration::from_secs(8);
 const REDIRECTS: u32 = 3;
+/// 50 MB at 1 Mbit/s.
+const DOWNLOAD_PATIENCE: Duration = Duration::from_secs(10 * 60);
 const SIGN_IN_PATIENCE: Duration = Duration::from_secs(20);
 
 /// Gets a file from the web. Tests answer from memory.
 pub trait Http: Send + Sync {
     /// `None` if there is no such file, or if it cannot be had safely.
     fn get(&self, url: &str) -> Option<Vec<u8>>;
+}
+
+/// Gets large files as well.
+pub trait Download: Http {
+    /// Writes a large file to `to`. False if it did not arrive whole or has more
+    /// than `most` bytes. Then `to` holds a part of it.
+    fn save(&self, url: &str, to: &mut dyn Write, most: u64) -> bool;
 }
 
 /// Over HTTPS only, also after a redirect, and with the certificates of the
@@ -73,6 +83,18 @@ impl Http for Web {
         let mut answer = self.0.get(url).call().ok()?;
         let body = answer.body_mut().with_config().limit(LARGEST);
         body.read_to_vec().ok()
+    }
+}
+
+impl Download for Web {
+    fn save(&self, url: &str, to: &mut dyn Write, most: u64) -> bool {
+        let request = self.0.get(url).config();
+        let request = request.timeout_global(Some(DOWNLOAD_PATIENCE)).build();
+        let Ok(mut answer) = request.call() else {
+            return false;
+        };
+        let body = answer.body_mut().with_config().limit(most);
+        io::copy(&mut body.reader(), to).is_ok()
     }
 }
 
@@ -215,6 +237,27 @@ mod tests {
         ] {
             let (web, port, _) = serve(answer).await;
             assert_eq!(get(web, format!("https://127.0.0.1:{port}/a")).await, None);
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_large_file_is_saved_only_whole() {
+        let whole = "a".repeat(400 * 1024);
+        let cut_off = "HTTP/1.1 200 OK\r\nContent-Length: 9\r\nConnection: close\r\n\r\nhalf";
+        let missing = "HTTP/1.1 404 Not Found\r\nContent-Length: 1\r\n\r\nx";
+        for (answer, most, arrives) in [
+            (file(&whole), 400 * 1024, true),
+            (file(&whole), 400 * 1024 - 1, false),
+            (cut_off.to_owned(), 100, false),
+            (missing.to_owned(), 100, false),
+        ] {
+            let (web, port, _) = serve(move |_, _| answer.clone()).await;
+            let url = format!("https://127.0.0.1:{port}/a");
+            let saved = tokio::task::spawn_blocking(move || {
+                let mut to = Vec::new();
+                web.save(&url, &mut to, most).then_some(to.len())
+            });
+            assert_eq!(saved.await.unwrap(), arrives.then_some(whole.len()));
         }
     }
 
