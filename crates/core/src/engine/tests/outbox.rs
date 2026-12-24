@@ -450,3 +450,14 @@ fn a_mail_goes_out_as_soon_as_the_network_is_back() {
     // Not after the half minute that it had to wait.
     until("sent", || setup.sent().len() == 1);
 }
+
+/// iCloud wants the name before the @ here and the whole address there.
+#[test]
+fn each_server_gets_the_name_that_it_wants() {
+    let setup = Setup::with_user(1, Some("me"));
+    let run = setup.ready();
+    run.engine.send(Command::Send(Ticket(1), mail("Visit")));
+    until("sent", || setup.sent().len() == 1);
+    assert_eq!(setup.to.users.lock().unwrap()[0], "me");
+    assert_eq!(setup.to.outbox.lock().unwrap().users, ["mia-login"]);
+}

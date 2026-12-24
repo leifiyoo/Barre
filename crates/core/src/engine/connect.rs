@@ -65,10 +65,11 @@ pub(super) fn server(address: &ServerAddress, settings: &Settings) -> Server {
     }
 }
 
-impl From<StoredLogin> for Login {
-    fn from(login: StoredLogin) -> Self {
-        match login {
-            StoredLogin::Password { user, password } => Self::Password { user, password },
-        }
+/// With the name that this server wants, if that is not the usual one.
+pub(super) fn login_at(address: &ServerAddress, login: &StoredLogin) -> Login {
+    let StoredLogin::Password { user, password } = login;
+    Login::Password {
+        user: address.user.as_ref().unwrap_or(user).clone(),
+        password: password.clone(),
     }
 }

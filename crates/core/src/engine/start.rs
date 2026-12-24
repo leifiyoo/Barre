@@ -1,10 +1,9 @@
 //! Starts and stops what runs for each account: the sync and the outbox.
 
 use async_channel::{bounded, unbounded};
-use barre_net::Login;
 
 use super::account::Runner;
-use super::connect::{Connect, server};
+use super::connect::{Connect, login_at, server};
 use super::outbox::{Outbox, copy_at};
 use super::report::Report;
 use super::restart::keep_running;
@@ -48,13 +47,12 @@ impl<C: Connect> Core<C> {
             self.problems.insert(id, AccountState::SignInExpired);
             return;
         };
-        let login: Login = login.into();
         let (jobs, orders) = unbounded();
         let (outbox, wake) = bounded(1);
         let sender = Outbox {
             id,
             server: server(&servers.smtp, &self.settings),
-            login: login.clone(),
+            login: login_at(&servers.smtp, &login),
             copy: copy_at(&servers.smtp.host),
             vault: self.vault.clone(),
             connect: self.connect.clone(),
@@ -75,7 +73,7 @@ impl<C: Connect> Core<C> {
             id,
             run,
             server: server(&servers.imap, &self.settings),
-            login,
+            login: login_at(&servers.imap, &login),
             since: offline_since(account.keep_offline, now()),
             vault: self.vault.clone(),
             connect: self.connect.clone(),

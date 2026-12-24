@@ -47,6 +47,7 @@ struct Outbox {
     keeps: bool,
     /// How long it takes until it wants the text, and until it answers.
     slow: [Duration; 2],
+    users: Vec<String>,
 }
 
 /// Counts the connections that are open.
@@ -79,13 +80,16 @@ impl Connect for ToFake {
     async fn smtp(
         &self,
         _: &Server,
-        _: &Login,
+        login: &Login,
         from: &str,
         to: &[String],
         raw: &[u8],
         begin: impl Future<Output = bool> + Send,
     ) -> Result<(), SendError> {
         assert_eq!(from, "me@example.com");
+        if let Login::Password { user, .. } = login {
+            self.outbox.lock().unwrap().users.push(user.clone());
+        }
         let [before, after] = self.outbox.lock().unwrap().slow;
         tokio::time::sleep(before).await;
         assert!(begin.await);
@@ -114,6 +118,11 @@ struct Setup {
 impl Setup {
     /// One account with a mailbox that holds `count` mails.
     fn new(count: u32) -> Self {
+        Self::with_user(count, None)
+    }
+
+    /// The incoming server wants another name than the outgoing one.
+    fn with_user(count: u32, imap_user: Option<&str>) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let secrets = Arc::new(MemorySecrets::default());
         let (mut store, _) = Store::open_with_keyring(&database(dir.path()), &*secrets).unwrap();
@@ -126,7 +135,10 @@ impl Setup {
         let new = NewStoredAccount {
             address: "me@example.com".into(),
             servers: Servers {
-                imap: server.clone(),
+                imap: ServerAddress {
+                    user: imap_user.map(ToOwned::to_owned),
+                    ..server.clone()
+                },
                 smtp: server,
             },
             login: StoredLogin::Password {
