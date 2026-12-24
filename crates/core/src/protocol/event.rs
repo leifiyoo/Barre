@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use barre_mime::{Address, Bitmap, Message};
@@ -46,6 +47,8 @@ pub enum Event {
     Settings(Box<Settings>),
     /// The sign-in page of a service. The user continues there.
     OpenBrowser(String),
+    /// An attachment that the user wants to see. It is no program.
+    OpenFile(PathBuf),
     Locked,
     /// With the right passphrase.
     Unlocked,

@@ -1,5 +1,6 @@
 mod accounts;
 mod adding;
+mod attachments;
 mod browser;
 mod changes;
 mod conversations;

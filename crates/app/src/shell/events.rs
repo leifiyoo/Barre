@@ -75,6 +75,7 @@ impl Shell {
             Event::Notice(Notice::NotSaved { ticket, reason }) => {
                 self.draft_answered(*ticket, Some(reason), cx);
             }
+            Event::OpenFile(path) if self.lock.is_none() => cx.open_with_system(path),
             Event::OpenBrowser(page) => {
                 if let Page::Setup(setup, _) = &self.page {
                     setup

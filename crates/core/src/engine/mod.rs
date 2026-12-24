@@ -3,6 +3,7 @@
 mod account;
 mod accounts;
 mod add;
+mod attachments;
 mod browser;
 mod changes;
 mod check;
@@ -22,6 +23,7 @@ mod restart;
 mod run;
 mod senders;
 mod start;
+mod taken_out;
 #[cfg(test)]
 mod tests;
 mod tokens;

@@ -39,6 +39,11 @@ pub enum Command {
         part: u32,
         to: PathBuf,
     },
+    /// Answered by `Event::OpenFile`.
+    OpenAttachment {
+        id: MessageId,
+        part: u32,
+    },
     Unsubscribe(MessageId),
     /// Answered by the new account, or by `Notice::NotAdded`.
     AddAccount(NewAccount),

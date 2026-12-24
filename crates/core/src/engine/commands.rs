@@ -49,7 +49,8 @@ impl<C: Connect> Core<C> {
             Command::SetPassphrase(new) => self.set_passphrase(new).await,
             // They end `Core::run`, or there is nothing to do.
             Command::Lock | Command::Unlock(_) | Command::DeleteAllData => {}
-            Command::SaveAttachment { .. } => self.say("Barre cannot do this yet."),
+            Command::SaveAttachment { id, part, to } => self.save_attachment(id, part, to),
+            Command::OpenAttachment { id, part } => self.open_attachment(id, part),
         }
     }
 

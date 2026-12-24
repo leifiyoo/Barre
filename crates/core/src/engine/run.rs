@@ -15,6 +15,7 @@ use super::find::Elsewhere;
 use super::open::MOST_READERS;
 use super::pictures::MOST_FETCHED;
 use super::report::Report;
+use super::taken_out::TakenOut;
 use super::vaults::Opened;
 use crate::log;
 use crate::protocol::{AccountId, AccountState, Command, Event, MessageId, Notice, Settings, View};
@@ -99,6 +100,10 @@ pub(super) struct Core<C> {
     pub wanted: Arc<Notify>,
     /// Mailing lists that are being left.
     pub leaving: JoinSet<()>,
+    /// Attachments that are open in other programs.
+    pub taken_out: Arc<TakenOut>,
+    /// Attachments that are being saved or opened.
+    pub taking_out: JoinSet<()>,
     /// When to show changes, if there are any.
     refresh_at: Option<Instant>,
     /// How long showing them took the last time.
@@ -119,6 +124,7 @@ impl<C: Connect> Core<C> {
             views,
             settings,
             key,
+            taken_out,
         } = opened;
         Self {
             vault,
@@ -152,6 +158,8 @@ impl<C: Connect> Core<C> {
             fetchers: Arc::new(Semaphore::new(MOST_FETCHED)),
             wanted: Arc::default(),
             leaving: JoinSet::new(),
+            taken_out,
+            taking_out: JoinSet::new(),
             refresh_at: None,
             effort: Duration::ZERO,
         }
@@ -206,6 +214,9 @@ impl<C: Connect> Core<C> {
         }
         let sending = std::mem::take(&mut self.sending);
         let (vault, views) = (Arc::downgrade(&self.vault), Arc::downgrade(&self.views));
+        let taken_out = self.taken_out.clone();
+        // Fails only while the runtime ends, and the next start empties it too.
+        let _ = tokio::task::spawn_blocking(move || taken_out.close()).await;
         drop(self);
         let closed = async || {
             while vault.strong_count() + views.strong_count() > 0 {

@@ -66,7 +66,7 @@ impl Running {
         std::thread::sleep(Duration::from_millis(50));
     }
 
-    fn done(&self) -> String {
+    pub(super) fn done(&self) -> String {
         self.wait("news", |event| match event {
             Event::Notice(Notice::Done(news)) => Some(news),
             _ => None,

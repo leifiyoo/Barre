@@ -24,6 +24,9 @@ fn deleting_all_data_leaves_an_empty_barre() {
     run.rows(3);
     let other = setup.dir.path().join("not ours.txt");
     std::fs::write(&other, "keep").unwrap();
+    let taken_out = setup.dir.path().join("open").join("one");
+    std::fs::create_dir_all(&taken_out).unwrap();
+    std::fs::write(taken_out.join("a.txt"), "secret").unwrap();
     let key = setup.secrets.get("database-key").unwrap().unwrap();
     run.engine.send(Command::DeleteAllData);
     let settings = run.wait("new settings", |event| match event {
@@ -36,7 +39,7 @@ fn deleting_all_data_leaves_an_empty_barre() {
     assert_ne!(setup.secrets.get("database-key").unwrap().unwrap(), key);
     let mail = std::fs::read_dir(setup.dir.path().join("mail")).unwrap();
     assert_eq!(mail.count(), 0);
-    assert!(other.exists());
+    assert!(other.exists() && !taken_out.exists());
     drop(run);
     assert!(setup.store().accounts().unwrap().is_empty());
 }

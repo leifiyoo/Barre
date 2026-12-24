@@ -56,7 +56,10 @@ impl<C: Connect> Live<C> {
         loop {
             state = match state {
                 State::Open(mut core) => match core.run(&orders).await {
-                    End::Quit => return,
+                    End::Quit => {
+                        core.taken_out.close();
+                        return;
+                    }
                     End::Lock => {
                         // The window must not wait for a mail on its way.
                         self.emit(Event::Locked);

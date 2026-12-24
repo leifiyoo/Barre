@@ -203,7 +203,11 @@ impl World {
             Command::Unsubscribe(_) => {
                 self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
             }
-            Command::StopAdding | Command::Sync(_) | Command::SaveAttachment { .. } => {}
+            Command::StopAdding | Command::Sync(_) => {}
+            Command::SaveAttachment { .. } | Command::OpenAttachment { .. } => {
+                let empty = "The files in the demo are empty.";
+                self.emit(Event::Notice(Notice::Error(empty.into())));
+            }
         }
     }
 
