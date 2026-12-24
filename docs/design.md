@@ -1,7 +1,8 @@
 # UI design
 
-The look follows [Pond](https://github.com/raphaelsalaja/pond). Details of motion
-and states come from `poise`, layout rules from `product-design-rules`.
+The layout follows [Pond](https://github.com/raphaelsalaja/pond). Type, buttons,
+fields, motion and wording come from `poise`, layout rules from
+`product-design-rules`.
 
 ## Job
 
@@ -28,10 +29,11 @@ boxes and lines.
  [/]                          |                                           |
  [=]                          |     ( Reply to Mia Berger              )  |
                               +-------------------------------------------+
- 52          328                rest, text max 680
+ 52          352                rest, text max 680
 ```
 
-- Hero: the open message.
+- Hero: the open message. While none is open, the number of unread mails, 72 high,
+  with "unread mails" below it. With none left: "All read".
 - The rail has inbox, flagged and sent, at the bottom search and settings.
   A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name.
@@ -105,7 +107,10 @@ a message.
 
 One question per step, centered, 400 wide.
 
-1. "Your email address" and "Continue".
+Each step has the mark, a title and, where it helps, one gray line.
+
+1. "Add your email", "Your mail goes straight from your provider to you." and
+   "Continue".
 2. By provider:
    - Gmail: "Sign in with Google". Below it, quiet: "Use an app password".
    - Outlook: "Sign in with Microsoft".
@@ -124,13 +129,15 @@ One question per step, centered, 400 wide.
      fingerprint.
 3. First account only: "Protect Barre with a passphrase". "Set passphrase" or
    "Not now".
-4. Once: "Look for new versions of Barre?". "Check for updates" or "Not now".
+4. Once: "Keep Barre up to date?". "Check for updates" or "Not now".
 5. The inbox fills while syncing.
 
 ## Settings
 
 Replaces list and mail. Sections on the window, the chosen one on the sheet. The
-value of a row is on the right, without lines between the rows. Changes apply at once. Danger sits at the bottom, alone.
+value of a row is on the right, without lines between the rows. Two or three short
+choices lie side by side, longer ones open a menu. A gray line below the title says
+what the title cannot, for example what loading images tells the sender. Changes apply at once. Danger sits at the bottom, alone.
 Defaults are the safe choice.
 
 | Section | Rows (default) |
@@ -152,7 +159,7 @@ typed.
 
 ## Lock screen
 
-Mark, one passphrase field, "Unlock", quiet: "Forgot passphrase", which deletes
+Mark, "Barre is locked", one passphrase field, "Unlock", quiet: "Forgot passphrase", which deletes
 all data after a question. After several wrong passphrases it counts down the
 seconds until the next try. Nothing about the mail is visible.
 
@@ -194,23 +201,30 @@ seconds until the next try. Nothing about the mail is visible.
 | danger, fills only | `#DC1F2E` | `#DC1F2E` |
 | negative, danger as text | `#CD0021` | `#FC5A5D` |
 
-Neutrals are untinted. Blue marks unread, focus, links and the main action only.
+Neutrals are untinted. Blue marks unread, focus and links only. The main action is
+ink with a label in the color of the canvas, so it is black in light and white in
+dark. Fields and tracks are ink at 6 %. In a contrast theme of Windows they get an
+outline too.
 
 ## Type, shape, space
 
-- Inter, bundled as static files. 400, 500, 600.
-- Lists, folders and buttons 13, small text 12, body 14 with 1.6 line height,
-  subject 24/600.
+- Inter, bundled as static files. 400, 500, 600. Titles use Inter Display 600, the
+  cut for large text. GPUI has no letter spacing, and this cut is already tighter.
+- Lists, folders and buttons 14, small text 13, body and fields 15, body with 1.6
+  line height. Subject and page titles 28, the title of the list 20, headings 16.
 - Space: 4, 8, 12, 16, 24, 32.
-- Rows in the list 56 high, folders 30, the line for an answer 44, bars 52. The
+- Rows in the list 64 high with a picture of 38, folders 34, settings 52, the line
+  for an answer 48, bars 56. The
   sheet is 8 away from the edge of the window.
-- Radius: buttons, fields and folders 8, mails in the list 10, cards and the
-  sheet 12, dialogs 16.
-- Buttons are 28 high, 32 below a field of the same width. The main one is filled
-  with the accent, the others with gray. Icon buttons have nothing until the
+- Radius: buttons full, folders 10, fields, mails in the list, cards and the sheet
+  12, dialogs 16.
+- Buttons are 32 high. Fields and the button below them are 44 high. The main
+  button is filled with ink, the others with gray. Icon buttons have nothing until the
   pointer is over them.
+- Fields are filled and have no outline until they have the focus.
+- What just happened is a small dark pill at the bottom with "Undo".
 - Space separates before a line does. Lines are only in tables, in dialogs and
-  around fields and floating menus, and one above the text of a new mail.
+  around floating menus, and one above the text of a new mail.
 - No gradients, no glass, no shadows except on floating menus.
 
 ## Icons and avatars

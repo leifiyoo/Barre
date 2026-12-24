@@ -135,3 +135,22 @@ them, missed the right click, and disliked the text field and the way to answer.
   sent unseen. That is also why a stored draft shows all of it.
 - **Names.** `Mia Berger <mia@example.com>` without quotation marks, unless the name
   has signs that separate addresses.
+
+## Third round
+
+The owner wanted better elements, texts and fonts, taken from the skill `poise`. The
+layout stayed.
+
+- **Titles.** Inter Display, bundled next to Inter. All text is 1 to 4 larger.
+- **Main action.** Ink instead of blue. Blue was on buttons, switches, unread dots
+  and links at once. Now it says "new" or "link" and nothing else.
+- **Buttons.** Round ends everywhere, one height.
+- **Fields.** Filled, without an outline. A contrast theme of Windows still gets one,
+  because a tint is hard to see there.
+- **Settings.** Short choices lie side by side, so nobody opens a menu for two of
+  them. Four settings got a gray line that says what they do.
+- **Empty sheet.** The number of unread mails, because that is what the user came for.
+- **Texts.** Titles start with what to do. Errors say what is wrong in everyday words.
+
+Left out: `poise` makes a pressed button smaller. GPUI 0.3 cannot scale a button, so
+it gets darker.
