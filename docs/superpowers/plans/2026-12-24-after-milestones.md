@@ -5,21 +5,19 @@ that and a release, in order. Later features come last.
 
 ## Where things stand
 
-- `pond-look` has everything. `main` does not yet: newsletters drawn as sent,
-  attached files in the mail, right click and the new look are only on the
-  branch.
+- `main` has everything.
 - There is no remote. CI has never run.
 - Barre has sent from Gmail to iCloud with real accounts. Why the first test
   mail did not arrive is unexplained.
-- Newsletter and PDF drawing were added after the security review of
-  milestone 9. The history shows no security review of them, and
-  `barre_page::draw` has no fuzz target.
+- An agent reviewed the drawing of newsletters and PDFs. It found no way out of
+  the sandbox and no request nobody asked for. Its eight findings are fixed or
+  written down in `docs/security.md`.
 - Only agents have reviewed the code.
 
 ## 1. Solid ground (no owner needed)
 
 - [x] All checks pass on `pond-look`. Merge it into `main`.
-- [ ] Security review of `crates/page`, the worker and the files and links
+- [x] Security review of `crates/page`, the worker and the files and links
       added since milestone 9, against `docs/security.md`. Fix findings, each
       with its test.
 - [x] A fuzz target for `barre_page::draw`. Run every target for 10 minutes on
@@ -29,7 +27,7 @@ that and a release, in order. Later features come last.
       after the other. Nothing grows: the window stays between 106 and 120 MB
       over 230 opened mails. A newsletter takes 50 ms, a page of a PDF of 45 MB
       150 ms.
-- [ ] Make the documents true: README status, `docs/privacy.md`,
+- [x] Make the documents true: README status, `docs/privacy.md`,
       `docs/security.md`, open boxes in the older plans.
 - [ ] Build the installer from `main`.
 
