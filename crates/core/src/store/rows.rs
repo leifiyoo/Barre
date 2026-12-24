@@ -35,8 +35,8 @@ impl Store {
                     .flatten();
                 role == Some(to_json(&Role::Drafts)?)
             }
-            View::AllInboxes | View::AllSent => false,
-            View::Flagged | View::Outbox | View::Search(_) => true,
+            View::AllInboxes | View::AllSent | View::AllArchived => false,
+            View::AllDrafts | View::Flagged | View::Outbox | View::Search(_) => true,
         };
         let lines = self.lines(view, &[], limit, 0)?;
         if single {
@@ -107,14 +107,23 @@ impl Store {
         const HERE: &str = "SELECT message, date, seen, flagged FROM placement WHERE deleted = 0
             AND message NOT IN (SELECT replaces FROM outgoing WHERE replaces IS NOT NULL)";
         const BY_ROLE: &str = "AND folder IN (SELECT id FROM folder WHERE role = ?3)";
-        let (from, values): (String, Vec<Box<dyn ToSql>>) = match view {
-            View::AllInboxes => (
-                format!("{HERE} {BY_ROLE}"),
-                vec![Box::new(to_json(&Role::Inbox)?)],
-            ),
-            View::AllSent => (
-                format!("{HERE} {BY_ROLE}"),
-                vec![Box::new(to_json(&Role::Sent)?)],
+        type Part = (String, Vec<Box<dyn ToSql>>);
+        let by_role = |role: Role| -> Result<Part, StoreError> {
+            Ok((format!("{HERE} {BY_ROLE}"), vec![Box::new(to_json(&role)?)]))
+        };
+        let (from, values): Part = match view {
+            View::AllInboxes => by_role(Role::Inbox)?,
+            View::AllDrafts => by_role(Role::Drafts)?,
+            View::AllSent => by_role(Role::Sent)?,
+            // Gmail has no archive. There it is all mail without the other folders.
+            View::AllArchived => (
+                format!(
+                    "{HERE} AND folder IN (SELECT id FROM folder WHERE role IN (?3, '\"All\"'))
+                    AND message NOT IN (SELECT message FROM placement WHERE deleted = 0
+                        AND folder IN (SELECT id FROM folder
+                            WHERE role IN ('\"Inbox\"', '\"Sent\"', '\"Drafts\"')))"
+                ),
+                vec![Box::new(to_json(&Role::Archive)?)],
             ),
             // Mail that was thrown away is found only in its folder.
             View::Flagged => (

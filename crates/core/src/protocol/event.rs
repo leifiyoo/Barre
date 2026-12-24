@@ -80,7 +80,9 @@ pub enum Event {
 pub enum View {
     AllInboxes,
     Flagged,
+    AllDrafts,
     AllSent,
+    AllArchived,
     Outbox,
     Folder(FolderId),
     Search(String),

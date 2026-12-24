@@ -70,7 +70,9 @@ impl World {
         match &self.view {
             View::AllInboxes => has_role(Role::Inbox),
             View::Flagged => mail.flagged,
+            View::AllDrafts => has_role(Role::Drafts),
             View::AllSent => has_role(Role::Sent),
+            View::AllArchived => has_role(Role::Archive),
             View::Outbox => mail.folder == OUTBOX,
             View::Folder(folder) => mail.folder == *folder,
             View::Search(words) => has_words(mail, words),

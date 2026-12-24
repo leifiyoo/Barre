@@ -11,7 +11,10 @@ impl World {
         if !self.settings.conversations {
             return rows;
         }
-        let single = matches!(self.view, View::Flagged | View::Outbox | View::Search(_));
+        let single = matches!(
+            self.view,
+            View::AllDrafts | View::Flagged | View::Outbox | View::Search(_)
+        );
         // The long list of the demo has none, and comparing all takes a while.
         if rows.len() > 1000 {
             return rows;

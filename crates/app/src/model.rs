@@ -305,7 +305,9 @@ impl Model {
         match &self.view {
             View::AllInboxes => "All inboxes".into(),
             View::Flagged => "Flagged".into(),
+            View::AllDrafts => "Drafts".into(),
             View::AllSent => "Sent".into(),
+            View::AllArchived => "Archive".into(),
             View::Outbox => "Outbox".into(),
             View::Search(words) => one_line(words),
             View::Folder(id) => self

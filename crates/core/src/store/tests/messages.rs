@@ -335,3 +335,32 @@ fn only_unread_mail_of_accounts_that_want_it_is_announced() {
     store.update_account(&changed).unwrap();
     assert_eq!(store.worth_announcing(&ids).unwrap(), []);
 }
+
+#[test]
+fn the_archive_of_gmail_is_all_mail_without_the_other_folders() {
+    use barre_net::Role;
+    let (_dir, mut store) = store();
+    let account = add(&mut store, "me@example.com");
+    let folders = [
+        remote("INBOX", Some(Role::Inbox)),
+        remote("[Gmail]/All Mail", Some(Role::All)),
+    ];
+    store.set_folders(account, &folders).unwrap();
+    let places = store.places(account).unwrap();
+    let place = |role| {
+        let mut all = places.iter();
+        all.find(|place| place.role == Some(role)).unwrap().id
+    };
+    let (inbox, all) = (
+        place(crate::protocol::Role::Inbox),
+        place(crate::protocol::Role::All),
+    );
+    let both = new(1, "still here");
+    let one = std::slice::from_ref(&both);
+    store.upsert_headers(inbox, one).unwrap();
+    store
+        .upsert_headers(all, &[both, new(2, "archived")])
+        .unwrap();
+    let rows = store.rows(&View::AllArchived, 10, 0).unwrap();
+    assert_eq!(subjects(&rows), ["archived"]);
+}
