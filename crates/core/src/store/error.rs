@@ -22,7 +22,7 @@ pub enum StoreError {
     Secret(#[from] SecretError),
     #[error("The mail database cannot be opened: {0}")]
     Io(#[source] io::Error),
-    #[error("The disk is full. Barre goes on when there is room again.")]
+    #[error("The disk is full. Barre needs more room to store mail.")]
     Full,
     #[error("A stored message is damaged.")]
     FileDamaged,
