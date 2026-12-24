@@ -5,7 +5,7 @@ use barre_mime::{Address, Headers};
 /// Strangers choose these texts, so each has an end.
 const LONGEST_SUBJECT: usize = 1_000;
 pub(super) const LONGEST_NAME: usize = 200;
-const LONGEST_ADDRESS: usize = 320;
+pub(super) const LONGEST_ADDRESS: usize = 320;
 
 /// What the list shows: name, address and subject.
 pub(super) fn line_of(headers: &Headers) -> (String, String, String) {

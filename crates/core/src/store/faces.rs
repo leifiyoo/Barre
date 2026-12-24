@@ -1,7 +1,7 @@
 use barre_mime::{Headers, Verdict};
 use rusqlite::{Connection, OptionalExtension, params};
 
-use super::line::address_key;
+use super::line::{LONGEST_ADDRESS, address_key};
 use super::{Store, StoreError};
 use crate::protocol::{AccountId, MessageId};
 
@@ -94,7 +94,10 @@ pub(super) fn note_proof(
 ) -> Result<bool, StoreError> {
     let passed = headers.filter(|headers| headers.auth.dmarc == Verdict::Pass);
     let address = match passed.map(|headers| headers.from.as_slice()) {
-        Some([only]) => address_key(&only.email),
+        // The list shows a longer one cut off, and it could end like another site.
+        Some([only]) if only.email.trim().chars().count() <= LONGEST_ADDRESS => {
+            address_key(&only.email)
+        }
         _ => String::new(),
     };
     let mut note = db.prepare_cached(
@@ -151,6 +154,11 @@ mod tests {
             "news@shop.example",
             "news@other.example"
         ]))));
+        let cut = format!("{}@shop.example", "a".repeat(LONGEST_ADDRESS - 13));
+        let change = "UPDATE message SET from_address = ?1";
+        store.db.execute(change, [&cut]).unwrap();
+        assert!(proven(Some(&headers(&[&cut]))));
+        assert!(!proven(Some(&headers(&[&format!("{cut}.other.example")]))));
         assert!(!proven(Some(&headers(&[]))));
         assert!(!proven(None));
     }
