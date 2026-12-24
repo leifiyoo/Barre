@@ -222,7 +222,7 @@ impl Shell {
             Kind::Edit => String::new(),
             // Its text can hold more than its picture shows. Nobody may send that
             // without seeing it.
-            _ if matches!(model.design, Design::Drawn(_)) => String::new(),
+            _ if !matches!(model.design, Design::None) => String::new(),
             _ => mail.draft.text.clone(),
         };
         let signature = model

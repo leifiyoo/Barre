@@ -109,3 +109,15 @@ fn an_answer_to_a_drawn_mail_shows_what_it_quotes(cx: &mut TestAppContext) {
     );
     assert!(cx.debug_bounds("original").is_none());
 }
+
+/// The picture comes a moment after the text.
+#[gpui::test]
+fn an_early_answer_shows_what_it_quotes_too(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    open_row(&shell, cx, |row| row.subject == "Train tickets");
+    change(&shell, cx, |model| model.design = Design::Coming);
+    cx.simulate_keystrokes("r");
+    let composer = composer(&shell, cx).unwrap();
+    let shown = composer.read_with(cx, |composer, cx| composer.shown_text(cx));
+    assert!(shown.contains("> The tickets"), "{shown}");
+}
