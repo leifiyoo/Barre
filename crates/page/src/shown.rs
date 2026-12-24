@@ -54,6 +54,7 @@ pub fn hides_all(node: &Node) -> bool {
             | DisplayInside::FlowRoot
             | DisplayInside::Flex
             | DisplayInside::Grid
+            | DisplayInside::Table
             | DisplayInside::TableCell
     );
     let closed = cuts

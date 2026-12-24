@@ -186,6 +186,7 @@ fn hidden_letters_do_not_split_the_name_of_a_host() {
         "font-size:1px",
         "display:none",
         "display:inline-block;width:0;overflow:hidden",
+        "display:inline-table;table-layout:fixed;width:0;height:0;overflow:hidden",
     ] {
         let html = format!(
             "<style>.x{{{style}}}</style><a href='https://evil.example'>paypal<b class=x> - </b>.com</a>"
@@ -229,6 +230,10 @@ fn text_that_lies_over_a_link_is_judged_too() {
     ];
     // These stay in their own place.
     let more = [
+        format!(
+            "<style>a{{grid-area:1/1}}</style><div style='display:grid'>\
+             <b style='display:contents'>paypal.com</b>{link}</div>"
+        ),
         format!(
             "<body style='margin:0;line-height:0'>paypal.com<div style='line-height:1.2'>{link}</div>"
         ),

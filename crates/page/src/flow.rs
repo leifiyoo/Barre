@@ -50,14 +50,18 @@ pub fn straighten(document: &BaseDocument) -> Vec<Fix> {
         ];
         let back = sides.into_iter().filter(|(_, margin)| goes_back(margin));
         fixes.extend(back.map(|(side, _)| (id, side, "0".to_owned())));
+        let inside = style.clone_display().inside();
         if !has_words(document, &node.children) {
             continue;
+        }
+        if inside == DisplayInside::Contents {
+            // Without a box of its own, its text is bare text of the box around it.
+            fixes.push((id, "display", "inline".to_owned()));
         }
         if is_squeezed(&style) {
             fixes.push((id, "line-height", "1".to_owned()));
         }
         // Bare text beside a link in the same cell has no box that could be compared.
-        let inside = style.clone_display().inside();
         if matches!(inside, DisplayInside::Flex | DisplayInside::Grid) {
             fixes.push((id, "display", "block".to_owned()));
         }
