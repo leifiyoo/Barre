@@ -4,7 +4,7 @@
 use std::cmp::Ordering;
 use std::ops::Range;
 
-use barre_core::mime::{PageLetter, PageLine, Place, is_bidi_control};
+use barre_core::mime::{PageLetter, PageLine, Place, is_bidi_control, is_invisible};
 
 /// Before the letter with this number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -173,6 +173,17 @@ pub fn places(lines: &[PageLine], marked: &Marked) -> Vec<Place> {
     places
 }
 
+/// A mail must not put something on the clipboard that nobody saw. In a terminal a
+/// line break would even run what stands before it.
+fn plain(letter: char) -> Option<char> {
+    match letter {
+        _ if is_invisible(letter) || is_bidi_control(letter) => None,
+        '\u{2028}' | '\u{2029}' => Some(' '),
+        _ if letter.is_control() => Some(' '),
+        _ => Some(letter),
+    }
+}
+
 pub fn text(lines: &[PageLine], marked: &Marked) -> String {
     let mut all = String::new();
     let mut before: Option<&PageLine> = None;
@@ -198,7 +209,7 @@ pub fn text(lines: &[PageLine], marked: &Marked) -> String {
         }
         before = Some(line);
         for (text, _) in pieces(line).skip(part.start).take(part.len()) {
-            all.extend(text.chars().filter(|letter| !is_bidi_control(*letter)));
+            all.extend(text.chars().filter_map(plain));
         }
     }
     all
@@ -265,6 +276,17 @@ mod tests {
         assert_eq!(text(&page, &whole), "Größe is fine.\nHours\t12");
         assert_eq!(text(&page, &(spot(1, 2)..spot(2, 1))), "ne.\nH");
         assert_eq!(text(&page, &(spot(1, 2)..spot(1, 2))), "");
+    }
+
+    #[test]
+    fn nothing_invisible_is_copied() {
+        let page = [line(
+            "a\r\u{1b}b\u{200b}\u{202e}c\u{2028}d",
+            0.0,
+            0.0,
+            false,
+        )];
+        assert_eq!(text(&page, &all(&page).unwrap()), "a bc d");
     }
 
     #[test]
