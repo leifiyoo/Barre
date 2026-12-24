@@ -1,0 +1,199 @@
+//! Notifications of Windows.
+
+use std::collections::VecDeque;
+use std::sync::mpsc::{self, Sender};
+use std::thread::{self, JoinHandle};
+
+use windows::Data::Xml::Dom::XmlDocument;
+use windows::Foundation::TypedEventHandler;
+use windows::UI::Notifications::{
+    ToastNotification, ToastNotificationManager, ToastNotifier, ToastTemplateType,
+};
+use windows::core::{HSTRING, h};
+use windows_registry::CURRENT_USER;
+
+/// Windows reports a click only as long as Barre keeps the notification.
+const KEPT: usize = 20;
+
+type Clicked = Box<dyn Fn() + Send>;
+
+pub struct Notice {
+    pub title: String,
+    pub text: String,
+    pub sound: bool,
+    /// Runs on a thread of Windows. It must return quickly and must not panic.
+    pub clicked: Clicked,
+}
+
+enum Order {
+    Show(Notice),
+    Clear,
+}
+
+/// Shows notifications from a thread of its own, because Windows can take a
+/// while. Dropping it takes back all that are still there.
+pub struct Notifier {
+    orders: Option<Sender<Order>>,
+    thread: Option<JoinHandle<()>>,
+}
+
+impl Notifier {
+    /// `id` tells the app apart from others, `name` is what the user reads.
+    pub fn new(id: &str, name: &str) -> Option<Self> {
+        let (id, name) = (id.to_owned(), name.to_owned());
+        let (orders, taken) = mpsc::channel();
+        let thread = thread::Builder::new()
+            .name("notify".into())
+            .spawn(move || {
+                // Without it the user only misses notifications.
+                let Ok(mut desk) = Desk::open(&id, &name) else {
+                    return;
+                };
+                for order in taken {
+                    let _ = match order {
+                        Order::Show(notice) => desk.show(notice),
+                        Order::Clear => desk.clear(),
+                    };
+                }
+                let _ = desk.clear();
+            })
+            .ok()?;
+        Some(Self {
+            orders: Some(orders),
+            thread: Some(thread),
+        })
+    }
+
+    pub fn show(&self, notice: Notice) {
+        self.order(Order::Show(notice));
+    }
+
+    /// Takes back all notifications, also those that Windows collects.
+    pub fn clear(&self) {
+        self.order(Order::Clear);
+    }
+
+    fn order(&self, order: Order) {
+        if let Some(orders) = &self.orders {
+            // Fails if Windows offers no notifications.
+            let _ = orders.send(order);
+        }
+    }
+}
+
+impl Drop for Notifier {
+    fn drop(&mut self) {
+        self.orders = None;
+        if let Some(thread) = self.thread.take() {
+            // A panic there was reported already.
+            let _ = thread.join();
+        }
+    }
+}
+
+struct Desk {
+    id: HSTRING,
+    notifier: ToastNotifier,
+    shown: VecDeque<ToastNotification>,
+}
+
+impl Desk {
+    fn open(id: &str, name: &str) -> windows::core::Result<Self> {
+        // An app without a shortcut in the start menu is known only by this.
+        let key = CURRENT_USER.create(format!("Software\\Classes\\AppUserModelId\\{id}"))?;
+        key.set_string("DisplayName", name)?;
+        let id = HSTRING::from(id);
+        Ok(Self {
+            notifier: ToastNotificationManager::CreateToastNotifierWithId(&id)?,
+            id,
+            shown: VecDeque::new(),
+        })
+    }
+
+    fn show(&mut self, notice: Notice) -> windows::core::Result<()> {
+        let toast = toast(notice)?;
+        self.notifier.Show(&toast)?;
+        self.shown.push_back(toast);
+        if self.shown.len() > KEPT {
+            self.shown.pop_front();
+        }
+        Ok(())
+    }
+
+    fn clear(&mut self) -> windows::core::Result<()> {
+        self.shown.clear();
+        ToastNotificationManager::History()?.ClearWithId(&self.id)
+    }
+}
+
+fn toast(notice: Notice) -> windows::core::Result<ToastNotification> {
+    let toast = ToastNotification::CreateToastNotification(&content(&notice)?)?;
+    let clicked = notice.clicked;
+    toast.Activated(&TypedEventHandler::new(move |_, _| {
+        clicked();
+        Ok(())
+    }))?;
+    Ok(toast)
+}
+
+/// Text goes in as text, so nothing in a subject can become a button or a
+/// picture from the web.
+fn content(notice: &Notice) -> windows::core::Result<XmlDocument> {
+    let xml = ToastNotificationManager::GetTemplateContent(ToastTemplateType::ToastText02)?;
+    let places = xml.GetElementsByTagName(h!("text"))?;
+    for (place, text) in (0..).zip([&notice.title, &notice.text]) {
+        let node = xml.CreateTextNode(&HSTRING::from(text.as_str()))?;
+        places.Item(place)?.AppendChild(&node)?;
+    }
+    if !notice.sound {
+        let audio = xml.CreateElement(h!("audio"))?;
+        audio.SetAttribute(h!("silent"), h!("true"))?;
+        xml.DocumentElement()?.AppendChild(&audio)?;
+    }
+    Ok(xml)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn notice(text: &str, sound: bool) -> Notice {
+        Notice {
+            title: "Mia".into(),
+            text: text.into(),
+            sound,
+            clicked: Box::new(|| {}),
+        }
+    }
+
+    #[test]
+    fn a_subject_stays_text() {
+        let hostile = "</text><image src=\"https://example.com/\"/>&\u{1F469}";
+        let xml = content(&notice(hostile, false)).unwrap();
+        let read = xml.GetElementsByTagName(h!("text")).unwrap();
+        assert_eq!(read.Length().unwrap(), 2);
+        let text = read.Item(1).unwrap().InnerText().unwrap();
+        assert_eq!(text.to_string_lossy(), hostile);
+        let pictures = xml.GetElementsByTagName(h!("image")).unwrap();
+        assert_eq!(pictures.Length().unwrap(), 0);
+        let whole = xml.GetXml().unwrap().to_string_lossy();
+        assert!(whole.contains("silent=\"true\""), "{whole}");
+        let loud = content(&notice("Hi", true)).unwrap();
+        assert!(!loud.GetXml().unwrap().to_string_lossy().contains("audio"));
+    }
+
+    /// Goes straight to the notification centre and is gone at once.
+    #[test]
+    #[ignore = "Windows must offer notifications, and it writes to the registry"]
+    fn windows_takes_it_and_gives_it_back() {
+        let id = "Barre.Test";
+        let mut desk = Desk::open(id, "Barre test").unwrap();
+        let toast = toast(notice("From a test", false)).unwrap();
+        toast.SetSuppressPopup(true).unwrap();
+        desk.notifier.Show(&toast).unwrap();
+        desk.shown.push_back(toast);
+        desk.clear().unwrap();
+        let key = format!("Software\\Classes\\AppUserModelId\\{id}");
+        CURRENT_USER.remove_tree(key).unwrap();
+    }
+}

@@ -2,5 +2,6 @@
 #![cfg(windows)]
 
 pub mod idle;
+pub mod notify;
 pub mod sandbox;
 pub mod session;
