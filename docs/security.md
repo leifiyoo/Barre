@@ -123,7 +123,8 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
 - The HTML part is built from the user's text with everything escaped. Only
   `https`, `http` and `mailto` become links, and never inside quoted or
   forwarded text.
-- Barre does not send a mail again if the server may already have it.
+- Barre does not send a mail again if the server may already have it. It notes
+  that before the server gets the text, so a crash changes nothing.
 
 ### Privacy
 

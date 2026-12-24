@@ -112,7 +112,8 @@ pub struct RemoteHeader {
 pub enum IdleEvent { Changed, TimedOut }
 
 pub async fn connect(server: &Server, login: &Login) -> Result<ImapSession, NetError>;
-pub async fn send(server: &Server, login: &Login, from: &str, to: &[String], raw: &[u8]) -> Result<(), SendError>;
+// `begin` runs before the server gets the text. False stops it.
+pub async fn send(server: &Server, login: &Login, from: &str, to: &[String], raw: &[u8], begin: impl Future<Output = bool>) -> Result<(), SendError>;
 pub fn discover(domain: &str, http: &dyn Http) -> Option<Discovered>;
 pub fn authorize(provider: &OAuthProvider, open: &dyn Fn(&str)) -> Result<Tokens, OAuthError>;
 pub fn refresh(provider: &OAuthProvider, refresh: &SecretString) -> Result<Tokens, OAuthError>;
@@ -129,7 +130,7 @@ pub enum Role { Inbox, Sent, Drafts, Archive, Trash, Spam, All, Flagged }
 pub struct Account {
     pub id: AccountId, pub address: String, pub name: String, pub sender_name: String,
     pub signature: String, pub aliases: Vec<String>, pub keep_offline: KeepOffline,
-    pub notify: bool, pub state: AccountState,
+    pub notify: bool, pub only_here: u32, pub state: AccountState,
 }
 pub enum KeepOffline { Month, Year, Everything }
 pub enum AccountState {
@@ -143,7 +144,8 @@ pub struct Servers { pub imap: ServerAddress, pub smtp: ServerAddress }
 pub struct ServerAddress { pub host: String, pub port: u16, pub start_tls: bool }
 pub enum Notice {
     Offline, Online, Sent(Option<Ticket>),
-    NotSent { ticket: Ticket, reason: String }, UnlockFailed,
+    NotSent { ticket: Ticket, reason: String }, TakenBack(Ticket),
+    Saved(Ticket), NotSaved { ticket: Ticket, reason: String }, UnlockFailed,
     Error(String),
 }
 pub enum View { AllInboxes, Flagged, AllSent, Outbox, Folder(FolderId), Search(String) }
