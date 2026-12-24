@@ -186,3 +186,22 @@ fn spam_takes_one_message_and_leaves_the_rest_of_the_conversation() {
         Some(line.others.len())
     );
 }
+
+#[test]
+fn an_action_on_one_message_means_the_one_on_screen() {
+    let mut model = model(DemoState::Normal);
+    let line = model.rows.iter().find(|row| !row.others.is_empty());
+    let line = line.cloned().unwrap();
+    // It stays in the conversation but leaves the line.
+    let archived = line.others[0];
+    model.send(Command::Archive(vec![archived]));
+    settle(&mut model);
+    model.open(line.id);
+    settle(&mut model);
+    model.turn_to(archived);
+    settle(&mut model);
+    model.toggle(Flag::Flagged, |row| row.flagged);
+    settle(&mut model);
+    let flagged = |id| model.row(id).unwrap().flagged;
+    assert!(flagged(archived) && !flagged(line.id));
+}

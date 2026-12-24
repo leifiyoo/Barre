@@ -68,12 +68,10 @@ impl Model {
 
     /// One message of each line: the open one, or else the newest.
     fn single(&self, lines: &[MessageId]) -> Vec<MessageId> {
-        let one = |id: &MessageId| {
-            let line = self.rows.iter().find(|row| row.id == *id);
-            let open = self.open;
-            open.filter(|open| line.is_some_and(|line| line.others.contains(open)))
-                .unwrap_or(*id)
-        };
+        // The open one can lie in another folder, and then no line knows it.
+        let shown = |id| self.conversation.iter().any(|row| row.id == id);
+        let open = self.open.filter(|open| shown(*open));
+        let one = |id: &MessageId| open.filter(|_| shown(*id)).unwrap_or(*id);
         lines.iter().map(one).collect()
     }
 
