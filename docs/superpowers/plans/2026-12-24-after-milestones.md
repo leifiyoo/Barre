@@ -29,7 +29,9 @@ that and a release, in order. Later features come last.
       150 ms.
 - [x] Make the documents true: README status, `docs/privacy.md`,
       `docs/security.md`, open boxes in the older plans.
-- [ ] Build the installer from `main`.
+- [x] Build the installer from `main`. The first one has no Google client, so
+      Gmail needs an app password in it. The C code in it still names paths of
+      the computer that built it. Remove them before publishing.
 
 ## 2. A week of use (owner)
 
