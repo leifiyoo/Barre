@@ -10,6 +10,7 @@ mod commands;
 mod compose;
 mod connect;
 mod find;
+mod hear;
 mod letter;
 mod listen;
 mod live;
