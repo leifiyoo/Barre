@@ -55,8 +55,9 @@ A test records every connection and fails on any other.
   nothing is stored.
 - A token is shown only to the servers of its own service.
 - Access tokens stay in memory. The refresh token is in the encrypted database.
-- Signing out or removing an account deletes the tokens and revokes them at
-  Google. Microsoft has no address for that. "Delete all data" only deletes them.
+- Signing out or removing an account deletes the tokens and asks Google to
+  revoke them. If that fails, Barre says so, unless it was closed a few seconds
+  later. Microsoft has no address for that. "Delete all data" only deletes them.
 
 ### Storage
 

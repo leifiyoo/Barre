@@ -6,7 +6,7 @@ the steps against Google's console when we build this; its menus change.
 1. Create a project at <https://console.cloud.google.com>.
 2. Google Auth Platform, Branding: app name and support address.
 3. Audience: "External". Press "Publish app" so the status is "In production".
-4. Data access: add the scope `https://mail.google.com/`.
+4. Data access: add the scopes `https://mail.google.com/`, `openid` and `email`.
 5. Clients: create a client of type "Desktop app".
 6. Set the values before building. They are not committed.
 
