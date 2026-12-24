@@ -1,15 +1,17 @@
 use std::path::PathBuf;
 
-use barre_core::mime::{Attachment, Risk, name_risk, safe_file_name};
+use barre_core::mime::{Attachment, Block, ImageRef, Risk, name_risk, safe_file_name};
 use barre_core::protocol::{Command, MessageId, Opened};
 use gpui::{
     Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
     StatefulInteractiveElement, Styled, Window, div, px,
 };
 use gpui_component::button::ButtonVariant;
-use gpui_component::{Icon, Sizable, WindowExt, h_flex};
+use gpui_component::{Icon, Sizable, WindowExt, h_flex, v_flex};
 
 use super::ReaderPane;
+use super::previews::{self, Seen};
+use crate::model::Design;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{by_keyboard, icon_button};
 
@@ -47,6 +49,25 @@ fn icon_of(mime: &str) -> IconName {
     }
 }
 
+/// The pictures of the mail that stand between its words.
+fn parts_in(blocks: &[Block]) -> Vec<u32> {
+    let mut parts = Vec::new();
+    for block in blocks {
+        match block {
+            Block::Image(ImageRef::Inline { part }) => parts.push(*part),
+            Block::Quote(inner) => parts.extend(parts_in(inner)),
+            Block::List { items, .. } => {
+                parts.extend(items.iter().flat_map(|item| parts_in(item)));
+            }
+            Block::Table(rows) => {
+                parts.extend(rows.iter().flatten().flat_map(|cell| parts_in(cell)));
+            }
+            _ => {}
+        }
+    }
+    parts
+}
+
 impl ReaderPane {
     pub(super) fn attachments(
         &self,
@@ -58,19 +79,78 @@ impl ReaderPane {
         if files.is_empty() {
             return None;
         }
-        let rows: Vec<_> = files
-            .iter()
-            .map(|file| self.attachment(id, file, cx))
+        let model = self.model.read(cx);
+        // Pictures that stand in the text are not shown a second time.
+        let in_text = match model.design {
+            Design::None => parts_in(&opened.message.body),
+            _ if model.as_text => parts_in(&opened.message.body),
+            _ => Vec::new(),
+        };
+        let mut pictures = Vec::new();
+        let mut documents = Vec::new();
+        let mut others = Vec::new();
+        for file in files {
+            let seen = (!in_text.contains(&file.part) && !is_program(file))
+                .then(|| previews::seen(model, file));
+            match seen.flatten() {
+                Some(Seen::Picture(picture)) => pictures.push((file, picture)),
+                Some(Seen::Pages(pages, count)) if !pages.is_empty() => {
+                    documents.push((file, pages, count));
+                }
+                Some(Seen::Refused(reason)) => others.push((file, Some(reason))),
+                _ => others.push((file, None)),
+            }
+        }
+        let tiles = pictures.len() > 1;
+        let shown: Vec<_> = pictures
+            .into_iter()
+            .map(|(file, picture)| {
+                v_flex()
+                    .min_w_0()
+                    .gap_1()
+                    .child(self.picture(id, file, &picture, tiles, cx))
+                    .child(self.attachment(id, file, None, cx))
+            })
             .collect();
-        Some(
+        let shown = (!shown.is_empty()).then(|| {
+            div()
+                .w_full()
+                .grid()
+                .grid_cols(if tiles { 2 } else { 1 })
+                .gap_4()
+                .children(shown)
+        });
+        let documents: Vec<_> = documents
+            .into_iter()
+            .map(|(file, pages, count)| {
+                let note = (count > 1).then(|| format!("{count} pages"));
+                v_flex()
+                    .w_full()
+                    .gap_2()
+                    .child(self.attachment(id, file, note, cx))
+                    .child(self.pages(id, file, &pages, count, cx))
+            })
+            .collect();
+        let others: Vec<_> = others
+            .into_iter()
+            .map(|(file, note)| self.attachment(id, file, note, cx))
+            .collect();
+        let others = (!others.is_empty()).then(|| {
             h_flex()
                 .w_full()
                 .flex_wrap()
-                // The names start where the text starts.
-                .mx(px(-8.0))
                 .gap_x_2()
                 .gap_y_1()
-                .children(rows),
+                .children(others)
+        });
+        Some(
+            v_flex()
+                .w_full()
+                .pt_2()
+                .gap_6()
+                .children(others)
+                .children(shown)
+                .children(documents),
         )
     }
 
@@ -78,6 +158,7 @@ impl ReaderPane {
         &self,
         id: MessageId,
         file: &Attachment,
+        note: Option<String>,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let look = *cx.look();
@@ -91,6 +172,10 @@ impl ReaderPane {
             format!("Program, {}", size_label(file.size))
         } else {
             size_label(file.size)
+        };
+        let detail = match note {
+            Some(note) => format!("{detail}, {note}"),
+            None => detail,
         };
         let name = safe_file_name(&file.name);
         let (clicked, part) = (file.clone(), file.part);
@@ -112,6 +197,8 @@ impl ReaderPane {
                 }
             }))
             .max_w_full()
+            // The name starts where the text starts.
+            .ml(px(-8.0))
             .h(look.size(32.0))
             .pl_2()
             .pr_1()
@@ -150,7 +237,7 @@ impl ReaderPane {
     }
 
     /// Asks where to put the file. A program needs a second yes first.
-    fn save(
+    pub(super) fn save(
         &mut self,
         id: MessageId,
         file: &Attachment,

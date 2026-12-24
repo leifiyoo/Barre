@@ -30,7 +30,7 @@ impl Drawing {
 const HIGHEST_PICTURE: f32 = 560.0;
 
 /// The largest width of a picture, and its width for each unit of height.
-fn fit(width: f32, height: f32) -> (f32, f32) {
+pub(super) fn fit(width: f32, height: f32) -> (f32, f32) {
     let ratio = width.max(1.0) / height.max(1.0);
     (width.min(HIGHEST_PICTURE * ratio).max(1.0), ratio)
 }

@@ -10,6 +10,9 @@ mod links;
 mod page;
 #[cfg(test)]
 mod page_tests;
+#[cfg(test)]
+mod preview_tests;
+mod previews;
 mod reply;
 mod spans;
 #[cfg(test)]
