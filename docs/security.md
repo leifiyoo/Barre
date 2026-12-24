@@ -107,7 +107,10 @@ or keyring.
 - It gets two pipes and none of our environment variables. It can still read the
   files of Windows itself.
 - Barre does not trust the answer: its size, the number of its parts and their
-  nesting are limited, and a bitmap must have as many bytes as its size says.
+  nesting are limited, and a bitmap must have as many bytes as its size says. File
+  names and the addresses of links are judged again.
+- The pictures and pages of one mail get 400 MB in the window. What does not fit
+  stays a plain file or an empty frame.
 - If it crashes, that message shows an error and the app keeps running.
 
 `crates/worker/tests/sandbox.rs` and `crates/platform/tests/attack.rs` prove the
@@ -129,7 +132,8 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
 
 - Opening a mail causes no network request.
 - Images load on click, without cookies or referrer. The sender's server then
-  sees your IP address, and Barre says so. For trusted senders they load by
+  sees your IP address, and Barre says so. From a designed mail it can also learn
+  how wide the page is and how sharp the screen. For trusted senders they load by
   themselves, but not from spam or if the check of the sender failed.
 - Requests to addresses from a mail use only HTTPS on port 443, and only public
   IP addresses. This is checked for each connection, also after a redirect.
@@ -138,9 +142,12 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
 - A designed mail, such as a newsletter, is drawn in the sandbox with its own
   colors and layout. Barre gets a picture and the places of the links. The drawing
   loads nothing: it uses only pictures that Barre already has.
-- In such a picture nothing can be moved over a link, and text that can be seen on
-  a link counts for the check below. Some tricks remain, such as letters set
-  far apart. The tooltip of a link always shows its real domain.
+- In such a picture nothing can be moved over a link. The check below reads the
+  letters where they are drawn, so it does not matter from which boxes of the mail
+  they come. A click reaches one link only. Some tricks remain: letters set far
+  apart, and a picture of a name. The tooltip of a link always shows its real domain.
+- The text of a designed mail can hold more than its picture shows. An answer to
+  such a mail shows the quoted text at once.
 - Links show their real domain. A dialog opens first if the text names another
   domain or the domain is a look-alike (punycode).
 - Tracking parameters are stripped. Only `https`, `http` and `mailto` open.

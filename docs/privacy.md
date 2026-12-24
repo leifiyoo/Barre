@@ -8,8 +8,9 @@ passwords, no usage data.
 - An attachment that you open is copied unencrypted into Barre's folder for the
   other program. Barre deletes the copy when it locks or ends.
 - Images in a mail lie on the sender's server. Loading them shows the sender your
-  IP address and that you opened the mail. Barre asks first, unless you trust the
-  sender or chose to always load them.
+  IP address and that you opened the mail, and from a newsletter also how large
+  your window is. Barre asks first, unless you trust the sender or chose to always
+  load them.
 - With Google or Microsoft sign-in, the tokens stay on your computer and are
   used only to read, send and organize your mail. Signing out deletes them.
   Google is told that they no longer count, which also signs out Barre on your
