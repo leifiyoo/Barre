@@ -149,25 +149,33 @@ pub fn delete_everything(model: &Entity<Model>, cx: &App) -> AnyElement {
     let button = pill_button("delete-all", "Delete all data")
         .text_color(cx.look().negative)
         .on_click(move |_, window, cx| {
-            let model = model.clone();
-            window.open_alert_dialog(cx, move |dialog, _, _| {
-                let model = model.clone();
-                dialog
-                    .confirm()
-                    .title("Delete all data?")
-                    .description(
-                        "All accounts, mail and settings are deleted from this computer. \
-                         Drafts that are not on the server yet are lost.",
-                    )
-                    .ok_text("Delete")
-                    .ok_variant(ButtonVariant::Danger)
-                    .on_ok(move |_, _, cx| {
-                        model.read(cx).send(Command::DeleteAllData);
-                        true
-                    })
-            });
+            let text = "All accounts, mail and settings are deleted from this computer. \
+                        Drafts that are not on the server yet are lost.";
+            ask_delete_all(&model, text, window, cx);
         });
     h_flex().pt_10().child(button).into_any_element()
+}
+
+pub fn ask_delete_all(
+    model: &Entity<Model>,
+    text: &'static str,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let model = model.clone();
+    window.open_alert_dialog(cx, move |dialog, _, _| {
+        let model = model.clone();
+        dialog
+            .confirm()
+            .title("Delete all data?")
+            .description(text)
+            .ok_text("Delete")
+            .ok_variant(ButtonVariant::Danger)
+            .on_ok(move |_, _, cx| {
+                model.read(cx).send(Command::DeleteAllData);
+                true
+            })
+    });
 }
 
 pub fn shortcuts(cx: &App) -> AnyElement {

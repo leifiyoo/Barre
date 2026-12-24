@@ -16,6 +16,8 @@ use super::report::Report;
 use super::vaults::Opened;
 use crate::log;
 use crate::protocol::{AccountId, AccountState, Command, Event, MessageId, Notice, Settings, View};
+use crate::secrets::SecretStore;
+use crate::store::DbKey;
 use crate::sync::{Job, SyncError, Vault};
 
 /// Changes that come quickly after each other are shown together.
@@ -44,6 +46,7 @@ impl Drop for Running {
 pub(super) enum End {
     /// The window is gone.
     Quit,
+    Lock,
     DeleteAll,
 }
 
@@ -53,6 +56,8 @@ pub(super) struct Core<C> {
     /// The same database again, for the window. A long write of the sync does
     /// not hold up the list.
     pub views: Arc<Vault>,
+    pub key: Arc<DbKey>,
+    pub secrets: Arc<dyn SecretStore>,
     pub connect: C,
     pub events: Sender<Event>,
     pub reports: Sender<Report>,
@@ -89,15 +94,24 @@ pub(super) struct Core<C> {
 
 impl<C: Connect> Core<C> {
     pub fn new(
-        (vault, views, settings): Opened,
+        opened: Opened,
+        secrets: Arc<dyn SecretStore>,
         connect: C,
         events: Sender<Event>,
         busy: Sender<()>,
     ) -> Self {
         let (reports, heard) = unbounded();
+        let Opened {
+            vault,
+            views,
+            settings,
+            key,
+        } = opened;
         Self {
             vault,
             views,
+            key,
+            secrets,
             connect,
             events,
             reports,
@@ -127,6 +141,10 @@ impl<C: Connect> Core<C> {
     /// Works until something else has to happen with the mail as a whole.
     pub async fn run(&mut self, orders: &Receiver<Command>) -> End {
         self.emit(Event::Settings(Box::new(self.settings.clone())));
+        // The window may know something from before it was locked. Only changes
+        // are reported from here on.
+        self.emit(Event::Notice(Notice::Online));
+        self.emit(Event::Failures(Vec::new()));
         self.refresh().await;
         self.start_all().await;
         self.refresh().await;
@@ -136,6 +154,8 @@ impl<C: Connect> Core<C> {
             tokio::select! {
                 biased;
                 order = orders.recv() => match order {
+                    // Without a passphrase, nothing could open it again.
+                    Ok(Command::Lock) if self.settings.app_lock => return End::Lock,
                     Ok(Command::DeleteAllData) => return End::DeleteAll,
                     Ok(order) => self.handle(order).await,
                     Err(_) => return End::Quit,

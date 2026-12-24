@@ -87,10 +87,10 @@ fn locking_drops_all_mail_and_late_answers_stay_out() {
 
     model.send(Command::Unlock("".into()));
     settle(&mut model);
-    assert!(model.locked && model.unlock_failed);
+    assert!(model.locked && model.unlock_failed.is_some());
     model.send(Command::Unlock("invented".into()));
     settle(&mut model);
-    assert!(!model.locked && !model.unlock_failed && !model.rows.is_empty());
+    assert!(!model.locked && model.unlock_failed.is_none() && !model.rows.is_empty());
 }
 
 #[test]

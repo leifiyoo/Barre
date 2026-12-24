@@ -1,36 +1,55 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use crate::lock::forget_key;
+use crate::lock::{forget_key, is_locked};
 use crate::log;
 use crate::protocol::Settings;
 use crate::sandbox::Reader;
 use crate::secrets::SecretStore;
-use crate::store::{MailFiles, Store, StoreError};
+use crate::store::{DbKey, MailFiles, Store, StoreError};
 use crate::sync::{SyncError, Vault};
 
 const DATABASE: &str = "mail.db";
 const FILES: &str = "mail";
 
-pub type Opened = (Arc<Vault>, Arc<Vault>, Settings);
+/// The mail while it is open.
+pub struct Opened {
+    pub vault: Arc<Vault>,
+    pub views: Arc<Vault>,
+    pub settings: Settings,
+    /// For setting another passphrase.
+    pub key: Arc<DbKey>,
+}
 
 /// Opens the stored mail twice, for the accounts and for the window. The window
-/// does not wait then while an account writes.
+/// does not wait then while an account writes. `key` is there if the user just
+/// unlocked it.
 pub fn vaults(
     data: PathBuf,
     secrets: &dyn SecretStore,
     reader: Arc<dyn Reader>,
+    key: Option<DbKey>,
 ) -> Result<Opened, SyncError> {
     let database = data.join(DATABASE);
-    let (store, key) = Store::open_with_keyring(&database, secrets)?;
+    let (store, key) = match key {
+        Some(key) => (Store::open(&database, &key)?, key),
+        None => Store::open_with_keyring(&database, secrets)?,
+    };
     let files = || MailFiles::new(data.join(FILES), &key);
     let again = Store::open(&database, &key)?;
-    let settings = store.settings()?;
+    let mut settings = store.settings()?;
+    // The keyring knows. The two could differ after Barre ended in between.
+    settings.app_lock = is_locked(secrets).map_err(StoreError::from)?;
     store.forget_tries()?;
     store.interrupt_sending()?;
     let vault = Vault::new(store, files()?, reader.clone());
     let views = Vault::new(again, files()?, reader);
-    Ok((Arc::new(vault), Arc::new(views), settings))
+    Ok(Opened {
+        vault: Arc::new(vault),
+        views: Arc::new(views),
+        settings,
+        key: Arc::new(key),
+    })
 }
 
 /// Deletes the mail, the settings, the key and the log. Nothing else in the

@@ -1,5 +1,8 @@
+use super::outbox::mail;
 use super::*;
-use crate::protocol::{Outgoing, Ticket};
+use crate::lock;
+use crate::lock::tests::secret;
+use crate::protocol::{Outgoing, Ticket, UndoSend};
 
 impl Running {
     fn no_accounts(&self) {
@@ -53,4 +56,148 @@ fn a_database_that_does_not_open_can_be_deleted() {
     });
     run.engine.send(Command::DeleteAllData);
     run.no_accounts();
+}
+
+impl Setup {
+    /// Mail behind a passphrase.
+    fn protected(count: u32) -> Self {
+        let setup = Self::new(count);
+        let key = lock::load_or_create_db_key(&*setup.secrets, true).unwrap();
+        let cost = lock::tests::CHEAP;
+        lock::set_passphrase(&*setup.secrets, &key, &secret("the right one"), cost).unwrap();
+        setup
+    }
+}
+
+impl Running {
+    fn locked(&self) {
+        self.wait("locked", |event| {
+            matches!(event, Event::Locked).then_some(())
+        });
+    }
+
+    fn unlock(&self) {
+        let right = secret("the right one");
+        self.engine.send(Command::Unlock(right));
+        self.wait("unlocked", |event| {
+            // Mail that came first would be dropped by the window.
+            assert!(!matches!(event, Event::Rows(..) | Event::Accounts(_)));
+            matches!(event, Event::Unlocked).then_some(())
+        });
+    }
+}
+
+#[test]
+fn a_passphrase_is_asked_for_at_the_next_start() {
+    let setup = Setup::new(2);
+    let run = setup.start();
+    run.rows(2);
+    let set = Command::SetPassphrase(Some(secret("the right one")));
+    run.engine.send(set);
+    let on = |event| match event {
+        Event::Settings(settings) => Some(settings.app_lock),
+        _ => None,
+    };
+    assert!(run.wait("settings", on));
+    // Only the passphrase itself turns it off.
+    run.engine.send(Command::SetSettings(Box::default()));
+    assert!(run.wait("settings", on));
+    drop(run);
+
+    let run = setup.start();
+    run.locked();
+    run.engine.send(Command::Unlock(secret("wrong")));
+    let wait = run.wait("an answer", |event| match event {
+        Event::Notice(Notice::UnlockFailed { wait }) => Some(wait),
+        _ => None,
+    });
+    assert_eq!(wait, 0);
+    run.unlock();
+    assert!(run.wait("settings", on));
+    run.rows(2);
+    run.engine.send(Command::SetPassphrase(None));
+    assert!(!run.wait("settings", on));
+    drop(run);
+    setup.start().rows(2);
+}
+
+#[test]
+fn locking_closes_the_database_and_ends_every_task() {
+    let setup = Setup::protected(2);
+    let run = setup.start();
+    run.locked();
+    assert_eq!(setup.to.open.load(Ordering::SeqCst), 0);
+    run.unlock();
+    run.rows(2);
+    run.engine.send(Command::Lock);
+    run.locked();
+    // Nothing holds the file any more, so Windows lets it be renamed.
+    let (file, moved) = (database(setup.dir.path()), setup.dir.path().join("moved"));
+    let end = Instant::now() + Duration::from_secs(5);
+    while std::fs::rename(&file, &moved).is_err() {
+        assert!(Instant::now() < end, "the database stays open");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    std::fs::rename(&moved, &file).unwrap();
+    assert_eq!(setup.to.open.load(Ordering::SeqCst), 0);
+
+    // A late command gets nothing out of it.
+    setup.to.fake.deliver("INBOX", raw(3));
+    run.engine.send(Command::Show(View::AllInboxes));
+    run.engine.send(Command::Unlock(secret("wrong")));
+    run.wait("an answer", |event| {
+        assert!(!matches!(event, Event::Rows(..) | Event::Accounts(_)));
+        matches!(event, Event::Notice(Notice::UnlockFailed { .. })).then_some(())
+    });
+    run.unlock();
+    run.rows(3);
+}
+
+#[test]
+fn a_mail_on_its_way_still_goes_out_after_locking() {
+    let setup = Setup::protected(1);
+    setup.to.outbox.lock().unwrap().slow = [Duration::ZERO, Duration::from_millis(400)];
+    let run = setup.start();
+    run.locked();
+    run.unlock();
+    run.engine.send(Command::SetSettings(Box::new(Settings {
+        undo_send: UndoSend::Off,
+        ..Settings::default()
+    })));
+    run.engine.send(Command::Send(Ticket(1), mail("Lunch")));
+    let end = Instant::now() + Duration::from_secs(5);
+    while setup.to.outbox.lock().unwrap().pins.is_empty() {
+        assert!(Instant::now() < end, "nothing is sent");
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    run.engine.send(Command::Lock);
+    run.locked();
+    run.unlock();
+    assert_eq!(setup.to.outbox.lock().unwrap().sent.len(), 1);
+}
+
+#[test]
+fn without_a_passphrase_nothing_locks() {
+    let setup = Setup::new(1);
+    let run = setup.start();
+    run.rows(1);
+    run.engine.send(Command::Lock);
+    setup.to.fake.deliver("INBOX", raw(2));
+    run.wait("a new mail", |event| {
+        assert!(!matches!(event, Event::Locked));
+        matches!(event, Event::Rows(_, rows) if rows.len() == 2).then_some(())
+    });
+}
+
+#[test]
+fn who_forgot_the_passphrase_can_start_over() {
+    let setup = Setup::protected(1);
+    let run = setup.start();
+    run.locked();
+    run.engine.send(Command::DeleteAllData);
+    run.wait("unlocked", |event| {
+        matches!(event, Event::Unlocked).then_some(())
+    });
+    run.no_accounts();
+    assert!(!lock::is_locked(&*setup.secrets).unwrap());
 }

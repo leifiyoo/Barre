@@ -11,7 +11,7 @@ pub use system::SystemSecrets;
 use thiserror::Error;
 
 /// Why a secret could not be read. Each message can be shown as it is.
-#[derive(Debug, Error)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
 pub enum SecretError {
     #[error("The system keyring is not available. Unlock it or sign in again, then retry.")]
     Unavailable,

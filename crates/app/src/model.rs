@@ -54,8 +54,16 @@ pub struct Model {
     /// A sentence to show once.
     pub error: Option<String>,
     pub locked: bool,
-    pub unlock_failed: bool,
+    pub unlock_failed: Option<UnlockFailed>,
     pub unsaved: Unsaved,
+}
+
+/// Why the lock screen is still there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnlockFailed {
+    pub reason: String,
+    /// Seconds until the next try.
+    pub wait: u64,
 }
 
 impl Model {
@@ -84,7 +92,7 @@ impl Model {
             failures: HashMap::new(),
             error: None,
             locked: false,
-            unlock_failed: false,
+            unlock_failed: None,
             unsaved: Unsaved::default(),
         }
     }
@@ -150,7 +158,7 @@ impl Model {
             Event::Locked => self.lock(),
             Event::Unlocked => {
                 self.locked = false;
-                self.unlock_failed = false;
+                self.unlock_failed = None;
                 self.send(Command::Show(self.view.clone()));
             }
             Event::Notice(notice) => self.notice(notice),
@@ -168,7 +176,15 @@ impl Model {
             | Notice::NotAdded(_)
             | Notice::Saved(_)
             | Notice::NotSaved { .. } => {}
-            Notice::UnlockFailed => self.unlock_failed = true,
+            Notice::UnlockFailed { wait } => {
+                self.unlock_failed = Some(UnlockFailed {
+                    reason: "Wrong passphrase.".into(),
+                    wait,
+                });
+            }
+            Notice::CannotUnlock(reason) => {
+                self.unlock_failed = Some(UnlockFailed { reason, wait: 0 });
+            }
             Notice::Error(sentence) => self.error = Some(sentence),
         }
     }

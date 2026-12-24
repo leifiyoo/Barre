@@ -180,7 +180,12 @@ pub enum Notice {
     /// The answer to `AddAccount` or `SignIn`. Nothing was stored.
     NotAdded(NotAdded),
     /// The passphrase was wrong.
-    UnlockFailed,
+    UnlockFailed {
+        /// Seconds until the next try.
+        wait: u64,
+    },
+    /// The passphrase could not be looked at.
+    CannotUnlock(String),
     /// A sentence for the user.
     Error(String),
 }

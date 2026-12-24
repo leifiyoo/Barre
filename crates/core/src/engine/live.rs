@@ -5,17 +5,38 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_channel::{Receiver, Sender};
+use secrecy::SecretString;
 
 use super::connect::Connect;
 use super::run::{Core, End};
 use super::vaults::{self, vaults};
+use crate::lock::{self, UnlockError};
 use crate::log;
 use crate::protocol::{Command, Event, Notice};
 use crate::sandbox::Reader;
-use crate::secrets::SecretStore;
+use crate::secrets::{SecretError, SecretStore};
+use crate::store::{DbKey, StoreError};
 use crate::sync::SyncError;
+use crate::sync::changes::now;
 
 const NOT_OPEN: &str = "The mail on this computer cannot be opened.";
+
+const LOCKED: &str = "Barre is locked.";
+/// How long a mail that is being sent may keep the database open after locking.
+const LAST_MAIL: Duration = Duration::from_secs(60);
+
+enum State<C> {
+    Open(Box<Core<C>>),
+    Locked,
+    /// The database could not be opened. The window heard why.
+    Broken,
+}
+
+/// What opens the mail again.
+enum Way {
+    Unlock(SecretString),
+    DeleteAll,
+}
 
 /// What stays the same while the mail is closed and opened again.
 pub(super) struct Live<C> {
@@ -31,52 +52,92 @@ pub(super) struct Live<C> {
 impl<C: Connect> Live<C> {
     /// Runs until the window is gone.
     pub async fn run(self, orders: Receiver<Command>) {
-        let mut open = self.open().await;
+        let mut state = self.open(None).await;
         loop {
-            let end = match &mut open {
-                Some(core) => core.run(&orders).await,
-                None => self.wait(&orders).await,
-            };
-            match end {
-                End::Quit => return,
-                End::DeleteAll => {
-                    if let Some(core) = open.take() {
-                        core.close(Duration::ZERO).await;
+            state = match state {
+                State::Open(mut core) => match core.run(&orders).await {
+                    End::Quit => return,
+                    End::Lock => {
+                        // The window must not wait for a mail on its way.
+                        self.emit(Event::Locked);
+                        core.close(LAST_MAIL).await;
+                        State::Locked
                     }
-                    open = self.start_over().await;
-                }
+                    End::DeleteAll => {
+                        core.close(Duration::ZERO).await;
+                        self.start_over().await
+                    }
+                },
+                State::Locked => match self.wait(&orders, LOCKED).await {
+                    Some(Way::Unlock(given)) => self.unlock(given).await,
+                    Some(Way::DeleteAll) => {
+                        let state = self.start_over().await;
+                        self.emit(Event::Unlocked);
+                        state
+                    }
+                    None => return,
+                },
+                State::Broken => match self.wait(&orders, NOT_OPEN).await {
+                    Some(Way::DeleteAll) => self.start_over().await,
+                    Some(Way::Unlock(_)) => State::Broken,
+                    None => return,
+                },
             }
         }
     }
 
-    /// `None` if the database cannot be opened. The window hears why.
-    async fn open(&self) -> Option<Core<C>> {
+    /// `key` is there if the user just unlocked it.
+    async fn open(&self, key: Option<DbKey>) -> State<C> {
         let (data, secrets) = (self.data.clone(), self.secrets.clone());
         let reader = self.reader.clone();
-        let opened = tokio::task::spawn_blocking(move || vaults(data, &*secrets, reader));
+        let opened = tokio::task::spawn_blocking(move || vaults(data, &*secrets, reader, key));
         match opened.await.unwrap_or(Err(SyncError::Stopped)) {
-            Ok(opened) => Some(Core::new(
+            Ok(opened) => State::Open(Box::new(Core::new(
                 opened,
+                self.secrets.clone(),
                 self.connect.clone(),
                 self.events.clone(),
                 self.busy.clone(),
-            )),
+            ))),
+            Err(SyncError::Store(StoreError::Secret(SecretError::Locked))) => {
+                self.emit(Event::Locked);
+                State::Locked
+            }
             Err(error) => {
                 self.fail(&error);
-                None
+                State::Broken
             }
         }
     }
 
-    /// Without the database, starting over is all that is left.
-    async fn wait(&self, orders: &Receiver<Command>) -> End {
-        while let Ok(order) = orders.recv().await {
-            match order {
-                Command::DeleteAllData => return End::DeleteAll,
-                other => self.turn_down(&other, NOT_OPEN),
+    /// Until something opens the mail again. `None` if the window is gone.
+    async fn wait(&self, orders: &Receiver<Command>, why: &str) -> Option<Way> {
+        loop {
+            match orders.recv().await.ok()? {
+                Command::Unlock(given) => return Some(Way::Unlock(given)),
+                Command::DeleteAllData => return Some(Way::DeleteAll),
+                other => self.turn_down(&other, why),
             }
         }
-        End::Quit
+    }
+
+    async fn unlock(&self, given: SecretString) -> State<C> {
+        let secrets = self.secrets.clone();
+        let work = move || lock::unlock(&*secrets, &given, now());
+        let wait = match tokio::task::spawn_blocking(work).await {
+            Ok(Ok(key)) => {
+                // First, or the window would drop what comes next.
+                self.emit(Event::Unlocked);
+                return self.open(Some(key)).await;
+            }
+            Ok(Err(UnlockError::Wrong(wait) | UnlockError::TooSoon(wait))) => wait,
+            Ok(Err(UnlockError::Secret(error))) => {
+                return self.cannot_unlock(&StoreError::from(error).into());
+            }
+            Err(_) => return self.cannot_unlock(&SyncError::Stopped),
+        };
+        self.emit(Event::Notice(Notice::UnlockFailed { wait }));
+        State::Locked
     }
 
     /// The window holds on to a mail until it hears what became of it.
@@ -96,14 +157,20 @@ impl<C: Connect> Live<C> {
         self.emit(Event::Notice(notice));
     }
 
-    async fn start_over(&self) -> Option<Core<C>> {
+    fn cannot_unlock(&self, error: &SyncError) -> State<C> {
+        log::note(&log::describe(error));
+        self.emit(Event::Notice(Notice::CannotUnlock(error.to_string())));
+        State::Locked
+    }
+
+    async fn start_over(&self) -> State<C> {
         let (data, secrets) = (self.data.clone(), self.secrets.clone());
         let deleted = tokio::task::spawn_blocking(move || vaults::delete_all(&data, &*secrets));
         match deleted.await.unwrap_or(Err(SyncError::Stopped)) {
-            Ok(()) => self.open().await,
+            Ok(()) => self.open(None).await,
             Err(error) => {
                 self.fail(&error);
-                None
+                State::Broken
             }
         }
     }

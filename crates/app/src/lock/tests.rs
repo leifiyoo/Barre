@@ -1,8 +1,11 @@
+use std::time::Duration;
+
 use barre_core::protocol::Command;
 use barre_core::secrecy::SecretString;
 use gpui::{Entity, TestAppContext, VisualTestContext};
 use gpui_component::WindowExt;
 
+use super::failure;
 use crate::demo::DemoState;
 use crate::shell::Shell;
 use crate::shell::tests::open;
@@ -52,7 +55,9 @@ fn locked_shell_renders_no_mail_text(cx: &mut TestAppContext) {
     assert!(shell.read_with(cx, |shell, _| shell.is_locked()
         && shell.settings().is_none()));
     assert!(!cx.update(|window, cx| window.has_active_dialog(cx)));
-    assert!(shell.read_with(cx, |shell, cx| shell.model().read(cx).unlock_failed));
+    assert!(shell.read_with(cx, |shell, cx| {
+        shell.model().read(cx).unlock_failed.is_some()
+    }));
 
     cx.simulate_input("grüße an alle");
     cx.simulate_keystrokes("enter");
@@ -86,4 +91,76 @@ fn locking_without_a_passphrase_asks_for_one(cx: &mut TestAppContext) {
     assert!(!cx.update(|window, cx| window.has_active_dialog(cx)));
     let locks = shell.read_with(cx, |shell, cx| shell.model().read(cx).settings.app_lock);
     assert!(locks);
+}
+
+/// With a passphrase, and locked after five minutes.
+fn protected(cx: &mut TestAppContext) -> (Entity<Shell>, &mut VisualTestContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let secret = SecretString::from("grüße an alle");
+    send(&shell, cx, Command::SetPassphrase(Some(secret)));
+    (shell, cx)
+}
+
+fn pass(cx: &mut VisualTestContext, seconds: u64) {
+    for _ in 0..seconds {
+        cx.executor().advance_clock(Duration::from_secs(1));
+        cx.run_until_parked();
+    }
+}
+
+fn is_locked(shell: &Entity<Shell>, cx: &mut VisualTestContext) -> bool {
+    shell.read_with(cx, |shell, _| shell.is_locked())
+}
+
+#[gpui::test]
+fn after_five_wrong_ones_the_lock_screen_counts_down(cx: &mut TestAppContext) {
+    let (shell, cx) = protected(cx);
+    send(&shell, cx, Command::Lock);
+    let wait = |cx: &mut VisualTestContext| {
+        shell.read_with(cx, |shell, cx| {
+            let failed = &shell.model().read(cx).unlock_failed;
+            failed.as_ref().map(|failed| failed.wait)
+        })
+    };
+    let give = |cx: &mut VisualTestContext, text: &str| {
+        cx.simulate_input(text);
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+    };
+    for _ in 0..5 {
+        give(cx, "wrong");
+    }
+    assert_eq!(wait(cx), Some(1));
+    pass(cx, 1);
+    give(cx, "wrong");
+    assert_eq!(wait(cx), Some(2));
+    // Typed too early. It stays in the field until the pause is over.
+    give(cx, "grüße an alle");
+    assert!(is_locked(&shell, cx) && wait(cx) == Some(2));
+    pass(cx, 2);
+    assert_eq!(wait(cx), Some(0));
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert!(!is_locked(&shell, cx));
+}
+
+#[gpui::test]
+fn who_forgot_the_passphrase_can_delete_everything(cx: &mut TestAppContext) {
+    let (shell, cx) = protected(cx);
+    cx.simulate_accessibility_activation();
+    send(&shell, cx, Command::Lock);
+    assert!(all_text(cx).contains("Forgot passphrase"));
+    send(&shell, cx, Command::DeleteAllData);
+    assert!(!is_locked(&shell, cx));
+    shell.read_with(cx, |shell, cx| {
+        let model = shell.model().read(cx);
+        assert!(model.accounts.is_empty() && !model.settings.app_lock);
+    });
+}
+
+#[test]
+fn the_seconds_are_counted_in_words() {
+    assert_eq!(failure("Wrong passphrase.", 0), "Wrong passphrase.");
+    assert!(failure("Wrong passphrase.", 1).ends_with(" in 1 second."));
+    assert!(failure("Wrong passphrase.", 2).ends_with(" in 2 seconds."));
 }

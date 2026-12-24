@@ -52,16 +52,23 @@ impl World {
         self.refresh();
     }
 
-    pub(super) fn unlock(&self, given: &SecretString) {
+    pub(super) fn unlock(&mut self, given: &SecretString) {
         let fits = match &self.passphrase {
             Some(right) => right.expose_secret() == given.expose_secret(),
             None => !given.expose_secret().is_empty(),
         };
         if fits {
+            self.locked = false;
+            self.wrong = 0;
             self.emit(Event::Unlocked);
             self.refresh();
         } else {
-            self.emit(Event::Notice(Notice::UnlockFailed));
+            self.wrong += 1;
+            let wait = match self.wrong.checked_sub(5) {
+                Some(more) => 1 << more.min(8),
+                None => 0,
+            };
+            self.emit(Event::Notice(Notice::UnlockFailed { wait }));
         }
     }
 }
