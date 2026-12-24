@@ -408,6 +408,7 @@ fn text_that_nobody_sees_is_not_offered() {
         "<body style='margin:0;background:#fff'><p>Seen</p>\
          <p style='color:#fff'>White</p><p style='color:#fefefe'>Nearly</p>\
          <p style='font-size:1px'>Tiny</p>\
+         <p style='line-height:12px;margin:0;color:#fff'>Between</p>\
          <div style='width:200px;height:20px;overflow:hidden;line-height:20px'>First<br>Cut</div>\
          <p style='line-height:20px;margin:0'>Below</p></body>",
     );

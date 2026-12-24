@@ -154,12 +154,17 @@ pub fn lines(document: &BaseDocument, picture: &Bitmap, scale: f32) -> Vec<PageL
             left -= 1;
             let is_cut = !(cut[0]..=cut[2]).contains(&f32::midpoint(seen.left, seen.right))
                 || !(cut[1]..=cut[3]).contains(&(seen.baseline - seen.size / 4.0));
-            // Not the whole line, which can have a border.
+            // Not the whole line, which can have a border, and nothing of the lines
+            // above and below. A line without a height has no edges to go by.
+            let (top, bottom) = match seen.height >= seen.size / 2.0 {
+                true => (seen.top, seen.top + seen.height),
+                false => (f32::MIN, f32::MAX),
+            };
             let place = [
                 seen.left,
-                seen.baseline - seen.size,
+                (seen.baseline - seen.size).max(top),
                 seen.right,
-                seen.baseline + seen.size / 3.0,
+                (seen.baseline + seen.size / 3.0).min(bottom),
             ];
             let place = place.map(|side| side * scale);
             let is_space = seen.text.trim().is_empty();
