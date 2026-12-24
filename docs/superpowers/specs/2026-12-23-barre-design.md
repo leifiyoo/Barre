@@ -274,7 +274,6 @@ Decided in milestone 4:
   `barre.exe`.
 - The log holds account numbers and kinds of errors. It starts over at 512 KB
   and keeps one old file.
-- "Load images" does nothing until milestone 8.
 
 Decided in milestone 5:
 
@@ -373,3 +372,40 @@ Decided in milestone 7:
   Google offers nothing smaller.
 - At Gmail, "Archive" moves a mail to "All mail", which takes the inbox label
   away. A mail deleted under one label leaves the others with the next sync.
+
+Decided in milestone 8:
+
+- `before:` means before that day starts, `after:` from that day on, both in the
+  time zone of the computer.
+- "Search the server" also stands below results. It looks through all folders
+  except trash and spam, at Gmail only through "All mail", and takes the newest
+  500 hits of each folder. All servers together get 90 seconds. An account that
+  gave no answer is named. Servers cannot look for attachments.
+- One message of a conversation is unfolded at a time. A line opens at its
+  oldest unread message, or else at the newest.
+- Archive, delete, move, "Mark as read" and "Remove flag" act on all messages of
+  a conversation in the shown view. "Spam", "Flag" and "Mark as unread" act on
+  the open one only. Anyone can write a mail that joins a conversation, and it
+  must not take the others with it.
+- Search, Flagged, Drafts and Outbox do not group.
+- More than 3 new mails become one notification. There are none while Barre is
+  locked or its window is active. They are taken back on locking and closing.
+- Mail from a blocked sender goes to spam when it arrives and is not announced.
+  Blocking also moves what is in the inbox. Undo takes back both.
+- Images of a trusted sender load without a click only if the mail passed DMARC,
+  where the provider reports it. Where it does not, trust alone is enough. They
+  never load by themselves in the spam folder or after a failed check, also not
+  with "Always".
+- One message loads at most 100 images and 50 MB, each up to 10 MB.
+- "Unsubscribe" sends the one-click request at once. A mail or a page asks first
+  and names the address, because the sender chose it.
+- An attachment opens from `%LOCALAPPDATA%\Barre\open`, read-only. The folder is
+  emptied when Barre starts, locks and ends. What another program still holds
+  goes the next time.
+- Barre registers as a mail app only after a click in the settings. The user then
+  chooses in Windows.
+- A `mailto:` link fills in recipients, copies, subject and text. Hidden copies
+  and files are ignored. In a message it opens the composer, not another app.
+- A mail from a file is only in memory. It can be answered and forwarded, but not
+  moved or flagged. Results of login checks in it are ignored.
+- The demo may run beside Barre, because it has no data.

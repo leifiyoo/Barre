@@ -30,6 +30,7 @@ Barre connects only to:
   and `autoconfig.thunderbird.net`. They get the domain, not the address.
 - the update server, if checks are on
 - what you click: a link, "Load images", "Unsubscribe"
+- servers with images, for senders you trust or if you always load images
 
 Windows checks the certificates. It may ask the issuer whether one was revoked.
 
@@ -64,11 +65,11 @@ A test records every connection and fails on any other.
 - Database and attachments encrypted. The key is in the system keyring. On a
   work PC with a roaming profile, Windows copies that entry to the domain
   server.
-- An opened attachment is written to a private temporary folder, emptied on
-  exit and on start.
+- An opened attachment is written, not encrypted, to `open` in the folder of
+  Barre. It is emptied on start, lock and exit.
 - Secrets are wiped from memory after use (`zeroize`, `secrecy`).
 - No crash dumps. Logs contain no mail content, addresses or secrets.
-- "Delete all data" removes database, files, keys and tokens.
+- "Delete all data" removes database, files, opened attachments, keys and tokens.
 
 ### App lock
 
@@ -106,14 +107,19 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
 ### Process
 
 - DLLs load from system and program folders only.
-- One instance at a time.
+- One instance at a time. A second start hands over a `mailto:` link or the path
+  of an `.eml` file. Any program of the user can send that, so nothing else is
+  accepted, and nothing is sent without the user.
 - Optional: hide the window from screen capture.
 
 ### Reading mail
 
 - Opening a mail causes no network request.
 - Images load on click, without cookies or referrer. The sender's server then
-  sees your IP address, and Barre says so.
+  sees your IP address, and Barre says so. For trusted senders they load by
+  themselves, but not from spam or if the check of the sender failed.
+- Requests to addresses from a mail use only HTTPS on port 443, and only public
+  IP addresses. This is checked for each connection, also after a redirect.
 - HTML passes an allow-list sanitizer. No scripts, forms, frames or external
   CSS.
 - Links show their real domain. A dialog opens first if the text names another
@@ -123,9 +129,11 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
   added. Headers the sender added are ignored.
 - A first mail from an address, or a known name with a new address, is marked.
 - Attachments are never opened automatically. Saved files get a safe name and
-  the Windows "from the internet" mark. Programs and scripts need a second
-  confirmation.
-- "Unsubscribe" uses the `List-Unsubscribe` header and only runs on click.
+  the Windows "from the internet" mark. Programs and scripts can only be saved,
+  after a second confirmation. Barre does not open them.
+- "Unsubscribe" uses the `List-Unsubscribe` header and only runs on click. A mail
+  or a page asks first and shows the address.
+- A mail from a file is shown the same way. Nothing in it proves its sender.
 
 ### Writing mail
 

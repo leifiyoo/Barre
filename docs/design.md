@@ -33,7 +33,13 @@ Three panes. No top bar, no dividers where space is enough.
 - Hero: the open message.
 - One primary action: Reply.
 - Below 1000 px the sidebar collapses, below 720 px list and reader take turns.
-- Remote images blocked: one quiet row above the body with "Load images".
+- Remote images blocked: one quiet row above the body with "Load images". It says
+  what the sender learns.
+- A conversation is one line in the list with its number of messages. In the
+  reader the others are single rows above and below the open one.
+- A click on an attachment opens it, the button beside it saves it. For a program
+  both save it, after a question.
+- A mail from a file says so above the body. It has no archive or delete button.
 
 ## Composer
 
@@ -93,9 +99,9 @@ Defaults are the safe choice.
 | --- | --- |
 | Accounts | add; per account: name, sender name, signature, aliases, keep offline (1 year), sign out, remove |
 | Appearance | theme (System), text size, density (Comfortable), reduce motion (System) |
-| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account |
+| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
 | Notifications | per account (on), show sender and subject (off), sound (on) |
-| Privacy | remote images (Ask), trusted senders, strip tracking from links (on), confirm links (Suspicious) |
+| Privacy | remote images (Ask), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
 | Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
 | Shortcuts | list of all shortcuts |
 | About | version, check for updates (asked on first run), licenses, open log folder |
