@@ -1,8 +1,12 @@
 use std::io::{self, Read, Write};
 
-use barre_mime::{Bitmap, ImageError, Message, ParseError, ParseOptions};
+use std::collections::HashMap;
+
+use barre_mime::{Bitmap, ImageError, Message, Page, ParseError, ParseOptions};
+use barre_page::{Look, PageError};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use serde_bytes::ByteBuf;
 use thiserror::Error;
 
 /// The largest mail, file or picture that fits through the pipe.
@@ -10,7 +14,7 @@ pub const LARGEST_FRAME: usize = 64 * 1024 * 1024;
 /// A mail that was read has no files in it any more, so it is much smaller.
 pub const LARGEST_MESSAGE: usize = 16 * 1024 * 1024;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum Request {
     Parse {
         #[serde(with = "serde_bytes")]
@@ -23,6 +27,13 @@ pub enum Request {
         part: u32,
     },
     Image(#[serde(with = "serde_bytes")] Vec<u8>),
+    Draw {
+        /// The page of a `Message`.
+        html: String,
+        /// Files by their address in the page.
+        pictures: HashMap<String, ByteBuf>,
+        look: Look,
+    },
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
@@ -32,6 +43,8 @@ pub enum Response {
     Bitmap(Bitmap),
     ParseFailed(ParseError),
     ImageFailed(ImageError),
+    Page(Box<Page>),
+    PageFailed(PageError),
 }
 
 #[derive(Debug, Error)]

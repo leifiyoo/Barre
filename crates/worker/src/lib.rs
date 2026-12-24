@@ -6,5 +6,7 @@
 mod protocol;
 mod serve;
 
+pub use barre_page::{Look, PageError};
+
 pub use protocol::{FrameError, LARGEST_FRAME, LARGEST_MESSAGE, Request, Response, read, write};
 pub use serve::serve;

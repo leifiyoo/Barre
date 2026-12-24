@@ -689,6 +689,7 @@ dependencies = [
  "async-channel 2.5.0",
  "barre-mime",
  "barre-net",
+ "barre-page",
  "barre-platform",
  "barre-worker",
  "chacha20poly1305",
@@ -788,6 +789,7 @@ version = "0.1.0"
 dependencies = [
  "barre-core",
  "barre-mime",
+ "barre-page",
  "keyring",
  "postcard",
  "proptest",

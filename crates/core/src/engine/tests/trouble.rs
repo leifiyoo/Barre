@@ -1,7 +1,8 @@
-use barre_mime::{Bitmap, Message, ParseOptions};
+use barre_mime::{Bitmap, Message, Page, ParseOptions};
+use barre_worker::Look;
 
 use super::*;
-use crate::sandbox::WorkerError;
+use crate::sandbox::{Files, WorkerError};
 
 /// Some servers close the second connection without a word.
 #[test]
@@ -88,6 +89,10 @@ impl Reader for Slow {
 
     fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
         Plain::default().image(bytes)
+    }
+
+    fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError> {
+        Plain::default().draw(html, pictures, look)
     }
 }
 

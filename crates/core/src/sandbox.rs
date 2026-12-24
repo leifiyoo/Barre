@@ -1,6 +1,7 @@
 //! Asks the worker process. All mail from strangers is read there, never in the
 //! process of Barre.
 
+use std::collections::HashMap;
 use std::io::BufWriter;
 use std::path::PathBuf;
 use std::sync::mpsc::{RecvTimeoutError, channel};
@@ -8,10 +9,13 @@ use std::thread;
 use std::time::Duration;
 
 use barre_mime::{
-    Bitmap, ImageError, Message, ParseError, ParseOptions, Risk, name_risk, safe_file_name,
+    Bitmap, ImageError, Message, Page, PageLink, ParseError, ParseOptions, Risk, name_risk,
+    safe_file_name,
 };
 use barre_platform::sandbox::{Pipes, Sandboxed};
-use barre_worker::{FrameError, LARGEST_FRAME, LARGEST_MESSAGE, Request, Response, read, write};
+use barre_worker::{
+    FrameError, LARGEST_FRAME, LARGEST_MESSAGE, Look, PageError, Request, Response, read, write,
+};
 use thiserror::Error;
 
 /// The slowest honest mail takes about a second.
@@ -31,6 +35,8 @@ pub enum WorkerError {
     Parse(#[from] ParseError),
     #[error(transparent)]
     Image(#[from] ImageError),
+    #[error(transparent)]
+    Page(#[from] PageError),
 }
 
 /// Starts one process for each request, which takes about 10 ms. A mail that took
@@ -78,6 +84,20 @@ impl Worker {
         }
     }
 
+    /// `pictures` are files by their address in the page.
+    pub fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError> {
+        let pictures = pictures.into_iter();
+        let pictures = pictures.map(|(url, file)| (url, file.into())).collect();
+        match self.ask(Request::Draw {
+            html,
+            pictures,
+            look,
+        })? {
+            Response::Page(page) if is_honest(&page) => Ok(*page),
+            other => Err(refusal(other)),
+        }
+    }
+
     fn ask(&self, request: Request) -> Result<Response, WorkerError> {
         let refused = |error: String| WorkerError::Start(error);
         // Dropping it ends the process, whatever happens below.
@@ -99,11 +119,15 @@ impl Worker {
     }
 }
 
+/// Pictures by their address in a mail.
+pub type Files = HashMap<String, Vec<u8>>;
+
 /// Reads mail. Tests use one that needs no process.
 pub trait Reader: Send + Sync {
     fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError>;
     fn attachment(&self, raw: Vec<u8>, part: u32) -> Result<Vec<u8>, WorkerError>;
     fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError>;
+    fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError>;
 }
 
 impl Reader for Worker {
@@ -117,6 +141,10 @@ impl Reader for Worker {
 
     fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
         self.image(bytes)
+    }
+
+    fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError> {
+        self.draw(html, pictures, look)
     }
 }
 
@@ -137,6 +165,7 @@ fn refusal(answer: Response) -> WorkerError {
     match answer {
         Response::ParseFailed(error) => error.into(),
         Response::ImageFailed(error) => error.into(),
+        Response::PageFailed(error) => error.into(),
         _ => WorkerError::Crashed,
     }
 }
@@ -144,6 +173,30 @@ fn refusal(answer: Response) -> WorkerError {
 fn is_whole(bitmap: &Bitmap) -> bool {
     let pixels = u64::from(bitmap.width) * u64::from(bitmap.height);
     pixels > 0 && pixels.checked_mul(4) == Some(bitmap.rgba.len() as u64)
+}
+
+/// More than the window could handle never comes from an honest page.
+fn is_honest(page: &Page) -> bool {
+    let is_size = |size: f32| size.is_finite() && (1.0..=200_000.0).contains(&size);
+    let is_place = |place: f32| place.is_finite() && place.abs() <= 1_000_000.0;
+    let is_link = |link: &PageLink| {
+        let places = [link.x, link.y, link.width, link.height];
+        places.into_iter().all(is_place)
+            && link.text.len() <= 1_000
+            && link.link.url.len() <= 32 * 1024
+            // The checks of the address do not need the page, so they run again.
+            && barre_mime::link(&link.link.url, "", false).is_some_and(|again| {
+                again.host == link.link.host
+                    && (again.warning.is_none() || link.link.warning.is_some())
+            })
+    };
+    is_whole(&page.bitmap)
+        && is_size(page.width)
+        && is_size(page.height)
+        && page.links.len() <= 2_000
+        && page.links.iter().all(is_link)
+        && page.missing.len() <= 200
+        && page.missing.iter().all(|url| url.len() <= 32 * 1024)
 }
 
 fn talk(pipes: Pipes, request: Request) -> Result<Response, FrameError> {

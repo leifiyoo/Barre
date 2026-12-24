@@ -7,6 +7,7 @@
 #![allow(clippy::unwrap_used)]
 #![allow(clippy::disallowed_methods, reason = "it tries to break out")]
 
+use std::collections::HashMap;
 use std::io::{stdin, stdout};
 use std::net::{TcpListener, TcpStream, UdpSocket};
 use std::path::{Path, PathBuf};
@@ -14,12 +15,17 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 use std::{env, fs, panic, thread};
 
-use barre_core::mime::{Bitmap, Block, ImageError, Message, ParseError, ParseOptions};
+use barre_core::mime::{Bitmap, Block, ImageError, Message, Page, ParseError, ParseOptions};
 use barre_core::sandbox::{Worker, WorkerError};
-use barre_worker::{LARGEST_FRAME, Request, Response, read, write};
+use barre_worker::{LARGEST_FRAME, Look, PageError, Request, Response, read, write};
 use keyring::v1::Entry;
 
 const SERVICE: &str = "Barre sandbox test";
+const LOOK: Look = Look {
+    width: 600.0,
+    scale: 1.0,
+    strip_tracking: true,
+};
 
 fn main() {
     // The sandbox does not hand on our variables.
@@ -69,6 +75,7 @@ fn main() {
 
     a_bad_worker_is_replaced(&me);
     the_real_worker_reads_mail();
+    the_real_worker_draws_pages();
     many_mails_are_read_at_once();
     println!("sandbox: all passed");
 }
@@ -105,9 +112,57 @@ fn a_bad_worker_is_replaced(me: &Worker) {
     // More blocks than the window could ever draw.
     let flood = me.parse(b"flood".to_vec(), ParseOptions::default());
     assert!(matches!(flood, Err(WorkerError::Crashed)));
+    for bad in ["wide", "lie"] {
+        let page = me.draw(bad.into(), HashMap::new(), LOOK);
+        assert!(matches!(page, Err(WorkerError::Crashed)), "{bad}");
+    }
     let missing = Worker::new(PathBuf::from(r"C:\nothing\here.exe"));
     let missing = missing.image(Vec::new());
     assert!(matches!(missing, Err(WorkerError::Start(_))));
+}
+
+/// Fonts are files, and the sandbox can read only those of Windows.
+fn the_real_worker_draws_pages() {
+    let worker = Worker::new(env!("CARGO_BIN_EXE_barre-worker").into());
+    let draw = |html: &str| worker.draw(html.into(), HashMap::new(), LOOK).unwrap();
+    let ink = |html: &str| {
+        let page = draw(html);
+        page.bitmap.rgba.iter().filter(|&&byte| byte < 128).count()
+    };
+    let nothing = ink("<div style='height:40px'></div>");
+    assert_eq!(nothing, 0);
+    for text in [
+        "Hello",
+        "\u{5B57}\u{3042}",
+        "\u{D55C}",
+        "\u{0E01}",
+        "\u{0905}",
+        "\u{05D0}",
+        "\u{0416}",
+    ] {
+        let found = ink(&format!("<div style='font-size:40px'>{text}</div>"));
+        assert!(found > 100, "{text}: {found}");
+    }
+    let page = draw("<a href='https://a.example'>x</a><img src='https://a.example/a.png'>");
+    assert_eq!((page.links.len(), page.missing.len()), (1, 1));
+    let long = worker.draw(
+        "<div style='height:9000000px'>x</div>".into(),
+        HashMap::new(),
+        LOOK,
+    );
+    assert!(matches!(long, Err(WorkerError::Page(PageError::TooLong))));
+    // Deeper than any stack that Windows gives.
+    let deep = worker.draw("<div>".repeat(5_000), HashMap::new(), LOOK);
+    println!("5000 boxes in each other: {:?}", deep.err());
+    let long = "<table bgcolor=red><tr><td>Some words in a row</td></tr></table>".repeat(1_000);
+    let started = Instant::now();
+    let sharp = Look { scale: 2.0, ..LOOK };
+    let page = worker.draw(long, HashMap::new(), sharp).unwrap();
+    println!(
+        "a page of {} units took {:?}",
+        page.height,
+        started.elapsed()
+    );
 }
 
 /// As after adding an account.
@@ -160,6 +215,7 @@ fn act() {
         let what = match &request {
             Request::Attachment { raw, .. } | Request::Image(raw) => String::from_utf8_lossy(raw),
             Request::Parse { raw, .. } => String::from_utf8_lossy(raw),
+            Request::Draw { html, .. } => html.as_str().into(),
         };
         let answer = match &*what {
             "count" => Response::File(vec![count]),
@@ -191,6 +247,17 @@ fn act() {
                     ..Message::default()
                 }))
             }
+            "wide" => Response::Page(Box::new(Page {
+                bitmap: Bitmap {
+                    width: 1,
+                    height: 1,
+                    rgba: vec![0; 4],
+                },
+                width: f32::INFINITY,
+                height: 1.0,
+                links: Vec::new(),
+                missing: Vec::new(),
+            })),
             "lie" | "other" => Response::Bitmap(Bitmap {
                 width: 1_000,
                 height: 1_000,
