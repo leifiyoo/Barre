@@ -11,7 +11,10 @@ impl<C: Connect> Core<C> {
     pub async fn handle(&mut self, command: Command) {
         match command {
             Command::Show(view) => self.show(view).await,
-            Command::Open(id) => self.open_message(id),
+            Command::Open(id) => {
+                self.open_message(id);
+                self.show_conversation().await;
+            }
             Command::Find(words) => self.find(words).await,
             Command::SearchServer(words) => self.search_server(words),
             Command::Sync(id) => self.sync_now(id).await,
@@ -110,9 +113,14 @@ impl<C: Connect> Core<C> {
         {
             return;
         }
+        let regroup = settings.conversations != self.settings.conversations;
         let pins = settings.pinned_certificates != self.settings.pinned_certificates;
         self.settings = settings;
         self.emit(Event::Settings(Box::new(self.settings.clone())));
+        if regroup {
+            self.show_rows().await;
+            self.show_conversation().await;
+        }
         if pins {
             // A certificate that is no longer accepted must not stay in use.
             let running: Vec<_> = self.running.keys().copied().collect();

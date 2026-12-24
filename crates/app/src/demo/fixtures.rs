@@ -11,7 +11,6 @@ pub struct Mail {
     pub message: Message,
     pub unread: bool,
     pub flagged: bool,
-    pub count: u32,
     pub known_sender: bool,
 }
 
@@ -101,7 +100,6 @@ pub fn mail(from: Address, subject: &str, date: i64, body: Vec<Block>) -> Mail {
         },
         unread: false,
         flagged: false,
-        count: 1,
         known_sender: true,
     }
 }
@@ -113,10 +111,6 @@ impl Mail {
     }
     pub fn flagged(mut self) -> Self {
         self.flagged = true;
-        self
-    }
-    pub fn count(mut self, count: u32) -> Self {
-        self.count = count;
         self
     }
     pub fn stranger(mut self) -> Self {

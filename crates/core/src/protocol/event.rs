@@ -25,6 +25,9 @@ pub enum Event {
     /// The answer to `Suggest`, those written to most often first.
     Suggested(String, Vec<Address>),
     Opened(MessageId, Box<Opened>),
+    /// The open message and the others of its conversation, oldest first.
+    /// Reported again when something changes.
+    Conversation(MessageId, Vec<Row>),
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),
     NewMail(Vec<Row>),
@@ -81,8 +84,13 @@ pub struct Row {
     pub unread: bool,
     pub flagged: bool,
     pub attachments: bool,
-    /// Messages in the conversation.
+    /// Messages in the conversation, in all folders.
     pub count: u32,
+    /// The older messages of the conversation in this view, if the line stands
+    /// for all of them.
+    pub others: Vec<MessageId>,
+    /// What to open: the first unread message, or else the newest.
+    pub opens: MessageId,
 }
 
 #[derive(Clone)]

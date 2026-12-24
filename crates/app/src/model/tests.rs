@@ -1,3 +1,5 @@
+use barre_core::protocol::Flag;
+
 use super::*;
 use crate::demo::{DemoEngine, DemoState};
 
@@ -145,4 +147,26 @@ fn the_servers_are_asked_once_for_a_search() {
     // The answer is about other words.
     model.show(View::Search("horse".into()));
     assert_eq!(model.servers_searched(), None);
+}
+
+#[test]
+fn a_flag_goes_to_one_message_and_leaves_all() {
+    let mut model = model(DemoState::Normal);
+    let line = model.rows.iter().find(|row| !row.others.is_empty());
+    let id = line.unwrap().id;
+    model.open(id);
+    settle(&mut model);
+    let flags = |model: &Model| -> usize {
+        let mut all = model.conversation.iter();
+        all.by_ref().filter(|row| row.flagged).count()
+    };
+    model.turn_to(model.conversation[0].id);
+    settle(&mut model);
+    model.toggle(Flag::Flagged, |row| row.flagged);
+    settle(&mut model);
+    assert_eq!(flags(&model), 1);
+    assert!(model.conversation[0].flagged && model.open_line().unwrap().flagged);
+    model.toggle(Flag::Flagged, |row| row.flagged);
+    settle(&mut model);
+    assert_eq!(flags(&model), 0);
 }

@@ -7,6 +7,7 @@ mod mails;
 mod outgoing;
 #[cfg(test)]
 mod tests;
+mod together;
 mod tricky;
 mod view;
 mod world;

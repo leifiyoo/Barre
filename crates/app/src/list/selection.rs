@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use barre_core::protocol::{MessageId, Row};
 
@@ -97,15 +97,31 @@ impl Selection {
         next
     }
 
-    /// Forgets messages that are no longer in the list.
+    /// Forgets messages that are no longer in the list. After an answer, a
+    /// conversation has another newest message, and stays marked.
     pub fn retain(&mut self, rows: &[Row]) {
         if self.marked.is_empty() && self.current.is_none() {
             return;
         }
-        let here: HashSet<_> = rows.iter().map(|row| row.id).collect();
-        self.marked.retain(|id| here.contains(id));
-        self.anchor = self.anchor.filter(|id| here.contains(id));
-        self.current = self.current.filter(|id| here.contains(id));
+        let touched: HashSet<_> = self
+            .marked
+            .iter()
+            .copied()
+            .chain(self.anchor)
+            .chain(self.current)
+            .collect();
+        let mut now = HashMap::new();
+        for row in rows {
+            for id in row.others.iter().chain([&row.id]) {
+                if touched.contains(id) {
+                    now.insert(*id, row.id);
+                }
+            }
+        }
+        let place = |id: MessageId| now.get(&id).copied();
+        self.marked = self.marked.iter().copied().filter_map(place).collect();
+        self.anchor = self.anchor.and_then(place);
+        self.current = self.current.and_then(place);
     }
 }
 
@@ -126,6 +142,8 @@ mod tests {
                 flagged: false,
                 attachments: false,
                 count: 1,
+                others: Vec::new(),
+                opens: MessageId(*id),
             })
             .collect()
     }
@@ -190,6 +208,17 @@ mod tests {
         selection.ctrl_click(MessageId(4));
         assert_eq!(selection.leave(&rows), None);
         assert_eq!(selection.len(), 0);
+    }
+
+    #[test]
+    fn a_conversation_stays_marked_after_an_answer() {
+        let mut selection = Selection::default();
+        selection.click(MessageId(2));
+        let mut rows = rows(&[5, 3]);
+        rows[0].others = vec![MessageId(2)];
+        selection.retain(&rows);
+        assert_eq!(marked(&selection, &rows), [5]);
+        assert_eq!(selection.next(&rows), Some(1));
     }
 
     #[test]

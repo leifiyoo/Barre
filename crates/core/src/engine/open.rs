@@ -27,6 +27,7 @@ impl<C: Connect> Core<C> {
         if let Some(before) = self.opening.take() {
             before.abort();
         }
+        self.open = Some(id);
         let opening = Opening {
             id,
             views: self.views.clone(),

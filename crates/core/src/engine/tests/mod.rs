@@ -2,6 +2,7 @@ mod accounts;
 mod adding;
 mod browser;
 mod changes;
+mod conversations;
 mod drafts;
 mod find;
 mod live;

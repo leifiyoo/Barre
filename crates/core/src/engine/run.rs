@@ -77,6 +77,8 @@ pub(super) struct Core<C> {
     said_offline: bool,
     /// The last trouble that the user heard of.
     trouble: Option<String>,
+    /// The message in the reader.
+    pub open: Option<MessageId>,
     /// The message that is being opened. A newer one replaces it.
     pub opening: Option<JoinHandle<()>>,
     /// The search that waits for the servers.
@@ -131,6 +133,7 @@ impl<C: Connect> Core<C> {
             offline: HashSet::new(),
             said_offline: false,
             trouble: None,
+            open: None,
             opening: None,
             looking: None,
             elsewhere: None,
@@ -243,6 +246,7 @@ impl<C: Connect> Core<C> {
         self.refresh_at = None;
         self.show_accounts().await;
         self.show_rows().await;
+        self.show_conversation().await;
         self.show_failures().await;
         self.effort = start.elapsed();
     }

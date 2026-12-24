@@ -41,6 +41,8 @@ pub struct Model {
     /// The message in the reader. The content follows a moment later.
     pub open: Option<MessageId>,
     pub opened: Option<Rc<Opened>>,
+    /// It and the others of its conversation, oldest first.
+    pub conversation: Rc<Vec<Row>>,
     /// Its line as it was when it was opened. The list may not have it.
     open_row: Option<Row>,
     /// Pictures of the open message only, so the memory is bounded.
@@ -88,6 +90,7 @@ impl Model {
             selection: Selection::default(),
             open: None,
             opened: None,
+            conversation: Rc::default(),
             open_row: None,
             pictures: HashMap::new(),
             images_wanted: false,
@@ -162,9 +165,12 @@ impl Model {
             Event::Opened(id, opened) if self.open == Some(id) => {
                 self.opened = Some(Rc::new(*opened));
             }
+            Event::Conversation(id, rows) if self.open == Some(id) => {
+                self.conversation = Rc::new(rows);
+            }
             // Answers to a question that nobody asks any more. Pictures go
             // through `add_picture`.
-            Event::Rows(..) | Event::Opened(..) | Event::Image(..) => {}
+            Event::Rows(..) | Event::Conversation(..) | Event::Opened(..) | Event::Image(..) => {}
             Event::Suggested(words, people) => self.suggested = (words, people),
             Event::Found(words, rows) => self.found = Some((words, rows)),
             Event::Searched { words, problem } => self.servers_answered(&words, problem),
@@ -225,6 +231,7 @@ impl Model {
     pub fn close(&mut self) {
         self.open = None;
         self.opened = None;
+        self.conversation = Rc::default();
         self.open_row = None;
         self.images_wanted = false;
         self.unused

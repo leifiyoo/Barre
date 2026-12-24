@@ -49,6 +49,8 @@ mod tests {
             flagged: false,
             attachments: false,
             count: 1,
+            others: Vec::new(),
+            opens: MessageId(*id),
         };
         ids.iter().map(row).collect()
     }

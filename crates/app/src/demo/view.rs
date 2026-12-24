@@ -26,7 +26,7 @@ impl World {
             .map(|(id, mail)| row(*id, mail))
             .collect();
         rows.sort_by_key(|row| (-row.date, row.id));
-        rows
+        self.together(rows)
     }
 
     pub(super) fn suggest(&self, words: String) {
@@ -95,6 +95,7 @@ impl World {
             known_sender: mail.known_sender,
             images_allowed: trusted,
         };
+        self.emit(Event::Conversation(id, self.conversation(id)));
         self.emit(Event::Opened(id, Box::new(opened)));
         self.send_images(id, trusted);
     }
@@ -124,7 +125,7 @@ pub(super) fn sender(message: &Message) -> (String, String) {
         })
 }
 
-fn row(id: MessageId, mail: &Mail) -> Row {
+pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
     let headers = &mail.message.headers;
     let (from, address) = sender(&mail.message);
     let words = plain_text(&mail.message.body);
@@ -139,7 +140,9 @@ fn row(id: MessageId, mail: &Mail) -> Row {
         unread: mail.unread,
         flagged: mail.flagged,
         attachments: !mail.message.attachments.is_empty(),
-        count: mail.count,
+        count: 1,
+        others: Vec::new(),
+        opens: id,
     }
 }
 

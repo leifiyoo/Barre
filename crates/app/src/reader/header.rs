@@ -75,7 +75,7 @@ impl ReaderPane {
     fn more(&self, opened: &Opened, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let model = self.model.read(cx);
         let open = model.open;
-        let row = open.and_then(|id| model.row(id));
+        let row = model.open_line();
         let flagged = row.is_some_and(|row| row.flagged);
         let unread = row.is_some_and(|row| row.unread);
         let list = opened.message.headers.unsubscribe.clone();
@@ -149,7 +149,26 @@ impl ReaderPane {
             })
     }
 
-    /// Subject, sender and date.
+    pub(super) fn subject(&self, opened: &Opened, cx: &Context<Self>) -> impl IntoElement + use<> {
+        let look = cx.look();
+        let subject = match opened.message.headers.subject.trim() {
+            "" => "(No subject)".into(),
+            subject => one_line(subject),
+        };
+        div()
+            .id("subject")
+            .role(Role::Heading)
+            .aria_level(1)
+            .aria_label(subject.clone())
+            .w_full()
+            .line_clamp(3)
+            .text_size(look.text_title())
+            .line_height(look.size(26.0))
+            .font_weight(FontWeight::SEMIBOLD)
+            .child(subject)
+    }
+
+    /// Sender and date.
     pub(super) fn header(
         &self,
         opened: &Opened,
@@ -158,10 +177,6 @@ impl ReaderPane {
     ) -> impl IntoElement + use<> {
         let look = *cx.look();
         let headers = &opened.message.headers;
-        let subject = match headers.subject.trim() {
-            "" => "(No subject)".into(),
-            subject => one_line(subject),
-        };
         let from = headers.from.first().cloned().unwrap_or_default();
         let date = headers
             .date
@@ -209,37 +224,19 @@ impl ReaderPane {
                     .child(div().flex_none().child(domain)),
             );
         let to = names(&[headers.to.as_slice(), headers.cc.as_slice()].concat());
-        v_flex()
+        h_flex()
             .w_full()
-            .gap_4()
+            .gap_3()
+            .child(avatar(&from.email, look.size(36.0), cx))
             .child(
-                div()
-                    .id("subject")
-                    .role(Role::Heading)
-                    .aria_level(1)
-                    .aria_label(subject.clone())
-                    .w_full()
-                    .line_clamp(3)
-                    .text_size(look.text_title())
-                    .line_height(look.size(26.0))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(subject),
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .text_size(look.size(14.0))
+                    .child(who)
+                    .child(quiet().child(format!("To {to}"))),
             )
-            .child(
-                h_flex()
-                    .w_full()
-                    .gap_3()
-                    .child(avatar(&from.email, look.size(36.0), cx))
-                    .child(
-                        v_flex()
-                            .flex_1()
-                            .min_w_0()
-                            .text_size(look.size(14.0))
-                            .child(who)
-                            .child(quiet().child(format!("To {to}"))),
-                    )
-                    .child(quiet().flex_none().child(date)),
-            )
+            .child(quiet().flex_none().child(date))
     }
 }
 

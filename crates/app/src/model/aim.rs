@@ -5,23 +5,65 @@ use barre_core::protocol::{Command, Flag, MessageId, Row};
 use super::Model;
 
 impl Model {
-    /// Opens a message and marks it, so that the list and the reader never
-    /// point to different ones.
+    /// Opens a line of the list and marks it, so that the list and the reader
+    /// never point to different ones. A conversation opens at its first unread
+    /// message. A message that is not a line of its own opens as itself.
     pub fn open(&mut self, id: MessageId) {
-        let row = self.rows.iter().find(|row| row.id == id);
-        if row.is_some() {
-            self.selection.click(id);
-        } else {
-            self.selection = Default::default();
+        let row = self.line_of(id);
+        let line = row.map(|row| row.id);
+        let opens = row.filter(|row| row.id == id).map_or(id, |row| row.opens);
+        let found = self.found.iter().flat_map(|(_, rows)| rows);
+        let mut known = self.rows.iter().chain(found);
+        let known = known.find(|row| row.id == opens).cloned();
+        match line {
+            Some(line) => self.selection.click(line),
+            None => self.selection = Default::default(),
         }
-        if self.open != Some(id) {
-            let found = self.found.iter().flat_map(|(_, rows)| rows);
-            let row = row.or(found.into_iter().find(|row| row.id == id)).cloned();
+        if self.open != Some(opens) {
             self.close();
-            self.open = Some(id);
-            self.open_row = row;
-            self.send(Command::Open(id));
+            self.open = Some(opens);
+            self.open_row = known;
+            self.send(Command::Open(opens));
         }
+    }
+
+    /// Opens another message of the conversation on screen.
+    pub fn turn_to(&mut self, id: MessageId) {
+        let conversation = self.conversation.clone();
+        let Some(row) = conversation.iter().find(|row| row.id == id) else {
+            return;
+        };
+        if self.open == Some(id) {
+            return;
+        }
+        self.close();
+        self.open = Some(id);
+        self.open_row = Some(row.clone());
+        self.conversation = conversation;
+        self.send(Command::Open(id));
+    }
+
+    /// The line of the list that stands for a message.
+    fn line_of(&self, id: MessageId) -> Option<&Row> {
+        let mut rows = self.rows.iter();
+        rows.find(|row| row.id == id || row.others.contains(&id))
+    }
+
+    /// The line that the actions on the open message go by.
+    pub fn open_line(&self) -> Option<&Row> {
+        let open = self.open?;
+        self.line_of(open).or_else(|| self.row(open))
+    }
+
+    /// With the older messages of the conversations that the lines stand for.
+    fn whole(&self, lines: &[MessageId]) -> Vec<MessageId> {
+        let mut all = Vec::new();
+        for id in lines {
+            all.push(*id);
+            let line = self.rows.iter().find(|row| row.id == *id);
+            all.extend(line.iter().flat_map(|row| &row.others));
+        }
+        all
     }
 
     /// Marks one more row, or with `range` all up to it. Closes the open
@@ -31,7 +73,8 @@ impl Model {
             true => self.selection.shift_click(id, &self.rows),
             false => self.selection.ctrl_click(id),
         }
-        if self.open.is_some_and(|open| !self.selection.contains(open)) {
+        let line = self.open.and_then(|open| self.line_of(open));
+        if self.open.is_some() && !line.is_some_and(|line| self.selection.contains(line.id)) {
             self.close();
         }
     }
@@ -54,6 +97,7 @@ impl Model {
         if ids.is_empty() {
             return;
         }
+        let ids = self.whole(&ids);
         let was_open = self.open.is_some();
         let next = self.selection.leave(&self.rows);
         self.close();
@@ -63,13 +107,28 @@ impl Model {
         }
     }
 
-    /// Sets a flag on all targets, or removes it if all have it.
+    /// Sets a flag on all targets, or removes it if all have it. A conversation
+    /// has a flag as soon as one message has it, so it goes from all of them,
+    /// and only one message gets it: the open one, or else the newest.
     pub fn toggle(&mut self, flag: Flag, has: fn(&Row) -> bool) {
         let ids = self.targets();
         if ids.is_empty() {
             return;
         }
-        let on = !ids.iter().all(|id| self.row(*id).is_some_and(has));
+        let line = |id: &MessageId| self.rows.iter().find(|row| row.id == *id);
+        let on = !ids
+            .iter()
+            .all(|id| line(id).or(self.row(*id)).is_some_and(has));
+        // Unread is the one that is there when the flag is not.
+        let gone = on == (flag == Flag::Seen);
+        let ids = if gone {
+            self.whole(&ids)
+        } else {
+            let open = |line: &Row| self.open.filter(|open| line.others.contains(open));
+            ids.iter()
+                .map(|id| line(id).and_then(open).unwrap_or(*id))
+                .collect()
+        };
         self.set(ids, flag, on);
     }
 
@@ -85,9 +144,10 @@ impl Model {
         self.send(Command::Set { ids, flag, on });
     }
 
-    /// The list line of a message in the list, or of the open one.
+    /// A message on its own if that is known, or else its line in the list.
     pub fn row(&self, id: MessageId) -> Option<&Row> {
-        let listed = self.rows.iter().find(|row| row.id == id);
-        listed.or(self.open_row.as_ref().filter(|row| row.id == id))
+        let mut all = self.conversation.iter().chain(self.rows.iter());
+        let known = all.find(|row| row.id == id);
+        known.or(self.open_row.as_ref().filter(|row| row.id == id))
     }
 }

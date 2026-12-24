@@ -21,6 +21,7 @@ pub struct World {
     pub(super) accounts: Vec<Account>,
     pub(super) mails: Vec<(MessageId, Mail)>,
     pub(super) view: View,
+    open: Option<MessageId>,
     pub(super) settings: Settings,
     pub(super) passphrase: Option<SecretString>,
     /// Wrong passphrases in a row.
@@ -75,6 +76,7 @@ impl World {
             accounts,
             mails: (1..).map(MessageId).zip(list).collect(),
             view: View::AllInboxes,
+            open: None,
             settings: Settings::default(),
             passphrase: None,
             wrong: 0,
@@ -106,7 +108,10 @@ impl World {
                 self.view = view;
                 self.emit(Event::Rows(self.view.clone(), self.rows()));
             }
-            Command::Open(id) => self.open(id),
+            Command::Open(id) => {
+                self.open = Some(id);
+                self.open(id);
+            }
             Command::Find(words) => {
                 let rows = self.find_words(&words);
                 self.emit(Event::Found(words, rows));
@@ -158,6 +163,7 @@ impl World {
             Command::SetSettings(settings) => {
                 self.settings = *settings.clone();
                 self.emit(Event::Settings(settings));
+                self.refresh();
             }
             Command::SetPassphrase(passphrase) => {
                 self.settings.app_lock = passphrase.is_some();
@@ -214,6 +220,9 @@ impl World {
             self.emit(Event::Folders(account.id, self.folders(account.id)));
         }
         self.emit(Event::Rows(self.view.clone(), self.rows()));
+        if let Some(id) = self.open {
+            self.emit(Event::Conversation(id, self.conversation(id)));
+        }
     }
 
     pub(super) fn change(&mut self, ids: &[MessageId], change: impl Fn(&mut Mail)) {
