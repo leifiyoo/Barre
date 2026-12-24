@@ -91,7 +91,8 @@ fn hidden_recipients_stay_hidden() {
         ..draft()
     };
     let mail = written(&sent).to_lowercase();
-    assert!(!mail.contains("bcc") && !mail.contains("secret"));
+    // The random name of the mail can have "bcc" in it.
+    assert!(!mail.contains("bcc:") && !mail.contains("secret"));
 }
 
 /// Text can come from a mail that is answered, and so from a stranger.
