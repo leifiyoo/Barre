@@ -17,10 +17,12 @@ use crate::updates::Update;
 
 mod accounts;
 mod aim;
+mod claude;
 mod forget;
 mod reading;
 mod servers;
 
+pub use claude::{AiKey, Summary};
 pub use reading::{Design, Document, Sheet};
 pub use servers::Servers;
 
@@ -77,6 +79,9 @@ pub struct Model {
     pub locked: bool,
     pub unlock_failed: Option<UnlockFailed>,
     pub unsaved: Unsaved,
+    /// What Claude says about the open message.
+    pub summary: Option<Summary>,
+    pub ai_key: AiKey,
     /// This build can look for a newer version.
     pub updates: bool,
     pub update: Update,
@@ -125,6 +130,8 @@ impl Model {
             locked: false,
             unlock_failed: None,
             unsaved: Unsaved::default(),
+            summary: None,
+            ai_key: AiKey::None,
             updates: false,
             update: Update::None,
         }
@@ -219,10 +226,17 @@ impl Model {
             Event::Searched { words, problem } => self.servers_answered(&words, problem),
             Event::Failures(failures) => self.failures = failures.into_iter().collect(),
             Event::NewMail(_) => {}
-            // Nothing asks Claude yet.
-            Event::Answer(..) | Event::AiKeyRefused(_) => {}
             Event::Undoable { what, .. } => self.undoable = Some(what),
-            Event::Settings(settings) => self.settings = *settings,
+            Event::Settings(settings) => {
+                if settings.ai {
+                    self.ai_key = AiKey::None;
+                } else {
+                    self.close_summary();
+                }
+                self.settings = *settings;
+            }
+            Event::Answer(asked, answer) => self.answered(asked, answer),
+            Event::AiKeyRefused(reason) => self.ai_key = AiKey::Refused(reason),
             Event::Locked => self.lock(),
             Event::Unlocked => {
                 self.locked = false;

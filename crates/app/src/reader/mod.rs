@@ -20,6 +20,7 @@ mod preview_tests;
 mod previews;
 mod reply;
 mod spans;
+mod summary;
 #[cfg(test)]
 pub(crate) mod tests;
 
@@ -163,6 +164,7 @@ impl Render for ReaderPane {
             .child(self.subject(&opened, cx))
             .children(self.older(cx))
             .child(self.header(&opened, window, cx))
+            .children(self.summary(cx))
             .children(self.banners(&opened, cx))
             .map(|text| match page {
                 Some(page) => text.child(page),

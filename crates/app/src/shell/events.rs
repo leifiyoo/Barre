@@ -104,6 +104,7 @@ impl Shell {
             Event::Notice(Notice::NotSaved { ticket, reason }) => {
                 self.draft_answered(*ticket, Some(reason), cx);
             }
+
             Event::OpenFile(path) if self.lock.is_none() => cx.open_with_system(path),
             Event::OpenBrowser(page) => {
                 if let Page::Setup(setup, _) = &self.page {
@@ -202,6 +203,7 @@ impl Shell {
             Screen::Composer => self.on_write(&keys::Write, window, cx),
             Screen::Appearance => self.open_settings(Section::Appearance, window, cx),
             Screen::Settings => self.open_settings(Section::Accounts, window, cx),
+            Screen::Ai => self.open_settings(Section::Ai, window, cx),
             Screen::Addresses => self.show_addresses(window, cx),
             Screen::Setup => self.open_setup(window, cx),
             Screen::Search => self.on_search_all(&keys::SearchAll, window, cx),

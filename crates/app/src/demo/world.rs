@@ -96,6 +96,7 @@ impl World {
                 check_updates: (state == DemoState::Update).then_some(true),
                 trusted_senders: vec![super::designs::SHOP_ADDRESS.into()],
                 hidden_addresses: super::fixtures::hidden_addresses(),
+                ai: true,
                 ..Settings::default()
             },
             passphrase: None,
@@ -247,7 +248,6 @@ impl World {
                 self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
             }
             Command::StopAdding | Command::Sync(_) => {}
-            Command::SetAiKey(_) | Command::Ask(_) | Command::StopAsking(_) => {}
             Command::OpenMail(_) => {
                 let none = "The demo opens no files.";
                 self.emit(Event::Notice(Notice::Error(none.into())));
@@ -257,6 +257,15 @@ impl World {
                 self.emit(Event::Notice(Notice::Error(none.into())));
             }
             Command::ShowPages { id, part } => self.send_pages(id, part),
+            Command::SetAiKey(key) => {
+                self.settings.ai = key.is_some();
+                self.emit(Event::Settings(Box::new(self.settings.clone())));
+            }
+            Command::Ask(question) => {
+                let asked = question.asked();
+                self.emit(Event::Answer(asked, Ok(super::claude::answer(&question))));
+            }
+            Command::StopAsking(_) => {}
         }
     }
 

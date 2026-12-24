@@ -49,6 +49,7 @@ fn sheet_key(part: u32, number: u32) -> String {
 
 impl Model {
     pub fn close(&mut self) {
+        self.close_summary();
         self.open = None;
         self.opened = None;
         self.conversation = Rc::default();

@@ -19,6 +19,27 @@ fn every_section_draws_at_every_size(cx: &mut TestAppContext) {
     }
 }
 
+#[gpui::test]
+fn ai_is_turned_on_and_off_again(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_keystrokes("ctrl-,");
+    let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
+    pane.update(cx, |pane, cx| pane.show(Section::Ai, cx));
+    cx.run_until_parked();
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let click = crate::reader::tests::click;
+    let on = |cx: &VisualTestContext| model.read_with(cx, |model, _| model.settings.ai);
+    click("ai-off", cx);
+    assert!(!on(cx));
+    // Without a key nothing happens.
+    click("ai-on", cx);
+    assert!(!on(cx));
+    let form = pane.read_with(cx, |pane, _| pane.ai.clone().unwrap());
+    form.update_in(cx, |form, window, cx| form.type_key("key", window, cx));
+    click("ai-on", cx);
+    assert!(on(cx));
+}
+
 /// A focused row is clicked when the key goes up again.
 fn press_enter(cx: &mut VisualTestContext) {
     let keystroke = Keystroke::parse("enter").unwrap();

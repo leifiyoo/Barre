@@ -2,6 +2,7 @@
 
 mod account_list;
 mod accounts;
+mod ai;
 mod lists;
 mod mail_app;
 mod page;
@@ -30,6 +31,7 @@ use crate::sidebar::{SPACE, pill, place};
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::icon_button;
 use accounts::AccountForm;
+use ai::AiPane;
 
 /// Rows wider than this are hard to follow from title to value.
 pub const PAGE_WIDTH: f32 = 640.0;
@@ -40,6 +42,7 @@ pub enum Section {
     Appearance,
     Mail,
     Notifications,
+    Ai,
     Privacy,
     Security,
     Shortcuts,
@@ -47,11 +50,12 @@ pub enum Section {
 }
 
 impl Section {
-    pub const ALL: [(Self, &str, IconName); 8] = [
+    pub const ALL: [(Self, &str, IconName); 9] = [
         (Self::Accounts, "Accounts", IconName::User),
         (Self::Appearance, "Appearance", IconName::Palette),
         (Self::Mail, "Mail", IconName::Mail),
         (Self::Notifications, "Notifications", IconName::Bell),
+        (Self::Ai, "AI", IconName::Drafts),
         (Self::Privacy, "Privacy", IconName::EyeOff),
         (Self::Security, "Security", IconName::Shield),
         (Self::Shortcuts, "Shortcuts", IconName::Keyboard),
@@ -68,6 +72,8 @@ pub struct SettingsPane {
     model: Entity<Model>,
     section: Section,
     account: Option<Entity<AccountForm>>,
+    /// Built when its page is shown for the first time.
+    ai: Option<Entity<AiPane>>,
     _model: Subscription,
 }
 
@@ -90,6 +96,7 @@ impl SettingsPane {
             model,
             section,
             account: None,
+            ai: None,
         }
     }
 
@@ -180,6 +187,7 @@ impl SettingsPane {
                 parts.push(div().h(px(16.0)).into_any_element());
                 parts.push(page::rows(rows::NOTIFICATIONS, model, cx));
             }
+            Section::Ai => parts.extend(self.ai.clone().map(IntoElement::into_any_element)),
             Section::Privacy => {
                 parts.push(page::rows(rows::PRIVACY, model, cx));
                 parts.push(lists::trusted_senders(model, cx));
@@ -226,6 +234,10 @@ impl Render for SettingsPane {
                     this.back(cx);
                 }))
         });
+        if self.section == Section::Ai && self.ai.is_none() {
+            let model = self.model.clone();
+            self.ai = Some(cx.new(|cx| AiPane::new(model, window, cx)));
+        }
         let content = self.content(cx);
         // Each page rises once when it is chosen.
         let shown = SharedString::from(format!("settings-{title}"));

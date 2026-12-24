@@ -69,6 +69,7 @@ impl ReaderPane {
                 }))
             })
             .child(div().flex_1())
+            .children(self.summarize_button(cx))
             // Only a flag that is set is worth a place.
             .when(kept && flagged, |bar| {
                 bar.child(button("flag", IconName::FlagFill, "Remove flag", || {
