@@ -7,7 +7,7 @@ use super::connect::{Connect, changed_certificate, login_at, server};
 use crate::protocol::{
     AccountState, NotAdded, PinnedCertificate, ServerAddress, Servers, Settings,
 };
-use crate::providers::{Provider, domain_of};
+use crate::providers::{Provider, domain_of, is_theirs};
 use crate::store::{NewStoredAccount, StoredLogin};
 
 pub(super) const CHANGED: &str = "The certificate of the mail server has changed.";
@@ -39,7 +39,7 @@ pub(super) struct Check<C> {
 
 impl<C: Connect> Check<C> {
     pub async fn new_account(
-        mut self,
+        self,
         address: String,
         login: StoredLogin,
         typed: Option<Servers>,
@@ -47,12 +47,7 @@ impl<C: Connect> Check<C> {
     ) -> Result<Checked, NotAdded> {
         let servers = match (typed, self.provider.servers(&address)) {
             (Some(servers), _) => servers,
-            (None, Some(servers)) => {
-                // A large provider has a good certificate. Another one means
-                // that somebody is in between.
-                self.may_pin = false;
-                servers
-            }
+            (None, Some(servers)) => servers,
             (None, None) => self.look_up(&address).await?,
         };
         self.both(&servers, &login).await?;
@@ -90,7 +85,11 @@ impl<C: Connect> Check<C> {
             SendError::Net(NetError::SignInRejected) => {
                 Refusal::Reason(self.provider.password_refused())
             }
-            SendError::Net(NetError::BadCertificate { fingerprint }) if self.may_pin => {
+            // At a large provider, another certificate means that somebody is in
+            // between.
+            SendError::Net(NetError::BadCertificate { fingerprint })
+                if self.may_pin && !is_theirs(&at.host) =>
+            {
                 Refusal::Unknown(PinnedCertificate {
                     host: at.host.clone(),
                     port: at.port,

@@ -131,6 +131,27 @@ impl Provider {
     }
 }
 
+/// Whether the server belongs to one of these providers, whatever the address of
+/// the user is. Such a server always has a good certificate.
+pub fn is_theirs(host: &str) -> bool {
+    let host = host.trim_end_matches('.');
+    [
+        "a@gmail.com",
+        "a@outlook.com",
+        "a@icloud.com",
+        "a@yahoo.com",
+        "a@aol.com",
+        "a@fastmail.com",
+        "a@gmx.de",
+        "a@gmx.com",
+        "a@web.de",
+    ]
+    .into_iter()
+    .filter_map(|address| Provider::of(address).servers(address))
+    .flat_map(|servers| [servers.imap.host, servers.smtp.host])
+    .any(|theirs| theirs.eq_ignore_ascii_case(host))
+}
+
 /// The names under which these providers sign their findings about a mail. For
 /// others nothing is trusted, because the sender could have written it.
 pub fn trusted_authserv(imap_host: &str) -> &'static [&'static str] {

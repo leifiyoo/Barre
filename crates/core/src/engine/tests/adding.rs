@@ -263,3 +263,31 @@ fn removing_an_account_leaves_nothing_of_it() {
     // The other account still needs its own.
     assert_eq!(store.settings().unwrap().pinned_certificates, [old]);
 }
+
+/// A company domain at Google is looked up, but the server is Google's.
+#[test]
+fn a_server_of_a_large_provider_is_never_accepted_with_another_certificate() {
+    let setup = Setup::empty(1);
+    let run = setup.start();
+    setup.refuse(Some(NetError::BadCertificate {
+        fingerprint: [7; 32],
+    }));
+    let found = |host: &str, port| Found {
+        host: host.into(),
+        port,
+        security: Security::Tls,
+        user: UserName::Address,
+    };
+    *setup.to.found.lock().unwrap() = Some(Discovered {
+        imap: found("IMAP.gmail.com.", 993),
+        smtp: found("smtp.gmail.com", 465),
+    });
+    run.add(new("me@home.example"));
+    assert!(run.reason().contains("not trusted"));
+    let mut typed = own_server();
+    if let Some(servers) = &mut typed.servers {
+        servers.imap.host = "imap.mail.me.com".into();
+    }
+    run.add(typed);
+    assert!(run.reason().contains("not trusted"));
+}
