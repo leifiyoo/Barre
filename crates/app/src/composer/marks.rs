@@ -182,7 +182,7 @@ mod tests {
         // The same key takes it away, and without marks there is no HTML.
         cx.simulate_keystrokes("ctrl-b");
         assert_eq!(draft(cx).html, None);
-        assert!(shell.read_with(cx, |shell, _| !shell.sidebar_hidden()));
+        assert!(shell.read_with(cx, |shell, _| !shell.shows_folders()));
     }
 
     /// The text afterwards, with the selection in angle brackets.

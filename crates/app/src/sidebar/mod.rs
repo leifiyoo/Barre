@@ -1,29 +1,24 @@
-//! Views and folders on the left.
+//! The icons at the left edge, and all folders in a panel that opens from the
+//! title of the list.
 
 mod item;
+mod rail;
 
 use barre_core::protocol::{Account, AccountState, Folder, Role, View};
-use barre_core::update::Version;
 use gpui::{
-    App, Entity, InteractiveElement, IntoElement, ParentElement, SharedString,
-    StatefulInteractiveElement, Styled, div,
+    App, Entity, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement,
+    Styled, div,
 };
 use gpui_component::v_flex;
 
-use crate::keys;
-use crate::layout::Panes;
 use crate::list::one_line;
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
+use item::Entry;
 pub use item::folder_icon;
-use item::{Entry, line};
+pub use rail::rail;
 
-pub const WIDTH: f32 = 220.0;
-
-/// With less room it only opens over the mail. With three panes the user decides.
-pub fn is_shown(panes: Panes, hidden_by_user: bool) -> bool {
-    panes == Panes::Three && !hidden_by_user
-}
+const WIDTH: f32 = 256.0;
 
 /// The number behind a folder. Nobody reads the exact count of thousands.
 pub fn unread_label(count: u32) -> Option<String> {
@@ -34,36 +29,30 @@ pub fn unread_label(count: u32) -> Option<String> {
     }
 }
 
-pub fn sidebar(model: &Entity<Model>, cx: &App) -> impl IntoElement + use<> {
+/// Every view and folder. It gets as high as it needs, or scrolls.
+pub fn folders(model: &Entity<Model>, cx: &App) -> impl IntoElement + use<> {
     let look = *cx.look();
     let data = model.read(cx);
     let list = v_flex()
         .id("folders")
         .role(gpui::Role::List)
         .aria_label("Folders")
-        .flex_1()
-        .min_h_0()
-        .p_2()
+        .w(look.size(WIDTH))
+        .p_1p5()
         .gap_0p5()
         .overflow_y_scroll();
-    let list = match data.accounts.as_slice() {
+    match data.accounts.as_slice() {
         // The views would only say the same as its folders.
         [only] => list.children(alone(model, only, cx)),
         accounts => list
             .children(views(model, cx))
-            .child(div().h_4().flex_none())
+            .child(div().h_2().flex_none())
             .children(
                 accounts
                     .iter()
                     .flat_map(|account| self::account(model, account, cx)),
             ),
-    };
-    v_flex()
-        .w(look.size(WIDTH))
-        .h_full()
-        .flex_none()
-        .child(list)
-        .child(footer(data.update.version(), cx))
+    }
 }
 
 fn views(model: &Entity<Model>, cx: &App) -> Vec<gpui::AnyElement> {
@@ -144,23 +133,6 @@ fn of_folder(folder: &Folder) -> Entry {
     Entry::new(View::Folder(folder.id), &name, folder_icon(folder.role)).unread(unread)
 }
 
-fn footer(update: Option<Version>, cx: &App) -> impl IntoElement + use<> {
-    let button = |id: &'static str, icon, text: SharedString| {
-        line(id, icon, text.clone(), cx)
-            .role(gpui::Role::Button)
-            .aria_label(text)
-    };
-    let update = update.map(|version| {
-        let text = format!("Update to {version}").into();
-        button("show-update", IconName::Download, text)
-            .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::ShowUpdate), cx))
-    });
-    v_flex().flex_none().p_2().gap_0p5().children(update).child(
-        button("open-settings", IconName::Settings, "Settings".into())
-            .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::OpenSettings), cx)),
-    )
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -171,13 +143,5 @@ mod tests {
         assert_eq!(unread_label(4).as_deref(), Some("4"));
         assert_eq!(unread_label(999).as_deref(), Some("999"));
         assert_eq!(unread_label(1000).as_deref(), Some("999+"));
-    }
-
-    #[test]
-    fn the_sidebar_goes_with_the_window_or_by_hand() {
-        assert!(is_shown(Panes::Three, false));
-        assert!(!is_shown(Panes::Three, true));
-        assert!(!is_shown(Panes::Two, false));
-        assert!(!is_shown(Panes::One, false));
     }
 }

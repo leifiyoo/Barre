@@ -24,7 +24,6 @@ pub use page::{change, picker, quiet};
 
 use crate::layout::{Panes, panes};
 use crate::model::Model;
-use crate::sidebar;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{by_keyboard, icon_button};
 use accounts::AccountForm;
@@ -137,11 +136,7 @@ impl SettingsPane {
         v_flex()
             .h_full()
             .flex_none()
-            .w(if narrow {
-                px(48.0)
-            } else {
-                look.size(sidebar::WIDTH)
-            })
+            .w(if narrow { px(48.0) } else { look.size(220.0) })
             .p_2()
             .gap_3()
             .border_r_1()
@@ -215,7 +210,7 @@ impl SettingsPane {
 impl Render for SettingsPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
-        let narrow = panes(window, cx) != Panes::Three;
+        let narrow = panes(window, cx) == Panes::One;
         let account = self.account.as_ref().and_then(|form| {
             let id = form.read(cx).id;
             let accounts = &self.model.read(cx).accounts;

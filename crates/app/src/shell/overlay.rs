@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{Sizable, h_flex};
 
 use super::Shell;
-use crate::layout::{Panes, panes};
+use crate::layout::{BAR, GAP, Panes, RAIL, panes};
 use crate::list::one_line;
 use crate::motion;
 use crate::theme::{ActiveLook, IconName};
@@ -20,54 +20,58 @@ use crate::{keys, sidebar};
 const ERROR_STAYS: Duration = Duration::from_secs(10);
 
 impl Shell {
-    pub(super) fn on_toggle_sidebar(
+    pub(super) fn on_show_folders(
         &mut self,
-        _: &keys::ToggleSidebar,
+        _: &keys::ShowFolders,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        match panes(window, cx) {
-            Panes::Three => self.sidebar_hidden = !self.sidebar_hidden,
-            _ => self.sidebar_over = !self.sidebar_over,
-        }
+        // Without the list on screen there is nothing to choose a folder for.
+        let listed = panes(window, cx) != Panes::One || !self.reading(cx);
+        self.folders_open = listed && !self.folders_open;
         cx.notify();
     }
 
-    /// The full sidebar over the mail, where there is no room beside it.
-    pub(super) fn sidebar_overlay(
-        &self,
-        panes: Panes,
-        cx: &mut Context<Self>,
-    ) -> Option<impl IntoElement + use<>> {
-        if panes == Panes::Three || !self.sidebar_over {
+    /// All folders, below the title of the list.
+    pub(super) fn folder_panel(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
+        if !self.folders_open {
             return None;
         }
+        let look = *cx.look();
         let close = cx.listener(|this, _: &gpui::MouseDownEvent, _, cx| {
-            this.sidebar_over = false;
+            this.folders_open = false;
             cx.notify();
         });
-        let scrim = div()
+        let around = div()
             .absolute()
             .inset_0()
             .occlude()
-            .rounded(px(11.0))
-            .bg(gpui::black().opacity(0.2))
             .on_mouse_down(MouseButton::Left, close);
-        let bar = div()
-            .id("sidebar-over")
-            .absolute()
-            .left_0()
-            .top_0()
-            .bottom_0()
+        let panel = div()
+            .id("folder-panel")
+            .debug_selector(|| "folder-panel".into())
             .occlude()
-            .rounded_l(px(11.0))
-            .border_r_1()
-            .border_color(cx.look().hairline)
-            .bg(cx.look().canvas)
-            .child(sidebar::sidebar(&self.model, cx));
+            .flex()
+            .flex_col()
+            .max_h_full()
+            .rounded(px(12.0))
+            .border_1()
+            .border_color(look.hairline)
+            .bg(look.canvas)
+            .shadow_md()
+            .overflow_hidden()
+            .child(sidebar::folders(&self.model, cx));
+        let place = div()
+            .absolute()
+            .left(look.size(RAIL) + px(GAP))
+            .top(look.size(BAR - 4.0))
+            .bottom(px(GAP))
+            .flex()
+            .items_start()
+            .child(panel);
         Some(motion::swap(
-            div().absolute().inset_0().child(scrim).child(bar),
-            "sidebar-opens",
+            div().absolute().inset_0().child(around).child(place),
+            "folders-open",
         ))
     }
 
@@ -147,16 +151,16 @@ mod tests {
     use crate::shell::tests::open;
 
     #[gpui::test]
-    fn in_a_narrow_window_the_sidebar_lies_over_the_mail(cx: &mut TestAppContext) {
+    fn the_folders_open_over_the_list_and_close_again(cx: &mut TestAppContext) {
         let (shell, cx) = open(DemoState::Normal, cx);
         cx.simulate_resize(size(px(480.0), px(480.0)));
-        cx.dispatch_action(crate::keys::ToggleSidebar);
-        assert!(shell.read_with(cx, |shell, _| shell.sidebar_over));
+        cx.dispatch_action(crate::keys::ShowFolders);
+        assert!(shell.read_with(cx, |shell, _| shell.folders_open));
         cx.simulate_keystrokes("escape");
-        assert!(shell.read_with(cx, |shell, _| !shell.sidebar_over));
+        assert!(shell.read_with(cx, |shell, _| !shell.folders_open));
 
         // Choosing a folder closes it too.
-        cx.dispatch_action(crate::keys::ToggleSidebar);
+        cx.dispatch_action(crate::keys::ShowFolders);
         shell.update(cx, |shell, cx| {
             shell.model.update(cx, |model, cx| {
                 model.show(View::Flagged);
@@ -164,7 +168,7 @@ mod tests {
             });
         });
         cx.run_until_parked();
-        assert!(shell.read_with(cx, |shell, _| !shell.sidebar_over));
+        assert!(shell.read_with(cx, |shell, _| !shell.folders_open));
     }
 
     #[gpui::test]

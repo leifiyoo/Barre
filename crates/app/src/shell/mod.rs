@@ -1,4 +1,4 @@
-//! The main window: sidebar, message list and reader side by side.
+//! The main window: a rail of icons, the list, and the mail on its sheet.
 
 mod actions;
 #[cfg(test)]
@@ -14,7 +14,6 @@ mod overlay;
 mod pages;
 #[cfg(test)]
 pub mod tests;
-mod title;
 mod undo;
 mod update;
 
@@ -25,7 +24,7 @@ use async_channel::Receiver;
 use barre_core::protocol::{Engine, MessageId, ThemeChoice, Ticket, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
+    AnyElement, App, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
     ParentElement, Render, Role, StatefulInteractiveElement, Styled, Subscription, Task, Window,
     div, px,
 };
@@ -34,7 +33,7 @@ use crate::args::{Args, Screen};
 use crate::ask::Ask;
 use crate::composer::{Kind, Start};
 use crate::keys;
-use crate::layout::{Panes, list_width, panes};
+use crate::layout::{GAP, Panes, list_width, panes};
 use crate::list::ListPane;
 use crate::lock::{AutoLock, LockScreen};
 use crate::model::Model;
@@ -64,12 +63,11 @@ pub struct Shell {
     undo_start: Option<(Ticket, Box<Start>)>,
     /// Mails that the engine has not answered yet.
     sending: Vec<(Ticket, Box<Start>)>,
-    sidebar_hidden: bool,
-    /// In a narrow window the full sidebar lies over the mail.
-    sidebar_over: bool,
+    /// The panel with all folders lies over the list.
+    folders_open: bool,
     /// Ends the message about an error.
     error_timer: Option<Task<()>>,
-    /// The view the list showed, to notice a choice in the sidebar.
+    /// The view the list showed, to notice a choice of a folder.
     view: View,
     /// What to show once the first mail is here. From the command line.
     start: Option<Screen>,
@@ -123,8 +121,7 @@ impl Shell {
             answer_later: None,
             undo_start: None,
             sending: Vec::new(),
-            sidebar_hidden: false,
-            sidebar_over: false,
+            folders_open: false,
             error_timer: None,
             view: View::AllInboxes,
             start: Some(args.screen),
@@ -149,7 +146,7 @@ impl Shell {
                     let view = &this.model.read(cx).view;
                     if *view != this.view {
                         this.view = view.clone();
-                        this.sidebar_over = false;
+                        this.folders_open = false;
                     }
                     cx.notify();
                 }),
@@ -176,52 +173,58 @@ impl Shell {
         self.model.read(cx).open.is_some() || self.writing.is_some()
     }
 
+    /// The icons and the list lie on the window itself. The mail is the only sheet
+    /// on it, so there is one edge to look at and not three.
     fn mail(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let look = *cx.look();
-        let panes = panes(window, cx);
+        let alone = panes(window, cx) == Panes::One;
         let reading = self.reading(cx);
         let list = div()
             .h_full()
-            .map(|pane| match panes {
-                Panes::One => pane.flex_1().min_w_0(),
-                _ => pane
-                    .w(list_width(cx))
-                    .flex_none()
-                    .border_r_1()
-                    .border_color(look.hairline),
+            .map(|pane| match alone {
+                true => pane.flex_1().min_w_0(),
+                false => pane.w(list_width(cx)).flex_none(),
             })
             .child(self.list.clone());
-        let reader = div()
-            .h_full()
-            .flex_1()
-            .min_w_0()
-            .map(|pane| match &self.writing {
-                Some(writing) => pane.child(motion::open(
-                    div().size_full().child(writing.composer.clone()),
-                    ("composer", writing.composer.entity_id()),
-                )),
-                None => pane.child(self.reader.clone()),
-            });
-        let sidebar = sidebar::is_shown(panes, self.sidebar_hidden).then(|| {
-            div()
-                .h_full()
-                .flex_none()
-                .border_r_1()
-                .border_color(look.hairline)
-                .child(sidebar::sidebar(&self.model, cx))
-        });
+        let shown = match &self.writing {
+            Some(writing) => motion::open(
+                div().size_full().child(writing.composer.clone()),
+                ("composer", writing.composer.entity_id()),
+            )
+            .into_any_element(),
+            None => self.reader.clone().into_any_element(),
+        };
         let undo = self.undo_pill(cx);
         div()
             .size_full()
             .relative()
             .flex()
-            .children(sidebar)
-            .when(panes != Panes::One || !reading, |row| row.child(list))
-            .when(panes != Panes::One || reading, |row| row.child(reader))
-            .children(self.sidebar_overlay(panes, cx))
+            .when(!alone || !reading, |row| {
+                row.child(sidebar::rail(&self.model, cx)).child(list)
+            })
+            .when(!alone || reading, |row| {
+                row.child(
+                    div()
+                        .h_full()
+                        .flex_1()
+                        .min_w_0()
+                        .p(px(GAP))
+                        .when(!alone, |place| place.pl_0())
+                        .child(sheet(cx).child(shown)),
+                )
+            })
+            .children(self.folder_panel(cx))
             .children(undo)
             .into_any_element()
     }
+}
+
+/// The surface that something is read or written on.
+pub fn sheet(cx: &App) -> gpui::Div {
+    div()
+        .size_full()
+        .rounded(px(12.0))
+        .overflow_hidden()
+        .bg(cx.look().canvas)
 }
 
 impl Render for Shell {
@@ -281,23 +284,11 @@ impl Render for Shell {
                 this.list
                     .update(cx, |list, cx| list.start_search(window, cx));
             }))
-            .on_action(cx.listener(Self::on_toggle_sidebar))
+            .on_action(cx.listener(Self::on_show_folders))
             .on_action(cx.listener(Self::on_show_update))
             .on_action(cx.listener(Self::on_install_update))
             .on_action(cx.listener(Self::on_sign_in_again))
-            .child(self.title_bar(window, cx))
-            .child(
-                div().flex_1().min_h_0().px_2().pb_2().child(
-                    div()
-                        .size_full()
-                        .rounded(px(12.0))
-                        .border_1()
-                        .border_color(look.hairline)
-                        .bg(look.canvas)
-                        .overflow_hidden()
-                        .child(content),
-                ),
-            )
+            .child(content)
             .children(self.error_pill(cx))
     }
 }

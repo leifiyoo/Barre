@@ -83,7 +83,7 @@ impl Shell {
         cx: &mut Context<Self>,
     ) {
         if self.shows_mail() {
-            self.sidebar_over = false;
+            self.folders_open = false;
             self.put_away_composer(cx);
             self.open_settings(Section::Accounts, window, cx);
             window.focus(&self.focus, cx);
@@ -199,7 +199,7 @@ impl Shell {
         self.answer_later = None;
         self.hide_undo(cx);
         self.hide_error(cx);
-        self.sidebar_over = false;
+        self.folders_open = false;
         self.page = Page::Mail;
         self.list.update(cx, |list, cx| list.end_search(window, cx));
         let model = self.model.clone();

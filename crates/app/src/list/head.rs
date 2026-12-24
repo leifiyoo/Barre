@@ -1,6 +1,8 @@
 use barre_core::protocol::View;
-use gpui::prelude::FluentBuilder;
-use gpui::{AppContext, Context, FontWeight, IntoElement, ParentElement, Styled, Window, div, px};
+use gpui::{
+    AppContext, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
+    StatefulInteractiveElement, Styled, Window, div, px,
+};
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::{Icon, Sizable, h_flex};
 
@@ -8,7 +10,7 @@ use super::ListPane;
 use crate::keys;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::icon_button;
+use crate::ui::{by_keyboard, icon_button};
 
 /// The search field, while it stands in for the title.
 pub struct Search {
@@ -22,14 +24,7 @@ impl ListPane {
     /// The name of the view, or the search field, above the list.
     pub(super) fn head(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let look = *cx.look();
-        let bar = h_flex()
-            .h(look.size(BAR))
-            .flex_none()
-            .pl_4()
-            .pr_2()
-            .gap_1()
-            .border_b_1()
-            .border_color(look.hairline);
+        let bar = h_flex().h(look.size(BAR)).flex_none().px_2().gap_1();
         if let Some(search) = &self.search {
             return bar
                 .child(
@@ -46,38 +41,48 @@ impl ListPane {
                         })),
                 );
         }
-        let offline = self.model.read(cx).offline;
-        bar.child(
+        let model = self.model.read(cx);
+        let title = model.title();
+        let spoken = match model.offline {
+            true => format!("{title}, offline. Choose a folder"),
+            false => format!("{title}. Choose a folder"),
+        };
+        let button = by_keyboard(h_flex().id("choose-folder"), &look)
+            .role(Role::Button)
+            .aria_label(spoken)
+            .debug_selector(|| "choose-folder".into())
+            .min_w_0()
+            .h(look.size(32.0))
+            .px_2p5()
+            .gap_1p5()
+            .rounded(px(8.0))
+            .hover(|button| button.bg(look.hover))
+            .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::ShowFolders), cx))
+            .child(
+                div()
+                    .min_w_0()
+                    .truncate()
+                    .text_size(look.size(16.0))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(title),
+            )
+            .child(
+                Icon::new(IconName::CaretDown)
+                    .size(look.size(14.0))
+                    .flex_none()
+                    .text_color(look.ink_secondary),
+            );
+        let offline = model.offline.then(|| {
             h_flex()
-                .flex_1()
-                .min_w_0()
-                .gap_2()
-                .child(
-                    div()
-                        .truncate()
-                        .text_size(look.text_body())
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(self.model.read(cx).title()),
-                )
-                .when(offline, |line| {
-                    line.child(
-                        h_flex()
-                            .gap_1()
-                            .px_2()
-                            .py_0p5()
-                            .rounded(px(6.0))
-                            .bg(look.selected)
-                            .text_size(look.text_small())
-                            .child(Icon::new(IconName::Offline).size(look.size(13.0)))
-                            .child("Offline"),
-                    )
-                }),
-        )
-        .child(
-            icon_button("search-mail", IconName::Search, "Search mail")
-                .small()
-                .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::SearchMail), cx)),
-        )
+                .flex_none()
+                .gap_1p5()
+                .pr_2p5()
+                .text_size(look.text_small())
+                .text_color(look.ink_secondary)
+                .child(Icon::new(IconName::Offline).size(look.size(14.0)))
+                .child("Offline")
+        });
+        bar.justify_between().child(button).children(offline)
     }
 
     pub fn start_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {

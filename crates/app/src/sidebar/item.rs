@@ -110,12 +110,7 @@ impl Entry {
 }
 
 /// An icon and a name.
-pub fn line(
-    id: impl Into<ElementId>,
-    icon: IconName,
-    name: SharedString,
-    cx: &App,
-) -> Stateful<Div> {
+fn line(id: impl Into<ElementId>, icon: IconName, name: SharedString, cx: &App) -> Stateful<Div> {
     let look = *cx.look();
     by_keyboard(h_flex().id(id), &look)
         .h(look.size(28.0))

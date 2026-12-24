@@ -86,8 +86,8 @@ impl Shell {
         window.focus(&self.focus, cx);
     }
 
-    pub fn sidebar_hidden(&self) -> bool {
-        self.sidebar_hidden
+    pub fn shows_folders(&self) -> bool {
+        self.folders_open
     }
 
     pub fn is_locked(&self) -> bool {
