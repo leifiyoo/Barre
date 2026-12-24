@@ -6,10 +6,12 @@ mod http;
 mod imap;
 mod metered;
 mod oauth;
+mod public;
 mod server;
 mod session;
 mod smtp;
 mod starttls;
+mod strangers;
 mod stream;
 mod talk;
 mod tls;
@@ -25,5 +27,6 @@ pub use session::{
     SearchFor, UidRange,
 };
 pub use smtp::{SendError, check_smtp, send};
+pub use strangers::{StrangerError, Strangers};
 pub use stream::{TlsStream, open, open_within};
 pub use tls::tls_config;
