@@ -4,6 +4,7 @@ mod changes;
 pub(crate) mod fake;
 mod gmail;
 mod moves;
+mod search;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 

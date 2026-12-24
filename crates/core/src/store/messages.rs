@@ -107,6 +107,23 @@ impl Store {
         Ok(all.collect::<Result<_, _>>()?)
     }
 
+    /// Those of the messages that are here.
+    pub fn messages_at(
+        &self,
+        folder: FolderId,
+        uids: &[u32],
+    ) -> Result<Vec<MessageId>, StoreError> {
+        let mut one = self
+            .db
+            .prepare_cached("SELECT message FROM placement WHERE folder = ?1 AND uid = ?2")?;
+        let mut all = Vec::new();
+        for uid in uids {
+            let id = one.query_row(params![folder.0, uid], |row| row.get(0));
+            all.extend(id.optional()?.map(MessageId));
+        }
+        Ok(all)
+    }
+
     /// True if any flag was different.
     pub fn set_flags(
         &mut self,

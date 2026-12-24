@@ -7,6 +7,7 @@ mod folder;
 mod headers;
 mod jobs;
 mod schedule;
+mod search;
 #[cfg(test)]
 pub(crate) mod tests;
 
