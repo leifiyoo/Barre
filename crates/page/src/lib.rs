@@ -1,8 +1,9 @@
-//! Draws a designed mail into a picture.
+//! Draws a designed mail or a page of a document into a picture.
 //!
-//! The page comes from a stranger, so only `barre-worker` runs this. The renderer
+//! Both come from a stranger, so only `barre-worker` runs this. The renderer
 //! has no scripts, and `Pictures` is the only thing that it can ask for files.
 
+mod document;
 mod flow;
 mod fonts;
 mod links;
@@ -27,6 +28,7 @@ use parley::FontContext;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+pub use document::document;
 use pictures::Pictures;
 
 /// How a page is drawn.
@@ -48,6 +50,12 @@ pub enum PageError {
     Empty,
     #[error("The parts of this message lie on top of each other.")]
     Tangled,
+    #[error("This document has a password.")]
+    Locked,
+    #[error("This document is damaged.")]
+    Damaged,
+    #[error("Barre cannot show this kind of file.")]
+    Unknown,
 }
 
 /// 60 MB, which fits through the pipe.
