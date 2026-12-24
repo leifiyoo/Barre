@@ -3,6 +3,7 @@
 pub mod engine;
 pub mod lock;
 pub mod log;
+pub mod notify;
 pub mod protocol;
 pub mod providers;
 pub mod sandbox;

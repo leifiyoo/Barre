@@ -252,3 +252,29 @@ fn marking_other_rows_closes_the_message(cx: &mut TestAppContext) {
     });
     assert!(model(&shell, cx, |model| model.open.is_none()));
 }
+
+#[gpui::test]
+fn a_click_on_a_notification_opens_the_message(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let id = model(&shell, cx, |model| model.rows[2].id);
+    let click = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            shell.update(cx, |shell, cx| {
+                shell.open_announced(Some(id), window, cx);
+            });
+        });
+        cx.run_until_parked();
+        model(&shell, cx, |model| model.open)
+    };
+    cx.dispatch_action(keys::OpenSettings);
+    assert!(click(cx).is_some());
+    assert!(shell.read_with(cx, |shell, _| shell.settings().is_none()));
+    cx.update(|window, cx| shell.update(cx, |shell, cx| shell.cover(window, cx)));
+    let before = model(&shell, cx, |model| model.open);
+    cx.update(|_, cx| {
+        shell.update(cx, |shell, cx| {
+            shell.model.update(cx, |model, _| model.close())
+        })
+    });
+    assert_eq!((before.is_some(), click(cx)), (true, None));
+}

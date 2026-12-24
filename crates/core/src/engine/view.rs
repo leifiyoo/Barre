@@ -2,6 +2,7 @@
 
 use super::connect::Connect;
 use super::run::Core;
+use crate::notify::announcements;
 use crate::protocol::{Event, MessageId, Row, View};
 use crate::sync::{SyncError, Vault};
 
@@ -116,10 +117,13 @@ impl<C: Connect> Core<C> {
     pub async fn announce(&self, new: Vec<MessageId>) {
         let rows = self
             .views
-            .run(move |views| Ok(views.store().rows_of(&new)?));
+            .run(move |views| Ok(views.store().worth_announcing(&new)?));
         match rows.await {
             Ok(rows) if rows.is_empty() => {}
-            Ok(rows) => self.emit(Event::NewMail(rows)),
+            Ok(rows) => self.emit(Event::NewMail(announcements(
+                &rows,
+                self.settings.show_content,
+            ))),
             Err(error) => self.fail(&error),
         }
     }

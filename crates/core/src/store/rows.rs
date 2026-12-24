@@ -163,11 +163,22 @@ impl Store {
         self.rows(&View::Search(text.to_owned()), MOST_FOUND, 0)
     }
 
-    /// The lines of some messages, for notifications.
-    pub fn rows_of(&self, ids: &[MessageId]) -> Result<Vec<Row>, StoreError> {
-        let ids: HashSet<_> = ids.iter().collect();
-        let mut rows = self.rows(&View::AllInboxes, 200, 0)?;
-        rows.retain(|row| ids.contains(&row.id));
+    /// Those of the messages that the user should hear of: unread, in an inbox,
+    /// and of an account that announces its mail.
+    pub fn worth_announcing(&self, ids: &[MessageId]) -> Result<Vec<Row>, StoreError> {
+        let mut one = self.db.prepare_cached(
+            "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, p.date, p.seen,
+                p.flagged, m.attachments, 1
+            FROM placement p JOIN message m ON m.id = p.message
+                JOIN folder f ON f.id = p.folder JOIN account a ON a.id = f.account
+            WHERE p.message = ?1 AND p.deleted = 0 AND p.seen = 0 AND a.notify = 1
+                AND f.role = ?2 LIMIT 1",
+        )?;
+        let inbox = to_json(&Role::Inbox)?;
+        let mut rows = Vec::new();
+        for id in ids {
+            rows.extend(one.query_row(params![id.0, inbox], line).optional()?);
+        }
         Ok(rows)
     }
 }

@@ -3,6 +3,7 @@
 mod actions;
 mod compose;
 mod events;
+mod notices;
 mod overlay;
 mod pages;
 #[cfg(test)]
@@ -31,6 +32,7 @@ use crate::reader::ReaderPane;
 use crate::sidebar;
 use crate::theme::ActiveLook;
 use compose::Writing;
+use notices::Notices;
 use pages::Page;
 
 const LIST_WIDTH: f32 = 360.0;
@@ -67,6 +69,8 @@ pub struct Shell {
     search: Option<Subscription>,
     /// Hides the undo pill after a while.
     undo_timer: Option<Task<()>>,
+    notices: Notices,
+    _clicks: Task<()>,
     _auto_lock: AutoLock,
     _events: Task<()>,
     _subscriptions: [Subscription; 2],
@@ -90,6 +94,7 @@ impl Shell {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         let model = cx.new(|_| Model::new(engine.clone()));
+        let (notices, clicks) = Notices::start(!args.demo && !cfg!(test));
         let shell = Self {
             list: cx.new(|cx| ListPane::new(model.clone(), focus.clone(), cx)),
             reader: cx.new(|cx| ReaderPane::new(model.clone(), cx)),
@@ -109,6 +114,8 @@ impl Shell {
             system_scale,
             search: None,
             undo_timer: None,
+            notices,
+            _clicks: Self::wait_for_clicks(clicks, window, cx),
             _auto_lock: AutoLock::start(IDLE, window, cx),
             _events: Self::listen(&engine, window, cx),
             _subscriptions: [
@@ -132,7 +139,10 @@ impl Shell {
         let this = cx.entity().downgrade();
         window.on_window_should_close(cx, move |_, cx| {
             // Fails only when the window is gone already.
-            let _ = this.update(cx, |this, cx| this.keep_writing(cx));
+            let _ = this.update(cx, |this, cx| {
+                this.keep_writing(cx);
+                this.notices.end();
+            });
             true
         });
         shell

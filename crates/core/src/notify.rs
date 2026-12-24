@@ -1,0 +1,104 @@
+//! What a notification says.
+
+use barre_mime::is_bidi_control;
+
+use crate::protocol::{MessageId, Row};
+
+/// With more at once, one notification stands for all.
+const MOST: usize = 3;
+/// More does not fit into a notification.
+const LONGEST: usize = 120;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Announcement {
+    pub title: String,
+    pub text: String,
+    /// The message that a click opens.
+    pub open: Option<MessageId>,
+}
+
+/// Others can see the screen, so without `show_content` only the number is said.
+pub fn announcements(new: &[Row], show_content: bool) -> Vec<Announcement> {
+    if new.is_empty() {
+        return Vec::new();
+    }
+    if show_content && new.len() <= MOST {
+        let one = |row: &Row| Announcement {
+            title: short(&row.from),
+            text: match short(&row.subject) {
+                subject if subject.is_empty() => "(No subject)".into(),
+                subject => subject,
+            },
+            open: Some(row.id),
+        };
+        return new.iter().map(one).collect();
+    }
+    let (text, open) = match new {
+        [one] => ("1 new message".into(), Some(one.id)),
+        all => (format!("{} new messages", all.len()), None),
+    };
+    vec![Announcement {
+        title: "Barre".into(),
+        text,
+        open,
+    }]
+}
+
+/// One line, with nothing that turns it around.
+fn short(text: &str) -> String {
+    let text = text.chars().filter(|c| !is_bidi_control(*c));
+    let text: String = text
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .take(LONGEST)
+        .collect();
+    text.trim().to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rows(count: i64) -> Vec<Row> {
+        (1..=count)
+            .map(|id| Row {
+                id: MessageId(id),
+                from: format!("Mia\u{202E}\n{id}"),
+                address: "mia@example.com".into(),
+                subject: "x".repeat(5000),
+                preview: "secret".into(),
+                date: 0,
+                unread: true,
+                flagged: false,
+                attachments: false,
+                count: 1,
+                others: Vec::new(),
+                opens: MessageId(id),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn hidden_content_leaves_only_the_number() {
+        let one = announcements(&rows(1), false);
+        assert_eq!(one.len(), 1);
+        assert_eq!(
+            (one[0].title.as_str(), one[0].text.as_str()),
+            ("Barre", "1 new message")
+        );
+        assert_eq!(one[0].open, Some(MessageId(1)));
+        let three = announcements(&rows(3), false);
+        assert_eq!((three.len(), three[0].text.as_str()), (1, "3 new messages"));
+        assert_eq!(announcements(&[], true), []);
+    }
+
+    #[test]
+    fn more_than_three_become_one() {
+        let three = announcements(&rows(3), true);
+        assert_eq!(three.len(), 3);
+        assert_eq!(three[1].title, "Mia 2");
+        assert_eq!(three[1].text.len(), LONGEST);
+        let many = announcements(&rows(500), true);
+        assert_eq!((many.len(), many[0].text.as_str()), (1, "500 new messages"));
+        assert_eq!(many[0].open, None);
+    }
+}

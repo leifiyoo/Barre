@@ -65,6 +65,7 @@ impl Shell {
                 .take_if(|(ticket, _)| Some(*ticket) != *sent);
         }
         match &event {
+            Event::NewMail(new) => self.tell_of(new.clone(), window, cx),
             Event::Notice(Notice::Sent(Some(ticket))) => self.sent(*ticket, cx),
             Event::Notice(Notice::NotSent { ticket, reason }) => {
                 self.not_sent(*ticket, reason, cx);

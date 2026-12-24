@@ -320,3 +320,18 @@ fn the_whole_message_fills_in_headers_that_are_missing() {
     assert_eq!((row.subject.as_str(), row.count), ("Rent", 2));
     assert!(!row.address.is_empty());
 }
+
+#[test]
+fn only_unread_mail_of_accounts_that_want_it_is_announced() {
+    let (_dir, mut store, account, [inbox, archive, ..]) = mailbox();
+    let mut read = new(2, "two");
+    read.flags.seen = true;
+    let mut ids = store.upsert_headers(inbox, &[new(1, "one"), read]).unwrap();
+    ids.extend(store.upsert_headers(archive, &[new(3, "three")]).unwrap());
+    assert_eq!(subjects(&store.worth_announcing(&ids).unwrap()), ["one"]);
+    let mut changed = store.accounts().unwrap().remove(0);
+    assert_eq!(changed.id, account);
+    changed.notify = false;
+    store.update_account(&changed).unwrap();
+    assert_eq!(store.worth_announcing(&ids).unwrap(), []);
+}

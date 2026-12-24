@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use super::{
     AccountId, FolderId, KeepOffline, MessageId, PinnedCertificate, Service, Settings, Ticket,
 };
+use crate::notify::Announcement;
 
 /// Something the engine reports. No `Debug`, for the same reason as `Command`.
 #[derive(Clone)]
@@ -30,7 +31,8 @@ pub enum Event {
     Conversation(MessageId, Vec<Row>),
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),
-    NewMail(Vec<Row>),
+    /// Unread mail that just arrived, of accounts that announce it.
+    NewMail(Vec<Announcement>),
     /// All mails in the outbox that were not sent, with the reasons. Reported
     /// when that changes.
     Failures(Vec<(MessageId, String)>),
