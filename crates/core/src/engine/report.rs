@@ -1,4 +1,5 @@
 use barre_net::NetError;
+use secrecy::SecretString;
 
 use super::add::Checked;
 use super::find::Elsewhere;
@@ -23,4 +24,6 @@ pub(super) enum Report {
     Checked(u64, Box<Checked>),
     /// The servers were searched.
     Searched(Elsewhere),
+    /// Claude takes this key.
+    AiKey(SecretString),
 }

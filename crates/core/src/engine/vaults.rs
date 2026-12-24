@@ -48,6 +48,7 @@ pub fn vaults(
     let mut settings = store.settings()?;
     // The keyring knows. The two could differ after Barre ended in between.
     settings.app_lock = is_locked(secrets).map_err(StoreError::from)?;
+    settings.ai = store.ai_key()?.is_some();
     store.forget_tries()?;
     store.interrupt_sending()?;
     let vault = Vault::new(store, files()?, reader.clone());

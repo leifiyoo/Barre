@@ -219,6 +219,8 @@ impl Model {
             Event::Searched { words, problem } => self.servers_answered(&words, problem),
             Event::Failures(failures) => self.failures = failures.into_iter().collect(),
             Event::NewMail(_) => {}
+            // Nothing asks Claude yet.
+            Event::Answer(..) | Event::AiKeyRefused(_) => {}
             Event::Undoable { what, .. } => self.undoable = Some(what),
             Event::Settings(settings) => self.settings = *settings,
             Event::Locked => self.lock(),

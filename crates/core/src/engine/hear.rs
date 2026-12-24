@@ -16,6 +16,7 @@ impl<C: Connect> Core<C> {
             Report::Refused(reason) => self.say(reason),
             Report::Checked(number, found) => self.checked(number, *found).await,
             Report::Searched(answer) => self.searched(answer).await,
+            Report::AiKey(key) => self.ai_key_works(key).await,
             Report::Online(id) => {
                 self.offline.remove(&id);
                 self.tell_offline();

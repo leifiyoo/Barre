@@ -8,6 +8,7 @@ use tokio::task::{AbortHandle, JoinHandle, JoinSet};
 use tokio::time::{Instant, sleep, sleep_until, timeout};
 
 use super::add::Checking;
+use super::asking::Asking;
 use super::changes::Undo;
 use super::compose::Writing;
 use super::connect::Connect;
@@ -111,6 +112,8 @@ pub(super) struct Core<C> {
     /// The space that the window has for a designed mail.
     pub page_size: watch::Sender<PageSize>,
     pub faces: Faces,
+    /// Questions to Claude.
+    pub asking: Asking,
     /// Mailing lists that are being left.
     pub leaving: JoinSet<()>,
     /// Attachments that are open in other programs.
@@ -175,6 +178,7 @@ impl<C: Connect> Core<C> {
             wanted: watch::Sender::new(false),
             page_size: watch::Sender::new(PageSize::default()),
             faces: Faces::default(),
+            asking: Asking::default(),
             leaving: JoinSet::new(),
             taken_out,
             taking_out: JoinSet::new(),

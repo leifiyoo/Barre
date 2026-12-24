@@ -5,7 +5,8 @@ use barre_mime::{Address, Bitmap, Message, Page, Sheet};
 use serde::{Deserialize, Serialize};
 
 use super::{
-    AccountId, FolderId, KeepOffline, MessageId, PinnedCertificate, Service, Settings, Ticket,
+    AccountId, Asked, FolderId, KeepOffline, MessageId, PinnedCertificate, Service, Settings,
+    Ticket,
 };
 use crate::notify::Announcement;
 
@@ -75,6 +76,10 @@ pub enum Event {
     /// shown again: whoever asked for it may not know the passphrase.
     StartedOver,
     Notice(Notice),
+    /// The answer to `Ask`, or a sentence about why there is none.
+    Answer(Asked, Result<String, String>),
+    /// The new key for Claude does not work, with the reason. The old one stays.
+    AiKeyRefused(String),
 }
 
 /// What the list shows.

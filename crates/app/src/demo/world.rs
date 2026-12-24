@@ -247,6 +247,7 @@ impl World {
                 self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
             }
             Command::StopAdding | Command::Sync(_) => {}
+            Command::SetAiKey(_) | Command::Ask(_) | Command::StopAsking(_) => {}
             Command::OpenMail(_) => {
                 let none = "The demo opens no files.";
                 self.emit(Event::Notice(Notice::Error(none.into())));

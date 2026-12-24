@@ -23,6 +23,7 @@ macro_rules! has_no_debug {
 #[test]
 fn what_holds_secrets_does_not_show_them() {
     has_no_debug!(Command, NewLogin, StoredLogin, barre_net::Tokens);
+    has_no_debug!(crate::protocol::Question, barre_net::Question);
     let secret = || secrecy::SecretString::from(SECRET);
     let user = || "mia".to_owned();
     let logins = [

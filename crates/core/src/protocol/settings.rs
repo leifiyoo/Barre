@@ -42,6 +42,8 @@ pub struct Settings {
     pub lock_after: LockAfter,
     pub hide_from_capture: bool,
     pub pinned_certificates: Vec<PinnedCertificate>,
+    /// There is a key for Claude. Only entering or removing one changes this.
+    pub ai: bool,
     /// `None` until the user was asked.
     pub check_updates: Option<bool>,
 }
@@ -71,6 +73,7 @@ impl Default for Settings {
             lock_after: LockAfter::default(),
             hide_from_capture: false,
             pinned_certificates: Vec::new(),
+            ai: false,
             check_updates: None,
         }
     }

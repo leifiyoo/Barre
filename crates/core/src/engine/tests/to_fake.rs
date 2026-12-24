@@ -3,7 +3,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::time::SystemTime;
 
-use barre_net::{OAuthError, Service, StrangerError, Tokens};
+use barre_net::{ClaudeError, OAuthError, Question, Service, StrangerError, Tokens};
 use secrecy::{ExposeSecret, SecretString};
 
 use super::*;
@@ -30,6 +30,7 @@ pub struct ToFake {
     pub asked: Arc<Mutex<Vec<String>>>,
     pub page: Arc<Mutex<Page>>,
     pub web: Arc<Mutex<Web>>,
+    pub claude: Arc<Mutex<Claude>>,
     /// Every host that anything was sent to.
     pub visited: Arc<Mutex<BTreeSet<String>>>,
 }
@@ -55,6 +56,7 @@ impl ToFake {
             asked: Arc::default(),
             page: Arc::default(),
             web: Arc::default(),
+            claude: Arc::default(),
             visited: Arc::default(),
         }
     }
@@ -78,6 +80,15 @@ impl ToFake {
         let host = url.split('/').nth(2).unwrap_or(url);
         self.visit(host);
     }
+}
+
+/// Takes the key `right`.
+#[derive(Default)]
+pub struct Claude {
+    /// The texts that it got.
+    pub asked: Vec<String>,
+    /// It never answers.
+    pub silent: bool,
 }
 
 /// Servers that mails name.
@@ -307,5 +318,30 @@ impl Connect for ToFake {
             true => Err(StrangerError::Refused),
             false => Ok(()),
         }
+    }
+
+    async fn check_claude(&self, key: SecretString) -> Result<(), ClaudeError> {
+        self.visit("api.anthropic.com");
+        match key.expose_secret() {
+            "right" => Ok(()),
+            _ => Err(ClaudeError::Key),
+        }
+    }
+
+    async fn ask_claude(
+        &self,
+        key: SecretString,
+        question: Question,
+    ) -> Result<String, ClaudeError> {
+        self.check_claude(key).await?;
+        let silent = {
+            let mut claude = self.claude.lock().unwrap();
+            claude.asked.push(question.text);
+            claude.silent
+        };
+        if silent {
+            std::future::pending::<()>().await;
+        }
+        Ok("An answer.".into())
     }
 }

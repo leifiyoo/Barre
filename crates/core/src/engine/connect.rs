@@ -1,6 +1,7 @@
 use barre_net::{
-    Discovered, ImapSession, Login, MailSession, NetError, OAuthError, OAuthProvider, Security,
-    SendError, Server, Service, StrangerError, Strangers, Tokens,
+    Claude, ClaudeError, Discovered, ImapSession, Login, MailSession, NetError, OAuthError,
+    OAuthProvider, Question, Security, SendError, Server, Service, StrangerError, Strangers,
+    Tokens,
 };
 use secrecy::SecretString;
 
@@ -68,11 +69,24 @@ pub(super) trait Connect: Clone + Send + Sync + 'static {
 
     /// Leaves a mailing list at an address that a mail names.
     fn one_click(&self, url: String) -> impl Future<Output = Result<(), StrangerError>> + Send;
+
+    /// Whether Claude takes this key.
+    fn check_claude(
+        &self,
+        key: SecretString,
+    ) -> impl Future<Output = Result<(), ClaudeError>> + Send;
+
+    fn ask_claude(
+        &self,
+        key: SecretString,
+        question: Question,
+    ) -> impl Future<Output = Result<String, ClaudeError>> + Send;
 }
 
 #[derive(Clone, Default)]
 pub(super) struct OverTls {
     strangers: Strangers,
+    claude: Claude,
 }
 
 impl Connect for OverTls {
@@ -139,6 +153,22 @@ impl Connect for OverTls {
         let web = self.strangers.clone();
         let done = tokio::task::spawn_blocking(move || web.one_click(&url)).await;
         done.unwrap_or(Err(StrangerError::Unreachable))
+    }
+
+    async fn check_claude(&self, key: SecretString) -> Result<(), ClaudeError> {
+        let claude = self.claude.clone();
+        let done = tokio::task::spawn_blocking(move || claude.check(&key)).await;
+        done.unwrap_or(Err(ClaudeError::Unreachable))
+    }
+
+    async fn ask_claude(
+        &self,
+        key: SecretString,
+        question: Question,
+    ) -> Result<String, ClaudeError> {
+        let claude = self.claude.clone();
+        let done = tokio::task::spawn_blocking(move || claude.ask(&key, &question)).await;
+        done.unwrap_or(Err(ClaudeError::Unreachable))
     }
 }
 

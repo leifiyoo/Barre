@@ -87,6 +87,51 @@ pub enum Command {
     Suggest(String),
     SearchServer(String),
     TrustCertificate(AccountId, [u8; 32]),
+    /// The user's own key for Claude, or `None` to forget it. Answered by
+    /// `Event::Settings`, or by `Event::AiKeyRefused`.
+    SetAiKey(Option<SecretString>),
+    /// Asks Claude. Answered by `Event::Answer`.
+    Ask(Question),
+    /// The answer is not wanted any more.
+    StopAsking(Asked),
+}
+
+/// What Claude gets to see. Only sent after a click.
+#[derive(Clone)]
+pub enum Question {
+    Summary {
+        id: MessageId,
+        /// Without the address.
+        from: String,
+        subject: String,
+        text: String,
+    },
+    Text {
+        /// The number of the question.
+        ticket: Ticket,
+        /// What the user wants to say or change.
+        wish: String,
+        /// What is written so far.
+        text: String,
+        /// The mail that is answered, or empty.
+        original: String,
+    },
+}
+
+/// Which question an answer belongs to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Asked {
+    Summary(MessageId),
+    Text(Ticket),
+}
+
+impl Question {
+    pub const fn asked(&self) -> Asked {
+        match self {
+            Self::Summary { id, .. } => Asked::Summary(*id),
+            Self::Text { ticket, .. } => Asked::Text(*ticket),
+        }
+    }
 }
 
 /// The space for a designed mail.

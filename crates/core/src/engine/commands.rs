@@ -55,6 +55,9 @@ impl<C: Connect> Core<C> {
             Command::SaveAttachment { id, part, to } => self.save_attachment(id, part, to),
             Command::OpenAttachment { id, part } => self.open_attachment(id, part),
             Command::ShowPages { id, part } => self.show_pages(id, part),
+            Command::SetAiKey(key) => self.set_ai_key(key).await,
+            Command::Ask(question) => self.ask(question),
+            Command::StopAsking(asked) => self.asking.stop(asked),
         }
     }
 
@@ -107,8 +110,9 @@ impl<C: Connect> Core<C> {
     }
 
     pub async fn set_settings(&mut self, mut settings: Settings) {
-        // Only a passphrase changes this.
+        // Only a passphrase and a key change these.
         settings.app_lock = self.settings.app_lock;
+        settings.ai = self.settings.ai;
         let stored = settings.clone();
         if !self
             .write(move |views| Ok(views.store().set_settings(&stored)?))
