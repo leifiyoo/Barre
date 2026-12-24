@@ -40,6 +40,8 @@ pub struct ImapSession {
     abilities: Abilities,
     /// The open folder.
     folder: FolderState,
+    /// The server said that nothing is in it.
+    empty: bool,
     /// A command did not come to its end. What arrives next belongs to it, so
     /// the connection cannot be used any more.
     broken: bool,

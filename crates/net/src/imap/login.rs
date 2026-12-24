@@ -34,6 +34,7 @@ pub async fn connect(server: &Server, login: &Login) -> Result<ImapSession, NetE
             session,
             abilities: Abilities::default(),
             folder: FolderState::default(),
+            empty: false,
             broken: false,
         };
         // Most servers offer more after the sign-in.

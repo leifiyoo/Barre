@@ -45,8 +45,9 @@ async fn uids(session: &mut ImapSession, command: &str) -> Result<Vec<u32>, NetE
             answered |= take_uids(answer, &mut found);
         })
         .await?;
-    if !answered {
-        // An empty folder says so. Silence must not look like one.
+    if !answered && !session.empty {
+        // Most servers send an empty list for an empty folder. From others, silence
+        // counts only if they said before that nothing is in it.
         return Err(NetError::Protocol);
     }
     found.sort_unstable();

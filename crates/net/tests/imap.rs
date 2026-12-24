@@ -194,7 +194,22 @@ async fn a_refused_or_cut_answer_is_never_an_empty_one() {
 
     let nothing = Script::new().on("UID SEARCH", "{tag} OK done\n");
     let (_fake, mut session_) = session(nothing).await;
-    assert_eq!(session_.uids().await.unwrap_err(), NetError::Protocol);
+    let silent = session_.uids().await.unwrap_err();
+    assert!(matches!(silent, NetError::Protocol), "{silent:?}");
+}
+
+/// The server said before that nothing is in the folder.
+#[tokio::test]
+async fn an_empty_folder_needs_no_list() {
+    let script = Script::new()
+        .on(
+            "SELECT",
+            "* 0 EXISTS\n* OK [UIDVALIDITY 7] ok\n{tag} OK done\n",
+        )
+        .on("UID SEARCH", "{tag} OK done\n");
+    let (_fake, mut session) = session(script).await;
+    session.select("Notes").await.unwrap();
+    assert_eq!(session.uids().await, Ok(Vec::new()));
 }
 
 #[tokio::test]
