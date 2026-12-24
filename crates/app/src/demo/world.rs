@@ -1,13 +1,14 @@
 use async_channel::Sender;
 use barre_core::protocol::{
-    Account, AccountId, AccountState, Command, Event, Flag, FolderId, MessageId, Notice, Role,
-    Settings, Ticket, View,
+    Account, AccountId, AccountState, Command, Event, Flag, FolderId, MessageId, Notice, PageSize,
+    Role, Settings, Ticket, View,
 };
 use barre_core::secrecy::SecretString;
 
 use super::DemoState;
 use super::fixtures::{ICLOUD, Mail, accounts, folder, mail, p};
 use super::mails::{mails, many};
+use super::painter::Painter;
 use super::view::sender;
 
 /// Not a folder of any account: messages that could not be sent yet.
@@ -21,7 +22,11 @@ pub struct World {
     pub(super) accounts: Vec<Account>,
     pub(super) mails: Vec<(MessageId, Mail)>,
     pub(super) view: View,
-    open: Option<MessageId>,
+    pub(super) open: Option<MessageId>,
+    pub(super) painter: Option<Painter>,
+    pub(super) page_size: PageSize,
+    /// The open message may show its pictures.
+    pub(super) images: bool,
     pub(super) settings: Settings,
     pub(super) passphrase: Option<SecretString>,
     /// Wrong passphrases in a row.
@@ -35,7 +40,12 @@ pub struct World {
 }
 
 impl World {
-    pub fn new(state: DemoState, now: i64, events: Sender<Event>) -> Self {
+    pub fn new(
+        state: DemoState,
+        now: i64,
+        events: Sender<Event>,
+        painter: Option<Painter>,
+    ) -> Self {
         let mut accounts = accounts();
         let problem = match state {
             DemoState::FirstSync => AccountState::FirstSync,
@@ -77,8 +87,12 @@ impl World {
             mails: (1..).map(MessageId).zip(list).collect(),
             view: View::AllInboxes,
             open: None,
+            painter,
+            page_size: PageSize::default(),
+            images: false,
             settings: Settings {
                 check_updates: (state == DemoState::Update).then_some(true),
+                trusted_senders: vec!["hello@example.com".into()],
                 ..Settings::default()
             },
             passphrase: None,
@@ -131,7 +145,15 @@ impl World {
                 self.emit(Event::Searched { words, problem });
             }
             Command::Suggest(words) => self.suggest(words),
-            Command::LoadImages(id) => self.send_images(id, true),
+            Command::LoadImages(id) => {
+                self.images = true;
+                self.send_images(id, true);
+                self.paint();
+            }
+            Command::PageSize(size) => {
+                self.page_size = size;
+                self.paint();
+            }
             Command::Set { ids, flag, on } => {
                 self.change(&ids, |mail| match flag {
                     Flag::Seen => mail.unread = !on,
@@ -216,7 +238,7 @@ impl World {
             Command::Unsubscribe(_) => {
                 self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
             }
-            Command::StopAdding | Command::Sync(_) | Command::PageSize(_) => {}
+            Command::StopAdding | Command::Sync(_) => {}
             Command::OpenMail(_) => {
                 let none = "The demo opens no files.";
                 self.emit(Event::Notice(Notice::Error(none.into())));

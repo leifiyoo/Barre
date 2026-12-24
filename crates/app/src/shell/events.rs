@@ -9,6 +9,7 @@ use super::Shell;
 use super::pages::Page;
 use crate::args::Screen;
 use crate::capture;
+use crate::demo::SHOP;
 use crate::keys;
 use crate::model::Sheet;
 use crate::settings::Section;
@@ -154,6 +155,13 @@ impl Shell {
     fn start_with(&mut self, screen: Screen, window: &mut Window, cx: &mut Context<Self>) {
         match screen {
             Screen::Message => self.step(true, cx),
+            Screen::Newsletter => self.model.update(cx, |model, cx| {
+                let shop = model.rows.iter().find(|row| row.from == SHOP);
+                if let Some(id) = shop.map(|row| row.id) {
+                    model.open(id);
+                    cx.notify();
+                }
+            }),
             Screen::Composer => self.on_write(&keys::Write, window, cx),
             Screen::Settings => self.open_settings(Section::Accounts, window, cx),
             Screen::Setup => self.open_setup(window, cx),

@@ -3,7 +3,9 @@ use std::sync::Arc;
 use barre_core::mime::{Address, Bitmap, Block, ImageRef, Message};
 use barre_core::protocol::{AccountId, Event, Folder, MessageId, Opened, Role, Row, View};
 
+use super::designs;
 use super::fixtures::{Mail, folder, folders, plain_text};
+use super::painter::Job;
 use super::world::{OUTBOX, World, owner};
 
 /// What the demo shows, without changing anything.
@@ -82,7 +84,7 @@ impl World {
             .map(|(_, mail)| mail)
     }
 
-    pub(super) fn open(&self, id: MessageId) {
+    pub(super) fn open(&mut self, id: MessageId) {
         let Some(mail) = self.find(id) else { return };
         let trusted = self
             .settings
@@ -90,15 +92,31 @@ impl World {
             .contains(&sender(&mail.message).1);
         let opened = Opened {
             account: owner(mail.folder),
+            designed: self.painter.is_some() && mail.message.page.is_some(),
             message: mail.message.clone(),
-            designed: false,
             draft: folder(owner(mail.folder), Role::Drafts) == mail.folder,
             known_sender: mail.known_sender,
             images_allowed: trusted,
         };
         self.emit(Event::Conversation(id, self.conversation(id)));
         self.emit(Event::Opened(id, Box::new(opened)));
+        self.images = trusted;
         self.send_images(id, trusted);
+        self.paint();
+    }
+
+    /// Draws the open message if it has a design.
+    pub(super) fn paint(&self) {
+        let mail = self.open.and_then(|id| Some((id, self.find(id)?)));
+        let page = mail.and_then(|(id, mail)| Some((id, mail.message.page.clone()?)));
+        if let (Some(painter), Some((id, html))) = (&self.painter, page) {
+            painter.paint(Job {
+                id,
+                html,
+                pictures: designs::pictures().filter(|_| self.images).collect(),
+                size: self.page_size,
+            });
+        }
     }
 
     /// Pictures inside the mail always, those on a server only if `remote`.
@@ -110,7 +128,8 @@ impl World {
                 Block::Image(ImageRef::Inline { part }) => format!("part:{part}"),
                 _ => continue,
             };
-            self.emit(Event::Image(id, key, Arc::new(picture())));
+            let picture = designs::picture(&key).unwrap_or_else(picture);
+            self.emit(Event::Image(id, key, Arc::new(picture)));
         }
     }
 }

@@ -1,11 +1,13 @@
 //! An engine with invented mail. It needs no network and no files.
 
 mod access;
+mod designs;
 mod engine;
 mod fixtures;
 mod mails;
 mod moving;
 mod outgoing;
+mod painter;
 #[cfg(test)]
 mod tests;
 mod together;
@@ -13,6 +15,7 @@ mod tricky;
 mod view;
 mod world;
 
+pub use designs::SHOP;
 pub use engine::DemoEngine;
 
 /// A situation to look at, chosen with `--state`.

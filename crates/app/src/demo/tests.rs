@@ -27,7 +27,7 @@ fn rows(engine: &DemoEngine, command: Command) -> Vec<Row> {
 }
 
 fn engine(state: DemoState) -> DemoEngine {
-    let engine = DemoEngine::new(state, NOW);
+    let engine = DemoEngine::new(state, NOW, None);
     events(&engine);
     engine
 }
@@ -112,7 +112,7 @@ fn images_arrive_only_when_asked_for() {
             .iter()
             .filter(|event| is_image(event))
             .count(),
-        2
+        3
     );
 }
 
@@ -129,7 +129,7 @@ fn deleting_from_the_trash_is_final() {
 
 #[test]
 fn every_state_shows_what_it_is_named_after() {
-    let start = |state| events(&DemoEngine::new(state, NOW));
+    let start = |state| events(&DemoEngine::new(state, NOW, None));
     let has =
         |state, wanted: fn(&Event) -> bool| assert!(start(state).iter().any(wanted), "{state:?}");
     has(DemoState::Offline, |event| {

@@ -10,6 +10,8 @@ pub enum Screen {
     #[default]
     Mail,
     Message,
+    /// The mail of a shop.
+    Newsletter,
     Composer,
     Setup,
     Settings,
@@ -18,9 +20,10 @@ pub enum Screen {
 }
 
 impl Screen {
-    const ALL: [(&str, Self); 7] = [
+    const ALL: [(&str, Self); 8] = [
         ("mail", Self::Mail),
         ("message", Self::Message),
+        ("newsletter", Self::Newsletter),
         ("composer", Self::Composer),
         ("setup", Self::Setup),
         ("settings", Self::Settings),

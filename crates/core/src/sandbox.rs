@@ -13,8 +13,9 @@ use barre_mime::{
     safe_file_name,
 };
 use barre_platform::sandbox::{Pipes, Sandboxed};
+pub use barre_worker::Look;
 use barre_worker::{
-    FrameError, LARGEST_FRAME, LARGEST_MESSAGE, Look, PageError, Request, Response, read, write,
+    FrameError, LARGEST_FRAME, LARGEST_MESSAGE, PageError, Request, Response, read, write,
 };
 use thiserror::Error;
 
