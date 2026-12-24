@@ -32,7 +32,11 @@ pub enum Event {
     },
     Settings(Box<Settings>),
     Locked,
+    /// With the right passphrase.
     Unlocked,
+    /// All data is being deleted, also while locked. Nothing from before may be
+    /// shown again: whoever asked for it may not know the passphrase.
+    StartedOver,
     Notice(Notice),
 }
 

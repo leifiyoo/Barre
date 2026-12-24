@@ -70,11 +70,7 @@ impl<C: Connect> Live<C> {
                 },
                 State::Locked => match self.wait(&orders, LOCKED).await {
                     Some(Way::Unlock(given)) => self.unlock(given).await,
-                    Some(Way::DeleteAll) => {
-                        let state = self.start_over().await;
-                        self.emit(Event::Unlocked);
-                        state
-                    }
+                    Some(Way::DeleteAll) => self.start_over().await,
                     None => return,
                 },
                 State::Broken => match self.wait(&orders, NOT_OPEN).await {
@@ -164,6 +160,8 @@ impl<C: Connect> Live<C> {
     }
 
     async fn start_over(&self) -> State<C> {
+        // First, or the window would lose the reason if this fails.
+        self.emit(Event::StartedOver);
         let (data, secrets) = (self.data.clone(), self.secrets.clone());
         let deleted = tokio::task::spawn_blocking(move || vaults::delete_all(&data, &*secrets));
         match deleted.await.unwrap_or(Err(SyncError::Stopped)) {

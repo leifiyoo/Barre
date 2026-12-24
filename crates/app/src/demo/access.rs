@@ -58,7 +58,6 @@ impl World {
             None => !given.expose_secret().is_empty(),
         };
         if fits {
-            self.locked = false;
             self.wrong = 0;
             self.emit(Event::Unlocked);
             self.refresh();

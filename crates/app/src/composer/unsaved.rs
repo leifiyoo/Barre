@@ -24,6 +24,11 @@ pub struct Unsaved {
 }
 
 impl Unsaved {
+    #[cfg(test)]
+    pub fn holds_any(&self) -> bool {
+        !self.waiting.is_empty() || !self.refused.is_empty()
+    }
+
     pub fn wait(&mut self, asked: u32, start: Start) {
         self.waiting.push(Waiting { start, asked });
     }

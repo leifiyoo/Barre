@@ -1,6 +1,6 @@
 //! What the drafts did not take is still there.
 
-use barre_core::protocol::{Notice, Ticket};
+use barre_core::protocol::{Command, Event, Notice, Ticket};
 use gpui::{Entity, TestAppContext, VisualTestContext};
 
 use super::Composer;
@@ -104,4 +104,27 @@ fn an_answer_that_nobody_waits_for_changes_nothing(cx: &mut TestAppContext) {
     assert_eq!(drafts(&shell, cx), drafts(&shell, cx));
     let error = shell.read_with(cx, |shell, cx| shell.model().read(cx).error.clone());
     assert_eq!(error, None);
+}
+
+/// Whoever does not know the passphrase must not get to see what was written.
+#[gpui::test]
+fn starting_over_from_the_lock_screen_drops_what_was_not_saved(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let (_, ticket) = write(&shell, cx);
+    cx.update(|window, cx| {
+        shell.update(cx, |shell, cx| {
+            shell.take(Event::Locked, None, window, cx);
+            shell.take(Event::Notice(refused(ticket)), None, window, cx);
+            let model = shell.model().read(cx);
+            assert!(model.unsaved.holds_any());
+            model.send(Command::DeleteAllData);
+        });
+    });
+    cx.run_until_parked();
+    assert!(composer(&shell, cx).is_none());
+    shell.read_with(cx, |shell, cx| {
+        let model = shell.model().read(cx);
+        assert!(!shell.is_locked() && !shell.holds_mail());
+        assert!(!model.unsaved.holds_any() && model.failures.is_empty());
+    });
 }

@@ -51,6 +51,7 @@ impl Shell {
         let rows = matches!(event, Event::Rows(..));
         let locks = matches!(event, Event::Locked);
         let unlocks = matches!(event, Event::Unlocked);
+        let starts_over = matches!(event, Event::StartedOver);
         let accounts = matches!(event, Event::Accounts(_));
         let undoable = matches!(event, Event::Undoable { .. });
         if let Event::Undoable { sent, .. } = &event {
@@ -103,6 +104,8 @@ impl Shell {
         }
         if locks {
             self.cover(window, cx);
+        } else if starts_over {
+            self.start_over(window, cx);
         } else if unlocks {
             self.uncover(window, cx);
         }

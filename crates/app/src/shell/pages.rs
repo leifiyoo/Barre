@@ -187,6 +187,19 @@ impl Shell {
         cx.notify();
     }
 
+    /// Everything is being deleted. Nothing of it may come back.
+    pub(super) fn start_over(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        window.close_all_dialogs(cx);
+        // Not saved, unlike anywhere else.
+        self.writing = None;
+        self.sending.clear();
+        self.answer_later = None;
+        self.hide_undo(cx);
+        self.list.update(cx, |list, cx| list.end_search(window, cx));
+        self.restyle(window, cx);
+        self.uncover(window, cx);
+    }
+
     pub(super) fn uncover(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.lock = None;
         self.show_mail(window, cx);

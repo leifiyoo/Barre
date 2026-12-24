@@ -113,6 +113,7 @@ impl Model {
             && !matches!(
                 event,
                 Event::Unlocked
+                    | Event::StartedOver
                     | Event::Notice(_)
                     | Event::Settings(_)
                     // With the reasons of the server, but without mail.
@@ -161,8 +162,20 @@ impl Model {
                 self.unlock_failed = None;
                 self.send(Command::Show(self.view.clone()));
             }
+            Event::StartedOver => self.start_over(),
             Event::Notice(notice) => self.notice(notice),
         }
+    }
+
+    /// Forgets everything, also what a lock keeps.
+    fn start_over(&mut self) {
+        self.close();
+        *self = Self {
+            unused: std::mem::take(&mut self.unused),
+            // A late answer must not match a new mail.
+            tickets: self.tickets,
+            ..Self::new(self.engine.clone())
+        };
     }
 
     fn notice(&mut self, notice: Notice) {

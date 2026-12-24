@@ -23,7 +23,6 @@ pub struct World {
     pub(super) view: View,
     pub(super) settings: Settings,
     pub(super) passphrase: Option<SecretString>,
-    pub(super) locked: bool,
     /// Wrong passphrases in a row.
     pub(super) wrong: u32,
     /// Where the last moved messages were. `None` for one that was new.
@@ -78,7 +77,6 @@ impl World {
             view: View::AllInboxes,
             settings: Settings::default(),
             passphrase: None,
-            locked: false,
             wrong: 0,
             undo: Vec::new(),
             writing: None,
@@ -159,10 +157,7 @@ impl World {
                 self.passphrase = passphrase;
                 self.emit(Event::Settings(Box::new(self.settings.clone())));
             }
-            Command::Lock => {
-                self.locked = true;
-                self.emit(Event::Locked);
-            }
+            Command::Lock => self.emit(Event::Locked),
             Command::Unlock(given) => self.unlock(&given),
             Command::Trust(address) => {
                 self.settings.trusted_senders.push(address);
@@ -174,9 +169,7 @@ impl World {
                 self.settings = Settings::default();
                 self.passphrase = None;
                 self.wrong = 0;
-                if std::mem::take(&mut self.locked) {
-                    self.emit(Event::Unlocked);
-                }
+                self.emit(Event::StartedOver);
                 self.greet();
             }
             Command::Block(address) => {

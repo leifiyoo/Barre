@@ -195,8 +195,9 @@ fn who_forgot_the_passphrase_can_start_over() {
     let run = setup.start();
     run.locked();
     run.engine.send(Command::DeleteAllData);
-    run.wait("unlocked", |event| {
-        matches!(event, Event::Unlocked).then_some(())
+    run.wait("a new start", |event| {
+        assert!(!matches!(event, Event::Unlocked));
+        matches!(event, Event::StartedOver).then_some(())
     });
     run.no_accounts();
     assert!(!lock::is_locked(&*setup.secrets).unwrap());
