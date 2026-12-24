@@ -1,13 +1,14 @@
 use barre_core::protocol::{AccountId, Command, Event, Settings};
 use gpui::{
     AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
-    Window,
+    Window, div, px,
 };
 use gpui_component::WindowExt;
 
-use super::Shell;
+use super::{Shell, sheet};
 use crate::command::{Chosen, CommandSearch, Target};
 use crate::keys;
+use crate::layout::GAP;
 use crate::lock::LockScreen;
 use crate::reader::click_link;
 use crate::settings::{Section, SettingsEvent, SettingsPane, ask_passphrase};
@@ -34,15 +35,18 @@ impl Shell {
     }
 
     pub(super) fn content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        if let Some(lock) = &self.lock {
-            return lock.clone().into_any_element();
-        }
-        match &self.page {
-            Page::Mail => self.mail(window, cx),
-            Page::Settings(page, _) => page.clone().into_any_element(),
-            Page::Setup(page, _) => page.clone().into_any_element(),
-            Page::Broken { reason, trying } => Self::broken(reason, *trying, cx),
-        }
+        let alone = match (&self.lock, &self.page) {
+            (Some(lock), _) => lock.clone().into_any_element(),
+            (None, Page::Mail) => return self.mail(window, cx),
+            (None, Page::Settings(page, _)) => return page.clone().into_any_element(),
+            (None, Page::Setup(page, _)) => page.clone().into_any_element(),
+            (None, Page::Broken { reason, trying }) => Self::broken(reason, *trying, cx),
+        };
+        div()
+            .size_full()
+            .p(px(GAP))
+            .child(sheet(cx).child(alone))
+            .into_any_element()
     }
 
     pub(super) fn show_mail(&mut self, window: &mut Window, cx: &mut Context<Self>) {

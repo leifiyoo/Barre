@@ -22,8 +22,9 @@ use gpui_component::{Icon, Sizable, h_flex, v_flex};
 pub use lists::{ask_delete_all, ask_passphrase, fingerprint};
 pub use page::{change, picker, quiet};
 
-use crate::layout::{Panes, panes};
+use crate::layout::{GAP, Panes, panes};
 use crate::model::Model;
+use crate::shell::sheet;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{by_keyboard, icon_button};
 use accounts::AccountForm;
@@ -139,8 +140,6 @@ impl SettingsPane {
             .w(if narrow { px(48.0) } else { look.size(220.0) })
             .p_2()
             .gap_3()
-            .border_r_1()
-            .border_color(look.hairline)
             .child(
                 h_flex()
                     .gap_1()
@@ -236,33 +235,35 @@ impl Render for SettingsPane {
             .text_size(look.text())
             .child(self.sections(narrow, cx))
             .child(
-                v_flex()
-                    .id("settings-page")
-                    .role(Role::TabPanel)
-                    .aria_label(title.clone())
-                    .h_full()
-                    .flex_1()
-                    .min_w_0()
-                    .items_center()
-                    .overflow_y_scroll()
-                    .child(
+                div().h_full().flex_1().min_w_0().p(px(GAP)).pl_0().child(
+                    sheet(cx).child(
                         v_flex()
-                            .w_full()
-                            .max_w(look.size(PAGE_WIDTH))
-                            .px_6()
-                            .py_8()
+                            .id("settings-page")
+                            .role(Role::TabPanel)
+                            .aria_label(title.clone())
+                            .size_full()
+                            .items_center()
+                            .overflow_y_scroll()
                             .child(
-                                h_flex().gap_2().pb_3().children(back).child(
-                                    div()
-                                        .min_w_0()
-                                        .truncate()
-                                        .text_size(look.size(20.0))
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .child(title),
-                                ),
-                            )
-                            .children(content),
+                                v_flex()
+                                    .w_full()
+                                    .max_w(look.size(PAGE_WIDTH))
+                                    .px_6()
+                                    .py_8()
+                                    .child(
+                                        h_flex().gap_2().pb_3().children(back).child(
+                                            div()
+                                                .min_w_0()
+                                                .truncate()
+                                                .text_size(look.text_title())
+                                                .font_weight(FontWeight::SEMIBOLD)
+                                                .child(title),
+                                        ),
+                                    )
+                                    .children(content),
+                            ),
                     ),
+                ),
             )
     }
 }
