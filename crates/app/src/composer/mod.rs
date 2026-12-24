@@ -1,11 +1,13 @@
 //! Writing a mail. Opens in place of the reader.
 
 mod attach;
+mod card;
 #[cfg(test)]
 mod draft_tests;
 mod fields;
 mod files;
 mod marks;
+mod original;
 mod recipients;
 mod save;
 #[cfg(test)]
@@ -46,6 +48,8 @@ pub enum ComposerEvent {
     /// Handed to the engine, with a copy so that nothing is lost if the
     /// composer is gone before the answer comes.
     Sending(Ticket, Box<Start>),
+    /// The card is to fill the sheet.
+    Grown,
     Closed,
 }
 
@@ -72,6 +76,10 @@ pub struct Composer {
     bcc: Entity<InputState>,
     subject: Entity<InputState>,
     text: Entity<TextareaState>,
+    /// The message that is answered, until the user wants to see it.
+    original: String,
+    /// Shown as a card below the message that is answered.
+    small: bool,
     /// Shows Cc and Bcc.
     copies: bool,
     /// The recipient being typed, to offer people for it.
@@ -121,7 +129,16 @@ impl Composer {
         subject.update(cx, |subject, cx| {
             subject.set_placeholder("Subject", window, cx);
         });
-        let text = cx.new(|cx| TextareaState::new(window, cx).default_value(draft.text.clone()));
+        to.update(cx, |to, cx| {
+            to.set_placeholder("Name or address", window, cx);
+        });
+        let (written, original) = original::split(&draft.text);
+        let (written, original) = (written.to_owned(), original.to_owned());
+        let text = cx.new(|cx| {
+            TextareaState::new(window, cx)
+                .placeholder("Write your mail")
+                .default_value(written)
+        });
         if draft.to.is_empty() {
             to.update(cx, |to, cx| to.focus(window, cx));
         } else {
@@ -167,6 +184,8 @@ impl Composer {
             bcc,
             subject,
             text,
+            original,
+            small: false,
             copies: !draft.cc.is_empty() || !draft.bcc.is_empty(),
             typing: None,
             files: draft.files.clone(),
@@ -192,7 +211,7 @@ impl Composer {
             .iter()
             .map(|field| field.read(cx).value())
             .collect();
-        values.push(self.text.read(cx).value());
+        values.push(self.whole_text(cx).into());
         values.push(self.from.email.clone().into());
         values
     }
@@ -222,7 +241,7 @@ impl Composer {
             error = Some("Choose the address to send from.".into());
         }
         let old = &self.start.mail;
-        let text = self.text.read(cx).value().to_string();
+        let text = self.whole_text(cx);
         let draft = Draft {
             from: self.from.clone(),
             to,

@@ -46,7 +46,7 @@ impl ReaderPane {
         width: f32,
         cx: &Context<Self>,
     ) -> Option<impl IntoElement + use<>> {
-        if is_newsletter(opened) {
+        if self.answering || is_newsletter(opened) {
             return None;
         }
         let look = *cx.look();

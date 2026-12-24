@@ -6,6 +6,7 @@ use super::Shell;
 use crate::composer::{Composer, ComposerEvent, Kind, Me, Start, start};
 use crate::keys;
 use crate::list::long_date;
+use crate::theme::ActiveLook;
 
 /// The composer while it is open.
 pub struct Writing {
@@ -13,6 +14,8 @@ pub struct Writing {
     /// The message that was open when writing began. Opening another one ends
     /// the writing.
     over: Option<barre_core::protocol::MessageId>,
+    /// An answer is written below its message, until the user wants more room.
+    below: bool,
     _events: Subscription,
 }
 
@@ -31,12 +34,18 @@ impl Shell {
                     this.sending.push((*ticket, start.clone()));
                     return;
                 }
+                if let (ComposerEvent::Grown, Some(writing)) = (event, &mut this.writing) {
+                    writing.below = false;
+                    cx.notify();
+                    return;
+                }
                 this.writing = None;
                 window.focus(&this.focus, cx);
                 cx.notify();
             }),
             composer,
             over: self.model.read(cx).open,
+            below: false,
         });
         cx.notify();
     }
@@ -226,5 +235,19 @@ impl Shell {
             refused: false,
         };
         self.write(start, window, cx);
+        if let Some(writing) = &mut self.writing {
+            writing.below = matches!(kind, Kind::Reply | Kind::ReplyAll);
+        }
+    }
+
+    /// Whether the message stays in sight above the answer. In a low window both
+    /// would have too little room.
+    pub(super) fn writes_below(&self, window: &Window, cx: &Context<Self>) -> bool {
+        const LOWEST: f32 = 600.0;
+        let high = window.viewport_size().height.as_f32() >= LOWEST * cx.look().scale().max(1.0);
+        let model = self.model.read(cx);
+        self.writing.as_ref().is_some_and(|writing| {
+            high && writing.below && model.opened.is_some() && model.open == writing.over
+        })
     }
 }

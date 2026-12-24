@@ -57,6 +57,8 @@ pub struct ReaderPane {
     saving: Option<Task<()>>,
     /// The link or file under the pointer.
     pointed: Pointed,
+    /// The answer is being written below the message.
+    pub answering: bool,
     _model: Subscription,
 }
 
@@ -75,6 +77,7 @@ impl ReaderPane {
             mark_read: None,
             saving: None,
             pointed: Pointed::default(),
+            answering: false,
         }
     }
 

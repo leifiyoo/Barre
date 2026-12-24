@@ -50,6 +50,7 @@ icons! {
     Copy => "copy",
     Download => "download",
     Drafts => "note-edit",
+    Expand => "expand",
     External => "external-link",
     Eye => "eye",
     EyeOff => "eye-slash",

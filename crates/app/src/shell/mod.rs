@@ -29,6 +29,8 @@ use gpui::{
     div, px,
 };
 
+use gpui_component::v_flex;
+
 use crate::args::{Args, Screen};
 use crate::ask::Ask;
 use crate::composer::{Kind, Start};
@@ -185,7 +187,21 @@ impl Shell {
                 false => pane.w(list_width(cx)).flex_none(),
             })
             .child(self.list.clone());
+        let below = self.writes_below(window, cx);
+        self.reader.update(cx, |reader, _| reader.answering = below);
+        let composer = self.writing.as_ref().map(|open| open.composer.clone());
+        if let Some(composer) = composer {
+            composer.update(cx, |composer, cx| composer.set_small(below, cx));
+        }
         let shown = match &self.writing {
+            Some(writing) if below => v_flex()
+                .size_full()
+                .child(div().flex_1().min_h_0().child(self.reader.clone()))
+                .child(motion::open(
+                    div().flex_none().child(writing.composer.clone()),
+                    ("answer", writing.composer.entity_id()),
+                ))
+                .into_any_element(),
             Some(writing) => motion::open(
                 div().size_full().child(writing.composer.clone()),
                 ("composer", writing.composer.entity_id()),
