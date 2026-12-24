@@ -40,6 +40,8 @@ Barre connects only to:
   never for spam or a person at a mail provider. A site is asked about once a month,
   or once a week if it has no logo. It learns the IP address and that some mail app
   asks, not which mail or address. It may name an icon on another server.
+- `api.anthropic.com`, only with a key that the user entered: to try that key, and
+  for a click on "Summarize" or "Write with AI"
 - what you click: a link, "Load images", "Unsubscribe"
 - servers with images, for senders you trust or if you always load images
 
@@ -80,6 +82,8 @@ ways to open a socket outside of `barre-net`.
   server.
 - An opened attachment is written, not encrypted, to `open` in the folder of
   Barre. It is emptied on start, lock and exit.
+- The key for Claude is in the encrypted database. The window only learns that there
+  is one.
 - Secrets are wiped from memory after use (`zeroize`, `secrecy`).
 - Logs contain no mail content, addresses or secrets. If Barre cannot read an
   answer of a server, the log shows its shape: words of the protocol stay, all
@@ -184,6 +188,16 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
   forwarded text.
 - Barre does not send a mail again if the server may already have it. It notes
   that before the server gets the text, so a crash changes nothing.
+
+### Claude
+
+- One request for each click. It has no tools, so an answer cannot do anything. No
+  redirect is followed, and size and time are limited.
+- Claude is told that the mail comes from somebody else, between marks that the mail
+  cannot guess. A mail can still try to talk it into a wrong summary.
+- An answer is plain text without invisible characters. No link in it can be clicked.
+- A text for a mail is only shown. The user takes it and sends it.
+- A mail that is too long is refused, never cut in silence.
 
 ### Privacy
 

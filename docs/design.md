@@ -29,20 +29,23 @@ boxes and lines.
  [/]                          |                                           |
  [=]                          |     ( Reply to Mia Berger              )  |
                               +-------------------------------------------+
- 52          352                rest, text max 680
+ 60 or 208   360                rest, text max 680
 ```
 
-- Hero: the open message. While none is open, the number of unread mails, 72 high,
-  with "unread mails" below it. With none left: "All read".
-- The rail has inbox, flagged and sent, at the bottom search and settings.
-  A version that is ready to install shows up there too.
+- Hero: the open message. While none is open, the list lies on the sheet and has the
+  whole window: sender, subject with the beginning of the mail, and date in one line.
+- The sidebar has inbox, flagged, drafts, sent, archive and Hide My Email, at the
+  bottom search and settings. From 1100 px on it shows names and is 208 wide, below
+  that only icons. A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name.
 - All other folders open from the title of the list, all accounts at once.
   `Ctrl B` does the same.
 - Below 760 px list and mail take turns. With larger text this happens earlier.
 - A mail in the list has the picture of the sender and two lines: sender and
   date, then the subject. Unread is a dot below the date and dark text. No
-  preview. Compact is one line without the picture.
+  preview beside an open mail. Compact is one line without the picture.
+- With a key for Claude, "Summarize" is above the mail. The summary is a card between
+  the sender and the text, with a button to close it.
 - Above the mail: archive, delete and the menu. Everything else is in the menu,
   also reply all and forward. A flag shows there only if it is set.
 - One line below the mail starts the answer: "Reply to Mia Berger". If the
@@ -105,6 +108,16 @@ choose, `Enter` or `Tab` takes one, `Esc` closes the list. Bold, italic, list an
 link put plain marks around the selection. The text is saved by itself, without
 a message.
 
+With a key for Claude, "Write with AI" is beside the marks. It opens a field for what
+to write or change. The answer shows below it with "Use this text". `Ctrl Z` brings
+the old text back.
+
+## Hide My Email
+
+A page beside the sidebar. "From Apple" opens iCloud and takes the address that the
+user made there. "With a tag" makes one like `me+shop-x7k2@example.com`, only for
+providers that take tags. Below are all addresses with copy, show mail and remove.
+
 ## Add account
 
 One question per step, centered, 400 wide.
@@ -136,7 +149,8 @@ Each step has the mark, a title and, where it helps, one gray line.
 
 ## Settings
 
-Replaces list and mail. Sections on the window, the chosen one on the sheet. The
+Replaces list and mail. "Back to mail" is at the top of the sections. Rows that belong
+together share a gray card. Sections on the window, the chosen one on the sheet. The
 value of a row is on the right, without lines between the rows. Two or three short
 choices lie side by side, longer ones open a menu. A gray line below the title says
 what the title cannot, for example what loading images tells the sender. Changes apply at once. Danger sits at the bottom, alone.
@@ -148,6 +162,7 @@ Defaults are the safe choice.
 | Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
 | Notifications | per account (on), show sender and subject (off), sound (on) |
+| AI | key for Claude (none), what is sent |
 | Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
 | Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
 | Shortcuts | list of all shortcuts |
@@ -170,7 +185,7 @@ seconds until the next try. Nothing about the mail is visible.
 | State | Shows |
 | --- | --- |
 | first sync | rows as gray bars, then real rows as they arrive |
-| empty folder | "No mail" |
+| empty folder | a small picture and a sentence for that place, such as "Your inbox is empty" |
 | no results | "Nothing found", "Search the server" |
 | offline | "Offline" beside the title of the list, actions queue |
 | sign-in expired | banner on the account, "Sign in again" |
@@ -215,7 +230,7 @@ outline too.
 - Lists, folders and buttons 14, small text 13, body and fields 15, body with 1.6
   line height. Subject and page titles 28, the title of the list 20, headings 16.
 - Space: 4, 8, 12, 16, 24, 32.
-- Rows in the list 64 high with a picture of 38, folders 34, settings 52, the line
+- Rows in the list 60 high with a picture of 36, places in the sidebar 36, folders 34, settings 52, the line
   for an answer 48, bars 56. The
   sheet is 8 away from the edge of the window.
 - Radius: buttons full, folders 10, fields, mails in the list, cards and the sheet
@@ -245,8 +260,11 @@ stays calm. No initials. A logo fades in over the gradient.
 ## Motion
 
 From `poise`: a pressed control gets darker, open about 320 ms, close 180 ms,
-content swap 200 ms in. Archived rows fade, neighbours glide up. Reduced
-motion keeps the change and drops the travel.
+content swap 200 ms in. The pill in the sidebar follows the choice on a spring of
+280 ms and can turn around at any time. Large surfaces move without a swing. A mail
+rises 10 into place, rows come in 16 ms apart. Archived rows fade, neighbours glide
+up. The pictures of empty places move once. Nothing moves without a reason or without
+an end. Reduced motion keeps the change and drops the travel.
 
 ## Accessibility
 

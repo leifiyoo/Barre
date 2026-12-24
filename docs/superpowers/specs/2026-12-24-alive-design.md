@@ -62,7 +62,8 @@ A page of its own in the sidebar with every address the user gives out.
 
 ### AI
 
-- Off until the user enters an own key for Claude. The key is in the keyring.
+- Off until the user enters an own key for Claude. The key is in the
+  encrypted database.
 - "Summarize" above a mail, "Write with AI" in the composer. Nothing runs by
   itself. The result is plain text, it is never sent without the user, and it can do
   nothing but be read.
