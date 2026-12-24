@@ -205,3 +205,19 @@ fn an_action_on_one_message_means_the_one_on_screen() {
     let flagged = |id| model.row(id).unwrap().flagged;
     assert!(flagged(archived) && !flagged(line.id));
 }
+
+#[test]
+fn the_message_on_screen_is_meant_before_its_conversation_is_known() {
+    let mut model = model(DemoState::Normal);
+    let line = model.rows.iter().find(|row| !row.others.is_empty());
+    let line = line.cloned().unwrap();
+    model.open(line.id);
+    settle(&mut model);
+    model.turn_to(line.others[0]);
+    settle(&mut model);
+    // As in the trash, whose messages belong to no conversation.
+    model.conversation = Rc::default();
+    model.spam_targets();
+    settle(&mut model);
+    assert!(model.rows.iter().any(|row| row.id == line.id));
+}

@@ -70,8 +70,13 @@ impl Model {
     fn single(&self, lines: &[MessageId]) -> Vec<MessageId> {
         // The open one can lie in another folder, and then no line knows it.
         let shown = |id| self.conversation.iter().any(|row| row.id == id);
-        let open = self.open.filter(|open| shown(*open));
-        let one = |id: &MessageId| open.filter(|_| shown(*id)).unwrap_or(*id);
+        let one = |id: &MessageId| {
+            let line = self.rows.iter().find(|row| row.id == *id);
+            let below = |open: &MessageId| line.is_some_and(|line| line.others.contains(open));
+            let open = self.open;
+            open.filter(|open| below(open) || (shown(*open) && shown(*id)))
+                .unwrap_or(*id)
+        };
         lines.iter().map(one).collect()
     }
 
