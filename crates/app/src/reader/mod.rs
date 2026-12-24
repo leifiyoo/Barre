@@ -7,6 +7,9 @@ mod conversation;
 mod header;
 mod leaving;
 mod links;
+mod menu;
+#[cfg(test)]
+mod menu_tests;
 mod page;
 #[cfg(test)]
 mod page_tests;
@@ -16,7 +19,7 @@ mod previews;
 mod reply;
 mod spans;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 use barre_core::protocol::{Flag, MessageId, PageSize};
 use gpui::prelude::FluentBuilder;
@@ -24,12 +27,14 @@ use gpui::{
     AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
     ScrollHandle, StatefulInteractiveElement, Styled, Subscription, Task, Window, div,
 };
+use gpui_component::menu::ContextMenuExt;
 use gpui_component::scroll::ScrollableElement;
 use gpui_component::{Icon, h_flex, v_flex};
 
 use crate::model::Model;
 use crate::motion;
 use crate::theme::{ActiveLook, IconName};
+use menu::Pointed;
 
 /// Longer lines are hard to follow.
 pub const TEXT_WIDTH: f32 = 680.0;
@@ -50,6 +55,8 @@ pub struct ReaderPane {
     mark_read: Option<Task<()>>,
     /// The dialog that asks where to save a file.
     saving: Option<Task<()>>,
+    /// The link or file under the pointer.
+    pointed: Pointed,
     _model: Subscription,
 }
 
@@ -67,6 +74,7 @@ impl ReaderPane {
             all_older: false,
             mark_read: None,
             saving: None,
+            pointed: Pointed::default(),
         }
     }
 
@@ -84,6 +92,7 @@ impl ReaderPane {
         self.shown = model.open;
         self.scroll = ScrollHandle::new();
         self.all_older = false;
+        self.pointed.point(None);
         let unread = model
             .open
             // Without a line nobody knows, and marking it again does no harm.
@@ -186,7 +195,8 @@ impl Render for ReaderPane {
                             .child(motion::swap(
                                 h_flex().w_full().justify_center().child(text),
                                 ("message", self.shown.map_or(0, |id| id.0 as u64)),
-                            )),
+                            ))
+                            .context_menu(self.message_menu(&opened, cx)),
                     )
                     .vertical_scrollbar(&self.scroll),
             )

@@ -8,6 +8,7 @@ use gpui::{
 use gpui_base::SelectableText;
 use gpui_component::{ActiveTheme, Icon, h_flex, v_flex};
 
+use super::menu::Pointed;
 use super::{ReaderPane, spans};
 use crate::theme::{ActiveLook, IconName, Look};
 
@@ -17,6 +18,7 @@ struct Drawing {
     look: Look,
     confirm: ConfirmLinks,
     next: u64,
+    pointed: Pointed,
 }
 
 impl Drawing {
@@ -49,6 +51,7 @@ impl ReaderPane {
             look,
             confirm: self.model.read(cx).settings.confirm_links,
             next: 0,
+            pointed: self.pointed.clone(),
         };
         let blocks = self.blocks(&opened.message.body, &mut drawing, cx);
         blocks
@@ -68,7 +71,9 @@ impl ReaderPane {
         let look = drawing.look;
         match block {
             Block::Paragraph(spans) => {
-                spans::text(spans, drawing.number(), drawing.confirm, &look).into_any_element()
+                let order = drawing.number();
+                spans::text(spans, order, drawing.confirm, &drawing.pointed, &look)
+                    .into_any_element()
             }
             Block::Heading(level, spans) => {
                 let size = match level {
@@ -77,7 +82,7 @@ impl ReaderPane {
                     _ => 15.0,
                 };
                 let order = drawing.number();
-                spans::text(spans, order, drawing.confirm, &look)
+                spans::text(spans, order, drawing.confirm, &drawing.pointed, &look)
                     .role(Role::Heading)
                     .aria_level(usize::from(*level))
                     .pt_1()

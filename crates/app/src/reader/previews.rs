@@ -13,6 +13,7 @@ use gpui_component::{WindowExt, h_flex, v_flex};
 
 use super::ReaderPane;
 use super::blocks::fit;
+use super::menu::Thing;
 use crate::list::one_line;
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
@@ -67,12 +68,14 @@ impl ReaderPane {
         let size = picture.size(0);
         let (width, ratio) = fit(size.width.0 as f32, size.height.0 as f32);
         let (shown, large) = (file.clone(), picture.clone());
+        let (pointed, thing) = (self.pointed.clone(), Thing::File(file.clone()));
         let place = div().id(("attached-picture", u64::from(file.part)));
         by_keyboard(place, &look)
             .role(Role::Button)
             .aria_label(format!("Show {} larger", one_line(&file.name)))
             .debug_selector(|| "attached-picture".into())
             .cursor_pointer()
+            .on_hover(move |over, _, _| pointed.hover(&thing, *over))
             .w_full()
             .rounded(px(8.0))
             .overflow_hidden()
@@ -133,7 +136,10 @@ impl ReaderPane {
             plain_button(("all-pages", u64::from(part)), label)
                 .on_click(cx.listener(move |this, _, _, cx| this.show_pages(id, part, cx)))
         });
+        let (pointed, thing) = (self.pointed.clone(), Thing::File(file.clone()));
         v_flex()
+            .id(("pages", u64::from(part)))
+            .on_hover(move |over, _, _| pointed.hover(&thing, *over))
             .w_full()
             .p_4()
             .gap_4()

@@ -10,6 +10,7 @@ use gpui_component::button::ButtonVariant;
 use gpui_component::{Icon, Sizable, WindowExt, h_flex, v_flex};
 
 use super::ReaderPane;
+use super::menu::Thing;
 use super::previews::{self, Seen};
 use crate::model::Design;
 use crate::theme::{ActiveLook, IconName};
@@ -37,7 +38,7 @@ pub fn size_label(bytes: u64) -> String {
 
 /// The parser looks at the content too, but the name decides what a double click
 /// does, so either is enough.
-fn is_program(file: &Attachment) -> bool {
+pub(super) fn is_program(file: &Attachment) -> bool {
     file.risk == Risk::Executable || name_risk(&file.name) == Risk::Executable
 }
 
@@ -180,6 +181,7 @@ impl ReaderPane {
         let name = safe_file_name(&file.name);
         let (clicked, part) = (file.clone(), file.part);
         let opened = clicked.clone();
+        let (pointed, thing) = (self.pointed.clone(), Thing::File(file.clone()));
         by_keyboard(h_flex().id(("attachment", u64::from(part))), &look)
             .role(Role::Button)
             .aria_label(match risky {
@@ -192,10 +194,10 @@ impl ReaderPane {
                 if risky {
                     this.save(id, &opened, window, cx);
                 } else {
-                    let open = Command::OpenAttachment { id, part };
-                    this.model.read(cx).send(open);
+                    this.open_file(id, part, cx);
                 }
             }))
+            .on_hover(move |over, _, _| pointed.hover(&thing, *over))
             .max_w_full()
             // The name starts where the text starts.
             .ml(px(-8.0))

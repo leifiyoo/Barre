@@ -10,7 +10,7 @@ use crate::demo::DemoState;
 use crate::shell::Shell;
 use crate::shell::tests::open;
 
-pub(super) fn change(
+pub(crate) fn change(
     shell: &Entity<Shell>,
     cx: &mut VisualTestContext,
     change: impl FnOnce(&mut Model),
@@ -24,7 +24,7 @@ pub(super) fn change(
 }
 
 /// Opens the first row that matches.
-pub(super) fn open_row(
+pub(crate) fn open_row(
     shell: &Entity<Shell>,
     cx: &mut VisualTestContext,
     wanted: fn(&Row) -> bool,
@@ -54,14 +54,14 @@ fn show(shell: &Entity<Shell>, cx: &mut VisualTestContext, body: Vec<Block>) {
     });
 }
 
-pub(super) fn click(selector: &'static str, cx: &mut VisualTestContext) {
+pub(crate) fn click(selector: &'static str, cx: &mut VisualTestContext) {
     let place = cx.debug_bounds(selector).unwrap();
     let start = place.origin + gpui::point(gpui::px(8.0), gpui::px(10.0));
     cx.simulate_click(start, gpui::Modifiers::default());
     cx.run_until_parked();
 }
 
-fn linked(url: &str, warning: Option<LinkWarning>) -> Vec<Block> {
+pub(super) fn linked(url: &str, warning: Option<LinkWarning>) -> Vec<Block> {
     vec![Block::Paragraph(vec![Span {
         link: Some(Link {
             url: url.into(),

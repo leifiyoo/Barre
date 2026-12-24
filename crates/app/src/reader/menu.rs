@@ -1,0 +1,167 @@
+//! What a right click on the open message offers.
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use barre_core::mime::{Attachment, Link, mailto};
+use barre_core::protocol::{Command, ConfirmLinks, MessageId, Opened};
+use gpui::prelude::FluentBuilder;
+use gpui::{App, ClipboardItem, Context, Window};
+use gpui_base::TextSelection;
+use gpui_component::menu::{PopupMenu, PopupMenuItem};
+
+use super::attachments::is_program;
+use super::{ReaderPane, links};
+use crate::keys;
+use crate::model::Design;
+use crate::theme::IconName;
+use crate::ui::menu_icon;
+
+/// Something in a message that has a menu of its own.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Thing {
+    Link(Link),
+    File(Attachment),
+}
+
+/// What is under the pointer. One menu covers the whole message, so it has to know.
+#[derive(Clone, Default)]
+pub struct Pointed(Rc<RefCell<Option<Thing>>>);
+
+impl Pointed {
+    /// The next thing may be entered before the last one is left, so leaving takes
+    /// away only itself.
+    pub fn hover(&self, thing: &Thing, over: bool) {
+        let mut place = self.0.borrow_mut();
+        if over {
+            *place = Some(thing.clone());
+        } else if place.as_ref() == Some(thing) {
+            *place = None;
+        }
+    }
+
+    pub fn point(&self, thing: Option<Thing>) {
+        *self.0.borrow_mut() = thing;
+    }
+
+    pub fn get(&self) -> Option<Thing> {
+        self.0.borrow().clone()
+    }
+}
+
+fn copy(text: String) -> impl Fn(&gpui::ClickEvent, &mut Window, &mut App) + 'static {
+    move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(text.clone()))
+}
+
+fn item(name: &'static str, icon: IconName) -> PopupMenuItem {
+    PopupMenuItem::new(name).icon(menu_icon(icon))
+}
+
+fn link_items(menu: PopupMenu, link: Link, confirm: ConfirmLinks) -> PopupMenu {
+    let address = mailto(&link.url).map(|_| {
+        let address = link.url.split_once(':').map_or("", |(_, rest)| rest);
+        address.split('?').next().unwrap_or_default().to_owned()
+    });
+    let (open, copied, text) = match address {
+        Some(address) => ("Write a mail", "Copy address", address),
+        None => ("Open link", "Copy link", link.url.clone()),
+    };
+    menu.item(
+        item(open, IconName::External).on_click(move |_, window, cx| {
+            // With the same questions as a click on the link.
+            links::click(&link, confirm, window, cx);
+        }),
+    )
+    .item(item(copied, IconName::Link).on_click(copy(text)))
+}
+
+impl ReaderPane {
+    /// Builds the menu when it opens: the selection is gone after the click.
+    pub(super) fn message_menu(
+        &self,
+        opened: &Opened,
+        cx: &Context<Self>,
+    ) -> impl Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu + use<> {
+        let model = self.model.read(cx);
+        let confirm = model.settings.confirm_links;
+        let id = model.open;
+        let designed = !matches!(model.design, Design::None) && !model.as_text;
+        let text = opened.message.text.trim().to_owned();
+        let pointed = self.pointed.clone();
+        let this = cx.entity().downgrade();
+        move |menu, window, cx| {
+            let menu = match (pointed.get(), id) {
+                (Some(Thing::Link(link)), _) => link_items(menu, link, confirm).separator(),
+                (Some(Thing::File(file)), Some(id)) => {
+                    let (this, opened) = (this.clone(), file.clone());
+                    return menu
+                        .when(!is_program(&file), |menu| {
+                            let this = this.clone();
+                            menu.item(item("Open", IconName::External).on_click(move |_, _, cx| {
+                                // Fails only when the window is gone.
+                                let _ = this.update(cx, |this, cx| {
+                                    this.open_file(id, opened.part, cx);
+                                });
+                            }))
+                        })
+                        .item(item("Save as…", IconName::Download).on_click(
+                            move |_, window, cx| {
+                                // Fails only when the window is gone.
+                                let _ = this.update(cx, |this, cx| {
+                                    this.save(id, &file, window, cx);
+                                });
+                            },
+                        ));
+                }
+                _ => menu,
+            };
+            let selected = TextSelection::selected_text(window, cx).trim().to_owned();
+            let menu = if designed {
+                // A picture has no text to select.
+                let this = this.clone();
+                menu.item(
+                    item("Show as text", IconName::File).on_click(move |_, _, cx| {
+                        // Fails only when the window is gone.
+                        let _ = this.update(cx, |this, cx| this.show_as_text(true, cx));
+                    }),
+                )
+            } else {
+                menu.item(
+                    item("Copy", IconName::Copy)
+                        .disabled(selected.is_empty())
+                        .on_click(copy(selected)),
+                )
+            };
+            menu.item(
+                item("Copy all text", IconName::List)
+                    .disabled(text.is_empty())
+                    .on_click(copy(text.clone())),
+            )
+            .separator()
+            .menu_with_icon("Reply", menu_icon(IconName::Reply), Box::new(keys::Reply))
+            .menu_with_icon(
+                "Reply all",
+                menu_icon(IconName::ReplyAll),
+                Box::new(keys::ReplyAll),
+            )
+            .menu_with_icon(
+                "Forward",
+                menu_icon(IconName::Forward),
+                Box::new(keys::Forward),
+            )
+        }
+    }
+
+    pub(super) fn show_as_text(&mut self, as_text: bool, cx: &mut Context<Self>) {
+        self.model.update(cx, |model, cx| {
+            model.as_text = as_text;
+            cx.notify();
+        });
+    }
+
+    /// In the program that Windows knows for it.
+    pub(super) fn open_file(&mut self, id: MessageId, part: u32, cx: &mut Context<Self>) {
+        let open = Command::OpenAttachment { id, part };
+        self.model.read(cx).send(open);
+    }
+}

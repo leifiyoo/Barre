@@ -12,6 +12,7 @@ use gpui::{
 };
 use gpui_component::tooltip::Tooltip;
 
+use super::menu::{Pointed, Thing};
 use super::{ReaderPane, links};
 use crate::model::{Design, Sheet};
 use crate::theme::ActiveLook;
@@ -38,7 +39,7 @@ impl ReaderPane {
         let text = opened.message.text.clone();
         let links = sheet.links.iter().enumerate();
         let links: Vec<_> = links
-            .map(|(place, link)| area(place, link, (width, height), confirm))
+            .map(|(place, link)| area(place, link, (width, height), confirm, &self.pointed))
             .collect();
         let page = div()
             .id("page")
@@ -94,9 +95,11 @@ fn area(
     link: &PageLink,
     (width, height): (f32, f32),
     confirm: ConfirmLinks,
+    pointed: &Pointed,
 ) -> impl IntoElement + use<> {
     let target = Rc::new(link.link.clone());
     let shown = target.clone();
+    let (pointed, thing) = (pointed.clone(), Thing::Link(link.link.clone()));
     let name = match link.text.trim() {
         "" => target.host.clone(),
         text => text.to_owned(),
@@ -114,6 +117,7 @@ fn area(
         .w(relative(link.width / width))
         .h(relative(link.height / height))
         .cursor_pointer()
+        .on_hover(move |over, _, _| pointed.hover(&thing, *over))
         .tooltip(move |window, cx| Tooltip::new(links::shorten(&shown.url)).build(window, cx))
         .on_click(move |_, window, cx| links::click(&target, confirm, window, cx))
 }

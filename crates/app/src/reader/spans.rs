@@ -13,6 +13,7 @@ use gpui_base::SelectableText;
 use gpui_component::tooltip::Tooltip;
 
 use super::links;
+use super::menu::{Pointed, Thing};
 use crate::theme::Look;
 
 /// The text of `spans`, where which look applies, and where the links are.
@@ -70,7 +71,13 @@ fn style(span: &Span, look: &Look) -> HighlightStyle {
 /// The selectable text of `gpui-base` knows no links. So a second, invisible
 /// copy of the same text lies on top and takes the clicks. Neither reaches a
 /// screen reader, so the place around them carries the text.
-pub fn text(spans: &[Span], order: u64, confirm: ConfirmLinks, look: &Look) -> Stateful<Div> {
+pub fn text(
+    spans: &[Span],
+    order: u64,
+    confirm: ConfirmLinks,
+    pointed: &Pointed,
+    look: &Look,
+) -> Stateful<Div> {
     let Line {
         text,
         highlights,
@@ -104,6 +111,7 @@ pub fn text(spans: &[Span], order: u64, confirm: ConfirmLinks, look: &Look) -> S
             let ranges = links.iter().map(|(range, _)| range.clone()).collect();
             let links = Rc::new(links);
             let hovered = links.clone();
+            let (under, pointed) = (links.clone(), pointed.clone());
             let copy = div().absolute().inset_0();
             let copy = copy.debug_selector(|| "links".into());
             place.child(
@@ -116,6 +124,13 @@ pub fn text(spans: &[Span], order: u64, confirm: ConfirmLinks, look: &Look) -> S
                         if let Some((_, link)) = links.get(place) {
                             links::click(link, confirm, window, cx);
                         }
+                    })
+                    .on_hover(move |place, _, _, _| {
+                        let link = place.and_then(|place| {
+                            let mut links = under.iter();
+                            links.find(|(range, _)| range.contains(&place))
+                        });
+                        pointed.point(link.map(|(_, link)| Thing::Link(link.clone())));
                     })
                     .tooltip(move |place, window, cx| {
                         let (_, link) = hovered.iter().find(|(range, _)| range.contains(&place))?;
