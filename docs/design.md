@@ -42,8 +42,10 @@ boxes and lines.
   preview. Compact is one line without the picture.
 - Above the mail: archive, delete and the menu. Everything else is in the menu,
   also reply all and forward. A flag shows there only if it is set.
-- One line below the mail starts the answer: "Reply to Mia Berger". For a draft
-  it says "Continue writing". A newsletter has no line, the menu can answer it.
+- One line below the mail starts the answer: "Reply to Mia Berger". If the
+  answer goes to another address than the one beside the sender, it shows that
+  address. For a draft it says "Continue writing". A newsletter has no
+  line, the menu can answer it.
 - A newsletter is drawn the way its sender made it, on a light card. "Show as text"
   in the menu turns it into plain text that can be selected. Letters between people
   are always text.

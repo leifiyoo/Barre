@@ -7,20 +7,29 @@ use gpui::{
 use gpui_component::h_flex;
 
 use super::ReaderPane;
+use crate::composer::{answer_to, same};
 use crate::keys;
 use crate::list::one_line;
 use crate::theme::ActiveLook;
 use crate::ui::by_keyboard;
 
-/// What a click on the line starts. It names who gets the answer.
-fn label(draft: bool, reply_to: &[Address], from: &[Address]) -> String {
-    if draft {
-        return "Continue writing".into();
-    }
-    match reply_to.first().or(from.first()) {
-        Some(person) => format!("Reply to {}", one_line(person.label())),
-        None => "Reply".into(),
-    }
+/// Who gets the answer, and how many others. `people` are the recipients the
+/// answer will really have.
+///
+/// The sender decides where answers go. If that is not the address beside their
+/// name above the mail, the line shows the address and not the name, because the
+/// name is only a claim.
+fn label(people: &[Address], from: &[Address]) -> (String, Option<String>) {
+    let Some(first) = people.first() else {
+        return ("Reply".into(), None);
+    };
+    let shown = from.first().is_some_and(|sender| same(sender, first));
+    let who = if shown { first.label() } else { &first.email };
+    let more = people.len() - 1;
+    (
+        format!("Reply to {}", one_line(who)),
+        (more > 0).then(|| format!("and {more} more")),
+    )
 }
 
 /// Nobody answers an advertisement, and it needs the room. The menu can still.
@@ -42,15 +51,26 @@ impl ReaderPane {
         }
         let look = *cx.look();
         let headers = &opened.message.headers;
-        let label = label(opened.draft, &headers.reply_to, &headers.from);
+        let (label, more) = match opened.draft {
+            true => ("Continue writing".into(), None),
+            false => {
+                let own = self.model.read(cx).own_addresses();
+                label(&answer_to(headers, &own), &headers.from)
+            }
+        };
+        let spoken = match &more {
+            Some(more) => format!("{label} {more}"),
+            None => label.clone(),
+        };
         let line = h_flex()
             .id("reply")
             .role(Role::Button)
-            .aria_label(label.clone())
+            .aria_label(spoken)
             .debug_selector(|| "reply".into())
             .w_full()
             .h(look.size(44.0))
             .px_4()
+            .gap_1()
             .rounded_full()
             .bg(look.frame)
             .text_size(look.text_body())
@@ -58,7 +78,9 @@ impl ReaderPane {
             .cursor_text()
             .hover(|line| line.bg(look.hover))
             .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Reply), cx))
-            .child(div().min_w_0().truncate().child(label));
+            .child(div().min_w_0().truncate().child(label))
+            // Stays in sight when the name is long.
+            .children(more.map(|more| div().flex_none().child(more)));
         Some(
             h_flex().w_full().flex_none().justify_center().child(
                 div()
@@ -83,18 +105,34 @@ mod tests {
     use crate::reader::tests::{change, click, open_row};
     use crate::shell::tests::open;
 
-    #[test]
-    fn the_line_names_who_gets_the_answer() {
-        let person = |name: Option<&str>, email: &str| Address {
+    fn person(name: Option<&str>, email: &str) -> Address {
+        Address {
             name: name.map(Into::into),
             email: email.into(),
-        };
+        }
+    }
+
+    #[test]
+    fn the_line_names_who_gets_the_answer() {
         let mia = [person(Some("Mia\nBerger"), "mia@example.com")];
-        let list = [person(None, "list@example.com")];
-        assert_eq!(label(false, &[], &mia), "Reply to Mia Berger");
-        assert_eq!(label(false, &list, &mia), "Reply to list@example.com");
-        assert_eq!(label(false, &[], &[]), "Reply");
-        assert_eq!(label(true, &[], &mia), "Continue writing");
+        assert_eq!(label(&mia, &mia), ("Reply to Mia Berger".into(), None));
+        assert_eq!(label(&[], &mia), ("Reply".into(), None));
+    }
+
+    #[test]
+    fn an_answer_that_goes_elsewhere_shows_the_address() {
+        let mia = [person(Some("Mia Berger"), "mia@example.com")];
+        let other = [
+            person(Some("Mia Berger"), "mia@evil.example"),
+            person(None, "x@evil.example"),
+        ];
+        assert_eq!(
+            label(&other, &mia),
+            (
+                "Reply to mia@evil.example".into(),
+                Some("and 1 more".into())
+            )
+        );
     }
 
     #[gpui::test]

@@ -27,7 +27,7 @@ use gpui::{AppContext, Context, Entity, EventEmitter, SharedString, Subscription
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 
 pub use recipients::{format_recipients, is_address, not_an_address, parse_recipients};
-pub use start::{Kind, Me, start};
+pub use start::{Kind, Me, answer_to, same, start};
 pub use unsaved::Unsaved;
 
 use crate::model::Model;
