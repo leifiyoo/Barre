@@ -40,6 +40,8 @@ pub(super) fn row_menu(
             PopupMenuItem::new(name)
                 .icon(menu_icon(icon))
                 .disabled(!alone)
+                // Shows its key.
+                .action(action())
                 .on_click(move |_, window, cx| {
                     // Only an open message can be answered.
                     model.update(cx, |model, cx| {
