@@ -1,5 +1,8 @@
 # Barre Implementation Plan
 
+> Built. Every test named here exists. Later milestones changed some details; the
+> spec and `docs/design.md` say what counts now.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A secure desktop mail client in Rust and GPUI.
@@ -89,12 +92,12 @@ Rust 1.100.1, the Visual Studio C++ build tools, Strawberry Perl with
 **Interfaces:**
 - Produces: library `barre-core` (`barre_core`), binary package `barre`.
 
-- [ ] Write the workspace manifest with the shared lints from Global
+- [x] Write the workspace manifest with the shared lints from Global
       Constraints and a `clippy.toml` that allows `unwrap` in tests.
-- [ ] Pin toolchain `1.100.1` with `rustfmt` and `clippy`.
-- [ ] `cargo test --workspace && cargo clippy --workspace --all-targets`:
+- [x] Pin toolchain `1.100.1` with `rustfmt` and `clippy`.
+- [x] `cargo test --workspace && cargo clippy --workspace --all-targets`:
       both pass with no warnings. Commit.
-- [ ] Add `deny.toml` as below (tested against the planned libraries).
+- [x] Add `deny.toml` as below (tested against the planned libraries).
       `cargo deny check` passes. Commit.
 
 ```toml
@@ -118,7 +121,7 @@ unknown-registry = "deny"
 unknown-git = "deny"
 ```
 
-- [ ] Add CI on `windows-latest`: `cargo fmt --check`, clippy with
+- [x] Add CI on `windows-latest`: `cargo fmt --check`, clippy with
       `-D warnings`, tests, `cargo deny check`, `cargo audit`. Commit.
 
 ### Task 2: Theme and layout rules
@@ -132,7 +135,7 @@ unknown-git = "deny"
   `const fn palette(mode: Mode) -> Palette`; `enum Panes { Three, Two, One }`;
   `fn panes_for(width: f32) -> Panes`.
 
-- [ ] Write the failing tests:
+- [x] Write the failing tests:
 
 ```rust
 #[test]
@@ -155,10 +158,10 @@ fn panes_follow_the_window_width() {
 }
 ```
 
-- [ ] `cargo test -p barre`: fails, functions are missing.
-- [ ] Implement with the token values from `docs/design.md`. `contrast` is the
+- [x] `cargo test -p barre`: fails, functions are missing.
+- [x] Implement with the token values from `docs/design.md`. `contrast` is the
       WCAG 2 ratio, written in the test module.
-- [ ] `cargo test -p barre`: passes. Commit palette and layout separately.
+- [x] `cargo test -p barre`: passes. Commit palette and layout separately.
 
 ### Task 3: Window
 
@@ -172,17 +175,17 @@ fn panes_follow_the_window_width() {
   `enum ThemeChoice { System, Light, Dark }`;
   `fn parse_args(args: impl Iterator<Item = String>) -> Result<Args, String>`.
 
-- [ ] Write failing tests: no flags gives `System` without demo;
+- [x] Write failing tests: no flags gives `System` without demo;
       `--demo --theme dark` is read; `--theme pink` and `--nope` return a
       sentence naming the bad value.
-- [ ] Implement `parse_args`. Tests pass. Commit.
-- [ ] Open a 1280x800 window (minimum 480x480) with three empty panes, widths
+- [x] Implement `parse_args`. Tests pass. Commit.
+- [x] Open a 1280x800 window (minimum 480x480) with three empty panes, widths
       220, 360 and the rest, following `panes_for`.
-- [ ] `cargo run -p barre -- --theme light`, then `dark`: screenshot both and
+- [x] `cargo run -p barre -- --theme light`, then `dark`: screenshot both and
       resize across 1000 and 720. Commit.
-- [ ] Add `gpui-component` 1.1.0: call `gpui_component::init`, wrap the view in
+- [x] Add `gpui-component` 1.1.0: call `gpui_component::init`, wrap the view in
       `Root`, show one text input. `open_window` returns a `Task`; await it.
-- [ ] Type umlauts and use an input method. Write the result into the spec
+- [x] Type umlauts and use an input method. Write the result into the spec
       under "Components" and commit that.
 
 ### Task 4: Encrypted store
@@ -198,17 +201,17 @@ fn panes_follow_the_window_width() {
   `Store::open(path: &Path, key: &DbKey) -> Result<Store, StoreError>`;
   `StoreError::{NotReadable, Io, Database, Random}`.
 
-- [ ] Depend on `rusqlite` with `bundled-sqlcipher-vendored-openssl` (checked:
+- [x] Depend on `rusqlite` with `bundled-sqlcipher-vendored-openssl` (checked:
       builds with Strawberry Perl, FTS5 works).
-- [ ] Write failing tests: `reopens_with_the_same_key`,
+- [x] Write failing tests: `reopens_with_the_same_key`,
       `wrong_key_is_not_readable`, `foreign_file_is_not_readable_and_kept`,
       `content_is_not_on_disk_in_clear` (the written marker string and the
       `SQLite format 3` header are absent from the file bytes),
       `opens_in_a_folder_with_spaces_and_umlauts`, `fts5_finds_a_word`,
       `second_writer_waits` (busy timeout 5 s).
-- [ ] Implement `Store::open`: `cipher_log_level = NONE`, raw key pragma, WAL, `foreign_keys`, busy
+- [x] Implement `Store::open`: `cipher_log_level = NONE`, raw key pragma, WAL, `foreign_keys`, busy
       timeout, then read one page to check the key.
-- [ ] `cargo test -p barre-core`: passes. Commit key, store and search check
+- [x] `cargo test -p barre-core`: passes. Commit key, store and search check
       separately.
 
 ### Task 5: Keyring
@@ -226,11 +229,11 @@ fn panes_follow_the_window_width() {
   -> Result<DbKey, SecretError>`;
   `SecretError::{Unavailable, KeyMissing, KeyDamaged}`.
 
-- [ ] Write failing tests: first call creates a key and the second returns the
+- [x] Write failing tests: first call creates a key and the second returns the
       same; the stored value is 33 bytes, a version byte `1` and the key;
       `database_exists` without a key gives `KeyMissing` and writes nothing; a
       5-byte value or an unknown version gives `KeyDamaged` and stays; an unavailable
       store gives `Unavailable` and writes nothing.
-- [ ] Implement the function against `MemorySecrets`. Tests pass. Commit.
-- [ ] Implement `SystemSecrets` with `keyring`, service `barre`. Run one manual
+- [x] Implement the function against `MemorySecrets`. Tests pass. Commit.
+- [x] Implement `SystemSecrets` with `keyring`, service `barre`. Run one manual
       round trip on Windows and delete the test entry. Commit.

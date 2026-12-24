@@ -18,7 +18,7 @@ that and a release, in order. Later features come last.
 
 ## 1. Solid ground (no owner needed)
 
-- [ ] All checks pass on `pond-look`. Merge it into `main`.
+- [x] All checks pass on `pond-look`. Merge it into `main`.
 - [ ] Security review of `crates/page`, the worker and the files and links
       added since milestone 9, against `docs/security.md`. Fix findings, each
       with its test.
@@ -47,7 +47,7 @@ No new features in this week.
       address or home path (checked 2026-12-24). The author name in the commits
       becomes public.
 - [ ] Create the GitHub repository, private at first. Run `fuzz.yml` by hand
-      only while it is private: five targets need 2.5 hours a night, more than
+      only while it is private: six targets need 3 hours a night, more than
       the free minutes allow. CI runs for the first time. Fix what fails.
 - [ ] Make the update key and set the repository variables, as in
       `docs/release.md`. Builds without the key cannot update themselves, so

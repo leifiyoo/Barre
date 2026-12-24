@@ -3,9 +3,9 @@
 A secure desktop mail client for iCloud, Gmail, Outlook and any IMAP server,
 written in Rust with [GPUI](https://crates.io/crates/gpui).
 
-**Status:** early. Accounts with a password work. Sign-in with Google and
-Microsoft is built and tested against fake services, but not yet with real
-accounts. It needs a client of your own, see
+**Status:** early. Barre works with real iCloud and Gmail accounts, but has seen
+little use so far. Sign-in with Microsoft is built and tested only against a
+fake service. Sign-in with Google or Microsoft needs a client of your own, see
 [the setup](docs/google-login.md). `--demo` shows invented mail. Not audited, and
 version 1 will have no end-to-end encryption.
 
