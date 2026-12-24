@@ -14,6 +14,7 @@ use std::{fs, thread};
 use tempfile::TempDir;
 
 use super::*;
+use crate::protocol::View;
 use crate::secrets::{MemorySecrets, SecretError, SecretStore};
 
 const MARKER: &str = "the-meeting-is-in-room-17";
@@ -26,6 +27,18 @@ fn place() -> (TempDir, PathBuf) {
 
 fn key(byte: u8) -> DbKey {
     DbKey::from_bytes(&[byte; 32])
+}
+
+impl Store {
+    /// Nothing in the file is damaged, neither for SQLite nor for SQLCipher.
+    pub(crate) fn is_whole(&self) -> bool {
+        let answer: String = self
+            .db
+            .query_row("PRAGMA integrity_check", [], |row| row.get(0))
+            .unwrap();
+        let mut pages = self.db.prepare("PRAGMA cipher_integrity_check").unwrap();
+        answer == "ok" && !pages.exists([]).unwrap()
+    }
 }
 
 fn write_marker(store: &Store) {
@@ -290,4 +303,35 @@ fn a_step_that_reads_first_waits_too() {
             .upsert_headers(folder, &[messages::new(1, "one")])
             .unwrap();
     });
+}
+
+#[test]
+fn a_full_disk_leaves_nothing_half_written() {
+    let (_dir, mut store, _, [inbox, ..]) = messages::mailbox();
+    let pages: i64 = store
+        .db
+        .query_row("PRAGMA page_count", [], |row| row.get(0))
+        .unwrap();
+    let limit = |store: &Store, pages: i64| {
+        let limit = format!("PRAGMA max_page_count = {pages}");
+        store.db.query_row(&limit, [], |_| Ok(())).unwrap();
+    };
+    limit(&store, pages + 3);
+    let many: Vec<_> = (1..=2_000).map(|n| messages::new(n, "News")).collect();
+    let error = store.upsert_headers(inbox, &many).unwrap_err();
+    assert!(matches!(error, StoreError::Full), "{error}");
+    assert!(error.to_string().contains("disk is full"));
+    let rows = |store: &Store| store.rows(&View::AllInboxes, 5_000, 0).unwrap().len();
+    assert_eq!(rows(&store), 0);
+    assert!(store.is_whole());
+    // The user made room.
+    limit(&store, pages + 100_000);
+    store.upsert_headers(inbox, &many).unwrap();
+    assert_eq!(rows(&store), 2_000);
+}
+
+#[test]
+fn a_full_disk_is_named_for_files_too() {
+    let error = StoreError::from(std::io::Error::from(std::io::ErrorKind::StorageFull));
+    assert!(matches!(error, StoreError::Full), "{error}");
 }
