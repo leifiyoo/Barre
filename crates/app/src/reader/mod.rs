@@ -62,6 +62,15 @@ pub struct ReaderPane {
     _model: Subscription,
 }
 
+/// The large words on the empty sheet and the line below them.
+fn unread_words(unread: u32) -> (String, &'static str) {
+    match unread {
+        0 => ("All read".to_owned(), "Nothing is waiting for you."),
+        1 => ("1".to_owned(), "unread mail"),
+        count => (count.to_string(), "unread mails"),
+    }
+}
+
 impl ReaderPane {
     pub fn new(model: Entity<Model>, cx: &mut Context<Self>) -> Self {
         Self {
@@ -129,14 +138,40 @@ impl ReaderPane {
                     .text_size(look.text())
                     .text_color(look.ink_secondary)
                     .map(|pane| match count {
-                        0 | 1 => pane.child(
-                            Icon::new(IconName::Mark)
-                                .size(look.size(32.0))
-                                .text_color(look.selected),
-                        ),
+                        0 | 1 => pane.child(self.waiting(cx)),
                         _ => pane.child(format!("{count} selected")),
                     }),
             )
+            .into_any_element()
+    }
+
+    /// What the user came for: how much is unread.
+    fn waiting(&self, cx: &Context<Self>) -> AnyElement {
+        let look = cx.look();
+        let model = self.model.read(cx);
+        let unread = model.unread();
+        // Without any mail nobody knows yet.
+        if model.rows.is_empty() {
+            return Icon::new(IconName::Mark)
+                .size(look.size(32.0))
+                .text_color(look.selected)
+                .into_any_element();
+        }
+        let (hero, words) = unread_words(unread);
+        let size = if unread == 0 { 40.0 } else { 72.0 };
+        v_flex()
+            .id("waiting")
+            .role(gpui::Role::Status)
+            .aria_label(format!("{hero} {words}"))
+            .items_center()
+            // The middle for the eye is above the middle of the sheet.
+            .pb(look.size(96.0))
+            .child(
+                crate::ui::title(hero, look.size(size))
+                    .line_height(gpui::relative(1.1))
+                    .text_color(look.ink),
+            )
+            .child(div().text_size(look.size(17.0)).child(words))
             .into_any_element()
     }
 
