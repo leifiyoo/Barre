@@ -444,3 +444,19 @@ Decided in milestone 9:
 - Keys mark messages only while the list is on screen.
 - `J` and `K` move what a screen reader reads, while the window keeps the focus for
   the shortcuts.
+
+Decided in milestone 10:
+
+- The installer is an NSIS script of our own. `cargo-packager` cannot ask about the
+  mail and brings its own updater.
+- Barre is installed for one user, in `%LOCALAPPDATA%\Programs\Barre`, without
+  administrator rights. The mail stays in `%LOCALAPPDATA%\Barre`.
+- The C runtime is part of the programs. A clean Windows does not have it.
+- A build without `BARRE_UPDATE_ADDRESS` and `BARRE_UPDATE_KEY` cannot update
+  itself. The switch and the question in the setup are hidden then.
+- A newer version shows as a line above "Settings" in the sidebar, not as a
+  notification or a dialog. A check that failed is mentioned only on the About
+  page.
+- `barre.exe --uninstall` takes back what Barre wrote into Windows, because only
+  Barre knows that. The uninstaller calls it.
+- Without a console, a start that fails is explained in a message box.
