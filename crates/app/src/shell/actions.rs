@@ -47,14 +47,13 @@ impl Shell {
         });
     }
 
-    pub(super) fn on_undo(&mut self, _: &keys::Undo, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn on_undo(&mut self, _: &keys::Undo, _: &mut Window, cx: &mut Context<Self>) {
         if self.model.read(cx).undoable.is_some() {
             self.model.read(cx).send(Command::Undo);
+            // The mail can be on its way already, so the engine has to say yes.
             let start = self.undo_start.take();
             self.hide_undo(cx);
-            if let Some((_, start)) = start {
-                self.write(*start, window, cx);
-            }
+            self.undo_start = start;
         }
     }
 

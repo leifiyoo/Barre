@@ -37,6 +37,10 @@ impl Shell {
         self.sending.push((ticket, start));
     }
 
+    pub fn undo_now(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.on_undo(&keys::Undo, window, cx);
+    }
+
     pub fn sidebar_hidden(&self) -> bool {
         self.sidebar_hidden
     }

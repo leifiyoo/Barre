@@ -159,7 +159,7 @@ impl Model {
             Notice::Offline => self.offline = true,
             Notice::Online => self.offline = false,
             // The window has the mail and deals with it.
-            Notice::Sent(_) | Notice::NotSent { .. } => {}
+            Notice::Sent(_) | Notice::NotSent { .. } | Notice::TakenBack(_) => {}
             Notice::UnlockFailed => self.unlock_failed = true,
             Notice::Error(sentence) => self.error = Some(sentence),
         }

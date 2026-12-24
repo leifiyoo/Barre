@@ -2,7 +2,7 @@
 
 use super::connect::Connect;
 use super::run::Core;
-use crate::protocol::{Event, Flag, FolderId, MessageId, Role, View};
+use crate::protocol::{Event, Flag, FolderId, MessageId, Notice, Role, Ticket, View};
 use crate::store::{Moved, Moves, Target};
 use crate::sync::Job;
 
@@ -10,7 +10,7 @@ use crate::sync::Job;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Undo {
     Move(Vec<Moved>),
-    Send(MessageId),
+    Send(MessageId, Ticket),
 }
 
 impl<C: Connect> Core<C> {
@@ -86,12 +86,15 @@ impl<C: Connect> Core<C> {
                 self.write(move |views| Ok(views.store().shift_back(&moved)?))
                     .await
             }
-            Some(Undo::Send(id)) => {
+            Some(Undo::Send(id, ticket)) => {
                 let taken = self
                     .views
                     .run(move |views| Ok(views.store().take_back(id)?));
                 match taken.await {
-                    Ok(true) => true,
+                    Ok(true) => {
+                        self.emit(Event::Notice(Notice::TakenBack(ticket)));
+                        true
+                    }
                     Ok(false) => {
                         self.say("This mail is already on its way.");
                         false

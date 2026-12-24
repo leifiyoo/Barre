@@ -68,6 +68,7 @@ impl World {
         }
         if ticket.is_some() {
             self.undo = vec![(id, None)];
+            self.undo_sent = ticket;
             self.undo
                 .extend(before.map(|(old, place)| (old, Some(place))));
             self.emit(Event::Notice(Notice::Sent(ticket)));

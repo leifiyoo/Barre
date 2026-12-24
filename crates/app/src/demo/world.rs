@@ -27,6 +27,8 @@ pub struct World {
     pub(super) undo: Vec<(MessageId, Option<FolderId>)>,
     /// The draft of the composer that saved last.
     pub(super) writing: Option<(Ticket, MessageId)>,
+    /// The mail that undo would stop.
+    pub(super) undo_sent: Option<Ticket>,
 }
 
 impl World {
@@ -73,6 +75,7 @@ impl World {
             passphrase: None,
             undo: Vec::new(),
             writing: None,
+            undo_sent: None,
         }
     }
 
@@ -221,6 +224,7 @@ impl World {
         }
         if !moved.is_empty() {
             self.undo = moved;
+            self.undo_sent = None;
             self.emit(Event::Undoable {
                 what: done.into(),
                 sent: None,
@@ -242,6 +246,9 @@ impl World {
                 Some(place) => self.change(&[id], |mail| mail.folder = place),
                 None => self.mails.retain(|(other, _)| *other != id),
             }
+        }
+        if let Some(ticket) = self.undo_sent.take() {
+            self.emit(Event::Notice(Notice::TakenBack(ticket)));
         }
         self.refresh();
     }

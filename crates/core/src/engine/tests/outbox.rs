@@ -11,7 +11,7 @@ fn person(email: &str) -> Address {
     }
 }
 
-fn mail(subject: &str) -> Outgoing {
+pub(super) fn mail(subject: &str) -> Outgoing {
     Outgoing {
         draft: Draft {
             from: person("me@example.com"),
@@ -37,7 +37,7 @@ impl Setup {
         self.to.outbox.lock().unwrap().refuse = error;
     }
 
-    fn store(&self) -> Store {
+    pub(super) fn store(&self) -> Store {
         Store::open_with_keyring(&database(self.dir.path()), &*self.secrets)
             .unwrap()
             .0
@@ -48,7 +48,7 @@ impl Setup {
     }
 
     /// An engine whose first sync is over, and that sends at once.
-    fn ready(&self) -> Running {
+    pub(super) fn ready(&self) -> Running {
         let run = self.start();
         run.state(|state| *state == AccountState::Ready);
         run.engine.send(Command::SetSettings(Box::new(Settings {
@@ -67,12 +67,24 @@ impl Running {
         })
     }
 
-    fn taken(&self) {
+    pub(super) fn taken(&self) {
         self.wait("the mail taken over", |event| match event {
             Event::Notice(Notice::Sent(_)) => Some(()),
             Event::Notice(Notice::NotSent { reason, .. }) => panic!("{reason}"),
             _ => None,
         });
+    }
+
+    /// `None` if the engine says that it is too late.
+    pub(super) fn taken_back(&self) -> Option<Ticket> {
+        self.wait("an answer to undo", |event| match event {
+            Event::Notice(Notice::TakenBack(ticket)) => Some(Some(ticket)),
+            Event::Notice(Notice::Error(reason)) => {
+                assert!(reason.contains("already on its way"), "{reason}");
+                Some(None)
+            }
+            _ => None,
+        })
     }
 
     fn show(&self, view: View, count: usize) -> Vec<Row> {
@@ -154,6 +166,7 @@ fn undo_stops_a_mail() {
     assert_eq!(sent, Some(Ticket(1)));
     run.show(View::Outbox, 1);
     run.engine.send(Command::Undo);
+    assert_eq!(run.taken_back(), Some(Ticket(1)));
     run.show(View::Outbox, 0);
     assert_eq!(
         setup

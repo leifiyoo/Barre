@@ -99,7 +99,7 @@ impl<C: Connect> Core<C> {
             Ok(Ok(id)) => {
                 self.emit(Event::Notice(Notice::Sent(Some(ticket))));
                 if delay > 0 {
-                    self.undo = Some(Undo::Send(id));
+                    self.undo = Some(Undo::Send(id, ticket));
                     self.emit(Event::Undoable {
                         what: "Sent".into(),
                         sent: Some(ticket),

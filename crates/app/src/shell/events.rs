@@ -68,6 +68,7 @@ impl Shell {
             Event::Notice(Notice::NotSent { ticket, reason }) => {
                 self.not_sent(*ticket, reason, cx);
             }
+            Event::Notice(Notice::TakenBack(ticket)) => self.taken_back(*ticket, window, cx),
             _ => {}
         }
         if let Event::Notice(Notice::Error(reason)) = &event {

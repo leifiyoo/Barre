@@ -163,6 +163,8 @@ pub enum Notice {
         ticket: Ticket,
         reason: String,
     },
+    /// `Undo` stopped a mail. It is stored nowhere, except for its draft.
+    TakenBack(Ticket),
     /// The passphrase was wrong.
     UnlockFailed,
     /// A sentence for the user.

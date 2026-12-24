@@ -77,6 +77,19 @@ impl Shell {
         }
     }
 
+    /// Undo stopped a mail, so it is open again.
+    pub(super) fn taken_back(
+        &mut self,
+        ticket: Ticket,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let stopped = self.undo_start.take_if(|(one, _)| *one == ticket);
+        if let Some((_, start)) = stopped {
+            self.write(*start, window, cx);
+        }
+    }
+
     fn take_sending(&mut self, ticket: Ticket) -> Option<(Ticket, Box<Start>)> {
         let place = self.sending.iter().position(|(one, _)| *one == ticket)?;
         Some(self.sending.remove(place))

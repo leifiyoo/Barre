@@ -129,3 +129,17 @@ fn with_undo_off_a_sent_mail_offers_none(cx: &mut TestAppContext) {
     // Not even for the step before it: undo would stop the mail instead.
     assert!(shell.read_with(cx, |shell, cx| shell.model().read(cx).undoable.is_none()));
 }
+
+/// The mail can be on its way already. Opened again, it would be sent twice.
+#[gpui::test]
+fn undo_waits_until_the_engine_stopped_the_mail(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    write_and_send(cx);
+    cx.executor().advance_clock(Duration::from_secs(1));
+    cx.run_until_parked();
+    shell.update_in(cx, |shell, window, cx| {
+        shell.undo_now(window, cx);
+        assert!(shell.composer().is_none());
+    });
+    assert_text(&shell, cx, "Long letter");
+}

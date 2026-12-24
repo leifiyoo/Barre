@@ -1,5 +1,6 @@
 mod accounts;
 mod changes;
+mod drafts;
 mod outbox;
 mod trouble;
 
