@@ -93,6 +93,9 @@ impl ReaderPane {
         if model.opened.is_none() {
             self.shown = None;
             self.mark_read = None;
+            // Both hold parts of the mail.
+            self.page_text = None;
+            self.pointed.point(None);
             return;
         }
         if model.open == self.shown {

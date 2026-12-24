@@ -3,6 +3,7 @@ use gpui::{
     AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
     Window, div, px,
 };
+use gpui_base::TextSelection;
 use gpui_component::WindowExt;
 
 use super::{Shell, sheet};
@@ -197,6 +198,7 @@ impl Shell {
             return;
         }
         self.notices.clear();
+        TextSelection::clear(window, cx);
         window.close_all_dialogs(cx);
         self.put_away_composer(cx);
         self.sending.clear();
@@ -214,6 +216,7 @@ impl Shell {
     /// Everything is being deleted. Nothing of it may come back.
     pub(super) fn start_over(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.notices.clear();
+        TextSelection::clear(window, cx);
         window.close_all_dialogs(cx);
         // Not saved, unlike anywhere else.
         self.writing = None;

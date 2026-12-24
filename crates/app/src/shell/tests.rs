@@ -72,6 +72,10 @@ impl Shell {
         &self.model
     }
 
+    pub fn reader(&self) -> &Entity<ReaderPane> {
+        &self.reader
+    }
+
     pub fn push_sending(&mut self, ticket: Ticket, start: Box<Start>) {
         self.sending.push((ticket, start));
     }

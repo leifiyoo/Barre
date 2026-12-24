@@ -1,7 +1,9 @@
 use std::sync::Arc;
 
 use barre_core::mime::{Link, LinkWarning, PageLetter, PageLine, PageLink, Place};
+use barre_core::protocol::Command;
 use gpui::{Modifiers, MouseButton, MouseDownEvent, TestAppContext, point};
+use gpui_base::TextSelection;
 use gpui_component::WindowExt;
 
 use super::tests::{change, click, open_row};
@@ -101,6 +103,16 @@ fn the_text_of_a_page_is_marked_and_copied(cx: &mut TestAppContext) {
     assert_eq!(cx.opened_url(), None);
     cx.simulate_click(at(340.0, 135.0), none);
     assert_eq!(cx.opened_url().as_deref(), Some("https://example.com/"));
+
+    // The lock takes all of it away.
+    let reader = shell.read_with(cx, |shell, _| shell.reader().clone());
+    assert!(reader.read_with(cx, |reader, _| reader.page_text.is_some()));
+    shell.read_with(cx, |shell, cx| {
+        shell.model().read(cx).send(Command::Lock);
+    });
+    cx.run_until_parked();
+    assert!(reader.read_with(cx, |reader, _| reader.page_text.is_none()));
+    assert!(!cx.update(TextSelection::has_selection));
 }
 
 #[gpui::test]
