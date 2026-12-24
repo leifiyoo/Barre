@@ -50,7 +50,7 @@ fn a_database_that_does_not_open_can_be_deleted() {
     let setup = Setup::new(3);
     setup.secrets.delete("database-key").unwrap();
     let run = setup.start();
-    assert!(run.error().contains("key"));
+    assert!(run.cannot_open().contains("key"));
     run.engine
         .send(Command::Send(Ticket(4), Outgoing::default()));
     run.wait("the mail comes back", |event| match event {

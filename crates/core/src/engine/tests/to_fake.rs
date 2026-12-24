@@ -31,6 +31,28 @@ pub struct ToFake {
 }
 
 impl ToFake {
+    /// One mailbox that holds `count` mails.
+    pub fn with_mail(count: u32) -> Self {
+        let fake = Fake::new();
+        for n in 1..=count {
+            fake.deliver("INBOX", raw(n));
+        }
+        Self {
+            fake,
+            refuse: Arc::default(),
+            pins: Arc::default(),
+            open: Arc::default(),
+            most: usize::MAX,
+            users: Arc::default(),
+            outbox: Arc::default(),
+            found: Arc::default(),
+            asked: Arc::default(),
+            page: Arc::default(),
+            web: Arc::default(),
+            visited: Arc::default(),
+        }
+    }
+
     fn visit(&self, host: &str) {
         self.visited.lock().unwrap().insert(host.to_owned());
     }

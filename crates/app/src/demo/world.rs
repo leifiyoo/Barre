@@ -89,6 +89,11 @@ impl World {
     /// What an engine reports when it starts.
     pub fn greet(&mut self) {
         self.emit(Event::Settings(Box::new(self.settings.clone())));
+        if self.state == DemoState::CannotOpen {
+            let reason = "The mail database cannot be read. It is damaged or belongs to another \
+                          key. Delete all data, and Barre gets your mail from the server again.";
+            return self.emit(Event::CannotOpen(reason.into()));
+        }
         self.refresh();
         match self.state {
             DemoState::Offline => self.emit(Event::Notice(Notice::Offline)),
@@ -179,7 +184,12 @@ impl World {
                     self.open(id);
                 }
             }
+            Command::OpenAgain => {
+                self.state = DemoState::Normal;
+                self.greet();
+            }
             Command::DeleteAllData => {
+                self.state = DemoState::Normal;
                 self.accounts.clear();
                 self.mails.clear();
                 self.settings = Settings::default();

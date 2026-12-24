@@ -20,6 +20,12 @@ pub enum Page {
     /// With what listens to it, which ends when the page closes.
     Settings(Entity<SettingsPane>, #[allow(dead_code)] Subscription),
     Setup(Entity<Setup>, #[allow(dead_code)] Subscription),
+    /// The stored mail cannot be opened.
+    Broken {
+        reason: String,
+        /// The engine is looking at it again.
+        trying: bool,
+    },
 }
 
 impl Shell {
@@ -35,6 +41,7 @@ impl Shell {
             Page::Mail => self.mail(window, cx),
             Page::Settings(page, _) => page.clone().into_any_element(),
             Page::Setup(page, _) => page.clone().into_any_element(),
+            Page::Broken { reason, trying } => Self::broken(reason, *trying, cx),
         }
     }
 
@@ -121,6 +128,8 @@ impl Shell {
                 setup.update(cx, |setup, cx| setup.accounts_changed(window, cx));
             }
             _ if none => self.open_setup(window, cx),
+            // It could be opened now.
+            Page::Broken { .. } => self.show_mail(window, cx),
             _ => {}
         }
     }
@@ -139,13 +148,14 @@ impl Shell {
                 let page = page.clone();
                 page.update(cx, |page, cx| page.back(cx));
             }
+            Page::Broken { .. } => {}
         }
         true
     }
 
     /// Locks, or asks for a passphrase if there is none yet.
     pub(super) fn on_lock(&mut self, _: &keys::Lock, window: &mut Window, cx: &mut Context<Self>) {
-        if self.lock.is_some() {
+        if self.lock.is_some() || matches!(self.page, Page::Broken { .. }) {
             return;
         }
         if self.model.read(cx).settings.app_lock {

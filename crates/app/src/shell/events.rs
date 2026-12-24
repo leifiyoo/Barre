@@ -84,6 +84,7 @@ impl Shell {
                         .update(cx, |setup, cx| setup.open_page(page, cx));
                 }
             }
+            Event::CannotOpen(reason) => self.cannot_open(reason.clone(), window, cx),
             Event::Notice(Notice::NotAdded(why)) => {
                 if let Page::Setup(setup, _) = &self.page {
                     let setup = setup.clone();

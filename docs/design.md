@@ -129,6 +129,7 @@ seconds until the next try. Nothing about the mail is visible.
 | certificate changed | account paused, old and new fingerprint |
 | send failed | message stays in Outbox with the reason and "Retry" |
 | mailbox full | banner with the server's reason |
+| mail cannot be opened | fills the window: the reason, "Try again", "Delete all data" |
 
 ## Keyboard
 
