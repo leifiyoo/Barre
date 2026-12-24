@@ -70,7 +70,7 @@ A test records the hosts of a whole session, and Clippy refuses sockets outside 
 - An opened attachment is written, not encrypted, to `open` in the folder of
   Barre. It is emptied on start, lock and exit.
 - Secrets are wiped from memory after use (`zeroize`, `secrecy`).
-- No crash dumps. Logs contain no mail content, addresses or secrets.
+- Logs contain no mail content, addresses or secrets. Tests stop if one gets in.
 - "Delete all data" removes database, files, opened attachments, keys and tokens.
 
 ### App lock
@@ -108,11 +108,15 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
 
 ### Process
 
-- DLLs load from system and program folders only.
+- DLLs load from system and program folders only. Barre sets this before anything
+  else.
+- A crash writes neither a report nor a dump. This was tried with a wrong memory
+  access and with `abort`. The worker inherits it.
 - One instance at a time. A second start hands over a `mailto:` link or the path
   of an `.eml` file. Any program of the user can send that, so nothing else is
   accepted, and nothing is sent without the user.
-- Optional: hide the window from screen capture.
+- Optional: hide the window from screen capture. It is black in screenshots and
+  shared screens then.
 
 ### Reading mail
 

@@ -33,6 +33,7 @@ Three panes. No top bar, no dividers where space is enough.
 - Hero: the open message.
 - One primary action: Reply.
 - Below 1000 px the sidebar collapses, below 720 px list and reader take turns.
+  With larger text this happens earlier.
 - Remote images blocked: one quiet row above the body with "Load images". It says
   what the sender learns.
 - A conversation is one line in the list with its number of messages. In the
