@@ -33,7 +33,7 @@ pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
 pub use html::links::{link, page as page_link};
 pub use html::page::is_pixel;
 pub use html::{HtmlOptions, to_blocks};
-pub use image::{ImageError, decode_image};
+pub use image::{ImageError, decode_image, picture_for_page};
 pub use mailto::{Mailto, mailto};
 pub use name::{is_bidi_control, name_risk, safe_file_name};
 pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, attachment, parse};
