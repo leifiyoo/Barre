@@ -1,6 +1,6 @@
 //! Servers and sign-in services in memory.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::time::SystemTime;
 
 use barre_net::{OAuthError, Service, StrangerError, Tokens};
@@ -26,6 +26,19 @@ pub struct ToFake {
     pub asked: Arc<Mutex<Vec<String>>>,
     pub page: Arc<Mutex<Page>>,
     pub web: Arc<Mutex<Web>>,
+    /// Every host that anything was sent to.
+    pub visited: Arc<Mutex<BTreeSet<String>>>,
+}
+
+impl ToFake {
+    fn visit(&self, host: &str) {
+        self.visited.lock().unwrap().insert(host.to_owned());
+    }
+
+    fn visit_page(&self, url: &str) {
+        let host = url.split('/').nth(2).unwrap_or(url);
+        self.visit(host);
+    }
 }
 
 /// Servers that mails name.
@@ -112,6 +125,7 @@ impl Connect for ToFake {
     type Session = Fake;
 
     async fn imap(&self, server: Server, login: Login) -> Result<Fake, NetError> {
+        self.visit(&server.host);
         self.pins.lock().unwrap().push(server.pinned);
         if let Some(error) = self.refuse.lock().unwrap().clone() {
             return Err(error);
@@ -137,6 +151,7 @@ impl Connect for ToFake {
         raw: &[u8],
         begin: impl Future<Output = bool> + Send,
     ) -> Result<(), SendError> {
+        self.visit(&server.host);
         assert_eq!(from, "me@example.com");
         if !self.page.lock().unwrap().takes(login) {
             return Err(NetError::SignInExpired.into());
@@ -171,6 +186,7 @@ impl Connect for ToFake {
     }
 
     async fn check_smtp(&self, server: &Server, _: &Login) -> Result<(), SendError> {
+        self.visit(&server.host);
         let [slow, _] = self.outbox.lock().unwrap().slow;
         tokio::time::sleep(slow).await;
         let mut outbox = self.outbox.lock().unwrap();
@@ -179,6 +195,9 @@ impl Connect for ToFake {
     }
 
     async fn discover(&self, domain: String) -> Option<Discovered> {
+        // The real one asks these two.
+        self.visit(&domain);
+        self.visit("autoconfig.thunderbird.net");
         self.asked.lock().unwrap().push(domain);
         self.found.lock().unwrap().clone()
     }
@@ -189,6 +208,7 @@ impl Connect for ToFake {
         address: String,
         open: impl FnOnce(String) + Send,
     ) -> Result<Tokens, OAuthError> {
+        self.visit(service.name());
         open(format!("https://{}.example/{address}", service.name()));
         let (silent, waiting) = {
             let page = self.page.lock().unwrap();
@@ -204,7 +224,8 @@ impl Connect for ToFake {
         Ok(page.tokens())
     }
 
-    async fn refresh(&self, _: Service, refresh: SecretString) -> Result<Tokens, OAuthError> {
+    async fn refresh(&self, service: Service, refresh: SecretString) -> Result<Tokens, OAuthError> {
+        self.visit(service.name());
         // Long enough for two connections to ask at once.
         tokio::time::sleep(Duration::from_millis(20)).await;
         let mut page = self.page.lock().unwrap();
@@ -214,6 +235,7 @@ impl Connect for ToFake {
     }
 
     async fn revoke(&self, service: Service, refresh: SecretString) -> Result<(), OAuthError> {
+        self.visit(service.name());
         let mut page = self.page.lock().unwrap();
         page.revoked
             .push((service, refresh.expose_secret().to_owned()));
@@ -222,6 +244,7 @@ impl Connect for ToFake {
 
     async fn picture(&self, url: String) -> Result<Vec<u8>, StrangerError> {
         let mut web = self.web.lock().unwrap();
+        self.visit_page(&url);
         let picture = web.pictures.get(&url).cloned();
         web.asked.push(url);
         picture.ok_or(match web.floods {
@@ -232,6 +255,7 @@ impl Connect for ToFake {
 
     async fn one_click(&self, url: String) -> Result<(), StrangerError> {
         let mut web = self.web.lock().unwrap();
+        self.visit_page(&url);
         web.left.push(url);
         match web.stays {
             true => Err(StrangerError::Refused),

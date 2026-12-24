@@ -9,6 +9,7 @@ mod find;
 mod live;
 mod mail_file;
 mod mail_web;
+mod network;
 mod outbox;
 mod outbox_pins;
 mod to_fake;
@@ -94,6 +95,7 @@ impl Setup {
                 asked: Arc::default(),
                 page: Arc::default(),
                 web: Arc::default(),
+                visited: Arc::default(),
             },
         }
     }

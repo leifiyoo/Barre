@@ -25,7 +25,7 @@ fn from(sender: &str, more: &str) -> Vec<u8> {
 }
 
 impl Setup {
-    fn with_mail(mails: &[Vec<u8>]) -> Self {
+    pub(super) fn with_mail(mails: &[Vec<u8>]) -> Self {
         let setup = Self::new(0);
         for mail in mails {
             setup.to.fake.deliver("INBOX", mail.clone());

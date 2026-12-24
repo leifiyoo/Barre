@@ -27,14 +27,16 @@ Barre connects only to:
 - your mail servers
 - Google or Microsoft sign-in
 - while adding an account with a domain that Barre does not know: that domain
-  and `autoconfig.thunderbird.net`. They get the domain, not the address.
+  and `autoconfig.thunderbird.net`, also if they redirect. They get the domain,
+  not the address.
 - the update server, if checks are on
 - what you click: a link, "Load images", "Unsubscribe"
 - servers with images, for senders you trust or if you always load images
 
 Windows checks the certificates. It may ask the issuer whether one was revoked.
 
-A test records every connection and fails on any other.
+A test records the hosts of a whole session, and Clippy refuses sockets outside of
+`barre-net`.
 
 ### Connections
 
