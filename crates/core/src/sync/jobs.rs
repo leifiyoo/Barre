@@ -1,3 +1,5 @@
+use std::pin::Pin;
+
 use barre_net::{MailSession, NetError, SearchFor};
 use tokio::sync::oneshot;
 use tokio::time::Instant;
@@ -11,8 +13,9 @@ use crate::protocol::MessageId;
 pub enum Job {
     /// Fetch a message that is not on this computer.
     Fetch(MessageId, oneshot::Sender<()>),
-    /// Look for mail whose text is not on this computer.
-    Search(SearchFor, oneshot::Sender<Vec<MessageId>>),
+    /// Look for mail whose text is not on this computer. `None` if the server
+    /// refuses to.
+    Search(SearchFor, oneshot::Sender<Option<Vec<MessageId>>>),
     /// Look for changes in all folders now.
     SyncNow,
     /// The user changed something, and the server should know.
@@ -20,12 +23,19 @@ pub enum Job {
 }
 
 impl<S: MailSession> Mailbox<S> {
-    /// Does what is waiting, between two steps of a longer sync.
-    pub(super) async fn serve_jobs(&mut self) -> Result<(), SyncError> {
-        while let Ok(job) = self.jobs.try_recv() {
-            self.serve(job).await?;
-        }
-        Ok(())
+    /// Does what is waiting, between two steps of something longer. True if all
+    /// folders should be compared.
+    pub(super) fn serve_jobs(
+        &mut self,
+    ) -> Pin<Box<dyn Future<Output = Result<bool, SyncError>> + Send + '_>> {
+        // Boxed, because a search serves others and can be served itself.
+        Box::pin(async {
+            let mut compare = false;
+            while let Ok(job) = self.jobs.try_recv() {
+                compare |= self.serve(job).await?;
+            }
+            Ok(compare)
+        })
     }
 
     /// Does one job. True if all folders should be compared.
@@ -38,12 +48,7 @@ impl<S: MailSession> Mailbox<S> {
             }
             // The user looks for something else meanwhile.
             Job::Search(_, done) if done.is_closed() => Ok(false),
-            Job::Search(wanted, done) => {
-                let found = self.search(&wanted).await?;
-                // Fails if nobody waits any more.
-                let _ = done.send(found);
-                Ok(false)
-            }
+            Job::Search(wanted, done) => self.search(&wanted, done).await,
             // Another message was opened meanwhile.
             Job::Fetch(_, done) if done.is_closed() => Ok(false),
             Job::Fetch(id, done) => {

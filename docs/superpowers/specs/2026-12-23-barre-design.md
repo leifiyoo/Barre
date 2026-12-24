@@ -380,7 +380,7 @@ Decided in milestone 8:
 - "Search the server" also stands below results. It looks through all folders
   except trash and spam, at Gmail only through "All mail", and takes the newest
   500 hits of each folder. All servers together get 90 seconds. An account that
-  gave no answer is named. Servers cannot look for attachments.
+  gave no answer or refused is named. Servers cannot look for attachments.
 - One message of a conversation is unfolded at a time. A line opens at its
   oldest unread message, or else at the newest.
 - Archive, delete, move, "Mark as read" and "Remove flag" act on all messages of
@@ -396,7 +396,8 @@ Decided in milestone 8:
   where the provider reports it. Where it does not, trust alone is enough. They
   never load by themselves in the spam folder or after a failed check, also not
   with "Always".
-- One message loads at most 100 images and 50 MB, each up to 10 MB.
+- One message loads at most 100 images and 50 MB, each up to 10 MB. One that is
+  too large counts as 10 MB.
 - "Unsubscribe" sends the one-click request at once. A mail or a page asks first
   and names the address, because the sender chose it.
 - An attachment opens from `%LOCALAPPDATA%\Barre\open`, read-only. The folder is

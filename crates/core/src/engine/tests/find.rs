@@ -48,3 +48,14 @@ fn a_server_that_is_not_there_is_named() {
     let problem = run.searched("rent").unwrap();
     assert!(problem.contains("me@example.com"), "{problem}");
 }
+
+#[test]
+fn a_server_that_refuses_to_search_is_named() {
+    let setup = Setup::new(1);
+    let run = setup.ready();
+    setup.to.fake.lock().refuse = Some("search".into());
+    assert_eq!(
+        run.searched("Grüße").as_deref(),
+        Some("Not searched, because the server refused: me@example.com.")
+    );
+}

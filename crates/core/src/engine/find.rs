@@ -9,7 +9,7 @@ use tokio::time::{Instant, timeout_at};
 use super::connect::Connect;
 use super::report::Report;
 use super::run::Core;
-use crate::protocol::{Event, MessageId, View};
+use crate::protocol::{AccountId, Event, MessageId, View};
 use crate::search::{Query, parse_query};
 use crate::sync::Job;
 
@@ -51,25 +51,31 @@ impl<C: Connect> Core<C> {
         let (views, reports) = (self.views.clone(), self.reports.clone());
         self.looking = Some(tokio::spawn(async move {
             let end = Instant::now() + PATIENCE;
-            let (mut found, mut answered) = (Vec::new(), Vec::new());
+            let (mut found, mut answered, mut refused) = (Vec::new(), Vec::new(), Vec::new());
             for (id, answer) in asked {
-                if let Ok(Ok(some)) = timeout_at(end, answer).await {
-                    found.extend(some);
-                    answered.push(id);
+                match timeout_at(end, answer).await {
+                    Ok(Ok(Some(some))) => {
+                        found.extend(some);
+                        answered.push(id);
+                    }
+                    Ok(Ok(None)) => refused.push(id),
+                    Ok(Err(_)) | Err(_) => {}
                 }
             }
-            let silent = views.run(move |views| {
-                let accounts = views.store().accounts()?.into_iter();
-                let silent = accounts.filter(|account| !answered.contains(&account.id));
-                Ok(silent.map(|account| account.name).collect::<Vec<_>>())
+            let accounts = views.run(|views| Ok(views.store().accounts()?));
+            let accounts = accounts.await.unwrap_or_default();
+            let named = |why: &str, wanted: &dyn Fn(&AccountId) -> bool| {
+                let names = accounts.iter().filter(|account| wanted(&account.id));
+                let names: Vec<_> = names.map(|account| account.name.as_str()).collect();
+                let names = (!names.is_empty()).then(|| names.join(", "));
+                names.map(|names| format!("Not searched, because {why}: {names}."))
+            };
+            let silent = named("there is no connection", &|id| {
+                !answered.contains(id) && !refused.contains(id)
             });
-            let silent = silent.await.unwrap_or_default();
-            let problem = (!silent.is_empty()).then(|| {
-                format!(
-                    "Not searched, because there is no connection: {}.",
-                    silent.join(", ")
-                )
-            });
+            let refused = named("the server refused", &|id| refused.contains(id));
+            let problems: Vec<_> = silent.into_iter().chain(refused).collect();
+            let problem = (!problems.is_empty()).then(|| problems.join(" "));
             // Fails only when the engine is going away.
             let _ = reports.try_send(Report::Searched(Elsewhere {
                 words,
