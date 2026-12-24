@@ -178,6 +178,16 @@ pub fn places(lines: &[PageLine], marked: &Marked) -> Vec<Place> {
 fn plain(letter: char) -> Option<char> {
     match letter {
         _ if is_invisible(letter) || is_bidi_control(letter) => None,
+        // Without a shape of their own. Whole sentences can be written in the last ones.
+        '\u{115F}'
+        | '\u{1160}'
+        | '\u{17B4}'
+        | '\u{17B5}'
+        | '\u{180B}'..='\u{180F}'
+        | '\u{3164}'
+        | '\u{FE00}'..='\u{FE0E}'
+        | '\u{FFA0}'
+        | '\u{E0000}'..='\u{E0FFF}' => None,
         '\u{2028}' | '\u{2029}' => Some(' '),
         _ if letter.is_control() => Some(' '),
         _ => Some(letter),
@@ -281,7 +291,7 @@ mod tests {
     #[test]
     fn nothing_invisible_is_copied() {
         let page = [line(
-            "a\r\u{1b}b\u{200b}\u{202e}c\u{2028}d",
+            "a\r\u{1b}b\u{200b}\u{202e}c\u{2028}d\u{e0041}\u{3164}",
             0.0,
             0.0,
             false,
