@@ -1,6 +1,6 @@
 use gpui::{
     Context, InteractiveElement, IntoElement, ParentElement, Role, StatefulInteractiveElement,
-    Styled, div, px,
+    Styled, div,
 };
 use gpui_component::h_flex;
 
@@ -8,7 +8,7 @@ use super::Shell;
 use crate::keys;
 use crate::motion;
 use crate::theme::ActiveLook;
-use crate::ui::plain_button;
+use crate::ui::by_keyboard;
 
 impl Shell {
     /// Undo is offered for as long as a sent message waits.
@@ -53,16 +53,30 @@ impl Shell {
                         .pl_4()
                         .pr_1p5()
                         .py_1p5()
-                        .rounded(px(12.0))
-                        .border_1()
-                        .border_color(look.hairline)
-                        .bg(look.canvas)
-                        .shadow_md()
+                        .rounded_full()
+                        // Dark on light, so that it is seen above any mail.
+                        .bg(look.ink)
+                        .text_color(look.canvas)
                         .text_size(look.text())
                         .child(div().child(what))
-                        .child(plain_button("undo", "Undo").on_click(|_, window, cx| {
-                            window.dispatch_action(Box::new(keys::Undo), cx);
-                        })),
+                        .child(
+                            // Our buttons are tints of ink, which this pill already is.
+                            by_keyboard(div().id("undo"), &look)
+                                .role(Role::Button)
+                                .aria_label("Undo")
+                                .h(look.size(32.0))
+                                .px_3p5()
+                                .flex()
+                                .items_center()
+                                .rounded_full()
+                                .bg(look.canvas.opacity(0.16))
+                                .hover(|undo| undo.bg(look.canvas.opacity(0.24)))
+                                .active(|undo| undo.bg(look.canvas.opacity(0.3)))
+                                .on_click(|_, window, cx| {
+                                    window.dispatch_action(Box::new(keys::Undo), cx);
+                                })
+                                .child("Undo"),
+                        ),
                     "undo-pill-opens",
                 )),
         )
