@@ -131,3 +131,18 @@ fn from_offers_every_address_of_every_account() {
     let owner = model.account_of("M@alias.example");
     assert_eq!(owner.map(|one| one.id), Some(model.accounts[0].id));
 }
+
+#[test]
+fn the_servers_are_asked_once_for_a_search() {
+    let mut model = model(DemoState::Normal);
+    model.search_servers();
+    assert_eq!(model.servers, None);
+    model.show(View::Search("zebra".into()));
+    model.search_servers();
+    assert_eq!(model.servers_searched(), Some(&Servers::Asked));
+    settle(&mut model);
+    assert_eq!(model.servers_searched(), Some(&Servers::Answered(None)));
+    // The answer is about other words.
+    model.show(View::Search("horse".into()));
+    assert_eq!(model.servers_searched(), None);
+}

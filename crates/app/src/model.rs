@@ -16,6 +16,10 @@ use crate::list::{Selection, one_line};
 
 mod accounts;
 mod aim;
+mod forget;
+mod servers;
+
+pub use servers::Servers;
 
 pub struct Model {
     engine: Arc<dyn Engine>,
@@ -24,6 +28,8 @@ pub struct Model {
     pub greeted: bool,
     /// What the command search asked for, and the answer.
     pub found: Option<(String, Vec<Row>)>,
+    /// The last search that the servers were asked for.
+    pub servers: Option<(String, Servers)>,
     /// People for the start of a name in the composer.
     pub suggested: (String, Vec<Address>),
     pub folders: HashMap<AccountId, Vec<Folder>>,
@@ -73,6 +79,7 @@ impl Model {
             accounts: Vec::new(),
             greeted: false,
             found: None,
+            servers: None,
             suggested: Default::default(),
             folders: HashMap::new(),
             view: View::AllInboxes,
@@ -160,6 +167,7 @@ impl Model {
             Event::Rows(..) | Event::Opened(..) | Event::Image(..) => {}
             Event::Suggested(words, people) => self.suggested = (words, people),
             Event::Found(words, rows) => self.found = Some((words, rows)),
+            Event::Searched { words, problem } => self.servers_answered(&words, problem),
             Event::Failures(failures) => self.failures = failures.into_iter().collect(),
             Event::NewMail(_) => {}
             Event::Undoable { what, .. } => self.undoable = Some(what),
@@ -173,17 +181,6 @@ impl Model {
             Event::StartedOver => self.start_over(),
             Event::Notice(notice) => self.notice(notice),
         }
-    }
-
-    /// Forgets everything, also what a lock keeps.
-    fn start_over(&mut self) {
-        self.close();
-        *self = Self {
-            unused: std::mem::take(&mut self.unused),
-            // A late answer must not match a new mail.
-            tickets: self.tickets,
-            ..Self::new(self.engine.clone())
-        };
     }
 
     fn notice(&mut self, notice: Notice) {
@@ -212,27 +209,6 @@ impl Model {
             }
             Notice::Error(sentence) => self.error = Some(sentence),
         }
-    }
-
-    /// Drops everything that came out of a mail.
-    fn lock(&mut self) {
-        self.close();
-        let engine = self.engine.clone();
-        let unused = std::mem::take(&mut self.unused);
-        let settings = std::mem::take(&mut self.settings);
-        *self = Self {
-            settings,
-            unused,
-            locked: true,
-            // A late answer must not match a new mail.
-            tickets: self.tickets,
-            // Reported only when it changes. No mail in it.
-            offline: self.offline,
-            failures: std::mem::take(&mut self.failures),
-            // Nobody else has these. They are not shown until it is unlocked.
-            unsaved: std::mem::take(&mut self.unsaved),
-            ..Self::new(engine)
-        };
     }
 
     pub fn show(&mut self, view: View) {

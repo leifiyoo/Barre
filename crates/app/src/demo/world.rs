@@ -111,6 +111,12 @@ impl World {
                 let rows = self.find_words(&words);
                 self.emit(Event::Found(words, rows));
             }
+            // All its mail is here already.
+            Command::SearchServer(words) => {
+                let problem = (self.state == DemoState::Offline)
+                    .then(|| "Not searched, because there is no connection: iCloud.".into());
+                self.emit(Event::Searched { words, problem });
+            }
             Command::Suggest(words) => self.suggest(words),
             Command::LoadImages(id) => self.send_images(id, true),
             Command::Set { ids, flag, on } => {
@@ -186,7 +192,6 @@ impl World {
             Command::Unsubscribe(_)
             | Command::StopAdding
             | Command::Sync(_)
-            | Command::SearchServer(_)
             | Command::SaveAttachment { .. } => {}
         }
     }
