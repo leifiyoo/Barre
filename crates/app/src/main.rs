@@ -21,6 +21,7 @@ mod sidebar;
 mod states;
 mod theme;
 mod ui;
+mod updates;
 
 use std::io;
 use std::process::ExitCode;

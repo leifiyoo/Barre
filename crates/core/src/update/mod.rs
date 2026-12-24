@@ -6,6 +6,7 @@ mod release;
 
 use thiserror::Error;
 
+pub use barre_net::Web;
 pub use download::{Source, check, clear, download};
 pub use release::{Release, Version};
 

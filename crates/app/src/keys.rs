@@ -21,6 +21,8 @@ actions!(
         Send,
         Undo,
         OpenSettings,
+        ShowUpdate,
+        InstallUpdate,
         Lock,
         Close,
         ToggleFlag,

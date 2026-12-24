@@ -32,12 +32,14 @@ pub enum DemoState {
     MailboxFull,
     /// The stored mail cannot be read.
     CannotOpen,
+    /// A newer version is there.
+    Update,
     /// 100,000 messages, to check the speed of the list.
     Many,
 }
 
 impl DemoState {
-    pub const ALL: [(&str, Self); 12] = [
+    pub const ALL: [(&str, Self); 13] = [
         ("normal", Self::Normal),
         ("first-sync", Self::FirstSync),
         ("empty", Self::Empty),
@@ -49,6 +51,7 @@ impl DemoState {
         ("send-failed", Self::SendFailed),
         ("mailbox-full", Self::MailboxFull),
         ("cannot-open", Self::CannotOpen),
+        ("update", Self::Update),
         ("many", Self::Many),
     ];
 }

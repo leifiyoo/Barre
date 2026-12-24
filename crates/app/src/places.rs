@@ -16,6 +16,11 @@ pub fn log() -> Option<PathBuf> {
     Some(data()?.join("log"))
 }
 
+/// Holds the installer of a newer version, and nothing else.
+pub fn update() -> Option<PathBuf> {
+    Some(data()?.join("update"))
+}
+
 pub fn places() -> Option<Places> {
     Some(Places {
         data: data()?,
