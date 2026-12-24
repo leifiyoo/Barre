@@ -6,24 +6,35 @@ use std::{fs, io};
 use barre_core::engine::delete_all_data;
 use barre_core::secrets::{SecretStore, SystemSecrets};
 use barre_core::update;
-use barre_platform::{instance, mail_app, notify, sandbox};
+use barre_platform::{instance, mail_app, notify, process, sandbox};
 
 use crate::places;
 use crate::shell::APP_ID;
 
-/// Takes Barre out of Windows. The mail stays unless `with_data` is set, so that
-/// a later installation finds it. The error is a sentence for the user.
-pub fn uninstall(with_data: bool) -> Result<(), String> {
+const QUESTION: &str = "Also delete your accounts, mail and settings from this computer?\n\n\
+Mail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.";
+
+/// Takes Barre out of Windows. The mail stays unless the user says otherwise after
+/// `ask`, so that a later installation finds it. The error is a sentence for the
+/// user.
+pub fn uninstall(ask: bool) -> Result<(), String> {
     // Two at once would write what the other one deletes.
     let instance::Start::First(_alone) = instance::start("Barre", "", |_| {}) else {
         return Err("Barre is still running. Close it first.".into());
     };
-    // The data first: if that fails, the user can start Barre and try again.
     let data = places::places().ok_or("Windows does not name a folder for its data.")?;
     delete_copies(&data.data)?;
-    if with_data {
-        delete_data(&data.data, &SystemSecrets::new())?;
+    let entries = remove_entries();
+    // Last, because the uninstaller ends this program if nobody answers.
+    if ask && process::ask("Barre", QUESTION) {
+        // The uninstaller only writes down what went wrong here.
+        delete_data(&data.data, &SystemSecrets::new())
+            .inspect_err(|error| process::tell("Barre", error))?;
     }
+    entries
+}
+
+fn remove_entries() -> Result<(), String> {
     let left = [
         mail_app::unregister().is_err().then_some("the mail app"),
         notify::forget(APP_ID)

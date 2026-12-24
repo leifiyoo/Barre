@@ -51,8 +51,8 @@ pub struct Args {
     pub update_failed: bool,
     /// Take Barre out of Windows and end.
     pub uninstall: bool,
-    /// With `uninstall`: the mail as well.
-    pub delete_data: bool,
+    /// With `uninstall`: ask whether to delete the mail as well.
+    pub ask: bool,
     /// Run this installer as soon as this program has ended, then start it again.
     pub install_update: Option<(PathBuf, PathBuf)>,
 }
@@ -68,7 +68,7 @@ pub fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String
             "--screen" => parsed.screen = pick(&arg, args.next(), &Screen::ALL)?,
             "--update-failed" => parsed.update_failed = true,
             "--uninstall" => parsed.uninstall = true,
-            "--delete-data" => parsed.delete_data = true,
+            "--ask" => parsed.ask = true,
             "--install-update" => {
                 let (Some(setup), Some(program)) = (args.next(), args.next()) else {
                     return Err("--install-update needs an installer and a program.".into());
@@ -87,8 +87,8 @@ pub fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String
             other => return Err(format!("Barre does not know the option \"{other}\".")),
         }
     }
-    if parsed.delete_data && !parsed.uninstall {
-        return Err("--delete-data needs --uninstall.".into());
+    if parsed.ask && !parsed.uninstall {
+        return Err("--ask needs --uninstall.".into());
     }
     Ok(parsed)
 }
@@ -162,15 +162,11 @@ mod tests {
     }
 
     #[test]
-    fn mail_is_deleted_only_with_both_flags() {
+    fn the_uninstaller_can_let_barre_ask_about_the_mail() {
         let args = parse(&["--uninstall"]).unwrap();
-        assert!(args.uninstall && !args.delete_data);
-        assert!(
-            parse(&["--uninstall", "--delete-data"])
-                .unwrap()
-                .delete_data
-        );
-        assert!(parse(&["--delete-data"]).is_err());
+        assert!(args.uninstall && !args.ask);
+        assert!(parse(&["--uninstall", "--ask"]).unwrap().ask);
+        assert!(parse(&["--ask"]).is_err());
         assert!(!parse(&["--open", "--uninstall"]).unwrap().uninstall);
     }
 

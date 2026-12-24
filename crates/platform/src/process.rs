@@ -7,7 +7,10 @@ use windows::Win32::System::ErrorReporting::{WER_FAULT_REPORTING, WerSetFlags};
 use windows::Win32::System::LibraryLoader::{
     LOAD_LIBRARY_SEARCH_DEFAULT_DIRS, SetDefaultDllDirectories, SetDllDirectoryW,
 };
-use windows::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
+use windows::Win32::UI::WindowsAndMessaging::{
+    IDYES, MB_DEFBUTTON2, MB_ICONERROR, MB_ICONQUESTION, MB_OK, MB_SETFOREGROUND, MB_YESNO,
+    MessageBoxW,
+};
 use windows::core::{HSTRING, w};
 
 /// `WER_FAULT_REPORTING_FLAG_NOHEAP`, which the `windows` crate leaves out.
@@ -43,4 +46,12 @@ pub fn tell(title: &str, text: &str) {
     let (title, text) = (HSTRING::from(title), HSTRING::from(text));
     // SAFETY: both strings live until the call returns.
     unsafe { MessageBoxW(None, &text, &title, MB_OK | MB_ICONERROR) };
+}
+
+/// Asks in a small window of Windows. True only after a click on "Yes".
+pub fn ask(title: &str, question: &str) -> bool {
+    let (title, question) = (HSTRING::from(title), HSTRING::from(question));
+    let look = MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2 | MB_SETFOREGROUND;
+    // SAFETY: both strings live until the call returns.
+    unsafe { MessageBoxW(None, &question, &title, look) == IDYES }
 }

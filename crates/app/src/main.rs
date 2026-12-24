@@ -69,7 +69,7 @@ fn main() -> ExitCode {
         };
     }
     if args.uninstall {
-        return match removal::uninstall(args.delete_data) {
+        return match removal::uninstall(args.ask) {
             Ok(()) => ExitCode::SUCCESS,
             Err(message) => {
                 // The uninstaller has a window of its own.
