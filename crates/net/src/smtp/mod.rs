@@ -14,11 +14,12 @@ use lettre::transport::smtp::client::AsyncSmtpConnection;
 use lettre::transport::smtp::commands::{Data, Mail, Rcpt};
 use lettre::transport::smtp::extension::ClientId;
 use thiserror::Error as ThisError;
+use tokio::io::AsyncWriteExt;
 use tokio::time::timeout;
 
 use crate::imap::reason;
 use crate::stream::open_smtp;
-use crate::{Login, NetError, Server};
+use crate::{Login, NetError, Server, TlsStream};
 use stream::Prepared;
 
 /// For the greeting and the sign-in. Some servers wait after a wrong password.
@@ -27,6 +28,8 @@ const SIGN_IN: Duration = Duration::from_secs(45);
 const STEP: Duration = Duration::from_secs(5 * 60);
 /// For the content and the answer to it: 25 MB at 0.5 Mbit/s take 7 minutes.
 const CONTENT: Duration = Duration::from_secs(20 * 60);
+/// For the goodbye.
+const SHORT: Duration = Duration::from_secs(5);
 
 /// Why a mail was not sent. Each message can be shown as it is, but not logged:
 /// some name an address.
@@ -72,10 +75,7 @@ pub async fn send(
 ) -> Result<(), SendError> {
     let recipients: Vec<_> = to.iter().map(|to| address(to)).collect::<Result<_, _>>()?;
     let from = address(from)?;
-    let mut stream = open_smtp(server).await?;
-    let limit = timeout(SIGN_IN, login::sign_in(&mut stream, server, login))
-        .await
-        .map_err(|_| NetError::Timeout)??;
+    let (stream, limit) = sign_in(server, login).await?;
     let size = raw.len() as u64;
     if let Some(limit) = limit.filter(|limit| size > *limit) {
         return Err(SendError::TooLarge { size, limit });
@@ -113,7 +113,25 @@ pub async fn send(
         Err(error) => return Err(error),
     }
     // The mail is sent, so nobody waits for the goodbye.
-    let _ = timeout(Duration::from_secs(5), connection.quit()).await;
+    let _ = timeout(SHORT, connection.quit()).await;
+    Ok(())
+}
+
+/// The connection, and the largest mail that the server takes.
+async fn sign_in(server: &Server, login: &Login) -> Result<(TlsStream, Option<u64>), SendError> {
+    let mut stream = open_smtp(server).await?;
+    let limit = timeout(SIGN_IN, login::sign_in(&mut stream, server, login))
+        .await
+        .map_err(|_| NetError::Timeout)??;
+    Ok((stream, limit))
+}
+
+/// Signs in and leaves, to see whether a mail could be sent.
+pub async fn check_smtp(server: &Server, login: &Login) -> Result<(), SendError> {
+    let (mut stream, _) = sign_in(server, login).await?;
+    // The answer is here already, so nobody waits for the goodbye.
+    let _ = timeout(SHORT, stream.write_all(b"QUIT\r\n")).await;
+    let _ = timeout(SHORT, stream.shutdown()).await;
     Ok(())
 }
 

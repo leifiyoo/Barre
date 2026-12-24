@@ -18,6 +18,6 @@ pub use session::{
     BodyPart, Flags, FolderState, IdleEvent, MailSession, RemoteFolder, RemoteHeader, Role,
     UidRange,
 };
-pub use smtp::{SendError, send};
+pub use smtp::{SendError, check_smtp, send};
 pub use stream::{TlsStream, open, open_within};
 pub use tls::tls_config;
