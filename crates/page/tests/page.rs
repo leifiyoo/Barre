@@ -210,6 +210,21 @@ fn hidden_letters_do_not_split_the_name_of_a_host() {
             "{style}"
         );
     }
+    // Cut in one direction, the text spills out in the other.
+    for style in [
+        "display:block;overflow-x:clip;height:0.5px",
+        "display:inline-block;overflow-x:clip;height:0.5px",
+        "display:inline-block;overflow-y:clip;width:0.5px",
+        "display:inline-table;overflow-x:clip;height:0.5px",
+    ] {
+        let html =
+            format!("<a href='https://evil.example'>Go <b style='{style}'>paypal.com</b></a>");
+        assert_eq!(
+            warning(&html),
+            Some(LinkWarning::TextNamesOtherHost),
+            "{style}"
+        );
+    }
     let row = "<a href='https://evil.example'><table><tr style='overflow:hidden;height:0'>\
         <td>paypal.com</td></tr></table></a>";
     assert_eq!(warning(row), Some(LinkWarning::TextNamesOtherHost));

@@ -57,16 +57,17 @@ pub fn hides_all(node: &Node) -> bool {
             | DisplayInside::Table
             | DisplayInside::TableCell
     );
-    let closed = cuts
-        && !display.is_inline_flow()
-        && (style.clone_overflow_x() != Overflow::Visible
-            || style.clone_overflow_y() != Overflow::Visible);
     let size = node.final_layout().size;
+    let [width, height] = most(&style);
+    // One direction can be cut while text spills out in the other.
+    let gone = |overflow, size: f32, most: Option<f32>| {
+        overflow != Overflow::Visible && size < 1.0 && most.is_some_and(|size| size < 1.0)
+    };
+    let closed = gone(style.clone_overflow_x(), size.width, width)
+        || gone(style.clone_overflow_y(), size.height, height);
     display.is_none()
         || style.clone_opacity() < 0.05
-        || (closed
-            && size.width.min(size.height) < 1.0
-            && most(&style).is_some_and(|size| size < 1.0))
+        || (cuts && !display.is_inline_flow() && closed)
 }
 
 /// Whether text right inside this element can be read.
@@ -82,7 +83,7 @@ pub fn size_of_text(style: &ComputedValues) -> f32 {
 /// A picture that nobody would miss.
 pub fn is_pixel(document: &BaseDocument, id: NodeId) -> bool {
     let style = document.get_node(id).and_then(|node| node.primary_styles());
-    let by_style = style.and_then(|style| most(&style));
+    let by_style = style.and_then(|style| most(&style).into_iter().flatten().reduce(f32::min));
     let place = document.get_client_bounding_rect(id);
     let by_place = place.is_some_and(|place| {
         let side = place.width.min(place.height) as f32;
@@ -115,8 +116,8 @@ pub fn backgrounds(document: &BaseDocument) -> Vec<String> {
     found
 }
 
-/// The least that the style allows for the width or the height, if it says so.
-fn most(style: &ComputedValues) -> Option<f32> {
+/// The most that the style allows for the width and the height, if it says so.
+fn most(style: &ComputedValues) -> [Option<f32>; 2] {
     let size = |size: &Size| match size {
         Size::LengthPercentage(size) => pixels(&size.0),
         _ => None,
@@ -126,9 +127,12 @@ fn most(style: &ComputedValues) -> Option<f32> {
         _ => None,
     };
     let place = style.get_position();
-    let sizes = [size(&place.width), size(&place.height)];
-    let limits = [largest(&place.max_width), largest(&place.max_height)];
-    sizes.into_iter().chain(limits).flatten().reduce(f32::min)
+    let least =
+        |size: Option<f32>, limit: Option<f32>| size.into_iter().chain(limit).reduce(f32::min);
+    [
+        least(size(&place.width), largest(&place.max_width)),
+        least(size(&place.height), largest(&place.max_height)),
+    ]
 }
 
 fn pixels(length: &LengthPercentage) -> Option<f32> {
