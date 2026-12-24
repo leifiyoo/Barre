@@ -1,6 +1,7 @@
 //! Signing in on the page of Google or Microsoft, and signing out there.
 
 use barre_net::Service;
+use secrecy::{ExposeSecret, SecretString};
 
 use super::check::{Check, Refusal};
 use super::connect::Connect;
@@ -18,6 +19,18 @@ pub(super) struct Visitor {
     email: Option<String>,
 }
 
+/// An app password has no spaces of its own. Some pages show them between its
+/// parts, and a pasted one often brings some along that nobody sees.
+fn without_spaces(password: &SecretString) -> SecretString {
+    let invisible = |c: char| matches!(c, '\u{200b}'..='\u{200d}' | '\u{2060}' | '\u{feff}');
+    let kept = password.expose_secret().chars();
+    let kept = kept.filter(|c| !c.is_whitespace() && !c.is_control() && !invisible(*c));
+    // Grows only at the end, so no copies of the start stay in memory.
+    let mut text = String::with_capacity(password.expose_secret().len());
+    text.extend(kept);
+    text.into()
+}
+
 impl<C: Connect> Check<C> {
     /// What to store and what to show to the servers. With a browser this takes
     /// as long as the user does.
@@ -28,6 +41,10 @@ impl<C: Connect> Check<C> {
     ) -> Result<(StoredLogin, Proof), Refusal> {
         let service = match login {
             NewLogin::Password(password) => {
+                let password = match self.provider.app_password_page() {
+                    Some(_) => without_spaces(&password),
+                    None => password,
+                };
                 let proof = Proof::Password(password.clone());
                 return Ok((StoredLogin::Password { user, password }, proof));
             }

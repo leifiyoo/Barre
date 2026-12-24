@@ -464,3 +464,10 @@ Decided in milestone 10:
 - `barre.exe --uninstall` takes back what Barre wrote into Windows, because only
   Barre knows that. The uninstaller calls it.
 - Without a console, a start that fails is explained in a message box.
+
+Decided after the first try with a real iCloud account:
+
+- Where a provider has app passwords, Barre leaves out spaces and invisible
+  characters in what was pasted. Any other password stays as typed.
+- iCloud gets the name before the @ first. If it refuses, Barre tries the whole
+  address once and keeps what worked, as Apple tells people to do.

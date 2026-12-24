@@ -20,6 +20,10 @@ pub struct ToFake {
     /// How many connections the server accepts at a time.
     pub most: usize,
     pub users: Arc<Mutex<Vec<String>>>,
+    /// The only password it takes, if there is one.
+    pub password: Arc<Mutex<Option<String>>>,
+    /// Names that it does not know.
+    pub strangers: Arc<Mutex<Vec<String>>>,
     pub outbox: Arc<Mutex<Outbox>>,
     /// What the internet knows about a domain, and which ones were asked for.
     pub found: Arc<Mutex<Option<Discovered>>>,
@@ -44,6 +48,8 @@ impl ToFake {
             open: Arc::default(),
             most: usize::MAX,
             users: Arc::default(),
+            password: Arc::default(),
+            strangers: Arc::default(),
             outbox: Arc::default(),
             found: Arc::default(),
             asked: Arc::default(),
@@ -51,6 +57,17 @@ impl ToFake {
             web: Arc::default(),
             visited: Arc::default(),
         }
+    }
+
+    fn knows(&self, login: &Login) -> bool {
+        let Login::Password { user, password } = login else {
+            return true;
+        };
+        let wanted = self.password.lock().unwrap();
+        let right = wanted
+            .as_ref()
+            .is_none_or(|one| one == password.expose_secret());
+        right && !self.strangers.lock().unwrap().contains(user)
     }
 
     fn visit(&self, host: &str) {
@@ -157,6 +174,9 @@ impl Connect for ToFake {
         }
         if !self.page.lock().unwrap().takes(&login) {
             return Err(NetError::SignInExpired);
+        }
+        if !self.knows(&login) {
+            return Err(NetError::SignInRejected);
         }
         let (Login::Password { user, .. } | Login::OAuth { user, .. }) = login;
         self.users.lock().unwrap().push(user);

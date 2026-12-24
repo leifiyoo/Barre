@@ -14,6 +14,7 @@ mod mail_web;
 mod network;
 mod outbox;
 mod outbox_pins;
+mod passwords;
 mod speed;
 mod to_fake;
 mod trouble;

@@ -7,6 +7,7 @@ use super::add::Checked;
 use super::browser::Visitor;
 use super::connect::{Connect, changed_certificate, login_at, server};
 use super::tokens::Proof;
+use crate::log;
 use crate::protocol::{
     AccountState, Event, NewLogin, NotAdded, PinnedCertificate, ServerAddress, Servers, Settings,
 };
@@ -56,12 +57,28 @@ impl<C: Connect> Check<C> {
             NewLogin::Browser(service) => Some(servers_of(*service, &address)),
             NewLogin::Password(_) => typed.or_else(|| self.provider.servers(&address)),
         };
-        let servers = match known {
+        let mut servers = match known {
             Some(servers) => servers,
             None => self.look_up(&address).await?,
         };
         let (login, proof) = self.prove(address.clone(), login).await?;
-        self.both(&servers, &address, &proof).await?;
+        let mut received = self.receive(&servers.imap, &address, &proof).await;
+        // Apple says to try the name first and then the whole address.
+        if self.provider == Provider::ICloud
+            && servers.imap.user.is_some()
+            && matches!(received, Err(NetError::SignInRejected))
+        {
+            let whole = ServerAddress {
+                user: None,
+                ..servers.imap.clone()
+            };
+            received = self.receive(&whole, &address, &proof).await;
+            if received.is_ok() {
+                servers.imap = whole;
+            }
+        }
+        self.refused_at(&servers.imap, &address, received)?;
+        self.send(&servers.smtp, &address, &proof).await?;
         let new = NewStoredAccount {
             name: self.provider.name().unwrap_or(&address).to_owned(),
             address,
@@ -81,16 +98,47 @@ impl<C: Connect> Check<C> {
 
     /// One after the other: a wrong password then counts as one try, not two.
     pub async fn both(&self, servers: &Servers, user: &str, proof: &Proof) -> Result<(), Refusal> {
-        let at = server(&servers.imap, &self.settings);
-        let login_here = login_at(&servers.imap, user, proof)
+        let received = self.receive(&servers.imap, user, proof).await;
+        self.refused_at(&servers.imap, user, received)?;
+        self.send(&servers.smtp, user, proof).await
+    }
+
+    async fn receive(
+        &self,
+        address: &ServerAddress,
+        user: &str,
+        proof: &Proof,
+    ) -> Result<(), NetError> {
+        let login = login_at(address, user, proof)?;
+        let session = self.connect.imap(server(address, &self.settings), login);
+        session.await.map(drop)
+    }
+
+    fn refused_at(
+        &self,
+        address: &ServerAddress,
+        user: &str,
+        received: Result<(), NetError>,
+    ) -> Result<(), Refusal> {
+        received.map_err(|error| {
+            log::note("checking a sign-in: the server for receiving did not let Barre in");
+            self.refusal(&server(address, &self.settings), user, &error.into())
+        })
+    }
+
+    async fn send(
+        &self,
+        address: &ServerAddress,
+        user: &str,
+        proof: &Proof,
+    ) -> Result<(), Refusal> {
+        let at = server(address, &self.settings);
+        let login = login_at(address, user, proof)
             .map_err(|error| self.refusal(&at, user, &error.into()))?;
-        let session = self.connect.imap(at.clone(), login_here).await;
-        drop(session.map_err(|error| self.refusal(&at, user, &error.into()))?);
-        let at = server(&servers.smtp, &self.settings);
-        let login_here = login_at(&servers.smtp, user, proof)
-            .map_err(|error| self.refusal(&at, user, &error.into()))?;
-        let checked = self.connect.check_smtp(&at, &login_here).await;
-        checked.map_err(|error| self.refusal(&at, user, &error))
+        self.connect.check_smtp(&at, &login).await.map_err(|error| {
+            log::note("checking a sign-in: the server for sending did not let Barre in");
+            self.refusal(&at, user, &error)
+        })
     }
 
     fn refusal(&self, at: &Server, user: &str, error: &SendError) -> Refusal {
