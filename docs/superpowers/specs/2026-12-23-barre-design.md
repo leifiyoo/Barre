@@ -471,3 +471,6 @@ Decided after the first try with a real iCloud account:
   characters in what was pasted. Any other password stays as typed.
 - iCloud gets the name before the @ first. If it refuses, Barre tries the whole
   address once and keeps what worked, as Apple tells people to do.
+- Barre registers the sandbox with Windows once each time it runs, not for each
+  mail. Two registrations at once break each other, and the first sync reads
+  many mails at once.

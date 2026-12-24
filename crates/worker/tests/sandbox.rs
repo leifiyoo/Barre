@@ -69,6 +69,7 @@ fn main() {
 
     a_bad_worker_is_replaced(&me);
     the_real_worker_reads_mail();
+    many_mails_are_read_at_once();
     println!("sandbox: all passed");
 }
 
@@ -107,6 +108,22 @@ fn a_bad_worker_is_replaced(me: &Worker) {
     let missing = Worker::new(PathBuf::from(r"C:\nothing\here.exe"));
     let missing = missing.image(Vec::new());
     assert!(matches!(missing, Err(WorkerError::Start(_))));
+}
+
+/// As after adding an account.
+fn many_mails_are_read_at_once() {
+    let worker = Worker::new(env!("CARGO_BIN_EXE_barre-worker").into());
+    thread::scope(|scope| {
+        for _ in 0..8 {
+            scope.spawn(|| {
+                for _ in 0..10 {
+                    let raw = b"Subject: Hi\r\n\r\nHello".to_vec();
+                    let mail = worker.parse(raw, ParseOptions::default()).unwrap();
+                    assert_eq!(mail.headers.subject, "Hi");
+                }
+            });
+        }
+    });
 }
 
 fn the_real_worker_reads_mail() {
