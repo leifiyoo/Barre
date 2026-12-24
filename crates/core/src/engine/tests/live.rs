@@ -90,6 +90,19 @@ impl Running {
     }
 }
 
+/// The window can lock while the engine still tries to open the mail.
+#[test]
+fn a_passphrase_is_answered_also_if_the_mail_cannot_be_opened() {
+    let setup = Setup::protected(1);
+    std::fs::write(database(setup.dir.path()), [7; 8192]).unwrap();
+    let run = setup.start();
+    run.locked();
+    for _ in 0..2 {
+        run.unlock();
+        assert!(run.cannot_open().contains("damaged"));
+    }
+}
+
 #[test]
 fn a_passphrase_is_asked_for_at_the_next_start() {
     let setup = Setup::new(2);

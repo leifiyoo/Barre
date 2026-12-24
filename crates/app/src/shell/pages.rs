@@ -171,7 +171,9 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.lock.is_none() && when(&self.model.read(cx).settings) {
+        // There is no mail on that page, and a lock would hide the way out.
+        let broken = matches!(self.page, Page::Broken { .. });
+        if self.lock.is_none() && !broken && when(&self.model.read(cx).settings) {
             self.lock_now(window, cx);
         }
     }

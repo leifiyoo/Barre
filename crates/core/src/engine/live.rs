@@ -81,7 +81,8 @@ impl<C: Connect> Live<C> {
                 State::Broken => match self.wait(&orders, NOT_OPEN).await {
                     Some(Way::DeleteAll) => self.start_over().await,
                     Some(Way::Again) => self.open(None).await,
-                    Some(Way::Unlock(_)) => State::Broken,
+                    // The window locked before it heard that nothing is open.
+                    Some(Way::Unlock(given)) => self.unlock(given).await,
                     None => return,
                 },
             }
