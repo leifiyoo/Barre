@@ -117,7 +117,9 @@ impl<C: Connect> Tokens<C> {
             log::note(&format!("account {}: {error}", self.id.0));
             match error {
                 OAuthError::Expired => NetError::SignInExpired,
-                OAuthError::Refused => NetError::Refused(error.to_string()),
+                OAuthError::Refused | OAuthError::NotOffered => {
+                    NetError::NoToken(error.to_string())
+                }
                 _ => NetError::Unreachable,
             }
         })?;

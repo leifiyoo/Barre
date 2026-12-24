@@ -134,7 +134,10 @@ impl<C: Connect> Runner<C> {
             Err(error) => {
                 let reason = matches!(
                     error,
-                    NetError::BadCertificate { .. } | NetError::NoEncryption | NetError::Busy
+                    NetError::BadCertificate { .. }
+                        | NetError::NoEncryption
+                        | NetError::Busy
+                        | NetError::NoToken(_)
                 );
                 let reason = reason.then(|| error.clone());
                 self.report(Report::Offline(self.id, reason));
