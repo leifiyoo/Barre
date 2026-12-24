@@ -26,14 +26,14 @@ pub(super) fn mail(subject: &str) -> Outgoing {
 }
 
 impl Setup {
-    fn sent(&self) -> Vec<(Vec<String>, String)> {
+    pub(super) fn sent(&self) -> Vec<(Vec<String>, String)> {
         let outbox = self.to.outbox.lock().unwrap();
         let all = outbox.sent.iter();
         all.map(|(to, raw)| (to.clone(), String::from_utf8_lossy(raw).into_owned()))
             .collect()
     }
 
-    fn answer_sending_with(&self, error: Option<SendError>) {
+    pub(super) fn answer_sending_with(&self, error: Option<SendError>) {
         self.to.outbox.lock().unwrap().refuse = error;
     }
 
@@ -111,7 +111,7 @@ impl Running {
     }
 }
 
-fn until(what: &str, wanted: impl Fn() -> bool) {
+pub(super) fn until(what: &str, wanted: impl Fn() -> bool) {
     let end = Instant::now() + Duration::from_secs(10);
     while !wanted() {
         assert!(Instant::now() < end, "never: {what}");
@@ -449,4 +449,15 @@ fn a_mail_goes_out_as_soon_as_the_network_is_back() {
     let _run = setup.start();
     // Not after the half minute that it had to wait.
     until("sent", || setup.sent().len() == 1);
+}
+
+/// iCloud wants the name before the @ here and the whole address there.
+#[test]
+fn each_server_gets_the_name_that_it_wants() {
+    let setup = Setup::with_user(1, Some("me"));
+    let run = setup.ready();
+    run.engine.send(Command::Send(Ticket(1), mail("Visit")));
+    until("sent", || setup.sent().len() == 1);
+    assert_eq!(setup.to.users.lock().unwrap()[0], "me");
+    assert_eq!(setup.to.outbox.lock().unwrap().users, ["mia-login"]);
 }

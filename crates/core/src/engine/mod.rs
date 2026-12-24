@@ -1,12 +1,16 @@
 //! Does the mail work behind the window, on a Tokio runtime of its own.
 
 mod account;
+mod accounts;
+mod add;
 mod changes;
+mod check;
 mod commands;
 mod compose;
 mod connect;
 mod letter;
 mod listen;
+mod live;
 mod open;
 mod outbox;
 mod report;
@@ -30,7 +34,7 @@ use crate::protocol::{Command, Engine, Event};
 use crate::sandbox::{Reader, Worker};
 use crate::secrets::SecretStore;
 use connect::{Connect, OverTls};
-use run::Core;
+use live::Live;
 
 /// How long the last draft, or a mail that is being sent, may take when the window
 /// is closed already.
@@ -77,11 +81,15 @@ impl MailEngine {
         let (commands, orders) = unbounded();
         let (events, answers) = unbounded();
         let (busy, done) = bounded(1);
-        runtime.spawn(async move {
-            if let Some(core) = Core::open(data, secrets, reader, connect, events, busy).await {
-                core.run(orders).await;
-            }
-        });
+        let live = Live {
+            data,
+            secrets,
+            reader,
+            connect,
+            events,
+            busy,
+        };
+        runtime.spawn(live.run(orders));
         Ok(Self {
             commands,
             events: answers,

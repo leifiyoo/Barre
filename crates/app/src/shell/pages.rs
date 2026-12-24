@@ -1,4 +1,4 @@
-use barre_core::protocol::{AccountId, Command};
+use barre_core::protocol::{AccountId, Command, Event, Settings};
 use gpui::{
     AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
     Window,
@@ -149,16 +149,37 @@ impl Shell {
             return;
         }
         if self.model.read(cx).settings.app_lock {
-            // Before the lock, while the database can still take the draft.
-            self.put_away_composer(cx);
-            self.model.read(cx).send(Command::Lock);
+            self.lock_now(window, cx);
         } else {
             ask_passphrase(&self.model, window, cx);
         }
     }
 
-    /// The engine has locked. Drops everything that shows or holds mail.
+    pub(crate) fn lock_when(
+        &mut self,
+        when: impl FnOnce(&Settings) -> bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.lock.is_none() && when(&self.model.read(cx).settings) {
+            self.lock_now(window, cx);
+        }
+    }
+
+    fn lock_now(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // Before the lock, while the database can still take the draft.
+        self.put_away_composer(cx);
+        self.model.read(cx).send(Command::Lock);
+        // The engine may be busy. The mail must be gone from the screen now.
+        self.take(Event::Locked, None, window, cx);
+    }
+
+    /// Drops everything that shows or holds mail. Does nothing the second time,
+    /// when the engine has locked too.
     pub(super) fn cover(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.lock.is_some() {
+            return;
+        }
         window.close_all_dialogs(cx);
         self.put_away_composer(cx);
         self.sending.clear();
@@ -171,6 +192,19 @@ impl Shell {
         let model = self.model.clone();
         self.lock = Some(cx.new(|cx| LockScreen::new(model, window, cx)));
         cx.notify();
+    }
+
+    /// Everything is being deleted. Nothing of it may come back.
+    pub(super) fn start_over(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        window.close_all_dialogs(cx);
+        // Not saved, unlike anywhere else.
+        self.writing = None;
+        self.sending.clear();
+        self.answer_later = None;
+        self.hide_undo(cx);
+        self.list.update(cx, |list, cx| list.end_search(window, cx));
+        self.restyle(window, cx);
+        self.uncover(window, cx);
     }
 
     pub(super) fn uncover(&mut self, window: &mut Window, cx: &mut Context<Self>) {

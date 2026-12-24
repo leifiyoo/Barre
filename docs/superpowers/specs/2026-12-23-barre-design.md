@@ -319,3 +319,36 @@ Decided in milestone 5:
   mail.
 - Suggestions are up to 5 people the user wrote to, most often first. A whole
   address that was typed is never swapped for a suggestion.
+
+Decided in milestone 6:
+
+- Barre knows the servers of Gmail, Outlook, iCloud, Yahoo, AOL, Fastmail, GMX
+  and WEB.DE. For another domain it asks that domain and then Mozilla's list.
+  Both get the domain, never the address. If neither knows it, the user types
+  the servers.
+- iCloud wants the part before the `@` for incoming mail and the whole address
+  for sending. So each server can have a user name of its own.
+- Incoming is checked before outgoing. A wrong password then counts as one
+  failure at the provider, not two. Nothing is stored before both accept it.
+- A certificate that nobody vouches for can be accepted only for servers that
+  are not in Barre's own list. The host decides, not the address: a company
+  domain can be at Google. It counts for one host and port. If both servers
+  show the same one, Barre asks once.
+- Removing the last account of a server also forgets its certificate.
+- The passphrase protects the key in the keyring, not the database, so setting,
+  changing or removing one is quick and never rewrites mail. The keyring alone
+  says whether there is one.
+- Argon2id uses 64 MiB and 3 passes. The record holds these numbers, so they can
+  grow later.
+- The first 4 wrong passphrases cost nothing. Then the wait doubles from 1 second
+  up to 5 minutes. A try counts before it is checked, and starting Barre again
+  does not reset it.
+- The window covers itself first and then tells the engine to lock. The engine
+  finishes what it is doing, such as removing an account, and closes the
+  database. A mail that is already being sent may take up to a minute.
+- Setting another passphrase or turning the lock off does not ask for the old
+  one. Whoever sits at an unlocked Barre can read everything anyway.
+- "Forgot passphrase" on the lock screen deletes all data after a question. It
+  needs no passphrase, because whoever can start Barre can also delete its files.
+- "Delete all data" deletes the keys first. If it stops in the middle, nobody can
+  read the rest. It also works when the database cannot be opened.

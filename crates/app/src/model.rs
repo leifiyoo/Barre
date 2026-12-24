@@ -54,8 +54,16 @@ pub struct Model {
     /// A sentence to show once.
     pub error: Option<String>,
     pub locked: bool,
-    pub unlock_failed: bool,
+    pub unlock_failed: Option<UnlockFailed>,
     pub unsaved: Unsaved,
+}
+
+/// Why the lock screen is still there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnlockFailed {
+    pub reason: String,
+    /// Seconds until the next try.
+    pub wait: u64,
 }
 
 impl Model {
@@ -84,7 +92,7 @@ impl Model {
             failures: HashMap::new(),
             error: None,
             locked: false,
-            unlock_failed: false,
+            unlock_failed: None,
             unsaved: Unsaved::default(),
         }
     }
@@ -105,6 +113,7 @@ impl Model {
             && !matches!(
                 event,
                 Event::Unlocked
+                    | Event::StartedOver
                     | Event::Notice(_)
                     | Event::Settings(_)
                     // With the reasons of the server, but without mail.
@@ -150,11 +159,23 @@ impl Model {
             Event::Locked => self.lock(),
             Event::Unlocked => {
                 self.locked = false;
-                self.unlock_failed = false;
+                self.unlock_failed = None;
                 self.send(Command::Show(self.view.clone()));
             }
+            Event::StartedOver => self.start_over(),
             Event::Notice(notice) => self.notice(notice),
         }
+    }
+
+    /// Forgets everything, also what a lock keeps.
+    fn start_over(&mut self) {
+        self.close();
+        *self = Self {
+            unused: std::mem::take(&mut self.unused),
+            // A late answer must not match a new mail.
+            tickets: self.tickets,
+            ..Self::new(self.engine.clone())
+        };
     }
 
     fn notice(&mut self, notice: Notice) {
@@ -165,9 +186,22 @@ impl Model {
             Notice::Sent(_)
             | Notice::NotSent { .. }
             | Notice::TakenBack(_)
+            | Notice::NotAdded(_)
             | Notice::Saved(_)
             | Notice::NotSaved { .. } => {}
-            Notice::UnlockFailed => self.unlock_failed = true,
+            Notice::UnlockFailed { wait, checked } => {
+                let reason = match checked {
+                    true => "Wrong passphrase.",
+                    false => "Too many wrong ones before. This passphrase was not checked.",
+                };
+                self.unlock_failed = Some(UnlockFailed {
+                    reason: reason.into(),
+                    wait,
+                });
+            }
+            Notice::CannotUnlock(reason) => {
+                self.unlock_failed = Some(UnlockFailed { reason, wait: 0 });
+            }
             Notice::Error(sentence) => self.error = Some(sentence),
         }
     }

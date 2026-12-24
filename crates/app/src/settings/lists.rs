@@ -89,23 +89,51 @@ pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
         return None;
     }
     let all = pinned.into_iter().enumerate().map(|(place, pin)| {
-        let PinnedCertificate { host, sha256 } = pin.clone();
+        let PinnedCertificate { host, port, sha256 } = pin.clone();
         let model = model.clone();
         let remove = icon_button(("remove-pin", place), IconName::Close, "Remove")
             .small()
-            .on_click(move |_, _, cx| {
-                change(&model, cx, |settings| {
-                    settings.pinned_certificates.retain(|one| *one != pin);
-                });
-            });
+            .on_click(move |_, window, cx| ask_remove_pin(&model, &pin, window, cx));
         v_flex()
-            .child(row(host, remove, cx))
+            .child(row(
+                format!("{host}, port {port}"),
+                div().debug_selector(|| "remove-pin".into()).child(remove),
+                cx,
+            ))
             .child(quiet(fingerprint(&sha256), cx).text_size(cx.look().size(12.0)))
     });
     let list = v_flex()
         .child(heading("Accepted certificates", cx))
         .children(all);
     Some(list.into_any_element())
+}
+
+fn ask_remove_pin(
+    model: &Entity<Model>,
+    pin: &PinnedCertificate,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let (model, pin) = (model.clone(), pin.clone());
+    window.open_alert_dialog(cx, move |dialog, _, _| {
+        let (model, pin) = (model.clone(), pin.clone());
+        dialog
+            .confirm()
+            .title("Remove this certificate?")
+            .description(format!(
+                "Barre then no longer connects to {}, unless its certificate is trusted by \
+                 this computer. To accept one again, remove the account and add it again.",
+                pin.host
+            ))
+            .ok_text("Remove")
+            .ok_variant(ButtonVariant::Danger)
+            .on_ok(move |_, _, cx| {
+                change(&model, cx, |settings| {
+                    settings.pinned_certificates.retain(|one| *one != pin);
+                });
+                true
+            })
+    });
 }
 
 pub fn app_lock(model: &Entity<Model>, cx: &App) -> AnyElement {
@@ -149,25 +177,33 @@ pub fn delete_everything(model: &Entity<Model>, cx: &App) -> AnyElement {
     let button = pill_button("delete-all", "Delete all data")
         .text_color(cx.look().negative)
         .on_click(move |_, window, cx| {
-            let model = model.clone();
-            window.open_alert_dialog(cx, move |dialog, _, _| {
-                let model = model.clone();
-                dialog
-                    .confirm()
-                    .title("Delete all data?")
-                    .description(
-                        "All accounts, mail and settings are deleted from this computer. \
-                         Drafts that are not on the server yet are lost.",
-                    )
-                    .ok_text("Delete")
-                    .ok_variant(ButtonVariant::Danger)
-                    .on_ok(move |_, _, cx| {
-                        model.read(cx).send(Command::DeleteAllData);
-                        true
-                    })
-            });
+            let text = "All accounts, mail and settings are deleted from this computer. \
+                        Drafts that are not on the server yet are lost.";
+            ask_delete_all(&model, text, window, cx);
         });
     h_flex().pt_10().child(button).into_any_element()
+}
+
+pub fn ask_delete_all(
+    model: &Entity<Model>,
+    text: &'static str,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let model = model.clone();
+    window.open_alert_dialog(cx, move |dialog, _, _| {
+        let model = model.clone();
+        dialog
+            .confirm()
+            .title("Delete all data?")
+            .description(text)
+            .ok_text("Delete")
+            .ok_variant(ButtonVariant::Danger)
+            .on_ok(move |_, _, cx| {
+                model.read(cx).send(Command::DeleteAllData);
+                true
+            })
+    });
 }
 
 pub fn shortcuts(cx: &App) -> AnyElement {

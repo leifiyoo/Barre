@@ -41,13 +41,14 @@ pub use outgoing::{Copy, Delay, Envelope};
 pub use waiting::{Affected, Change, Waiting};
 pub use written::People;
 
-use std::fs;
 use std::path::Path;
-use std::time::Duration;
+use std::time::{Duration, Instant};
+use std::{fs, io, thread};
 
 use rusqlite::{Connection, TransactionBehavior};
 
-use crate::secrets::{SecretStore, load_or_create_db_key};
+use crate::lock::load_or_create_db_key;
+use crate::secrets::SecretStore;
 use lock::OpenLock;
 
 /// How long a write or an open waits for another one before it fails.
@@ -88,6 +89,16 @@ impl Store {
         Ok((Self::open_locked(path, &key)?, key))
     }
 
+    /// Deletes the database with all files that SQLite keeps beside it.
+    pub fn delete(path: &Path) -> Result<(), StoreError> {
+        for ending in ["", "-wal", "-shm", "-journal", ".lock"] {
+            let mut name = path.as_os_str().to_owned();
+            name.push(ending);
+            delete(|| fs::remove_file(Path::new(&name)))?;
+        }
+        Ok(())
+    }
+
     fn open_locked(path: &Path, key: &DbKey) -> Result<Self, StoreError> {
         let mut db = Connection::open(path)?;
         db.busy_timeout(BUSY_TIMEOUT)?;
@@ -109,6 +120,20 @@ impl Store {
         db.set_transaction_behavior(TransactionBehavior::Immediate);
         migrate::migrate(&mut db, schema::VERSIONS)?;
         Ok(Self { db })
+    }
+}
+
+/// Tries for a while. A virus scanner can hold a file for a moment, and a
+/// connection that just ended as well.
+fn delete(work: impl Fn() -> io::Result<()>) -> Result<(), StoreError> {
+    let start = Instant::now();
+    loop {
+        match work() {
+            Ok(()) => return Ok(()),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+            Err(error) if start.elapsed() > BUSY_TIMEOUT => return Err(error.into()),
+            Err(_) => thread::sleep(Duration::from_millis(20)),
+        }
     }
 }
 

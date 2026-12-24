@@ -135,19 +135,21 @@ pub struct Account {
 pub enum KeepOffline { Month, Year, Everything }
 pub enum AccountState {
     Ready, FirstSync, SignInExpired, MailboxFull(String),
-    CertificateChanged { old: [u8; 32], new: [u8; 32] },
+    CertificateChanged { host: String, port: u16, old: [u8; 32], new: [u8; 32] },
 }
 pub struct Folder { pub id: FolderId, pub name: String, pub role: Option<Role>, pub unread: u32 }
-pub struct NewAccount { pub address: String, pub login: NewLogin, pub servers: Option<Servers> }
+pub struct NewAccount { pub address: String, pub login: NewLogin, pub servers: Option<Servers>, pub pins: Vec<PinnedCertificate> }
 pub enum NewLogin { Password(SecretString), Browser }
 pub struct Servers { pub imap: ServerAddress, pub smtp: ServerAddress }
-pub struct ServerAddress { pub host: String, pub port: u16, pub start_tls: bool }
+pub struct ServerAddress { pub host: String, pub port: u16, pub start_tls: bool, pub user: Option<String> }
 pub enum Notice {
     Offline, Online, Sent(Option<Ticket>),
     NotSent { ticket: Ticket, reason: String }, TakenBack(Ticket),
-    Saved(Ticket), NotSaved { ticket: Ticket, reason: String }, UnlockFailed,
+    Saved(Ticket), NotSaved { ticket: Ticket, reason: String }, NotAdded(NotAdded),
+    UnlockFailed { wait: u64, checked: bool }, CannotUnlock(String),
     Error(String),
 }
+pub enum NotAdded { Reason(String), Certificate(PinnedCertificate) }
 pub enum View { AllInboxes, Flagged, AllSent, Outbox, Folder(FolderId), Search(String) }
 pub enum Flag { Seen, Flagged, Answered }
 pub struct Row {
@@ -162,7 +164,7 @@ pub enum Command {
     Delete(Vec<MessageId>), Spam(Vec<MessageId>), Undo,
     Send(Ticket, Outgoing), SaveDraft(Outgoing), SaveAttachment { id: MessageId, part: u32, to: PathBuf },
     Retry(MessageId), Unsubscribe(MessageId),
-    AddAccount(NewAccount), UpdateAccount(Account), RemoveAccount(AccountId),
+    AddAccount(NewAccount), StopAdding, UpdateAccount(Account), RemoveAccount(AccountId),
     Sync(AccountId), SetSettings(Settings), Lock, Unlock(SecretString), DeleteAllData,
     SignIn(AccountId, NewLogin), SignOut(AccountId), SetPassphrase(Option<SecretString>),
     Block(String), Trust(String), SearchServer(String), Find(String), Suggest(String),

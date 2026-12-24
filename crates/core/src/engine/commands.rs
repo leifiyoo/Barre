@@ -1,9 +1,10 @@
+use secrecy::SecretString;
+
 use super::connect::Connect;
 use super::run::Core;
-use crate::protocol::{
-    Account, AccountId, AccountState, Command, Event, NewLogin, PinnedCertificate, Role, Settings,
-};
-use crate::store::{StoredLogin, Target};
+use crate::lock::{self, Cost};
+use crate::protocol::{AccountId, Command, Event, Role, Settings};
+use crate::store::{StoreError, Target};
 use crate::sync::{Job, SyncError, Vault};
 
 impl<C: Connect> Core<C> {
@@ -13,6 +14,8 @@ impl<C: Connect> Core<C> {
             Command::Open(id) => self.open_message(id),
             Command::Find(words) => self.find(words).await,
             Command::Sync(id) => self.sync_now(id).await,
+            Command::AddAccount(new) => self.add_account(new).await,
+            Command::StopAdding => self.stop_adding(),
             Command::UpdateAccount(account) => self.update_account(account).await,
             Command::RemoveAccount(id) => self.remove_account(id).await,
             Command::SignIn(id, login) => self.sign_in(id, login).await,
@@ -39,13 +42,11 @@ impl<C: Connect> Core<C> {
             Command::Send(ticket, mail) => self.send_mail(ticket, mail).await,
             Command::Retry(id) => self.send_again(id).await,
             Command::SaveDraft(mail) => self.save_draft(mail).await,
+            Command::SetPassphrase(new) => self.set_passphrase(new).await,
+            // They end `Core::run`, or there is nothing to do.
+            Command::Lock | Command::Unlock(_) | Command::DeleteAllData => {}
             Command::SaveAttachment { .. }
             | Command::Unsubscribe(_)
-            | Command::AddAccount(_)
-            | Command::SetPassphrase(_)
-            | Command::Lock
-            | Command::Unlock(_)
-            | Command::DeleteAllData
             | Command::Block(_)
             | Command::SearchServer(_) => self.say("Barre cannot do this yet."),
         }
@@ -75,67 +76,33 @@ impl<C: Connect> Core<C> {
         }
     }
 
-    async fn update_account(&mut self, account: Account) {
-        let id = account.id;
-        if self
-            .write(move |views| Ok(views.store().update_account(&account)?))
-            .await
-        {
-            // How far back mail is kept can be another now. An account that
-            // waits for the user stays as it is.
-            if self.running.contains_key(&id) {
-                self.start(id).await;
-            }
-            self.show_accounts().await;
-        }
-    }
-
-    async fn remove_account(&mut self, id: AccountId) {
-        self.stop(id);
-        self.problems.remove(&id);
-        self.write(move |views| {
-            // If Barre ends in between, the account stays signed out.
-            views.store().set_login(id, None)?;
-            while views.store().remove_some_messages(id)? {}
-            views.store().remove_account(id)?;
-            Ok(views.sweep_files()?)
-        })
-        .await;
-        self.tell_offline();
-        self.show_accounts().await;
-        self.show_rows().await;
-    }
-
-    async fn sign_in(&mut self, id: AccountId, login: NewLogin) {
-        let NewLogin::Password(password) = login else {
-            self.say("Barre cannot sign in with the browser yet.");
-            return;
-        };
-        let done = self.write(move |views| {
-            let store = views.store();
-            // It can differ from the address.
-            let Some(user) = store.user_name(id)? else {
-                return Ok(());
-            };
-            Ok(store.set_login(id, Some(&StoredLogin::Password { user, password }))?)
-        });
-        if done.await {
-            self.start(id).await;
-            self.show_accounts().await;
-        }
-    }
-
-    async fn sign_out(&mut self, id: AccountId) {
-        self.stop(id);
-        self.write(move |views| Ok(views.store().set_login(id, None)?))
-            .await;
-        self.problems.insert(id, AccountState::SignInExpired);
-        self.tell_offline();
-        self.show_accounts().await;
-    }
-
     /// Stores the settings, and reports them only if that worked.
-    async fn set_settings(&mut self, settings: Settings) {
+    /// `None` removes it.
+    async fn set_passphrase(&mut self, new: Option<SecretString>) {
+        let (secrets, key) = (self.secrets.clone(), self.key.clone());
+        let work = move || {
+            let done = match &new {
+                Some(new) => lock::set_passphrase(&*secrets, &key, new, Cost::default()),
+                None => lock::remove_passphrase(&*secrets, &key),
+            };
+            // It can also be half done, so the keyring says what is true now.
+            (done, lock::is_locked(&*secrets))
+        };
+        let Ok((done, locked)) = tokio::task::spawn_blocking(work).await else {
+            return self.fail(&SyncError::Stopped);
+        };
+        for error in done.err().into_iter().chain(locked.err()) {
+            self.fail(&StoreError::from(error).into());
+        }
+        if let Ok(locked) = locked {
+            self.settings.app_lock = locked;
+        }
+        self.emit(Event::Settings(Box::new(self.settings.clone())));
+    }
+
+    pub async fn set_settings(&mut self, mut settings: Settings) {
+        // Only a passphrase changes this.
+        settings.app_lock = self.settings.app_lock;
         let stored = settings.clone();
         if !self
             .write(move |views| Ok(views.store().set_settings(&stored)?))
@@ -162,27 +129,5 @@ impl<C: Connect> Core<C> {
             settings.trusted_senders.push(address);
             self.set_settings(settings).await;
         }
-    }
-
-    /// Accepts the certificate that the user saw, and no other.
-    async fn trust_certificate(&mut self, id: AccountId, sha256: [u8; 32]) {
-        let asked = match self.problems.get(&id) {
-            Some(AccountState::CertificateChanged { new, .. }) => *new == sha256,
-            _ => false,
-        };
-        let servers = self.views.run(move |views| Ok(views.store().servers(id)?));
-        let servers = match servers.await {
-            Ok(Some(servers)) if asked => servers,
-            Ok(_) => return,
-            Err(error) => return self.fail(&error),
-        };
-        let host = servers.imap.host;
-        let mut settings = self.settings.clone();
-        let pins = &mut settings.pinned_certificates;
-        pins.retain(|pin| !pin.host.eq_ignore_ascii_case(&host));
-        pins.push(PinnedCertificate { host, sha256 });
-        self.set_settings(settings).await;
-        self.start(id).await;
-        self.show_accounts().await;
     }
 }

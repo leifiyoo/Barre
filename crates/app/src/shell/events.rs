@@ -51,6 +51,7 @@ impl Shell {
         let rows = matches!(event, Event::Rows(..));
         let locks = matches!(event, Event::Locked);
         let unlocks = matches!(event, Event::Unlocked);
+        let starts_over = matches!(event, Event::StartedOver);
         let accounts = matches!(event, Event::Accounts(_));
         let undoable = matches!(event, Event::Undoable { .. });
         if let Event::Undoable { sent, .. } = &event {
@@ -73,18 +74,15 @@ impl Shell {
             Event::Notice(Notice::NotSaved { ticket, reason }) => {
                 self.draft_answered(*ticket, Some(reason), cx);
             }
+            Event::Notice(Notice::NotAdded(why)) => {
+                if let Page::Setup(setup, _) = &self.page {
+                    let setup = setup.clone();
+                    setup.update(cx, |setup, cx| setup.not_added(why.clone(), window, cx));
+                }
+            }
             _ => {}
         }
-        if let Event::Notice(Notice::Error(reason)) = &event {
-            // Where the user is waiting for it. Otherwise a pill shows it.
-            let taken = match &self.page {
-                Page::Setup(setup, _) => setup.update(cx, |setup, cx| setup.failed(reason, cx)),
-                _ => false,
-            };
-            if taken {
-                cx.notify();
-                return;
-            }
+        if let Event::Notice(Notice::Error(_)) = &event {
             self.start_error_timer(cx);
         }
         self.model.update(cx, |model, cx| {
@@ -106,6 +104,8 @@ impl Shell {
         }
         if locks {
             self.cover(window, cx);
+        } else if starts_over {
+            self.start_over(window, cx);
         } else if unlocks {
             self.uncover(window, cx);
         }

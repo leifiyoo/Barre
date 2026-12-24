@@ -1,21 +1,27 @@
 //! The app lock: the screen while locked, and setting a passphrase.
 
+mod auto;
 mod passphrase;
 #[cfg(test)]
 mod tests;
+
+use std::time::Duration;
 
 use barre_core::protocol::Command;
 use barre_core::secrecy::SecretString;
 use gpui::{
     AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
-    StatefulInteractiveElement, Styled, Subscription, Window, div,
+    StatefulInteractiveElement, Styled, Subscription, Task, Window, div,
 };
+use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::input::{Input, InputEvent, InputState};
-use gpui_component::{Icon, v_flex};
+use gpui_component::{Disableable, Icon, Sizable, v_flex};
 
+pub use auto::AutoLock;
 pub use passphrase::{PassphraseForm, PassphraseSet};
 
 use crate::model::Model;
+use crate::settings::ask_delete_all;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::primary_button;
 
@@ -23,7 +29,11 @@ use crate::ui::primary_button;
 pub struct LockScreen {
     model: Entity<Model>,
     field: Entity<InputState>,
-    _enter: Subscription,
+    /// The engine is looking at a passphrase.
+    trying: bool,
+    /// Counts down the seconds until the next try.
+    countdown: Option<Task<()>>,
+    _subscriptions: [Subscription; 2],
 }
 
 impl LockScreen {
@@ -35,38 +45,120 @@ impl LockScreen {
         });
         field.update(cx, |field, cx| field.focus(window, cx));
         Self {
-            _enter: cx.subscribe_in(&field, window, |this, _, event, window, cx| match event {
-                InputEvent::PressEnter { .. } => this.unlock(window, cx),
-                InputEvent::Change => this.model.update(cx, |model, cx| {
-                    model.unlock_failed = false;
-                    cx.notify();
+            _subscriptions: [
+                cx.subscribe_in(&field, window, |this, _, event, window, cx| match event {
+                    InputEvent::PressEnter { .. } => this.unlock(window, cx),
+                    InputEvent::Change => this.typed(cx),
+                    _ => {}
                 }),
-                _ => {}
-            }),
+                cx.observe(&model, |this, _, cx| this.answered(cx)),
+            ],
             model,
             field,
+            trying: false,
+            countdown: None,
+        }
+    }
+
+    /// Seconds until the next try.
+    fn wait(&self, cx: &Context<Self>) -> u64 {
+        let failed = &self.model.read(cx).unlock_failed;
+        failed.as_ref().map_or(0, |failed| failed.wait)
+    }
+
+    fn typed(&mut self, cx: &mut Context<Self>) {
+        // The field is also emptied after a try, and the pause has to stay.
+        if !self.trying && self.wait(cx) == 0 && !self.field.read(cx).value().is_empty() {
+            self.model.update(cx, |model, cx| {
+                model.unlock_failed = None;
+                cx.notify();
+            });
         }
     }
 
     fn unlock(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.trying || self.wait(cx) > 0 || self.field.read(cx).value().is_empty() {
+            return;
+        }
         let given = SecretString::from(self.field.read(cx).value().to_string());
         self.field
             .update(cx, |field, cx| field.set_value("", window, cx));
-        self.model.read(cx).send(Command::Unlock(given));
+        self.trying = true;
+        self.model.update(cx, |model, cx| {
+            model.unlock_failed = None;
+            model.send(Command::Unlock(given));
+            cx.notify();
+        });
+        cx.notify();
+    }
+
+    fn answered(&mut self, cx: &mut Context<Self>) {
+        if self.model.read(cx).unlock_failed.is_some() {
+            self.trying = false;
+        }
+        if self.wait(cx) > 0 && self.countdown.is_none() {
+            self.countdown = Some(cx.spawn(async move |this, cx| {
+                loop {
+                    cx.background_executor().timer(Duration::from_secs(1)).await;
+                    // Fails only when the lock screen is gone.
+                    if !this.update(cx, |this, cx| this.count(cx)).unwrap_or(false) {
+                        return;
+                    }
+                }
+            }));
+        }
+        cx.notify();
+    }
+
+    /// False when the pause is over.
+    fn count(&mut self, cx: &mut Context<Self>) -> bool {
+        self.model.update(cx, |model, cx| {
+            if let Some(failed) = &mut model.unlock_failed {
+                failed.wait = failed.wait.saturating_sub(1);
+            }
+            cx.notify();
+        });
+        let more = self.wait(cx) > 0;
+        if !more {
+            self.countdown = None;
+        }
+        more
+    }
+}
+
+/// The reason, and how long to wait.
+fn failure(reason: &str, wait: u64) -> String {
+    match wait {
+        0 => reason.to_owned(),
+        1 => format!("{reason} Try again in 1 second."),
+        wait => format!("{reason} Try again in {wait} seconds."),
     }
 }
 
 impl Render for LockScreen {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
-        let wrong = self.model.read(cx).unlock_failed.then(|| {
+        let waits = self.wait(cx) > 0;
+        let failed = self.model.read(cx).unlock_failed.as_ref().map(|failed| {
             div()
                 .id("unlock-failed")
                 .role(Role::Alert)
-                .aria_label("Wrong passphrase.")
+                // Without the seconds, or a screen reader would count along.
+                .aria_label(failed.reason.clone())
+                .text_center()
                 .text_color(look.negative)
-                .child("Wrong passphrase.")
+                .child(failure(&failed.reason, failed.wait))
         });
+        let forgot = Button::new("forgot-passphrase")
+            .ghost()
+            .small()
+            .label("Forgot passphrase")
+            .on_click(cx.listener(|this, _, window, cx| {
+                let text = "Without the passphrase, the mail on this computer cannot be read \
+                            any more. Barre starts empty, and your mail stays on the server. \
+                            Drafts that are not on the server yet are lost.";
+                ask_delete_all(&this.model, text, window, cx);
+            }));
         v_flex()
             .size_full()
             .items_center()
@@ -85,12 +177,15 @@ impl Render for LockScreen {
                             .text_color(look.ink),
                     )
                     .child(Input::new(&self.field).aria_label("Passphrase"))
-                    .children(wrong)
+                    .children(failed)
                     .child(
                         primary_button("unlock", "Unlock")
                             .w_full()
+                            .loading(self.trying)
+                            .disabled(waits)
                             .on_click(cx.listener(|this, _, window, cx| this.unlock(window, cx))),
-                    ),
+                    )
+                    .child(forgot),
             )
     }
 }

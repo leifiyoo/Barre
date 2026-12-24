@@ -67,7 +67,15 @@ impl Default for Settings {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PinnedCertificate {
     pub host: String,
+    /// One host can show another certificate for sending than for receiving.
+    pub port: u16,
     pub sha256: [u8; 32],
+}
+
+impl PinnedCertificate {
+    pub fn is_for(&self, host: &str, port: u16) -> bool {
+        self.port == port && self.host.eq_ignore_ascii_case(host)
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -171,6 +179,18 @@ pub enum LockAfter {
     FiveMinutes,
     FifteenMinutes,
     OneHour,
+}
+
+impl LockAfter {
+    pub fn time(self) -> Duration {
+        let minutes = match self {
+            Self::OneMinute => 1,
+            Self::FiveMinutes => 5,
+            Self::FifteenMinutes => 15,
+            Self::OneHour => 60,
+        };
+        Duration::from_secs(minutes * 60)
+    }
 }
 
 #[cfg(test)]

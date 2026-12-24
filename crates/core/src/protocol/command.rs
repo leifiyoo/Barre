@@ -5,7 +5,7 @@ use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 use super::event::{Account, Flag, View};
-use super::{AccountId, FolderId, MessageId, Settings, Ticket};
+use super::{AccountId, FolderId, MessageId, PinnedCertificate, Settings, Ticket};
 
 /// Something the user wants done. It has no `Debug`: it can hold passwords and
 /// mail text, and neither may end up in a log.
@@ -39,10 +39,14 @@ pub enum Command {
         to: PathBuf,
     },
     Unsubscribe(MessageId),
+    /// Answered by the new account, or by `Notice::NotAdded`.
     AddAccount(NewAccount),
+    /// Ends what `AddAccount` or `SignIn` started, if it still runs.
+    StopAdding,
     UpdateAccount(Account),
     RemoveAccount(AccountId),
-    /// Signs in again after the sign-in expired.
+    /// Signs in again after the sign-in expired. A refusal is answered by
+    /// `Notice::NotAdded`.
     SignIn(AccountId, NewLogin),
     /// Revokes and deletes the sign-in but keeps the account and its mail.
     SignOut(AccountId),
@@ -84,6 +88,8 @@ pub struct NewAccount {
     pub login: NewLogin,
     /// Set by hand. `None` means Barre looks them up.
     pub servers: Option<Servers>,
+    /// Certificates that the user looked at and accepted.
+    pub pins: Vec<PinnedCertificate>,
 }
 
 #[derive(Clone)]
@@ -107,4 +113,7 @@ pub struct ServerAddress {
     /// Starts in clear text and switches to TLS before the sign-in. Otherwise
     /// the connection is encrypted from the first byte.
     pub start_tls: bool,
+    /// The name to sign in with, if it is not the address.
+    #[serde(default)]
+    pub user: Option<String>,
 }

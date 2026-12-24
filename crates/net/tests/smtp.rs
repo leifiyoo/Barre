@@ -4,7 +4,7 @@ mod common;
 
 use std::future::ready;
 
-use barre_net::{Login, NetError, Security, SendError, send};
+use barre_net::{Login, NetError, Security, SendError, check_smtp, send};
 use common::imap::password;
 use common::smtp::{FakeSmtp, Script};
 
@@ -232,4 +232,16 @@ async fn a_busy_server_is_not_a_broken_one() {
         .await;
         assert_eq!(result, Err(SendError::Net(error)));
     }
+}
+
+#[tokio::test]
+async fn a_check_signs_in_and_sends_nothing() {
+    for security in [Security::Tls, Security::StartTls] {
+        let fake = FakeSmtp::start(Script::default(), security).await;
+        check_smtp(&fake.server, &password()).await.unwrap();
+        assert!(fake.saw("AUTH PLAIN") && !fake.saw("MAIL"));
+    }
+    let wrong = fake(Script::default().on("AUTH", "535 no\r\n")).await;
+    let checked = check_smtp(&wrong.server, &password()).await;
+    assert_eq!(checked, Err(NetError::SignInRejected.into()));
 }

@@ -16,6 +16,8 @@ struct Server {
 /// Server names set by hand.
 pub struct ServerForm {
     servers: [Server; 2],
+    /// Empty if it is the address.
+    user: Entity<InputState>,
 }
 
 const NAMES: [&str; 2] = ["Incoming", "Outgoing"];
@@ -32,6 +34,7 @@ impl ServerForm {
         };
         Self {
             servers: [server("imap", "993"), server("smtp", "465")],
+            user: cx.new(|cx| InputState::new(window, cx).placeholder(address.trim().to_owned())),
         }
     }
 
@@ -45,7 +48,7 @@ impl ServerForm {
             port: &texts[place].1,
             start_tls: self.servers[place].start_tls,
         });
-        read_servers(&imap, &smtp)
+        read_servers(&imap, &smtp, &self.user.read(cx).value())
     }
 }
 
@@ -87,6 +90,13 @@ impl Render for ServerForm {
                 ),
             );
         }
+        rows.push(
+            v_flex()
+                .w_full()
+                .gap_1()
+                .child("User name")
+                .child(Input::new(&self.user).aria_label("User name")),
+        );
         v_flex().w_full().gap_3().children(rows)
     }
 }

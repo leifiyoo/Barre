@@ -1,6 +1,8 @@
 //! Every connection that Barre makes goes through this crate.
 
+mod autoconfig;
 mod error;
+mod http;
 mod imap;
 mod metered;
 mod server;
@@ -11,13 +13,15 @@ mod stream;
 mod talk;
 mod tls;
 
+pub use autoconfig::{Discovered, Found, UserName, discover};
 pub use error::NetError;
+pub use http::{Http, Web};
 pub use imap::{ImapSession, connect};
 pub use server::{Login, Security, Server};
 pub use session::{
     BodyPart, Flags, FolderState, IdleEvent, MailSession, RemoteFolder, RemoteHeader, Role,
     UidRange,
 };
-pub use smtp::{SendError, send};
+pub use smtp::{SendError, check_smtp, send};
 pub use stream::{TlsStream, open, open_within};
 pub use tls::tls_config;

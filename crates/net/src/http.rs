@@ -1,0 +1,214 @@
+//! Small files from the web, such as the server names of a provider.
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use rustls::crypto::aws_lc_rs;
+use ureq::Agent;
+use ureq::tls::{RootCerts, TlsConfig};
+
+/// More than any list of servers needs.
+const LARGEST: u64 = 256 * 1024;
+/// For everything together, redirects as well.
+const PATIENCE: Duration = Duration::from_secs(8);
+const REDIRECTS: u32 = 3;
+
+/// Gets a file from the web. Tests answer from memory.
+pub trait Http: Send + Sync {
+    /// `None` if there is no such file, or if it cannot be had safely.
+    fn get(&self, url: &str) -> Option<Vec<u8>>;
+}
+
+/// Over HTTPS only, also after a redirect, and with the certificates of the
+/// system. It blocks, and it tells nothing about the user or this computer.
+pub struct Web(Agent);
+
+impl Web {
+    pub fn new() -> Self {
+        Self::trusting(RootCerts::PlatformVerifier)
+    }
+
+    fn trusting(roots: RootCerts) -> Self {
+        let tls = TlsConfig::builder()
+            .root_certs(roots)
+            .unversioned_rustls_crypto_provider(Arc::new(aws_lc_rs::default_provider()))
+            .build();
+        let config = Agent::config_builder()
+            .https_only(true)
+            .max_redirects(REDIRECTS)
+            // The environment could name one, and then it would see the domain.
+            .proxy(None)
+            .timeout_global(Some(PATIENCE))
+            .user_agent("Barre")
+            .tls_config(tls)
+            .build();
+        Self(config.new_agent())
+    }
+}
+
+impl Default for Web {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Http for Web {
+    fn get(&self, url: &str) -> Option<Vec<u8>> {
+        let mut answer = self.0.get(url).call().ok()?;
+        let body = answer.body_mut().with_config().limit(LARGEST);
+        body.read_to_vec().ok()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Mutex;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use rcgen::{CertifiedKey, generate_simple_self_signed};
+    use rustls::ServerConfig;
+    use rustls::pki_types::PrivateKeyDer;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpListener;
+    use tokio_rustls::TlsAcceptor;
+    use ureq::tls::Certificate;
+
+    use super::*;
+
+    /// Answers each request with what `answer` makes of its first line.
+    async fn serve(
+        answer: impl Fn(&str, u16) -> String + Send + 'static,
+    ) -> (Web, u16, Arc<Mutex<Vec<String>>>) {
+        let CertifiedKey { cert, signing_key } =
+            generate_simple_self_signed(["localhost".to_owned()]).unwrap();
+        let key = PrivateKeyDer::Pkcs8(signing_key.serialize_der().into());
+        let config = ServerConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_no_client_auth()
+            .with_single_cert(vec![cert.der().clone()], key)
+            .unwrap();
+        let acceptor = TlsAcceptor::from(Arc::new(config));
+        let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = seen.clone();
+        tokio::spawn(async move {
+            while let Ok((client, _)) = listener.accept().await {
+                let Ok(mut client) = acceptor.accept(client).await else {
+                    continue;
+                };
+                let mut request = vec![0; 4096];
+                let size = client.read(&mut request).await.unwrap_or(0);
+                let request = String::from_utf8_lossy(&request[..size]).into_owned();
+                let answer = answer(request.lines().next().unwrap_or_default(), port);
+                log.lock().unwrap().push(request);
+                let _ = client.write_all(answer.as_bytes()).await;
+                let _ = client.shutdown().await;
+            }
+        });
+        let root = Certificate::from_der(cert.der()).to_owned();
+        (
+            Web::trusting(RootCerts::new_with_certs(&[root])),
+            port,
+            seen,
+        )
+    }
+
+    async fn get(web: Web, url: String) -> Option<Vec<u8>> {
+        let got = tokio::task::spawn_blocking(move || web.get(&url));
+        got.await.unwrap()
+    }
+
+    fn file(content: &str) -> String {
+        let size = content.len();
+        format!("HTTP/1.1 200 OK\r\nContent-Length: {size}\r\nConnection: close\r\n\r\n{content}")
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_file_arrives_and_nothing_about_the_user_leaves() {
+        let (web, port, seen) = serve(|_, _| file("hello")).await;
+        let got = get(web, format!("https://localhost:{port}/a")).await;
+        assert_eq!(got.as_deref(), Some(b"hello".as_slice()));
+        let seen = seen.lock().unwrap().join("").to_lowercase();
+        let headers = seen.lines().skip(1).filter(|line| !line.is_empty());
+        for line in headers {
+            let name = line.split(':').next().unwrap();
+            assert!(
+                ["host", "accept", "user-agent", "accept-encoding"].contains(&name),
+                "{line}"
+            );
+        }
+        assert!(seen.contains("user-agent: barre\r\n"));
+    }
+
+    /// Answers without encryption and counts who came.
+    async fn serve_plain() -> (u16, Arc<AtomicUsize>) {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let came = Arc::new(AtomicUsize::new(0));
+        let count = came.clone();
+        tokio::spawn(async move {
+            while let Ok((mut client, _)) = listener.accept().await {
+                count.fetch_add(1, Ordering::SeqCst);
+                let mut request = vec![0; 4096];
+                let _ = client.read(&mut request).await;
+                let _ = client.write_all(file("plain").as_bytes()).await;
+            }
+        });
+        (port, came)
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn only_encrypted_addresses_are_asked() {
+        let (plain, came) = serve_plain().await;
+        let (web, port, seen) = serve(move |_, _| {
+            format!(
+                "HTTP/1.1 302 Found\r\nLocation: http://localhost:{plain}/a\r\n\
+                 Content-Length: 0\r\nConnection: close\r\n\r\n"
+            )
+        })
+        .await;
+        let after_redirect = get(web, format!("https://localhost:{port}/a")).await;
+        assert_eq!(after_redirect, None);
+        assert_eq!(seen.lock().unwrap().len(), 1);
+        let at_once = get(Web::new(), format!("http://localhost:{plain}/a")).await;
+        assert_eq!(at_once, None);
+        assert_eq!(came.load(Ordering::SeqCst), 0);
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_redirect_that_stays_encrypted_is_followed() {
+        let (web, port, _) = serve(|line, port| match line.contains("/start") {
+            true => format!(
+                "HTTP/1.1 301 Moved\r\nLocation: https://localhost:{port}/end\r\n\
+                 Content-Length: 0\r\nConnection: close\r\n\r\n"
+            ),
+            false => file("end"),
+        })
+        .await;
+        let got = get(web, format!("https://localhost:{port}/start")).await;
+        assert_eq!(got.as_deref(), Some(b"end".as_slice()));
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_file_that_is_too_large_or_missing_is_refused() {
+        for answer in [
+            (|_: &str, _: u16| file(&"a".repeat(300 * 1024))) as fn(&str, u16) -> String,
+            |_, _| "HTTP/1.1 404 Not Found\r\nContent-Length: 1\r\n\r\nx".into(),
+        ] {
+            let (web, port, _) = serve(answer).await;
+            assert_eq!(get(web, format!("https://localhost:{port}/a")).await, None);
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn an_untrusted_certificate_is_refused() {
+        let (_, port, seen) = serve(|_, _| file("hello")).await;
+        assert_eq!(
+            get(Web::new(), format!("https://localhost:{port}/a")).await,
+            None
+        );
+        assert!(seen.lock().unwrap().is_empty());
+    }
+}

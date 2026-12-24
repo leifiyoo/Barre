@@ -1,12 +1,12 @@
 use async_channel::Sender;
 use barre_core::protocol::{
-    Account, AccountId, AccountState, Command, Event, Flag, FolderId, KeepOffline, MessageId,
-    Notice, Role, Settings, Ticket, View,
+    Account, AccountId, AccountState, Command, Event, Flag, FolderId, MessageId, Notice, Role,
+    Settings, Ticket, View,
 };
-use barre_core::secrecy::{ExposeSecret, SecretString};
+use barre_core::secrecy::SecretString;
 
 use super::DemoState;
-use super::fixtures::{GMAIL, ICLOUD, Mail, accounts, folder, mail, p};
+use super::fixtures::{ICLOUD, Mail, accounts, folder, mail, p};
 use super::mails::{mails, many};
 use super::view::sender;
 
@@ -22,7 +22,9 @@ pub struct World {
     pub(super) mails: Vec<(MessageId, Mail)>,
     pub(super) view: View,
     pub(super) settings: Settings,
-    passphrase: Option<SecretString>,
+    pub(super) passphrase: Option<SecretString>,
+    /// Wrong passphrases in a row.
+    pub(super) wrong: u32,
     /// Where the last moved messages were. `None` for one that was new.
     pub(super) undo: Vec<(MessageId, Option<FolderId>)>,
     /// The draft of the composer that saved last.
@@ -41,6 +43,8 @@ impl World {
                 AccountState::MailboxFull("5 GB of 5 GB used. New mail is refused.".into())
             }
             DemoState::CertificateChanged => AccountState::CertificateChanged {
+                host: "imap.mail.me.com".into(),
+                port: 993,
                 old: std::array::from_fn(|i| (i as u8).wrapping_mul(37)),
                 new: std::array::from_fn(|i| (i as u8).wrapping_mul(91).wrapping_add(5)),
             },
@@ -73,6 +77,7 @@ impl World {
             view: View::AllInboxes,
             settings: Settings::default(),
             passphrase: None,
+            wrong: 0,
             undo: Vec::new(),
             writing: None,
             undo_sent: None,
@@ -128,7 +133,7 @@ impl World {
                 self.emit(Event::Notice(Notice::Sent(None)));
                 self.refresh();
             }
-            Command::AddAccount(new) => self.add_account(new.address),
+            Command::AddAccount(new) => self.add_account(new),
             Command::UpdateAccount(changed) => {
                 self.change_account(changed.id, |account| *account = changed);
             }
@@ -162,6 +167,9 @@ impl World {
                 self.accounts.clear();
                 self.mails.clear();
                 self.settings = Settings::default();
+                self.passphrase = None;
+                self.wrong = 0;
+                self.emit(Event::StartedOver);
                 self.greet();
             }
             Command::Block(address) => {
@@ -175,6 +183,7 @@ impl World {
             }
             // Nothing to talk to and nothing to write in the demo.
             Command::Unsubscribe(_)
+            | Command::StopAdding
             | Command::Sync(_)
             | Command::SearchServer(_)
             | Command::SaveAttachment { .. } => {}
@@ -257,36 +266,6 @@ impl World {
             self.emit(Event::Notice(Notice::TakenBack(ticket)));
         }
         self.refresh();
-    }
-
-    fn add_account(&mut self, address: String) {
-        let id = self.accounts.iter().map(|account| account.id.0).max();
-        self.accounts.push(Account {
-            id: AccountId(id.unwrap_or(GMAIL.0) + 1),
-            name: address.clone(),
-            address,
-            sender_name: String::new(),
-            signature: String::new(),
-            aliases: Vec::new(),
-            keep_offline: KeepOffline::Year,
-            only_here: 0,
-            notify: true,
-            state: AccountState::Ready,
-        });
-        self.refresh();
-    }
-
-    fn unlock(&self, given: &SecretString) {
-        let fits = match &self.passphrase {
-            Some(right) => right.expose_secret() == given.expose_secret(),
-            None => !given.expose_secret().is_empty(),
-        };
-        if fits {
-            self.emit(Event::Unlocked);
-            self.refresh();
-        } else {
-            self.emit(Event::Notice(Notice::UnlockFailed));
-        }
     }
 }
 

@@ -1,10 +1,9 @@
 //! Starts and stops what runs for each account: the sync and the outbox.
 
 use async_channel::{bounded, unbounded};
-use barre_net::Login;
 
 use super::account::Runner;
-use super::connect::{Connect, server};
+use super::connect::{Connect, login_at, server};
 use super::outbox::{Outbox, copy_at};
 use super::report::Report;
 use super::restart::keep_running;
@@ -48,13 +47,15 @@ impl<C: Connect> Core<C> {
             self.problems.insert(id, AccountState::SignInExpired);
             return;
         };
-        let login: Login = login.into();
         let (jobs, orders) = unbounded();
         let (outbox, wake) = bounded(1);
+        self.runs += 1;
+        let run = self.runs;
         let sender = Outbox {
             id,
+            run,
             server: server(&servers.smtp, &self.settings),
-            login: login.clone(),
+            login: login_at(&servers.smtp, &login),
             copy: copy_at(&servers.smtp.host),
             vault: self.vault.clone(),
             connect: self.connect.clone(),
@@ -64,18 +65,18 @@ impl<C: Connect> Core<C> {
         };
         // It ends by itself after `outbox` is dropped.
         let busy = self.busy.clone();
-        drop(tokio::spawn(async move {
+        let sending = tokio::spawn(async move {
             let broke = || log::note("the outbox ended unexpectedly, starting it again");
             keep_running(move || sender.clone().run(), broke).await;
             drop(busy);
-        }));
-        self.runs += 1;
-        let run = self.runs;
+        });
+        self.sending.retain(|task| !task.is_finished());
+        self.sending.push(sending.abort_handle());
         let runner = Runner {
             id,
             run,
             server: server(&servers.imap, &self.settings),
-            login,
+            login: login_at(&servers.imap, &login),
             since: offline_since(account.keep_offline, now()),
             vault: self.vault.clone(),
             connect: self.connect.clone(),

@@ -37,3 +37,10 @@ opt-level = 3
 
 [profile.dev.package.html5ever]
 opt-level = 3
+
+# A guess at a passphrase is slow on purpose. Without this it takes seconds.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3

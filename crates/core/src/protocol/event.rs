@@ -3,7 +3,7 @@ use std::sync::Arc;
 use barre_mime::{Address, Bitmap, Message};
 use serde::{Deserialize, Serialize};
 
-use super::{AccountId, FolderId, KeepOffline, MessageId, Settings, Ticket};
+use super::{AccountId, FolderId, KeepOffline, MessageId, PinnedCertificate, Settings, Ticket};
 
 /// Something the engine reports. No `Debug`, for the same reason as `Command`.
 #[derive(Clone)]
@@ -32,7 +32,11 @@ pub enum Event {
     },
     Settings(Box<Settings>),
     Locked,
+    /// With the right passphrase.
     Unlocked,
+    /// All data is being deleted, also while locked. Nothing from before may be
+    /// shown again: whoever asked for it may not know the passphrase.
+    StartedOver,
     Notice(Notice),
 }
 
@@ -126,8 +130,11 @@ pub enum AccountState {
     SignInExpired,
     /// With the reason the server gave.
     MailboxFull(String),
-    /// Paused until the user decides. SHA-256 of both certificates.
+    /// Paused until the user decides. SHA-256 of both certificates, and the
+    /// server that shows the new one.
     CertificateChanged {
+        host: String,
+        port: u16,
         old: [u8; 32],
         new: [u8; 32],
     },
@@ -174,10 +181,30 @@ pub enum Notice {
         ticket: Ticket,
         reason: String,
     },
+    /// The answer to `AddAccount` or `SignIn`. Nothing was stored.
+    NotAdded(NotAdded),
     /// The passphrase was wrong.
-    UnlockFailed,
+    UnlockFailed {
+        /// False if it came too early. It may have been the right one.
+        checked: bool,
+        /// Seconds until the next try.
+        wait: u64,
+    },
+    /// The passphrase could not be looked at.
+    CannotUnlock(String),
     /// A sentence for the user.
     Error(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NotAdded {
+    /// A sentence for the user.
+    Reason(String),
+    /// Nobody knows the mail servers of this domain. The user has to.
+    NoServers(String),
+    /// The system does not trust this server. The user can compare the
+    /// certificate and send `AddAccount` again with it.
+    Certificate(PinnedCertificate),
 }
 
 #[cfg(test)]

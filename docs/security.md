@@ -26,7 +26,8 @@ Barre connects only to:
 
 - your mail servers
 - Google or Microsoft sign-in
-- autoconfig, while adding an account
+- while adding an account with a domain that Barre does not know: that domain
+  and `autoconfig.thunderbird.net`. They get the domain, not the address.
 - the update server, if checks are on
 - what you click: a link, "Load images", "Unsubscribe"
 
@@ -40,7 +41,8 @@ A test records every connection and fails on any other.
 - No plaintext connections. STARTTLS is required, and buffered bytes are
   dropped before the handshake.
 - No "ignore certificate errors" switch. A self-signed server (Proton Bridge,
-  self-hosting) gets one pinned certificate per account, confirmed by the user.
+  self-hosting) gets its certificate pinned for host and port, confirmed by the
+  user. Servers from Barre's own list are never pinned.
   A changed certificate stops the account and says so.
 
 ### Login
@@ -63,9 +65,12 @@ A test records every connection and fails on any other.
 ### App lock
 
 - Optional passphrase. Argon2id derives a key that wraps the database key.
+- Wrong passphrases make the next try wait, up to 5 minutes. Data is never
+  destroyed by them.
 - Locked means the database is closed and the key is wiped. Sync and
-  notifications stop.
-- Locks after idle time and when Windows locks.
+  notifications stop. The window is covered at once. Work under way ends first:
+  a mail being sent gets up to a minute.
+- Locks after idle time, and when Windows locks or goes to sleep.
 - Windows Hello may unlock later. A forgotten passphrase means reset and sync
   again; the mail is still on the server.
 

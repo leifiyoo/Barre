@@ -68,9 +68,11 @@ impl Setup {
             host: "mail.example.com".into(),
             port: 993,
             start_tls: false,
+            user: None,
         };
         let new = NewStoredAccount {
             address: "me@example.com".into(),
+            name: "me@example.com".into(),
             servers: crate::protocol::Servers {
                 imap: server.clone(),
                 smtp: server,

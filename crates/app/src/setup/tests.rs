@@ -1,5 +1,6 @@
-use barre_core::protocol::Command;
+use barre_core::protocol::{Command, NotAdded};
 use gpui::{Entity, TestAppContext, VisualTestContext, px, size};
+use gpui_component::WindowExt;
 
 use super::*;
 use crate::demo::DemoState;
@@ -89,9 +90,10 @@ fn a_refused_sign_in_keeps_the_password(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter");
     cx.simulate_input("secret");
     let page = setup(&shell, cx).unwrap();
-    page.update(cx, |page, cx| {
+    page.update_in(cx, |page, window, cx| {
         page.waiting = true;
-        assert!(page.failed("The password is wrong.", cx));
+        let why = NotAdded::Reason("The password is wrong.".into());
+        page.not_added(why, window, cx);
         assert!(!page.waiting);
         assert_eq!(page.error.as_deref(), Some("The password is wrong."));
         assert_eq!(page.password.read(cx).value(), "secret");
@@ -106,4 +108,70 @@ fn a_refused_sign_in_keeps_the_password(cx: &mut TestAppContext) {
         page.servers.as_ref().unwrap().read(cx).read(cx).unwrap()
     });
     assert_eq!(servers.imap.host, "imap.mail.example");
+}
+
+/// All questions that a server at home brings up.
+#[gpui::test]
+fn a_server_of_your_own_asks_for_names_and_trust(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    shell.update_in(cx, |shell, window, cx| shell.open_setup(window, cx));
+    cx.simulate_input("robin@home.example");
+    cx.simulate_keystrokes("enter");
+    cx.simulate_input("secret");
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    let page = setup(&shell, cx).unwrap();
+    page.read_with(cx, |page, cx| {
+        assert!(page.error.as_ref().unwrap().contains("home.example"));
+        assert!(page.servers.is_some() && !page.waiting);
+        assert_eq!(page.password.read(cx).value(), "secret");
+    });
+    page.update_in(cx, |page, window, cx| page.go_on(window, cx));
+    cx.run_until_parked();
+    assert!(cx.update(|window, cx| window.has_active_dialog(cx)));
+    // Closing it is a no.
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert!(page.read_with(cx, |page, _| page.pins.is_empty() && !page.waiting));
+
+    page.update_in(cx, |page, window, cx| page.go_on(window, cx));
+    cx.run_until_parked();
+    let pin = PinnedCertificate {
+        host: "imap.home.example".into(),
+        port: 993,
+        sha256: [7; 32],
+    };
+    page.update(cx, |page, cx| page.accept(pin, cx));
+    cx.run_until_parked();
+    assert!(setup(&shell, cx).is_none());
+    shell.read_with(cx, |shell, cx| {
+        let accounts = &shell.model().read(cx).accounts;
+        assert!(
+            accounts
+                .iter()
+                .any(|one| one.address == "robin@home.example")
+        );
+    });
+}
+
+#[gpui::test]
+fn the_same_certificate_for_sending_is_not_asked_about_again(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    shell.update_in(cx, |shell, window, cx| shell.open_setup(window, cx));
+    let page = setup(&shell, cx).unwrap();
+    let pin = |port, byte| PinnedCertificate {
+        host: "mail.home.example".into(),
+        port,
+        sha256: [byte; 32],
+    };
+    page.update_in(cx, |page, window, cx| {
+        page.pins = vec![pin(993, 7)];
+        page.waiting = true;
+        page.not_added(NotAdded::Certificate(pin(465, 7)), window, cx);
+        assert_eq!(page.pins.len(), 2);
+        assert!(!window.has_active_dialog(cx));
+        page.waiting = true;
+        page.not_added(NotAdded::Certificate(pin(465, 8)), window, cx);
+        assert!(window.has_active_dialog(cx));
+    });
 }
