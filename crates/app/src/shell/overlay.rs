@@ -132,7 +132,7 @@ impl Shell {
         // Above the place of the undo pill, which may be there too.
         let place = h_flex()
             .absolute()
-            .bottom(look.size(72.0))
+            .bottom(look.size(136.0))
             .left_0()
             .right_0()
             .px_4()

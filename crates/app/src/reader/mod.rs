@@ -10,6 +10,7 @@ mod links;
 mod page;
 #[cfg(test)]
 mod page_tests;
+mod reply;
 mod spans;
 #[cfg(test)]
 mod tests;
@@ -21,13 +22,11 @@ use gpui::{
     ScrollHandle, StatefulInteractiveElement, Styled, Subscription, Task, Window, div,
 };
 use gpui_component::scroll::ScrollableElement;
-use gpui_component::{h_flex, v_flex};
+use gpui_component::{Icon, h_flex, v_flex};
 
-use crate::keys;
 use crate::model::Model;
 use crate::motion;
-use crate::theme::ActiveLook;
-use crate::ui::plain_button;
+use crate::theme::{ActiveLook, IconName};
 
 /// Longer lines are hard to follow.
 pub const TEXT_WIDTH: f32 = 680.0;
@@ -114,7 +113,14 @@ impl ReaderPane {
                     .justify_center()
                     .text_size(look.text())
                     .text_color(look.ink_secondary)
-                    .when(count > 1, |pane| pane.child(format!("{count} selected"))),
+                    .map(|pane| match count {
+                        0 | 1 => pane.child(
+                            Icon::new(IconName::Mark)
+                                .size(look.size(32.0))
+                                .text_color(look.selected),
+                        ),
+                        _ => pane.child(format!("{count} selected")),
+                    }),
             )
             .into_any_element()
     }
@@ -131,18 +137,6 @@ impl ReaderPane {
     }
 }
 
-fn answers(draft: bool) -> impl IntoElement {
-    let reply = plain_button("reply", if draft { "Edit" } else { "Reply" })
-        .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Reply), cx));
-    let forward = plain_button("forward", "Forward")
-        .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Forward), cx));
-    h_flex()
-        .pt_2()
-        .gap_2()
-        .child(reply)
-        .when(!draft, |row| row.child(forward))
-}
-
 impl Render for ReaderPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let Some(opened) = self.model.read(cx).opened.clone() else {
@@ -157,9 +151,9 @@ impl Render for ReaderPane {
             .w_full()
             .max_w(cx.look().size(width))
             .px_6()
-            .pt_6()
+            .pt_2()
             .pb_8()
-            .gap_4()
+            .gap_5()
             .child(self.subject(&opened, cx))
             .children(self.older(cx))
             .child(self.header(&opened, window, cx))
@@ -169,7 +163,6 @@ impl Render for ReaderPane {
                 None => text.child(self.body(&opened, window, cx)),
             })
             .children(self.attachments(&opened, cx))
-            .child(answers(opened.draft))
             .children(self.newer(cx));
         v_flex()
             .size_full()
@@ -194,6 +187,7 @@ impl Render for ReaderPane {
                     )
                     .vertical_scrollbar(&self.scroll),
             )
+            .children(self.reply_line(&opened, width, cx))
             .into_any_element()
     }
 }

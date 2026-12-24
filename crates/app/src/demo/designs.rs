@@ -51,12 +51,15 @@ pub fn designs(now: i64) -> Vec<Mail> {
     digest.message.headers.unsubscribe = Some(Unsubscribe::OneClick(
         "https://news.example.com/unsubscribe".into(),
     ));
-    let sale = mail(
+    let mut sale = mail(
         person(SHOP, "hello"),
         "Up to 40% off winter coats",
         now - 5 * HOUR,
         Vec::new(),
     );
+    sale.message.headers.unsubscribe = Some(Unsubscribe::OneClick(
+        "https://shop.example.com/unsubscribe".into(),
+    ));
     let receipt = mail(
         person("Harbor Roastery", "orders"),
         "Your order 48213 is on its way",

@@ -38,7 +38,8 @@ impl Shell {
         Some(
             h_flex()
                 .absolute()
-                .bottom_6()
+                // Above the line that starts an answer.
+                .bottom(look.size(84.0))
                 .left_0()
                 .right_0()
                 .justify_center()

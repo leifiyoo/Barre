@@ -37,7 +37,8 @@ impl ReaderPane {
         self.model.read(cx).open.is_some_and(|id| id.is_file())
     }
 
-    /// Buttons above the message. They stay while it scrolls.
+    /// The three things people do with a mail they do not answer. The rest is in
+    /// the menu. The line stays while the message scrolls.
     pub(super) fn toolbar(
         &self,
         opened: &Opened,
@@ -54,22 +55,24 @@ impl ReaderPane {
             .is_some_and(|row| row.flagged);
         let button = |id, icon, name, action: fn() -> Box<dyn gpui::Action>| {
             icon_button(id, icon, name)
+                .text_color(look.ink_secondary)
                 .on_click(move |_, window, cx| window.dispatch_action(action(), cx))
-        };
-        let (flag, name) = match flagged {
-            true => (IconName::FlagFill, "Remove flag"),
-            false => (IconName::Flag, "Flag"),
         };
         h_flex()
             .h(look.size(BAR))
             .flex_none()
             .px_3()
             .gap_1()
-            .border_b_1()
-            .border_color(look.hairline)
             .when(alone, |bar| {
                 bar.child(button("back", IconName::Back, "Back to the list", || {
                     Box::new(keys::Close)
+                }))
+            })
+            .child(div().flex_1())
+            // Only a flag that is set is worth a place.
+            .when(kept && flagged, |bar| {
+                bar.child(button("flag", IconName::FlagFill, "Remove flag", || {
+                    Box::new(keys::ToggleFlag)
                 }))
             })
             .when(kept, |bar| {
@@ -79,12 +82,7 @@ impl ReaderPane {
                 .child(button("delete", IconName::Trash, "Delete", || {
                     Box::new(keys::Delete)
                 }))
-                .child(button("flag", flag, name, || Box::new(keys::ToggleFlag)))
             })
-            .child(div().flex_1())
-            .child(button("reply-top", IconName::Reply, "Reply", || {
-                Box::new(keys::Reply)
-            }))
             .child(self.more(opened, cx))
     }
 
@@ -93,6 +91,7 @@ impl ReaderPane {
         let open = model.open;
         let row = model.open_line();
         let unread = row.is_some_and(|row| row.unread);
+        let flagged = row.is_some_and(|row| row.flagged);
         let list = opened.message.headers.unsubscribe.clone();
         let sender = opened
             .message
@@ -109,9 +108,9 @@ impl ReaderPane {
         let as_text = model.as_text;
         let designed = !matches!(model.design, Design::None);
         let model = self.model.clone();
-        icon_button("more", IconName::More, "More").dropdown_menu_with_anchor(
-            Anchor::TopRight,
-            move |menu, _, _| {
+        icon_button("more", IconName::More, "More")
+            .text_color(cx.look().ink_secondary)
+            .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, _| {
                 let send = |command: Command| {
                     let model = model.clone();
                     move |_: &gpui::ClickEvent, _: &mut Window, cx: &mut gpui::App| {
@@ -119,6 +118,7 @@ impl ReaderPane {
                     }
                 };
                 let mut menu = menu
+                    .menu_with_icon("Reply", Icon::new(IconName::Reply), Box::new(keys::Reply))
                     .menu_with_icon(
                         "Reply all",
                         Icon::new(IconName::ReplyAll),
@@ -165,6 +165,13 @@ impl ReaderPane {
                         Icon::new(IconName::Mail),
                         Box::new(keys::ToggleRead),
                     )
+                    .when(!flagged, |menu| {
+                        menu.menu_with_icon(
+                            "Flag",
+                            Icon::new(IconName::Flag),
+                            Box::new(keys::ToggleFlag),
+                        )
+                    })
                     .menu_with_icon("Spam", Icon::new(IconName::Spam), Box::new(keys::Spam))
                     .separator();
                 if let (Some(id), Some(list)) = (open, &list) {
@@ -184,8 +191,7 @@ impl ReaderPane {
                     );
                 }
                 menu
-            },
-        )
+            })
     }
 
     pub(super) fn subject(&self, opened: &Opened, cx: &Context<Self>) -> impl IntoElement + use<> {
@@ -202,7 +208,7 @@ impl ReaderPane {
             .w_full()
             .line_clamp(3)
             .text_size(look.text_title())
-            .line_height(look.size(26.0))
+            .line_height(look.size(30.0))
             .font_weight(FontWeight::SEMIBOLD)
             .child(subject)
     }
