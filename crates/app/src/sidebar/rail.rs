@@ -46,11 +46,6 @@ pub fn rail(model: &Entity<Model>, cx: &App) -> impl IntoElement + use<> {
                 });
             })
     });
-    let write = item("write", IconName::Write, "New mail", cx)
-        .bg(look.accent)
-        .text_color(look.on_accent)
-        .hover(|item| item.bg(look.accent.opacity(0.9)))
-        .on_click(runs(|| Box::new(keys::Write)));
     let update = data.update.version().map(|version| {
         let name = format!("Update to {version}");
         item("show-update", IconName::Download, name, cx)
@@ -68,8 +63,6 @@ pub fn rail(model: &Entity<Model>, cx: &App) -> impl IntoElement + use<> {
         .items_center()
         .py_2()
         .gap_1()
-        .child(write)
-        .child(div().h_2().flex_none())
         .children(views)
         .child(div().flex_1())
         .children(update)

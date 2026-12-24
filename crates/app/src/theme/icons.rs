@@ -49,7 +49,7 @@ icons! {
     Close => "xmark",
     Copy => "copy",
     Download => "download",
-    Drafts => "pencil",
+    Drafts => "note-edit",
     External => "external-link",
     Eye => "eye",
     EyeOff => "eye-slash",
@@ -89,7 +89,7 @@ icons! {
     WindowMaximize => "window-maximize",
     WindowMinimize => "window-minimize",
     WindowRestore => "window-restore",
-    Write => "note-edit",
+    Write => "pencil",
     XCircle => "circle-xmark",
 }
 

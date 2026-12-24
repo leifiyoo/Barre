@@ -10,7 +10,7 @@ use super::ListPane;
 use crate::keys;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{by_keyboard, icon_button};
+use crate::ui::{by_keyboard, icon_button, plain_button};
 
 /// The search field, while it stands in for the title.
 pub struct Search {
@@ -82,7 +82,9 @@ impl ListPane {
                 .child(Icon::new(IconName::Offline).size(look.size(14.0)))
                 .child("Offline")
         });
-        bar.justify_between().child(button).children(offline)
+        bar.justify_between()
+            .child(button.min_w_0())
+            .child(h_flex().flex_none().children(offline).child(write_button()))
     }
 
     pub fn start_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -134,6 +136,16 @@ impl ListPane {
         cx.notify();
         true
     }
+}
+
+/// Above the list, because that is where a new mail starts. It has a word on it:
+/// a pencil alone could also mean "edit".
+fn write_button() -> impl IntoElement + use<> {
+    div().debug_selector(|| "write".into()).child(
+        plain_button("write", "New mail")
+            .icon(Icon::new(IconName::Write))
+            .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Write), cx)),
+    )
 }
 
 #[cfg(test)]
