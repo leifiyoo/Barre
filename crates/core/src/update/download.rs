@@ -59,14 +59,17 @@ pub fn check(
     Ok(Some(release).filter(|release| release.version > ours))
 }
 
-/// Saves the installer in `folder`, which holds nothing else and is emptied
-/// first. It is there only if it is the one that was signed.
+/// Saves the newest installer in `folder`, which holds nothing else and is emptied
+/// first. It is there only if it is the one that was signed. Asks again which one
+/// is the newest, because the server drops older ones and the user may click days
+/// after Barre looked.
 pub fn download(
     http: &dyn Download,
     source: &Source,
-    release: &Release,
+    ours: Version,
     folder: &Path,
 ) -> Result<PathBuf, UpdateError> {
+    let release = check(http, source, ours)?.ok_or(UpdateError::Gone)?;
     clear(folder)?;
     fs::create_dir_all(folder)?;
     let path = folder.join(&release.file);
@@ -219,8 +222,7 @@ mod tests {
         fs::create_dir(&folder).unwrap();
         fs::write(folder.join("version.dll"), "planted").unwrap();
         let (server, source) = offers("0.3.0");
-        let release = check(&server, &source, ours()).unwrap().unwrap();
-        let path = download(&server, &source, &release, &folder).unwrap();
+        let path = download(&server, &source, ours(), &folder).unwrap();
         assert_eq!(fs::read(&path).unwrap(), INSTALLER);
         assert_eq!(fs::read_dir(&folder).unwrap().count(), 1);
         clear(&folder).unwrap();
@@ -233,16 +235,25 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let folder = folder.path().join("update");
         let (mut server, source) = offers("0.3.0");
-        let release = check(&server, &source, ours()).unwrap().unwrap();
         server.breaks = true;
-        let cut_off = download(&server, &source, &release, &folder);
+        let cut_off = download(&server, &source, ours(), &folder);
         assert!(matches!(cut_off, Err(UpdateError::NoAnswer)));
         assert!(!folder.exists());
         server.breaks = false;
         server.files.insert(source.url("a.exe"), b"MZ other".into());
-        let changed = download(&server, &source, &release, &folder);
+        let changed = download(&server, &source, ours(), &folder);
         assert!(matches!(changed, Err(UpdateError::NotGenuine)));
         assert!(!folder.exists());
+    }
+
+    #[test]
+    fn a_release_that_was_withdrawn_is_not_installed() {
+        let folder = tempfile::tempdir().unwrap();
+        let (server, source) = offers("0.2.0");
+        let gone = download(&server, &source, ours(), &folder.path().join("update"));
+        assert!(matches!(gone, Err(UpdateError::Gone)));
+        let asked = server.asked.lock().unwrap();
+        assert!(!asked.contains(&source.url("a.exe")));
     }
 
     #[test]

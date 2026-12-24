@@ -14,6 +14,8 @@ pub use release::{Release, Version};
 pub enum UpdateError {
     #[error("The update server did not answer.")]
     NoAnswer,
+    #[error("This version is no longer offered.")]
+    Gone,
     #[error("The update is not signed by the makers of Barre, so it was not used.")]
     NotGenuine,
     #[error("The update server sent something that Barre cannot read.")]

@@ -2,9 +2,8 @@
 
 use std::path::PathBuf;
 use std::process::Command;
-use std::sync::{Mutex, PoisonError};
 
-use barre_core::update::{self, Release, Source, UpdateError, Version, Web};
+use barre_core::update::{self, Source, UpdateError, Version, Web};
 
 use crate::demo::DemoState;
 use crate::places;
@@ -41,7 +40,7 @@ pub trait Updater: Send + Sync {
     /// The newest version, if it is newer than this one.
     fn check(&self) -> Result<Option<Version>, String>;
 
-    /// Starts the installer of the version that was found. Barre has to end then.
+    /// Starts the installer of the newest version. Barre has to end then.
     fn install(&self) -> Result<(), String>;
 }
 
@@ -52,7 +51,6 @@ pub fn from_the_web() -> Option<Box<dyn Updater>> {
         source: Source::built_in()?,
         folder: places::update()?,
         web: Web::new(),
-        found: Mutex::default(),
     };
     Some(Box::new(web))
 }
@@ -62,7 +60,6 @@ struct FromWeb {
     source: Source,
     folder: PathBuf,
     web: Web,
-    found: Mutex<Option<Release>>,
 }
 
 impl Updater for FromWeb {
@@ -72,21 +69,16 @@ impl Updater for FromWeb {
         let _ = update::clear(&self.folder);
         let found = update::check(&self.web, &self.source, self.ours);
         let found = found.map_err(|error| error.to_string())?;
-        let version = found.as_ref().map(|release| release.version);
-        *self.found.lock().unwrap_or_else(PoisonError::into_inner) = found;
-        Ok(version)
+        Ok(found.map(|release| release.version))
     }
 
     fn install(&self) -> Result<(), String> {
-        let found = self.found.lock().unwrap_or_else(PoisonError::into_inner);
-        let release = found.as_ref().ok_or(UpdateError::NoAnswer);
-        let install = |release: &Release| {
-            let path = update::download(&self.web, &self.source, release, &self.folder)?;
+        let start = || {
+            let path = update::download(&self.web, &self.source, self.ours, &self.folder)?;
             Command::new(path).args(QUIETLY).spawn()?;
             Ok::<_, UpdateError>(())
         };
-        let started = release.and_then(install);
-        started.map_err(|error| error.to_string())
+        start().map_err(|error| error.to_string())
     }
 }
 
