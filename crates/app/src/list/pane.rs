@@ -250,16 +250,8 @@ impl ListPane {
                 h_flex()
                     .h(row::height(&look))
                     .flex_none()
-                    .pl_4()
+                    .pl_5()
                     .pr_3()
-                    .gap_2p5()
-                    .child(
-                        div()
-                            .size(look.size(32.0))
-                            .flex_none()
-                            .rounded_full()
-                            .bg(look.selected),
-                    )
                     .child(v_flex().flex_1().gap_2().child(bar(0.4)).child(bar(long)))
             }))
             .into_any_element()
@@ -271,7 +263,7 @@ impl Render for ListPane {
         let count = self.model.read(cx).rows.len();
         let banners = states::banners(&self.model, cx);
         let banners = (!banners.is_empty())
-            .then(|| v_flex().flex_none().px_2().pb_2().gap_1().children(banners));
+            .then(|| v_flex().flex_none().px_2().pt_2().gap_1().children(banners));
         v_flex()
             .size_full()
             .child(self.head(cx))
@@ -284,6 +276,7 @@ impl Render for ListPane {
                     .flex_1()
                     .min_h_0()
                     .px_2()
+                    .pt_2()
                     .map(|place| {
                         if count == 0 {
                             return place.child(self.empty(cx));

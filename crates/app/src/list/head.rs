@@ -1,11 +1,12 @@
 use barre_core::protocol::View;
 use gpui::prelude::FluentBuilder;
-use gpui::{AppContext, Context, FontWeight, IntoElement, ParentElement, Styled, Window, div};
+use gpui::{AppContext, Context, FontWeight, IntoElement, ParentElement, Styled, Window, div, px};
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::{Icon, Sizable, h_flex};
 
 use super::ListPane;
 use crate::keys;
+use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::icon_button;
 
@@ -22,11 +23,13 @@ impl ListPane {
     pub(super) fn head(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let look = *cx.look();
         let bar = h_flex()
-            .h(look.size(52.0))
+            .h(look.size(BAR))
             .flex_none()
             .pl_4()
-            .pr_3()
-            .gap_1();
+            .pr_2()
+            .gap_1()
+            .border_b_1()
+            .border_color(look.hairline);
         if let Some(search) = &self.search {
             return bar
                 .child(
@@ -62,7 +65,7 @@ impl ListPane {
                             .gap_1()
                             .px_2()
                             .py_0p5()
-                            .rounded_full()
+                            .rounded(px(6.0))
                             .bg(look.selected)
                             .text_size(look.text_small())
                             .child(Icon::new(IconName::Offline).size(look.size(13.0)))
@@ -74,11 +77,6 @@ impl ListPane {
             icon_button("search-mail", IconName::Search, "Search mail")
                 .small()
                 .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::SearchMail), cx)),
-        )
-        .child(
-            icon_button("write", IconName::Write, "Write")
-                .small()
-                .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Write), cx)),
         )
     }
 

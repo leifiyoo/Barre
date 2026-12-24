@@ -4,9 +4,10 @@ use gpui::{App, Pixels, Window, px};
 
 use crate::theme::ActiveLook;
 
-const LIST: f32 = 360.0;
-/// The sidebar with its names, and with icons only.
-const SIDEBAR: [f32; 2] = [220.0, 48.0];
+const LIST: f32 = 340.0;
+const SIDEBAR: f32 = 220.0;
+/// The bars above the list and the message.
+pub const BAR: f32 = 44.0;
 /// Sender, address and the whole date side by side.
 const WIDE_READER: f32 = 480.0;
 
@@ -14,7 +15,7 @@ const WIDE_READER: f32 = 480.0;
 pub enum Panes {
     /// Sidebar, list and reader.
     Three,
-    /// List and reader. The sidebar is collapsed.
+    /// List and reader. The sidebar opens over them.
     Two,
     /// List and reader take turns.
     One,
@@ -52,8 +53,8 @@ fn panes_for(width: f32) -> Panes {
 
 fn reader_width(width: f32) -> f32 {
     match panes_for(width) {
-        Panes::Three => width - LIST - SIDEBAR[0],
-        Panes::Two => width - LIST - SIDEBAR[1],
+        Panes::Three => width - LIST - SIDEBAR,
+        Panes::Two => width - LIST,
         Panes::One => width,
     }
 }
