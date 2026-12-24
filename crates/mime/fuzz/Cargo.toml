@@ -53,3 +53,10 @@ path = "targets/document.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "draw"
+path = "targets/draw.rs"
+test = false
+doc = false
+bench = false

@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [mail, html, picture, frame, document]
+        target: [mail, html, picture, frame, document, draw]
     defaults:
       run:
         working-directory: crates/mime
@@ -24,6 +24,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: rustup toolchain install nightly --profile minimal
       - run: cargo +nightly install cargo-fuzz --version 0.13.2 --locked
-      - name: Start from the mails of the tests
-        run: mkdir -p fuzz/corpus/mail && cp tests/mails/*.eml fuzz/corpus/mail/
+      - name: Start from the mails of the tests and the files of the demo
+        run: |
+          mkdir -p fuzz/corpus/mail fuzz/corpus/draw fuzz/corpus/document
+          cp tests/mails/*.eml fuzz/corpus/mail/
+          cp ../app/assets/demo/*.html fuzz/corpus/draw/
+          cp ../app/assets/demo/*.pdf fuzz/corpus/document/
       - run: cargo +nightly fuzz run ${{ matrix.target }} -- -max_total_time=1800 -timeout=10 -rss_limit_mb=2048
