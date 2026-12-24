@@ -150,6 +150,32 @@ pub struct Page {
     pub links: Vec<PageLink>,
     /// Pictures on servers that the page wants and did not get.
     pub missing: Vec<String>,
+    /// What can be marked and copied, in the order in which it is read.
+    pub lines: Vec<PageLine>,
+}
+
+/// More text than this is not offered for copying. It would be a book.
+pub const MOST_PAGE_LETTERS: usize = 200_000;
+
+/// A line of text on a page.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PageLine {
+    pub text: String,
+    pub top: f32,
+    pub height: f32,
+    /// As they follow each other in the text. On the page a part of them can run from
+    /// right to left.
+    pub letters: Vec<PageLetter>,
+    /// The sentence goes on in the next line.
+    pub goes_on: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct PageLetter {
+    /// How much of the text it is.
+    pub bytes: u16,
+    pub left: f32,
+    pub right: f32,
 }
 
 /// A part of a page, in its units.

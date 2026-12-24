@@ -261,6 +261,7 @@ fn to_sheet(page: &Drawn) -> Option<Sheet> {
             .iter()
             .filter_map(|link| clip(link, page))
             .collect(),
+        lines: page.lines.clone().into(),
         incomplete: !page.missing.is_empty(),
     })
 }
@@ -323,6 +324,7 @@ mod tests {
             height: 50.0,
             links: Vec::new(),
             missing: Vec::new(),
+            lines: Vec::new(),
         };
         let clipped = |x, y, width, height| {
             let link = barre_core::mime::link("https://example.com", "", false)?;
@@ -360,6 +362,7 @@ mod tests {
             height: height as f32,
             links: Vec::new(),
             missing: Vec::new(),
+            lines: Vec::new(),
         };
         let rows = |page| -> Option<Vec<i32>> {
             let tiles = to_sheet(&page)?.tiles;

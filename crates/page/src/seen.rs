@@ -2,10 +2,9 @@
 //! whatever boxes of the mail they come from.
 
 use barre_mime::Place;
-use blitz_dom::{BaseDocument, Node};
-use parley::PositionedLayoutItem;
+use blitz_dom::BaseDocument;
 
-use crate::shown::has_text;
+use crate::letters::{Seen, read_box};
 
 /// A gap smaller than this part of the letters is no space.
 const GAP: f32 = 0.18;
@@ -13,8 +12,6 @@ const GAP: f32 = 0.18;
 const SAME_LINE: f32 = 0.35;
 /// The middle of small letters lies this far above the line they stand on.
 const MIDDLE: f32 = 0.3;
-/// Such a color cannot be told from none.
-const FAINT: f32 = 0.05;
 
 pub struct Letter {
     text: String,
@@ -32,7 +29,7 @@ pub struct Letters(Vec<Letter>);
 impl Letters {
     pub fn of(document: &BaseDocument) -> Self {
         let mut all = Vec::new();
-        document.visit(|_, node| read_box(document, node, &mut all));
+        document.visit(|_, node| read_box(document, node, |seen| all.extend(Letter::of(&seen))));
         all.sort_by(|one, other| one.middle.total_cmp(&other.middle));
         Self(all)
     }
@@ -68,6 +65,18 @@ impl Letters {
 }
 
 impl Letter {
+    /// `None` for a space.
+    fn of(seen: &Seen<'_>) -> Option<Self> {
+        (!seen.text.trim().is_empty()).then(|| Self {
+            text: seen.text.to_owned(),
+            left: seen.left,
+            right: seen.right,
+            middle: seen.baseline - seen.size * MIDDLE,
+            size: seen.size,
+            on_link: false,
+        })
+    }
+
     fn lies_on(&self, place: &Place) -> bool {
         let center = f32::midpoint(self.left, self.right);
         (place.x..=place.x + place.width).contains(&center)
@@ -86,58 +95,4 @@ fn read_line(line: &[&Letter], place: &Place, words: &mut String) {
             words.push('\n');
         }
     }
-}
-
-/// Text lies in the box around it, not in the element that it belongs to.
-fn read_box(document: &BaseDocument, node: &Node, letters: &mut Vec<Letter>) {
-    let inline = node.element_data();
-    let Some(inline) = inline.and_then(|element| element.inline_layout_data.as_ref()) else {
-        return;
-    };
-    let Some(place) = document.get_client_bounding_rect(node.id) else {
-        return;
-    };
-    let edge = node.final_layout();
-    let left = place.x as f32 + edge.padding.left + edge.border.left;
-    let top = place.y as f32 + edge.padding.top + edge.border.top + inline.block_offset;
-    let scale = inline.layout.scale();
-    for line in inline.layout.lines() {
-        let mut read = (usize::MAX, 0);
-        for item in line.items() {
-            let PositionedLayoutItem::GlyphRun(part) = item else {
-                continue;
-            };
-            let run = part.run();
-            if read.0 != run.index() {
-                read = (run.index(), 0);
-            }
-            let is_seen = is_seen(document, part.style().brush.id);
-            let mut x = part.offset();
-            let clusters = run.visual_clusters().skip(read.1);
-            for cluster in clusters.take_while(|one| one.style_index() == part.style_index()) {
-                read.1 += 1;
-                let start = x;
-                x += cluster.advance();
-                let text = inline.text.get(cluster.text_range()).unwrap_or_default();
-                if !is_seen || text.trim().is_empty() {
-                    continue;
-                }
-                let size = run.font_size() / scale;
-                letters.push(Letter {
-                    text: text.to_owned(),
-                    left: left + start.min(x) / scale,
-                    right: left + start.max(x) / scale,
-                    middle: top + part.baseline() / scale - size * MIDDLE,
-                    size,
-                    on_link: false,
-                });
-            }
-        }
-    }
-}
-
-fn is_seen(document: &BaseDocument, id: blitz_dom::NodeId) -> bool {
-    let style = document.get_node(id).and_then(|node| node.primary_styles());
-    style.is_some_and(|style| style.get_inherited_text().color.alpha >= FAINT)
-        && has_text(document, id)
 }

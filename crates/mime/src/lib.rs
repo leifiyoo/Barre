@@ -26,8 +26,8 @@ mod unsubscribe;
 mod webp;
 
 pub use body::{
-    Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, Message, Page, PageLink, Place, Risk,
-    Span, TableRow,
+    Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, MOST_PAGE_LETTERS, Message, Page,
+    PageLetter, PageLine, PageLink, Place, Risk, Span, TableRow,
 };
 pub use build::{BuildError, build, mailbox};
 pub use draft::{Draft, DraftFile};

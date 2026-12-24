@@ -6,6 +6,7 @@
 mod document;
 mod flow;
 mod fonts;
+mod letters;
 mod links;
 mod missing;
 mod pictures;
@@ -121,6 +122,7 @@ pub fn draw(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Resul
         height,
         links: links::all(&document, look.strip_tracking).ok_or(PageError::Tangled)?,
         missing: urls,
+        lines: letters::lines(&document, size.width, height),
     })
 }
 

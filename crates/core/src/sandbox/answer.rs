@@ -1,7 +1,10 @@
 //! What the worker answers is checked again. A mail that took it over could say
 //! anything.
 
-use barre_mime::{Bitmap, Block, Link, Message, Page, PageLink, Risk, name_risk, safe_file_name};
+use barre_mime::{
+    Bitmap, Block, Link, MOST_PAGE_LETTERS, Message, Page, PageLink, Risk, name_risk,
+    safe_file_name,
+};
 
 /// The worker judged the names and the links already. A mail that took it over could
 /// claim that a program is a picture.
@@ -83,11 +86,29 @@ pub fn is_honest(page: &Page) -> bool {
         && page.links.iter().all(is_link)
         && page.missing.len() <= 200
         && page.missing.iter().all(|url| url.len() <= 32 * 1024)
+        && has_honest_text(page, is_place)
+}
+
+/// Letters have to fill their line, so that none of them can cut a character apart.
+fn has_honest_text(page: &Page, is_place: impl Fn(f32) -> bool) -> bool {
+    let letters = page.lines.iter().map(|line| line.letters.len());
+    letters.sum::<usize>() <= MOST_PAGE_LETTERS
+        && page.lines.iter().all(|line| {
+            let mut end = 0;
+            let fits = line.letters.iter().all(|letter| {
+                end += usize::from(letter.bytes);
+                line.text.is_char_boundary(end) && is_place(letter.left) && is_place(letter.right)
+            });
+            fits && end == line.text.len()
+                && !line.letters.is_empty()
+                && is_place(line.top)
+                && is_place(line.height)
+        })
 }
 
 #[cfg(test)]
 mod tests {
-    use barre_mime::{Attachment, Span};
+    use barre_mime::{Attachment, PageLetter, PageLine, Span};
 
     use super::*;
 
@@ -152,9 +173,31 @@ mod tests {
             height,
             links: Vec::new(),
             missing: Vec::new(),
+            lines: Vec::new(),
         };
         assert!(is_honest(&page(600.0, 50.0)) && is_honest(&page(600.4, 50.4)));
         assert!(!is_honest(&page(600.0, 200_000.0)));
         assert!(!is_honest(&page(1.0, 50.0)));
+
+        let with = |text: &str, bytes: &[u16]| {
+            let letter = |bytes: &u16| PageLetter {
+                bytes: *bytes,
+                left: 0.0,
+                right: 1.0,
+            };
+            let mut page = page(600.0, 50.0);
+            page.lines.push(PageLine {
+                text: text.into(),
+                top: 0.0,
+                height: 10.0,
+                letters: bytes.iter().map(letter).collect(),
+                goes_on: false,
+            });
+            page
+        };
+        assert!(is_honest(&with("aü", &[1, 2])));
+        for bytes in [&[1, 1, 1][..], &[1], &[1, 2, 1], &[]] {
+            assert!(!is_honest(&with("aü", bytes)), "{bytes:?}");
+        }
     }
 }

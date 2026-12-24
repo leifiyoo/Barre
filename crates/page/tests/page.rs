@@ -377,3 +377,26 @@ fn deep_mails_are_drawn_or_refused() {
     });
     assert!(done.unwrap().join().is_ok());
 }
+
+#[test]
+fn the_text_comes_with_its_place() {
+    let drawn = page(
+        "<body style='margin:0'><p style='margin:0;width:90px;font-size:16px'>One <b>two</b> \
+         three four</p><p style='display:none'>Hidden</p><p style='color:transparent'>None</p>\
+         <table><tr><td>Left</td><td>Right</td></tr></table></body>",
+    );
+    let lines: Vec<_> = drawn.lines.iter().map(|line| line.text.trim()).collect();
+    assert_eq!(lines, ["One two", "three four", "Left", "Right"]);
+    assert!(drawn.lines[0].goes_on && !drawn.lines[1].goes_on);
+    assert!(drawn.lines[1].top >= drawn.lines[0].top + drawn.lines[0].height * 0.8);
+    for line in &drawn.lines {
+        let bytes: usize = line.letters.iter().map(|one| usize::from(one.bytes)).sum();
+        assert_eq!(bytes, line.text.len());
+        assert!(line.height > 10.0 && line.height < 40.0, "{line:?}");
+        let ends = line.letters.windows(2);
+        assert!(
+            ends.into_iter()
+                .all(|two| two[1].left >= two[0].right - 0.5)
+        );
+    }
+}

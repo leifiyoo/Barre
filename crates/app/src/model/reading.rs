@@ -3,7 +3,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use barre_core::mime::PageLink;
+use barre_core::mime::{PageLine, PageLink};
 use barre_core::protocol::MessageId;
 use gpui::RenderImage;
 
@@ -27,6 +27,8 @@ pub struct Sheet {
     pub width: f32,
     pub height: f32,
     pub links: Vec<PageLink>,
+    /// What can be marked on it.
+    pub lines: Arc<[PageLine]>,
     /// Some pictures were not loaded.
     pub incomplete: bool,
 }

@@ -31,6 +31,7 @@ fn sheet(warning: Option<LinkWarning>) -> Sheet {
                 warning,
             },
         }],
+        lines: Arc::new([]),
         incomplete: true,
     }
 }

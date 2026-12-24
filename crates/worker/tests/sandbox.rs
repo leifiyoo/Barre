@@ -269,6 +269,7 @@ fn act() {
                 height: 1.0,
                 links: Vec::new(),
                 missing: Vec::new(),
+                lines: Vec::new(),
             })),
             "no pages" => Response::Sheet(Sheet {
                 bitmap: Bitmap {
