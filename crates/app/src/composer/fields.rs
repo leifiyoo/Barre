@@ -1,7 +1,7 @@
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Context, Entity, ExternalPaths, InteractiveElement, IntoElement, ParentElement, Render, Role,
-    StatefulInteractiveElement, Styled, Window, div, px,
+    Context, Entity, ExternalPaths, FontWeight, InteractiveElement, IntoElement, ParentElement,
+    Render, Role, StatefulInteractiveElement, Styled, Window, div, px,
 };
 use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::input::{Input, InputState, Textarea};
@@ -11,6 +11,8 @@ use gpui_component::{Disableable, Icon, Sizable, h_flex, v_flex};
 use super::marks::Mark;
 use super::{Composer, Phase};
 use crate::keys;
+use crate::layout::BAR;
+use crate::list::one_line;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{icon_button, primary_button};
 
@@ -21,13 +23,18 @@ impl Composer {
     /// A label with its field.
     fn row(&self, label: &'static str, cx: &Context<Self>) -> gpui::Div {
         let look = cx.look();
-        h_flex().w_full().min_h(look.size(34.0)).child(
-            div()
-                .w(look.size(64.0))
-                .flex_none()
-                .text_color(look.ink_secondary)
-                .child(label),
-        )
+        h_flex()
+            .w_full()
+            .min_h(look.size(36.0))
+            .border_b_1()
+            .border_color(look.hairline)
+            .child(
+                div()
+                    .w(look.size(64.0))
+                    .flex_none()
+                    .text_color(look.ink_secondary)
+                    .child(label),
+            )
     }
 
     fn input(&self, label: &'static str, field: &Entity<InputState>) -> impl IntoElement + use<> {
@@ -91,6 +98,10 @@ impl Render for Composer {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
         let copies = self.copies;
+        let title = match self.subject.read(cx).value().trim() {
+            "" => "New mail".to_owned(),
+            subject => one_line(subject),
+        };
         let to = self
             .row("To", cx)
             .child(self.input("To", &self.to))
@@ -114,7 +125,7 @@ impl Render for Composer {
         });
         let fields = v_flex()
             .w_full()
-            .text_size(look.size(14.0))
+            .text_size(look.text())
             .children(self.sender_row(cx))
             .child(self.with_people(to, &self.to, cx))
             .when(copies, |fields| fields.child(cc).child(bcc))
@@ -140,7 +151,7 @@ impl Render for Composer {
                     .ml(px(-6.0))
                     .gap_2()
                     .child(
-                        icon_button("attach", IconName::Plus, "Attach files")
+                        icon_button("attach", IconName::Paperclip, "Attach files")
                             .on_click(cx.listener(|this, _, _, cx| this.choose_files(cx))),
                     )
                     .child(self.mark_buttons(cx)),
@@ -160,13 +171,24 @@ impl Render for Composer {
             .child(
                 h_flex()
                     .w_full()
-                    .h(look.size(52.0))
+                    .h(look.size(BAR))
                     .flex_none()
-                    .px_4()
-                    .justify_end()
+                    .pl_4()
+                    .pr_3()
+                    .gap_2()
+                    .border_b_1()
+                    .border_color(look.hairline)
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .text_size(look.text_body())
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(title),
+                    )
                     .child(
                         icon_button("close-composer", IconName::Close, "Close")
-                            .small()
                             .on_click(cx.listener(|this, _, _, cx| this.close(cx))),
                     ),
             )
@@ -187,6 +209,7 @@ impl Render for Composer {
                             .min_h_0()
                             .overflow_y_scroll()
                             .px_6()
+                            .pt_3()
                             .gap_3()
                             .child(fields.flex_none())
                             .child(

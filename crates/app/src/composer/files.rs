@@ -97,10 +97,11 @@ impl Composer {
                     .pl_3()
                     .pr_1p5()
                     .gap_2()
-                    .rounded(px(12.0))
-                    .bg(look.hover)
+                    .rounded(px(8.0))
+                    .border_1()
+                    .border_color(look.hairline)
                     .child(
-                        Icon::new(IconName::File)
+                        Icon::new(IconName::Paperclip)
                             .size(look.size(16.0))
                             .flex_none()
                             .text_color(look.ink_secondary),
