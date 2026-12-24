@@ -35,7 +35,7 @@ jobs:
       - run: cargo test --workspace --locked
       - run: cargo install cargo-about --version 0.9.3 --locked --features cli
       - run: |
-          choco install nsis -y --no-progress
+          choco install nsis --version 3.13.0 -y --no-progress
           "C:\Program Files (x86)\NSIS" >> $env:GITHUB_PATH
       - run: .\packaging\build.ps1
       - name: Put it into a draft
