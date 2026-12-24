@@ -89,7 +89,7 @@ pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
         return None;
     }
     let all = pinned.into_iter().enumerate().map(|(place, pin)| {
-        let PinnedCertificate { host, sha256 } = pin.clone();
+        let PinnedCertificate { host, port, sha256 } = pin.clone();
         let model = model.clone();
         let remove = icon_button(("remove-pin", place), IconName::Close, "Remove")
             .small()
@@ -99,7 +99,7 @@ pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
                 });
             });
         v_flex()
-            .child(row(host, remove, cx))
+            .child(row(format!("{host}, port {port}"), remove, cx))
             .child(quiet(fingerprint(&sha256), cx).text_size(cx.look().size(12.0)))
     });
     let list = v_flex()

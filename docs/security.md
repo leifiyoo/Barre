@@ -40,7 +40,8 @@ A test records every connection and fails on any other.
 - No plaintext connections. STARTTLS is required, and buffered bytes are
   dropped before the handshake.
 - No "ignore certificate errors" switch. A self-signed server (Proton Bridge,
-  self-hosting) gets one pinned certificate per account, confirmed by the user.
+  self-hosting) gets its certificate pinned for host and port, confirmed by the
+  user.
   A changed certificate stops the account and says so.
 
 ### Login

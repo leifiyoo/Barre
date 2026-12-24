@@ -67,21 +67,16 @@ impl<C: Connect> Core<C> {
 
     /// Accepts the certificate that the user saw, and no other.
     pub async fn trust_certificate(&mut self, id: AccountId, sha256: [u8; 32]) {
-        let asked = match self.problems.get(&id) {
-            Some(AccountState::CertificateChanged { new, .. }) => *new == sha256,
-            _ => false,
+        let (host, port) = match self.problems.get(&id) {
+            Some(AccountState::CertificateChanged {
+                host, port, new, ..
+            }) if *new == sha256 => (host.clone(), *port),
+            _ => return,
         };
-        let servers = self.views.run(move |views| Ok(views.store().servers(id)?));
-        let servers = match servers.await {
-            Ok(Some(servers)) if asked => servers,
-            Ok(_) => return,
-            Err(error) => return self.fail(&error),
-        };
-        let host = servers.imap.host;
         let mut settings = self.settings.clone();
         let pins = &mut settings.pinned_certificates;
-        pins.retain(|pin| !pin.host.eq_ignore_ascii_case(&host));
-        pins.push(PinnedCertificate { host, sha256 });
+        pins.retain(|pin| !pin.is_for(&host, port));
+        pins.push(PinnedCertificate { host, port, sha256 });
         self.set_settings(settings).await;
         self.start(id).await;
         self.show_accounts().await;

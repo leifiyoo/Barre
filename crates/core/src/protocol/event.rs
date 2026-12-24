@@ -126,8 +126,11 @@ pub enum AccountState {
     SignInExpired,
     /// With the reason the server gave.
     MailboxFull(String),
-    /// Paused until the user decides. SHA-256 of both certificates.
+    /// Paused until the user decides. SHA-256 of both certificates, and the
+    /// server that shows the new one.
     CertificateChanged {
+        host: String,
+        port: u16,
         old: [u8; 32],
         new: [u8; 32],
     },

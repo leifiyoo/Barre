@@ -1,6 +1,6 @@
 use barre_net::{ImapSession, Login, MailSession, NetError, Security, SendError, Server};
 
-use crate::protocol::{ServerAddress, Settings};
+use crate::protocol::{AccountState, ServerAddress, Settings};
 use crate::store::StoredLogin;
 
 /// Makes connections to mail servers. Tests use a mailbox in memory.
@@ -48,12 +48,12 @@ impl Connect for OverTls {
     }
 }
 
-/// With the certificate that the user confirmed for this host, if there is one.
+/// With the certificate that the user confirmed for this server, if there is one.
 pub(super) fn server(address: &ServerAddress, settings: &Settings) -> Server {
     let pinned = settings
         .pinned_certificates
         .iter()
-        .find(|pinned| pinned.host.eq_ignore_ascii_case(&address.host));
+        .find(|pinned| pinned.is_for(&address.host, address.port));
     Server {
         host: address.host.clone(),
         port: address.port,
@@ -71,5 +71,15 @@ pub(super) fn login_at(address: &ServerAddress, login: &StoredLogin) -> Login {
     Login::Password {
         user: address.user.as_ref().unwrap_or(user).clone(),
         password: password.clone(),
+    }
+}
+
+/// The account has to wait for the user, who compares both certificates.
+pub(super) fn changed_certificate(server: &Server, new: [u8; 32]) -> AccountState {
+    AccountState::CertificateChanged {
+        host: server.host.clone(),
+        port: server.port,
+        old: server.pinned.unwrap_or_default(),
+        new,
     }
 }

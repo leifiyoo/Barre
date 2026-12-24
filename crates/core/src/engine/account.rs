@@ -9,7 +9,7 @@ use barre_net::{Login, NetError, Server};
 use tokio::sync::Notify;
 use tokio::time::{Instant, sleep, sleep_until};
 
-use super::connect::Connect;
+use super::connect::{Connect, changed_certificate};
 use super::report::Report;
 use crate::log;
 use crate::protocol::{AccountId, AccountState};
@@ -90,10 +90,7 @@ impl<C: Connect> Runner<C> {
                 Some(AccountState::SignInExpired)
             }
             SyncError::Net(NetError::CertificateChanged { fingerprint }) => {
-                Some(AccountState::CertificateChanged {
-                    old: self.server.pinned.unwrap_or_default(),
-                    new: *fingerprint,
-                })
+                Some(changed_certificate(&self.server, *fingerprint))
             }
             _ => None,
         }

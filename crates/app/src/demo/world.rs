@@ -41,6 +41,8 @@ impl World {
                 AccountState::MailboxFull("5 GB of 5 GB used. New mail is refused.".into())
             }
             DemoState::CertificateChanged => AccountState::CertificateChanged {
+                host: "imap.mail.me.com".into(),
+                port: 993,
                 old: std::array::from_fn(|i| (i as u8).wrapping_mul(37)),
                 new: std::array::from_fn(|i| (i as u8).wrapping_mul(91).wrapping_add(5)),
             },

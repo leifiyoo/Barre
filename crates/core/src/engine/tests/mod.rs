@@ -48,6 +48,7 @@ struct Outbox {
     /// How long it takes until it wants the text, and until it answers.
     slow: [Duration; 2],
     users: Vec<String>,
+    pins: Vec<Option<[u8; 32]>>,
 }
 
 /// Counts the connections that are open.
@@ -79,7 +80,7 @@ impl Connect for ToFake {
 
     async fn smtp(
         &self,
-        _: &Server,
+        server: &Server,
         login: &Login,
         from: &str,
         to: &[String],
@@ -89,6 +90,15 @@ impl Connect for ToFake {
         assert_eq!(from, "me@example.com");
         if let Login::Password { user, .. } = login {
             self.outbox.lock().unwrap().users.push(user.clone());
+        }
+        let refuse = {
+            let mut outbox = self.outbox.lock().unwrap();
+            outbox.pins.push(server.pinned);
+            outbox.refuse.clone()
+        };
+        // Such an answer comes before the server gets anything.
+        if let Some(SendError::Net(NetError::CertificateChanged { .. })) = &refuse {
+            return refuse.map_or(Ok(()), Err);
         }
         let [before, after] = self.outbox.lock().unwrap().slow;
         tokio::time::sleep(before).await;
@@ -139,7 +149,10 @@ impl Setup {
                     user: imap_user.map(ToOwned::to_owned),
                     ..server.clone()
                 },
-                smtp: server,
+                smtp: ServerAddress {
+                    port: 465,
+                    ..server
+                },
             },
             login: StoredLogin::Password {
                 user: "mia-login".into(),

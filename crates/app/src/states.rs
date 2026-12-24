@@ -68,7 +68,7 @@ pub fn banners(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
         let Some(text) = trouble(account) else {
             continue;
         };
-        let button = match account.state {
+        let button = match &account.state {
             AccountState::SignInExpired => {
                 let id = account.id;
                 Some(pill_button("sign-in-again", "Sign in again").on_click(
@@ -77,11 +77,12 @@ pub fn banners(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
                     },
                 ))
             }
-            AccountState::CertificateChanged { old, new } => {
+            AccountState::CertificateChanged { host, old, new, .. } => {
                 let (model, account) = (model.clone(), account.clone());
+                let (host, old, new) = (host.clone(), *old, *new);
                 Some(
                     pill_button("compare", "Compare").on_click(move |_, window, cx| {
-                        compare(&model, &account, old, new, window, cx);
+                        compare(&model, &account, &host, [old, new], window, cx);
                     }),
                 )
             }
@@ -110,13 +111,18 @@ pub fn banners(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
 fn compare(
     model: &Entity<Model>,
     account: &Account,
-    old: [u8; 32],
-    new: [u8; 32],
+    host: &str,
+    [old, new]: [[u8; 32]; 2],
     window: &mut Window,
     cx: &mut App,
 ) {
     let (model, id) = (model.clone(), account.id);
-    let name = one_line(&account.name);
+    let title = format!("New certificate for {}", one_line(&account.name));
+    let text = format!(
+        "{} shows another certificate. Someone may be between you and the server. \
+         Trust it only if the provider confirms the new one.",
+        one_line(host)
+    );
     window.open_alert_dialog(cx, move |dialog, _, cx| {
         let look = cx.look();
         let part = |title: &'static str, sha256: &[u8; 32]| {
@@ -130,15 +136,12 @@ fn compare(
         let model = model.clone();
         dialog
             .confirm()
-            .title(format!("New certificate for {name}"))
+            .title(title.clone())
             .description(
                 v_flex()
                     .gap_3()
                     .text_size(look.text())
-                    .child(
-                        "Someone may be between you and the server. \
-                         Trust it only if the provider confirms the new one.",
-                    )
+                    .child(text.clone())
                     .child(part("Until now", &old))
                     .child(part("Now", &new)),
             )

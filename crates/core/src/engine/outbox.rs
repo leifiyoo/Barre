@@ -7,7 +7,7 @@ use async_channel::{Receiver, Sender};
 use barre_net::{Login, NetError, SendError, Server};
 use tokio::time::sleep;
 
-use super::connect::Connect;
+use super::connect::{Connect, changed_certificate};
 use super::report::Report;
 use crate::log;
 use crate::protocol::{AccountId, MessageId};
@@ -27,6 +27,8 @@ const DAMAGED: &str = "Barre can no longer read this mail on this computer.";
 #[derive(Clone)]
 pub(super) struct Outbox<C> {
     pub id: AccountId,
+    /// Tells it apart from the outboxes of this account before.
+    pub run: u64,
     pub server: Server,
     pub login: Login,
     pub copy: Copy,
@@ -115,6 +117,16 @@ impl<C: Connect> Outbox<C> {
                     .run(move |vault| Ok(vault.store().send_unsure(id)?))
                     .await?;
                 self.ask(Job::SyncNow);
+                Ok(())
+            }
+            Err(SendError::Net(NetError::CertificateChanged { fingerprint })) => {
+                log::note("the server for sending shows another certificate");
+                let due = now() + pause(0);
+                let later =
+                    move |vault: &Vault| Ok(vault.store().send_later(id, due, Delay::Network)?);
+                self.vault.run(later).await?;
+                let state = changed_certificate(&self.server, fingerprint);
+                self.report(Report::Stopped(self.id, self.run, state));
                 Ok(())
             }
             Err(error) => match delay(&error) {

@@ -49,8 +49,11 @@ impl<C: Connect> Core<C> {
         };
         let (jobs, orders) = unbounded();
         let (outbox, wake) = bounded(1);
+        self.runs += 1;
+        let run = self.runs;
         let sender = Outbox {
             id,
+            run,
             server: server(&servers.smtp, &self.settings),
             login: login_at(&servers.smtp, &login),
             copy: copy_at(&servers.smtp.host),
@@ -67,8 +70,6 @@ impl<C: Connect> Core<C> {
             keep_running(move || sender.clone().run(), broke).await;
             drop(busy);
         }));
-        self.runs += 1;
-        let run = self.runs;
         let runner = Runner {
             id,
             run,
