@@ -29,6 +29,8 @@ pub fn start(folder: &Path) -> io::Result<()> {
 
 /// Does nothing before `start`, as in tests and in the demo.
 pub fn note(sentence: &str) {
+    #[cfg(test)]
+    tests::check(sentence);
     let mut log = LOG.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some(log) = log.as_mut() {
         // A log that cannot be written is no reason to stop.
@@ -113,6 +115,40 @@ impl Log {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What the invented accounts and mails of the tests are made of.
+    const PRIVATE: [&str; 12] = [
+        "@",
+        "example",
+        "invented",
+        "Pa55word",
+        "passphrase",
+        "access-",
+        "refresh-",
+        "mail 1",
+        "mail 2",
+        "Text of",
+        "hostile",
+        "INBOX",
+    ];
+
+    fn is_private(sentence: &str) -> bool {
+        PRIVATE.iter().any(|part| sentence.contains(part))
+    }
+
+    /// Ends the test program. A panic could stay inside a task of the engine.
+    pub fn check(sentence: &str) {
+        if is_private(sentence) {
+            eprintln!("The log would show something private: {sentence}");
+            std::process::exit(101);
+        }
+    }
+
+    #[test]
+    fn private_lines_are_noticed() {
+        assert!(is_private("account 1: mia@example.com is over quota"));
+        assert!(!is_private("account 1: The mail server cannot be reached."));
+    }
 
     #[test]
     fn a_full_log_starts_again_and_keeps_the_one_before() {

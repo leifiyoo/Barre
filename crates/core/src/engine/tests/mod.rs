@@ -6,6 +6,7 @@ mod changes;
 mod conversations;
 mod drafts;
 mod find;
+mod leaks;
 mod live;
 mod mail_file;
 mod mail_web;
