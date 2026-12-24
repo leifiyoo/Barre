@@ -133,7 +133,11 @@ mod tests {
 
     #[test]
     fn looks_and_links_cover_their_own_span() {
-        let look = Look::new(crate::theme::Mode::Light, &Settings::default(), 1.0);
+        let look = Look::new(
+            crate::theme::palette(crate::theme::Mode::Light),
+            &Settings::default(),
+            1.0,
+        );
         let link = Link {
             url: "https://example.com".into(),
             host: "example.com".into(),

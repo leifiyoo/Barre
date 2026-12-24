@@ -176,7 +176,7 @@ motion keeps the change and drops the travel.
 ## Accessibility
 
 Everything works by keyboard. Text contrast at least 4.5:1. Text size and
-reduced motion are settings. Links in a message are opened by keyboard through
+reduced motion are settings. A contrast theme of Windows replaces our colors. Links in a message are opened by keyboard through
 the command search. Every text has a role and a name for screen readers.
 
 ## Copy

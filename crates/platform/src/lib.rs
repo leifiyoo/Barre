@@ -2,6 +2,7 @@
 #![cfg(windows)]
 
 pub mod capture;
+pub mod contrast;
 pub mod idle;
 pub mod instance;
 pub mod mail_app;
