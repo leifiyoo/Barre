@@ -10,6 +10,23 @@ use super::*;
 use crate::demo::{DemoEngine, DemoState};
 use crate::theme::{self, Mode};
 
+#[gpui::test]
+fn several_messages_are_marked_by_keyboard(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let marked = |cx: &VisualTestContext| model(&shell, cx, |model| model.selection.len());
+    let all = model(&shell, cx, |model| model.rows.len());
+    cx.simulate_keystrokes("j shift-j shift-down");
+    assert_eq!(marked(cx), 3);
+    cx.simulate_keystrokes("shift-k");
+    assert_eq!(marked(cx), 2);
+    cx.simulate_keystrokes("e");
+    assert_eq!(model(&shell, cx, |model| model.rows.len()), all - 2);
+    cx.simulate_keystrokes("z");
+    cx.run_until_parked();
+    cx.simulate_keystrokes("ctrl-a");
+    assert_eq!(marked(cx), all);
+}
+
 /// Opens the main window on invented mail.
 pub fn open(state: DemoState, cx: &mut TestAppContext) -> (Entity<Shell>, &mut VisualTestContext) {
     cx.update(|cx| {

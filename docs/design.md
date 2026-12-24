@@ -134,8 +134,9 @@ seconds until the next try. Nothing about the mail is visible.
 ## Keyboard
 
 `C` write, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
-`J` `K` next and previous, `/` search, `Ctrl K` command search, `Ctrl Enter`
-send, `Ctrl B` bold and `Ctrl I` italic while writing, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
+`J` `K` next and previous, `Shift J` `Shift K` select more, `Ctrl A` select all,
+`/` search, `Ctrl K` command search, `Ctrl Enter` send, `Ctrl B` bold and
+`Ctrl I` italic while writing, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
 
 ## Tokens
 

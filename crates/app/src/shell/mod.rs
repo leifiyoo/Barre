@@ -236,6 +236,15 @@ impl Render for Shell {
             }))
             .on_action(cx.listener(|this, _: &keys::Next, _, cx| this.step(true, cx)))
             .on_action(cx.listener(|this, _: &keys::Previous, _, cx| this.step(false, cx)))
+            .on_action(cx.listener(|this, _: &keys::MarkNext, _, cx| {
+                this.list.update(cx, |list, cx| list.extend(true, cx));
+            }))
+            .on_action(cx.listener(|this, _: &keys::MarkPrevious, _, cx| {
+                this.list.update(cx, |list, cx| list.extend(false, cx));
+            }))
+            .on_action(cx.listener(|this, _: &keys::MarkAll, _, cx| {
+                this.list.update(cx, |list, cx| list.mark_all(cx));
+            }))
             .on_action(cx.listener(|this, _: &keys::SearchMail, window, cx| {
                 this.list
                     .update(cx, |list, cx| list.start_search(window, cx));

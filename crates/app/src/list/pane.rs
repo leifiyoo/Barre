@@ -136,6 +136,24 @@ impl ListPane {
         }
     }
 
+    /// Marks one more row, or one less on the way back.
+    pub fn extend(&mut self, down: bool, cx: &mut Context<Self>) {
+        let model = self.model.read(cx);
+        let place = model.selection.beside(down, &model.rows);
+        if let Some(id) = model.rows.get(place).map(|row| row.id) {
+            self.mark(id, true, cx);
+            self.scroll.scroll_to_item(place, ScrollStrategy::Nearest);
+        }
+    }
+
+    pub fn mark_all(&mut self, cx: &mut Context<Self>) {
+        self.model.update(cx, |model, cx| {
+            let rows = model.rows.clone();
+            model.selection.all(&rows);
+            cx.notify();
+        });
+    }
+
     fn click(
         &mut self,
         id: MessageId,
