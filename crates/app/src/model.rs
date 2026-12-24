@@ -245,7 +245,7 @@ impl Model {
             Notice::UnlockFailed { wait, checked } => {
                 let reason = match checked {
                     true => "Wrong passphrase.",
-                    false => "Too many wrong ones before. This passphrase was not checked.",
+                    false => "Too many wrong tries. This passphrase was not checked.",
                 };
                 self.unlock_failed = Some(UnlockFailed {
                     reason: reason.into(),

@@ -42,7 +42,7 @@ fn without_accounts_setup_opens_and_leads_to_the_passphrase(cx: &mut TestAppCont
     });
     cx.simulate_keystrokes("enter");
     page.read_with(cx, |page, _| {
-        assert_eq!(page.error.as_deref(), Some("Enter the password."));
+        assert_eq!(page.error.as_deref(), Some("Enter your password."));
     });
     cx.simulate_input("app-password");
     cx.simulate_keystrokes("enter");
@@ -213,7 +213,7 @@ fn the_wait_for_the_browser_can_be_cancelled(cx: &mut TestAppContext) {
     page.update_in(cx, |page, window, cx| {
         page.browser = None;
         page.go_on(window, cx);
-        assert_eq!(page.error.as_deref(), Some("Enter the password."));
+        assert_eq!(page.error.as_deref(), Some("Enter your password."));
         page.back(cx);
         assert!(matches!(page.step, Step::Address));
     });

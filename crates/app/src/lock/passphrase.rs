@@ -19,7 +19,7 @@ fn check(first: &str, again: &str) -> Result<(), String> {
     if first.chars().count() < SHORTEST {
         Err(format!("Use at least {SHORTEST} characters."))
     } else if first != again {
-        Err("The two do not match.".into())
+        Err("The passphrases do not match.".into())
     } else {
         Ok(())
     }

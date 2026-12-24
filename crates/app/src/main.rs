@@ -84,7 +84,7 @@ fn main() -> ExitCode {
             instance::Start::First(alone) => Some(alone),
             instance::Start::HandedOver => return ExitCode::SUCCESS,
             instance::Start::NoAnswer => {
-                tell("Barre runs already but does not answer.");
+                tell("Barre is already running but does not answer.");
                 return ExitCode::FAILURE;
             }
         }
