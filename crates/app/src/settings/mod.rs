@@ -21,7 +21,7 @@ use gpui_component::{Icon, Sizable, h_flex, v_flex};
 pub use lists::{ask_delete_all, ask_passphrase, fingerprint};
 pub use page::{change, picker, quiet};
 
-use crate::layout::{Panes, panes_for};
+use crate::layout::{Panes, panes};
 use crate::model::Model;
 use crate::sidebar;
 use crate::theme::{ActiveLook, IconName};
@@ -214,7 +214,7 @@ impl SettingsPane {
 impl Render for SettingsPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
-        let narrow = panes_for(window.viewport_size().width.as_f32()) != Panes::Three;
+        let narrow = panes(window, cx) != Panes::Three;
         let account = self.account.as_ref().and_then(|form| {
             let id = form.read(cx).id;
             let accounts = &self.model.read(cx).accounts;

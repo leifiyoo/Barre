@@ -54,6 +54,11 @@ impl Look {
         px((normal * self.scale).round())
     }
 
+    /// How much larger text is than normal.
+    pub fn scale(&self) -> f32 {
+        self.scale
+    }
+
     /// Lists and the sidebar.
     pub fn text(&self) -> Pixels {
         self.size(13.0)

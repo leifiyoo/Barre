@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{Sizable, h_flex};
 
 use super::Shell;
-use crate::layout::{Panes, panes_for};
+use crate::layout::{Panes, panes};
 use crate::list::one_line;
 use crate::motion;
 use crate::theme::{ActiveLook, IconName};
@@ -26,7 +26,7 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        match panes_for(window.viewport_size().width.as_f32()) {
+        match panes(window, cx) {
             Panes::Three => self.sidebar_hidden = !self.sidebar_hidden,
             _ => self.sidebar_over = !self.sidebar_over,
         }

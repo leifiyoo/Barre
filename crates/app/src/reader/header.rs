@@ -12,7 +12,7 @@ use jiff::tz::TimeZone;
 use super::ReaderPane;
 use super::leaving::leave_list;
 use crate::keys;
-use crate::layout::{Panes, panes_for};
+use crate::layout::{Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{avatar, icon_button, short_host};
@@ -44,7 +44,7 @@ impl ReaderPane {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let look = *cx.look();
-        let alone = panes_for(window.viewport_size().width.as_f32()) == Panes::One;
+        let alone = panes(window, cx) == Panes::One;
         let kept = !self.shows_file(cx);
         h_flex()
             .h(look.size(52.0))
@@ -199,11 +199,10 @@ impl ReaderPane {
             .date
             .map(|date| {
                 // The address needs the room more than the date does.
-                let narrow = panes_for(window.viewport_size().width.as_f32()) == Panes::One;
-                if narrow {
-                    short_date(date, now(), &TimeZone::system())
-                } else {
+                if reader_is_wide(window, cx) {
                     long_date(date, &TimeZone::system())
+                } else {
+                    short_date(date, now(), &TimeZone::system())
                 }
             })
             .unwrap_or_default();
@@ -221,12 +220,14 @@ impl ReaderPane {
         let who = h_flex()
             .w_full()
             .min_w_0()
-            .gap_2()
+            // The address gets a line of its own if both do not fit.
+            .flex_wrap()
+            .gap_x_2()
             .when(from.name.is_some(), |who| {
                 who.child(
                     div()
                         .min_w_0()
-                        .max_w_1_2()
+                        .max_w_full()
                         .truncate()
                         .font_weight(FontWeight::SEMIBOLD)
                         .child(one_line(from.label())),

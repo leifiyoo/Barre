@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use barre_core::protocol::{MessageId, Row, Settings, View};
-use gpui::{EntityInputHandler, TestAppContext, VisualTestContext, size};
+use gpui::{EntityInputHandler, TestAppContext, VisualTestContext, px, size};
 use gpui_component::Root;
 
 use super::*;
