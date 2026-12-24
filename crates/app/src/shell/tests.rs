@@ -33,7 +33,7 @@ pub fn open(state: DemoState, cx: &mut TestAppContext) -> (Entity<Shell>, &mut V
         keys::bind(cx);
         theme::apply(Mode::Light, &Settings::default(), 1.0, cx);
     });
-    let engine = Arc::new(DemoEngine::new(state, 1_798_000_000));
+    let engine = Arc::new(DemoEngine::new(state, 1_798_000_000, None));
     let mut shell = None;
     let (_, cx) = cx.add_window_view(|window, cx| {
         let new = cx.new(|cx| {
@@ -86,8 +86,8 @@ impl Shell {
         window.focus(&self.focus, cx);
     }
 
-    pub fn sidebar_hidden(&self) -> bool {
-        self.sidebar_hidden
+    pub fn shows_folders(&self) -> bool {
+        self.folders_open
     }
 
     pub fn is_locked(&self) -> bool {

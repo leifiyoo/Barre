@@ -31,6 +31,7 @@ impl<C: Connect> Core<C> {
             Command::Block(address) => self.block(address).await,
             Command::Unsubscribe(id) => self.unsubscribe(id).await,
             Command::LoadImages(id) => self.load_images(id),
+            Command::PageSize(size) => self.set_page_size(size),
             Command::Set { ids, flag, on } => self.set_flag(ids, flag, on).await,
             Command::Move { ids, to } => self.relocate(ids, Target::Folder(to), "Moved").await,
             Command::Archive(ids) => {
@@ -52,6 +53,7 @@ impl<C: Connect> Core<C> {
             Command::Lock | Command::Unlock(_) | Command::OpenAgain | Command::DeleteAllData => {}
             Command::SaveAttachment { id, part, to } => self.save_attachment(id, part, to),
             Command::OpenAttachment { id, part } => self.open_attachment(id, part),
+            Command::ShowPages { id, part } => self.show_pages(id, part),
         }
     }
 

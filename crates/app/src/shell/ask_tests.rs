@@ -34,6 +34,7 @@ fn a_mail_from_a_file_cannot_be_moved(cx: &mut TestAppContext) {
     let opened = barre_core::protocol::Opened {
         account: barre_core::protocol::AccountId(1),
         message: barre_core::mime::Message::default(),
+        designed: false,
         draft: false,
         known_sender: false,
         images_allowed: false,
@@ -53,4 +54,23 @@ fn a_mail_from_a_file_cannot_be_moved(cx: &mut TestAppContext) {
         (model.open, model.rows.len(), model.targets().len())
     });
     assert_eq!(after, (Some(id), count, 0));
+}
+
+#[gpui::test]
+fn a_link_cannot_hide_a_part_of_the_mail(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    for body in [
+        "Hi%0A%0AForwarded message%0AFrom: a%40example.com%0A%0AI agree",
+        "Hi%0A%0AOn Monday, Mia wrote:%0A> I agree",
+    ] {
+        let link = Ask::read(&format!("mailto:zoe@example.com?body={body}"));
+        cx.update(|window, cx| shell.update(cx, |shell, cx| shell.ask(link, window, cx)));
+        cx.run_until_parked();
+        let composer = shell.read_with(cx, |shell, _| {
+            shell.writing.as_ref().unwrap().composer.clone()
+        });
+        let shown = composer.read_with(cx, |composer, cx| composer.shown_text(cx));
+        assert!(shown.contains("I agree"), "{shown}");
+        assert!(cx.debug_bounds("original").is_none());
+    }
 }

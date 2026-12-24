@@ -5,7 +5,8 @@ use gpui_component::IconNamed;
 
 macro_rules! icons {
     ($($name:ident => $file:literal),* $(,)?) => {
-        /// The icons Barre draws. Phosphor, except `Mark` and `Sidebar`.
+        /// The icons Barre draws. Most are from Pond, see
+        /// `LICENSE-POND.txt` beside them.
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub enum IconName { $($name),* }
 
@@ -32,67 +33,65 @@ macro_rules! icons {
 
 icons! {
     Mark => "mark",
-    Sidebar => "sidebar",
+    Sidebar => "sidebar-left",
     Archive => "archive",
-    ArchiveFill => "archive-fill",
+    At => "at",
     Back => "arrow-left",
+    Bell => "bell",
+    Bold => "text-bold",
+    CaretDown => "chevron-down",
+    CaretLeft => "chevron-left",
+    CaretRight => "chevron-right",
+    CaretUp => "chevron-up",
     Check => "check",
-    CaretDown => "caret-down",
-    CaretLeft => "caret-left",
-    CaretRight => "caret-right",
-    CaretUp => "caret-up",
-    CheckCircle => "check-circle",
+    CheckCircle => "circle-check",
     Clock => "clock",
-    ClockFill => "clock-fill",
-    Close => "x",
+    Close => "xmark",
     Copy => "copy",
-    Download => "download-simple",
-    Drafts => "pencil-simple-line",
-    DraftsFill => "pencil-simple-line-fill",
-    External => "arrow-square-out",
+    Download => "download",
+    Drafts => "note-edit",
+    Expand => "expand",
+    External => "external-link",
     Eye => "eye",
     EyeOff => "eye-slash",
     File => "file",
     Flag => "flag",
     FlagFill => "flag-fill",
     Folder => "folder",
-    FolderFill => "folder-fill",
-    Forward => "arrow-bend-up-right",
+    Forward => "forward",
     Image => "image",
-    Info => "info",
-    Keyboard => "keyboard",
-    Lock => "lock",
-    Mail => "envelope-simple",
-    Minus => "minus",
-    More => "dots-three",
-    Bell => "bell",
-    Offline => "wifi-slash",
-    Palette => "palette",
-    Plus => "plus",
-    Reply => "arrow-bend-up-left",
-    ReplyAll => "arrow-bend-double-up-left",
-    Search => "magnifying-glass",
-    Sent => "paper-plane-tilt",
-    SentFill => "paper-plane-tilt-fill",
-    Settings => "gear",
-    Shield => "shield-check",
-    Spam => "warning-octagon",
-    SpamFill => "warning-octagon-fill",
-    Spinner => "circle-notch",
-    Trash => "trash",
-    TrashFill => "trash-fill",
-    Tray => "tray",
-    TrayFill => "tray-fill",
-    Undo => "arrow-counter-clockwise",
-    User => "users",
-    Warning => "warning",
-    Write => "note-pencil",
-    XCircle => "x-circle",
-    At => "at",
-    Bold => "text-b",
+    Info => "circle-info",
     Italic => "text-italic",
-    List => "list-bullets",
-    Link => "link-simple",
+    Keyboard => "keyboard",
+    Link => "link-2",
+    List => "bullet-list",
+    Lock => "lock",
+    Mail => "envelope",
+    Minus => "minus",
+    More => "dots",
+    Offline => "offline",
+    Palette => "palette",
+    Paperclip => "paperclip",
+    Plus => "plus",
+    Reply => "reply",
+    ReplyAll => "reply-all",
+    Search => "magnifier",
+    Sent => "send",
+    Settings => "sliders",
+    Shield => "shield-check",
+    Spam => "ban",
+    Spinner => "spinner",
+    Trash => "trash",
+    Tray => "inbox",
+    Undo => "undo",
+    User => "user",
+    Warning => "triangle-warning",
+    WindowClose => "window-close",
+    WindowMaximize => "window-maximize",
+    WindowMinimize => "window-minimize",
+    WindowRestore => "window-restore",
+    Write => "pencil",
+    XCircle => "circle-xmark",
 }
 
 const FOLDER: &str = "barre/";
@@ -105,7 +104,7 @@ impl IconNamed for IconName {
 
 /// Serves the bundled icons.
 ///
-/// The controls of `gpui-component` ask for Lucide files. They get the Phosphor
+/// The controls of `gpui-component` ask for Lucide files. They get our
 /// icon that means the same, so the app draws one family.
 pub struct Assets;
 
@@ -137,6 +136,10 @@ impl Assets {
             "search" => IconName::Search,
             "triangle-alert" => IconName::Warning,
             "undo" | "undo-2" => IconName::Undo,
+            "window-close" => IconName::WindowClose,
+            "window-maximize" => IconName::WindowMaximize,
+            "window-minimize" => IconName::WindowMinimize,
+            "window-restore" => IconName::WindowRestore,
             _ => return None,
         })
     }
@@ -185,6 +188,10 @@ mod tests {
             Component::Plus,
             Component::Search,
             Component::TriangleAlert,
+            Component::WindowClose,
+            Component::WindowMaximize,
+            Component::WindowMinimize,
+            Component::WindowRestore,
         ] {
             let path = icon.path();
             assert!(Assets.load(&path).unwrap().is_some(), "{path}");

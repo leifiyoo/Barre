@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_channel::{Receiver, Sender, unbounded};
-use tokio::sync::{Notify, Semaphore};
+use tokio::sync::{Semaphore, watch};
 use tokio::task::{AbortHandle, JoinHandle, JoinSet};
 use tokio::time::{Instant, sleep, sleep_until, timeout};
 
@@ -18,7 +18,9 @@ use super::report::Report;
 use super::taken_out::TakenOut;
 use super::vaults::Opened;
 use crate::log;
-use crate::protocol::{AccountId, AccountState, Command, Event, MessageId, Notice, Settings, View};
+use crate::protocol::{
+    AccountId, AccountState, Command, Event, MessageId, Notice, PageSize, Settings, View,
+};
 use crate::secrets::SecretStore;
 use crate::store::DbKey;
 use crate::sync::{Job, SyncError, Vault};
@@ -85,6 +87,8 @@ pub(super) struct Core<C> {
     pub mail_files: i64,
     /// The message that is being opened. A newer one replaces it.
     pub opening: Option<JoinHandle<()>>,
+    /// Draws more pages of the documents in the open message.
+    pub paging: JoinSet<()>,
     /// The search that waits for the servers.
     pub looking: Option<JoinHandle<()>>,
     /// What they found the last time.
@@ -99,7 +103,9 @@ pub(super) struct Core<C> {
     pub readers: Arc<Semaphore>,
     pub fetchers: Arc<Semaphore>,
     /// The user wants the pictures of the open message.
-    pub wanted: Arc<Notify>,
+    pub wanted: watch::Sender<bool>,
+    /// The space that the window has for a designed mail.
+    pub page_size: watch::Sender<PageSize>,
     /// Mailing lists that are being left.
     pub leaving: JoinSet<()>,
     /// Attachments that are open in other programs.
@@ -150,6 +156,7 @@ impl<C: Connect> Core<C> {
             open: None,
             mail_files: 0,
             opening: None,
+            paging: JoinSet::new(),
             looking: None,
             elsewhere: None,
             undo: None,
@@ -159,7 +166,8 @@ impl<C: Connect> Core<C> {
             failures: Vec::new(),
             readers: Arc::new(Semaphore::new(MOST_READERS)),
             fetchers: Arc::new(Semaphore::new(MOST_FETCHED)),
-            wanted: Arc::default(),
+            wanted: watch::Sender::new(false),
+            page_size: watch::Sender::new(PageSize::default()),
             leaving: JoinSet::new(),
             taken_out,
             taking_out: JoinSet::new(),

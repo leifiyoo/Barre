@@ -9,7 +9,7 @@ use super::{Setup, Step};
 use crate::reader::open_link;
 use crate::settings::quiet;
 use crate::theme::IconName;
-use crate::ui::primary_button;
+use crate::ui::wide_button;
 
 fn label(service: Service) -> &'static str {
     match service {
@@ -54,8 +54,7 @@ impl Setup {
 
     /// The step when the browser does the sign-in.
     pub(super) fn browser_step(&self, service: Service, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let main = primary_button("sign-in", label(service))
-            .w_full()
+        let main = wide_button("sign-in", label(service))
             .loading(self.waiting)
             .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)))
             .into_any_element();

@@ -8,9 +8,10 @@ mod event;
 mod settings;
 
 pub use barre_net::Service;
-pub use command::{Command, NewAccount, NewLogin, Outgoing, ServerAddress, Servers};
+pub use command::{Command, NewAccount, NewLogin, Outgoing, PageSize, ServerAddress, Servers};
 pub use event::{
-    Account, AccountState, Event, Flag, Folder, NotAdded, Notice, Opened, Role, Row, View,
+    Account, AccountState, Event, Flag, Folder, MOST_PAGES, NotAdded, Notice, Opened, Role, Row,
+    View,
 };
 pub use settings::{
     ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, PinnedCertificate, RemoteImages,

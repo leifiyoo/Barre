@@ -13,9 +13,8 @@ use gpui::{
     AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
     StatefulInteractiveElement, Styled, Subscription, Task, Window, div,
 };
-use gpui_component::button::{Button, ButtonVariants};
-use gpui_component::input::{Input, InputEvent, InputState};
-use gpui_component::{Disableable, Icon, Sizable, v_flex};
+use gpui_component::input::{InputEvent, InputState};
+use gpui_component::{Disableable, Icon, v_flex};
 
 pub use auto::AutoLock;
 pub use passphrase::{PassphraseForm, PassphraseSet};
@@ -23,7 +22,7 @@ pub use passphrase::{PassphraseForm, PassphraseSet};
 use crate::model::Model;
 use crate::settings::ask_delete_all;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::primary_button;
+use crate::ui::{field, quiet_button, title, wide_button};
 
 /// Covers the whole window. Nothing here says whose mail it is.
 pub struct LockScreen {
@@ -149,10 +148,8 @@ impl Render for LockScreen {
                 .text_color(look.negative)
                 .child(failure(&failed.reason, failed.wait))
         });
-        let forgot = Button::new("forgot-passphrase")
-            .ghost()
-            .small()
-            .label("Forgot passphrase")
+        let forgot = quiet_button("forgot-passphrase", "Forgot passphrase")
+            .text_color(look.ink_secondary)
             .on_click(cx.listener(|this, _, window, cx| {
                 let text = "Without the passphrase, the mail on this computer cannot be read \
                             any more. Barre starts empty, and your mail stays on the server. \
@@ -163,24 +160,22 @@ impl Render for LockScreen {
             .size_full()
             .items_center()
             .justify_center()
-            .bg(look.canvas)
             .text_size(look.text())
             .child(
                 v_flex()
-                    .w(look.size(280.0))
+                    .w(look.size(320.0))
                     .gap_3()
                     .items_center()
                     .child(
                         Icon::new(IconName::Mark)
-                            .size(look.size(26.0))
-                            .mb_3()
+                            .size(look.size(32.0))
                             .text_color(look.ink),
                     )
-                    .child(Input::new(&self.field).aria_label("Passphrase"))
+                    .child(title("Barre is locked", look.text_title()).pt_2().pb_4())
+                    .child(field(&self.field, "Passphrase", cx))
                     .children(failed)
                     .child(
-                        primary_button("unlock", "Unlock")
-                            .w_full()
+                        wide_button("unlock", "Unlock")
                             .loading(self.trying)
                             .disabled(waits)
                             .on_click(cx.listener(|this, _, window, cx| this.unlock(window, cx))),

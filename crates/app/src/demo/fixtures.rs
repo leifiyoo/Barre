@@ -1,6 +1,6 @@
 use barre_core::mime::{
-    Address, Attachment, AuthResults, Block, Headers, ImageRef, Link, LinkWarning, Message, Risk,
-    Span, Verdict,
+    Address, Attachment, AuthResults, Block, Headers, Link, LinkWarning, Message, Risk, Span,
+    Verdict,
 };
 use barre_core::protocol::{Account, AccountId, AccountState, Folder, FolderId, KeepOffline, Role};
 
@@ -96,6 +96,7 @@ pub fn mail(from: Address, subject: &str, date: i64, body: Vec<Block>) -> Mail {
             },
             text: plain_text(&body),
             body,
+            page: None,
             attachments: Vec::new(),
         },
         unread: false,
@@ -154,13 +155,6 @@ pub fn link(text: &str, host: &str, warning: Option<LinkWarning>) -> Span {
         }),
         ..Span::plain(text)
     }
-}
-
-pub fn remote_image(name: &str, alt: &str) -> Block {
-    Block::Image(ImageRef::Remote {
-        url: format!("https://news.example.com/{name}.png"),
-        alt: alt.into(),
-    })
 }
 
 /// The words of the blocks, one block per line.

@@ -84,7 +84,7 @@ fn main() -> ExitCode {
             instance::Start::First(alone) => Some(alone),
             instance::Start::HandedOver => return ExitCode::SUCCESS,
             instance::Start::NoAnswer => {
-                tell("Barre runs already but does not answer.");
+                tell("Barre is already running but does not answer.");
                 return ExitCode::FAILURE;
             }
         }
@@ -189,7 +189,9 @@ fn start(
 
 fn engine(args: &Args, strict: bool) -> io::Result<Arc<dyn Engine>> {
     if args.demo {
-        return Ok(Arc::new(DemoEngine::new(args.state, list::now())));
+        let worker = places::places().map(|places| places.worker);
+        let engine = DemoEngine::new(args.state, list::now(), worker);
+        return Ok(Arc::new(engine));
     }
     let missing = || io::Error::other("Windows does not name a folder for its data.");
     let places = places::places().ok_or_else(missing)?;

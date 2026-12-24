@@ -18,6 +18,8 @@ pub enum Command {
     /// which `MessageId::is_file` is true.
     OpenMail(PathBuf),
     LoadImages(MessageId),
+    /// How large designed mails are drawn. Counts until the next one.
+    PageSize(PageSize),
     Set {
         ids: Vec<MessageId>,
         flag: Flag,
@@ -44,6 +46,11 @@ pub enum Command {
     },
     /// Answered by `Event::OpenFile`.
     OpenAttachment {
+        id: MessageId,
+        part: u32,
+    },
+    /// The pages of a document after the first. Answered by `Event::Sheet`.
+    ShowPages {
         id: MessageId,
         part: u32,
     },
@@ -77,6 +84,24 @@ pub enum Command {
     Suggest(String),
     SearchServer(String),
     TrustCertificate(AccountId, [u8; 32]),
+}
+
+/// The space for a designed mail.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PageSize {
+    /// In the units of the mail.
+    pub width: f32,
+    /// Pixels of the screen for one unit.
+    pub scale: f32,
+}
+
+impl Default for PageSize {
+    fn default() -> Self {
+        Self {
+            width: 640.0,
+            scale: 1.0,
+        }
+    }
 }
 
 /// A mail on its way out, or into the drafts.

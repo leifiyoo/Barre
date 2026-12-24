@@ -8,7 +8,7 @@ use gpui_component::{Icon, h_flex, v_flex};
 
 use super::{SettingsEvent, SettingsPane, page};
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{avatar, by_keyboard, pill_button};
+use crate::ui::{avatar, by_keyboard, plain_button};
 
 impl SettingsPane {
     pub(super) fn accounts(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -26,7 +26,7 @@ impl SettingsPane {
                     .px_3()
                     .gap_3()
                     .rounded(px(12.0))
-                    .hover(|row| row.bg(look.sidebar))
+                    .hover(|row| row.bg(look.hover))
                     .child(avatar(&account.address, look.size(32.0), cx))
                     .child(
                         v_flex()
@@ -51,7 +51,7 @@ impl SettingsPane {
                     .into_any_element()
             })
             .collect();
-        let add = pill_button("add-account", "Add account")
+        let add = plain_button("add-account", "Add account")
             .on_click(cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::AddAccount)));
         rows.push(h_flex().pt_4().child(add).into_any_element());
         rows

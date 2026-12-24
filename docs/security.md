@@ -93,8 +93,9 @@ ways to open a socket outside of `barre-net`.
 
 ### Sandbox
 
-Parsing mail, sanitizing HTML and decoding images run in `barre-worker`, a
-Windows process without network, user files or keyring.
+Parsing mail, sanitizing HTML, decoding images and drawing designed mails, PDF pages
+and text files run in `barre-worker`, a Windows process without network, user files
+or keyring.
 
 - It is a less privileged AppContainer (LPAC) without capabilities. Barre checks
   that before the process runs, and ends it if it is anything else.
@@ -134,13 +135,23 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
   IP addresses. This is checked for each connection, also after a redirect.
 - HTML passes an allow-list sanitizer. No scripts, forms, frames or external
   CSS.
+- A designed mail, such as a newsletter, is drawn in the sandbox with its own
+  colors and layout. Barre gets a picture and the places of the links. The drawing
+  loads nothing: it uses only pictures that Barre already has.
+- In such a picture nothing can be moved over a link, and text that can be seen on
+  a link counts for the check below. Some tricks remain, such as letters set
+  far apart. The tooltip of a link always shows its real domain.
 - Links show their real domain. A dialog opens first if the text names another
   domain or the domain is a look-alike (punycode).
 - Tracking parameters are stripped. Only `https`, `http` and `mailto` open.
 - SPF, DKIM and DMARC results come only from the header your own provider
   added. Headers the sender added are ignored.
 - A first mail from an address, or a known name with a new address, is marked.
-- Attachments are never opened automatically. Saved files get a safe name and
+- Pictures, PDFs and text files are shown in the mail. Barre gets only pictures of
+  their pages from the sandbox. Scripts, forms and links in a PDF do nothing.
+- Text of a mail link that looks like a quoted message is never hidden in the
+  composer.
+- Attachments are never opened automatically in another program. Saved files get a safe name and
   the Windows "from the internet" mark. Programs and scripts can only be saved,
   after a second confirmation. Barre does not open them.
 - "Unsubscribe" uses the `List-Unsubscribe` header and only runs on click. A mail

@@ -21,6 +21,7 @@ mod forget;
 mod reading;
 mod servers;
 
+pub use reading::{Design, Document, Sheet};
 pub use servers::Servers;
 
 pub struct Model {
@@ -49,6 +50,12 @@ pub struct Model {
     open_row: Option<Row>,
     /// Pictures of the open message only, so the memory is bounded.
     pub pictures: HashMap<String, Arc<RenderImage>>,
+    /// The attached documents of the open message, by their part.
+    pub documents: HashMap<u32, Document>,
+    /// How the open message looks.
+    pub design: Design,
+    /// The user wants only the text of the open message.
+    pub as_text: bool,
     /// The user asked for the remote pictures of the open message.
     pub images_wanted: bool,
     /// False for invented mail.
@@ -102,6 +109,9 @@ impl Model {
             conversation: Rc::default(),
             open_row: None,
             pictures: HashMap::new(),
+            documents: HashMap::new(),
+            design: Design::None,
+            as_text: false,
             images_wanted: false,
             real,
             unused: Vec::new(),
@@ -184,14 +194,25 @@ impl Model {
                     self.selection = Selection::default();
                     self.open = Some(id);
                 }
+                match (opened.designed, &self.design) {
+                    // The same message again. Its page stays until the next one.
+                    (true, Design::Drawn(_)) => {}
+                    (true, _) => self.set_design(Design::Coming),
+                    (false, _) => self.set_design(Design::None),
+                }
                 self.opened = Some(Rc::new(*opened));
             }
             Event::Conversation(id, rows) if self.open == Some(id) => {
                 self.conversation = Rc::new(rows);
             }
             // Answers to a question that nobody asks any more. Pictures go
-            // through `add_picture`.
-            Event::Rows(..) | Event::Conversation(..) | Event::Opened(..) | Event::Image(..) => {}
+            // through `add_picture` and `add_page`.
+            Event::Rows(..)
+            | Event::Conversation(..)
+            | Event::Opened(..)
+            | Event::Image(..)
+            | Event::Sheet { .. }
+            | Event::Page(..) => {}
             Event::Suggested(words, people) => self.suggested = (words, people),
             Event::Found(words, rows) => self.found = Some((words, rows)),
             Event::Searched { words, problem } => self.servers_answered(&words, problem),
@@ -224,7 +245,7 @@ impl Model {
             Notice::UnlockFailed { wait, checked } => {
                 let reason = match checked {
                     true => "Wrong passphrase.",
-                    false => "Too many wrong ones before. This passphrase was not checked.",
+                    false => "Too many wrong tries. This passphrase was not checked.",
                 };
                 self.unlock_failed = Some(UnlockFailed {
                     reason: reason.into(),

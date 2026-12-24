@@ -6,16 +6,17 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::menu::{DropdownMenu, PopupMenuItem};
-use gpui_component::{Icon, Sizable, h_flex, v_flex};
+use gpui_component::{h_flex, v_flex};
 use jiff::tz::TimeZone;
 
 use super::ReaderPane;
 use super::leaving::leave_list;
 use crate::keys;
-use crate::layout::{Panes, panes, reader_is_wide};
+use crate::layout::{BAR, Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
+use crate::model::Design;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{avatar, icon_button, short_host};
+use crate::ui::{avatar, icon_button, menu_icon, short_host, title};
 
 /// The names of `people`, at most five of them.
 fn names(people: &[Address]) -> String {
@@ -36,7 +37,8 @@ impl ReaderPane {
         self.model.read(cx).open.is_some_and(|id| id.is_file())
     }
 
-    /// Buttons above the message. They stay while it scrolls.
+    /// The three things people do with a mail they do not answer. The rest is in
+    /// the menu. The line stays while the message scrolls.
     pub(super) fn toolbar(
         &self,
         opened: &Opened,
@@ -46,42 +48,41 @@ impl ReaderPane {
         let look = *cx.look();
         let alone = panes(window, cx) == Panes::One;
         let kept = !self.shows_file(cx);
+        let flagged = self
+            .model
+            .read(cx)
+            .open_line()
+            .is_some_and(|row| row.flagged);
+        let button = |id, icon, name, action: fn() -> Box<dyn gpui::Action>| {
+            icon_button(id, icon, name)
+                .text_color(look.ink_secondary)
+                .on_click(move |_, window, cx| window.dispatch_action(action(), cx))
+        };
         h_flex()
-            .h(look.size(52.0))
+            .h(look.size(BAR))
             .flex_none()
-            .px_4()
+            .px_3()
             .gap_1()
             .when(alone, |bar| {
-                bar.child(
-                    icon_button("back", IconName::Back, "Back to the list")
-                        .small()
-                        .on_click(|_, window, cx| {
-                            window.dispatch_action(Box::new(keys::Close), cx)
-                        }),
-                )
+                bar.child(button("back", IconName::Back, "Back to the list", || {
+                    Box::new(keys::Close)
+                }))
             })
             .child(div().flex_1())
-            .when(kept, |bar| {
-                bar.child(
-                    icon_button("archive", IconName::Archive, "Archive")
-                        .small()
-                        .on_click(|_, window, cx| {
-                            window.dispatch_action(Box::new(keys::Archive), cx)
-                        }),
-                )
-                .child(
-                    icon_button("delete", IconName::Trash, "Delete")
-                        .small()
-                        .on_click(|_, window, cx| {
-                            window.dispatch_action(Box::new(keys::Delete), cx)
-                        }),
-                )
+            // Only a flag that is set is worth a place.
+            .when(kept && flagged, |bar| {
+                bar.child(button("flag", IconName::FlagFill, "Remove flag", || {
+                    Box::new(keys::ToggleFlag)
+                }))
             })
-            .child(
-                icon_button("reply-top", IconName::Reply, "Reply")
-                    .small()
-                    .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Reply), cx)),
-            )
+            .when(kept, |bar| {
+                bar.child(button("archive", IconName::Archive, "Archive", || {
+                    Box::new(keys::Archive)
+                }))
+                .child(button("delete", IconName::Trash, "Delete", || {
+                    Box::new(keys::Delete)
+                }))
+            })
             .child(self.more(opened, cx))
     }
 
@@ -89,8 +90,8 @@ impl ReaderPane {
         let model = self.model.read(cx);
         let open = model.open;
         let row = model.open_line();
-        let flagged = row.is_some_and(|row| row.flagged);
         let unread = row.is_some_and(|row| row.unread);
+        let flagged = row.is_some_and(|row| row.flagged);
         let list = opened.message.headers.unsubscribe.clone();
         let sender = opened
             .message
@@ -104,9 +105,11 @@ impl ReaderPane {
             all.iter().any(|one| one.eq_ignore_ascii_case(sender))
         });
         let kept = !self.shows_file(cx);
+        let as_text = model.as_text;
+        let designed = !matches!(model.design, Design::None);
         let model = self.model.clone();
         icon_button("more", IconName::More, "More")
-            .small()
+            .text_color(cx.look().ink_secondary)
             .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, _| {
                 let send = |command: Command| {
                     let model = model.clone();
@@ -115,36 +118,61 @@ impl ReaderPane {
                     }
                 };
                 let mut menu = menu
+                    .menu_with_icon("Reply", menu_icon(IconName::Reply), Box::new(keys::Reply))
                     .menu_with_icon(
                         "Reply all",
-                        Icon::new(IconName::ReplyAll),
+                        menu_icon(IconName::ReplyAll),
                         Box::new(keys::ReplyAll),
                     )
                     .menu_with_icon(
                         "Forward",
-                        Icon::new(IconName::Forward),
+                        menu_icon(IconName::Forward),
                         Box::new(keys::Forward),
                     );
+                if designed {
+                    let model = model.clone();
+                    let name = if as_text {
+                        "Show design"
+                    } else {
+                        "Show as text"
+                    };
+                    menu = menu.separator().item(
+                        PopupMenuItem::new(name)
+                            .icon(menu_icon(if as_text {
+                                IconName::Image
+                            } else {
+                                IconName::File
+                            }))
+                            .on_click(move |_, _, cx| {
+                                model.update(cx, |model, cx| {
+                                    model.as_text = !as_text;
+                                    cx.notify();
+                                });
+                            }),
+                    );
+                }
                 if !kept {
                     return menu;
                 }
                 menu = menu
                     .separator()
                     .menu_with_icon(
-                        if flagged { "Remove flag" } else { "Flag" },
-                        Icon::new(IconName::Flag),
-                        Box::new(keys::ToggleFlag),
-                    )
-                    .menu_with_icon(
                         if unread {
                             "Mark as read"
                         } else {
                             "Mark as unread"
                         },
-                        Icon::new(IconName::Mail),
+                        menu_icon(IconName::Mail),
                         Box::new(keys::ToggleRead),
                     )
-                    .menu_with_icon("Spam", Icon::new(IconName::Spam), Box::new(keys::Spam))
+                    .when(!flagged, |menu| {
+                        menu.menu_with_icon(
+                            "Flag",
+                            menu_icon(IconName::Flag),
+                            Box::new(keys::ToggleFlag),
+                        )
+                    })
+                    .menu_with_icon("Spam", menu_icon(IconName::Spam), Box::new(keys::Spam))
                     .separator();
                 if let (Some(id), Some(list)) = (open, &list) {
                     menu = menu.item(leave_list(&model, id, list));
@@ -153,11 +181,13 @@ impl ReaderPane {
                     if !trusted {
                         menu = menu.item(
                             PopupMenuItem::new("Trust sender")
+                                .icon(menu_icon(IconName::Shield))
                                 .on_click(send(Command::Trust(sender.clone()))),
                         );
                     }
                     menu = menu.item(
                         PopupMenuItem::new("Block sender")
+                            .icon(menu_icon(IconName::XCircle))
                             .danger()
                             .on_click(send(Command::Block(sender))),
                     );
@@ -172,17 +202,13 @@ impl ReaderPane {
             "" => "(No subject)".into(),
             subject => one_line(subject),
         };
-        div()
+        title(subject.clone(), look.text_title())
             .id("subject")
             .role(Role::Heading)
             .aria_level(1)
-            .aria_label(subject.clone())
+            .aria_label(subject)
             .w_full()
             .line_clamp(3)
-            .text_size(look.text_title())
-            .line_height(look.size(26.0))
-            .font_weight(FontWeight::SEMIBOLD)
-            .child(subject)
     }
 
     /// Sender and date.
@@ -245,12 +271,12 @@ impl ReaderPane {
         h_flex()
             .w_full()
             .gap_3()
-            .child(avatar(&from.email, look.size(36.0), cx))
+            .child(avatar(&from.email, look.size(40.0), cx))
             .child(
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .text_size(look.size(14.0))
+                    .text_size(look.text_body())
                     .child(who)
                     .child(quiet().child(format!("To {to}"))),
             )

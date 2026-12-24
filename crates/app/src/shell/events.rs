@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use barre_core::mime::Bitmap;
+use barre_core::mime::{Bitmap, Page as Drawn, PageLink};
 use barre_core::protocol::{Command, Engine, Event, Notice, UndoSend};
 use gpui::{AppContext, Context, RenderImage, Task, Window};
 use image::{Frame, RgbaImage};
@@ -9,7 +9,9 @@ use super::Shell;
 use super::pages::Page;
 use crate::args::Screen;
 use crate::capture;
+use crate::demo::SHOP;
 use crate::keys;
+use crate::model::Sheet;
 use crate::settings::Section;
 use crate::theme;
 
@@ -24,15 +26,28 @@ impl Shell {
         cx.spawn_in(window, async move |this, cx| {
             while let Ok(event) = events.recv().await {
                 // A large picture takes a while to convert, so not here.
-                let picture = match &event {
+                let ready = match &event {
                     Event::Image(_, _, bitmap) => {
                         let bitmap = bitmap.clone();
-                        cx.background_spawn(async move { to_image(&bitmap) }).await
+                        let image = cx.background_spawn(async move { to_image(&bitmap) });
+                        image.await.map(Ready::Picture)
+                    }
+                    Event::Sheet {
+                        sheet: Ok(sheet), ..
+                    } => {
+                        let sheet = sheet.clone();
+                        let image = cx.background_spawn(async move { to_image(&sheet.bitmap) });
+                        image.await.map(Ready::Picture)
+                    }
+                    Event::Page(_, Some(page)) => {
+                        let page = page.clone();
+                        let sheet = cx.background_spawn(async move { to_sheet(&page) });
+                        sheet.await.map(Ready::Page)
                     }
                     _ => None,
                 };
                 let handled = this.update_in(cx, |this, window, cx| {
-                    this.take(event, picture, window, cx);
+                    this.take(event, ready, window, cx);
                 });
                 if handled.is_err() {
                     break;
@@ -44,7 +59,7 @@ impl Shell {
     pub(crate) fn take(
         &mut self,
         event: Event,
-        picture: Option<Arc<RenderImage>>,
+        ready: Option<Ready>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -99,9 +114,29 @@ impl Shell {
         self.model.update(cx, |model, cx| {
             match event {
                 Event::Image(id, key, _) => {
-                    if let Some(picture) = picture {
+                    if let Some(Ready::Picture(picture)) = ready {
                         model.add_picture(id, key, picture);
                     }
+                }
+                Event::Sheet {
+                    id,
+                    part,
+                    number,
+                    sheet,
+                } => {
+                    let sheet = match (sheet, ready) {
+                        (Ok(sheet), Some(Ready::Picture(picture))) => Ok((picture, sheet.pages)),
+                        (Ok(_), _) => Err("This document cannot be shown here.".into()),
+                        (Err(reason), _) => Err(reason),
+                    };
+                    model.add_sheet(id, part, number, sheet);
+                }
+                Event::Page(id, _) => {
+                    let sheet = match ready {
+                        Some(Ready::Page(sheet)) => Some(sheet),
+                        _ => None,
+                    };
+                    model.add_page(id, sheet);
                 }
                 event => model.apply(event),
             }
@@ -140,7 +175,15 @@ impl Shell {
     fn start_with(&mut self, screen: Screen, window: &mut Window, cx: &mut Context<Self>) {
         match screen {
             Screen::Message => self.step(true, cx),
+            Screen::Newsletter => self.model.update(cx, |model, cx| {
+                let shop = model.rows.iter().find(|row| row.from == SHOP);
+                if let Some(id) = shop.map(|row| row.id) {
+                    model.open(id);
+                    cx.notify();
+                }
+            }),
             Screen::Composer => self.on_write(&keys::Write, window, cx),
+            Screen::Appearance => self.open_settings(Section::Appearance, window, cx),
             Screen::Settings => self.open_settings(Section::Accounts, window, cx),
             Screen::Setup => self.open_setup(window, cx),
             Screen::Search => self.on_search_all(&keys::SearchAll, window, cx),
@@ -157,6 +200,62 @@ impl Shell {
         theme::apply(mode, &settings, self.system_scale, cx);
         capture::hide(window, settings.hide_from_capture);
     }
+}
+
+/// What a mail brought, in the form that the window paints.
+pub(crate) enum Ready {
+    Picture(Arc<RenderImage>),
+    Page(Sheet),
+}
+
+/// Lower than what every graphics card can hold.
+const TILE_ROWS: usize = 1024;
+
+/// `None` if the size does not match the pixels.
+fn to_sheet(page: &Drawn) -> Option<Sheet> {
+    let Bitmap {
+        width,
+        height,
+        rgba,
+    } = &page.bitmap;
+    let row = usize::try_from(*width).ok()?.checked_mul(4)?;
+    let whole = row.checked_mul(usize::try_from(*height).ok()?)?;
+    if whole == 0 || whole != rgba.len() {
+        return None;
+    }
+    let tiles = rgba.chunks(row * TILE_ROWS).map(|part| {
+        to_image(&Bitmap {
+            width: *width,
+            height: u32::try_from(part.len() / row).ok()?,
+            rgba: part.to_vec(),
+        })
+    });
+    Some(Sheet {
+        tiles: tiles.collect::<Option<_>>()?,
+        width: page.width,
+        height: page.height,
+        links: page
+            .links
+            .iter()
+            .filter_map(|link| clip(link, page))
+            .collect(),
+        incomplete: !page.missing.is_empty(),
+    })
+}
+
+/// The part of a link that lies on the page. The rest would take clicks that are
+/// meant for our own buttons.
+fn clip(link: &PageLink, page: &Drawn) -> Option<PageLink> {
+    let (x, y) = (link.x.max(0.0), link.y.max(0.0));
+    let width = (link.x + link.width).min(page.width) - x;
+    let height = (link.y + link.height).min(page.height) - y;
+    (width > 0.0 && height > 0.0).then(|| PageLink {
+        x,
+        y,
+        width,
+        height,
+        ..link.clone()
+    })
 }
 
 /// `None` if the size does not match the pixels.
@@ -182,5 +281,60 @@ mod tests {
         };
         assert!(to_image(&bitmap(16)).is_some());
         assert!(to_image(&bitmap(15)).is_none());
+    }
+
+    #[test]
+    fn a_link_ends_where_the_page_does() {
+        let page = Drawn {
+            bitmap: Bitmap {
+                width: 1,
+                height: 1,
+                rgba: vec![0; 4],
+            },
+            width: 100.0,
+            height: 50.0,
+            links: Vec::new(),
+            missing: Vec::new(),
+        };
+        let clipped = |x, y, width, height| {
+            let link = barre_core::mime::link("https://example.com", "", false)?;
+            let link = PageLink {
+                x,
+                y,
+                width,
+                height,
+                text: String::new(),
+                link,
+            };
+            clip(&link, &page).map(|it| (it.x, it.y, it.width, it.height))
+        };
+        assert_eq!(
+            clipped(-10.0, -900.0, 500.0, 2_000.0),
+            Some((0.0, 0.0, 100.0, 50.0))
+        );
+        assert_eq!(clipped(0.0, -40.0, 100.0, 40.0), None);
+        assert_eq!(clipped(5.0, 5.0, 10.0, 10.0), Some((5.0, 5.0, 10.0, 10.0)));
+    }
+
+    #[test]
+    fn a_long_page_is_cut_into_tiles() {
+        let page = |height, bytes| Drawn {
+            bitmap: Bitmap {
+                width: 2,
+                height,
+                rgba: vec![0; bytes],
+            },
+            width: 2.0,
+            height: height as f32,
+            links: Vec::new(),
+            missing: Vec::new(),
+        };
+        let rows = |page| -> Option<Vec<i32>> {
+            let tiles = to_sheet(&page)?.tiles;
+            Some(tiles.iter().map(|tile| tile.size(0).height.0).collect())
+        };
+        assert_eq!(rows(page(2_050, 2_050 * 8)), Some(vec![1_024, 1_024, 2]));
+        assert_eq!(rows(page(2_050, 2_050 * 8 - 1)), None);
+        assert_eq!(rows(page(0, 0)), None);
     }
 }

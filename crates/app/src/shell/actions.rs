@@ -82,7 +82,7 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if std::mem::take(&mut self.sidebar_over) {
+        if std::mem::take(&mut self.folders_open) {
             cx.notify();
             return;
         }

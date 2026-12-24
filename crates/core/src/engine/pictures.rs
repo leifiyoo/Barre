@@ -6,11 +6,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use barre_mime::{Block, ImageRef, Message, Verdict};
 use barre_net::{LARGEST_PICTURE, StrangerError};
-use tokio::sync::{Notify, OwnedSemaphorePermit};
+use tokio::sync::OwnedSemaphorePermit;
 use tokio::task::JoinSet;
 
 use super::connect::Connect;
 use super::open::{MOST_PICTURES, Opening, visit};
+use super::pages::Canvas;
 use super::run::Core;
 use crate::protocol::{Event, MessageId, Notice, RemoteImages, Settings};
 use crate::store::MessageFacts;
@@ -24,7 +25,7 @@ impl<C: Connect> Core<C> {
     /// Lets the task that opened the message go on.
     pub fn load_images(&self, id: MessageId) {
         if self.open == Some(id) && self.settings.remote_images != RemoteImages::Never {
-            self.wanted.notify_one();
+            self.wanted.send_replace(true);
         }
     }
 }
@@ -66,12 +67,23 @@ pub(super) fn far_pictures(message: &Message) -> Vec<String> {
 
 impl<C: Connect> Opening<C> {
     /// Ends with the task that opened the message, so when another one opens.
-    pub(super) async fn show_far_pictures(self: &Arc<Self>, urls: Vec<String>, wanted: &Notify) {
+    pub(super) async fn show_far_pictures(
+        self: &Arc<Self>,
+        urls: Vec<String>,
+        page: Option<&Arc<Canvas>>,
+    ) {
         if urls.is_empty() {
             return;
         }
-        if !self.at_once.load(Ordering::Relaxed) {
-            wanted.notified().await;
+        // Fails only if nobody can ask any more, and `self` holds a sender.
+        if self
+            .wanted
+            .subscribe()
+            .wait_for(|wanted| *wanted)
+            .await
+            .is_err()
+        {
+            return;
         }
         let left = Arc::new(AtomicU64::new(LARGEST_SUM));
         let mut all = JoinSet::new();
@@ -87,8 +99,8 @@ impl<C: Connect> Opening<C> {
             if taken.is_err() {
                 continue;
             }
-            let (this, left) = (self.clone(), left.clone());
-            all.spawn(async move { this.show_far_picture(url, turn, &left).await });
+            let (this, left, page) = (self.clone(), left.clone(), page.cloned());
+            all.spawn(async move { this.show_far_picture(url, turn, &left, page).await });
         }
         let mut shown = false;
         while let Some(one) = all.join_next().await {
@@ -107,6 +119,7 @@ impl<C: Connect> Opening<C> {
         url: String,
         fetching: OwnedSemaphorePermit,
         left: &AtomicU64,
+        page: Option<Arc<Canvas>>,
     ) -> bool {
         let bytes = {
             let _fetching = fetching;
@@ -128,11 +141,15 @@ impl<C: Connect> Opening<C> {
         };
         let picture = self.views.run(move |views| {
             let _turn = turn;
-            Ok(views.reader.image(bytes).ok())
+            let picture = views.reader.image(bytes.clone());
+            Ok(picture.ok().map(|picture| (picture, bytes)))
         });
-        let Ok(Some(picture)) = picture.await else {
+        let Ok(Some((picture, bytes))) = picture.await else {
             return false;
         };
+        if let Some(page) = page {
+            page.add(url.clone(), bytes);
+        }
         self.emit(Event::Image(self.id, url, Arc::new(picture)));
         true
     }

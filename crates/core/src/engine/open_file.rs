@@ -7,18 +7,15 @@ use std::path::{Path, PathBuf};
 use barre_mime::{LARGEST_MAIL, ParseOptions};
 
 use super::connect::Connect;
-use super::open::{Opening, pictures_in};
-use super::pictures::far_pictures;
+use super::open::Opening;
+use super::pages::Rest;
 use crate::protocol::{Event, Opened};
 use crate::sync::SyncError;
 
 impl<C: Connect> Opening<C> {
     /// Like `open`, but nothing in the file is believed: not who sent it, and
     /// not what a server wrote about that. So its pictures wait for a click.
-    pub(super) async fn open_file(
-        &self,
-        path: PathBuf,
-    ) -> Result<Result<Vec<String>, String>, SyncError> {
+    pub(super) async fn open_file(&self, path: PathBuf) -> Result<Result<Rest, String>, SyncError> {
         let options = ParseOptions {
             strip_tracking: self.settings.strip_tracking,
             ..ParseOptions::default()
@@ -40,23 +37,23 @@ impl<C: Connect> Opening<C> {
             let message = message.map_err(|error| error.to_string());
             Ok(message.map(|message| (account.id, message)))
         });
-        let (account, message) = match read.await? {
+        let (account, mut message) = match read.await? {
             Ok(read) => read,
             Err(sentence) => return Ok(Err(sentence)),
         };
-        let (pictures, far) = (pictures_in(&message), far_pictures(&message));
+        let rest = Rest::of(&mut message);
         self.emit(Event::Opened(
             id,
             Box::new(Opened {
                 account,
                 message,
+                designed: rest.page.is_some(),
                 draft: false,
                 known_sender: false,
                 images_allowed: false,
             }),
         ));
-        self.show_pictures(pictures).await?;
-        Ok(Ok(far))
+        Ok(Ok(rest))
     }
 }
 

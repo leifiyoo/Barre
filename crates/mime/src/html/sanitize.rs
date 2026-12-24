@@ -9,7 +9,7 @@ const MOST: usize = 8 * 1024 * 1024;
 
 /// Everything that has a meaning in `blocks`. The rest loses its tag and keeps
 /// its text.
-const TAGS: [&str; 62] = [
+pub const TAGS: [&str; 62] = [
     "a",
     "address",
     "article",
@@ -75,14 +75,14 @@ const TAGS: [&str; 62] = [
 ];
 
 /// These go away together with what is in them.
-const DROPPED: [&str; 19] = [
+pub const DROPPED: [&str; 19] = [
     "applet", "audio", "button", "canvas", "embed", "frame", "frameset", "iframe", "math",
     "noembed", "noframes", "noscript", "object", "script", "select", "style", "svg", "template",
     "video",
 ];
 
 /// Browsers show the text in these, but it is not part of the letter.
-const DROPPED_TEXT: [&str; 4] = ["title", "textarea", "xmp", "plaintext"];
+pub const DROPPED_TEXT: [&str; 4] = ["title", "textarea", "xmp", "plaintext"];
 
 static CLEANER: LazyLock<Builder<'static>> = LazyLock::new(|| {
     let mut cleaner = Builder::empty();
@@ -106,15 +106,19 @@ static CLEANER: LazyLock<Builder<'static>> = LazyLock::new(|| {
 
 /// Tags that are nested into each other cost the parser quadratic time. So many
 /// take it about a second, and no newsletter comes close.
-const MOST_TAGS: usize = 20_000;
+pub const MOST_TAGS: usize = 20_000;
+
+/// Where there are too many tags, or the end.
+pub fn tags_end(html: &str) -> usize {
+    let bytes = html.as_bytes().windows(2).enumerate();
+    let mut tags = bytes.filter(|(_, pair)| pair[0] == b'<' && pair[1].is_ascii_alphabetic());
+    tags.nth(MOST_TAGS).map_or(html.len(), |(place, _)| place)
+}
 
 /// HTML with only the tags and attributes above, and well nested. True if the
 /// end is missing.
 pub fn clean(html: &str) -> (String, bool) {
-    let bytes = html.as_bytes().windows(2).enumerate();
-    let mut tags = bytes.filter(|(_, pair)| pair[0] == b'<' && pair[1].is_ascii_alphabetic());
-    let end = tags.nth(MOST_TAGS).map_or(html.len(), |(place, _)| place);
-    let end = html.floor_char_boundary(end.min(MOST));
+    let end = html.floor_char_boundary(tags_end(html).min(MOST));
     let part = html.get(..end).unwrap_or(html);
     (CLEANER.clean(part).to_string(), end < html.len())
 }

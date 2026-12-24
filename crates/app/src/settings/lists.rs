@@ -14,7 +14,7 @@ use crate::lock::PassphraseForm;
 use crate::model::Model;
 use crate::places;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{icon_button, pill_button};
+use crate::ui::{icon_button, plain_button};
 
 /// A SHA-256 the way browsers show it, in two halves for two lines.
 pub fn fingerprint(sha256: &[u8; 32]) -> String {
@@ -188,7 +188,7 @@ pub fn ask_passphrase(model: &Entity<Model>, window: &mut Window, cx: &mut App) 
 /// Alone at the end of the page.
 pub fn delete_everything(model: &Entity<Model>, cx: &App) -> AnyElement {
     let model = model.clone();
-    let button = pill_button("delete-all", "Delete all data")
+    let button = plain_button("delete-all", "Delete all data")
         .text_color(cx.look().negative)
         .on_click(move |_, window, cx| {
             let text = "All accounts, mail and settings are deleted from this computer. \
@@ -229,7 +229,7 @@ pub fn shortcuts(cx: &App) -> AnyElement {
                 .px_1p5()
                 .py_0p5()
                 .rounded(px(6.0))
-                .bg(look.sidebar)
+                .bg(look.hover)
                 .text_center()
                 .child(key)
         });
@@ -242,7 +242,7 @@ pub fn shortcuts(cx: &App) -> AnyElement {
 pub fn log_folder(cx: &App) -> Option<AnyElement> {
     let folder = places::log().filter(|folder| folder.is_dir())?;
     let open =
-        pill_button("log-folder", "Open").on_click(move |_, _, cx| cx.open_with_system(&folder));
+        plain_button("log-folder", "Open").on_click(move |_, _, cx| cx.open_with_system(&folder));
     Some(row("Log folder", open, cx).into_any_element())
 }
 
@@ -250,12 +250,12 @@ pub fn log_folder(cx: &App) -> Option<AnyElement> {
 pub fn libraries(cx: &App) -> Option<AnyElement> {
     let file = places::licenses()?;
     let open =
-        pill_button("libraries", "Open").on_click(move |_, _, cx| cx.open_with_system(&file));
+        plain_button("libraries", "Open").on_click(move |_, _, cx| cx.open_with_system(&file));
     Some(row("Licenses of the libraries", open, cx).into_any_element())
 }
 
 pub fn licenses(cx: &App) -> AnyElement {
-    let show = pill_button("licenses", "Show").on_click(|_, window, cx| {
+    let show = plain_button("licenses", "Show").on_click(|_, window, cx| {
         window.open_dialog(cx, |dialog, _, cx| {
             let look = cx.look();
             let parts = [
@@ -264,15 +264,12 @@ pub fn licenses(cx: &App) -> AnyElement {
                     "Inter",
                     include_str!("../../assets/fonts/LICENSE-INTER.txt"),
                 ),
-                (
-                    "Phosphor Icons",
-                    include_str!("../../assets/icons/LICENSE-PHOSPHOR.txt"),
-                ),
+                ("Pond", include_str!("../../assets/icons/LICENSE-POND.txt")),
             ];
             let parts = parts.map(|(name, text)| {
                 v_flex()
                     .child(heading(name, cx))
-                    .child(quiet(text, cx).text_size(look.size(12.0)))
+                    .child(quiet(text, cx).text_size(look.text_small()))
             });
             dialog.title("Licenses").w(look.size(560.0)).child(
                 div()

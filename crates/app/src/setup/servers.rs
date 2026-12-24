@@ -1,11 +1,12 @@
 use barre_core::protocol::Servers;
 use gpui::{AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, Window, div};
-use gpui_component::input::{Input, InputState};
+use gpui_component::input::InputState;
 use gpui_component::{h_flex, v_flex};
 
 use super::provider::{Typed, read_servers};
 use crate::settings::picker;
 use crate::theme::ActiveLook;
+use crate::ui::field;
 
 struct Server {
     host: Entity<InputState>,
@@ -76,27 +77,25 @@ impl Render for ServerForm {
                     h_flex()
                         .w_full()
                         .gap_2()
-                        .child(
-                            div().flex_1().min_w_0().child(
-                                Input::new(&server.host).aria_label(format!("{name} server")),
-                            ),
-                        )
-                        .child(
-                            div()
-                                .w(look.size(72.0))
-                                .child(Input::new(&server.port).aria_label(format!("{name} port"))),
-                        )
-                        .child(div().w(look.size(104.0)).child(security)),
+                        .child(div().flex_1().min_w_0().child(field(
+                            &server.host,
+                            format!("{name} server"),
+                            cx,
+                        )))
+                        .child(div().w(look.size(80.0)).child(field(
+                            &server.port,
+                            format!("{name} port"),
+                            cx,
+                        )))
+                        .child(div().w(look.size(112.0)).child(security)),
                 ),
             );
         }
-        rows.push(
-            v_flex()
-                .w_full()
-                .gap_1()
-                .child("User name")
-                .child(Input::new(&self.user).aria_label("User name")),
-        );
+        rows.push(v_flex().w_full().gap_1().child("User name").child(field(
+            &self.user,
+            "User name",
+            cx,
+        )));
         v_flex().w_full().gap_3().children(rows)
     }
 }

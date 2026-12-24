@@ -5,7 +5,7 @@ use gpui_component::v_flex;
 use super::ListPane;
 use crate::model::Servers;
 use crate::theme::ActiveLook;
-use crate::ui::pill_button;
+use crate::ui::plain_button;
 
 impl ListPane {
     /// Offers to look on the servers too, and says how that went. Only in a
@@ -25,7 +25,7 @@ impl ListPane {
                 .child(sentence)
         };
         let button = |label: &'static str| {
-            pill_button("search-server", label).on_click(cx.listener(|this, _, _, cx| {
+            plain_button("search-server", label).on_click(cx.listener(|this, _, _, cx| {
                 this.model.update(cx, |model, cx| {
                     model.search_servers();
                     cx.notify();

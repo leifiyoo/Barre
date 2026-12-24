@@ -135,7 +135,7 @@ impl Setup {
                 if !is_address(&address) {
                     self.error = Some("Enter an address like name@example.com.".into());
                 } else if known {
-                    self.error = Some("This account is already here.".into());
+                    self.error = Some("You already added this account.".into());
                 } else {
                     self.provider = Provider::of(&address);
                     self.know(self.provider.service());
@@ -182,7 +182,7 @@ impl Setup {
     fn with_password(&mut self, cx: &mut Context<Self>) {
         let password = self.password.read(cx).value();
         if password.is_empty() {
-            self.error = Some("Enter the password.".into());
+            self.error = Some("Enter your password.".into());
             return;
         }
         let servers = self.servers.as_ref().map(|form| form.read(cx).read(cx));

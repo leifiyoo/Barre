@@ -22,11 +22,11 @@ use gpui_component::{Icon, Sizable, h_flex, v_flex};
 pub use lists::{ask_delete_all, ask_passphrase, fingerprint};
 pub use page::{change, picker, quiet};
 
-use crate::layout::{Panes, panes};
+use crate::layout::{GAP, Panes, panes};
 use crate::model::Model;
-use crate::sidebar;
+use crate::shell::sheet;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{by_keyboard, icon_button};
+use crate::ui::{by_keyboard, icon_button, title};
 use accounts::AccountForm;
 
 /// Rows wider than this are hard to follow from title to value.
@@ -121,30 +121,25 @@ impl SettingsPane {
                 .role(Role::Tab)
                 .aria_label(name)
                 .aria_selected(active)
-                .h(look.size(28.0))
-                .px_2()
-                .gap_2()
-                .rounded(px(8.0))
+                .h(look.size(36.0))
+                .px_2p5()
+                .gap_2p5()
+                .rounded(px(10.0))
                 .when(narrow, |row| row.justify_center())
                 .when(active, |row| {
                     row.bg(look.selected).font_weight(FontWeight::MEDIUM)
                 })
-                .when(!active, |row| row.hover(|row| row.bg(look.hover())))
-                .child(Icon::new(icon).size(look.size(16.0)))
+                .when(!active, |row| row.hover(|row| row.bg(look.hover)))
+                .child(Icon::new(icon).size(look.size(18.0)))
                 .when(!narrow, |row| row.child(name))
                 .on_click(cx.listener(move |this, _, _, cx| this.show(section, cx)))
         });
         v_flex()
             .h_full()
             .flex_none()
-            .w(if narrow {
-                px(48.0)
-            } else {
-                look.size(sidebar::WIDTH)
-            })
+            .w(if narrow { px(48.0) } else { look.size(220.0) })
             .p_2()
             .gap_3()
-            .bg(look.sidebar)
             .child(
                 h_flex()
                     .gap_1()
@@ -156,9 +151,7 @@ impl SettingsPane {
                                 cx.emit(SettingsEvent::Close);
                             })),
                     )
-                    .when(!narrow, |row| {
-                        row.child(div().font_weight(FontWeight::SEMIBOLD).child("Settings"))
-                    }),
+                    .when(!narrow, |row| row.child(title("Settings", look.size(20.0)))),
             )
             .child(
                 v_flex()
@@ -214,7 +207,7 @@ impl SettingsPane {
 impl Render for SettingsPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
-        let narrow = panes(window, cx) != Panes::Three;
+        let narrow = panes(window, cx) == Panes::One;
         let account = self.account.as_ref().and_then(|form| {
             let id = form.read(cx).id;
             let accounts = &self.model.read(cx).accounts;
@@ -240,33 +233,32 @@ impl Render for SettingsPane {
             .text_size(look.text())
             .child(self.sections(narrow, cx))
             .child(
-                v_flex()
-                    .id("settings-page")
-                    .role(Role::TabPanel)
-                    .aria_label(title.clone())
-                    .h_full()
-                    .flex_1()
-                    .min_w_0()
-                    .items_center()
-                    .overflow_y_scroll()
-                    .child(
+                div().h_full().flex_1().min_w_0().p(px(GAP)).pl_0().child(
+                    sheet(cx).child(
                         v_flex()
-                            .w_full()
-                            .max_w(look.size(PAGE_WIDTH))
-                            .px_6()
-                            .py_8()
+                            .id("settings-page")
+                            .role(Role::TabPanel)
+                            .aria_label(title.clone())
+                            .size_full()
+                            .items_center()
+                            .overflow_y_scroll()
                             .child(
-                                h_flex().gap_2().pb_3().children(back).child(
-                                    div()
-                                        .min_w_0()
-                                        .truncate()
-                                        .text_size(look.size(20.0))
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .child(title),
-                                ),
-                            )
-                            .children(content),
+                                v_flex()
+                                    .w_full()
+                                    .max_w(look.size(PAGE_WIDTH))
+                                    .px_6()
+                                    .py_8()
+                                    .child(
+                                        h_flex().gap_2().pb_3().children(back).child(
+                                            crate::ui::title(title, look.text_title())
+                                                .min_w_0()
+                                                .truncate(),
+                                        ),
+                                    )
+                                    .children(content),
+                            ),
                     ),
+                ),
             )
     }
 }

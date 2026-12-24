@@ -11,20 +11,21 @@ const CELL: u32 = 12;
 /// Enough for several screens of senders. After that the cache starts over.
 const CACHED: usize = 256;
 
-/// Two colors per pattern. Muted, so a list full of them stays calm.
+/// Two colors per pattern. They are close to each other, so that a list full of
+/// them stays calm.
 const PAIRS: [[u32; 2]; 12] = [
-    [0x2F4858, 0x8FB8C9],
-    [0x5B3A29, 0xD9A679],
-    [0x3B5B3A, 0xB5CC9A],
-    [0x4A3B6B, 0xB9A7DC],
-    [0x7A2E3A, 0xE8A9A0],
-    [0x1F5E5B, 0x9AD1C4],
-    [0x6B5A1E, 0xE3CF87],
-    [0x2C3E6B, 0xA3B7E6],
-    [0x6B2F5C, 0xDFA6CC],
-    [0x40464D, 0xB9C0C7],
-    [0x7A4A12, 0xF0C48A],
-    [0x25523A, 0x8FCBA6],
+    [0x577787, 0x9CC1CF],
+    [0x90674B, 0xDEB189],
+    [0x6E8A62, 0xBED2A6],
+    [0x79689A, 0xC1B2E0],
+    [0xA86265, 0xEBB3AB],
+    [0x538E87, 0xA6D7CB],
+    [0x9D8B4A, 0xE6D595],
+    [0x5E719F, 0xAEC0E9],
+    [0x9C618B, 0xE3B1D2],
+    [0x737980, 0xC1C8CE],
+    [0xAC7D44, 0xF2CB98],
+    [0x528567, 0x9CD1B1],
 ];
 
 /// Order in which a cell flips from the first color to the second.

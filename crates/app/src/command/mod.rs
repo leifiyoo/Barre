@@ -64,7 +64,7 @@ type Entry = (
 );
 
 const ACTIONS: [Entry; 11] = [
-    ("Write", "C", IconName::Write, false, || {
+    ("New mail", "C", IconName::Write, false, || {
         Box::new(keys::Write)
     }),
     ("Reply", "R", IconName::Reply, true, || {
@@ -156,8 +156,8 @@ impl CommandSearch {
                 vec![(*name).to_owned(), (*address).to_owned()]
             });
             groups.push(("People", people.into_iter().map(person).collect()));
+            groups.push(("Folders", best(words, folders(model), 4, texts)));
         }
-        groups.push(("Folders", best(words, folders(model), 4, texts)));
         let links = model.opened.iter();
         let links = links.flat_map(|opened| links::links(&opened.message.body));
         groups.push(("Links", best(words, links.map(link), 5, texts_of_link)));
@@ -241,7 +241,7 @@ fn folders(model: &Model) -> Vec<Found> {
     for account in &model.accounts {
         for folder in model.folders.get(&account.id).into_iter().flatten() {
             all.push(place(
-                folder_icon(folder.role).0,
+                folder_icon(folder.role),
                 one_line(&folder.name),
                 &one_line(&account.name),
                 View::Folder(folder.id),

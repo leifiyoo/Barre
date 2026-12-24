@@ -21,14 +21,22 @@ pub enum Mode {
 /// One color per role, as `0xRRGGBB`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Palette {
+    /// The panel that holds everything.
     pub canvas: u32,
-    pub sidebar: u32,
+    /// Around the panel, with the title bar on it.
+    pub frame: u32,
+    /// Under the pointer, and the fill of quiet boxes.
+    pub hover: u32,
     pub selected: u32,
     pub hairline: u32,
     pub ink: u32,
     pub ink_secondary: u32,
+    /// Fills only. As text it is `link`.
     pub accent: u32,
     pub on_accent: u32,
+    pub link: u32,
+    /// Fills only. As text it is `negative`.
+    pub danger: u32,
     pub negative: u32,
 }
 
@@ -53,25 +61,31 @@ pub const fn palette(mode: Mode) -> Palette {
     match mode {
         Mode::Light => Palette {
             canvas: 0xFFFFFF,
-            sidebar: 0xF5F5F5,
-            selected: 0xEBEBEB,
-            hairline: 0xF0F0F0,
-            ink: 0x121212,
-            ink_secondary: 0x666666,
-            accent: 0x0A6CD6,
+            frame: 0xF4F4F4,
+            hover: 0xEDEDED,
+            selected: 0xE6E6E6,
+            hairline: 0xE6E6E6,
+            ink: 0x1B1B1B,
+            ink_secondary: 0x5F5F5F,
+            accent: 0x0074D0,
             on_accent: 0xFFFFFF,
-            negative: 0xD6182E,
+            link: 0x0067B8,
+            danger: 0xDC1F2E,
+            negative: 0xCD0021,
         },
         Mode::Dark => Palette {
-            canvas: 0x0A0A0A,
-            sidebar: 0x141414,
-            selected: 0x262626,
-            hairline: 0x222222,
-            ink: 0xFAFAFA,
-            ink_secondary: 0xA3A3A3,
-            accent: 0x4C9BF0,
-            on_accent: 0x0A0A0A,
-            negative: 0xFF5266,
+            canvas: 0x171717,
+            frame: 0x0C0C0C,
+            hover: 0x1F1F1F,
+            selected: 0x292929,
+            hairline: 0x262626,
+            ink: 0xEEEEEE,
+            ink_secondary: 0x9C9C9C,
+            accent: 0x0074D0,
+            on_accent: 0xFFFFFF,
+            link: 0x3DA5F5,
+            danger: 0xDC1F2E,
+            negative: 0xFC5A5D,
         },
     }
 }
@@ -82,13 +96,16 @@ pub fn contrast_palette(colors: ContrastColors) -> Palette {
     let ContrastColors { window, text, link } = colors;
     Palette {
         canvas: window,
-        sidebar: window,
+        frame: window,
+        hover: mix(window, text, 7),
         selected: mix(window, text, 12),
         hairline: text,
         ink: text,
         ink_secondary: text,
         accent: link,
         on_accent: window,
+        link,
+        danger: text,
         negative: text,
     }
 }
@@ -132,18 +149,14 @@ mod tests {
     #[test]
     fn text_is_readable_in_both_modes() {
         for p in [palette(Mode::Light), palette(Mode::Dark)] {
-            for bg in [p.canvas, p.sidebar, p.selected] {
-                assert!(contrast(p.ink, bg) >= 4.5);
-                assert!(contrast(p.ink_secondary, bg) >= 4.5);
+            for bg in [p.canvas, p.frame, p.hover, p.selected] {
+                for text in [p.ink, p.ink_secondary, p.link, p.negative] {
+                    assert!(contrast(text, bg) >= 4.5, "{text:06X} on {bg:06X}");
+                }
                 assert!(contrast(p.accent, bg) >= 3.0);
             }
-            // Links and warnings are text too.
-            for bg in [p.canvas, p.sidebar] {
-                assert!(contrast(p.accent, bg) >= 4.5);
-                assert!(contrast(p.negative, bg) >= 4.5);
-            }
             assert!(contrast(p.on_accent, p.accent) >= 4.5);
-            assert!(contrast(p.on_accent, p.negative) >= 4.5);
+            assert!(contrast(p.on_accent, p.danger) >= 4.5);
         }
     }
 
@@ -158,12 +171,12 @@ mod tests {
         ] {
             let p = contrast_palette(ContrastColors { window, text, link });
             assert_eq!(p.mode() == Mode::Light, window == 0xFFFAEF);
-            for bg in [p.canvas, p.sidebar, p.selected] {
+            for bg in [p.canvas, p.frame, p.hover, p.selected] {
                 assert!(contrast(p.ink, bg) >= 7.0);
                 assert!(contrast(p.ink_secondary, bg) >= 7.0);
             }
             assert!(contrast(p.on_accent, p.accent) >= 4.5);
-            assert!(contrast(p.on_accent, p.negative) >= 7.0);
+            assert!(contrast(p.on_accent, p.danger) >= 7.0);
             assert!(contrast(p.selected, p.canvas) > 1.2);
         }
     }

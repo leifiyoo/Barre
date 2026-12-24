@@ -1,0 +1,154 @@
+//! A designed mail the way its sender made it. The worker drew it, so all that is
+//! left here is a picture with links on it.
+
+use std::rc::Rc;
+
+use barre_core::mime::PageLink;
+use barre_core::protocol::{Command, ConfirmLinks, Opened, PageSize};
+use gpui::prelude::FluentBuilder;
+use gpui::{
+    AnyElement, Bounds, Context, Corners, InteractiveElement, IntoElement, ParentElement, Pixels,
+    Role, StatefulInteractiveElement, Styled, Window, canvas, div, point, px, relative, size,
+};
+use gpui_component::tooltip::Tooltip;
+
+use super::menu::{Pointed, Thing};
+use super::{ReaderPane, links};
+use crate::model::{Design, Sheet};
+use crate::theme::ActiveLook;
+
+/// Senders draw for about 600.
+pub const PAGE_WIDTH: f32 = 720.0;
+const RADIUS: Pixels = px(8.0);
+
+impl ReaderPane {
+    /// `None` if the message is to be shown as text.
+    pub(super) fn page(&self, opened: &Opened, cx: &Context<Self>) -> Option<AnyElement> {
+        let model = self.model.read(cx);
+        if model.as_text {
+            return None;
+        }
+        let sheet = match &model.design {
+            Design::Drawn(sheet) => sheet.clone(),
+            // It takes a moment. The text would only flash up.
+            Design::Coming => return Some(div().h(px(320.0)).into_any_element()),
+            Design::None => return None,
+        };
+        let confirm = model.settings.confirm_links;
+        let (width, height) = (sheet.width.max(1.0), sheet.height.max(1.0));
+        let text = opened.message.text.clone();
+        let links = sheet.links.iter().enumerate();
+        let links: Vec<_> = links
+            .map(|(place, link)| area(place, link, (width, height), confirm, &self.pointed))
+            .collect();
+        let page = div()
+            .id("page")
+            .role(Role::Label)
+            .aria_label("Message")
+            .aria_value(text)
+            .debug_selector(|| "page".into())
+            .relative()
+            .overflow_hidden()
+            .w_full()
+            .aspect_ratio(width / height)
+            .child(
+                canvas(
+                    |_, _, _| {},
+                    move |bounds, (), window, _| paint(&sheet, bounds, window),
+                )
+                .absolute()
+                .size_full(),
+            )
+            .children(links);
+        Some(page.into_any_element())
+    }
+
+    /// Tells the engine how wide the next page may be. It is there before the first
+    /// message is opened, so that no page is drawn twice.
+    pub(super) fn ruler(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
+        let this = cx.weak_entity();
+        canvas(
+            move |bounds, window, cx| {
+                let grown = cx.look().scale();
+                let size = PageSize {
+                    width: (bounds.size.width.as_f32() / grown).floor(),
+                    scale: window.scale_factor() * grown,
+                };
+                // Fails only when the window is gone.
+                let _ = this.update(cx, |this, cx| {
+                    if size.width > 0.0 && this.page_size != Some(size) {
+                        this.page_size = Some(size);
+                        this.model.read(cx).send(Command::PageSize(size));
+                    }
+                });
+            },
+            |_, (), _, _| {},
+        )
+        .w_full()
+        .h(px(0.0))
+    }
+}
+
+/// A link of the page. The pointer shows where it leads.
+fn area(
+    place: usize,
+    link: &PageLink,
+    (width, height): (f32, f32),
+    confirm: ConfirmLinks,
+    pointed: &Pointed,
+) -> impl IntoElement + use<> {
+    let target = Rc::new(link.link.clone());
+    let shown = target.clone();
+    let (pointed, thing) = (pointed.clone(), Thing::Link(link.link.clone()));
+    let name = match link.text.trim() {
+        "" => target.host.clone(),
+        text => text.to_owned(),
+    };
+    div()
+        .id(("page-link", place))
+        .role(Role::Link)
+        .aria_label(name)
+        .when(place == 0, |area| {
+            area.debug_selector(|| "page-link".into())
+        })
+        .absolute()
+        .left(relative(link.x / width))
+        .top(relative(link.y / height))
+        .w(relative(link.width / width))
+        .h(relative(link.height / height))
+        .cursor_pointer()
+        .on_hover(move |over, _, _| pointed.hover(&thing, *over))
+        .tooltip(move |window, cx| Tooltip::new(links::shorten(&shown.url)).build(window, cx))
+        .on_click(move |_, window, cx| links::click(&target, confirm, window, cx))
+}
+
+fn paint(sheet: &Sheet, bounds: Bounds<Pixels>, window: &mut Window) {
+    let rows: u32 = sheet.tiles.iter().map(|tile| rows_of(tile)).sum();
+    let zoom = bounds.size.height.as_f32() / rows.max(1) as f32;
+    let mut above = 0;
+    let last = sheet.tiles.len().saturating_sub(1);
+    for (place, tile) in sheet.tiles.iter().enumerate() {
+        let top = px(above as f32 * zoom);
+        above += rows_of(tile);
+        let part = Bounds {
+            origin: bounds.origin + point(px(0.0), top),
+            size: size(bounds.size.width, px(rows_of(tile) as f32 * zoom)),
+        };
+        if !part.intersects(&window.content_mask().bounds) {
+            continue;
+        }
+        let round = |on: bool| if on { RADIUS } else { px(0.0) };
+        let corners = Corners {
+            top_left: round(place == 0),
+            top_right: round(place == 0),
+            bottom_left: round(place == last),
+            bottom_right: round(place == last),
+        };
+        // Fails if the graphics card has no room. The rest of the page still shows.
+        let _ = window.paint_image(part, part, corners, tile.clone(), 0, false);
+    }
+}
+
+fn rows_of(tile: &gpui::RenderImage) -> u32 {
+    tile.size(0).height.0.max(0).unsigned_abs()
+}

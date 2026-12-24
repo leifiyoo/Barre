@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use barre_mime::{Address, Bitmap, Message};
+use barre_mime::{Address, Bitmap, Message, Page, Sheet};
 use serde::{Deserialize, Serialize};
 
 use super::{
@@ -10,6 +10,9 @@ use super::{
 use crate::notify::Announcement;
 
 /// Something the engine reports. No `Debug`, for the same reason as `Command`.
+/// So many pages of a document are shown. They stay in memory while the mail is open.
+pub const MOST_PAGES: u32 = 20;
+
 #[derive(Clone)]
 pub enum Event {
     Accounts(Vec<Account>),
@@ -32,6 +35,17 @@ pub enum Event {
     Conversation(MessageId, Vec<Row>),
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),
+    /// A page of an attached document, or why it cannot be shown.
+    Sheet {
+        id: MessageId,
+        part: u32,
+        /// Counted from 0.
+        number: u32,
+        sheet: Result<Arc<Sheet>, String>,
+    },
+    /// A designed mail as its sender made it. Comes again when pictures arrive or the
+    /// size changes. `None` if it cannot be drawn, and only its text is left.
+    Page(MessageId, Option<Arc<Page>>),
     /// Unread mail that just arrived, of accounts that announce it.
     NewMail(Vec<Announcement>),
     /// All mails in the outbox that were not sent, with the reasons. Reported
@@ -105,6 +119,8 @@ pub struct Row {
 pub struct Opened {
     pub account: AccountId,
     pub message: Message,
+    /// `Event::Page` follows.
+    pub designed: bool,
     /// The user's own unfinished mail.
     pub draft: bool,
     /// The user wrote to this address before or trusts it.

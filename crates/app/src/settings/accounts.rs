@@ -4,14 +4,14 @@ use gpui::{
     Subscription, Window, div, px,
 };
 use gpui_component::button::ButtonVariant;
-use gpui_component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
+use gpui_component::input::{InputEvent, InputState, Textarea, TextareaState};
 use gpui_component::{WindowExt, h_flex, v_flex};
 
 use super::page::{picker, quiet, row};
 use crate::composer::{not_an_address, parse_recipients};
 use crate::model::Model;
 use crate::theme::ActiveLook;
-use crate::ui::pill_button;
+use crate::ui::plain_button;
 
 const KEEP: [(&str, KeepOffline); 3] = [
     ("1 month", KeepOffline::Month),
@@ -142,8 +142,8 @@ impl Render for AccountForm {
         });
         let field = |state: &Entity<InputState>, name: &'static str| {
             div()
-                .w(look.size(240.0))
-                .child(Input::new(state).aria_label(name))
+                .w(look.size(260.0))
+                .child(Styled::h(crate::ui::field(state, name, cx), look.size(36.0)).px_3())
         };
         let this = cx.entity().downgrade();
         let kept = KEEP.iter().position(|(_, keep)| *keep == self.keep_offline);
@@ -178,18 +178,23 @@ impl Render for AccountForm {
             .children(error.map(|error| div().text_color(look.negative).child(error)))
             .child(row("Keep offline", keep, cx))
             .child(div().pt_3().pb_2().child("Signature"))
-            .child(Textarea::new(&self.signature).aria_label("Signature"))
+            .child(
+                Textarea::new(&self.signature)
+                    .aria_label("Signature")
+                    .border_color(look.edge())
+                    .bg(look.fill()),
+            )
             .child(
                 h_flex()
                     .pt_8()
                     .gap_2()
-                    .child(pill_button("sign-out", "Sign out").on_click(cx.listener(
+                    .child(plain_button("sign-out", "Sign out").on_click(cx.listener(
                         |this, _, _, cx| {
                             this.model.read(cx).send(Command::SignOut(this.id));
                         },
                     )))
                     .child(
-                        pill_button("remove-account", "Remove account")
+                        plain_button("remove-account", "Remove account")
                             .text_color(look.negative)
                             .rounded(px(999.0))
                             .on_click(cx.listener(move |this, _, window, cx| {

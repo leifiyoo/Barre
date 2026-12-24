@@ -27,25 +27,38 @@ const MOST_PIXELS: u64 = 40_000_000;
 const WIDEST: u32 = 2_000;
 const TALLEST: u32 = 8_000;
 
+/// Larger ones are scaled down before a page gets them.
+const MOST_PIXELS_IN_PAGE: u64 = 4_000_000;
+
+/// A picture that is safe to give to the renderer of pages, with its number of
+/// pixels. It decodes files itself and knows none of the limits here.
+pub fn picture_for_page(bytes: Vec<u8>) -> Result<(Vec<u8>, u64), ImageError> {
+    let mut decoder = open(&bytes)?;
+    let (width, height) = decoder.dimensions();
+    let pixels = u64::from(width) * u64::from(height);
+    let turn = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+    drop(decoder);
+    if pixels <= MOST_PIXELS_IN_PAGE && turn == Orientation::NoTransforms {
+        return Ok((bytes, pixels));
+    }
+    let small = decode_image(&bytes)?;
+    let mut file = Vec::new();
+    // Nobody stores it, so it does not have to be small.
+    image::codecs::bmp::BmpEncoder::new(&mut Cursor::new(&mut file))
+        .encode(
+            &small.rgba,
+            small.width,
+            small.height,
+            image::ExtendedColorType::Rgba8,
+        )
+        .map_err(|_| ImageError::Damaged)?;
+    Ok((file, u64::from(small.width) * u64::from(small.height)))
+}
+
 /// Reads PNG, JPEG, GIF, WebP and BMP. Of a moving picture only the first frame
 /// is shown.
 pub fn decode_image(bytes: &[u8]) -> Result<Bitmap, ImageError> {
-    if bytes.len() > MOST_BYTES {
-        return Err(ImageError::TooLarge);
-    }
-    let format = image::guess_format(bytes).map_err(|_| ImageError::Unknown)?;
-    if format == ImageFormat::WebP {
-        webp::check(bytes, MOST_PIXELS)?;
-    }
-    let mut reader = ImageReader::with_format(Cursor::new(bytes), format);
-    let mut limits = Limits::default();
-    limits.max_alloc = Some(320 * 1024 * 1024);
-    reader.limits(limits);
-    let mut decoder = reader.into_decoder().map_err(|error| explain(&error))?;
-    let (width, height) = decoder.dimensions();
-    if u64::from(width) * u64::from(height) > MOST_PIXELS {
-        return Err(ImageError::TooLarge);
-    }
+    let mut decoder = open(bytes)?;
     // Phones store photos as the sensor saw them, with a note how to turn them.
     let turn = decoder.orientation().unwrap_or(Orientation::NoTransforms);
     let picture = DynamicImage::from_decoder(decoder).map_err(|error| explain(&error))?;
@@ -57,6 +70,27 @@ pub fn decode_image(bytes: &[u8]) -> Result<Bitmap, ImageError> {
         height: pixels.height(),
         rgba: pixels.into_raw(),
     })
+}
+
+/// Looks at the size before anything is decoded.
+fn open(bytes: &[u8]) -> Result<impl ImageDecoder + '_, ImageError> {
+    if bytes.len() > MOST_BYTES {
+        return Err(ImageError::TooLarge);
+    }
+    let format = image::guess_format(bytes).map_err(|_| ImageError::Unknown)?;
+    if format == ImageFormat::WebP {
+        webp::check(bytes, MOST_PIXELS)?;
+    }
+    let mut reader = ImageReader::with_format(Cursor::new(bytes), format);
+    let mut limits = Limits::default();
+    limits.max_alloc = Some(320 * 1024 * 1024);
+    reader.limits(limits);
+    let decoder = reader.into_decoder().map_err(|error| explain(&error))?;
+    let (width, height) = decoder.dimensions();
+    if u64::from(width) * u64::from(height) > MOST_PIXELS {
+        return Err(ImageError::TooLarge);
+    }
+    Ok(decoder)
 }
 
 fn shrink(picture: DynamicImage) -> DynamicImage {

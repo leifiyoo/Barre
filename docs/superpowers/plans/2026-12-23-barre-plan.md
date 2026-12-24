@@ -27,6 +27,8 @@ parsed in a sandboxed worker. Mail is stored in one encrypted database.
 - Small commits, see `barre-commits`.
 - A crate is created by the first task that needs it.
 
+What comes after the last milestone: `2026-12-24-after-milestones.md`.
+
 These apply to every milestone file. Shared names and verified library facts:
 [interfaces](2026-12-23-interfaces.md).
 

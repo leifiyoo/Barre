@@ -106,7 +106,7 @@ pub fn clean_subject(subject: &str) -> String {
     clean.trim().to_owned()
 }
 
-fn same(one: &Address, other: &Address) -> bool {
+pub fn same(one: &Address, other: &Address) -> bool {
     one.email.eq_ignore_ascii_case(&other.email)
 }
 
@@ -127,7 +127,7 @@ fn own_address(headers: &Headers, account: &[Address]) -> Address {
 
 /// Who gets the answer. Answering a mail of one's own goes to its recipients
 /// again.
-fn answer_to(headers: &Headers, own: &[Address]) -> Vec<Address> {
+pub fn answer_to(headers: &Headers, own: &[Address]) -> Vec<Address> {
     if !headers.reply_to.is_empty() {
         headers.reply_to.clone()
     } else if headers.from.iter().any(|person| is_own(person, own)) {

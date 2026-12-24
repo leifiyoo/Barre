@@ -157,6 +157,11 @@ impl Model {
         let on = !ids
             .iter()
             .all(|id| line(id).or(self.row(*id)).is_some_and(has));
+        self.set_targets(flag, on);
+    }
+
+    pub fn set_targets(&mut self, flag: Flag, on: bool) {
+        let ids = self.targets();
         // Unread is the one that is there when the flag is not.
         let gone = on == (flag == Flag::Seen);
         let ids = match gone {

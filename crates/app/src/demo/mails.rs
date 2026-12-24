@@ -1,8 +1,9 @@
-use barre_core::mime::{Block, Risk, Span, Unsubscribe};
+use barre_core::mime::{Block, Span};
 use barre_core::protocol::Role;
 
-use super::fixtures::{GMAIL, ICLOUD, Mail, bold, link, mail, p, person, remote_image};
+use super::fixtures::{GMAIL, ICLOUD, Mail, bold, mail, p, person};
 
+use super::designs::designs;
 use super::tricky::tricky;
 
 const MINUTE: i64 = 60;
@@ -12,6 +13,7 @@ pub(super) const DAY: i64 = 24 * HOUR;
 /// All invented messages, dated back from `now`.
 pub fn mails(now: i64) -> Vec<Mail> {
     let mut all = recent(now);
+    all.extend(designs(now));
     all.extend(tricky(now));
     all.extend(older(now));
     all.extend(elsewhere(now));
@@ -47,8 +49,8 @@ fn recent(now: i64) -> Vec<Mail> {
             ],
         )
         .unread()
-        .file("samples.pdf", "application/pdf", 245_760, Risk::Normal)
-        .file("greens.png", "image/png", 1_887_436, Risk::Normal),
+        .with("samples.pdf")
+        .with("greens.png"),
         mail(
             person("Jonas Weiss", "jonas"),
             "Invoice 2041",
@@ -71,8 +73,7 @@ fn recent(now: i64) -> Vec<Mail> {
             ],
         )
         .unread()
-        .file("invoice-2041.pdf", "application/pdf", 88_064, Risk::Normal),
-        newsletter(now - 2 * HOUR),
+        .with("invoice-2041.pdf"),
         mail(
             person("Ada Novak", "ada"),
             "Train tickets",
@@ -84,37 +85,6 @@ fn recent(now: i64) -> Vec<Mail> {
         )
         .flagged(),
     ]
-}
-
-fn newsletter(date: i64) -> Mail {
-    let mut mail = mail(
-        person("Field Notes Weekly", "news"),
-        "Five gardens worth a detour this winter",
-        date,
-        vec![
-            remote_image("header", "A garden under snow"),
-            Block::Heading(1, vec![Span::plain("Five gardens worth a detour")]),
-            p("Most gardens close for the season. These five are better in the cold."),
-            Block::Heading(2, vec![Span::plain("1. The walled garden")]),
-            Block::Paragraph(vec![
-                Span::plain("Open every day until four. "),
-                link("Read the full guide", "news.example.com", None),
-                Span::plain(" or "),
-                link("plan your route", "maps.example.com", None),
-                Span::plain("."),
-            ]),
-            remote_image("wall", "An old brick wall with roses"),
-            Block::Rule,
-            p("You get this letter because you signed up on our site."),
-        ],
-    )
-    .unread()
-    .stranger()
-    .at(GMAIL, Role::Inbox);
-    mail.message.headers.unsubscribe = Some(Unsubscribe::OneClick(
-        "https://news.example.com/unsubscribe".into(),
-    ));
-    mail
 }
 
 fn older(now: i64) -> Vec<Mail> {
@@ -130,7 +100,7 @@ fn older(now: i64) -> Vec<Mail> {
             "Noor Haddad",
             "noor",
             "Photos from Saturday",
-            "Forty of them, most are even sharp.",
+            "The three best ones. The light was gone by four.",
             6,
         ),
         (
@@ -192,12 +162,17 @@ fn older(now: i64) -> Vec<Mail> {
     ];
     list.into_iter()
         .map(|(name, address, subject, text, days)| {
-            mail(
+            let mail = mail(
                 person(name, address),
                 subject,
                 now - days * DAY,
                 vec![p(text)],
-            )
+            );
+            match address {
+                "noor" => mail.with("ridge.png").with("terrace.png").with("wall.png"),
+                "theo" => mail.with("packing-list.txt"),
+                _ => mail,
+            }
         })
         .collect()
 }

@@ -3,7 +3,7 @@
 
 use barre_core::protocol::Command;
 use gpui::{
-    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
+    AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Role,
     StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::button::{Button, ButtonVariants};
@@ -13,7 +13,7 @@ use super::Shell;
 use super::pages::Page;
 use crate::settings::ask_delete_all;
 use crate::theme::ActiveLook;
-use crate::ui::primary_button;
+use crate::ui::{primary_button, title};
 
 const LOST: &str = "Accounts and settings are deleted from this computer. Add your accounts \
                     again, and Barre gets the mail from the server. Drafts and mail in the \
@@ -63,11 +63,7 @@ impl Shell {
             .aria_label(format!("Your mail cannot be opened. {reason}"))
             .gap_2()
             .text_center()
-            .child(
-                div()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child("Your mail cannot be opened"),
-            )
+            .child(title("Your mail cannot be opened", look.text_title()))
             .child(
                 div()
                     .text_color(look.ink_secondary)
@@ -77,11 +73,10 @@ impl Shell {
             .size_full()
             .items_center()
             .justify_center()
-            .bg(look.canvas)
             .text_size(look.text())
             .child(
                 v_flex()
-                    .w(look.size(360.0))
+                    .w(look.size(400.0))
                     .gap_3()
                     .items_center()
                     .child(text)

@@ -8,13 +8,14 @@ mod search;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use barre_mime::{Bitmap, Message, ParseOptions, parse};
+use barre_mime::{Bitmap, Message, Page, ParseOptions, Sheet, parse};
 use barre_net::Flags;
+use barre_worker::Look;
 use tempfile::TempDir;
 
 use super::*;
 use crate::protocol::{KeepOffline, Row, View};
-use crate::sandbox::WorkerError;
+use crate::sandbox::{Files, WorkerError};
 use crate::store::{DbKey, NewStoredAccount, StoredLogin};
 use fake::{Fake, raw};
 
@@ -50,6 +51,14 @@ impl Reader for Plain {
 
     fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
         Ok(barre_mime::decode_image(&bytes)?)
+    }
+
+    fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError> {
+        Ok(barre_page::draw(&html, pictures, look)?)
+    }
+
+    fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError> {
+        Ok(barre_page::document(file, number, look)?)
     }
 }
 

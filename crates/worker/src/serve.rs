@@ -2,6 +2,8 @@ use std::io::{Read, Write};
 
 use barre_mime::{ParseError, attachment, decode_image, parse};
 
+use barre_page::{document, draw};
+
 use crate::protocol::{read, write_up_to};
 use crate::{FrameError, LARGEST_FRAME, LARGEST_MESSAGE, Request, Response};
 
@@ -40,6 +42,22 @@ fn answer(request: Request) -> Response {
         Request::Image(bytes) => match decode_image(&bytes) {
             Ok(bitmap) => Response::Bitmap(bitmap),
             Err(error) => Response::ImageFailed(error),
+        },
+        Request::Draw {
+            html,
+            pictures,
+            look,
+        } => {
+            let pictures = pictures.into_iter();
+            let pictures = pictures.map(|(url, file)| (url, file.into_vec())).collect();
+            match draw(&html, pictures, look) {
+                Ok(page) => Response::Page(Box::new(page)),
+                Err(error) => Response::PageFailed(error),
+            }
+        }
+        Request::Document { file, number, look } => match document(file, number, look) {
+            Ok(sheet) => Response::Sheet(sheet),
+            Err(error) => Response::PageFailed(error),
         },
     }
 }

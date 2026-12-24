@@ -2,7 +2,7 @@ use barre_core::mime::is_bidi_control;
 use barre_core::protocol::{Density, Row};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Div, FontWeight, InteractiveElement, ParentElement, Pixels, Role, Stateful,
+    App, Div, FontWeight, InteractiveElement, IntoElement, ParentElement, Pixels, Role, Stateful,
     StatefulInteractiveElement, Styled, div, px,
 };
 use gpui_component::{Icon, h_flex, v_flex};
@@ -14,8 +14,8 @@ use crate::ui::avatar;
 /// them.
 pub fn height(look: &Look) -> Pixels {
     match look.density {
-        Density::Comfortable => look.size(76.0),
-        Density::Compact => look.size(52.0),
+        Density::Comfortable => look.size(64.0),
+        Density::Compact => look.size(34.0),
     }
 }
 
@@ -28,78 +28,73 @@ pub fn row(
     cx: &mut App,
 ) -> Stateful<Div> {
     let look = *cx.look();
-    let comfortable = look.density == Density::Comfortable;
-    let weight = if row.unread {
-        FontWeight::SEMIBOLD
-    } else {
-        FontWeight::MEDIUM
+    let subject = match row.subject.trim() {
+        "" => "(No subject)",
+        subject => subject,
     };
-    let subject = if row.subject.trim().is_empty() {
-        "(No subject)"
-    } else {
-        &row.subject
+    let quiet = |text: String| {
+        div()
+            .flex_none()
+            .text_size(look.text_small())
+            .text_color(look.ink_secondary)
+            .child(text)
     };
     let small_icon = |icon| {
         Icon::new(icon)
-            .size(look.size(14.0))
+            .size(look.size(13.0))
             .flex_none()
             .text_color(look.ink_secondary)
     };
-
-    let first = h_flex()
-        .gap_1p5()
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .truncate()
-                .font_weight(weight)
-                .child(one_line(&row.from)),
-        )
-        .when(row.flagged, |line| {
-            line.child(small_icon(IconName::FlagFill))
+    let from = div()
+        .min_w_0()
+        .truncate()
+        .font_weight(match row.unread {
+            true => FontWeight::SEMIBOLD,
+            false => FontWeight::MEDIUM,
         })
-        .when(row.attachments, |line| {
-            line.child(small_icon(IconName::File))
-        })
-        .child(
-            div()
-                .flex_none()
-                .text_size(look.size(12.0))
-                .text_color(look.ink_secondary)
-                .child(date),
-        );
-    let second = h_flex()
-        .gap_1p5()
-        .child(div().flex_1().min_w_0().truncate().child(one_line(subject)))
-        .when(row.count > 1, |line| {
-            line.child(
-                div()
-                    .flex_none()
-                    .text_size(look.size(12.0))
-                    .text_color(look.ink_secondary)
-                    .child(row.count.to_string()),
-            )
-        });
-    let text = v_flex()
+        .child(one_line(&row.from));
+    let subject = div()
         .flex_1()
         .min_w_0()
-        .gap_0p5()
-        .child(first)
-        .child(second)
-        .when(comfortable, |text| {
-            text.child(
-                div()
-                    .truncate()
-                    .text_color(look.ink_secondary)
-                    .child(one_line(&row.preview)),
-            )
-        });
+        .truncate()
+        // What was read steps back.
+        .when(!row.unread, |line| line.text_color(look.ink_secondary))
+        .child(one_line(subject));
+    let mut marks = Vec::new();
+    if row.flagged {
+        marks.push(small_icon(IconName::FlagFill).into_any_element());
+    }
+    if row.attachments {
+        marks.push(small_icon(IconName::Paperclip).into_any_element());
+    }
     let dot = div()
-        .size(px(6.0))
+        .size(px(7.0))
         .flex_none()
         .rounded_full()
         .when(row.unread, |dot| dot.bg(look.accent));
+    let line = || h_flex().w_full().min_w_0().gap_1p5();
+    let date = quiet(date);
+    let compact = look.density == Density::Compact;
+    let text = match compact {
+        false => v_flex()
+            .gap_0p5()
+            .child(line().child(from.flex_1()).child(date))
+            .child(
+                line()
+                    .child(subject)
+                    .children(marks)
+                    .when(row.unread, |line| line.child(dot)),
+            ),
+        true => v_flex().child(
+            line()
+                .child(dot)
+                .child(from.w(look.size(104.0)).flex_none())
+                .child(subject)
+                .children(marks)
+                .child(date),
+        ),
+    };
+    let picture = (!compact).then(|| avatar(&row.address, look.size(38.0), cx));
 
     h_flex()
         .id(("message", row.id.0 as u64))
@@ -110,32 +105,17 @@ pub fn row(
         .aria_size_of_set(total)
         .h(height(&look))
         .w_full()
-        .pl_1p5()
-        .pr_3()
-        .gap_1p5()
-        .rounded(px(8.0))
+        .px_2p5()
+        .gap_3()
+        .rounded(px(12.0))
         .text_size(look.text())
-        .line_height(look.size(18.0))
+        .line_height(look.size(20.0))
         .text_color(look.ink)
-        .child(dot)
-        .child(
-            h_flex()
-                .flex_1()
-                .min_w_0()
-                .gap_2p5()
-                .child(avatar(
-                    &row.address,
-                    look.size(if comfortable { 32.0 } else { 24.0 }),
-                    cx,
-                ))
-                .child(text),
-        )
-        .map(|row| {
-            if selected {
-                row.bg(look.selected)
-            } else {
-                row.hover(|row| row.bg(look.hover()))
-            }
+        .children(picture)
+        .child(text.flex_1().min_w_0())
+        .map(|row| match selected {
+            true => row.bg(look.selected),
+            false => row.hover(|row| row.bg(look.hover)),
         })
 }
 
@@ -145,6 +125,7 @@ fn date_for_ear(row: &Row, _: &App) -> String {
 
 /// What a screen reader says for a row.
 fn spoken(row: &Row, date: &str) -> String {
+    let count = format!("{} messages", row.count);
     let mut words = Vec::new();
     if row.unread {
         words.push("Unread");
@@ -153,6 +134,9 @@ fn spoken(row: &Row, date: &str) -> String {
         words.push("Flagged");
     }
     words.extend([row.from.as_str(), row.subject.as_str(), date]);
+    if row.count > 1 {
+        words.push(&count);
+    }
     if row.attachments {
         words.push("Has attachments");
     }

@@ -1,0 +1,67 @@
+# After the milestones
+
+Date: 2026-12-24. All ten milestones are built. This is what stands between
+that and a release, in order. Later features come last.
+
+## Where things stand
+
+- `pond-look` has everything. `main` does not yet: newsletters drawn as sent,
+  attached files in the mail, right click and the new look are only on the
+  branch.
+- There is no remote. CI has never run.
+- Barre has sent from Gmail to iCloud with real accounts. Why the first test
+  mail did not arrive is unexplained.
+- Newsletter and PDF drawing were added after the security review of
+  milestone 9. The history shows no security review of them, and
+  `barre_page::draw` has no fuzz target.
+- Only agents have reviewed the code.
+
+## 1. Solid ground (no owner needed)
+
+- [ ] All checks pass on `pond-look`. Merge it into `main`.
+- [ ] Security review of `crates/page`, the worker and the files and links
+      added since milestone 9, against `docs/security.md`. Fix findings, each
+      with its test.
+- [ ] A fuzz target for `barre_page::draw`. Run every target for 10 minutes on
+      this computer.
+- [ ] Measure memory and time with many newsletters and large PDFs open one
+      after the other. Fix what grows.
+- [ ] Make the documents true: README status, `docs/privacy.md`,
+      `docs/security.md`, open boxes in the older plans.
+- [ ] Build the installer from `main`.
+
+## 2. A week of use (owner)
+
+- [ ] Use Barre daily with iCloud and Gmail. Every problem becomes a test and a
+      fix.
+- [ ] Listen to Narrator, look at a Windows contrast theme, type with an input
+      method.
+- [ ] Install, update and uninstall on a clean Windows (another PC or a VM).
+
+No new features in this week.
+
+## 3. Publish (owner decides each step)
+
+- [ ] Check the name "Barre" against trademarks (DPMA, EUIPO) and crates.io.
+- [ ] Before the repository goes public: the history holds no personal mail
+      address or home path (checked 2026-12-24). The author name in the commits
+      becomes public.
+- [ ] Create the GitHub repository, private at first. Run `fuzz.yml` by hand
+      only while it is private: five targets need 2.5 hours a night, more than
+      the free minutes allow. CI runs for the first time. Fix what fails.
+- [ ] Make the update key and set the repository variables, as in
+      `docs/release.md`. Builds without the key cannot update themselves, so
+      the first public installer is installed by hand.
+- [ ] Publish 0.1.0 as early software. README keeps "not audited".
+- [ ] Code signing. [SignPath Foundation](https://signpath.org/terms.html) signs
+      open source for free once a release exists. It needs multi-factor login,
+      a "Code signing policy" section and builds from source, and the
+      certificate names SignPath Foundation. Paid choice: a certificate of
+      one's own, for example Certum Open Source. Check the price then.
+- [ ] Ask for an outside security review.
+
+## 4. Later
+
+After real use, what people miss comes first. The spec lists: filters and
+snooze, then PGP (1.1), JMAP, macOS and Linux. Microsoft sign-in needs an Entra
+app. Google needs verification past 100 users.

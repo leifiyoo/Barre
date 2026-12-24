@@ -12,7 +12,9 @@ fn person(email: &str) -> Address {
 fn opened() -> Opened {
     Opened {
         account: AccountId(1),
+        designed: false,
         message: Message {
+            page: None,
             headers: Headers {
                 message_id: Some("2@x".into()),
                 references: vec!["1@x".into()],

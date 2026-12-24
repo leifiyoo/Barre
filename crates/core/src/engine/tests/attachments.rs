@@ -135,3 +135,40 @@ fn locking_takes_opened_files_away() {
         std::thread::sleep(Duration::from_millis(5));
     }
 }
+
+/// A PDF with two empty pages.
+const PDF: &str = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n\
+    2 0 obj\n<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>\nendobj\n\
+    3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 30 40] >>\nendobj\n\
+    4 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 30 40] >>\nendobj\n\
+    trailer\n<< /Root 1 0 R >>\n%%EOF\n";
+
+impl Running {
+    /// The next page of a document: its number, and how many there are or why not.
+    fn sheet(&self) -> (u32, Result<u32, String>) {
+        self.wait("a page", |event| match event {
+            Event::Sheet { number, sheet, .. } => Some((number, sheet.map(|sheet| sheet.pages))),
+            _ => None,
+        })
+    }
+}
+
+#[test]
+fn a_document_shows_its_first_page_and_the_others_when_asked() {
+    let setup = Setup::new(0);
+    let mail = format!(
+        "Message-ID: <pdf@x>\r\nFrom: mia@example.com\r\nTo: me@example.com\r\nSubject: pdf\r\n\
+         Content-Type: multipart/mixed; boundary=b\r\n\r\n--b\r\nContent-Type: text/plain\r\n\r\nHi\r\n\
+         --b\r\nContent-Type: application/pdf\r\nContent-Disposition: attachment; filename=\"a.pdf\"\r\n\r\n\
+         {PDF}\r\n--b\r\nContent-Type: application/pdf\r\n\
+         Content-Disposition: attachment; filename=\"b.pdf\"\r\n\r\n%PDF-1.4 broken\r\n--b--\r\n"
+    );
+    setup.to.fake.deliver("INBOX", mail.into_bytes());
+    let run = setup.start();
+    let id = run.rows(1)[0].id;
+    let part = run.opened(id).message.attachments[0].part;
+    assert_eq!(run.sheet(), (0, Ok(2)));
+    assert_eq!(run.sheet(), (0, Err("This document is damaged.".into())));
+    run.engine.send(Command::ShowPages { id, part });
+    assert_eq!(run.sheet(), (1, Ok(2)));
+}

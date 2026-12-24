@@ -1,18 +1,20 @@
 use barre_core::mime::{Block, ImageRef};
 use barre_core::protocol::{Opened, RemoteImages};
-use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div, px};
+use gpui::{AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Styled, div, px};
 use gpui_component::{Icon, h_flex};
 
 use super::ReaderPane;
+use crate::model::Design;
 use crate::states::notice;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::pill_button;
+use crate::ui::plain_button;
 
 const FORGED: &str = "This message may not come from the address it shows.";
 const FROM_FILE: &str =
     "Opened from a file. It is not in your mailbox, and nobody checked who sent it.";
-const BLOCKED: &str =
-    "Images are blocked. Loading them shows the sender your IP address and that you read this.";
+const BLOCKED: &str = "Loading images tells the sender that you read this.";
+/// The rest of what it costs, on the button.
+const ADDRESS: &str = "The sender also sees your IP address";
 
 /// What the reader should know about the sender. One warning at most: the
 /// worst.
@@ -44,15 +46,15 @@ impl ReaderPane {
         let row = || {
             h_flex()
                 .w_full()
-                .min_h(look.size(40.0))
+                .min_h(look.size(36.0))
                 // The button goes below the text where both do not fit.
                 .flex_wrap()
                 .pl_3()
                 .pr_1p5()
                 .py_1p5()
                 .gap_2()
-                .rounded(px(12.0))
-                .bg(look.sidebar)
+                .rounded(px(8.0))
+                .bg(look.hover)
                 .text_size(look.text())
         };
         let mut rows = Vec::new();
@@ -91,7 +93,7 @@ impl ReaderPane {
             .and_then(|id| Some((id, model.failures.get(&id)?)));
         if let Some((id, reason)) = failed {
             let retry =
-                pill_button("retry", "Retry").on_click(cx.listener(move |this, _, _, cx| {
+                plain_button("retry", "Retry").on_click(cx.listener(move |this, _, _, cx| {
                     this.model.update(cx, |model, cx| {
                         model.retry(id);
                         cx.notify();
@@ -103,9 +105,12 @@ impl ReaderPane {
         // Whoever never wants them does not need to hear of them each time.
         let never = model.settings.remote_images == RemoteImages::Never;
         let blocked = !opened.images_allowed && !model.images_wanted && !never;
-        if blocked && has_remote_images(&opened.message.body) {
+        // Only the page knows the pictures behind its text.
+        let incomplete = matches!(&model.design, Design::Drawn(sheet) if sheet.incomplete);
+        if blocked && (incomplete || has_remote_images(&opened.message.body)) {
             rows.push(
                 row()
+                    .debug_selector(|| "load-images".into())
                     .child(
                         Icon::new(IconName::Image)
                             .size(look.size(16.0))
@@ -114,7 +119,9 @@ impl ReaderPane {
                     )
                     .child(div().flex_1().min_w(look.size(140.0)).child(BLOCKED))
                     .child(
-                        pill_button("load-images", "Load images")
+                        plain_button("load-images", "Load images")
+                            .tooltip(ADDRESS)
+                            .accessibility_label(format!("Load images. {ADDRESS}."))
                             .on_click(cx.listener(|this, _, _, cx| this.load_images(cx))),
                     )
                     .into_any_element(),
@@ -135,6 +142,7 @@ mod tests {
         Opened {
             account: barre_core::protocol::AccountId(1),
             message,
+            designed: false,
             draft: false,
             known_sender,
             images_allowed: false,

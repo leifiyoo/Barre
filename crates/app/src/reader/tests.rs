@@ -10,7 +10,11 @@ use crate::demo::DemoState;
 use crate::shell::Shell;
 use crate::shell::tests::open;
 
-fn change(shell: &Entity<Shell>, cx: &mut VisualTestContext, change: impl FnOnce(&mut Model)) {
+pub(crate) fn change(
+    shell: &Entity<Shell>,
+    cx: &mut VisualTestContext,
+    change: impl FnOnce(&mut Model),
+) {
     let model = shell.read_with(cx, |shell, _| shell.model().clone());
     model.update(cx, |model, cx| {
         change(model);
@@ -20,7 +24,7 @@ fn change(shell: &Entity<Shell>, cx: &mut VisualTestContext, change: impl FnOnce
 }
 
 /// Opens the first row that matches.
-fn open_row(
+pub(crate) fn open_row(
     shell: &Entity<Shell>,
     cx: &mut VisualTestContext,
     wanted: fn(&Row) -> bool,
@@ -50,14 +54,14 @@ fn show(shell: &Entity<Shell>, cx: &mut VisualTestContext, body: Vec<Block>) {
     });
 }
 
-fn click(selector: &'static str, cx: &mut VisualTestContext) {
+pub(crate) fn click(selector: &'static str, cx: &mut VisualTestContext) {
     let place = cx.debug_bounds(selector).unwrap();
     let start = place.origin + gpui::point(gpui::px(8.0), gpui::px(10.0));
     cx.simulate_click(start, gpui::Modifiers::default());
     cx.run_until_parked();
 }
 
-fn linked(url: &str, warning: Option<LinkWarning>) -> Vec<Block> {
+pub(super) fn linked(url: &str, warning: Option<LinkWarning>) -> Vec<Block> {
     vec![Block::Paragraph(vec![Span {
         link: Some(Link {
             url: url.into(),
@@ -253,4 +257,11 @@ fn archiving_a_conversation_takes_all_its_messages_in_the_view(cx: &mut TestAppC
     model.read_with(cx, |model, _| {
         assert!(model.rows.iter().all(|row| row.subject != subject));
     });
+}
+
+#[test]
+fn the_empty_sheet_counts_what_is_unread() {
+    assert_eq!(super::unread_words(0).0, "All read");
+    assert_eq!(super::unread_words(1), ("1".into(), "unread mail"));
+    assert_eq!(super::unread_words(12), ("12".into(), "unread mails"));
 }

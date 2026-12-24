@@ -1,7 +1,7 @@
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Context, Entity, ExternalPaths, InteractiveElement, IntoElement, ParentElement, Render, Role,
-    StatefulInteractiveElement, Styled, Window, div, px,
+    Context, Entity, ExternalPaths, FontWeight, InteractiveElement, IntoElement, ParentElement,
+    Render, Role, StatefulInteractiveElement, Styled, Window, div, px, relative,
 };
 use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::input::{Input, InputState, Textarea};
@@ -11,9 +11,12 @@ use gpui_component::{Disableable, Icon, Sizable, h_flex, v_flex};
 use super::marks::Mark;
 use super::{Composer, Phase};
 use crate::keys;
+use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{icon_button, primary_button};
 
+/// The room for the names of the fields. The people to choose from start there.
+pub(super) const LABEL: f32 = 52.0;
 /// The text never gets lower than this.
 const TEXT_HEIGHT: f32 = 96.0;
 
@@ -21,9 +24,9 @@ impl Composer {
     /// A label with its field.
     fn row(&self, label: &'static str, cx: &Context<Self>) -> gpui::Div {
         let look = cx.look();
-        h_flex().w_full().min_h(look.size(34.0)).child(
+        h_flex().w_full().min_h(look.size(32.0)).child(
             div()
-                .w(look.size(64.0))
+                .w(look.size(LABEL))
                 .flex_none()
                 .text_color(look.ink_secondary)
                 .child(label),
@@ -37,9 +40,11 @@ impl Composer {
             .child(Input::new(field).appearance(false).aria_label(label).px_0())
     }
 
-    /// Shown only if there is a choice.
+    /// Shown only if there is a choice. An answer goes out from the address that got
+    /// the mail, so the card leaves it out.
     fn sender_row(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
-        if self.own.len() < 2 && !self.from.email.is_empty() {
+        let choice = self.own.len() > 1 && !self.small;
+        if !choice && !self.from.email.is_empty() {
             return None;
         }
         let this = cx.entity().downgrade();
@@ -85,10 +90,9 @@ impl Composer {
                 .disabled(true),
         }
     }
-}
 
-impl Render for Composer {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    /// Whom the mail goes to, and the way to Cc and Bcc.
+    pub(super) fn people_rows(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let look = *cx.look();
         let copies = self.copies;
         let to = self
@@ -101,6 +105,8 @@ impl Render for Composer {
                         .small()
                         .label("Cc")
                         .accessibility_label("Add Cc and Bcc")
+                        // Lines the word up with the text below it.
+                        .mr(px(-8.0))
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.copies = true;
                             this.cc.update(cx, |cc, cx| cc.focus(window, cx));
@@ -112,17 +118,17 @@ impl Render for Composer {
             let row = self.row(label, cx).child(self.input(label, field));
             self.with_people(row, field, cx)
         });
-        let fields = v_flex()
+        v_flex()
             .w_full()
-            .text_size(look.size(14.0))
+            .text_size(look.text())
             .children(self.sender_row(cx))
             .child(self.with_people(to, &self.to, cx))
             .when(copies, |fields| fields.child(cc).child(bcc))
-            .child(
-                self.row("Subject", cx)
-                    .child(self.input("Subject", &self.subject)),
-            );
-        let error = self.error.clone().map(|error| {
+    }
+
+    pub(super) fn error_line(&self, cx: &Context<Self>) -> Option<impl IntoElement + use<>> {
+        let look = *cx.look();
+        self.error.clone().map(|error| {
             div()
                 .id("error")
                 .role(Role::Alert)
@@ -130,8 +136,12 @@ impl Render for Composer {
                 .text_size(look.text())
                 .text_color(look.negative)
                 .child(error)
-        });
-        let actions = h_flex()
+        })
+    }
+
+    pub(super) fn actions(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let look = *cx.look();
+        h_flex()
             .w_full()
             .flex_none()
             .justify_between()
@@ -141,34 +151,75 @@ impl Render for Composer {
                     .gap_2()
                     .child(
                         icon_button("attach", IconName::Plus, "Attach files")
+                            .text_color(look.ink_secondary)
                             .on_click(cx.listener(|this, _, _, cx| this.choose_files(cx))),
                     )
                     .child(self.mark_buttons(cx)),
             )
             .debug_selector(|| "composer-actions".into())
-            .child(self.send_button(cx));
-        v_flex()
-            .key_context("Composer")
-            .on_action(cx.listener(|this, _: &keys::Send, _, cx| this.send(cx)))
-            .on_action(cx.listener(|this, _: &keys::Close, _, cx| this.close(cx)))
-            .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| {
-                this.attach(paths.paths().to_vec(), cx);
+            .child(self.send_button(cx))
+    }
+
+    /// The text field with its keys. It keeps 10 px to itself, so this lines it up
+    /// with the labels.
+    pub(super) fn text_field(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let look = *cx.look();
+        div()
+            .debug_selector(|| "composer-text".into())
+            .key_context("MailText")
+            .on_action(cx.listener(|this, _: &keys::Bold, window, cx| {
+                this.mark(Mark::Bold, window, cx);
             }))
-            .drag_over::<ExternalPaths>(move |pane, _, _, _| pane.bg(look.sidebar))
+            .on_action(cx.listener(|this, _: &keys::Italic, window, cx| {
+                this.mark(Mark::Italic, window, cx);
+            }))
+            .mx(px(-10.0))
+            .child(
+                Textarea::new(&self.text)
+                    .appearance(false)
+                    .aria_label("Message")
+                    .map(|field| match self.small {
+                        true => field,
+                        false => field.h_full(),
+                    })
+                    .px_0()
+                    .text_size(look.text_body())
+                    .line_height(relative(1.5)),
+            )
+    }
+
+    /// Fills the sheet.
+    fn full(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let look = *cx.look();
+        let fields = v_flex()
+            .w_full()
+            .child(self.people_rows(cx))
+            // As large as it will be for whoever gets it.
+            .child(
+                Input::new(&self.subject)
+                    .appearance(false)
+                    .aria_label("Subject")
+                    .px_0()
+                    .mt_4()
+                    .h(look.size(40.0))
+                    .text_size(look.text_title())
+                    .line_height(look.size(36.0))
+                    .font_family(crate::theme::fonts::DISPLAY)
+                    .font_weight(FontWeight::SEMIBOLD),
+            )
+            // Shows where the text begins.
+            .child(div().w_full().h(px(1.0)).mt_3().bg(look.hairline));
+        v_flex()
             .size_full()
             .items_center()
             .child(
                 h_flex()
                     .w_full()
-                    .h(look.size(52.0))
+                    .h(look.size(BAR))
                     .flex_none()
-                    .px_4()
+                    .px_3()
                     .justify_end()
-                    .child(
-                        icon_button("close-composer", IconName::Close, "Close")
-                            .small()
-                            .on_click(cx.listener(|this, _, _, cx| this.close(cx))),
-                    ),
+                    .child(self.close_button(cx)),
             )
             .child(
                 v_flex()
@@ -187,36 +238,41 @@ impl Render for Composer {
                             .min_h_0()
                             .overflow_y_scroll()
                             .px_6()
+                            .pt_2()
                             .gap_3()
                             .child(fields.flex_none())
-                            .child(
-                                // The text field keeps 10 px to itself. This
-                                // lines it up with the labels.
-                                div()
-                                    .debug_selector(|| "composer-text".into())
-                                    .key_context("MailText")
-                                    .on_action(cx.listener(|this, _: &keys::Bold, window, cx| {
-                                        this.mark(Mark::Bold, window, cx);
-                                    }))
-                                    .on_action(cx.listener(|this, _: &keys::Italic, window, cx| {
-                                        this.mark(Mark::Italic, window, cx);
-                                    }))
-                                    .flex_1()
-                                    .min_h(look.size(TEXT_HEIGHT))
-                                    .mx(px(-10.0))
-                                    .child(
-                                        Textarea::new(&self.text)
-                                            .appearance(false)
-                                            .aria_label("Message")
-                                            .h_full()
-                                            .px_0()
-                                            .text_size(look.text_body()),
-                                    ),
-                            )
+                            .child(self.text_field(cx).flex_1().min_h(look.size(TEXT_HEIGHT)))
+                            .children(self.original_button(cx))
                             .children(self.file_rows(cx))
-                            .children(error),
+                            .children(self.error_line(cx)),
                     )
-                    .child(actions.px_6()),
+                    .child(self.actions(cx).px_6()),
             )
+    }
+
+    pub(super) fn close_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        icon_button("close-composer", IconName::Close, "Close")
+            .text_color(cx.look().ink_secondary)
+            .on_click(cx.listener(|this, _, _, cx| this.close(cx)))
+    }
+}
+
+impl Render for Composer {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let look = *cx.look();
+        let small = self.small;
+        div()
+            .key_context("Composer")
+            .on_action(cx.listener(|this, _: &keys::Send, _, cx| this.send(cx)))
+            .on_action(cx.listener(|this, _: &keys::Close, _, cx| this.close(cx)))
+            .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| {
+                this.attach(paths.paths().to_vec(), cx);
+            }))
+            .drag_over::<ExternalPaths>(move |pane, _, _, _| pane.bg(look.hover))
+            .w_full()
+            .map(|pane| match small {
+                true => pane.child(self.card(cx)),
+                false => pane.h_full().child(self.full(cx)),
+            })
     }
 }

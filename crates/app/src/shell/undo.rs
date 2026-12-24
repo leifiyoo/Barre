@@ -8,7 +8,7 @@ use super::Shell;
 use crate::keys;
 use crate::motion;
 use crate::theme::ActiveLook;
-use crate::ui::pill_button;
+use crate::ui::by_keyboard;
 
 impl Shell {
     /// Undo is offered for as long as a sent message waits.
@@ -38,7 +38,8 @@ impl Shell {
         Some(
             h_flex()
                 .absolute()
-                .bottom_6()
+                // Above the line that starts an answer.
+                .bottom(look.size(84.0))
                 .left_0()
                 .right_0()
                 .justify_center()
@@ -53,13 +54,29 @@ impl Shell {
                         .pr_1p5()
                         .py_1p5()
                         .rounded_full()
+                        // Dark on light, so that it is seen above any mail.
                         .bg(look.ink)
                         .text_color(look.canvas)
                         .text_size(look.text())
                         .child(div().child(what))
-                        .child(pill_button("undo", "Undo").on_click(|_, window, cx| {
-                            window.dispatch_action(Box::new(keys::Undo), cx);
-                        })),
+                        .child(
+                            // Our buttons are tints of ink, which this pill already is.
+                            by_keyboard(div().id("undo"), &look)
+                                .role(Role::Button)
+                                .aria_label("Undo")
+                                .h(look.size(32.0))
+                                .px_3p5()
+                                .flex()
+                                .items_center()
+                                .rounded_full()
+                                .bg(look.canvas.opacity(0.16))
+                                .hover(|undo| undo.bg(look.canvas.opacity(0.24)))
+                                .active(|undo| undo.bg(look.canvas.opacity(0.3)))
+                                .on_click(|_, window, cx| {
+                                    window.dispatch_action(Box::new(keys::Undo), cx);
+                                })
+                                .child("Undo"),
+                        ),
                     "undo-pill-opens",
                 )),
         )

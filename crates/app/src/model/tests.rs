@@ -4,7 +4,7 @@ use super::*;
 use crate::demo::{DemoEngine, DemoState};
 
 fn model(state: DemoState) -> Model {
-    let mut model = Model::new(Arc::new(DemoEngine::new(state, 1_798_000_000)), false);
+    let mut model = Model::new(Arc::new(DemoEngine::new(state, 1_798_000_000, None)), false);
     settle(&mut model);
     model
 }

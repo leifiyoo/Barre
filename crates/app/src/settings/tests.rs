@@ -54,6 +54,18 @@ fn a_change_applies_at_once_and_reaches_the_engine(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn a_click_on_a_segment_chooses_it(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_keystrokes("ctrl-,");
+    let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
+    pane.update(cx, |pane, cx| pane.show(Section::Appearance, cx));
+    cx.run_until_parked();
+    crate::reader::tests::click("segment-Dark", cx);
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    assert!(model.read_with(cx, |model, _| model.settings.theme == ThemeChoice::Dark));
+}
+
+#[gpui::test]
 fn an_account_is_renamed_and_its_page_closes_when_it_is_gone(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     cx.simulate_keystrokes("ctrl-,");

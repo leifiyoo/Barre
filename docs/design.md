@@ -1,6 +1,8 @@
 # UI design
 
-Proposed. Based on `poise` and `product-design-rules`.
+The layout follows [Pond](https://github.com/raphaelsalaja/pond). Type, buttons,
+fields, motion and wording come from `poise`, layout rules from
+`product-design-rules`.
 
 ## Job
 
@@ -8,56 +10,93 @@ Someone at their desk clearing mail. First thing they see: what is unread.
 
 ## Main window
 
-Three panes. No top bar, no dividers where space is enough.
+The normal Windows title bar on top. Below it a gray window. The open mail is the
+only white sheet on it. The rail and the list lie on the window itself, without
+boxes and lines.
 
 ```
-+---------------+------------------------+-----------------------------------+
-| (mark)    [|] | Inbox           [edit] |  Re: Studio visit on Thursday     |
-|               |                        |                                   |
-| Search  Ctrl K| (o) Mia Berger    9:12 |  (o) Mia Berger        [<] [..]   |
-|               |     Studio visit on Thu|                                   |
-| All inboxes 4 |     I will bring the   |  I will bring the paper samples   |
-| Flagged       |                        |  to the studio on Thursday.       |
-| Sent          | (o) Jonas Weiss   8:40 |                                   |
-|               |     Invoice 2041       |  [file] samples.pdf        240 KB |
-| iCloud        |                        |                                   |
-|   Inbox     1 | (o) Ada Novak     Mon  |                                   |
-|   Archive     |     Train tickets      |  [ Reply ]                        |
-| Gmail         |                        |                                   |
-|   Inbox     3 |                        |                                   |
-| Settings      |                        |                                   |
-+---------------+------------------------+-----------------------------------+
-   220, compact           360                         rest, text max 680
+ Barre                                                             _ [] x
+ [in]  All inboxes v [New mail]+-------------------------------------------+
+                              |                     [archive] [trash] [..] |
+ [fl]  (o) Mia Berger   14:24 |                                           |
+ [se]      Studio visit     . |     Studio visit on Thursday              |
+                              |                                           |
+       (o) Jonas Weiss  13:52 |     (o) Mia Berger  mia@...        14:24  |
+           Invoice 2041     . |                                           |
+                              |     I will bring the paper samples        |
+       (o) Field Notes  12:36 |                                           |
+           Five gardens       |     (picture, or first page of a file)    |
+ [/]                          |                                           |
+ [=]                          |     ( Reply to Mia Berger              )  |
+                              +-------------------------------------------+
+ 52          352                rest, text max 680
 ```
 
-- Hero: the open message.
-- One primary action: Reply.
-- Below 1000 px the sidebar collapses, below 720 px list and reader take turns.
-  With larger text this happens earlier.
+- Hero: the open message. While none is open, the number of unread mails, 72 high,
+  with "unread mails" below it. With none left: "All read".
+- The rail has inbox, flagged and sent, at the bottom search and settings.
+  A version that is ready to install shows up there too.
+- "New mail" is a button above the list, with a pencil and its name.
+- All other folders open from the title of the list, all accounts at once.
+  `Ctrl B` does the same.
+- Below 760 px list and mail take turns. With larger text this happens earlier.
+- A mail in the list has the picture of the sender and two lines: sender and
+  date, then the subject. Unread is a dot below the date and dark text. No
+  preview. Compact is one line without the picture.
+- Above the mail: archive, delete and the menu. Everything else is in the menu,
+  also reply all and forward. A flag shows there only if it is set.
+- One line below the mail starts the answer: "Reply to Mia Berger". If the
+  answer goes to another address than the one beside the sender, it shows that
+  address. For a draft it says "Continue writing". A newsletter has no
+  line, the menu can answer it.
+- A newsletter is drawn the way its sender made it, on a light card. "Show as text"
+  in the menu turns it into plain text that can be selected. Letters between people
+  are always text.
 - Remote images blocked: one quiet row above the body with "Load images". It says
-  what the sender learns.
-- A conversation is one line in the list with its number of messages. In the
-  reader the others are single rows above and below the open one.
-- A click on an attachment opens it, the button beside it saves it. For a program
-  both save it, after a question.
+  that the sender learns of the reading. That they also see the IP address is the
+  tooltip of the button, and is read out.
+- A conversation is one line in the list. In the reader the other messages are
+  single rows above and below the open one. A screen reader says their number.
+- Attached pictures and documents are shown below the text, nobody has to save
+  them first. One picture has the width of the text, several are tiles in two
+  columns. Of a PDF or a text file the first page shows, a button shows the
+  others, 20 at most. A click opens the large view with "Save".
+- Other files are a line with name, size and a button to save. For a program there
+  is a question first.
+- A right click on the mail offers: copy, copy all text, reply, reply all,
+  forward. On a link also open and copy, on a file open and save. In the list it
+  offers what can be done with the mail. Fields have the menu of Windows with cut,
+  copy and paste.
 - A mail from a file says so above the body. It has no archive or delete button.
 
 ## Composer
 
-Opens in the reader pane. The list stays.
+An answer is a card at the foot of the mail, where the line to answer was. The mail
+stays readable above it. The card grows from 3 to 9 lines and has To, Cc, the text
+and "Send". A button gives it the whole sheet. In a window less than 600 high it
+has the sheet from the start.
+
+A new mail or a forwarded one opens on the sheet. The list stays. No bar with a
+title, and one line that shows where the text begins.
 
 ```
-|  From     me@example.com                                       [x] |
-|  To       mia@example.com                                          |
-|  Subject  Re: Studio visit on Thursday                             |
+|                                                                [x] |
+|  From     me@example.com                                           |
+|  To       mia@example.com                                      Cc  |
 |                                                                    |
+|  Re: Studio visit on Thursday                                      |
+|  ----------------------------------------------------------------  |
 |  See you at ten.                                                   |
 |                                                                    |
+|  ... Show original message                                         |
 |  [+]  [B] [I] [list] [link]                               [ Send ] |
 ```
 
+The subject is as large as in the finished mail. The message that is answered is
+not in the text field until "Show original message", but it is always sent. Only
+text that Barre put there itself is left out like this.
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
-"From" shows only with more than one address.
+"From" shows only with more than one address, and not in the card.
 
 Below To, Cc and Bcc: up to 5 people the user wrote to, name and address. Arrows
 choose, `Enter` or `Tab` takes one, `Esc` closes the list. Bold, italic, list and
@@ -68,7 +107,10 @@ a message.
 
 One question per step, centered, 400 wide.
 
-1. "Your email address" and "Continue".
+Each step has the mark, a title and, where it helps, one gray line.
+
+1. "Add your email", "Your mail goes straight from your provider to you." and
+   "Continue".
 2. By provider:
    - Gmail: "Sign in with Google". Below it, quiet: "Use an app password".
    - Outlook: "Sign in with Microsoft".
@@ -87,13 +129,15 @@ One question per step, centered, 400 wide.
      fingerprint.
 3. First account only: "Protect Barre with a passphrase". "Set passphrase" or
    "Not now".
-4. Once: "Look for new versions of Barre?". "Check for updates" or "Not now".
+4. Once: "Keep Barre up to date?". "Check for updates" or "Not now".
 5. The inbox fills while syncing.
 
 ## Settings
 
-Replaces the three panes. Sections on the left, rows on the right with the
-value on the right. Changes apply at once. Danger sits at the bottom, alone.
+Replaces list and mail. Sections on the window, the chosen one on the sheet. The
+value of a row is on the right, without lines between the rows. Two or three short
+choices lie side by side, longer ones open a menu. A gray line below the title says
+what the title cannot, for example what loading images tells the sender. Changes apply at once. Danger sits at the bottom, alone.
 Defaults are the safe choice.
 
 | Section | Rows (default) |
@@ -110,11 +154,12 @@ Defaults are the safe choice.
 ## Command search
 
 `Ctrl K`. One field, results below: mail, people, folders, links of the open
-message, actions. 560 wide, centered, no tabs.
+message, actions. 560 wide, centered, no tabs. Folders show once something is
+typed.
 
 ## Lock screen
 
-Mark, one passphrase field, "Unlock", quiet: "Forgot passphrase", which deletes
+Mark, "Barre is locked", one passphrase field, "Unlock", quiet: "Forgot passphrase", which deletes
 all data after a question. After several wrong passphrases it counts down the
 seconds until the next try. Nothing about the mail is visible.
 
@@ -125,7 +170,7 @@ seconds until the next try. Nothing about the mail is visible.
 | first sync | rows as gray bars, then real rows as they arrive |
 | empty folder | "No mail" |
 | no results | "Nothing found", "Search the server" |
-| offline | pill "Offline", actions queue |
+| offline | "Offline" beside the title of the list, actions queue |
 | sign-in expired | banner on the account, "Sign in again" |
 | certificate changed | account paused, old and new fingerprint |
 | send failed | message stays in Outbox with the reason and "Retry" |
@@ -134,40 +179,60 @@ seconds until the next try. Nothing about the mail is visible.
 
 ## Keyboard
 
-`C` write, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
+`C` new mail, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
 `J` `K` next and previous, `Shift J` `Shift K` select more, `Ctrl A` select all,
-`/` search, `Ctrl K` command search, `Ctrl Enter` send, `Ctrl B` bold and
+`/` search, `Ctrl K` command search, `Ctrl B` folders, `Ctrl Enter` send, `Ctrl B` bold and
 `Ctrl I` italic while writing, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
 
 ## Tokens
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| canvas | `#FFFFFF` | `#0A0A0A` |
-| sidebar | `#F5F5F5` | `#141414` |
-| selected | `#EBEBEB` | `#262626` |
-| hairline | `#F0F0F0` | `#222222` |
-| ink | `#121212` | `#FAFAFA` |
-| ink secondary | `#666666` | `#A3A3A3` |
-| accent | `#0A6CD6` | `#4C9BF0` |
-| on accent | `#FFFFFF` | `#0A0A0A` |
-| negative | `#D6182E` | `#FF5266` |
+| canvas, the sheet | `#FFFFFF` | `#171717` |
+| frame, the window | `#F4F4F4` | `#0C0C0C` |
+| hover | `#EDEDED` | `#1F1F1F` |
+| selected | `#E6E6E6` | `#292929` |
+| hairline | `#E6E6E6` | `#262626` |
+| ink | `#1B1B1B` | `#EEEEEE` |
+| ink secondary | `#5F5F5F` | `#9C9C9C` |
+| accent, fills only | `#0074D0` | `#0074D0` |
+| on accent | `#FFFFFF` | `#FFFFFF` |
+| link, accent as text | `#0067B8` | `#3DA5F5` |
+| danger, fills only | `#DC1F2E` | `#DC1F2E` |
+| negative, danger as text | `#CD0021` | `#FC5A5D` |
 
-Neutrals are untinted. Blue marks unread, focus and the primary action only.
+Neutrals are untinted. Blue marks unread, focus and links only. The main action is
+ink with a label in the color of the canvas, so it is black in light and white in
+dark. Fields and tracks are ink at 6 %. In a contrast theme of Windows they get an
+outline too.
 
 ## Type, shape, space
 
-- Inter, bundled as static files. 400, 500, 600.
-- List and sidebar 13, body 15 with 1.55 line height, subject 20/600.
+- Inter, bundled as static files. 400, 500, 600. Titles use Inter Display 600, the
+  cut for large text. GPUI has no letter spacing, and this cut is already tighter.
+- Lists, folders and buttons 14, small text 13, body and fields 15, body with 1.6
+  line height. Subject and page titles 28, the title of the list 20, headings 16.
 - Space: 4, 8, 12, 16, 24, 32.
-- Radius: rows 8, panels 12, dialogs 16, buttons full.
+- Rows in the list 64 high with a picture of 38, folders 34, settings 52, the line
+  for an answer 48, bars 56. The
+  sheet is 8 away from the edge of the window.
+- Radius: buttons full, folders 10, fields, mails in the list, cards and the sheet
+  12, dialogs 16.
+- Buttons are 32 high. Fields and the button below them are 44 high. The main
+  button is filled with ink, the others with gray. Icon buttons have nothing until the
+  pointer is over them.
+- Fields are filled and have no outline until they have the focus.
+- What just happened is a small dark pill at the bottom with "Undo".
+- Space separates before a line does. Lines are only in tables, in dialogs and
+  around floating menus, and one above the text of a new mail.
 - No gradients, no glass, no shadows except on floating menus.
 
 ## Icons and avatars
 
-Phosphor, regular weight, filled for the selected folder. The sidebar toggle
-gets slightly rounder corners than the stock glyph. Avatars are dithered
-patterns generated from the address. No initials.
+The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
+drawn on its grid: reply, reply all, forward, send, offline, at, spinner, expand. The mark is
+our own. Avatars are dithered patterns generated from the address. The two
+colors of a pattern are close, so that a full list stays calm. No initials.
 
 ## Motion
 

@@ -4,17 +4,19 @@ use gpui::{App, Pixels, Window, px};
 
 use crate::theme::ActiveLook;
 
-const LIST: f32 = 360.0;
-/// The sidebar with its names, and with icons only.
-const SIDEBAR: [f32; 2] = [220.0, 48.0];
+/// The icons at the left edge.
+pub const RAIL: f32 = 52.0;
+const LIST: f32 = 352.0;
+/// The room around the sheet that the mail lies on.
+pub const GAP: f32 = 8.0;
+/// The line above the list and the message.
+pub const BAR: f32 = 56.0;
 /// Sender, address and the whole date side by side.
 const WIDE_READER: f32 = 480.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Panes {
-    /// Sidebar, list and reader.
-    Three,
-    /// List and reader. The sidebar is collapsed.
+    /// List and reader.
     Two,
     /// List and reader take turns.
     One,
@@ -41,9 +43,7 @@ fn growth(cx: &App) -> f32 {
 
 /// For text of the normal size.
 fn panes_for(width: f32) -> Panes {
-    if width >= 1000.0 {
-        Panes::Three
-    } else if width >= 720.0 {
+    if width >= 760.0 {
         Panes::Two
     } else {
         Panes::One
@@ -52,9 +52,8 @@ fn panes_for(width: f32) -> Panes {
 
 fn reader_width(width: f32) -> f32 {
     match panes_for(width) {
-        Panes::Three => width - LIST - SIDEBAR[0],
-        Panes::Two => width - LIST - SIDEBAR[1],
-        Panes::One => width,
+        Panes::Two => width - RAIL - LIST - GAP,
+        Panes::One => width - 2.0 * GAP,
     }
 }
 
@@ -64,17 +63,16 @@ mod tests {
 
     #[test]
     fn panes_follow_the_window_width() {
-        assert_eq!(panes_for(1000.0), Panes::Three);
-        assert_eq!(panes_for(999.0), Panes::Two);
-        assert_eq!(panes_for(720.0), Panes::Two);
-        assert_eq!(panes_for(719.0), Panes::One);
+        assert_eq!(panes_for(760.0), Panes::Two);
+        assert_eq!(panes_for(759.0), Panes::One);
     }
 
     #[test]
     fn the_reader_is_wider_alone_than_beside_a_list() {
         assert!(reader_width(1200.0) >= WIDE_READER);
-        assert!(reader_width(1000.0) < WIDE_READER);
-        assert!(reader_width(720.0) < WIDE_READER);
-        assert!(reader_width(700.0) >= WIDE_READER);
+        assert!(reader_width(860.0) < WIDE_READER);
+        assert!(reader_width(760.0) < WIDE_READER);
+        assert!(reader_width(740.0) >= WIDE_READER);
+        assert!(reader_width(480.0) < WIDE_READER);
     }
 }

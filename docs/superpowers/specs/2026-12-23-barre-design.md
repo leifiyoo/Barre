@@ -33,7 +33,7 @@ looks like a generic component demo.
 | Settings | see `docs/design.md` |
 | Keyboard | every action, plus a command search |
 
-**Later:** PGP and a sandboxed "Show original" view (1.1), JMAP, macOS and
+**Later:** PGP (1.1), JMAP, macOS and
 Linux, filters, snooze.
 
 **Never or not planned:** calendar, contacts sync, POP3, Exchange (EWS),
@@ -124,7 +124,10 @@ GPUI cannot render HTML.
 2. A sandboxed WebView2 for every HTML mail. Looks like the original, brings a
    browser engine into the reading path.
 3. **Native first, "Show original" later** in a locked-down WebView2 (no
-   scripts, no network). **Picked.** Version 1 ships part 1.
+   scripts, no network). Version 1 shipped part 1.
+
+Since 24 December 2026 designed mails are drawn in the sandbox instead, see
+`2026-12-24-clean-look-design.md`.
 
 ### Components
 

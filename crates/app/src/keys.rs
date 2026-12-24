@@ -28,7 +28,7 @@ actions!(
         ToggleFlag,
         ToggleRead,
         Spam,
-        ToggleSidebar,
+        ShowFolders,
         Bold,
         Italic,
     ]
@@ -40,7 +40,7 @@ const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
 pub const SHORTCUTS: [(&str, &str); 23] = [
-    ("Write", "C"),
+    ("New mail", "C"),
     ("Reply", "R"),
     ("Reply all", "A"),
     ("Forward", "F"),
@@ -59,7 +59,7 @@ pub const SHORTCUTS: [(&str, &str); 23] = [
     ("Send", "Ctrl Enter"),
     ("Bold, while writing", "Ctrl B"),
     ("Italic, while writing", "Ctrl I"),
-    ("Show or hide the sidebar", "Ctrl B"),
+    ("Folders", "Ctrl B"),
     ("Settings", "Ctrl ,"),
     ("Lock", "Ctrl L"),
     ("Close", "Esc"),
@@ -105,7 +105,7 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("ctrl-k", SearchAll, Some("Barre")),
         KeyBinding::new("ctrl-,", OpenSettings, Some("Barre")),
         KeyBinding::new("ctrl-l", Lock, Some("Barre")),
-        KeyBinding::new("ctrl-b", ToggleSidebar, Some("Mail")),
+        KeyBinding::new("ctrl-b", ShowFolders, Some("Mail")),
         KeyBinding::new("ctrl-enter", Send, Some("Composer")),
         KeyBinding::new("ctrl-b", Bold, Some("MailText")),
         KeyBinding::new("ctrl-i", Italic, Some("MailText")),
