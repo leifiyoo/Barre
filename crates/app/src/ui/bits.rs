@@ -1,14 +1,22 @@
-use gpui::{ElementId, Rems, SharedString, Styled, px, rems};
+use gpui::{
+    App, Div, ElementId, Entity, FontWeight, ParentElement, Pixels, Rems, SharedString, Styled,
+    div, px, relative, rems,
+};
 use gpui_component::button::{Button, ButtonVariants};
+use gpui_component::input::{Input, InputState};
 use gpui_component::{Icon, Sizable};
 
-use crate::theme::IconName;
+use crate::theme::{ActiveLook, IconName, fonts};
 
-/// Every button is 28 high at normal text size.
-const HEIGHT: Rems = rems(28.0 / 16.0);
+/// Every button is 32 high at normal text size.
+const HEIGHT: Rems = rems(2.0);
 /// A text field.
-const FIELD: Rems = rems(2.0);
-const TEXT: Rems = rems(13.0 / 16.0);
+const FIELD: Rems = rems(44.0 / 16.0);
+/// Round ends, whatever the height.
+const ROUND: Pixels = px(999.0);
+/// In fields and the button below them.
+const LARGE: Rems = rems(15.0 / 16.0);
+const TEXT: Rems = rems(14.0 / 16.0);
 
 /// A button with an icon only. `name` is its tooltip and what a screen reader
 /// says.
@@ -24,6 +32,7 @@ pub fn icon_button(
         .accessibility_label(name.clone())
         .tooltip(name)
         .size(HEIGHT)
+        .rounded(ROUND)
 }
 
 /// The one main action of a screen.
@@ -32,13 +41,41 @@ pub fn primary_button(id: impl Into<ElementId>, label: impl Into<SharedString>) 
         .primary()
         .label(label)
         .h(HEIGHT)
-        .px_3()
+        .px_4()
+        .rounded(ROUND)
         .text_size(TEXT)
 }
 
 /// The main action below a field, as wide and as high as the field.
 pub fn wide_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Button {
-    primary_button(id, label).w_full().h(FIELD)
+    primary_button(id, label).w_full().h(FIELD).text_size(LARGE)
+}
+
+/// An action that steps back behind the others: only its words.
+pub fn quiet_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Button {
+    plain_button(id, label).ghost()
+}
+
+/// Filled, without an outline until it has the focus.
+pub fn field(state: &Entity<InputState>, name: impl Into<SharedString>, cx: &App) -> Input {
+    let look = cx.look();
+    let input = Input::new(state).aria_label(name);
+    // `Input` has a method of the same name that is only for several lines.
+    Styled::h(input, FIELD)
+        .px_4()
+        .text_size(LARGE)
+        .border_color(look.edge())
+        .bg(look.fill())
+}
+
+/// The title of a page, in the cut of the font for large text.
+pub fn title(text: impl Into<SharedString>, size: Pixels) -> Div {
+    div()
+        .font_family(fonts::DISPLAY)
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_size(size)
+        .line_height(relative(1.2))
+        .child(text.into())
 }
 
 /// Every other action with a word on it. Filled, never outlined.
@@ -48,7 +85,8 @@ pub fn plain_button(id: impl Into<ElementId>, label: impl Into<SharedString>) ->
         .border_0()
         .label(label)
         .h(HEIGHT)
-        .px_2p5()
+        .px_3p5()
+        .rounded(ROUND)
         .text_size(TEXT)
 }
 

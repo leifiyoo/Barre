@@ -4,12 +4,12 @@ use gpui::{
     AppContext, Context, Entity, EventEmitter, InteractiveElement, IntoElement, ParentElement,
     Render, Role, StatefulInteractiveElement, Styled, Subscription, Window, div,
 };
-use gpui_component::input::{Input, InputEvent, InputState};
+use gpui_component::input::{InputEvent, InputState};
 use gpui_component::v_flex;
 
 use crate::model::Model;
 use crate::theme::ActiveLook;
-use crate::ui::wide_button;
+use crate::ui::{field, wide_button};
 
 /// Short ones are guessed from a stolen file within days, even with Argon2.
 const SHORTEST: usize = 8;
@@ -102,8 +102,8 @@ impl Render for PassphraseForm {
             .w_full()
             .gap_3()
             .text_size(look.text())
-            .child(Input::new(&self.first).aria_label("Passphrase"))
-            .child(Input::new(&self.again).aria_label("Repeat the passphrase"))
+            .child(field(&self.first, "Passphrase", cx))
+            .child(field(&self.again, "Repeat the passphrase", cx))
             .children(error)
             .child(
                 div().text_color(look.ink_secondary).child(

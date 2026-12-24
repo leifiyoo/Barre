@@ -1,31 +1,37 @@
 //! What each step shows.
 
 use barre_core::providers::Provider;
-use gpui::{AnyElement, Context, IntoElement, Styled, px};
-use gpui_component::button::{Button, ButtonVariants};
-use gpui_component::input::Input;
-use gpui_component::{Icon, Sizable};
+use gpui::{AnyElement, Context, IntoElement, Styled};
+use gpui_component::Icon;
+use gpui_component::button::Button;
 
 use super::{Setup, Step};
 use crate::reader::open_link;
 use crate::settings::quiet;
 use crate::theme::IconName;
-use crate::ui::wide_button;
+use crate::ui::{field, quiet_button, wide_button};
 
 impl Setup {
     /// The title of the step and what is below it.
-    pub(super) fn parts(&self, cx: &mut Context<Self>) -> (String, Vec<AnyElement>) {
+    pub(super) fn parts(
+        &self,
+        cx: &mut Context<Self>,
+    ) -> (String, Option<&'static str>, Vec<AnyElement>) {
         match &self.step {
             Step::Address => {
-                let field = Input::new(&self.address).aria_label("Your email address");
+                let field = field(&self.address, "Your email address", cx);
                 let next = wide_button("continue", "Continue")
                     .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)));
                 let parts = vec![field.into_any_element(), next.into_any_element()];
-                ("Your email address".to_owned(), parts)
+                (
+                    "Add your email".to_owned(),
+                    Some("Your mail goes straight from your provider to you."),
+                    parts,
+                )
             }
             Step::SignIn => {
                 let title = self.address.read(cx).value().trim().to_owned();
-                (title, self.sign_in_step(cx))
+                (title, None, self.sign_in_step(cx))
             }
             Step::Updates => {
                 let yes = wide_button("check-updates", "Check for updates")
@@ -33,23 +39,23 @@ impl Setup {
                 let no = Self::quiet_button("no-updates", "Not now")
                     .on_click(cx.listener(|this, _, _, cx| this.check_updates(false, cx)));
                 let parts = vec![yes.into_any_element(), no.into_any_element()];
-                ("Look for new versions of Barre?".to_owned(), parts)
+                (
+                    "Keep Barre up to date?".to_owned(),
+                    Some("Barre can look for new versions. You decide when to install one."),
+                    parts,
+                )
             }
             Step::Passphrase(form) => {
                 let later = Self::quiet_button("not-now", "Not now")
                     .on_click(cx.listener(|this, _, _, cx| this.after_passphrase(cx)));
                 let parts = vec![form.clone().into_any_element(), later.into_any_element()];
-                ("Protect Barre with a passphrase".to_owned(), parts)
+                ("Protect Barre with a passphrase".to_owned(), None, parts)
             }
         }
     }
 
     pub(super) fn quiet_button(id: &'static str, label: &'static str) -> Button {
-        Button::new(id)
-            .ghost()
-            .small()
-            .label(label)
-            .rounded(px(999.0))
+        quiet_button(id, label)
     }
 
     fn sign_in_step(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -66,9 +72,7 @@ impl Setup {
             .into_any_element();
         let page = self.provider.app_password_page();
         let name = self.password_name();
-        let field = Input::new(&self.password)
-            .aria_label(name)
-            .into_any_element();
+        let field = field(&self.password, name, cx).into_any_element();
         let mut parts = vec![field];
         parts.extend(self.servers.clone().map(IntoElement::into_any_element));
         parts.push(main);

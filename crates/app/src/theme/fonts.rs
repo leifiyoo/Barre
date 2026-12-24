@@ -4,13 +4,16 @@ use gpui::App;
 
 /// The family name inside the bundled files.
 pub const FAMILY: &str = "Inter";
+/// The cut of Inter for large text: narrower, with finer details.
+pub const DISPLAY: &str = "Inter Display";
 
 /// One file per weight. GPUI 0.3 does not find the variable font on Windows:
 /// DirectWrite matches it by weight, and GPUI asks for the plain family.
-const FILES: [&[u8]; 5] = [
+const FILES: [&[u8]; 6] = [
     include_bytes!("../../assets/fonts/Inter-Regular.ttf"),
     include_bytes!("../../assets/fonts/Inter-Medium.ttf"),
     include_bytes!("../../assets/fonts/Inter-SemiBold.ttf"),
+    include_bytes!("../../assets/fonts/InterDisplay-SemiBold.ttf"),
     include_bytes!("../../assets/fonts/Inter-Italic.ttf"),
     include_bytes!("../../assets/fonts/Inter-SemiBoldItalic.ttf"),
 ];

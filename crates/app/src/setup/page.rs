@@ -2,20 +2,20 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Context, FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render,
-    Role, StatefulInteractiveElement, Styled, Window, div,
+    Context, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Role,
+    StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::{Icon, h_flex, v_flex};
 
 use super::{Setup, Step};
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::icon_button;
+use crate::ui::{icon_button, title};
 
 impl Render for Setup {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
-        let (title, parts) = self.parts(cx);
+        let (name, about, parts) = self.parts(cx);
         let can_go_back = match self.step {
             Step::Address => self.can_leave,
             Step::SignIn => true,
@@ -67,17 +67,26 @@ impl Render for Setup {
                             .items_center()
                             .child(
                                 Icon::new(IconName::Mark)
-                                    .size(look.size(26.0))
+                                    .size(look.size(32.0))
                                     .text_color(look.ink),
                             )
                             .child(
-                                div()
-                                    .max_w_full()
-                                    .pb_3()
-                                    .truncate()
-                                    .text_size(look.size(20.0))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child(title),
+                                v_flex()
+                                    .w_full()
+                                    .items_center()
+                                    .text_center()
+                                    .pt_2()
+                                    .pb_4()
+                                    .gap_2()
+                                    .child(
+                                        title(name, look.text_title()).max_w_full().line_clamp(2),
+                                    )
+                                    .children(about.map(|about| {
+                                        div()
+                                            .text_size(look.text_body())
+                                            .text_color(look.ink_secondary)
+                                            .child(about)
+                                    })),
                             )
                             .children(parts)
                             .children(error),

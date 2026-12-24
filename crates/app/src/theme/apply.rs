@@ -67,22 +67,36 @@ impl Look {
 
     /// Lists and the sidebar.
     pub fn text(&self) -> Pixels {
-        self.size(13.0)
+        self.size(14.0)
     }
 
     /// Times, counts and other words beside the main ones.
     pub fn text_small(&self) -> Pixels {
-        self.size(12.0)
+        self.size(13.0)
     }
 
     /// The body of a message.
     pub fn text_body(&self) -> Pixels {
-        self.size(14.0)
+        self.size(15.0)
     }
 
     /// The subject above a message.
     pub fn text_title(&self) -> Pixels {
-        self.size(24.0)
+        self.size(28.0)
+    }
+
+    /// Behind fields and tracks. A tint, so that it works on the window and a sheet.
+    pub fn fill(&self) -> Hsla {
+        self.ink.opacity(0.06)
+    }
+
+    /// Around a field or a chosen part. Nothing, except in the contrast themes of
+    /// Windows, where a tint is hard to see and lines have the color of text.
+    pub fn edge(&self) -> Hsla {
+        match self.hairline == self.ink {
+            true => self.ink,
+            false => self.ink.opacity(0.0),
+        }
     }
 }
 
@@ -138,7 +152,7 @@ fn paint(theme: &mut Theme, look: &Look) {
     theme.font_family = fonts::FAMILY.into();
     // Components size their text and padding from this one.
     theme.font_size = look.size(16.0);
-    theme.radius = px(8.0);
+    theme.radius = px(12.0);
     theme.radius_lg = px(16.0);
     theme.shadow = false;
 
@@ -166,6 +180,7 @@ fn paint(theme: &mut Theme, look: &Look) {
     colors.progress_bar = look.accent;
     colors.overlay = gpui::black().opacity(0.3);
 
+    // The main action is ink. Blue stays free for what is unread, links and focus.
     for (rest, hover, active) in [
         (
             &mut colors.primary,
@@ -178,17 +193,17 @@ fn paint(theme: &mut Theme, look: &Look) {
             &mut colors.button_primary_active,
         ),
     ] {
-        *rest = look.accent;
-        *hover = look.accent.opacity(0.9);
-        *active = look.accent.opacity(0.8);
+        *rest = look.ink;
+        *hover = look.ink.opacity(0.86);
+        *active = look.ink.opacity(0.74);
     }
     // A tint, so that the same button works on the window, a sheet and a notice.
     colors.button = look.ink.opacity(0.06);
     colors.button_hover = look.ink.opacity(0.09);
     colors.button_active = look.ink.opacity(0.12);
     colors.button_foreground = look.ink;
-    colors.primary_foreground = look.on_accent;
-    colors.button_primary_foreground = look.on_accent;
+    colors.primary_foreground = look.canvas;
+    colors.button_primary_foreground = look.canvas;
     for (rest, hover, active) in [
         (
             &mut colors.secondary,
@@ -236,7 +251,8 @@ fn paint(theme: &mut Theme, look: &Look) {
     colors.list_active = look.selected;
     colors.list_active_border = clear;
     colors.switch = look.ink_secondary.opacity(0.45);
-    colors.switch_thumb = gpui::white();
+    // Seen on the gray track and on the one in ink.
+    colors.switch_thumb = look.canvas;
     colors.scrollbar = clear;
     colors.scrollbar_thumb = look.ink_secondary.opacity(0.4);
     colors.scrollbar_thumb_hover = look.ink_secondary.opacity(0.7);
@@ -276,8 +292,22 @@ mod tests {
                 let on_danger = rgb(colors.on_accent).into();
                 assert_eq!(cx.theme().button_danger_foreground, on_danger);
                 assert_eq!(cx.theme().font_family, fonts::FAMILY);
+                // A knob in the color of its track cannot be seen.
+                assert_ne!(cx.theme().switch_thumb, cx.theme().primary);
+                assert_eq!(cx.look().edge().a, 0.0);
             }
         });
+    }
+
+    #[test]
+    fn fields_have_an_outline_in_a_contrast_theme() {
+        let colors = contrast_palette(barre_platform::contrast::ContrastColors {
+            window: 0x000000,
+            text: 0xFFFFFF,
+            link: 0xFFFF00,
+        });
+        let look = Look::new(colors, &Settings::default(), 1.0);
+        assert_eq!(look.edge(), look.ink);
     }
 
     #[test]
@@ -288,11 +318,11 @@ mod tests {
                 .text_body()
                 .as_f32()
         };
-        assert_eq!(body(&settings, 1.0), 14.0);
+        assert_eq!(body(&settings, 1.0), 15.0);
         settings.text_size = TextSize::Large;
-        assert_eq!(body(&settings, 1.0), 16.0);
-        assert_eq!(body(&settings, 1.2), 19.0);
-        assert_eq!(body(&settings, 9.0), 22.0);
+        assert_eq!(body(&settings, 1.0), 17.0);
+        assert_eq!(body(&settings, 1.2), 21.0);
+        assert_eq!(body(&settings, 9.0), 24.0);
     }
 
     #[gpui::test]
