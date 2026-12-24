@@ -7,7 +7,8 @@ use barre_core::protocol::View;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Action, App, Div, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
-    SharedString, Stateful, StatefulInteractiveElement, Styled, Window, div, px,
+    SharedString, Stateful, StatefulInteractiveElement, Styled, Transformation, Window, div, px,
+    size,
 };
 use gpui_component::tooltip::Tooltip;
 use gpui_component::{Icon, h_flex, v_flex};
@@ -44,16 +45,18 @@ pub fn rail(
         (View::AllSent, "Sent", IconName::Sent, 0),
         (View::AllArchived, "Archive", IconName::Archive, 0),
     ];
-    let chosen = places.iter().position(|(view, ..)| data.view == *view);
+    let view_now = data.view.clone();
+    let chosen = places.iter().position(|(view, ..)| view_now == *view);
     let views = places.map(|(view, name, icon, unread)| {
-        let active = data.view == view;
+        let active = view_now == view;
         let count = unread_label(unread);
         let spoken = match &count {
             Some(count) => format!("{name}, {count} unread"),
             None => name.to_owned(),
         };
         let go = go.clone();
-        place(name, icon, name, named, cx)
+        let pop = motion::pop((name, 3_usize), active, window, cx);
+        place_with(name, icon, name, named, pop, cx)
             .aria_label(spoken)
             .aria_selected(active)
             .when(active, |item| {
@@ -154,6 +157,17 @@ pub fn place(
     named: bool,
     cx: &App,
 ) -> Stateful<Div> {
+    place_with(id, icon, name, named, 1.0, cx)
+}
+
+fn place_with(
+    id: &'static str,
+    icon: IconName,
+    name: impl Into<SharedString>,
+    named: bool,
+    pop: f32,
+    cx: &App,
+) -> Stateful<Div> {
     let look = *cx.look();
     let name = name.into();
     by_keyboard(h_flex().id(id), &look)
@@ -176,7 +190,12 @@ pub fn place(
                     .tooltip(move |window, cx| Tooltip::new(name.clone()).build(window, cx))
             }
         })
-        .child(Icon::new(icon).size(look.size(18.0)).flex_none())
+        .child(
+            Icon::new(icon)
+                .size(look.size(18.0))
+                .flex_none()
+                .transform(Transformation::scale(size(pop, pop))),
+        )
         .when(named, |item| {
             item.child(div().flex_1().min_w_0().truncate().child(name))
         })
