@@ -4,7 +4,10 @@ use secrecy::ExposeSecret;
 use super::adding::new;
 use super::outbox::mail;
 use super::*;
+use crate::engine::tokens::SignIn;
 use crate::protocol::{NewAccount, Service, Ticket};
+use crate::store::{DbKey, MailFiles};
+use crate::sync::Vault;
 
 fn visitor(address: &str, service: Service) -> NewAccount {
     NewAccount {
@@ -291,6 +294,63 @@ fn a_mail_is_sent_once_even_if_the_token_ended() {
     std::thread::sleep(Duration::from_millis(100));
     assert_eq!(setup.sent().len(), 1);
     assert_eq!(setup.to.outbox.lock().unwrap().users, ["me@example.com"]);
+    assert_eq!(setup.renewed(), ["refresh-0", "refresh-1"]);
+}
+
+#[test]
+fn a_mail_waits_for_a_sign_in_that_ended() {
+    let setup = Setup::signed_in(0);
+    let run = setup.ready();
+    setup.until("signed in", |setup| {
+        setup.to.open.load(Ordering::SeqCst) == 2
+    });
+    {
+        let mut page = setup.to.page.lock().unwrap();
+        page.ended = vec!["access-1".into()];
+        page.refuse = Some(OAuthError::Expired);
+    }
+    run.engine.send(Command::Send(Ticket(1), mail("Lunch")));
+    let account = run.state(|state| *state == AccountState::SignInExpired);
+    assert!(setup.sent().is_empty());
+    assert_eq!(setup.store().failures().unwrap(), []);
+    setup.to.page.lock().unwrap().refuse = None;
+    run.engine.send(Command::SignIn(
+        account.id,
+        NewLogin::Browser(Service::Google),
+    ));
+    setup.until("sent", |setup| !setup.sent().is_empty());
+    assert_eq!(setup.sent().len(), 1);
+}
+
+#[test]
+fn a_service_that_does_not_know_barre_is_named_once() {
+    for refusal in [OAuthError::NotOffered, OAuthError::Refused] {
+        let setup = Setup::signed_in(1);
+        setup.to.page.lock().unwrap().refuse = Some(refusal);
+        let run = setup.start();
+        assert_eq!(run.error(), refusal.to_string());
+        drop(run);
+        assert!(setup.kept().is_some());
+    }
+}
+
+#[tokio::test]
+async fn two_connections_ask_for_one_token() {
+    let setup = Setup::signed_in(0);
+    let store = setup.store();
+    let id = store.accounts().unwrap()[0].id;
+    let login = store.login(id).unwrap().unwrap();
+    let folder = setup.dir.path().join("files");
+    let files = MailFiles::new(folder, &DbKey::from_bytes(&[1; 32])).unwrap();
+    let vault = Arc::new(Vault::new(store, files, Arc::new(Plain::default())));
+    let sign_in = SignIn::new(id, login, vault, setup.to.clone());
+    let at = crate::providers::servers_of(Service::Google, "me@example.com").imap;
+    let (one, two) = tokio::join!(sign_in.login(&at), sign_in.login(&at));
+    let (one, two) = (one.unwrap(), two.unwrap());
+    assert_eq!(setup.renewed(), ["refresh-0"]);
+    // Both servers refuse the same token at the same time.
+    let (one, two) = tokio::join!(sign_in.another(&at, &one), sign_in.another(&at, &two));
+    assert!(one.unwrap().is_some() && two.unwrap().is_some());
     assert_eq!(setup.renewed(), ["refresh-0", "refresh-1"]);
 }
 
