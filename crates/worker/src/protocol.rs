@@ -2,7 +2,7 @@ use std::io::{self, Read, Write};
 
 use std::collections::HashMap;
 
-use barre_mime::{Bitmap, ImageError, Message, Page, ParseError, ParseOptions};
+use barre_mime::{Bitmap, ImageError, Message, Page, ParseError, ParseOptions, Sheet};
 use barre_page::{Look, PageError};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -34,6 +34,13 @@ pub enum Request {
         pictures: HashMap<String, ByteBuf>,
         look: Look,
     },
+    /// One page of a PDF or a text.
+    Document {
+        #[serde(with = "serde_bytes")]
+        file: Vec<u8>,
+        number: u32,
+        look: Look,
+    },
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
@@ -45,6 +52,7 @@ pub enum Response {
     ImageFailed(ImageError),
     Page(Box<Page>),
     PageFailed(PageError),
+    Sheet(Sheet),
 }
 
 #[derive(Debug, Error)]

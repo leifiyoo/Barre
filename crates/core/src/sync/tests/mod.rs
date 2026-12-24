@@ -8,7 +8,7 @@ mod search;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use barre_mime::{Bitmap, Message, Page, ParseOptions, parse};
+use barre_mime::{Bitmap, Message, Page, ParseOptions, Sheet, parse};
 use barre_net::Flags;
 use barre_worker::Look;
 use tempfile::TempDir;
@@ -55,6 +55,10 @@ impl Reader for Plain {
 
     fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError> {
         Ok(barre_page::draw(&html, pictures, look)?)
+    }
+
+    fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError> {
+        Ok(barre_page::document(file, number, look)?)
     }
 }
 

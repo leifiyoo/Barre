@@ -1,4 +1,4 @@
-use barre_mime::{Bitmap, Message, Page, ParseOptions};
+use barre_mime::{Bitmap, Message, Page, ParseOptions, Sheet};
 use barre_worker::Look;
 
 use super::*;
@@ -93,6 +93,10 @@ impl Reader for Slow {
 
     fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError> {
         Plain::default().draw(html, pictures, look)
+    }
+
+    fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError> {
+        Plain::default().document(file, number, look)
     }
 }
 

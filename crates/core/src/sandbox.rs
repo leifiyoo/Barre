@@ -9,7 +9,7 @@ use std::thread;
 use std::time::Duration;
 
 use barre_mime::{
-    Bitmap, ImageError, Message, Page, PageLink, ParseError, ParseOptions, Risk, name_risk,
+    Bitmap, ImageError, Message, Page, PageLink, ParseError, ParseOptions, Risk, Sheet, name_risk,
     safe_file_name,
 };
 use barre_platform::sandbox::{Pipes, Sandboxed};
@@ -99,6 +99,14 @@ impl Worker {
         }
     }
 
+    /// Page `number` of a PDF or a text, counted from 0.
+    pub fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError> {
+        match self.ask(Request::Document { file, number, look })? {
+            Response::Sheet(sheet) if is_whole(&sheet.bitmap) && number < sheet.pages => Ok(sheet),
+            other => Err(refusal(other)),
+        }
+    }
+
     fn ask(&self, request: Request) -> Result<Response, WorkerError> {
         let refused = |error: String| WorkerError::Start(error);
         // Dropping it ends the process, whatever happens below.
@@ -129,6 +137,7 @@ pub trait Reader: Send + Sync {
     fn attachment(&self, raw: Vec<u8>, part: u32) -> Result<Vec<u8>, WorkerError>;
     fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError>;
     fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError>;
+    fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError>;
 }
 
 impl Reader for Worker {
@@ -146,6 +155,10 @@ impl Reader for Worker {
 
     fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError> {
         self.draw(html, pictures, look)
+    }
+
+    fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError> {
+        self.document(file, number, look)
     }
 }
 

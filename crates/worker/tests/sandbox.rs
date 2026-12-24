@@ -15,7 +15,7 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 use std::{env, fs, panic, thread};
 
-use barre_core::mime::{Bitmap, Block, ImageError, Message, Page, ParseError, ParseOptions};
+use barre_core::mime::{Bitmap, Block, ImageError, Message, Page, ParseError, ParseOptions, Sheet};
 use barre_core::sandbox::{Worker, WorkerError};
 use barre_worker::{LARGEST_FRAME, Look, PageError, Request, Response, read, write};
 use keyring::v1::Entry;
@@ -116,6 +116,10 @@ fn a_bad_worker_is_replaced(me: &Worker) {
         let page = me.draw(bad.into(), HashMap::new(), LOOK);
         assert!(matches!(page, Err(WorkerError::Crashed)), "{bad}");
     }
+    for bad in ["no pages", "lie"] {
+        let sheet = me.document(bad.into(), 0, LOOK);
+        assert!(matches!(sheet, Err(WorkerError::Crashed)), "{bad}");
+    }
     let missing = Worker::new(PathBuf::from(r"C:\nothing\here.exe"));
     let missing = missing.image(Vec::new());
     assert!(matches!(missing, Err(WorkerError::Start(_))));
@@ -198,6 +202,10 @@ fn the_real_worker_reads_mail() {
         picture,
         Err(WorkerError::Image(ImageError::Unknown))
     ));
+    let sheet = worker.document(b"Hello".to_vec(), 0, LOOK).unwrap();
+    assert_eq!(sheet.pages, 1);
+    let broken = worker.document(b"%PDF-1.4 broken".to_vec(), 0, LOOK);
+    assert!(matches!(broken, Err(WorkerError::Page(PageError::Damaged))));
     // More than a pipe holds at once.
     let mut large = b"Content-Type: application/pdf\r\n\r\n".to_vec();
     large.resize(20 * 1024 * 1024, b'x');
@@ -216,6 +224,7 @@ fn act() {
             Request::Attachment { raw, .. } | Request::Image(raw) => String::from_utf8_lossy(raw),
             Request::Parse { raw, .. } => String::from_utf8_lossy(raw),
             Request::Draw { html, .. } => html.as_str().into(),
+            Request::Document { file, .. } => String::from_utf8_lossy(file),
         };
         let answer = match &*what {
             "count" => Response::File(vec![count]),
@@ -258,6 +267,14 @@ fn act() {
                 links: Vec::new(),
                 missing: Vec::new(),
             })),
+            "no pages" => Response::Sheet(Sheet {
+                bitmap: Bitmap {
+                    width: 1,
+                    height: 1,
+                    rgba: vec![0; 4],
+                },
+                pages: 0,
+            }),
             "lie" | "other" => Response::Bitmap(Bitmap {
                 width: 1_000,
                 height: 1_000,
