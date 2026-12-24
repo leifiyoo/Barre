@@ -233,6 +233,7 @@ impl SettingsPane {
             Section::Privacy => {
                 parts.push(page::rows(rows::PRIVACY, model, cx));
                 parts.push(lists::trusted_senders(model, cx));
+                parts.push(lists::blocked_senders(model, cx));
             }
             Section::Security => {
                 parts.push(lists::app_lock(model, cx));

@@ -175,6 +175,9 @@ impl World {
             Command::Trust(address) => {
                 self.settings.trusted_senders.push(address);
                 self.emit(Event::Settings(Box::new(self.settings.clone())));
+                if let Some(id) = self.open {
+                    self.open(id);
+                }
             }
             Command::DeleteAllData => {
                 self.accounts.clear();
@@ -192,13 +195,15 @@ impl World {
                     .filter(|(_, mail)| sender(&mail.message).1 == address)
                     .map(|(id, _)| *id)
                     .collect();
+                self.settings.blocked_senders.push(address);
+                self.emit(Event::Settings(Box::new(self.settings.clone())));
                 self.relocate_to(&from, "Sender blocked", Role::Spam);
             }
             // Nothing to talk to and nothing to write in the demo.
-            Command::Unsubscribe(_)
-            | Command::StopAdding
-            | Command::Sync(_)
-            | Command::SaveAttachment { .. } => {}
+            Command::Unsubscribe(_) => {
+                self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
+            }
+            Command::StopAdding | Command::Sync(_) | Command::SaveAttachment { .. } => {}
         }
     }
 

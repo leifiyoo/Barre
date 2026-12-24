@@ -1,4 +1,4 @@
-use barre_core::mime::{Address, Unsubscribe};
+use barre_core::mime::{Address, Link, Unsubscribe};
 use barre_core::protocol::{Command, Opened};
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -9,7 +9,7 @@ use gpui_component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_component::{Icon, Sizable, h_flex, v_flex};
 use jiff::tz::TimeZone;
 
-use super::ReaderPane;
+use super::{ReaderPane, click_link};
 use crate::keys;
 use crate::layout::{Panes, panes_for};
 use crate::list::{long_date, now, one_line, short_date};
@@ -27,6 +27,16 @@ fn names(people: &[Address]) -> String {
         names.push(format!("{} more", people.len() - 5));
     }
     names.join(", ")
+}
+
+/// The page of a mailing list as a link. It was checked when the mail was read.
+fn page(url: &str) -> Link {
+    let host = url.split("://").nth(1).unwrap_or(url);
+    Link {
+        url: url.into(),
+        host: host.split(['/', '?', '#']).next().unwrap_or(host).into(),
+        warning: None,
+    }
 }
 
 impl ReaderPane {
@@ -129,8 +139,17 @@ impl ReaderPane {
                         Unsubscribe::Page(_) => "Unsubscribe on the web",
                         _ => "Unsubscribe",
                     };
-                    menu = menu
-                        .item(PopupMenuItem::new(label).on_click(send(Command::Unsubscribe(id))));
+                    let item = PopupMenuItem::new(label);
+                    menu = menu.item(match list {
+                        Unsubscribe::Page(url) => {
+                            let (model, link) = (model.clone(), page(url));
+                            item.on_click(move |_, window, cx| {
+                                let setting = model.read(cx).settings.confirm_links;
+                                click_link(&link, setting, window, cx);
+                            })
+                        }
+                        _ => item.on_click(send(Command::Unsubscribe(id))),
+                    });
                 }
                 if let Some(sender) = sender.clone() {
                     if !known {
