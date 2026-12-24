@@ -7,11 +7,14 @@ mod conversation;
 mod header;
 mod leaving;
 mod links;
+mod page;
+#[cfg(test)]
+mod page_tests;
 mod spans;
 #[cfg(test)]
 mod tests;
 
-use barre_core::protocol::{Flag, MessageId};
+use barre_core::protocol::{Flag, MessageId, PageSize};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
@@ -37,6 +40,8 @@ pub struct ReaderPane {
     scroll: ScrollHandle,
     /// The message the pane showed last, to notice a new one.
     shown: Option<MessageId>,
+    /// The last size that the engine was told.
+    page_size: Option<PageSize>,
     /// All older messages of the conversation are listed.
     all_older: bool,
     /// Runs while an unread message is open. Another message replaces it.
@@ -56,6 +61,7 @@ impl ReaderPane {
             model,
             scroll: ScrollHandle::new(),
             shown: None,
+            page_size: None,
             all_older: false,
             mark_read: None,
             saving: None,
@@ -99,13 +105,29 @@ impl ReaderPane {
     fn nothing_open(&self, cx: &Context<Self>) -> AnyElement {
         let look = cx.look();
         let count = self.model.read(cx).selection.len();
-        h_flex()
+        v_flex()
             .size_full()
-            .justify_center()
-            .text_size(look.text())
-            .text_color(look.ink_secondary)
-            .when(count > 1, |pane| pane.child(format!("{count} selected")))
+            .child(self.room(cx))
+            .child(
+                h_flex()
+                    .flex_1()
+                    .justify_center()
+                    .text_size(look.text())
+                    .text_color(look.ink_secondary)
+                    .when(count > 1, |pane| pane.child(format!("{count} selected"))),
+            )
             .into_any_element()
+    }
+
+    /// Empty, and as wide as a page.
+    fn room(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
+        h_flex().w_full().flex_none().justify_center().child(
+            div()
+                .w_full()
+                .max_w(cx.look().size(page::PAGE_WIDTH))
+                .px_6()
+                .child(self.ruler(cx)),
+        )
     }
 }
 
@@ -114,9 +136,14 @@ impl Render for ReaderPane {
         let Some(opened) = self.model.read(cx).opened.clone() else {
             return self.nothing_open(cx);
         };
+        let page = self.page(&opened, cx);
+        let width = match page {
+            Some(_) => page::PAGE_WIDTH,
+            None => TEXT_WIDTH,
+        };
         let text = v_flex()
             .w_full()
-            .max_w(cx.look().size(TEXT_WIDTH))
+            .max_w(cx.look().size(width))
             .px_6()
             .pt_3()
             .pb_8()
@@ -125,7 +152,10 @@ impl Render for ReaderPane {
             .children(self.older(cx))
             .child(self.header(&opened, window, cx))
             .children(self.banners(&opened, cx))
-            .child(self.body(&opened, window, cx))
+            .map(|text| match page {
+                Some(page) => text.child(page),
+                None => text.child(self.body(&opened, window, cx)),
+            })
             .children(self.attachments(&opened, cx))
             .child(h_flex().pt_2().child(
                 primary_button("reply", if opened.draft { "Edit" } else { "Reply" }).on_click(
@@ -137,6 +167,7 @@ impl Render for ReaderPane {
             .children(self.newer(cx));
         v_flex()
             .size_full()
+            .child(self.room(cx))
             .child(self.toolbar(&opened, window, cx))
             .child(
                 div()

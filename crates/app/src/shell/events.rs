@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use barre_core::mime::Bitmap;
+use barre_core::mime::{Bitmap, Page as Drawn};
 use barre_core::protocol::{Command, Engine, Event, Notice, UndoSend};
 use gpui::{AppContext, Context, RenderImage, Task, Window};
 use image::{Frame, RgbaImage};
@@ -10,6 +10,7 @@ use super::pages::Page;
 use crate::args::Screen;
 use crate::capture;
 use crate::keys;
+use crate::model::Sheet;
 use crate::settings::Section;
 use crate::theme;
 
@@ -24,15 +25,21 @@ impl Shell {
         cx.spawn_in(window, async move |this, cx| {
             while let Ok(event) = events.recv().await {
                 // A large picture takes a while to convert, so not here.
-                let picture = match &event {
+                let ready = match &event {
                     Event::Image(_, _, bitmap) => {
                         let bitmap = bitmap.clone();
-                        cx.background_spawn(async move { to_image(&bitmap) }).await
+                        let image = cx.background_spawn(async move { to_image(&bitmap) });
+                        image.await.map(Ready::Picture)
+                    }
+                    Event::Page(_, Some(page)) => {
+                        let page = page.clone();
+                        let sheet = cx.background_spawn(async move { to_sheet(&page) });
+                        sheet.await.map(Ready::Page)
                     }
                     _ => None,
                 };
                 let handled = this.update_in(cx, |this, window, cx| {
-                    this.take(event, picture, window, cx);
+                    this.take(event, ready, window, cx);
                 });
                 if handled.is_err() {
                     break;
@@ -44,7 +51,7 @@ impl Shell {
     pub(crate) fn take(
         &mut self,
         event: Event,
-        picture: Option<Arc<RenderImage>>,
+        ready: Option<Ready>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -99,9 +106,16 @@ impl Shell {
         self.model.update(cx, |model, cx| {
             match event {
                 Event::Image(id, key, _) => {
-                    if let Some(picture) = picture {
+                    if let Some(Ready::Picture(picture)) = ready {
                         model.add_picture(id, key, picture);
                     }
+                }
+                Event::Page(id, _) => {
+                    let sheet = match ready {
+                        Some(Ready::Page(sheet)) => Some(sheet),
+                        _ => None,
+                    };
+                    model.add_page(id, sheet);
                 }
                 event => model.apply(event),
             }
@@ -159,6 +173,43 @@ impl Shell {
     }
 }
 
+/// What a mail brought, in the form that the window paints.
+pub(crate) enum Ready {
+    Picture(Arc<RenderImage>),
+    Page(Sheet),
+}
+
+/// Lower than what every graphics card can hold.
+const TILE_ROWS: usize = 1024;
+
+/// `None` if the size does not match the pixels.
+fn to_sheet(page: &Drawn) -> Option<Sheet> {
+    let Bitmap {
+        width,
+        height,
+        rgba,
+    } = &page.bitmap;
+    let row = usize::try_from(*width).ok()?.checked_mul(4)?;
+    let whole = row.checked_mul(usize::try_from(*height).ok()?)?;
+    if whole == 0 || whole != rgba.len() {
+        return None;
+    }
+    let tiles = rgba.chunks(row * TILE_ROWS).map(|part| {
+        to_image(&Bitmap {
+            width: *width,
+            height: u32::try_from(part.len() / row).ok()?,
+            rgba: part.to_vec(),
+        })
+    });
+    Some(Sheet {
+        tiles: tiles.collect::<Option<_>>()?,
+        width: page.width,
+        height: page.height,
+        links: page.links.clone(),
+        incomplete: !page.missing.is_empty(),
+    })
+}
+
 /// `None` if the size does not match the pixels.
 fn to_image(bitmap: &Bitmap) -> Option<Arc<RenderImage>> {
     let mut pixels = RgbaImage::from_raw(bitmap.width, bitmap.height, bitmap.rgba.clone())?;
@@ -182,5 +233,27 @@ mod tests {
         };
         assert!(to_image(&bitmap(16)).is_some());
         assert!(to_image(&bitmap(15)).is_none());
+    }
+
+    #[test]
+    fn a_long_page_is_cut_into_tiles() {
+        let page = |height, bytes| Drawn {
+            bitmap: Bitmap {
+                width: 2,
+                height,
+                rgba: vec![0; bytes],
+            },
+            width: 2.0,
+            height: height as f32,
+            links: Vec::new(),
+            missing: Vec::new(),
+        };
+        let rows = |page| -> Option<Vec<i32>> {
+            let tiles = to_sheet(&page)?.tiles;
+            Some(tiles.iter().map(|tile| tile.size(0).height.0).collect())
+        };
+        assert_eq!(rows(page(2_050, 2_050 * 8)), Some(vec![1_024, 1_024, 2]));
+        assert_eq!(rows(page(2_050, 2_050 * 8 - 1)), None);
+        assert_eq!(rows(page(0, 0)), None);
     }
 }

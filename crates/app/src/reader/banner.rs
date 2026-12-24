@@ -1,9 +1,10 @@
 use barre_core::mime::{Block, ImageRef};
 use barre_core::protocol::{Opened, RemoteImages};
-use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div, px};
+use gpui::{AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Styled, div, px};
 use gpui_component::{Icon, h_flex};
 
 use super::ReaderPane;
+use crate::model::Design;
 use crate::states::notice;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::plain_button;
@@ -103,9 +104,12 @@ impl ReaderPane {
         // Whoever never wants them does not need to hear of them each time.
         let never = model.settings.remote_images == RemoteImages::Never;
         let blocked = !opened.images_allowed && !model.images_wanted && !never;
-        if blocked && has_remote_images(&opened.message.body) {
+        // Only the page knows the pictures behind its text.
+        let incomplete = matches!(&model.design, Design::Drawn(sheet) if sheet.incomplete);
+        if blocked && (incomplete || has_remote_images(&opened.message.body)) {
             rows.push(
                 row()
+                    .debug_selector(|| "load-images".into())
                     .child(
                         Icon::new(IconName::Image)
                             .size(look.size(16.0))

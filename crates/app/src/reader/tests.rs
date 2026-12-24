@@ -10,7 +10,11 @@ use crate::demo::DemoState;
 use crate::shell::Shell;
 use crate::shell::tests::open;
 
-fn change(shell: &Entity<Shell>, cx: &mut VisualTestContext, change: impl FnOnce(&mut Model)) {
+pub(super) fn change(
+    shell: &Entity<Shell>,
+    cx: &mut VisualTestContext,
+    change: impl FnOnce(&mut Model),
+) {
     let model = shell.read_with(cx, |shell, _| shell.model().clone());
     model.update(cx, |model, cx| {
         change(model);
@@ -20,7 +24,7 @@ fn change(shell: &Entity<Shell>, cx: &mut VisualTestContext, change: impl FnOnce
 }
 
 /// Opens the first row that matches.
-fn open_row(
+pub(super) fn open_row(
     shell: &Entity<Shell>,
     cx: &mut VisualTestContext,
     wanted: fn(&Row) -> bool,
@@ -50,7 +54,7 @@ fn show(shell: &Entity<Shell>, cx: &mut VisualTestContext, body: Vec<Block>) {
     });
 }
 
-fn click(selector: &'static str, cx: &mut VisualTestContext) {
+pub(super) fn click(selector: &'static str, cx: &mut VisualTestContext) {
     let place = cx.debug_bounds(selector).unwrap();
     let start = place.origin + gpui::point(gpui::px(8.0), gpui::px(10.0));
     cx.simulate_click(start, gpui::Modifiers::default());

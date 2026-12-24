@@ -14,6 +14,7 @@ use super::leaving::leave_list;
 use crate::keys;
 use crate::layout::{Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
+use crate::model::Design;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{avatar, icon_button, short_host};
 
@@ -104,6 +105,8 @@ impl ReaderPane {
             all.iter().any(|one| one.eq_ignore_ascii_case(sender))
         });
         let kept = !self.shows_file(cx);
+        let as_text = model.as_text;
+        let designed = !matches!(model.design, Design::None);
         let model = self.model.clone();
         icon_button("more", IconName::More, "More")
             .small()
@@ -125,6 +128,28 @@ impl ReaderPane {
                         Icon::new(IconName::Forward),
                         Box::new(keys::Forward),
                     );
+                if designed {
+                    let model = model.clone();
+                    let name = if as_text {
+                        "Show design"
+                    } else {
+                        "Show as text"
+                    };
+                    menu = menu.separator().item(
+                        PopupMenuItem::new(name)
+                            .icon(Icon::new(if as_text {
+                                IconName::Image
+                            } else {
+                                IconName::File
+                            }))
+                            .on_click(move |_, _, cx| {
+                                model.update(cx, |model, cx| {
+                                    model.as_text = !as_text;
+                                    cx.notify();
+                                });
+                            }),
+                    );
+                }
                 if !kept {
                     return menu;
                 }
