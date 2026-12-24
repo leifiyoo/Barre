@@ -21,6 +21,12 @@ pub fn update() -> Option<PathBuf> {
     Some(data()?.join("update"))
 }
 
+/// The licenses of the libraries. The installer puts them beside the program.
+pub fn licenses() -> Option<PathBuf> {
+    let file = env::current_exe().ok()?.with_file_name("licenses.txt");
+    file.is_file().then_some(file)
+}
+
 pub fn places() -> Option<Places> {
     Some(Places {
         data: data()?,

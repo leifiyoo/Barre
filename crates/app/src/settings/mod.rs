@@ -203,6 +203,7 @@ impl SettingsPane {
             Section::About => {
                 parts.push(update::part(model, cx));
                 parts.push(lists::licenses(cx));
+                parts.extend(lists::libraries(cx));
                 parts.extend(lists::log_folder(cx));
             }
         }
