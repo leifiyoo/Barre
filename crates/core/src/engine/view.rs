@@ -43,7 +43,8 @@ impl<C: Connect> Core<C> {
             Ok(rows) => {
                 // Two placements of one message count as one line, so this can
                 // be shorter than asked for without being the end.
-                let more = rows.len() >= FIRST / 2;
+                let messages: usize = rows.iter().map(|row| 1 + row.others.len()).sum();
+                let more = messages >= FIRST / 2;
                 self.emit(Event::Rows(self.view.clone(), rows));
                 if more {
                     self.show_rows().await;
