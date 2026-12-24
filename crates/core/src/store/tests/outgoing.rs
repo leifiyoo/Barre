@@ -336,3 +336,26 @@ fn a_draft_is_hidden_while_its_mail_is_in_the_outbox() {
     store.take_back(id).unwrap();
     assert_eq!(subjects(&store, &View::Folder(drafts)), ["Draft"]);
 }
+
+#[test]
+fn the_mails_that_no_server_has_are_counted() {
+    let (_dir, mut store, account, [inbox, drafts, _]) = with_drafts();
+    let count = |store: &Store| store.accounts().unwrap()[0].only_here;
+    store.upsert_headers(inbox, &[new(1, "one")]).unwrap();
+    assert_eq!(count(&store), 0);
+    let draft = write(&mut store, account, "Draft");
+    store.place_draft(draft, Some(NOW)).unwrap();
+    assert_eq!(count(&store), 1);
+    // The mail in the outbox stands for its draft.
+    let id = write(&mut store, account, "Mail");
+    store
+        .queue(id, "me@example.com", NOW, Some(draft), None)
+        .unwrap();
+    assert_eq!(count(&store), 1);
+    assert!(store.take_back(id).unwrap());
+    // The server has it now.
+    let waiting = store.next_change(account, NOW).unwrap().unwrap();
+    assert_eq!(waiting.folder.id, drafts);
+    store.change_done(&waiting).unwrap();
+    assert_eq!(count(&store), 0);
+}

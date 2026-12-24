@@ -94,6 +94,8 @@ pub struct Account {
     pub aliases: Vec<String>,
     pub keep_offline: KeepOffline,
     pub notify: bool,
+    /// Mails that the server does not have: in the outbox, or drafts that wait.
+    pub only_here: u32,
     pub state: AccountState,
 }
 
@@ -192,6 +194,7 @@ mod tests {
             aliases: aliases.iter().map(|&alias| alias.to_owned()).collect(),
             keep_offline: KeepOffline::Month,
             notify: true,
+            only_here: 0,
             state: AccountState::Ready,
         }
     }

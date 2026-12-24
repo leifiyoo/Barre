@@ -58,6 +58,7 @@ fn an_account_is_kept_as_it_was_changed() {
         signature: "Mia".into(),
         aliases: vec!["m@example.com".into()],
         keep_offline: KeepOffline::Month,
+        only_here: 0,
         notify: false,
         state: AccountState::Ready,
         ..account

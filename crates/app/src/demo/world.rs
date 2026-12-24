@@ -188,7 +188,13 @@ impl World {
 
     /// Reports accounts, folders and the current view again.
     pub(super) fn refresh(&self) {
-        self.emit(Event::Accounts(self.accounts.clone()));
+        let mut accounts = self.accounts.clone();
+        for account in &mut accounts {
+            let mut all = self.mails.iter();
+            let waits = all.any(|(_, mail)| mail.folder == OUTBOX && account.id == ICLOUD);
+            account.only_here = waits.into();
+        }
+        self.emit(Event::Accounts(accounts));
         for account in &self.accounts {
             self.emit(Event::Folders(account.id, self.folders(account.id)));
         }
@@ -263,6 +269,7 @@ impl World {
             signature: String::new(),
             aliases: Vec::new(),
             keep_offline: KeepOffline::Year,
+            only_here: 0,
             notify: true,
             state: AccountState::Ready,
         });
