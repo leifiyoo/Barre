@@ -5,27 +5,20 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use async_channel::{Receiver, Sender};
-use barre_net::{IdleEvent, Login, MailSession, NetError, Server};
+use barre_net::{Login, NetError, Server};
 use tokio::sync::Notify;
 use tokio::time::{Instant, sleep, sleep_until};
 
 use super::connect::Connect;
 use super::report::Report;
 use crate::log;
-use crate::protocol::{AccountId, AccountState, Role};
-use crate::store::FolderPlace;
+use crate::protocol::{AccountId, AccountState};
 use crate::sync::{Backoff, Changes, Job, Mailbox, SyncError, Vault};
 
 /// Folders other than the inbox are compared this often.
 const FULL_PASS: Duration = Duration::from_secs(10 * 60);
-/// Servers may end a connection that was idle for 30 minutes.
-const RENEW: Duration = Duration::from_secs(25 * 60);
-
 /// After so long, a connection that ends was a good one.
 pub(super) const STABLE: Duration = Duration::from_secs(60);
-/// How often to look for new mail if the server allows only one connection.
-const ASK: Duration = Duration::from_secs(60);
-
 /// A busy server gets at least this long before the next sign-in.
 const BUSY: Duration = Duration::from_secs(2 * 60);
 
@@ -218,66 +211,6 @@ impl<C: Connect> Runner<C> {
                 next_pass = Instant::now() + FULL_PASS;
                 more = true;
             }
-        }
-    }
-
-    /// The waiting connection. Some servers allow only one, or end this one now
-    /// and then. That never ends the working connection: it looks for new mail
-    /// every minute until waiting works again.
-    async fn listen(&self, arrived: &Notify) -> Result<(), SyncError> {
-        const MOST_ROUNDS: u32 = 15;
-        let id = self.id;
-        let places = self
-            .vault
-            .run(move |vault| Ok(vault.store().places(id)?))
-            .await?;
-        let is_inbox = |place: &FolderPlace| place.role == Some(Role::Inbox);
-        let Some(inbox) = places.into_iter().find(is_inbox) else {
-            return Ok(());
-        };
-        let mut rounds = 0;
-        loop {
-            let start = Instant::now();
-            let error = self.wait_at(&inbox.path, arrived).await;
-            log::note(&format!(
-                "account {}, waiting: {}",
-                id.0,
-                log::describe(&error.clone().into())
-            ));
-            if matches!(error, NetError::CertificateChanged { .. }) {
-                return Err(error.into());
-            }
-            // If the network is gone, the working connection finds out now.
-            arrived.notify_one();
-            if start.elapsed() > STABLE {
-                rounds = 0;
-            }
-            for _ in 0..rounds {
-                sleep(ASK).await;
-                arrived.notify_one();
-            }
-            rounds = (rounds * 2 + 1).min(MOST_ROUNDS);
-        }
-    }
-
-    /// Waits until the connection ends. The server speaks up when the inbox
-    /// changes.
-    async fn wait_at(&self, inbox: &str, arrived: &Notify) -> NetError {
-        let waiting = async {
-            let session = self.connect.imap(self.server.clone(), self.login.clone());
-            let mut session = session.await?;
-            session.select(inbox).await?;
-            // Something could have arrived before this connection listened.
-            arrived.notify_one();
-            loop {
-                if session.idle(RENEW).await? == IdleEvent::Changed {
-                    arrived.notify_one();
-                }
-            }
-        };
-        let ended: Result<std::convert::Infallible, NetError> = waiting.await;
-        match ended {
-            Err(error) => error,
         }
     }
 }
