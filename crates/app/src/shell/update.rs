@@ -3,6 +3,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use barre_core::update::Version;
 use gpui::{AppContext, Context, Task, Window};
 
 use super::Shell;
@@ -15,12 +16,17 @@ use crate::updates::{self, Invented, Update, Updater};
 /// How often Barre sees whether it is time to look. The computer may have slept.
 const HOUR: Duration = Duration::from_secs(60 * 60);
 const DAY: u32 = 24;
+/// The installer has no window then, so it cannot say more.
+const FAILED: &str = "The last update could not be installed. Barre may still have been running, or \
+the disk is full.";
 
 pub struct Updates {
     /// `None` if this build cannot update itself.
     updater: Option<Arc<dyn Updater>>,
     /// Since the last look. `None` before the first one.
     hours: Option<u32>,
+    /// The installer gave up and started this Barre. Not told yet.
+    failed: bool,
     /// Looks for a version or gets it. One of both at a time.
     work: Option<Task<()>>,
     _hourly: Task<()>,
@@ -49,6 +55,7 @@ impl Updates {
         Self {
             updater: updater.map(Arc::from),
             hours: None,
+            failed: args.update_failed,
             work: None,
             _hourly: hourly,
         }
@@ -78,14 +85,30 @@ impl Shell {
         self.updates.hours = Some(0);
         let found = cx.background_spawn(async move { updater.check() });
         self.updates.work = Some(cx.spawn(async move |this, cx| {
-            let update = match found.await {
-                Ok(Some(version)) => Update::Found(version),
-                Ok(None) => Update::None,
-                Err(reason) => Update::Unknown(reason),
-            };
+            let found = found.await;
             // Fails only when the window is gone.
-            let _ = this.update(cx, |this, cx| this.show_update(update, cx));
+            let _ = this.update(cx, |this, cx| this.on_looked(found, cx));
         }));
+    }
+
+    fn on_looked(&mut self, found: Result<Option<Version>, String>, cx: &mut Context<Self>) {
+        let update = match found {
+            Ok(Some(version)) if self.updates.failed => {
+                self.updates.failed = false;
+                Update::NotInstalled(version, FAILED.into())
+            }
+            Ok(Some(version)) => Update::Found(version),
+            Ok(None) => Update::None,
+            Err(reason) => {
+                // Offline for a moment, such as after waking up.
+                self.updates.hours = Some(DAY - 1);
+                if self.model.read(cx).update.version().is_some() {
+                    return;
+                }
+                Update::Unknown(reason)
+            }
+        };
+        self.show_update(update, cx);
     }
 
     fn show_update(&mut self, update: Update, cx: &mut Context<Self>) {
@@ -142,9 +165,8 @@ impl Shell {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::atomic::{AtomicU32, Ordering};
+    use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
-    use barre_core::update::Version;
     use gpui::{Entity, TestAppContext, VisualTestContext};
 
     use super::*;
@@ -155,12 +177,16 @@ mod tests {
     struct Fake {
         looked: AtomicU32,
         cannot_install: bool,
+        offline: AtomicBool,
     }
 
     impl Updater for Fake {
         fn check(&self) -> Result<Option<Version>, String> {
             self.looked.fetch_add(1, Ordering::Relaxed);
-            Ok(Version::parse("9.1.0"))
+            match self.offline.load(Ordering::Relaxed) {
+                true => Err("The update server did not answer.".into()),
+                false => Ok(Version::parse("9.1.0")),
+            }
         }
 
         fn install(&self) -> Result<(), String> {
@@ -212,6 +238,34 @@ mod tests {
         want(&shell, false, cx);
         pass(30, cx);
         assert_eq!(looked(), 2);
+    }
+
+    #[gpui::test]
+    fn without_an_answer_it_tries_again_and_forgets_nothing(cx: &mut TestAppContext) {
+        let fake = Arc::new(Fake::default());
+        fake.offline.store(true, Ordering::Relaxed);
+        let (shell, cx) = with(fake.clone(), cx);
+        want(&shell, true, cx);
+        let update = |cx: &mut VisualTestContext| model(&shell, cx, |model| model.update.clone());
+        assert!(matches!(update(cx), Update::Unknown(_)));
+        fake.offline.store(false, Ordering::Relaxed);
+        pass(1, cx);
+        assert!(matches!(update(cx), Update::Found(_)));
+        fake.offline.store(true, Ordering::Relaxed);
+        pass(24, cx);
+        assert_eq!(fake.looked.load(Ordering::Relaxed), 3);
+        assert!(matches!(update(cx), Update::Found(_)));
+    }
+
+    #[gpui::test]
+    fn an_installer_that_gave_up_is_mentioned_once(cx: &mut TestAppContext) {
+        let (shell, cx) = with(Arc::default(), cx);
+        shell.update(cx, |shell, _| shell.updates.failed = true);
+        want(&shell, true, cx);
+        let update = |cx: &mut VisualTestContext| model(&shell, cx, |model| model.update.clone());
+        assert!(matches!(update(cx), Update::NotInstalled(_, why) if why == FAILED));
+        pass(24, cx);
+        assert!(matches!(update(cx), Update::Found(_)));
     }
 
     #[gpui::test]
