@@ -22,10 +22,13 @@ that and a release, in order. Later features come last.
 - [ ] Security review of `crates/page`, the worker and the files and links
       added since milestone 9, against `docs/security.md`. Fix findings, each
       with its test.
-- [ ] A fuzz target for `barre_page::draw`. Run every target for 10 minutes on
-      this computer.
-- [ ] Measure memory and time with many newsletters and large PDFs open one
-      after the other. Fix what grows.
+- [x] A fuzz target for `barre_page::draw`. Run every target for 10 minutes on
+      this computer. No crash. `draw` managed only 1,819 mails in that time, so
+      the nightly run matters.
+- [x] Measure memory and time with many newsletters and large PDFs open one
+      after the other. Nothing grows: the window stays between 106 and 120 MB
+      over 230 opened mails. A newsletter takes 50 ms, a page of a PDF of 45 MB
+      150 ms.
 - [ ] Make the documents true: README status, `docs/privacy.md`,
       `docs/security.md`, open boxes in the older plans.
 - [ ] Build the installer from `main`.

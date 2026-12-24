@@ -1,6 +1,6 @@
 # Clean look and real HTML mail
 
-Date: 2026-12-24. Status: ordered by the owner, being built.
+Date: 2026-12-24. Status: ordered by the owner, built.
 
 ## Intent
 
