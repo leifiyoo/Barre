@@ -20,7 +20,20 @@ async fn an_answer_that_breaks_the_parser_is_an_error() {
     let answer = "* 1 FETCH (UID 1 INTERNALDATE NIL)\n{tag} OK done\n";
     let (_fake, mut session) = session(Script::new().on("UID FETCH", answer)).await;
     let answer = session.headers(UidRange::From(1)).await.map(drop);
-    assert_eq!(answer, Err(NetError::Protocol));
+    assert!(matches!(answer, Err(NetError::Odd(_))));
+}
+
+/// The log needs it, but nothing from the mail may be in it.
+#[tokio::test]
+async fn an_unreadable_answer_tells_its_step_and_shape() {
+    let answer = "* 1 FETCH (UID 1 BODY[HEADER.FIELDS (FROM)]<0>  \"Mia\")\n{tag} OK done\n";
+    let (_fake, mut session) = session(Script::new().on("UID FETCH", answer)).await;
+    let error = session.headers(UidRange::From(1)).await.map(drop);
+    let Err(NetError::Odd(shape)) = error else {
+        panic!("{error:?}");
+    };
+    let start = "headers: * 9 FETCH (UID 9 BODY[HEADER.FIELDS (aaa)]<9>  \"aaa\")|";
+    assert!(shape.starts_with(start), "{shape}");
 }
 
 /// Cut, doubled and swapped bytes end in an error or in an answer.
@@ -85,7 +98,8 @@ async fn a_folder_list_without_an_inbox_is_an_error() {
     for list in ["", "* LIST () \"/\" \"Sent\"\n"] {
         let script = Script::new().on("LIST", &format!("{list}{{tag}} OK done\n"));
         let (_fake, mut session) = session(script).await;
-        assert_eq!(session.folders().await.unwrap_err(), NetError::Protocol);
+        let error = session.folders().await.unwrap_err();
+        assert!(matches!(error, NetError::Odd(_)));
     }
 }
 
@@ -149,7 +163,7 @@ async fn a_large_message_comes_in_parts() {
     assert_eq!((whole.bytes, whole.last), (b"abcdef".to_vec(), true));
     // Not the part that was asked for.
     let other = session.body_part(8, 0, 4).await.map(drop).unwrap_err();
-    assert_eq!(other, NetError::Protocol);
+    assert!(matches!(other, NetError::Odd(_)));
     let gone = session.body_part(9, 0, 4).await.map(drop);
     assert_eq!(gone, Err(NetError::Gone));
 }

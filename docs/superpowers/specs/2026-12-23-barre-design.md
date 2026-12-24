@@ -474,3 +474,6 @@ Decided after the first try with a real iCloud account:
 - Barre registers the sandbox with Windows once each time it runs, not for each
   mail. Two registrations at once break each other, and the first sync reads
   many mails at once.
+- If a server says that a folder is empty, a search in it may stay without a list.
+- An answer that Barre cannot read is logged by its step and its shape, because
+  nobody but the user can ask that server again.

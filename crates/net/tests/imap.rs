@@ -195,7 +195,7 @@ async fn a_refused_or_cut_answer_is_never_an_empty_one() {
     let nothing = Script::new().on("UID SEARCH", "{tag} OK done\n");
     let (_fake, mut session_) = session(nothing).await;
     let silent = session_.uids().await.unwrap_err();
-    assert!(matches!(silent, NetError::Protocol), "{silent:?}");
+    assert!(matches!(silent, NetError::Odd(_)), "{silent:?}");
 }
 
 /// The server said before that nothing is in the folder.

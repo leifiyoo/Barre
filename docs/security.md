@@ -73,7 +73,9 @@ ways to open a socket outside of `barre-net`.
 - An opened attachment is written, not encrypted, to `open` in the folder of
   Barre. It is emptied on start, lock and exit.
 - Secrets are wiped from memory after use (`zeroize`, `secrecy`).
-- Logs contain no mail content, addresses or secrets. The tests of `barre-core`
+- Logs contain no mail content, addresses or secrets. If Barre cannot read an
+  answer of a server, the log shows its shape: words of the protocol stay, all
+  others become `aaa` and numbers `999`. The tests of `barre-core`
   stop if one of the words from the invented mails gets in.
 - "Delete all data" removes database, files, opened attachments, keys and tokens.
 
