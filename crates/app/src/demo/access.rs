@@ -1,12 +1,13 @@
 //! Adding accounts and unlocking, as the demo does it.
 
 use barre_core::protocol::{
-    Account, AccountId, AccountState, Event, KeepOffline, NewAccount, NotAdded, Notice,
+    Account, AccountId, AccountState, Event, KeepOffline, NewAccount, NewLogin, NotAdded, Notice,
     PinnedCertificate,
 };
 use barre_core::providers::Provider;
 use barre_core::secrecy::{ExposeSecret, SecretString};
 
+use super::DemoState;
 use super::fixtures::GMAIL;
 use super::world::World;
 
@@ -18,8 +19,11 @@ impl World {
             address,
             servers,
             pins,
-            ..
+            login,
         } = new;
+        if self.waits_for_browser(&login) {
+            return;
+        }
         let provider = Provider::of(&address);
         let refusal = match (servers, address.rsplit_once('@')) {
             _ if provider != Provider::Other => None,
@@ -46,10 +50,20 @@ impl World {
             aliases: Vec::new(),
             keep_offline: KeepOffline::Year,
             only_here: 0,
+            service: provider.service(),
             notify: true,
             state: AccountState::Ready,
         });
         self.refresh();
+    }
+
+    /// The page is no real address, so nothing opens.
+    pub(super) fn waits_for_browser(&self, login: &NewLogin) -> bool {
+        let waits = self.state == DemoState::BrowserOpen && matches!(login, NewLogin::Browser(_));
+        if waits {
+            self.emit(Event::OpenBrowser("demo".into()));
+        }
+        waits
     }
 
     pub(super) fn unlock(&mut self, given: &SecretString) {

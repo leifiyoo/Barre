@@ -9,8 +9,9 @@ use tokio::time::sleep;
 
 use super::connect::{Connect, changed_certificate};
 use super::report::Report;
+use super::tokens::SignIn;
 use crate::log;
-use crate::protocol::{AccountId, MessageId};
+use crate::protocol::{AccountId, AccountState, MessageId, ServerAddress};
 use crate::store::{Copy, Delay, Envelope};
 use crate::sync::changes::now;
 use crate::sync::{Job, SyncError, Vault};
@@ -30,7 +31,8 @@ pub(super) struct Outbox<C> {
     /// Tells it apart from the outboxes of this account before.
     pub run: u64,
     pub server: Server,
-    pub login: Login,
+    pub at: ServerAddress,
+    pub sign_in: Arc<SignIn<C>>,
     pub copy: Copy,
     pub vault: Arc<Vault>,
     pub connect: C,
@@ -86,17 +88,10 @@ impl<C: Connect> Outbox<C> {
             return self.failed(id, DAMAGED.into()).await;
         };
         let to = recipients(&envelope);
-        let sent = self
-            .connect
-            .smtp(
-                &self.server,
-                &self.login,
-                &envelope.from,
-                &to,
-                &raw,
-                self.begin(id),
-            )
-            .await;
+        let sent = match self.hand_over(id, &envelope.from, &to, &raw).await {
+            Ok(sent) => sent,
+            Err(error) => return self.without_token(id, &envelope, &error).await,
+        };
         let copy = self.copy;
         match sent {
             Ok(()) => {
@@ -151,6 +146,53 @@ impl<C: Connect> Outbox<C> {
                 }
             },
         }
+    }
+
+    /// The mail did not get as far as its server, so nothing is wrong with it.
+    async fn without_token(
+        &self,
+        id: MessageId,
+        envelope: &Envelope,
+        error: &NetError,
+    ) -> Result<(), SyncError> {
+        log::note("a mail waits for the sign-in");
+        let due = now() + pause(envelope.offline);
+        let later = move |vault: &Vault| Ok(vault.store().send_later(id, due, Delay::Network)?);
+        self.vault.run(later).await?;
+        if *error == NetError::SignInExpired {
+            self.report(Report::Stopped(
+                self.id,
+                self.run,
+                AccountState::SignInExpired,
+            ));
+        }
+        Ok(())
+    }
+
+    /// The outer error is about getting a token, before the server was asked.
+    async fn hand_over(
+        &self,
+        id: MessageId,
+        from: &str,
+        to: &[String],
+        raw: &[u8],
+    ) -> Result<Result<(), SendError>, NetError> {
+        let send = async |login: &Login| {
+            let begin = self.begin(id);
+            self.connect
+                .smtp(&self.server, login, from, to, raw, begin)
+                .await
+        };
+        let login = self.sign_in.login(&self.at).await?;
+        let first = send(&login).await;
+        // It says so before it gets the text.
+        let Err(SendError::Net(NetError::SignInExpired)) = first else {
+            return Ok(first);
+        };
+        Ok(match self.sign_in.another(&self.at, &login).await? {
+            Some(login) => send(&login).await,
+            None => first,
+        })
     }
 
     /// Writes down that the server gets the text now. False if that did not work:

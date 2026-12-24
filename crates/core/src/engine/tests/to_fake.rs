@@ -1,0 +1,208 @@
+//! Servers and sign-in services in memory.
+
+use std::time::SystemTime;
+
+use barre_net::{OAuthError, Service, Tokens};
+use secrecy::{ExposeSecret, SecretString};
+
+use super::*;
+
+/// Signs in to the mailbox in memory.
+#[derive(Clone)]
+pub struct ToFake {
+    pub fake: Fake,
+    /// What a sign-in is answered with instead.
+    pub refuse: Arc<Mutex<Option<NetError>>>,
+    /// Certificates that were accepted.
+    pub pins: Arc<Mutex<Vec<Option<[u8; 32]>>>>,
+    pub open: Arc<AtomicUsize>,
+    /// How many connections the server accepts at a time.
+    pub most: usize,
+    pub users: Arc<Mutex<Vec<String>>>,
+    pub outbox: Arc<Mutex<Outbox>>,
+    /// What the internet knows about a domain, and which ones were asked for.
+    pub found: Arc<Mutex<Option<Discovered>>>,
+    pub asked: Arc<Mutex<Vec<String>>>,
+    pub page: Arc<Mutex<Page>>,
+}
+
+#[derive(Default)]
+pub struct Outbox {
+    /// What the server took, with everybody who gets it.
+    pub sent: Vec<(Vec<String>, Vec<u8>)>,
+    /// What it answers instead.
+    pub refuse: Option<SendError>,
+    /// It keeps a copy even if the answer gets lost.
+    pub keeps: bool,
+    /// How long it takes until it wants the text, and until it answers.
+    pub slow: [Duration; 2],
+    pub users: Vec<String>,
+    pub pins: Vec<Option<[u8; 32]>>,
+    /// Servers that were only checked.
+    pub checked: Vec<Server>,
+}
+
+/// The sign-in service. Its tokens are `access-1` and `refresh-1`, then
+/// `access-2` and so on.
+#[derive(Default)]
+pub struct Page {
+    /// Who signed in, as the service says.
+    pub email: Option<String>,
+    /// Nobody answers in the browser.
+    pub silent: bool,
+    /// What it answers instead.
+    pub refuse: Option<OAuthError>,
+    pub given: u32,
+    pub life: Option<Duration>,
+    /// Tokens that the mail servers no longer take.
+    pub ended: Vec<String>,
+    /// Refresh tokens that were used, and those that were revoked.
+    pub renewed: Vec<String>,
+    pub revoked: Vec<(Service, String)>,
+    /// How many people wait for an answer in the browser.
+    pub waiting: Arc<AtomicUsize>,
+}
+
+impl Page {
+    fn tokens(&mut self) -> Tokens {
+        self.given += 1;
+        let life = self.life.unwrap_or(Duration::from_secs(3600));
+        Tokens {
+            access: format!("access-{}", self.given).into(),
+            refresh: Some(format!("refresh-{}", self.given).into()),
+            expires_at: SystemTime::now() + life,
+            email: self.email.clone(),
+        }
+    }
+
+    fn takes(&self, login: &Login) -> bool {
+        match login {
+            Login::Password { .. } => true,
+            Login::OAuth { token, .. } => {
+                !self.ended.iter().any(|one| one == token.expose_secret())
+            }
+        }
+    }
+}
+
+/// Counts the connections that are open.
+struct Counted(Arc<AtomicUsize>);
+
+impl Drop for Counted {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+impl Connect for ToFake {
+    type Session = Fake;
+
+    async fn imap(&self, server: Server, login: Login) -> Result<Fake, NetError> {
+        self.pins.lock().unwrap().push(server.pinned);
+        if let Some(error) = self.refuse.lock().unwrap().clone() {
+            return Err(error);
+        }
+        if self.open.load(Ordering::SeqCst) >= self.most {
+            return Err(NetError::Unreachable);
+        }
+        if !self.page.lock().unwrap().takes(&login) {
+            return Err(NetError::SignInExpired);
+        }
+        let (Login::Password { user, .. } | Login::OAuth { user, .. }) = login;
+        self.users.lock().unwrap().push(user);
+        self.open.fetch_add(1, Ordering::SeqCst);
+        Ok(self.fake.counted(Arc::new(Counted(self.open.clone()))))
+    }
+
+    async fn smtp(
+        &self,
+        server: &Server,
+        login: &Login,
+        from: &str,
+        to: &[String],
+        raw: &[u8],
+        begin: impl Future<Output = bool> + Send,
+    ) -> Result<(), SendError> {
+        assert_eq!(from, "me@example.com");
+        if !self.page.lock().unwrap().takes(login) {
+            return Err(NetError::SignInExpired.into());
+        }
+        let (Login::Password { user, .. } | Login::OAuth { user, .. }) = login;
+        self.outbox.lock().unwrap().users.push(user.clone());
+        let refuse = {
+            let mut outbox = self.outbox.lock().unwrap();
+            outbox.pins.push(server.pinned);
+            outbox.refuse.clone()
+        };
+        // Such an answer comes before the server gets anything.
+        if let Some(SendError::Net(NetError::CertificateChanged { .. })) = &refuse {
+            return refuse.map_or(Ok(()), Err);
+        }
+        let [before, after] = self.outbox.lock().unwrap().slow;
+        tokio::time::sleep(before).await;
+        assert!(begin.await);
+        tokio::time::sleep(after).await;
+        let mut outbox = self.outbox.lock().unwrap();
+        if let Some(error) = outbox.refuse.clone() {
+            if outbox.keeps {
+                self.fake.deliver("Sent", raw.to_vec());
+            }
+            outbox
+                .sent
+                .extend((error == SendError::Unsure).then(|| (to.to_vec(), raw.to_vec())));
+            return Err(error);
+        }
+        outbox.sent.push((to.to_vec(), raw.to_vec()));
+        Ok(())
+    }
+
+    async fn check_smtp(&self, server: &Server, _: &Login) -> Result<(), SendError> {
+        let [slow, _] = self.outbox.lock().unwrap().slow;
+        tokio::time::sleep(slow).await;
+        let mut outbox = self.outbox.lock().unwrap();
+        outbox.checked.push(server.clone());
+        outbox.refuse.clone().map_or(Ok(()), Err)
+    }
+
+    async fn discover(&self, domain: String) -> Option<Discovered> {
+        self.asked.lock().unwrap().push(domain);
+        self.found.lock().unwrap().clone()
+    }
+
+    async fn authorize(
+        &self,
+        service: Service,
+        address: String,
+        open: impl FnOnce(String) + Send,
+    ) -> Result<Tokens, OAuthError> {
+        open(format!("https://{}.example/{address}", service.name()));
+        let (silent, waiting) = {
+            let page = self.page.lock().unwrap();
+            (page.silent, page.waiting.clone())
+        };
+        if silent {
+            waiting.fetch_add(1, Ordering::SeqCst);
+            let _waits = Counted(waiting);
+            std::future::pending::<()>().await;
+        }
+        let mut page = self.page.lock().unwrap();
+        page.refuse.map_or(Ok(()), Err)?;
+        Ok(page.tokens())
+    }
+
+    async fn refresh(&self, _: Service, refresh: SecretString) -> Result<Tokens, OAuthError> {
+        // Long enough for two connections to ask at once.
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        let mut page = self.page.lock().unwrap();
+        page.renewed.push(refresh.expose_secret().to_owned());
+        page.refuse.map_or(Ok(()), Err)?;
+        Ok(page.tokens())
+    }
+
+    async fn revoke(&self, service: Service, refresh: SecretString) -> Result<(), OAuthError> {
+        let mut page = self.page.lock().unwrap();
+        page.revoked
+            .push((service, refresh.expose_secret().to_owned()));
+        page.refuse.map_or(Ok(()), Err)
+    }
+}

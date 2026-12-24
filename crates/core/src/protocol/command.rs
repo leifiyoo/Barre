@@ -1,3 +1,4 @@
+use barre_net::Service;
 use std::path::PathBuf;
 
 use barre_mime::Draft;
@@ -95,8 +96,9 @@ pub struct NewAccount {
 #[derive(Clone)]
 pub enum NewLogin {
     Password(SecretString),
-    /// Sign in on the provider's page in the system browser.
-    Browser,
+    /// Sign in on the page of this service in the system browser. The engine
+    /// answers with `Event::OpenBrowser`.
+    Browser(Service),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

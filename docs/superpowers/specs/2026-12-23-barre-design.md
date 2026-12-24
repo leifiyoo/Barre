@@ -352,3 +352,24 @@ Decided in milestone 6:
   needs no passphrase, because whoever can start Barre can also delete its files.
 - "Delete all data" deletes the keys first. If it stops in the middle, nobody can
   read the rest. It also works when the database cannot be opened.
+
+Decided in milestone 7:
+
+- Google gets the address `http://127.0.0.1` with a free port to come back to,
+  Microsoft `http://localhost`, because each ignores the port only there. Barre
+  listens on `127.0.0.1` in both cases.
+- The mail server decides whether a sign-in belongs to the address, not the name
+  in the answer of the service. If it refuses, Barre says who signed in in the
+  browser.
+- With a sign-in in the browser the servers are those of the service. Typed
+  servers are ignored, and an account with other servers cannot switch to it.
+- All connections of an account share one access token. It is renewed 5 minutes
+  before it ends. If a server refuses it earlier, Barre gets one new token and
+  then asks the user to sign in.
+- A service that cannot be reached does not sign anybody out.
+- Without a client in the build, Gmail falls back to the app password. Microsoft
+  takes no passwords, so Barre says that this build cannot sign in there.
+- Signing out at Google ends the sign-in for all copies of Barre of this person.
+  Google offers nothing smaller.
+- At Gmail, "Archive" moves a mail to "All mail", which takes the inbox label
+  away. A mail deleted under one label leaves the others with the next sync.

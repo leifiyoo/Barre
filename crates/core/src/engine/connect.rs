@@ -1,9 +1,12 @@
 use barre_net::{
-    Discovered, ImapSession, Login, MailSession, NetError, Security, SendError, Server,
+    Discovered, ImapSession, Login, MailSession, NetError, OAuthError, OAuthProvider, Security,
+    SendError, Server, Service, Tokens,
 };
+use secrecy::SecretString;
 
+use super::tokens::Proof;
 use crate::protocol::{AccountState, ServerAddress, Settings};
-use crate::store::StoredLogin;
+use crate::providers::takes_token;
 
 /// Makes connections to mail servers. Tests use a mailbox in memory.
 pub(super) trait Connect: Clone + Send + Sync + 'static {
@@ -35,6 +38,26 @@ pub(super) trait Connect: Clone + Send + Sync + 'static {
 
     /// Asks the internet for the mail servers of a domain.
     fn discover(&self, domain: String) -> impl Future<Output = Option<Discovered>> + Send;
+
+    /// Signs in with the browser. `open` gets the address of the page.
+    fn authorize(
+        &self,
+        service: Service,
+        address: String,
+        open: impl FnOnce(String) + Send,
+    ) -> impl Future<Output = Result<Tokens, OAuthError>> + Send;
+
+    fn refresh(
+        &self,
+        service: Service,
+        refresh: SecretString,
+    ) -> impl Future<Output = Result<Tokens, OAuthError>> + Send;
+
+    fn revoke(
+        &self,
+        service: Service,
+        refresh: SecretString,
+    ) -> impl Future<Output = Result<(), OAuthError>> + Send;
 }
 
 #[derive(Clone)]
@@ -67,6 +90,26 @@ impl Connect for OverTls {
         let asked = move || barre_net::discover(&domain, &barre_net::Web::new());
         tokio::task::spawn_blocking(asked).await.ok().flatten()
     }
+
+    async fn authorize(
+        &self,
+        service: Service,
+        address: String,
+        open: impl FnOnce(String) + Send,
+    ) -> Result<Tokens, OAuthError> {
+        let provider = OAuthProvider::of(service).ok_or(OAuthError::NotOffered)?;
+        barre_net::authorize(&provider, &address, open).await
+    }
+
+    async fn refresh(&self, service: Service, refresh: SecretString) -> Result<Tokens, OAuthError> {
+        let provider = OAuthProvider::of(service).ok_or(OAuthError::NotOffered)?;
+        barre_net::refresh(&provider, &refresh).await
+    }
+
+    async fn revoke(&self, service: Service, refresh: SecretString) -> Result<(), OAuthError> {
+        let provider = OAuthProvider::of(service).ok_or(OAuthError::NotOffered)?;
+        barre_net::revoke(&provider, &refresh).await
+    }
 }
 
 /// With the certificate that the user confirmed for this server, if there is one.
@@ -87,11 +130,26 @@ pub(super) fn server(address: &ServerAddress, settings: &Settings) -> Server {
 }
 
 /// With the name that this server wants, if that is not the usual one.
-pub(super) fn login_at(address: &ServerAddress, login: &StoredLogin) -> Login {
-    let StoredLogin::Password { user, password } = login;
-    Login::Password {
-        user: address.user.as_ref().unwrap_or(user).clone(),
-        password: password.clone(),
+pub(super) fn login_at(
+    address: &ServerAddress,
+    user: &str,
+    proof: &Proof,
+) -> Result<Login, NetError> {
+    let user = address.user.as_deref().unwrap_or(user).to_owned();
+    match proof {
+        Proof::Password(password) => Ok(Login::Password {
+            user,
+            password: password.clone(),
+        }),
+        Proof::Token(service, token) if takes_token(*service, &address.host) => Ok(Login::OAuth {
+            user,
+            token: token.clone(),
+        }),
+        // Callers check this before. A token must not leak if one forgets it.
+        Proof::Token(service, _) => Err(NetError::Refused(format!(
+            "it does not belong to {}",
+            service.name()
+        ))),
     }
 }
 

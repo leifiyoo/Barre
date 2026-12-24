@@ -32,6 +32,7 @@ pub fn accounts() -> Vec<Account> {
         aliases: Vec::new(),
         keep_offline: KeepOffline::Year,
         only_here: 0,
+        service: None,
         notify: true,
         state: AccountState::Ready,
     })

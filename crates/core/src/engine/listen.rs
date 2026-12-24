@@ -63,7 +63,7 @@ impl<C: Connect> Runner<C> {
     /// changes.
     async fn wait_at(&self, inbox: &str, arrived: &Notify) -> NetError {
         let waiting = async {
-            let session = self.connect.imap(self.server.clone(), self.login.clone());
+            let session = self.session();
             let mut session = session.await?;
             session.select(inbox).await?;
             // Something could have arrived before this connection listened.

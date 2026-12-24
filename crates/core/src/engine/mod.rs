@@ -3,6 +3,7 @@
 mod account;
 mod accounts;
 mod add;
+mod browser;
 mod changes;
 mod check;
 mod commands;
@@ -19,6 +20,7 @@ mod run;
 mod start;
 #[cfg(test)]
 mod tests;
+mod tokens;
 mod vaults;
 mod view;
 
@@ -30,7 +32,7 @@ use std::time::{Duration, Instant};
 use async_channel::{Receiver, Sender, bounded, unbounded};
 use tokio::runtime::{Builder, Runtime};
 
-use crate::protocol::{Command, Engine, Event};
+use crate::protocol::{Command, Engine, Event, Service};
 use crate::sandbox::{Reader, Worker};
 use crate::secrets::SecretStore;
 use connect::{Connect, OverTls};
@@ -108,6 +110,10 @@ impl Engine for MailEngine {
 
     fn events(&self) -> Receiver<Event> {
         self.events.clone()
+    }
+
+    fn offers(&self, service: Service) -> bool {
+        barre_net::OAuthProvider::of(service).is_some()
     }
 
     fn finish(&self) {

@@ -115,9 +115,9 @@ pub async fn connect(server: &Server, login: &Login) -> Result<ImapSession, NetE
 // `begin` runs before the server gets the text. False stops it.
 pub async fn send(server: &Server, login: &Login, from: &str, to: &[String], raw: &[u8], begin: impl Future<Output = bool>) -> Result<(), SendError>;
 pub fn discover(domain: &str, http: &dyn Http) -> Option<Discovered>;
-pub fn authorize(provider: &OAuthProvider, open: &dyn Fn(&str)) -> Result<Tokens, OAuthError>;
-pub fn refresh(provider: &OAuthProvider, refresh: &SecretString) -> Result<Tokens, OAuthError>;
-pub fn revoke(provider: &OAuthProvider, token: &SecretString) -> Result<(), OAuthError>;
+pub async fn authorize(provider: &OAuthProvider, address: &str, open: impl FnOnce(String)) -> Result<Tokens, OAuthError>;
+pub async fn refresh(provider: &OAuthProvider, refresh: &SecretString) -> Result<Tokens, OAuthError>;
+pub async fn revoke(provider: &OAuthProvider, refresh: &SecretString) -> Result<(), OAuthError>;
 ```
 
 ## `barre-core`
@@ -139,7 +139,7 @@ pub enum AccountState {
 }
 pub struct Folder { pub id: FolderId, pub name: String, pub role: Option<Role>, pub unread: u32 }
 pub struct NewAccount { pub address: String, pub login: NewLogin, pub servers: Option<Servers>, pub pins: Vec<PinnedCertificate> }
-pub enum NewLogin { Password(SecretString), Browser }
+pub enum NewLogin { Password(SecretString), Browser(Service) }
 pub struct Servers { pub imap: ServerAddress, pub smtp: ServerAddress }
 pub struct ServerAddress { pub host: String, pub port: u16, pub start_tls: bool, pub user: Option<String> }
 pub enum Notice {

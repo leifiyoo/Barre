@@ -12,6 +12,7 @@ const LARGEST: u64 = 256 * 1024;
 /// For everything together, redirects as well.
 const PATIENCE: Duration = Duration::from_secs(8);
 const REDIRECTS: u32 = 3;
+const SIGN_IN_PATIENCE: Duration = Duration::from_secs(20);
 
 /// Gets a file from the web. Tests answer from memory.
 pub trait Http: Send + Sync {
@@ -29,21 +30,32 @@ impl Web {
     }
 
     fn trusting(roots: RootCerts) -> Self {
-        let tls = TlsConfig::builder()
-            .root_certs(roots)
-            .unversioned_rustls_crypto_provider(Arc::new(aws_lc_rs::default_provider()))
-            .build();
-        let config = Agent::config_builder()
-            .https_only(true)
-            .max_redirects(REDIRECTS)
-            // The environment could name one, and then it would see the domain.
-            .proxy(None)
-            .timeout_global(Some(PATIENCE))
-            .user_agent("Barre")
-            .tls_config(tls)
-            .build();
-        Self(config.new_agent())
+        Self(agent(roots, REDIRECTS, PATIENCE, true))
     }
+}
+
+/// For the sign-in services. Their answers count whatever the status is, and a
+/// redirect could take a secret elsewhere.
+pub(crate) fn agent_for_sign_in(roots: RootCerts) -> Agent {
+    agent(roots, 0, SIGN_IN_PATIENCE, false)
+}
+
+fn agent(roots: RootCerts, redirects: u32, patience: Duration, status_is_error: bool) -> Agent {
+    let tls = TlsConfig::builder()
+        .root_certs(roots)
+        .unversioned_rustls_crypto_provider(Arc::new(aws_lc_rs::default_provider()))
+        .build();
+    let config = Agent::config_builder()
+        .https_only(true)
+        .max_redirects(redirects)
+        .http_status_as_error(status_is_error)
+        // The environment could name one, and then it would see the domain.
+        .proxy(None)
+        .timeout_global(Some(patience))
+        .user_agent("Barre")
+        .tls_config(tls)
+        .build();
+    config.new_agent()
 }
 
 impl Default for Web {
@@ -80,7 +92,7 @@ mod tests {
         answer: impl Fn(&str, u16) -> String + Send + 'static,
     ) -> (Web, u16, Arc<Mutex<Vec<String>>>) {
         let CertifiedKey { cert, signing_key } =
-            generate_simple_self_signed(["localhost".to_owned()]).unwrap();
+            generate_simple_self_signed(["127.0.0.1".to_owned()]).unwrap();
         let key = PrivateKeyDer::Pkcs8(signing_key.serialize_der().into());
         let config = ServerConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
             .with_safe_default_protocol_versions()
@@ -128,7 +140,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn a_file_arrives_and_nothing_about_the_user_leaves() {
         let (web, port, seen) = serve(|_, _| file("hello")).await;
-        let got = get(web, format!("https://localhost:{port}/a")).await;
+        let got = get(web, format!("https://127.0.0.1:{port}/a")).await;
         assert_eq!(got.as_deref(), Some(b"hello".as_slice()));
         let seen = seen.lock().unwrap().join("").to_lowercase();
         let headers = seen.lines().skip(1).filter(|line| !line.is_empty());
@@ -164,15 +176,15 @@ mod tests {
         let (plain, came) = serve_plain().await;
         let (web, port, seen) = serve(move |_, _| {
             format!(
-                "HTTP/1.1 302 Found\r\nLocation: http://localhost:{plain}/a\r\n\
+                "HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:{plain}/a\r\n\
                  Content-Length: 0\r\nConnection: close\r\n\r\n"
             )
         })
         .await;
-        let after_redirect = get(web, format!("https://localhost:{port}/a")).await;
+        let after_redirect = get(web, format!("https://127.0.0.1:{port}/a")).await;
         assert_eq!(after_redirect, None);
         assert_eq!(seen.lock().unwrap().len(), 1);
-        let at_once = get(Web::new(), format!("http://localhost:{plain}/a")).await;
+        let at_once = get(Web::new(), format!("http://127.0.0.1:{plain}/a")).await;
         assert_eq!(at_once, None);
         assert_eq!(came.load(Ordering::SeqCst), 0);
     }
@@ -181,13 +193,13 @@ mod tests {
     async fn a_redirect_that_stays_encrypted_is_followed() {
         let (web, port, _) = serve(|line, port| match line.contains("/start") {
             true => format!(
-                "HTTP/1.1 301 Moved\r\nLocation: https://localhost:{port}/end\r\n\
+                "HTTP/1.1 301 Moved\r\nLocation: https://127.0.0.1:{port}/end\r\n\
                  Content-Length: 0\r\nConnection: close\r\n\r\n"
             ),
             false => file("end"),
         })
         .await;
-        let got = get(web, format!("https://localhost:{port}/start")).await;
+        let got = get(web, format!("https://127.0.0.1:{port}/start")).await;
         assert_eq!(got.as_deref(), Some(b"end".as_slice()));
     }
 
@@ -198,7 +210,7 @@ mod tests {
             |_, _| "HTTP/1.1 404 Not Found\r\nContent-Length: 1\r\n\r\nx".into(),
         ] {
             let (web, port, _) = serve(answer).await;
-            assert_eq!(get(web, format!("https://localhost:{port}/a")).await, None);
+            assert_eq!(get(web, format!("https://127.0.0.1:{port}/a")).await, None);
         }
     }
 
@@ -206,7 +218,7 @@ mod tests {
     async fn an_untrusted_certificate_is_refused() {
         let (_, port, seen) = serve(|_, _| file("hello")).await;
         assert_eq!(
-            get(Web::new(), format!("https://localhost:{port}/a")).await,
+            get(Web::new(), format!("https://127.0.0.1:{port}/a")).await,
             None
         );
         assert!(seen.lock().unwrap().is_empty());

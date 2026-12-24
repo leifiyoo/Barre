@@ -7,6 +7,7 @@ mod command;
 mod event;
 mod settings;
 
+pub use barre_net::Service;
 pub use command::{Command, NewAccount, NewLogin, Outgoing, ServerAddress, Servers};
 pub use event::{
     Account, AccountState, Event, Flag, Folder, NotAdded, Notice, Opened, Role, Row, View,
@@ -26,6 +27,8 @@ pub trait Engine: Send + Sync {
     /// The answers. Every event goes to one receiver only, so there is one
     /// reader: the main window.
     fn events(&self) -> Receiver<Event>;
+    /// Whether this build can sign in there with the browser.
+    fn offers(&self, service: Service) -> bool;
     /// Does what was asked for so far, before Barre ends. Takes no new command.
     fn finish(&self) {}
 }

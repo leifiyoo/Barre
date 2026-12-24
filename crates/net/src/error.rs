@@ -23,6 +23,10 @@ pub enum NetError {
     Busy,
     #[error("The sign-in has expired. Sign in again.")]
     SignInExpired,
+    /// The sign-in service gives no token for another reason. Trying again
+    /// helps once somebody changed something there or in Barre.
+    #[error("{0}")]
+    NoToken(String),
     #[error("The mail server sent something that Barre does not understand.")]
     Protocol,
     #[error("This message is too large.")]
