@@ -1,6 +1,7 @@
 //! Accounts, the encrypted store, secrets, sync and search.
 
 pub mod engine;
+pub mod lock;
 pub mod log;
 pub mod protocol;
 pub mod providers;

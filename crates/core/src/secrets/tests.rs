@@ -1,9 +1,12 @@
 use super::*;
+use crate::lock::load_or_create_db_key;
+
+const DB_KEY: &str = "database-key";
 
 /// A keyring that is locked or missing.
-struct Locked;
+struct Missing;
 
-impl SecretStore for Locked {
+impl SecretStore for Missing {
     fn get(&self, _: &str) -> Result<Option<Vec<u8>>, SecretError> {
         Err(SecretError::Unavailable)
     }
@@ -46,7 +49,7 @@ fn a_database_without_its_key_never_gets_a_new_one() {
 #[test]
 fn a_damaged_or_newer_key_is_reported_and_stays() {
     let mut newer = vec![7; 33];
-    newer[0] = 2;
+    newer[0] = 3;
     for value in [vec![1; 5], newer, Vec::new()] {
         for database_exists in [true, false] {
             let secrets = MemorySecrets::default();
@@ -63,7 +66,7 @@ fn a_damaged_or_newer_key_is_reported_and_stays() {
 #[test]
 fn an_unavailable_keyring_is_reported_and_nothing_is_written() {
     assert!(matches!(
-        load_or_create_db_key(&Locked, false),
+        load_or_create_db_key(&Missing, false),
         Err(SecretError::Unavailable)
     ));
 }

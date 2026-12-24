@@ -1,10 +1,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use crate::lock::forget_key;
 use crate::log;
 use crate::protocol::Settings;
 use crate::sandbox::Reader;
-use crate::secrets::{SecretStore, forget_key};
+use crate::secrets::SecretStore;
 use crate::store::{MailFiles, Store, StoreError};
 use crate::sync::{SyncError, Vault};
 

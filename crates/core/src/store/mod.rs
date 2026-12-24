@@ -47,7 +47,8 @@ use std::{fs, io, thread};
 
 use rusqlite::{Connection, TransactionBehavior};
 
-use crate::secrets::{SecretStore, load_or_create_db_key};
+use crate::lock::load_or_create_db_key;
+use crate::secrets::SecretStore;
 use lock::OpenLock;
 
 /// How long a write or an open waits for another one before it fails.
