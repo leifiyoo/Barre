@@ -111,8 +111,8 @@ fn the_pictures_of_one_mail_share_their_room() {
         )
     };
     let files = [
-        picture("a.bmp", 400),
-        picture("b.bmp", 400),
+        picture("a.bmp", 1_200),
+        picture("b.bmp", 1_200),
         picture("c.bmp", 40),
     ]
     .concat();
@@ -131,8 +131,8 @@ fn the_pictures_of_one_mail_share_their_room() {
     };
     run.opened(id);
     // The second one does not fit any more, the small one still does.
-    assert_eq!([next(), next()], [400, 40]);
+    assert_eq!([next(), next()], [1_200, 40]);
     // Each opening starts anew.
     run.opened(id);
-    assert_eq!([next(), next()], [400, 40]);
+    assert_eq!([next(), next()], [1_200, 40]);
 }

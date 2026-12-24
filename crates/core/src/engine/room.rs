@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use barre_mime::Bitmap;
 
 /// Room for about 30 photos. The tests get by with less.
-const MOST: u64 = if cfg!(test) { 1 } else { 400 } * 1024 * 1024;
+const MOST: u64 = if cfg!(test) { 8 } else { 400 } * 1024 * 1024;
 
 /// What is left for the open mail.
 pub(super) struct Room(AtomicU64);
