@@ -118,8 +118,9 @@ impl<C: Connect> Core<C> {
         }
         let regroup = settings.conversations != self.settings.conversations;
         let pins = settings.pinned_certificates != self.settings.pinned_certificates;
-        let never = SenderPictures::Never;
-        let forget = self.settings.sender_pictures != never && settings.sender_pictures == never;
+        // With "All" everything that is there may stay.
+        let forget = self.settings.sender_pictures != settings.sender_pictures
+            && settings.sender_pictures != SenderPictures::All;
         self.settings = settings;
         if forget {
             self.forget_faces().await;

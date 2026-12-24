@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::protocol::SenderPictures;
+use crate::store::Face;
 
 /// `width` pixels per side, as a BMP.
 fn icon(width: u32) -> Vec<u8> {
@@ -175,6 +176,22 @@ fn a_well_known_or_trusted_site_is_asked_without_being_told() {
     };
     run.engine.send(Command::SetSettings(Box::new(settings)));
     run.face("shop.example");
+}
+
+#[test]
+fn a_stricter_choice_forgets_what_it_would_not_ask_for() {
+    let setup = Setup::new(0);
+    setup.has("https://shop.example/apple-touch-icon.png", icon(120));
+    let run = setup.start_for_all();
+    run.face("shop.example");
+    run.choose(SenderPictures::WellKnown);
+    run.wait("the choice", |event| match event {
+        Event::Settings(new) => (new.sender_pictures == SenderPictures::WellKnown).then_some(()),
+        _ => None,
+    });
+    drop(run);
+    let kept = setup.store().face("shop.example", 0).unwrap();
+    assert!(matches!(kept, Face::Unknown));
 }
 
 /// Asks real sites, so it does not run by itself.
