@@ -61,9 +61,9 @@ pub const fn palette(mode: Mode) -> Palette {
     match mode {
         Mode::Light => Palette {
             canvas: 0xFFFFFF,
-            frame: 0xF7F7F7,
-            hover: 0xF7F7F7,
-            selected: 0xEFEFEF,
+            frame: 0xF4F4F4,
+            hover: 0xEDEDED,
+            selected: 0xE6E6E6,
             hairline: 0xE6E6E6,
             ink: 0x1B1B1B,
             ink_secondary: 0x5F5F5F,
@@ -74,10 +74,10 @@ pub const fn palette(mode: Mode) -> Palette {
             negative: 0xCD0021,
         },
         Mode::Dark => Palette {
-            canvas: 0x121212,
-            frame: 0x0A0A0A,
-            hover: 0x1A1A1A,
-            selected: 0x212121,
+            canvas: 0x171717,
+            frame: 0x0C0C0C,
+            hover: 0x1F1F1F,
+            selected: 0x292929,
             hairline: 0x262626,
             ink: 0xEEEEEE,
             ink_secondary: 0x9C9C9C,
