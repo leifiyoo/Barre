@@ -1,4 +1,8 @@
 //! Every connection that Barre makes goes through this crate.
+#![cfg_attr(
+    test,
+    allow(clippy::disallowed_methods, reason = "servers on this computer")
+)]
 
 mod autoconfig;
 mod error;

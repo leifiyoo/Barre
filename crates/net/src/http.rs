@@ -40,6 +40,10 @@ pub(crate) fn agent_for_sign_in(roots: RootCerts) -> Agent {
     agent(roots, 0, SIGN_IN_PATIENCE, false)
 }
 
+#[expect(
+    clippy::disallowed_methods,
+    reason = "sign-in services and lists of mail servers"
+)]
 fn agent(roots: RootCerts, redirects: u32, patience: Duration, status_is_error: bool) -> Agent {
     let tls = TlsConfig::builder()
         .root_certs(roots)

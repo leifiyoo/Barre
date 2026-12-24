@@ -1,6 +1,7 @@
 //! A server on this computer with a certificate that nobody trusts.
 #![allow(dead_code, reason = "each test file uses a part")]
 #![allow(clippy::unwrap_used, reason = "only tests use it")]
+#![allow(clippy::disallowed_methods, reason = "servers on this computer")]
 
 pub mod imap;
 pub mod smtp;

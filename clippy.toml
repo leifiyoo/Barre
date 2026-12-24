@@ -1,2 +1,23 @@
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
+
+# Every connection goes through a few places in barre-net, which say why they may.
+# docs/security.md lists where they lead.
+disallowed-methods = [
+    { path = "std::net::TcpListener::bind", reason = "only barre-net opens sockets" },
+    { path = "std::net::TcpStream::connect", reason = "only barre-net opens sockets" },
+    { path = "std::net::TcpStream::connect_timeout", reason = "only barre-net opens sockets" },
+    { path = "std::net::ToSocketAddrs::to_socket_addrs", reason = "only barre-net looks up names" },
+    { path = "std::net::UdpSocket::bind", reason = "only barre-net opens sockets" },
+    { path = "tokio::net::TcpListener::bind", reason = "only barre-net opens sockets" },
+    { path = "tokio::net::TcpSocket::connect", reason = "only barre-net opens sockets" },
+    { path = "tokio::net::TcpStream::connect", reason = "only barre-net opens sockets" },
+    { path = "tokio::net::UdpSocket::bind", reason = "only barre-net opens sockets" },
+    { path = "tokio::net::lookup_host", reason = "only barre-net looks up names" },
+    { path = "ureq::config::Config::new_agent", reason = "only barre-net opens sockets", allow-invalid = true },
+    { path = "ureq::Agent::new_with_config", reason = "only barre-net opens sockets", allow-invalid = true },
+    { path = "ureq::Agent::new_with_defaults", reason = "only barre-net opens sockets", allow-invalid = true },
+    { path = "ureq::Agent::with_parts", reason = "only barre-net opens sockets", allow-invalid = true },
+    { path = "ureq::get", reason = "only barre-net opens sockets", allow-invalid = true },
+    { path = "ureq::post", reason = "only barre-net opens sockets", allow-invalid = true },
+]
