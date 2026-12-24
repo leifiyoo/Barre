@@ -166,7 +166,9 @@ fn start(
         ))),
         window_min_size: Some(size(px(480.0), px(480.0))),
         titlebar: Some(TitlebarOptions {
+            // For the taskbar. The bar itself is drawn by us.
             title: Some("Barre".into()),
+            appears_transparent: true,
             ..Default::default()
         }),
         ..Default::default()

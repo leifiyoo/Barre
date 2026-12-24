@@ -241,7 +241,7 @@ fn folders(model: &Model) -> Vec<Found> {
     for account in &model.accounts {
         for folder in model.folders.get(&account.id).into_iter().flatten() {
             all.push(place(
-                folder_icon(folder.role).0,
+                folder_icon(folder.role),
                 one_line(&folder.name),
                 &one_line(&account.name),
                 View::Folder(folder.id),

@@ -14,6 +14,7 @@ mod overlay;
 mod pages;
 #[cfg(test)]
 pub mod tests;
+mod title;
 mod undo;
 mod update;
 
@@ -26,7 +27,7 @@ use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
     ParentElement, Render, Role, StatefulInteractiveElement, Styled, Subscription, Task, Window,
-    div,
+    div, px,
 };
 
 use crate::args::{Args, Screen};
@@ -181,17 +182,19 @@ impl Shell {
         let reading = self.reading(cx);
         let list = div()
             .h_full()
-            .bg(look.canvas)
             .map(|pane| match panes {
                 Panes::One => pane.flex_1().min_w_0(),
-                _ => pane.w(list_width(cx)).flex_none(),
+                _ => pane
+                    .w(list_width(cx))
+                    .flex_none()
+                    .border_r_1()
+                    .border_color(look.hairline),
             })
             .child(self.list.clone());
         let reader = div()
             .h_full()
             .flex_1()
             .min_w_0()
-            .bg(look.canvas)
             .map(|pane| match &self.writing {
                 Some(writing) => pane.child(motion::open(
                     div().size_full().child(writing.composer.clone()),
@@ -199,16 +202,23 @@ impl Shell {
                 )),
                 None => pane.child(self.reader.clone()),
             });
-        let collapsed = sidebar::is_collapsed(panes, self.sidebar_hidden);
+        let sidebar = sidebar::is_shown(panes, self.sidebar_hidden).then(|| {
+            div()
+                .h_full()
+                .flex_none()
+                .border_r_1()
+                .border_color(look.hairline)
+                .child(sidebar::sidebar(&self.model, cx))
+        });
         let undo = self.undo_pill(cx);
         div()
             .size_full()
             .relative()
             .flex()
-            .child(sidebar::sidebar(&self.model, collapsed, window, cx))
+            .children(sidebar)
             .when(panes != Panes::One || !reading, |row| row.child(list))
             .when(panes != Panes::One || reading, |row| row.child(reader))
-            .children(self.sidebar_overlay(panes, window, cx))
+            .children(self.sidebar_overlay(panes, cx))
             .children(undo)
             .into_any_element()
     }
@@ -231,7 +241,9 @@ impl Render for Shell {
             .aria_label("Barre")
             .track_focus(&self.focus)
             .size_full()
-            .bg(look.canvas)
+            .flex()
+            .flex_col()
+            .bg(look.frame)
             .text_color(look.ink)
             .on_action(cx.listener(Self::on_archive))
             .on_action(cx.listener(Self::on_delete))
@@ -273,7 +285,19 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_show_update))
             .on_action(cx.listener(Self::on_install_update))
             .on_action(cx.listener(Self::on_sign_in_again))
-            .child(content)
+            .child(self.title_bar(window, cx))
+            .child(
+                div().flex_1().min_h_0().px_2().pb_2().child(
+                    div()
+                        .size_full()
+                        .rounded(px(12.0))
+                        .border_1()
+                        .border_color(look.hairline)
+                        .bg(look.canvas)
+                        .overflow_hidden()
+                        .child(content),
+                ),
+            )
             .children(self.error_pill(cx))
     }
 }

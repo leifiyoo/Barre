@@ -144,7 +144,8 @@ impl SettingsPane {
             })
             .p_2()
             .gap_3()
-            .bg(look.hover)
+            .border_r_1()
+            .border_color(look.hairline)
             .child(
                 h_flex()
                     .gap_1()

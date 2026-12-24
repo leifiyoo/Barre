@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use gpui::{
     Context, InteractiveElement, IntoElement, MouseButton, ParentElement, Role,
-    StatefulInteractiveElement, Styled, Window, div,
+    StatefulInteractiveElement, Styled, Window, div, px,
 };
 use gpui_component::{Sizable, h_flex};
 
@@ -37,7 +37,6 @@ impl Shell {
     pub(super) fn sidebar_overlay(
         &self,
         panes: Panes,
-        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<impl IntoElement + use<>> {
         if panes == Panes::Three || !self.sidebar_over {
@@ -51,7 +50,8 @@ impl Shell {
             .absolute()
             .inset_0()
             .occlude()
-            .bg(cx.look().ink.opacity(0.12))
+            .rounded(px(11.0))
+            .bg(gpui::black().opacity(0.2))
             .on_mouse_down(MouseButton::Left, close);
         let bar = div()
             .id("sidebar-over")
@@ -60,7 +60,11 @@ impl Shell {
             .top_0()
             .bottom_0()
             .occlude()
-            .child(sidebar::sidebar(&self.model, false, window, cx));
+            .rounded_l(px(11.0))
+            .border_r_1()
+            .border_color(cx.look().hairline)
+            .bg(cx.look().canvas)
+            .child(sidebar::sidebar(&self.model, cx));
         Some(motion::swap(
             div().absolute().inset_0().child(scrim).child(bar),
             "sidebar-opens",
@@ -109,8 +113,11 @@ impl Shell {
             .pl_4()
             .pr_1p5()
             .py_1p5()
-            .rounded(look.size(16.0))
-            .bg(look.hover)
+            .rounded(px(12.0))
+            .border_1()
+            .border_color(look.hairline)
+            .bg(look.canvas)
+            .shadow_md()
             .text_size(look.text())
             .text_color(match failed {
                 true => look.negative,

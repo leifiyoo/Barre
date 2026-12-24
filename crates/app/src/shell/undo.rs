@@ -1,6 +1,6 @@
 use gpui::{
     Context, InteractiveElement, IntoElement, ParentElement, Role, StatefulInteractiveElement,
-    Styled, div,
+    Styled, div, px,
 };
 use gpui_component::h_flex;
 
@@ -52,9 +52,11 @@ impl Shell {
                         .pl_4()
                         .pr_1p5()
                         .py_1p5()
-                        .rounded_full()
-                        .bg(look.ink)
-                        .text_color(look.canvas)
+                        .rounded(px(12.0))
+                        .border_1()
+                        .border_color(look.hairline)
+                        .bg(look.canvas)
+                        .shadow_md()
                         .text_size(look.text())
                         .child(div().child(what))
                         .child(plain_button("undo", "Undo").on_click(|_, window, cx| {
