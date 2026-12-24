@@ -51,3 +51,29 @@ fn a_password_that_may_hold_spaces_is_not_changed() {
     drop(run);
     assert_eq!(stored(&setup, id), " two words ");
 }
+
+/// Apple tells people to try both.
+#[test]
+fn icloud_gets_the_whole_address_if_it_does_not_take_the_name() {
+    let setup = Setup::empty(1);
+    setup.to.strangers.lock().unwrap().push("me".into());
+    let run = setup.start();
+    run.add(pasted(APP_PASSWORD));
+    let account = run.state(|state| *state == AccountState::Ready);
+    drop(run);
+    let servers = setup.store().servers(account.id).unwrap().unwrap();
+    assert_eq!(servers.imap.user, None);
+    let users = setup.to.users.lock().unwrap();
+    assert!(users.iter().all(|user| user == "me@icloud.com"));
+}
+
+#[test]
+fn the_name_stays_if_icloud_takes_it() {
+    let setup = Setup::empty(1);
+    let run = setup.start();
+    run.add(pasted(APP_PASSWORD));
+    let account = run.state(|state| *state == AccountState::Ready);
+    drop(run);
+    let servers = setup.store().servers(account.id).unwrap().unwrap();
+    assert_eq!(servers.imap.user.as_deref(), Some("me"));
+}
