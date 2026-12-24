@@ -1,4 +1,4 @@
-use barre_core::mime::{Block, Risk, Span};
+use barre_core::mime::{Block, Span};
 use barre_core::protocol::Role;
 
 use super::fixtures::{GMAIL, ICLOUD, Mail, bold, mail, p, person};
@@ -49,8 +49,8 @@ fn recent(now: i64) -> Vec<Mail> {
             ],
         )
         .unread()
-        .file("samples.pdf", "application/pdf", 245_760, Risk::Normal)
-        .file("greens.png", "image/png", 1_887_436, Risk::Normal),
+        .with("samples.pdf")
+        .with("greens.png"),
         mail(
             person("Jonas Weiss", "jonas"),
             "Invoice 2041",
@@ -73,7 +73,7 @@ fn recent(now: i64) -> Vec<Mail> {
             ],
         )
         .unread()
-        .file("invoice-2041.pdf", "application/pdf", 88_064, Risk::Normal),
+        .with("invoice-2041.pdf"),
         mail(
             person("Ada Novak", "ada"),
             "Train tickets",
@@ -100,7 +100,7 @@ fn older(now: i64) -> Vec<Mail> {
             "Noor Haddad",
             "noor",
             "Photos from Saturday",
-            "Forty of them, most are even sharp.",
+            "The three best ones. The light was gone by four.",
             6,
         ),
         (
@@ -162,12 +162,17 @@ fn older(now: i64) -> Vec<Mail> {
     ];
     list.into_iter()
         .map(|(name, address, subject, text, days)| {
-            mail(
+            let mail = mail(
                 person(name, address),
                 subject,
                 now - days * DAY,
                 vec![p(text)],
-            )
+            );
+            match address {
+                "noor" => mail.with("ridge.png").with("terrace.png").with("wall.png"),
+                "theo" => mail.with("packing-list.txt"),
+                _ => mail,
+            }
         })
         .collect()
 }

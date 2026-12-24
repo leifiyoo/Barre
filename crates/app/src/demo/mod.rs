@@ -3,6 +3,7 @@
 mod access;
 mod designs;
 mod engine;
+mod files;
 mod fixtures;
 mod mails;
 mod moving;

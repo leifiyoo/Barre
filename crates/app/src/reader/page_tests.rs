@@ -61,7 +61,7 @@ fn a_suspicious_link_on_a_page_asks_first(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_page_gives_way_to_text_and_leaves_with_its_message(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
-    let id = open_row(&shell, cx, |_| true);
+    let id = open_row(&shell, cx, |row| row.subject == "Train tickets");
     change(&shell, cx, |model| model.add_page(id, Some(sheet(None))));
     change(&shell, cx, |model| model.as_text = true);
     assert!(cx.debug_bounds("page").is_none());

@@ -244,10 +244,10 @@ impl World {
                 self.emit(Event::Notice(Notice::Error(none.into())));
             }
             Command::SaveAttachment { .. } | Command::OpenAttachment { .. } => {
-                let empty = "The files in the demo are empty.";
-                self.emit(Event::Notice(Notice::Error(empty.into())));
+                let none = "The demo neither saves nor opens files.";
+                self.emit(Event::Notice(Notice::Error(none.into())));
             }
-            Command::ShowPages { .. } => {}
+            Command::ShowPages { id, part } => self.send_pages(id, part),
         }
     }
 

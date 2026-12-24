@@ -102,6 +102,7 @@ impl World {
         self.emit(Event::Opened(id, Box::new(opened)));
         self.images = trusted;
         self.send_images(id, trusted);
+        self.send_previews(id);
         self.paint();
     }
 
