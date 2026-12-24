@@ -1,10 +1,12 @@
 //! Finds a newer version of Barre and gets its installer. Nothing is believed
 //! that the key of the maker did not sign.
 
+mod download;
 mod release;
 
 use thiserror::Error;
 
+pub use download::{Source, check, clear, download};
 pub use release::{Release, Version};
 
 #[derive(Debug, Error)]
