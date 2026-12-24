@@ -18,6 +18,7 @@ impl Setup {
             return;
         }
         self.waiting = false;
+        self.page = None;
         if self.can_leave || model.settings.app_lock {
             cx.emit(SetupDone);
             return;
@@ -37,6 +38,7 @@ impl Setup {
             return;
         }
         self.waiting = false;
+        self.page = None;
         match why {
             NotAdded::Reason(reason) => self.error = Some(reason),
             NotAdded::NoServers(domain) => {

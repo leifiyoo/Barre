@@ -6,7 +6,6 @@ use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::input::Input;
 use gpui_component::{Icon, Sizable};
 
-use super::provider::browser_sign_in;
 use super::{Setup, Step};
 use crate::reader::open_link;
 use crate::settings::quiet;
@@ -47,7 +46,7 @@ impl Setup {
         }
     }
 
-    fn quiet_button(id: &'static str, label: &'static str) -> Button {
+    pub(super) fn quiet_button(id: &'static str, label: &'static str) -> Button {
         Button::new(id)
             .ghost()
             .small()
@@ -56,29 +55,18 @@ impl Setup {
     }
 
     fn sign_in_step(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let label = match browser_sign_in(self.provider) {
-            Some(label) if !self.with_password => label,
-            _ => "Sign in",
-        };
-        let main = primary_button("sign-in", label)
+        if self.cannot_sign_in() {
+            let why = "This build of Barre cannot sign in at Microsoft.";
+            return vec![quiet(why, cx).text_center().into_any_element()];
+        }
+        if let Some(service) = self.browser {
+            return self.browser_step(service, cx);
+        }
+        let main = primary_button("sign-in", "Sign in")
             .w_full()
             .loading(self.waiting)
             .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)))
             .into_any_element();
-        if !self.asks_password() {
-            let other = (self.provider == Provider::Gmail).then(|| {
-                Self::quiet_button("use-password", "Use an app password").on_click(cx.listener(
-                    |this, _, window, cx| {
-                        this.with_password = true;
-                        this.password
-                            .update(cx, |field, cx| field.focus(window, cx));
-                        cx.notify();
-                    },
-                ))
-            });
-            let other = other.map(IntoElement::into_any_element);
-            return [main].into_iter().chain(other).collect();
-        }
         let page = self.provider.app_password_page();
         let name = self.password_name();
         let field = Input::new(&self.password)
@@ -100,6 +88,7 @@ impl Setup {
                 },
             ));
             parts.push(open.into_any_element());
+            parts.extend(self.other_services(cx));
             if self.provider != Provider::Other {
                 return parts;
             }

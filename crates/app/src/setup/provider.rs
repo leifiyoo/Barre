@@ -1,14 +1,4 @@
 use barre_core::protocol::{ServerAddress, Servers};
-use barre_core::providers::Provider;
-
-/// The button that opens the provider's own sign-in page.
-pub fn browser_sign_in(provider: Provider) -> Option<&'static str> {
-    match provider {
-        Provider::Gmail => Some("Sign in with Google"),
-        Provider::Microsoft => Some("Sign in with Microsoft"),
-        _ => None,
-    }
-}
 
 /// What the user typed about one server.
 pub struct Typed<'a> {

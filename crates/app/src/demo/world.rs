@@ -15,7 +15,7 @@ pub(super) const OUTBOX: FolderId = FolderId(-1);
 
 /// Everything the demo knows.
 pub struct World {
-    state: DemoState,
+    pub(super) state: DemoState,
     pub(super) now: i64,
     events: Sender<Event>,
     pub(super) accounts: Vec<Account>,
@@ -38,7 +38,7 @@ impl World {
         let mut accounts = accounts();
         let problem = match state {
             DemoState::FirstSync => AccountState::FirstSync,
-            DemoState::SignInExpired => AccountState::SignInExpired,
+            DemoState::SignInExpired | DemoState::BrowserOpen => AccountState::SignInExpired,
             DemoState::MailboxFull => {
                 AccountState::MailboxFull("5 GB of 5 GB used. New mail is refused.".into())
             }
@@ -142,6 +142,7 @@ impl World {
                 self.mails.retain(|(_, mail)| owner(mail.folder) != id);
                 self.refresh();
             }
+            Command::SignIn(_, login) if self.waits_for_browser(&login) => {}
             Command::SignIn(id, _) | Command::TrustCertificate(id, _) => {
                 self.change_account(id, |account| account.state = AccountState::Ready);
             }

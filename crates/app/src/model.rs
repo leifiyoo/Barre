@@ -7,7 +7,7 @@ use std::sync::Arc;
 use barre_core::mime::Address;
 use barre_core::protocol::{
     Account, AccountId, Command, Engine, Event, Folder, FolderId, MessageId, Notice, Opened, Role,
-    Row, Settings, Ticket, View,
+    Row, Service, Settings, Ticket, View,
 };
 use gpui::RenderImage;
 
@@ -99,6 +99,12 @@ impl Model {
 
     pub fn send(&self, command: Command) {
         self.engine.send(command);
+    }
+
+    /// Where this build of Barre can sign in with the browser.
+    pub fn browser_services(&self) -> Vec<Service> {
+        let all = Service::ALL.into_iter();
+        all.filter(|service| self.engine.offers(*service)).collect()
     }
 
     pub fn next_ticket(&mut self) -> Ticket {

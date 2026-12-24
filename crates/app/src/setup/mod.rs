@@ -1,31 +1,27 @@
 //! Adding an account, one question at a time.
 
 mod answers;
+mod browser;
 mod certificate;
+mod page;
 mod provider;
 mod servers;
 mod steps;
 #[cfg(test)]
 mod tests;
 
-use barre_core::protocol::{AccountId, Command, NewAccount, NewLogin, PinnedCertificate, Servers};
+use barre_core::protocol::{
+    AccountId, Command, NewAccount, NewLogin, PinnedCertificate, Servers, Service,
+};
 use barre_core::providers::Provider;
 use barre_core::secrecy::SecretString;
-use gpui::prelude::FluentBuilder;
-use gpui::{
-    AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, Render, Role, StatefulInteractiveElement, Styled, Subscription, Window, div,
-};
+use gpui::{AppContext, Context, Entity, EventEmitter, FocusHandle, Subscription, Window};
 use gpui_component::input::{InputEvent, InputState};
-use gpui_component::{Icon, Sizable, h_flex, v_flex};
 
 use crate::composer::is_address;
 use crate::lock::PassphraseForm;
 use crate::model::Model;
 use crate::settings::change;
-use crate::theme::{ActiveLook, IconName};
-use crate::ui::icon_button;
-use provider::browser_sign_in;
 use servers::ServerForm;
 
 enum Step {
@@ -46,12 +42,20 @@ pub struct Setup {
     again: Option<AccountId>,
     /// There is mail to go back to.
     can_leave: bool,
+    /// Has the focus while there is no field, so that Enter works.
+    focus: FocusHandle,
     address: Entity<InputState>,
     /// Kept after a failed try, so that a typing mistake can be fixed.
     password: Entity<InputState>,
     provider: Provider,
-    /// Gmail with an app password instead of the browser.
-    with_password: bool,
+    /// Those that this build can sign in to with the browser.
+    offered: Vec<Service>,
+    /// Whose servers the account is at, if Barre knows.
+    theirs: Option<Service>,
+    /// Signing in there instead of with a password.
+    browser: Option<Service>,
+    /// The page that is open in the browser.
+    page: Option<String>,
     servers: Option<Entity<ServerForm>>,
     /// Certificates that the user accepted for this account.
     pins: Vec<PinnedCertificate>,
@@ -78,13 +82,17 @@ impl Setup {
             }),
             _password: None,
             can_leave: !model.read(cx).accounts.is_empty(),
+            offered: model.read(cx).browser_services(),
             model,
             again: None,
             step: Step::Address,
+            focus: cx.focus_handle(),
             address,
             password,
             provider: Provider::Other,
-            with_password: false,
+            theirs: None,
+            browser: None,
+            page: None,
             servers: None,
             pins: Vec::new(),
             waiting: false,
@@ -105,14 +113,15 @@ impl Setup {
         let mut setup = Self::new(model, window, cx);
         setup.again = Some(id);
         setup.provider = Provider::of(&address);
+        let account = setup.model.read(cx).account_of(&address);
+        let theirs = account.and_then(|account| account.service);
+        setup.know(theirs);
         setup.step = Step::SignIn;
         setup
             .address
             .update(cx, |field, cx| field.set_value(address, window, cx));
         setup.new_password_field(window, cx);
-        setup
-            .password
-            .update(cx, |field, cx| field.focus(window, cx));
+        setup.focus_step(window, cx);
         setup
     }
 
@@ -129,20 +138,17 @@ impl Setup {
                     self.error = Some("This account is already here.".into());
                 } else {
                     self.provider = Provider::of(&address);
+                    self.know(self.provider.service());
                     self.step = Step::SignIn;
                     self.new_password_field(window, cx);
-                    if self.asks_password() {
-                        self.password
-                            .update(cx, |field, cx| field.focus(window, cx));
-                    }
+                    self.focus_step(window, cx);
                 }
             }
-            Step::SignIn if self.asks_password() => self.with_password(cx),
-            Step::SignIn => {
-                if let Some(service) = self.provider.service() {
-                    self.sign_in(NewLogin::Browser(service), None, cx);
-                }
-            }
+            Step::SignIn if self.cannot_sign_in() => {}
+            Step::SignIn => match self.browser {
+                Some(service) => self.sign_in_with(service, cx),
+                None => self.with_password(cx),
+            },
             Step::Passphrase(_) | Step::Updates => {}
         }
         cx.notify();
@@ -168,8 +174,9 @@ impl Setup {
         }
     }
 
-    fn asks_password(&self) -> bool {
-        self.with_password || browser_sign_in(self.provider).is_none()
+    fn know(&mut self, theirs: Option<Service>) {
+        self.theirs = theirs;
+        self.browser = theirs.filter(|service| self.offered.contains(service));
     }
 
     fn with_password(&mut self, cx: &mut Context<Self>) {
@@ -231,7 +238,8 @@ impl Setup {
             Step::SignIn if self.again.is_some() => cx.emit(SetupDone),
             Step::SignIn => {
                 self.step = Step::Address;
-                self.with_password = false;
+                self.browser = None;
+                self.page = None;
                 self.servers = None;
                 self.pins.clear();
                 self.waiting = false;
@@ -241,74 +249,5 @@ impl Setup {
             Step::Address | Step::Passphrase(_) | Step::Updates => {}
         }
         cx.notify();
-    }
-}
-
-impl Render for Setup {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let look = *cx.look();
-        let (title, parts) = self.parts(cx);
-        let can_go_back = match self.step {
-            Step::Address => self.can_leave,
-            Step::SignIn => true,
-            Step::Passphrase(_) | Step::Updates => false,
-        };
-        let error = self.error.clone().map(|error| {
-            div()
-                .id("setup-error")
-                .role(Role::Alert)
-                .aria_label(error.clone())
-                .text_color(look.negative)
-                .child(error)
-        });
-        v_flex()
-            .id("setup")
-            .size_full()
-            .overflow_y_scroll()
-            .text_size(look.text())
-            .child(
-                h_flex()
-                    .h(look.size(52.0))
-                    .flex_none()
-                    .px_4()
-                    .when(can_go_back, |row| {
-                        row.child(
-                            icon_button("setup-back", IconName::Back, "Back")
-                                .small()
-                                .on_click(cx.listener(|this, _, _, cx| this.back(cx))),
-                        )
-                    }),
-            )
-            .child(
-                v_flex()
-                    .flex_1()
-                    .items_center()
-                    .justify_center()
-                    .px_6()
-                    .pb(look.size(52.0))
-                    .child(
-                        v_flex()
-                            .w_full()
-                            .max_w(look.size(400.0))
-                            .gap_3()
-                            .items_center()
-                            .child(
-                                Icon::new(IconName::Mark)
-                                    .size(look.size(26.0))
-                                    .text_color(look.ink),
-                            )
-                            .child(
-                                div()
-                                    .max_w_full()
-                                    .pb_3()
-                                    .truncate()
-                                    .text_size(look.size(20.0))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child(title),
-                            )
-                            .children(parts)
-                            .children(error),
-                    ),
-            )
     }
 }

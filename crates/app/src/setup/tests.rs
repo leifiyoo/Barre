@@ -175,3 +175,74 @@ fn the_same_certificate_for_sending_is_not_asked_about_again(cx: &mut TestAppCon
         assert!(window.has_active_dialog(cx));
     });
 }
+
+/// Adds an account while nobody answers in the browser.
+fn at_the_browser<'a>(
+    address: &str,
+    cx: &'a mut TestAppContext,
+) -> (Entity<Shell>, Entity<Setup>, &'a mut VisualTestContext) {
+    let (shell, cx) = open(DemoState::BrowserOpen, cx);
+    shell.update_in(cx, |shell, window, cx| shell.open_setup(window, cx));
+    cx.simulate_input(address);
+    cx.simulate_keystrokes("enter");
+    let page = setup(&shell, cx).unwrap();
+    (shell, page, cx)
+}
+
+#[gpui::test]
+fn the_wait_for_the_browser_can_be_cancelled(cx: &mut TestAppContext) {
+    let (shell, page, cx) = at_the_browser("robin@gmail.com", cx);
+    // There is no field to type in, but Enter goes on as everywhere.
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    page.read_with(cx, |page, _| {
+        assert!(page.waiting && page.page.is_some());
+    });
+    page.update(cx, |page, cx| {
+        page.stop_waiting(cx);
+        assert!(!page.waiting && page.browser == Some(Service::Google));
+        // The answer to a try that is over.
+        page.open_page("https://accounts.example/", cx);
+        assert_eq!(page.page, None);
+    });
+    // Another way in is one click away.
+    page.update_in(cx, |page, window, cx| {
+        page.browser = None;
+        page.go_on(window, cx);
+        assert_eq!(page.error.as_deref(), Some("Enter the password."));
+        page.back(cx);
+        assert!(matches!(page.step, Step::Address));
+    });
+    assert!(setup(&shell, cx).is_some());
+}
+
+#[gpui::test]
+fn a_company_address_can_go_to_the_browser(cx: &mut TestAppContext) {
+    let (_, page, cx) = at_the_browser("robin@work.example", cx);
+    page.update(cx, |page, cx| {
+        assert_eq!(page.browser, None);
+        assert!(page.other_services(cx).is_some());
+        page.sign_in_with(Service::Microsoft, cx);
+    });
+    cx.run_until_parked();
+    page.update_in(cx, |page, window, cx| {
+        assert!(page.waiting);
+        page.not_added(NotAdded::Reason("No.".into()), window, cx);
+        assert_eq!(page.browser, Some(Service::Microsoft));
+        assert_eq!(page.error.as_deref(), Some("No."));
+    });
+}
+
+#[gpui::test]
+fn a_build_without_clients_offers_no_browser(cx: &mut TestAppContext) {
+    let (_, page, cx) = at_the_browser("robin@outlook.com", cx);
+    page.update(cx, |page, cx| {
+        page.offered.clear();
+        page.know(Some(Service::Microsoft));
+        assert!(page.cannot_sign_in());
+        page.know(Some(Service::Google));
+        assert!(!page.cannot_sign_in() && page.browser.is_none());
+        page.know(None);
+        assert!(!page.cannot_sign_in() && page.other_services(cx).is_none());
+    });
+}

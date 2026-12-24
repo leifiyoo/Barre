@@ -23,6 +23,8 @@ pub enum DemoState {
     NoResults,
     Offline,
     SignInExpired,
+    /// Nobody answers in the browser.
+    BrowserOpen,
     CertificateChanged,
     SendFailed,
     MailboxFull,
@@ -31,13 +33,14 @@ pub enum DemoState {
 }
 
 impl DemoState {
-    pub const ALL: [(&str, Self); 10] = [
+    pub const ALL: [(&str, Self); 11] = [
         ("normal", Self::Normal),
         ("first-sync", Self::FirstSync),
         ("empty", Self::Empty),
         ("no-results", Self::NoResults),
         ("offline", Self::Offline),
         ("sign-in-expired", Self::SignInExpired),
+        ("browser-open", Self::BrowserOpen),
         ("certificate-changed", Self::CertificateChanged),
         ("send-failed", Self::SendFailed),
         ("mailbox-full", Self::MailboxFull),
