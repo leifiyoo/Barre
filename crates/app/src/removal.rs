@@ -20,6 +20,7 @@ pub fn uninstall(with_data: bool) -> Result<(), String> {
     };
     // The data first: if that fails, the user can start Barre and try again.
     let data = places::places().ok_or("Windows does not name a folder for its data.")?;
+    delete_copies(&data.data)?;
     if with_data {
         delete_data(&data.data, &SystemSecrets::new())?;
     }
@@ -37,13 +38,23 @@ pub fn uninstall(with_data: bool) -> Result<(), String> {
     }
 }
 
-fn delete_data(data: &Path, secrets: &dyn SecretStore) -> Result<(), String> {
-    delete_all_data(data, secrets)?;
-    let failed = |error: io::Error| format!("A folder of Barre could not be deleted: {error}");
-    // The engine deletes only a log that it writes itself.
-    for name in ["update", "log", "open"] {
+/// Installers, and attachments that lie there unencrypted after a crash. No later
+/// start would delete them.
+fn delete_copies(data: &Path) -> Result<(), String> {
+    for name in ["update", "open"] {
         update::clear(&data.join(name)).map_err(failed)?;
     }
+    Ok(())
+}
+
+fn failed(error: io::Error) -> String {
+    format!("A folder of Barre could not be deleted: {error}")
+}
+
+fn delete_data(data: &Path, secrets: &dyn SecretStore) -> Result<(), String> {
+    delete_all_data(data, secrets)?;
+    // The engine deletes only a log that it writes itself.
+    update::clear(&data.join("log")).map_err(failed)?;
     match fs::remove_dir(data) {
         // Files of somebody else stay.
         Err(error) if error.kind() == io::ErrorKind::DirectoryNotEmpty => Ok(()),
@@ -73,6 +84,9 @@ mod tests {
             if with_other {
                 fs::write(data.join("notes.txt"), "mine").unwrap();
             }
+            delete_copies(&data).unwrap();
+            assert!(!data.join("open").exists() && !data.join("update").exists());
+            assert!(data.join("mail.db").exists() && data.join("log").exists());
             delete_data(&data, &secrets).unwrap();
             assert!(secrets.get("database-key").unwrap().is_none());
             assert_eq!(data.exists(), with_other);
