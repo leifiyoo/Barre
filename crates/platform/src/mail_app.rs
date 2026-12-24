@@ -22,8 +22,8 @@ fn failed(error: windows::core::Error) -> io::Error {
 
 fn write(software: &Key, program: &Path, argument: &str) -> windows::core::Result<()> {
     let program = program.display();
-    // Whatever stands in the place of %1 is one argument: neither a path nor an
-    // address can have a quote in it.
+    // A link with a quote in it could add arguments. So `argument` stands first,
+    // and Barre takes exactly one more after it or does not start.
     let command = format!("\"{program}\" {argument} \"%1\"");
     let icon = format!("\"{program}\",0");
     for (kind, title) in [(LINK, "Mail link"), (FILE, "Mail message")] {
