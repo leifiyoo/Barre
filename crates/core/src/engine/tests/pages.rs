@@ -83,3 +83,56 @@ fn a_plain_letter_is_no_page() {
     let run = setup.start();
     assert!(!run.opened(run.rows(1)[0].id).designed);
 }
+
+/// A file of a few kilobytes can be a picture of 64 MB.
+#[test]
+fn the_pictures_of_one_mail_share_their_room() {
+    let picture = |name: &str, side: u32| {
+        // One color with a palette of one entry and one bit for each pixel.
+        let row = side.div_ceil(32) * 4;
+        let mut file = b"BM\0\0\0\0\0\0\0\0\x3e\0\0\0\x28\0\0\0".to_vec();
+        for number in [side, side] {
+            file.extend(number.to_le_bytes());
+        }
+        file.extend(b"\x01\0\x01\0");
+        file.extend([0; 24]);
+        file.extend([9, 9, 9, 0, 9, 9, 9, 0]);
+        file.resize(62 + (row * side) as usize, 0);
+        let hex: String = file.iter().map(|byte| format!("={byte:02X}")).collect();
+        let lines: Vec<_> = hex
+            .as_bytes()
+            .chunks(72)
+            .map(String::from_utf8_lossy)
+            .collect();
+        format!(
+            "--b\r\nContent-Type: image/bmp\r\nContent-Transfer-Encoding: quoted-printable\r\n\
+             Content-Disposition: attachment; filename={name}\r\n\r\n{}\r\n",
+            lines.join("=\r\n")
+        )
+    };
+    let files = [
+        picture("a.bmp", 400),
+        picture("b.bmp", 400),
+        picture("c.bmp", 40),
+    ]
+    .concat();
+    let mail = format!(
+        "From: a@example.com\r\nSubject: x\r\nContent-Type: multipart/mixed; boundary=b\r\n\r\n\
+         --b\r\nContent-Type: text/plain\r\n\r\nHi\r\n{files}--b--\r\n"
+    );
+    let setup = Setup::with_mail(&[mail.into_bytes()]);
+    let run = setup.start();
+    let id = run.rows(1)[0].id;
+    let next = || {
+        run.wait("a picture", |event| match event {
+            Event::Image(_, _, picture) => Some(picture.width),
+            _ => None,
+        })
+    };
+    run.opened(id);
+    // The second one does not fit any more, the small one still does.
+    assert_eq!([next(), next()], [400, 40]);
+    // Each opening starts anew.
+    run.opened(id);
+    assert_eq!([next(), next()], [400, 40]);
+}

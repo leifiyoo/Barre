@@ -150,8 +150,11 @@ impl<C: Connect> Opening<C> {
         if let Some(page) = page {
             page.add(url.clone(), bytes);
         }
-        self.emit(Event::Image(self.id, url, Arc::new(picture)));
-        true
+        let fits = self.room.take(&picture);
+        if fits {
+            self.emit(Event::Image(self.id, url, Arc::new(picture)));
+        }
+        fits
     }
 }
 

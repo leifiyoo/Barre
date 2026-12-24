@@ -9,6 +9,7 @@ use tokio::sync::Semaphore;
 
 use super::connect::Connect;
 use super::open::Opening;
+use super::room::Room;
 use super::run::Core;
 use crate::log;
 use crate::protocol::{Event, MOST_PAGES, MessageId, PageSize};
@@ -19,6 +20,7 @@ use crate::sync::{SyncError, Vault};
 const MOST_FILES: usize = 20;
 /// Documents whose pages are drawn at the same time.
 const MOST_DOCUMENTS: usize = 4;
+const NO_ROOM: &str = "This message has too many files to show them all here.";
 
 /// The attachments that can be shown. Those in `shown` are part of the text.
 pub(super) fn previews_in(message: &Message, shown: &[u32]) -> Vec<(u32, Preview)> {
@@ -32,6 +34,7 @@ pub(super) fn previews_in(message: &Message, shown: &[u32]) -> Vec<(u32, Preview
 struct Drawer {
     views: Arc<Vault>,
     readers: Arc<Semaphore>,
+    room: Arc<Room>,
     look: Look,
 }
 
@@ -61,13 +64,15 @@ impl Drawer {
             let _turn = turn;
             Ok(views.reader.document(file.to_vec(), number, look))
         });
-        Ok(drawn.await?.map_err(|error| match error {
-            WorkerError::Page(error) => error.to_string(),
-            error => {
+        Ok(match drawn.await? {
+            Ok(sheet) if self.room.take(&sheet.bitmap) => Ok(sheet),
+            Ok(_) => Err(NO_ROOM.into()),
+            Err(WorkerError::Page(error)) => Err(error.to_string()),
+            Err(error) => {
                 log::note(&format!("a document was not drawn: {error}"));
-                "This document cannot be shown here.".into()
+                Err("This document cannot be shown here.".into())
             }
-        }))
+        })
     }
 }
 
@@ -90,6 +95,7 @@ impl<C: Connect> Opening<C> {
             let drawer = Drawer {
                 views: self.views.clone(),
                 readers: self.readers.clone(),
+                room: self.room.clone(),
                 look: look(*self.page_size.borrow()),
             };
             if let Some(file) = drawer.file(self.id, part).await? {
@@ -116,6 +122,7 @@ impl<C: Connect> Core<C> {
         let drawer = Drawer {
             views: self.views.clone(),
             readers: self.readers.clone(),
+            room: self.room.clone(),
             look: look(*self.page_size.borrow()),
         };
         let events = self.events.clone();

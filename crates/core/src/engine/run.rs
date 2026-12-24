@@ -15,6 +15,7 @@ use super::find::Elsewhere;
 use super::open::MOST_READERS;
 use super::pictures::MOST_FETCHED;
 use super::report::Report;
+use super::room::Room;
 use super::taken_out::TakenOut;
 use super::vaults::Opened;
 use crate::log;
@@ -87,6 +88,8 @@ pub(super) struct Core<C> {
     pub mail_files: i64,
     /// The message that is being opened. A newer one replaces it.
     pub opening: Option<JoinHandle<()>>,
+    /// For the pictures of the open message.
+    pub room: Arc<Room>,
     /// Draws more pages of the documents in the open message.
     pub paging: JoinSet<()>,
     /// The search that waits for the servers.
@@ -156,6 +159,7 @@ impl<C: Connect> Core<C> {
             open: None,
             mail_files: 0,
             opening: None,
+            room: Arc::new(Room::new()),
             paging: JoinSet::new(),
             looking: None,
             elsewhere: None,

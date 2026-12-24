@@ -23,6 +23,7 @@ mod pictures;
 mod previews;
 mod report;
 mod restart;
+mod room;
 mod run;
 mod senders;
 mod start;

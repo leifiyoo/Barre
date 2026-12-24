@@ -12,6 +12,7 @@ use super::connect::Connect;
 use super::pages::{Canvas, Rest};
 use super::pictures::{far_pictures, load_at_once};
 use super::previews::previews_in;
+use super::room::Room;
 use super::run::Core;
 use crate::log;
 use crate::protocol::{AccountId, Event, MessageId, Notice, Opened, PageSize, Settings};
@@ -43,6 +44,7 @@ impl<C: Connect> Core<C> {
         }
         self.paging.abort_all();
         self.open = Some(id);
+        self.room = Arc::new(Room::new());
         // A click that came too late must not count for the next message.
         self.wanted = watch::Sender::new(false);
         let opening = Opening {
@@ -61,6 +63,7 @@ impl<C: Connect> Core<C> {
             settings: self.settings.clone(),
             events: self.events.clone(),
             readers: self.readers.clone(),
+            room: self.room.clone(),
         };
         self.opening = Some(tokio::spawn(Arc::new(opening).run()));
     }
@@ -79,6 +82,7 @@ pub(super) struct Opening<C> {
     pub settings: Settings,
     events: Sender<Event>,
     pub readers: Arc<Semaphore>,
+    pub room: Arc<Room>,
 }
 
 impl<C: Connect> Opening<C> {
@@ -251,7 +255,9 @@ impl<C: Connect> Opening<C> {
                 if let Some(page) = page {
                     page.add(name.clone(), file);
                 }
-                self.emit(Event::Image(id, name, Arc::new(picture)));
+                if self.room.take(&picture) {
+                    self.emit(Event::Image(id, name, Arc::new(picture)));
+                }
             }
         }
         Ok(())
