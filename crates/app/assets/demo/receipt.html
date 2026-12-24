@@ -1,0 +1,37 @@
+<html>
+<head>
+<meta name="viewport" content="width=device-width">
+<style>
+  body { background: #f5f6f8; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; }
+  .outer { width: 100%; background: #f5f6f8; }
+  .card { width: 560px; margin: 24px auto; background: #ffffff; border: 1px solid #e3e6ea; border-radius: 12px; }
+  .pad { padding: 28px 32px; }
+  h1 { font-size: 22px; line-height: 28px; margin: 0 0 6px; color: #14171c; }
+  .quiet { color: #69707a; font-size: 14px; line-height: 21px; }
+  .items { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  .items td { padding: 12px 0; border-top: 1px solid #edeff2; font-size: 14px; color: #14171c; }
+  .items .price { text-align: right; }
+  .total td { font-weight: 700; border-top: 2px solid #14171c; }
+  .button { display: inline-block; background: #14171c; color: #ffffff !important; padding: 12px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; text-decoration: none; }
+  ul.steps { padding-left: 18px; }
+  @media (max-width: 580px) { .card { width: auto; margin: 0; border: 0; border-radius: 0; } }
+</style>
+</head>
+<body>
+<table class="outer" cellpadding="0" cellspacing="0"><tr><td>
+  <div class="card"><div class="pad">
+    <h1>Thank you for your order</h1>
+    <div class="quiet">Order 48213 is packed and leaves the roastery today.</div>
+    <table class="items">
+      <tr><td>Harbor Blend, 500 g</td><td class="price">€14.50</td></tr>
+      <tr><td>Decaf Morning, 250 g</td><td class="price">€8.90</td></tr>
+      <tr><td>Paper filters, 100 pieces</td><td class="price">€4.20</td></tr>
+      <tr><td>Shipping</td><td class="price">€3.90</td></tr>
+      <tr class="total"><td>Total</td><td class="price">€31.50</td></tr>
+    </table>
+    <a class="button" href="https://harbor.example.com/orders/48213">Track the parcel</a>
+    <ul class="steps quiet"><li>It arrives on Monday or Tuesday.</li><li>The parcel fits through most letter boxes.</li></ul>
+  </div></div>
+</td></tr></table>
+</body>
+</html>
