@@ -267,11 +267,17 @@ impl ReaderPane {
                     .child(div().min_w_0().truncate().child(one_line(before)))
                     .child(div().flex_none().child(domain)),
             );
+        // The list knows whether it is in spam, too.
+        let model = self.model.read(cx);
+        let proven = model
+            .conversation
+            .iter()
+            .any(|row| model.open == Some(row.id) && row.proven);
         let to = names(&[headers.to.as_slice(), headers.cc.as_slice()].concat());
         h_flex()
             .w_full()
             .gap_3()
-            .child(avatar(&from.email, look.size(40.0), cx))
+            .child(avatar(&from.email, proven, look.size(40.0), cx))
             .child(
                 v_flex()
                     .flex_1()

@@ -22,7 +22,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_channel::Receiver;
-use barre_core::protocol::{Engine, MessageId, ThemeChoice, Ticket, View};
+use barre_core::protocol::{Command, Engine, MessageId, ThemeChoice, Ticket, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
@@ -44,6 +44,7 @@ use crate::motion;
 use crate::reader::ReaderPane;
 use crate::sidebar;
 use crate::theme::ActiveLook;
+use crate::ui::Faces;
 use compose::Writing;
 pub use notices::APP_ID;
 use notices::Notices;
@@ -111,6 +112,8 @@ impl Shell {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         let model = cx.new(|_| Model::new(engine.clone(), !args.demo));
+        let asked = engine.clone();
+        Faces::begin(Rc::new(move |site| asked.send(Command::Face(site))), cx);
         let updates = Updates::new(&args, cx);
         model.update(cx, |model, _| model.updates = updates.possible());
         let (notices, clicks) = Notices::start(!args.demo && !cfg!(test));

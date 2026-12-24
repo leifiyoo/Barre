@@ -120,6 +120,11 @@ pub const PRIVACY: &[Row] = &[
         "Never load" => RemoteImages::Never,
     ]),
     switch!(
+        "Show logos of companies",
+        sender_pictures,
+        "Barre gets them from the site of a checked sender, about once a month."
+    ),
+    switch!(
         "Remove tracking from links",
         strip_tracking,
         "Takes out the parts of a link that only follow you."

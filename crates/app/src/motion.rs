@@ -41,6 +41,11 @@ fn curve(duration: Duration) -> Animation {
     Animation::new(duration).with_easing(cubic_bezier(0.22, 1.0, 0.36, 1.0))
 }
 
+/// For something that takes the place of what is there.
+pub fn fade_in() -> Animation {
+    curve(OPEN)
+}
+
 /// Fades in and rises a little. `id` has to change for it to run again.
 pub fn open<E: Styled + IntoElement + 'static>(
     element: E,

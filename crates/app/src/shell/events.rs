@@ -14,6 +14,7 @@ use crate::keys;
 use crate::model::Sheet;
 use crate::settings::Section;
 use crate::theme;
+use crate::ui::Faces;
 
 impl Shell {
     /// Takes the answers of the engine until the window closes.
@@ -30,6 +31,11 @@ impl Shell {
                     Event::Image(_, _, bitmap) => {
                         let bitmap = bitmap.clone();
                         let image = cx.background_spawn(async move { to_image(&bitmap) });
+                        image.await.map(Ready::Picture)
+                    }
+                    Event::Face(_, face) => {
+                        let face = face.clone();
+                        let image = cx.background_spawn(async move { to_image(&face) });
                         image.await.map(Ready::Picture)
                     }
                     Event::Sheet {
@@ -63,6 +69,12 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if let (Event::Face(site, _), Some(Ready::Picture(picture))) = (&event, &ready) {
+            if self.lock.is_none() {
+                Faces::add(site.clone(), picture.clone(), cx);
+            }
+            return cx.refresh_windows();
+        }
         let settings_changed = matches!(event, Event::Settings(_));
         let rows = matches!(event, Event::Rows(..));
         let locks = matches!(event, Event::Locked);
@@ -145,6 +157,11 @@ impl Shell {
             }
             cx.notify();
         });
+        // After a lock the engine has to answer again, and with the setting off
+        // nothing may stay.
+        if locks || starts_over || !self.model.read(cx).settings.sender_pictures {
+            Faces::forget(cx);
+        }
         if settings_changed {
             self.restyle(window, cx);
             self.look_for_update(cx);

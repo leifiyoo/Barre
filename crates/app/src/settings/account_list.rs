@@ -27,7 +27,7 @@ impl SettingsPane {
                     .gap_3()
                     .rounded(px(12.0))
                     .hover(|row| row.bg(look.hover))
-                    .child(avatar(&account.address, look.size(40.0), cx))
+                    .child(avatar(&account.address, false, look.size(40.0), cx))
                     .child(
                         v_flex()
                             .flex_1()

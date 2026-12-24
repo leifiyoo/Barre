@@ -44,7 +44,7 @@ pub fn row(
         true => one_row(row, date, narrow, &look),
         false => two_rows(row, date, narrow, &look),
     };
-    let picture = (!compact).then(|| avatar(&row.address, look.size(36.0), cx));
+    let picture = (!compact).then(|| avatar(&row.address, row.proven, look.size(36.0), cx));
     h_flex()
         .id(("message", row.id.0 as u64))
         .role(Role::ListItem)
