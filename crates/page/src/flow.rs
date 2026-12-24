@@ -6,6 +6,7 @@ use style::properties::ComputedValues;
 use style::values::computed::Margin;
 use style::values::generics::font::LineHeight;
 use style::values::generics::length::GenericMargin;
+use style::values::specified::box_::DisplayInside;
 
 use crate::Fix;
 use crate::shown::size_of_text;
@@ -33,7 +34,8 @@ pub const RULES: &str = "
 /// What a rule cannot say.
 pub fn straighten(document: &BaseDocument) -> Vec<Fix> {
     let mut fixes = Vec::new();
-    for id in document.query_selector_all("body *").unwrap_or_default() {
+    let all = document.query_selector_all("body, body *");
+    for id in all.unwrap_or_default() {
         let Some(node) = document.get_node(id) else {
             continue;
         };
@@ -48,8 +50,16 @@ pub fn straighten(document: &BaseDocument) -> Vec<Fix> {
         ];
         let back = sides.into_iter().filter(|(_, margin)| goes_back(margin));
         fixes.extend(back.map(|(side, _)| (id, side, "0".to_owned())));
-        if is_squeezed(&style) && has_words(document, &node.children) {
+        if !has_words(document, &node.children) {
+            continue;
+        }
+        if is_squeezed(&style) {
             fixes.push((id, "line-height", "1".to_owned()));
+        }
+        // Bare text beside a link in the same cell has no box that could be compared.
+        let inside = style.clone_display().inside();
+        if matches!(inside, DisplayInside::Flex | DisplayInside::Grid) {
+            fixes.push((id, "display", "block".to_owned()));
         }
     }
     fixes

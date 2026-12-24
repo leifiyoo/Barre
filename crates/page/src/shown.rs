@@ -8,6 +8,7 @@ use style::properties::ComputedValues;
 use style::url::ComputedUrl;
 use style::values::computed::{LengthPercentage, MaxSize, Overflow, Size};
 use style::values::generics::image::Image;
+use style::values::specified::box_::DisplayInside;
 
 /// Smaller letters are there for programs.
 const SMALLEST_TEXT: f32 = 4.0;
@@ -45,8 +46,18 @@ pub fn hides_all(node: &Node) -> bool {
         return true;
     };
     let display = style.clone_display();
-    // Inline text is never cut off, and a box can be larger than it was asked to be.
-    let closed = !display.is_inline_flow()
+    // Neither inline text nor a row of a table is ever cut off, and a box can be
+    // larger than it was asked to be.
+    let cuts = matches!(
+        display.inside(),
+        DisplayInside::Flow
+            | DisplayInside::FlowRoot
+            | DisplayInside::Flex
+            | DisplayInside::Grid
+            | DisplayInside::TableCell
+    );
+    let closed = cuts
+        && !display.is_inline_flow()
         && (style.clone_overflow_x() != Overflow::Visible
             || style.clone_overflow_y() != Overflow::Visible);
     let size = node.final_layout().size;

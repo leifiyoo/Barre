@@ -200,6 +200,7 @@ fn hidden_letters_do_not_split_the_name_of_a_host() {
     for style in [
         "overflow:hidden;height:0",
         "overflow:hidden;height:0;min-height:20px;display:block",
+        "display:contents;overflow:hidden;height:0",
     ] {
         let html = format!("<a href='https://evil.example'><b style='{style}'>paypal.com</b></a>");
         assert_eq!(
@@ -208,6 +209,9 @@ fn hidden_letters_do_not_split_the_name_of_a_host() {
             "{style}"
         );
     }
+    let row = "<a href='https://evil.example'><table><tr style='overflow:hidden;height:0'>\
+        <td>paypal.com</td></tr></table></a>";
+    assert_eq!(warning(row), Some(LinkWarning::TextNamesOtherHost));
     let honest = "<a href='https://shop.example'>Shop<b style='display:none'>paypal.com</b></a>";
     assert_eq!(warning(honest), None);
 }
@@ -224,14 +228,25 @@ fn text_that_lies_over_a_link_is_judged_too() {
         format!("<style>p{{margin:0;line-height:0!important}}</style><p>paypal.com</p>{link}"),
     ];
     // These stay in their own place.
-    for html in over {
+    let more = [
+        format!(
+            "<body style='margin:0;line-height:0'>paypal.com<div style='line-height:1.2'>{link}</div>"
+        ),
+        format!(
+            "<style>a{{grid-area:1/1}}</style><div style='display:grid'>paypal.com{link}</div>"
+        ),
+        format!("{link}<div style='height:0;display:flex;align-items:flex-end'>paypal.com</div>"),
+    ];
+    for html in over.into_iter().chain(more) {
         assert_eq!(warning(&html), None, "{html}");
         assert!(page(&html).height >= 35.0, "{html}");
     }
     let over = [
         format!("<div style='height:0'>paypal.com</div>{link}"),
         format!("<div style='height:0'><b>pay</b><i>pal.com</i></div>{link}"),
-        format!("{link}<div style='height:0;display:flex;align-items:flex-end'>paypal.com</div>"),
+        format!(
+            "{link}<div style='height:0;display:flex;align-items:flex-end'><p style='margin:0'>paypal.com</p></div>"
+        ),
     ];
     for html in over {
         assert_eq!(
