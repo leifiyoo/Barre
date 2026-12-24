@@ -14,6 +14,8 @@ const FAINT: f32 = 0.05;
 /// Letters whose pixels differ less than this from each other are part of the
 /// background.
 const LEAST_CONTRAST: u8 = 12;
+/// Huge letters without a color would take long to look at.
+const MOST_PIXELS: usize = 60_000_000;
 
 /// A letter, or several that are drawn as one. All sizes are in the units of the page.
 pub struct Seen<'a> {
@@ -93,12 +95,20 @@ fn is_seen(document: &BaseDocument, id: blitz_dom::NodeId) -> bool {
 }
 
 /// Whether something stands out in this part of the picture.
-fn is_drawn(picture: &Bitmap, [left, top, right, bottom]: [f32; 4]) -> bool {
+fn is_drawn(
+    picture: &Bitmap,
+    [left, top, right, bottom]: [f32; 4],
+    pixels_left: &mut usize,
+) -> bool {
     // A number below zero becomes zero.
     let columns = left as usize..(right.ceil() as usize).min(picture.width as usize);
     let rows = top as usize..(bottom.ceil() as usize).min(picture.height as usize);
     let (mut least, mut most) = ([u8::MAX; 3], [0_u8; 3]);
     for row in rows {
+        *pixels_left = pixels_left.saturating_sub(columns.len());
+        if *pixels_left == 0 {
+            return false;
+        }
         let start = row * picture.width as usize;
         let pixels = start + columns.start..start + columns.end.max(columns.start);
         let pixels = picture.rgba.get(pixels.start * 4..pixels.end * 4);
@@ -126,25 +136,42 @@ type Piece = (usize, String, PageLetter);
 pub fn lines(document: &BaseDocument, picture: &Bitmap, scale: f32) -> Vec<PageLine> {
     let mut lines = Vec::new();
     let mut left = MOST_PAGE_LETTERS;
+    let mut pixels = MOST_PIXELS;
     document.visit(|_, node| {
+        let has_text = node
+            .element_data()
+            .is_some_and(|element| element.inline_layout_data.is_some());
+        if !has_text || left == 0 {
+            return;
+        }
         let cut = window(document, node.id);
         // One list of letters for each line of the box.
         let mut read: Vec<(usize, PageLine, Vec<Piece>)> = Vec::new();
         read_box(document, node, |seen| {
+            if left == 0 || pixels == 0 {
+                return;
+            }
+            left -= 1;
             let is_cut = !(cut[0]..=cut[2]).contains(&f32::midpoint(seen.left, seen.right))
                 || !(cut[1]..=cut[3]).contains(&(seen.baseline - seen.size / 4.0));
-            let place = [seen.left, seen.top, seen.right, seen.top + seen.height];
+            // Not the whole line, which can have a border.
+            let place = [
+                seen.left,
+                seen.baseline - seen.size,
+                seen.right,
+                seen.baseline + seen.size / 3.0,
+            ];
+            let place = place.map(|side| side * scale);
             let is_space = seen.text.trim().is_empty();
-            if is_cut || !(is_space || is_drawn(picture, place.map(|side| side * scale))) {
+            if is_cut || !(is_space || is_drawn(picture, place, &mut pixels)) {
                 return;
             }
             let Ok(bytes) = u16::try_from(seen.text.len()) else {
                 return;
             };
-            if left == 0 || seen.text.contains('\n') {
+            if seen.text.contains('\n') {
                 return;
             }
-            left -= 1;
             if read.last().is_none_or(|(number, ..)| *number != seen.line) {
                 let line = PageLine {
                     text: String::new(),
