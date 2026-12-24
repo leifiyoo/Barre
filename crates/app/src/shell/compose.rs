@@ -6,6 +6,7 @@ use super::Shell;
 use crate::composer::{Composer, ComposerEvent, Kind, Me, Start, start};
 use crate::keys;
 use crate::list::long_date;
+use crate::model::Design;
 use crate::theme::ActiveLook;
 
 /// The composer while it is open.
@@ -219,6 +220,9 @@ impl Shell {
         let mut mail = start(kind, id, &opened, &me, &date);
         let original = match kind {
             Kind::Edit => String::new(),
+            // Its text can hold more than its picture shows. Nobody may send that
+            // without seeing it.
+            _ if matches!(model.design, Design::Drawn(_)) => String::new(),
             _ => mail.draft.text.clone(),
         };
         let signature = model

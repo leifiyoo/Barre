@@ -5,6 +5,7 @@ use gpui::TestAppContext;
 use gpui_component::WindowExt;
 
 use super::tests::{change, click, open_row};
+use crate::composer::tests::composer;
 use crate::demo::DemoState;
 use crate::model::{Design, Sheet};
 use crate::shell::tests::open;
@@ -90,4 +91,21 @@ fn a_click_on_two_links_reaches_only_the_upper_one(cx: &mut TestAppContext) {
     click("page-link", cx);
     assert_eq!(cx.opened_url().as_deref(), Some("https://example.com/"));
     assert!(!cx.update(|window, cx| window.has_active_dialog(cx)));
+}
+
+/// Its text can hold more than its picture shows, and an answer would send that.
+#[gpui::test]
+fn an_answer_to_a_drawn_mail_shows_what_it_quotes(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let id = open_row(&shell, cx, |row| row.subject == "Train tickets");
+    change(&shell, cx, |model| model.add_page(id, Some(sheet(None))));
+    cx.simulate_keystrokes("r");
+    cx.simulate_input("Aisle");
+    let composer = composer(&shell, cx).unwrap();
+    let shown = composer.read_with(cx, |composer, cx| composer.shown_text(cx));
+    assert!(
+        shown.starts_with("Aisle") && shown.contains("> The tickets"),
+        "{shown}"
+    );
+    assert!(cx.debug_bounds("original").is_none());
 }
