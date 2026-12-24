@@ -4,6 +4,7 @@ use rusqlite::{OptionalExtension, Transaction, params};
 use super::accounts::to_json;
 use super::line::{line_of, start};
 use super::people::add_contacts;
+use super::search::recipients_of;
 use super::threads::thread_of;
 use super::{FolderPlace, Store, StoreError};
 use crate::protocol::{AccountId, FolderId, MessageId, Role};
@@ -131,8 +132,14 @@ impl Store {
             fill_headers(&step, id.0, &message.headers)?;
             step.prepare_cached("INSERT OR REPLACE INTO body(message, problem) VALUES (?1, NULL)")?
                 .execute([id.0])?;
-            step.prepare_cached("UPDATE message_search SET text = ?2 WHERE rowid = ?1")?
-                .execute(params![id.0, start(&message.text, LONGEST_SEARCH_TEXT)])?;
+            step.prepare_cached(
+                "UPDATE message_search SET text = ?2, recipients = ?3 WHERE rowid = ?1",
+            )?
+            .execute(params![
+                id.0,
+                start(&message.text, LONGEST_SEARCH_TEXT),
+                recipients_of(&message.headers)
+            ])?;
         }
         Ok(step.commit()?)
     }

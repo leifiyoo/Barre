@@ -1,6 +1,6 @@
 /// One entry for each version of the database. Released entries never change:
 /// a later version adds a new one at the end.
-pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER, WRITING];
+pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER, WRITING, RECIPIENTS];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
 /// named by it, so an old file could otherwise turn up under a new message.
@@ -185,4 +185,24 @@ CREATE TABLE outgoing(
     replaces INTEGER REFERENCES message ON DELETE SET NULL,
     answers INTEGER REFERENCES message ON DELETE SET NULL
 );
+";
+
+/// The search also knows the recipients. Those of older mails that the user did
+/// not write come when the message is read again.
+const RECIPIENTS: &str = "
+DROP TRIGGER message_gone;
+ALTER TABLE message_search RENAME TO search_before;
+CREATE VIRTUAL TABLE message_search USING fts5(
+    sender, recipients, subject, text,
+    tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3'
+);
+INSERT INTO message_search(rowid, sender, recipients, subject, text)
+    SELECT rowid, sender, coalesce((
+        SELECT group_concat(name || ' ' || address, ' ') FROM contact
+        WHERE message = search_before.rowid
+    ), ''), subject, text FROM search_before;
+DROP TABLE search_before;
+CREATE TRIGGER message_gone AFTER DELETE ON message BEGIN
+    DELETE FROM message_search WHERE rowid = old.id;
+END;
 ";
