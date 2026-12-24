@@ -113,3 +113,21 @@ fn what_is_wrong_is_still_known_after_unlocking() {
     model.apply(Event::Unlocked);
     assert!(model.offline && model.failures.contains_key(&MessageId(3)));
 }
+
+#[test]
+fn from_offers_every_address_of_every_account() {
+    let mut model = model(DemoState::Normal);
+    model.accounts.truncate(2);
+    model.accounts[0].aliases = vec!["mia@alias.example".into(), "m@alias.example".into()];
+    model.accounts[0].sender_name = "Mia".into();
+    let all = model.own_addresses();
+    let emails: Vec<_> = all.iter().map(|one| one.email.as_str()).collect();
+    let [first, second] = [0, 1].map(|n| model.accounts[n].address.as_str());
+    assert_eq!(
+        emails,
+        [first, "mia@alias.example", "m@alias.example", second]
+    );
+    assert!(all[..3].iter().all(|one| one.name == all[0].name));
+    let owner = model.account_of("M@alias.example");
+    assert_eq!(owner.map(|one| one.id), Some(model.accounts[0].id));
+}

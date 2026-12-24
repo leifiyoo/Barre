@@ -99,7 +99,11 @@ pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
                 });
             });
         v_flex()
-            .child(row(format!("{host}, port {port}"), remove, cx))
+            .child(row(
+                format!("{host}, port {port}"),
+                div().debug_selector(|| "remove-pin".into()).child(remove),
+                cx,
+            ))
             .child(quiet(fingerprint(&sha256), cx).text_size(cx.look().size(12.0)))
     });
     let list = v_flex()

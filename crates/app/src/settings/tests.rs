@@ -1,4 +1,4 @@
-use barre_core::protocol::ThemeChoice;
+use barre_core::protocol::{PinnedCertificate, ThemeChoice};
 use gpui::{KeyUpEvent, Keystroke, TestAppContext, VisualTestContext, px, size};
 
 use super::*;
@@ -74,4 +74,26 @@ fn an_account_is_renamed_and_its_page_closes_when_it_is_gone(cx: &mut TestAppCon
     });
     cx.run_until_parked();
     assert!(pane.read_with(cx, |pane, _| pane.account.is_none()));
+}
+
+#[gpui::test]
+fn an_accepted_certificate_is_listed_and_can_be_removed(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let pin = PinnedCertificate {
+        host: "mail.home.example".into(),
+        port: 993,
+        sha256: [7; 32],
+    };
+    cx.update(|_, cx| page::change(&model, cx, |all| all.pinned_certificates = vec![pin]));
+    cx.simulate_keystrokes("ctrl-,");
+    let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
+    pane.update(cx, |pane, cx| pane.show(Section::Security, cx));
+    cx.run_until_parked();
+    let place = cx.debug_bounds("remove-pin").unwrap().center();
+    cx.simulate_click(place, gpui::Modifiers::default());
+    cx.run_until_parked();
+    let left = model.read_with(cx, |model, _| model.settings.pinned_certificates.len());
+    assert_eq!(left, 0);
+    assert!(cx.debug_bounds("remove-pin").is_none());
 }
