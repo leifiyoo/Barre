@@ -20,6 +20,13 @@ use windows::Win32::Foundation::{ERROR_ACCESS_DENIED, HANDLE};
 use container::Container;
 use job::Job;
 
+const NAME: &str = "Barre.Worker";
+
+/// Removes what the first start registered in Windows. False if Windows refuses.
+pub fn forget_container() -> bool {
+    container::forget(NAME).is_ok()
+}
+
 #[derive(Debug, Error)]
 pub enum SandboxError {
     #[error("Windows refused to start it: {0}")]
@@ -45,7 +52,7 @@ pub struct Pipes {
 
 impl Sandboxed {
     pub fn start(program: &Path) -> Result<(Self, Pipes), SandboxError> {
-        let container = Container::new("Barre.Worker")?;
+        let container = Container::new(NAME)?;
         match Self::try_start(program, &container) {
             // A program outside of `Program Files` is closed to containers.
             Err(SandboxError::Windows(error)) if error.code() == ERROR_ACCESS_DENIED.into() => {

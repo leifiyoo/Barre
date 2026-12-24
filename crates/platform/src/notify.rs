@@ -1,6 +1,7 @@
 //! Notifications of Windows.
 
 use std::collections::VecDeque;
+use std::io;
 use std::sync::mpsc::{self, Sender};
 use std::thread::{self, JoinHandle};
 
@@ -12,8 +13,19 @@ use windows::UI::Notifications::{
 use windows::core::{HSTRING, h};
 use windows_registry::CURRENT_USER;
 
+use crate::mail_app::unless_missing;
+
 /// Windows reports a click only as long as Barre keeps the notification.
 const KEPT: usize = 20;
+
+/// Where Windows finds the name of an app without an installer entry.
+const APPS: &str = "Software\\Classes\\AppUserModelId";
+
+/// Removes what `Notifier::new` wrote.
+pub fn forget(id: &str) -> io::Result<()> {
+    let removed = CURRENT_USER.remove_tree(format!("{APPS}\\{id}"));
+    unless_missing(removed).map_err(|error| io::Error::other(error.message()))
+}
 
 type Clicked = Box<dyn Fn() + Send>;
 
@@ -100,7 +112,7 @@ struct Desk {
 impl Desk {
     fn open(id: &str, name: &str) -> windows::core::Result<Self> {
         // An app without a shortcut in the start menu is known only by this.
-        let key = CURRENT_USER.create(format!("Software\\Classes\\AppUserModelId\\{id}"))?;
+        let key = CURRENT_USER.create(format!("{APPS}\\{id}"))?;
         key.set_string("DisplayName", name)?;
         let id = HSTRING::from(id);
         Ok(Self {
@@ -193,7 +205,7 @@ mod tests {
         desk.notifier.Show(&toast).unwrap();
         desk.shown.push_back(toast);
         desk.clear().unwrap();
-        let key = format!("Software\\Classes\\AppUserModelId\\{id}");
-        CURRENT_USER.remove_tree(key).unwrap();
+        forget(id).unwrap();
+        forget(id).unwrap();
     }
 }

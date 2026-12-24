@@ -7,7 +7,7 @@ use windows::Win32::Security::Authorization::{
     SetNamedSecurityInfoW, TRUSTEE_IS_SID, TRUSTEE_W,
 };
 use windows::Win32::Security::Isolation::{
-    CreateAppContainerProfile, DeriveAppContainerSidFromAppContainerName,
+    CreateAppContainerProfile, DeleteAppContainerProfile, DeriveAppContainerSidFromAppContainerName,
 };
 use windows::Win32::Security::{
     ACL, DACL_SECURITY_INFORMATION, FreeSid, NO_INHERITANCE, PSECURITY_DESCRIPTOR, PSID,
@@ -101,6 +101,12 @@ impl Drop for Container {
     }
 }
 
+/// Removes the name and its folder for this user, if they are there.
+pub fn forget(name: &str) -> Result<()> {
+    // SAFETY: The string is valid for the time of the call.
+    unsafe { DeleteAppContainerProfile(&HSTRING::from(name)) }
+}
+
 /// Memory that Windows allocated for us.
 pub struct Local(pub *mut c_void);
 
@@ -108,5 +114,22 @@ impl Drop for Local {
     fn drop(&mut self) {
         // SAFETY: The pointer comes from `LocalAlloc` or is null, which is fine.
         unsafe { LocalFree(Some(HLOCAL(self.0))) };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_forgotten_container_leaves_no_folder() {
+        let name = format!("Barre.Test{}", std::process::id());
+        let packages = std::env::var("LOCALAPPDATA").unwrap() + "\\Packages\\";
+        let folder = packages + &name;
+        drop(Container::new(&name).unwrap());
+        let made = Path::new(&folder).exists();
+        forget(&name).unwrap();
+        assert!(made && !Path::new(&folder).exists());
+        forget(&name).unwrap();
     }
 }
