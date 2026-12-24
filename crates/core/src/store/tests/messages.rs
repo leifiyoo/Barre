@@ -38,7 +38,7 @@ pub(super) fn address(email: &str) -> Address {
 }
 
 /// Message `n`, one minute newer than the one before.
-pub(super) fn new(n: u32, subject: &str) -> NewMessage {
+pub(crate) fn new(n: u32, subject: &str) -> NewMessage {
     let mut key = [0; 32];
     key[..4].copy_from_slice(&n.to_le_bytes());
     NewMessage {

@@ -22,7 +22,7 @@ mod schema;
 mod search;
 mod settings;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod threads;
 mod unsure;
 mod waiting;

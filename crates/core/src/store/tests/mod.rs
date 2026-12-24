@@ -1,6 +1,6 @@
 mod accounts;
 mod actions;
-mod messages;
+pub(crate) mod messages;
 mod outgoing;
 mod people;
 mod search;
@@ -30,6 +30,11 @@ fn key(byte: u8) -> DbKey {
 }
 
 impl Store {
+    /// For filling a large mailbox: does not wait for the disk.
+    pub(crate) fn hurry(&self) {
+        self.db.execute_batch("PRAGMA synchronous = OFF").unwrap();
+    }
+
     /// Nothing in the file is damaged, neither for SQLite nor for SQLCipher.
     pub(crate) fn is_whole(&self) -> bool {
         let answer: String = self
