@@ -1,6 +1,6 @@
 use std::io::{Read, Write};
 
-use barre_mime::{ParseError, attachment, decode_image, parse};
+use barre_mime::{ParseError, attachment, decode_face, decode_image, parse, site_icons};
 
 use barre_page::{document, draw};
 
@@ -40,6 +40,11 @@ fn answer(request: Request) -> Response {
             Err(error) => Response::ParseFailed(error),
         },
         Request::Image(bytes) => match decode_image(&bytes) {
+            Ok(bitmap) => Response::Bitmap(bitmap),
+            Err(error) => Response::ImageFailed(error),
+        },
+        Request::Icons(page) => Response::Icons(site_icons(&page)),
+        Request::Face(bytes) => match decode_face(&bytes) {
             Ok(bitmap) => Response::Bitmap(bitmap),
             Err(error) => Response::ImageFailed(error),
         },

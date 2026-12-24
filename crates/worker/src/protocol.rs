@@ -27,6 +27,10 @@ pub enum Request {
         part: u32,
     },
     Image(#[serde(with = "serde_bytes")] Vec<u8>),
+    /// The start page of a site. Answered by the addresses of its icons.
+    Icons(#[serde(with = "serde_bytes")] Vec<u8>),
+    /// Such an icon.
+    Face(#[serde(with = "serde_bytes")] Vec<u8>),
     Draw {
         /// The page of a `Message`.
         html: String,
@@ -53,6 +57,7 @@ pub enum Response {
     Page(Box<Page>),
     PageFailed(PageError),
     Sheet(Sheet),
+    Icons(Vec<String>),
 }
 
 #[derive(Debug, Error)]

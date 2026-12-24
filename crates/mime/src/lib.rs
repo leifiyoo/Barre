@@ -11,6 +11,7 @@ mod build;
 mod charset;
 mod content;
 mod draft;
+mod face;
 mod headers;
 mod html;
 mod image;
@@ -30,6 +31,7 @@ pub use body::{
 };
 pub use build::{BuildError, build, mailbox};
 pub use draft::{Draft, DraftFile};
+pub use face::{FACE, decode_face, site_icons};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
 pub use html::links::{link, page as page_link};
 pub use html::page::is_pixel;

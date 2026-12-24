@@ -221,7 +221,10 @@ fn act() {
     while let Ok(Some(request)) = read(&mut input, LARGEST_FRAME) {
         count += 1;
         let what = match &request {
-            Request::Attachment { raw, .. } | Request::Image(raw) => String::from_utf8_lossy(raw),
+            Request::Attachment { raw, .. }
+            | Request::Image(raw)
+            | Request::Icons(raw)
+            | Request::Face(raw) => String::from_utf8_lossy(raw),
             Request::Parse { raw, .. } => String::from_utf8_lossy(raw),
             Request::Draw { html, .. } => html.as_str().into(),
             Request::Document { file, .. } => String::from_utf8_lossy(file),

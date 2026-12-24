@@ -8,7 +8,7 @@ use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::thread;
 use std::time::Duration;
 
-use barre_mime::{Bitmap, ImageError, Message, Page, ParseError, ParseOptions, Sheet};
+use barre_mime::{Bitmap, FACE, ImageError, Message, Page, ParseError, ParseOptions, Sheet};
 use barre_platform::sandbox::{Pipes, Sandboxed};
 pub use barre_worker::Look;
 use barre_worker::{
@@ -86,6 +86,26 @@ impl Worker {
         }
     }
 
+    /// Where the start page of a site says its icons are, best first.
+    pub fn icons(&self, page: Vec<u8>) -> Result<Vec<String>, WorkerError> {
+        match self.ask(Request::Icons(page))? {
+            Response::Icons(all) => Ok(all),
+            other => Err(refusal(other)),
+        }
+    }
+
+    /// Such an icon as the picture of a sender.
+    pub fn face(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
+        match self.ask(Request::Face(bytes))? {
+            Response::Bitmap(face)
+                if is_whole(&face) && face.width == FACE && face.height == FACE =>
+            {
+                Ok(face)
+            }
+            other => Err(refusal(other)),
+        }
+    }
+
     /// `pictures` are files by their address in the page.
     pub fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError> {
         let pictures = pictures.into_iter();
@@ -137,6 +157,8 @@ pub trait Reader: Send + Sync {
     fn parse(&self, raw: Vec<u8>, options: ParseOptions) -> Result<Message, WorkerError>;
     fn attachment(&self, raw: Vec<u8>, part: u32) -> Result<Vec<u8>, WorkerError>;
     fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError>;
+    fn icons(&self, page: Vec<u8>) -> Result<Vec<String>, WorkerError>;
+    fn face(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError>;
     fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError>;
     fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError>;
 }
@@ -152,6 +174,14 @@ impl Reader for Worker {
 
     fn image(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
         self.image(bytes)
+    }
+
+    fn icons(&self, page: Vec<u8>) -> Result<Vec<String>, WorkerError> {
+        self.icons(page)
+    }
+
+    fn face(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
+        self.face(bytes)
     }
 
     fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError> {

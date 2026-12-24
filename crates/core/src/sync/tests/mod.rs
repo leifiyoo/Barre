@@ -53,6 +53,14 @@ impl Reader for Plain {
         Ok(barre_mime::decode_image(&bytes)?)
     }
 
+    fn icons(&self, page: Vec<u8>) -> Result<Vec<String>, WorkerError> {
+        Ok(barre_mime::site_icons(&page))
+    }
+
+    fn face(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError> {
+        Ok(barre_mime::decode_face(&bytes)?)
+    }
+
     fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError> {
         Ok(barre_page::draw(&html, pictures, look)?)
     }

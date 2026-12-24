@@ -5,7 +5,7 @@ mod frames;
 mod hosts;
 pub mod links;
 pub mod page;
-mod pieces;
+pub mod pieces;
 mod sanitize;
 mod shown;
 mod style;
