@@ -291,3 +291,17 @@ fn a_click_on_a_notification_opens_the_message(cx: &mut TestAppContext) {
     });
     assert_eq!((before.is_some(), click(cx)), (true, None));
 }
+
+#[gpui::test]
+fn a_mail_that_no_composer_sent_says_why_it_failed(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let refused = barre_core::protocol::Event::Notice(barre_core::protocol::Notice::NotSent {
+        ticket: Ticket(u64::MAX),
+        reason: "The address is not valid.".into(),
+    });
+    shell.update_in(cx, |shell, window, cx| {
+        shell.take(refused, None, window, cx)
+    });
+    let error = model(&shell, cx, |model| model.error.clone());
+    assert_eq!(error.as_deref(), Some("The address is not valid."));
+}

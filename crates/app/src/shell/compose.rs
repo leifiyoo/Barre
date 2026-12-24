@@ -59,9 +59,13 @@ impl Shell {
     }
 
     /// The engine did not take a mail. The composer says why. If it is closed
-    /// already, the mail goes to the drafts.
+    /// already, the mail goes to the drafts. A mail that Barre wrote by itself,
+    /// such as to leave a list, has no composer at all.
     pub(super) fn not_sent(&mut self, ticket: Ticket, reason: &str, cx: &mut Context<Self>) {
         let Some((_, start)) = self.take_sending(ticket) else {
+            self.model
+                .update(cx, |model, _| model.error = Some(reason.to_owned()));
+            self.start_error_timer(cx);
             return;
         };
         let composer = self.writing.as_ref().map(|open| open.composer.clone());
