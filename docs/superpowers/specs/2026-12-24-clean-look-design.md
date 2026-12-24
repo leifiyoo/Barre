@@ -98,8 +98,8 @@ Four layouts were compared as pictures.
 ### Decisions
 
 - **Title bar.** That of Windows, in the color Windows gives it.
-- **Rail.** Icons for what is used all day: new mail, inbox, flagged, sent,
-  search, settings.
+- **Rail.** Icons for what is used all day: inbox, flagged, sent, search,
+  settings.
 - **Folders.** They open from the title of the list and close after the choice.
   All accounts are open in there. Nobody needs the folders on screen all day.
 - **List.** The picture of the sender helps to find a mail faster than a third
@@ -113,3 +113,25 @@ Four layouts were compared as pictures.
   reply all, forward, send, offline, at) are drawn on the same grid.
 
 Values are in `docs/design.md`.
+
+## Second round
+
+The owner found the icon for a new mail unclear, wanted to see files without saving
+them, missed the right click, and disliked the text field and the way to answer.
+
+- **New mail.** A button with a pencil and its name above the list. An icon alone
+  in the rail looked like one more folder.
+- **Files.** Pictures, PDFs and text files are shown in the mail. The sandbox draws
+  their pages with [hayro](https://github.com/LaurenzV/hayro), which is written in
+  Rust. At most 20 files of a mail, 24 MB each, 20 pages each. Word, Excel, SVG
+  and HTML files and programs are not shown.
+- **Right click.** One menu for the whole mail, which knows the link or file under
+  the pointer, and one for a row of the list.
+- **Answering.** A card below the mail. The full composer covered the message that
+  was being answered. It is still there behind a button.
+- **Original.** It filled the text field and hid where to write. Now it waits
+  behind "Show original message". Barre remembers what it added and does not search
+  the text for it: a mail link could bring text of the same form, which would be
+  sent unseen. That is also why a stored draft shows all of it.
+- **Names.** `Mia Berger <mia@example.com>` without quotation marks, unless the name
+  has signs that separate addresses.

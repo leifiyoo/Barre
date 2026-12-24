@@ -15,16 +15,16 @@ boxes and lines.
 
 ```
  Barre                                                             _ [] x
- [+]   All inboxes v          +-------------------------------------------+
+ [in]  All inboxes v [New mail]+-------------------------------------------+
                               |                     [archive] [trash] [..] |
- [in]  (o) Mia Berger   14:24 |                                           |
- [fl]      Studio visit     . |     Studio visit on Thursday              |
- [se]                         |                                           |
+ [fl]  (o) Mia Berger   14:24 |                                           |
+ [se]      Studio visit     . |     Studio visit on Thursday              |
+                              |                                           |
        (o) Jonas Weiss  13:52 |     (o) Mia Berger  mia@...        14:24  |
            Invoice 2041     . |                                           |
                               |     I will bring the paper samples        |
        (o) Field Notes  12:36 |                                           |
-           Five gardens       |     samples.pdf 240 KB                    |
+           Five gardens       |     (picture, or first page of a file)    |
  [/]                          |                                           |
  [=]                          |     ( Reply to Mia Berger              )  |
                               +-------------------------------------------+
@@ -32,8 +32,9 @@ boxes and lines.
 ```
 
 - Hero: the open message.
-- The rail has "New mail", inbox, flagged and sent, at the bottom search and
-  settings. A version that is ready to install shows up there too.
+- The rail has inbox, flagged and sent, at the bottom search and settings.
+  A version that is ready to install shows up there too.
+- "New mail" is a button above the list, with a pencil and its name.
 - All other folders open from the title of the list, all accounts at once.
   `Ctrl B` does the same.
 - Below 760 px list and mail take turns. With larger text this happens earlier.
@@ -54,13 +55,27 @@ boxes and lines.
   tooltip of the button, and is read out.
 - A conversation is one line in the list. In the reader the other messages are
   single rows above and below the open one. A screen reader says their number.
-- Attachments stand side by side below the text. A click opens one, the button
-  beside it saves it. For a program both save it, after a question.
+- Attached pictures and documents are shown below the text, nobody has to save
+  them first. One picture has the width of the text, several are tiles in two
+  columns. Of a PDF or a text file the first page shows, a button shows the
+  others, 20 at most. A click opens the large view with "Save".
+- Other files are a line with name, size and a button to save. For a program there
+  is a question first.
+- A right click on the mail offers: copy, copy all text, reply, reply all,
+  forward. On a link also open and copy, on a file open and save. In the list it
+  offers what can be done with the mail. Fields have the menu of Windows with cut,
+  copy and paste.
 - A mail from a file says so above the body. It has no archive or delete button.
 
 ## Composer
 
-Opens on the sheet. The list stays. No bar with a title and no lines.
+An answer is a card at the foot of the mail, where the line to answer was. The mail
+stays readable above it. The card grows from 3 to 9 lines and has To, Cc, the text
+and "Send". A button gives it the whole sheet. In a window less than 600 high it
+has the sheet from the start.
+
+A new mail or a forwarded one opens on the sheet. The list stays. No bar with a
+title, and one line that shows where the text begins.
 
 ```
 |                                                                [x] |
@@ -68,15 +83,18 @@ Opens on the sheet. The list stays. No bar with a title and no lines.
 |  To       mia@example.com                                      Cc  |
 |                                                                    |
 |  Re: Studio visit on Thursday                                      |
-|                                                                    |
+|  ----------------------------------------------------------------  |
 |  See you at ten.                                                   |
 |                                                                    |
+|  ... Show original message                                         |
 |  [+]  [B] [I] [list] [link]                               [ Send ] |
 ```
 
-The subject is as large as in the finished mail.
+The subject is as large as in the finished mail. The message that is answered is
+not in the text field until "Show original message", but it is always sent. Only
+text that Barre put there itself is left out like this.
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
-"From" shows only with more than one address.
+"From" shows only with more than one address, and not in the card.
 
 Below To, Cc and Bcc: up to 5 people the user wrote to, name and address. Arrows
 choose, `Enter` or `Tab` takes one, `Esc` closes the list. Bold, italic, list and
@@ -192,13 +210,13 @@ Neutrals are untinted. Blue marks unread, focus, links and the main action only.
   with the accent, the others with gray. Icon buttons have nothing until the
   pointer is over them.
 - Space separates before a line does. Lines are only in tables, in dialogs and
-  around fields and floating menus.
+  around fields and floating menus, and one above the text of a new mail.
 - No gradients, no glass, no shadows except on floating menus.
 
 ## Icons and avatars
 
 The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
-drawn on its grid: reply, reply all, forward, send, offline, at, spinner. The mark is
+drawn on its grid: reply, reply all, forward, send, offline, at, spinner, expand. The mark is
 our own. Avatars are dithered patterns generated from the address. The two
 colors of a pattern are close, so that a full list stays calm. No initials.
 
