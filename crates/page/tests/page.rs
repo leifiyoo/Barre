@@ -302,6 +302,27 @@ fn a_wide_mail_gets_smaller() {
     assert!(page.bitmap.width <= 600, "{}", page.bitmap.width);
 }
 
+/// The usual build of a newsletter: a colored table as wide as the window, and in it
+/// one of a fixed width.
+#[test]
+fn a_wide_table_inside_another_makes_the_mail_smaller() {
+    let wide = |style: &str| {
+        format!(
+            "<body style='margin:0'><table width='100%' cellpadding='0' cellspacing='0' bgcolor='#00FF00'>\
+             <tr><td align='center' style='padding:20px 16px'>\
+             <table width='700' cellpadding='0' cellspacing='0' bgcolor='#0000FF' style='{style}'>\
+             <tr><td height='100'>Hello</td></tr></table></td></tr></table>"
+        )
+    };
+    for style in ["", "overflow:hidden"] {
+        let page = page(&wide(style));
+        assert_eq!(page.width, 732.0, "{style}");
+        assert_eq!(page.bitmap.width, 600);
+        assert_eq!(color(&page, 597, 60), [0, 255, 0], "{style}");
+        assert_eq!(color(&page, 580, 60), [0, 0, 255], "{style}");
+    }
+}
+
 #[test]
 fn a_long_mail_is_less_sharp_and_a_huge_one_is_refused() {
     let look = Look { scale: 2.0, ..LOOK };

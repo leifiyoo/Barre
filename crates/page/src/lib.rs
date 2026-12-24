@@ -8,6 +8,7 @@ mod fonts;
 mod links;
 mod missing;
 mod pictures;
+mod room;
 mod shown;
 mod tables;
 
@@ -76,7 +77,7 @@ pub fn draw(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Resul
         scale: clamp(look.scale, 1.0, 4.0),
     };
     let mut document = source.lay_out(size)?;
-    let wanted = content_width(&document);
+    let wanted = room::wanted(&document);
     if wanted > room + 1.0 {
         // Such a mail has a fixed width. All of it gets smaller, like on a phone.
         let width = wanted.min(WIDEST);
@@ -216,21 +217,6 @@ fn height(document: &HtmlDocument) -> Result<f32, PageError> {
     } else {
         Ok(height)
     }
-}
-
-fn content_width(document: &HtmlDocument) -> f32 {
-    let layout = document.root_element().final_layout();
-    let body = document.query_selector("body").ok().flatten();
-    let body = body.and_then(|id| document.get_node(id));
-    let inner = body.map_or(0.0, |body| {
-        let layout = body.final_layout();
-        layout.location.x
-            + layout
-                .scrollable_overflow_rect
-                .right()
-                .max(layout.size.width)
-    });
-    inner.max(layout.scrollable_overflow_rect.right()).ceil()
 }
 
 /// Longer pages are drawn less sharp, so that they still fit through the pipe.
