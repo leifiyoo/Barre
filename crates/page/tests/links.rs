@@ -191,3 +191,24 @@ fn a_link_too_deep_to_be_read_is_not_drawn() {
     assert_eq!(warning(20), Ok(Some(LinkWarning::TextNamesOtherHost)));
     assert_eq!(warning(210), Err(PageError::Tangled));
 }
+
+/// 191,009,246 in letters is "paypal".
+#[test]
+fn a_list_cannot_spell_a_name_with_its_numbers() {
+    let drawn = |style: &str| {
+        let html = format!(
+            "<ol start=191009246 style='list-style-type:{style};padding-left:150px'><li>\
+             <a href='{EVIL}'>.com</a></li></ol>"
+        );
+        draw(&html, HashMap::new(), LOOK).unwrap().bitmap.rgba
+    };
+    for style in [
+        "lower-alpha",
+        "upper-alpha",
+        "lower-latin",
+        "lower-greek",
+        "lower-roman",
+    ] {
+        assert!(drawn(style) == drawn("decimal"), "{style}");
+    }
+}

@@ -65,9 +65,8 @@ pub fn straighten(document: &BaseDocument) -> Vec<Fix> {
             fixes.push((id, "word-spacing", "0".to_owned()));
         }
         // The mark of a list would be text that is in no element.
-        let mark = &style.get_list().list_style_type.0;
-        if matches!(mark, CounterStyle::String(_) | CounterStyle::Symbols { .. }) {
-            fixes.push((id, "list-style-type", "disc".to_owned()));
+        if let Some(mark) = safe_mark(&style.get_list().list_style_type.0) {
+            fixes.push((id, "list-style-type", mark.to_owned()));
         }
         let inside = style.clone_display().inside();
         if !has_words(document, &node.children) {
@@ -106,6 +105,19 @@ fn is_squeezed(style: &ComputedValues) -> bool {
         LineHeight::Length(length) => length.0.px(),
     };
     line < size * TIGHTEST
+}
+
+/// What stands in for a mark that could spell a name. Counted in letters, a large
+/// number is a word.
+fn safe_mark(mark: &CounterStyle) -> Option<&'static str> {
+    match mark {
+        CounterStyle::None => None,
+        CounterStyle::Name(name) => {
+            let plain = ["disc", "circle", "square", "decimal"];
+            (!plain.contains(&&*name.0)).then_some("decimal")
+        }
+        CounterStyle::String(_) | CounterStyle::Symbols { .. } => Some("disc"),
+    }
 }
 
 fn has_words(document: &BaseDocument, children: &[NodeId]) -> bool {
