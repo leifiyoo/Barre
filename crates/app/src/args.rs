@@ -39,6 +39,10 @@ pub struct Args {
     pub screen: Screen,
     /// A mail link or a mail file.
     pub open: Option<String>,
+    /// Take Barre out of Windows and end.
+    pub uninstall: bool,
+    /// With `uninstall`: the mail as well.
+    pub delete_data: bool,
 }
 
 /// Reads the flags after the program name. The error is a sentence for the user.
@@ -50,6 +54,8 @@ pub fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String
             "--theme" => parsed.theme = Some(pick(&arg, args.next(), &THEMES)?),
             "--state" => parsed.state = pick(&arg, args.next(), &DemoState::ALL)?,
             "--screen" => parsed.screen = pick(&arg, args.next(), &Screen::ALL)?,
+            "--uninstall" => parsed.uninstall = true,
+            "--delete-data" => parsed.delete_data = true,
             // Windows puts in what a web page wrote, so nothing after it is read
             // as an option.
             "--open" => {
@@ -61,6 +67,9 @@ pub fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String
             }
             other => return Err(format!("Barre does not know the option \"{other}\".")),
         }
+    }
+    if parsed.delete_data && !parsed.uninstall {
+        return Err("--delete-data needs --uninstall.".into());
     }
     Ok(parsed)
 }
@@ -131,6 +140,19 @@ mod tests {
         assert_eq!((args.demo, args.open.as_deref()), (false, Some("--demo")));
         assert!(parse(&["--open"]).is_err());
         assert!(parse(&["--open", "mailto:a@b.example", "--demo"]).is_err());
+    }
+
+    #[test]
+    fn mail_is_deleted_only_with_both_flags() {
+        let args = parse(&["--uninstall"]).unwrap();
+        assert!(args.uninstall && !args.delete_data);
+        assert!(
+            parse(&["--uninstall", "--delete-data"])
+                .unwrap()
+                .delete_data
+        );
+        assert!(parse(&["--delete-data"]).is_err());
+        assert!(!parse(&["--open", "--uninstall"]).unwrap().uninstall);
     }
 
     #[test]

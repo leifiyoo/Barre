@@ -42,6 +42,7 @@ use crate::reader::ReaderPane;
 use crate::sidebar;
 use crate::theme::ActiveLook;
 use compose::Writing;
+pub use notices::APP_ID;
 use notices::Notices;
 use pages::Page;
 use update::Updates;

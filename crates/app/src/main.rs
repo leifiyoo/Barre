@@ -14,6 +14,7 @@ mod model;
 mod motion;
 mod places;
 mod reader;
+mod removal;
 mod settings;
 mod setup;
 mod shell;
@@ -57,6 +58,15 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if args.uninstall {
+        return match removal::uninstall(args.delete_data) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(message) => {
+                eprintln!("{message}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     let (asked, asks) = async_channel::unbounded();
     let given = args.open.take().map(ask::whole).unwrap_or_default();
     // The demo has no data that two could write to.
