@@ -15,6 +15,11 @@ SetCompressor /SOLID lzma
 ; MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH
 !define REPLACE 9
 
+; Runs on the uninstaller before it goes into the installer.
+!ifdef SIGN
+  !uninstfinalize '"${SIGN}" "%1"' = 0
+!endif
+
 Name "Barre"
 OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\Barre"
@@ -29,6 +34,7 @@ VIAddVersionKey "LegalCopyright" "MIT or Apache-2.0"
 
 !define MUI_FINISHPAGE_RUN "$INSTDIR\barre.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Start Barre"
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE OnFolder
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -52,11 +58,37 @@ FunctionEnd
 Function GiveUp
   Delete "$INSTDIR\barre.exe.new"
   Delete "$INSTDIR\barre-worker.exe.new"
+  Delete "$INSTDIR\barre-worker.exe.old"
   ${If} $IsUpdate = 1
-    Exec '"$INSTDIR\barre.exe"'
+    Exec '"$INSTDIR\barre.exe" --update-failed'
   ${EndIf}
   SetErrorLevel 2
   Quit
+FunctionEnd
+
+; NSIS ends the installation itself if it cannot write a file.
+Function .onInstFailed
+  Call GiveUp
+FunctionEnd
+
+; Another program may have files with the names of ours. Sets $0 to 1 then.
+Function IsForeign
+  StrCpy $0 0
+  ${IfNot} ${FileExists} "$INSTDIR\barre.exe"
+  ${AndIfNot} ${FileExists} "$INSTDIR\barre-worker.exe"
+    ${If} ${FileExists} "$INSTDIR\uninstall.exe"
+    ${OrIf} ${FileExists} "$INSTDIR\licenses.txt"
+      StrCpy $0 1
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+
+Function OnFolder
+  Call IsForeign
+  ${If} $0 = 1
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Another program is in this folder. Choose a different one."
+    Abort
+  ${EndIf}
 FunctionEnd
 
 Function un.GiveUp
@@ -64,23 +96,30 @@ Function un.GiveUp
   Quit
 FunctionEnd
 
+; Sets $2 to 1 if the program runs. `${Errors}` also clears the flag, so each file
+; needs its own look.
+!macro CHECK_FREE name
+  ${If} ${FileExists} "$INSTDIR\${name}"
+    ClearErrors
+    FileOpen $0 "$INSTDIR\${name}" a
+    ${If} ${Errors}
+      StrCpy $2 1
+    ${Else}
+      FileClose $0
+    ${EndIf}
+  ${EndIf}
+!macroend
+
 ; Windows lets nobody write to a program that runs. Barre may still be saving a
 ; draft when it starts this, so wait up to 30 seconds before asking.
 !macro WAIT_FOR_END un
 Function ${un}WaitForEnd
   StrCpy $1 0
   again:
-  ClearErrors
-  ${If} ${FileExists} "$INSTDIR\barre.exe"
-    FileOpen $0 "$INSTDIR\barre.exe" a
-    FileClose $0
-  ${EndIf}
-  ${IfNot} ${Errors}
-  ${AndIf} ${FileExists} "$INSTDIR\barre-worker.exe"
-    FileOpen $0 "$INSTDIR\barre-worker.exe" a
-    FileClose $0
-  ${EndIf}
-  ${If} ${Errors}
+  StrCpy $2 0
+  !insertmacro CHECK_FREE "barre.exe"
+  !insertmacro CHECK_FREE "barre-worker.exe"
+  ${If} $2 = 1
     ${If} $1 < 60
       IntOp $1 $1 + 1
       Sleep 500
@@ -94,16 +133,19 @@ FunctionEnd
 !insertmacro WAIT_FOR_END ""
 !insertmacro WAIT_FOR_END "un."
 
-; In one step, so that there is always a whole program under the name.
-!macro PUT name
-  System::Call 'kernel32::MoveFileEx(t "$INSTDIR\${name}.new", t "$INSTDIR\${name}", i ${REPLACE}) i .r0'
-  ${If} $0 = 0
-    MessageBox MB_OK|MB_ICONSTOP "Windows does not let the installer replace ${name}." /SD IDOK
-    Call GiveUp
-  ${EndIf}
+; In one step, so that there is always a whole program under the name. $0 is 0 if
+; Windows refuses.
+!macro PUT from name
+  System::Call 'kernel32::MoveFileEx(t "$INSTDIR\${from}", t "$INSTDIR\${name}", i ${REPLACE}) i .r0'
 !macroend
 
 Section
+  Call IsForeign
+  ${If} $0 = 1
+    ; Only without a window, where nobody chose the folder on the page.
+    SetErrorLevel 2
+    Quit
+  ${EndIf}
   Call WaitForEnd
   SetOutPath "$INSTDIR"
   ; Everything is written before anything is replaced.
@@ -114,8 +156,25 @@ Section
     MessageBox MB_OK|MB_ICONSTOP "The files could not be written. Is the disk full?" /SD IDOK
     Call GiveUp
   ${EndIf}
-  !insertmacro PUT "barre-worker.exe"
-  !insertmacro PUT "barre.exe"
+  ; The two only work as a pair, so the old worker comes back if the second swap
+  ; fails.
+  ${If} ${FileExists} "$INSTDIR\barre-worker.exe"
+    CopyFiles /SILENT "$INSTDIR\barre-worker.exe" "$INSTDIR\barre-worker.exe.old"
+  ${EndIf}
+  !insertmacro PUT "barre-worker.exe.new" "barre-worker.exe"
+  ${If} $0 <> 0
+    !insertmacro PUT "barre.exe.new" "barre.exe"
+    ${If} $0 = 0
+    ${AndIf} ${FileExists} "$INSTDIR\barre-worker.exe.old"
+      !insertmacro PUT "barre-worker.exe.old" "barre-worker.exe"
+      StrCpy $0 0
+    ${EndIf}
+  ${EndIf}
+  ${If} $0 = 0
+    MessageBox MB_OK|MB_ICONSTOP "Windows does not let the installer replace Barre." /SD IDOK
+    Call GiveUp
+  ${EndIf}
+  Delete "$INSTDIR\barre-worker.exe.old"
   File "/oname=licenses.txt" "${LICENSES}"
   WriteUninstaller "$INSTDIR\uninstall.exe"
   CreateShortcut "$SMPROGRAMS\Barre.lnk" "$INSTDIR\barre.exe"
@@ -153,6 +212,16 @@ Section "Uninstall"
   go_on:
   Delete "$INSTDIR\barre.exe"
   Delete "$INSTDIR\barre-worker.exe"
+  ${If} ${FileExists} "$INSTDIR\barre.exe"
+  ${OrIf} ${FileExists} "$INSTDIR\barre-worker.exe"
+    ; With the entry and the uninstaller still there, the user can try again.
+    MessageBox MB_OK|MB_ICONSTOP "Windows does not let the uninstaller delete Barre. Try again later." /SD IDOK
+    Call un.GiveUp
+  ${EndIf}
+  ; Left by an installer that was stopped.
+  Delete "$INSTDIR\barre.exe.new"
+  Delete "$INSTDIR\barre-worker.exe.new"
+  Delete "$INSTDIR\barre-worker.exe.old"
   Delete "$INSTDIR\licenses.txt"
   Delete "$INSTDIR\uninstall.exe"
   Delete "$SMPROGRAMS\Barre.lnk"
