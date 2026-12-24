@@ -5,8 +5,8 @@ mod item;
 use barre_core::protocol::{AccountState, Role, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Entity, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement,
-    Styled, Window, div, px,
+    App, Div, Entity, InteractiveElement, IntoElement, ParentElement, SharedString, Stateful,
+    StatefulInteractiveElement, Styled, Window, div, px,
 };
 use gpui_component::sidebar::{Sidebar, SidebarGroup, SidebarMenu};
 use gpui_component::{Icon, Sizable, h_flex, v_flex};
@@ -17,6 +17,7 @@ use crate::list::one_line;
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{by_keyboard, icon_button};
+use crate::updates::Update;
 pub use item::folder_icon;
 use item::{Section, entry};
 
@@ -48,7 +49,7 @@ pub fn sidebar(
         .w(cx.look().size(WIDTH))
         .header(header(collapsed, window, cx))
         .children(sections(model, cx))
-        .footer(div().w_full().pt_2().child(footer(collapsed, cx)))
+        .footer(footer(&model.read(cx).update, collapsed, cx))
 }
 
 fn header(collapsed: bool, _: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -85,11 +86,35 @@ fn header(collapsed: bool, _: &mut Window, cx: &mut App) -> impl IntoElement {
     v_flex().w_full().gap_3().child(top).child(search)
 }
 
-fn footer(collapsed: bool, cx: &mut App) -> impl IntoElement {
+fn footer(update: &Update, collapsed: bool, cx: &App) -> impl IntoElement {
+    let settings = footer_row(
+        "open-settings",
+        IconName::Settings,
+        "Settings",
+        collapsed,
+        cx,
+    )
+    .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::OpenSettings), cx));
+    let update = update.version().map(|version| {
+        let text = format!("Update to {version}");
+        footer_row("show-update", IconName::Download, text, collapsed, cx)
+            .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::ShowUpdate), cx))
+    });
+    v_flex().w_full().pt_2().children(update).child(settings)
+}
+
+fn footer_row(
+    id: &'static str,
+    icon: IconName,
+    text: impl Into<SharedString>,
+    collapsed: bool,
+    cx: &App,
+) -> Stateful<Div> {
     let look = *cx.look();
-    by_keyboard(h_flex().id("open-settings"), &look)
+    let text = text.into();
+    by_keyboard(h_flex().id(id), &look)
         .role(gpui::Role::Button)
-        .aria_label("Settings")
+        .aria_label(text.clone())
         .h(look.size(28.0))
         .w_full()
         .px_2()
@@ -98,9 +123,8 @@ fn footer(collapsed: bool, cx: &mut App) -> impl IntoElement {
         .text_size(look.text())
         .hover(|row| row.bg(look.hover()))
         .when(collapsed, |row| row.justify_center())
-        .child(Icon::new(IconName::Settings).size(look.size(16.0)))
-        .when(!collapsed, |row| row.child("Settings"))
-        .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::OpenSettings), cx))
+        .child(Icon::new(icon).size(look.size(16.0)))
+        .when(!collapsed, |row| row.child(text))
 }
 
 fn sections(model: &Entity<Model>, cx: &App) -> Vec<Section> {

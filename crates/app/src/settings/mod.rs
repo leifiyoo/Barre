@@ -8,6 +8,7 @@ mod page;
 mod rows;
 #[cfg(test)]
 mod tests;
+mod update;
 
 use barre_core::protocol::AccountId;
 use gpui::prelude::FluentBuilder;
@@ -200,9 +201,7 @@ impl SettingsPane {
             }
             Section::Shortcuts => parts.push(lists::shortcuts(cx)),
             Section::About => {
-                let version = page::quiet(env!("CARGO_PKG_VERSION"), cx);
-                parts.push(page::row("Version", version, cx).into_any_element());
-                parts.push(page::rows(rows::ABOUT, model, cx));
+                parts.push(update::part(model, cx));
                 parts.push(lists::licenses(cx));
                 parts.extend(lists::log_folder(cx));
             }
