@@ -6,7 +6,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::menu::{DropdownMenu, PopupMenuItem};
-use gpui_component::{Icon, h_flex, v_flex};
+use gpui_component::{h_flex, v_flex};
 use jiff::tz::TimeZone;
 
 use super::ReaderPane;
@@ -16,7 +16,7 @@ use crate::layout::{BAR, Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
 use crate::model::Design;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{avatar, icon_button, short_host};
+use crate::ui::{avatar, icon_button, menu_icon, short_host};
 
 /// The names of `people`, at most five of them.
 fn names(people: &[Address]) -> String {
@@ -118,15 +118,15 @@ impl ReaderPane {
                     }
                 };
                 let mut menu = menu
-                    .menu_with_icon("Reply", Icon::new(IconName::Reply), Box::new(keys::Reply))
+                    .menu_with_icon("Reply", menu_icon(IconName::Reply), Box::new(keys::Reply))
                     .menu_with_icon(
                         "Reply all",
-                        Icon::new(IconName::ReplyAll),
+                        menu_icon(IconName::ReplyAll),
                         Box::new(keys::ReplyAll),
                     )
                     .menu_with_icon(
                         "Forward",
-                        Icon::new(IconName::Forward),
+                        menu_icon(IconName::Forward),
                         Box::new(keys::Forward),
                     );
                 if designed {
@@ -138,7 +138,7 @@ impl ReaderPane {
                     };
                     menu = menu.separator().item(
                         PopupMenuItem::new(name)
-                            .icon(Icon::new(if as_text {
+                            .icon(menu_icon(if as_text {
                                 IconName::Image
                             } else {
                                 IconName::File
@@ -162,17 +162,17 @@ impl ReaderPane {
                         } else {
                             "Mark as unread"
                         },
-                        Icon::new(IconName::Mail),
+                        menu_icon(IconName::Mail),
                         Box::new(keys::ToggleRead),
                     )
                     .when(!flagged, |menu| {
                         menu.menu_with_icon(
                             "Flag",
-                            Icon::new(IconName::Flag),
+                            menu_icon(IconName::Flag),
                             Box::new(keys::ToggleFlag),
                         )
                     })
-                    .menu_with_icon("Spam", Icon::new(IconName::Spam), Box::new(keys::Spam))
+                    .menu_with_icon("Spam", menu_icon(IconName::Spam), Box::new(keys::Spam))
                     .separator();
                 if let (Some(id), Some(list)) = (open, &list) {
                     menu = menu.item(leave_list(&model, id, list));
@@ -181,11 +181,13 @@ impl ReaderPane {
                     if !trusted {
                         menu = menu.item(
                             PopupMenuItem::new("Trust sender")
+                                .icon(menu_icon(IconName::Shield))
                                 .on_click(send(Command::Trust(sender.clone()))),
                         );
                     }
                     menu = menu.item(
                         PopupMenuItem::new("Block sender")
+                            .icon(menu_icon(IconName::XCircle))
                             .danger()
                             .on_click(send(Command::Block(sender))),
                     );

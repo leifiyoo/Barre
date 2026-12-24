@@ -8,6 +8,8 @@ use gpui_component::menu::PopupMenuItem;
 
 use super::click_link;
 use crate::model::Model;
+use crate::theme::IconName;
+use crate::ui::menu_icon;
 
 /// The sender chose the address, so everything but the request that is made for
 /// this asks first and names it.
@@ -21,15 +23,17 @@ pub(super) fn leave_list(
         Unsubscribe::Page(_) => "Unsubscribe on the web",
         _ => "Unsubscribe",
     };
-    PopupMenuItem::new(label).on_click(move |_, window, cx| match &list {
-        Unsubscribe::OneClick(_) => model.read(cx).send(Command::Unsubscribe(id)),
-        Unsubscribe::Mail { to, .. } => ask(model.clone(), id, to, window, cx),
-        Unsubscribe::Page(url) => {
-            if let Some(link) = page_link(url) {
-                click_link(&link, ConfirmLinks::Always, window, cx);
+    PopupMenuItem::new(label)
+        .icon(menu_icon(IconName::Close))
+        .on_click(move |_, window, cx| match &list {
+            Unsubscribe::OneClick(_) => model.read(cx).send(Command::Unsubscribe(id)),
+            Unsubscribe::Mail { to, .. } => ask(model.clone(), id, to, window, cx),
+            Unsubscribe::Page(url) => {
+                if let Some(link) = page_link(url) {
+                    click_link(&link, ConfirmLinks::Always, window, cx);
+                }
             }
-        }
-    })
+        })
 }
 
 fn ask(model: Entity<Model>, id: MessageId, to: &str, window: &mut Window, cx: &mut App) {

@@ -1,4 +1,4 @@
-use gpui::{ElementId, Rems, SharedString, Styled, rems};
+use gpui::{ElementId, Rems, SharedString, Styled, px, rems};
 use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::{Icon, Sizable};
 
@@ -50,4 +50,9 @@ pub fn plain_button(id: impl Into<ElementId>, label: impl Into<SharedString>) ->
         .h(HEIGHT)
         .px_2p5()
         .text_size(TEXT)
+}
+
+/// An icon in a menu. By itself it would be smaller than its name and touch it.
+pub fn menu_icon(icon: IconName) -> Icon {
+    Icon::new(icon).size(px(16.0)).mr_1()
 }
