@@ -196,6 +196,18 @@ fn hidden_letters_do_not_split_the_name_of_a_host() {
             "{style}"
         );
     }
+    // None of these hides anything.
+    for style in [
+        "overflow:hidden;height:0",
+        "overflow:hidden;height:0;min-height:20px;display:block",
+    ] {
+        let html = format!("<a href='https://evil.example'><b style='{style}'>paypal.com</b></a>");
+        assert_eq!(
+            warning(&html),
+            Some(LinkWarning::TextNamesOtherHost),
+            "{style}"
+        );
+    }
     let honest = "<a href='https://shop.example'>Shop<b style='display:none'>paypal.com</b></a>";
     assert_eq!(warning(honest), None);
 }
@@ -204,20 +216,48 @@ fn hidden_letters_do_not_split_the_name_of_a_host() {
 fn text_that_lies_over_a_link_is_judged_too() {
     let link = "<a href='https://evil.example' style='display:block;height:20px'>Hello</a>";
     let over = [
-        format!("<div style='height:0'>paypal.com</div>{link}"),
         format!("{link}<div style='margin-top:-20px'>paypal.com</div>"),
         format!("{link}<div style='transform:translateY(-20px)'>paypal.com</div>"),
         format!("<div style='line-height:0'>paypal.com</div>{link}"),
+        format!("<style>p{{margin:-20px 0 0!important}}</style>{link}<p>paypal.com</p>"),
+        format!("{link}<div style='margin-top:-20px!important;background:url(('>paypal.com</div>"),
+        format!("<style>p{{margin:0;line-height:0!important}}</style><p>paypal.com</p>{link}"),
     ];
-    let [flat, back, moved, squeezed] = over;
-    assert_eq!(warning(&flat), Some(LinkWarning::TextNamesOtherHost));
     // These stay in their own place.
-    for html in [back, moved, squeezed] {
+    for html in over {
         assert_eq!(warning(&html), None, "{html}");
         assert!(page(&html).height >= 35.0, "{html}");
     }
+    let over = [
+        format!("<div style='height:0'>paypal.com</div>{link}"),
+        format!("<div style='height:0'><b>pay</b><i>pal.com</i></div>{link}"),
+        format!("{link}<div style='height:0;display:flex;align-items:flex-end'>paypal.com</div>"),
+    ];
+    for html in over {
+        assert_eq!(
+            warning(&html),
+            Some(LinkWarning::TextNamesOtherHost),
+            "{html}"
+        );
+    }
     let below = format!("<p>Pay with paypal.com</p>{link}<p>paypal.com</p>");
     assert_eq!(warning(&below), None);
+}
+
+/// Otherwise the links would be checked on another page than the one that is shown.
+#[test]
+fn what_is_checked_is_what_is_drawn() {
+    let html = "<style>.b{display:none} @media (min-height:900px),(min-resolution:1.2dppx)
+        {.a{display:none!important} .b{display:block}}</style><body style='margin:0'>
+        <a class=a href='https://a.example' style='display:block;height:3000px'>a</a>
+        <a class=b href='https://b.example'>b</a>";
+    for (scale, host) in [(1.0, "a.example"), (2.0, "b.example")] {
+        let page = draw(html, HashMap::new(), Look { scale, ..LOOK }).unwrap();
+        assert_eq!(page.links.len(), 1);
+        assert_eq!(page.links[0].link.host, host);
+        assert_eq!(page.height > 1_000.0, host == "a.example");
+        assert!(page.bitmap.height.abs_diff((page.height * scale) as u32) < 2);
+    }
 }
 
 #[test]

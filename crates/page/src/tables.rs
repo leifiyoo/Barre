@@ -9,17 +9,18 @@ use crate::Fix;
 ///
 /// The renderer reads them only in tables with a fixed layout and otherwise goes by
 /// the content, so three equal columns of a shop would all differ.
-pub fn share_width(document: &mut BaseDocument) {
+pub fn share_width(document: &BaseDocument) -> Vec<Fix> {
+    let mut fixes = Vec::new();
     for table in all(document, "table") {
         let Some(cells) = shared_cells(document, table) else {
             continue;
         };
-        document.set_style_property(table, "table-layout", "fixed");
-        for cell in cells {
-            // Otherwise the space inside a cell is added to its share.
-            document.set_style_property(cell, "box-sizing", "border-box");
-        }
+        fixes.push((table, "table-layout", "fixed".into()));
+        // Otherwise the space inside a cell is added to its share.
+        let cells = cells.into_iter();
+        fixes.extend(cells.map(|cell| (cell, "box-sizing", "border-box".into())));
     }
+    fixes
 }
 
 /// On narrow screens many mails turn cells into blocks, which then stand below each

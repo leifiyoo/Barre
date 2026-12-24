@@ -1,6 +1,7 @@
 use barre_mime::{Link, PageLink, link};
 use blitz_dom::{BaseDocument, BoundingRect, NodeData, NodeId};
 
+use crate::attribute;
 use crate::shown::{has_text, hides_all, is_shown};
 
 const MOST: usize = 2_000;
@@ -49,13 +50,6 @@ fn judge(href: &str, inside: &str, over: &str, strip: bool) -> Option<Link> {
     Some(link)
 }
 
-fn attribute<'a>(document: &'a BaseDocument, id: NodeId, name: &str) -> Option<&'a str> {
-    let element = document.get_node(id)?.element_data()?;
-    let mut all = element.attrs().iter();
-    all.find(|one| &*one.name.local == name)
-        .map(|one| &*one.value)
-}
-
 /// Text in a box that can be larger than its place, such as one with a height of
 /// zero.
 struct Text {
@@ -65,25 +59,24 @@ struct Text {
 }
 
 fn texts(document: &BaseDocument) -> Vec<Text> {
-    let blocks = document.query_selector_all("body *").unwrap_or_default();
-    let blocks = blocks.into_iter().filter_map(|block| {
+    let blocks = document.query_selector_all("body, body *");
+    let blocks = blocks.unwrap_or_default().into_iter().filter_map(|block| {
         let node = document.get_node(block)?;
-        if node.display_style()?.is_inline_flow() || !has_text(document, block) {
+        if node.display_style()?.is_inline_flow() {
             return None;
         }
         let mut words = String::new();
-        for &child in &node.children {
-            if let NodeData::Text(text) = &document.get_node(child)?.data {
-                words.push_str(&text.content);
-            }
-        }
+        read_line(document, block, &mut words, 0);
         if words.trim().is_empty() {
             return None;
         }
         let mut place = document.get_client_bounding_rect(block)?;
         let inner = node.final_layout().scrollable_overflow_rect;
-        place.width = place.width.max(f64::from(inner.right()));
-        place.height = place.height.max(f64::from(inner.bottom()));
+        let right = place.x + place.width.max(f64::from(inner.right()));
+        let bottom = place.y + place.height.max(f64::from(inner.bottom()));
+        place.x += f64::from(inner.left().min(0.0));
+        place.y += f64::from(inner.top().min(0.0));
+        (place.width, place.height) = (right - place.x, bottom - place.y);
         Some(Text {
             words,
             block,
@@ -91,6 +84,26 @@ fn texts(document: &BaseDocument) -> Vec<Text> {
         })
     });
     blocks.collect()
+}
+
+/// The text of a block without that of the blocks inside it.
+fn read_line(document: &BaseDocument, id: NodeId, words: &mut String, depth: usize) {
+    let Some(node) = document.get_node(id).filter(|_| depth <= DEEPEST) else {
+        return;
+    };
+    let readable = has_text(document, id);
+    for &child in &node.children {
+        let Some(inner) = document.get_node(child) else {
+            continue;
+        };
+        if let NodeData::Text(text) = &inner.data {
+            if readable {
+                words.push_str(&text.content);
+            }
+        } else if inner.display_style().is_some_and(|it| it.is_inline_flow()) {
+            read_line(document, child, words, depth + 1);
+        }
+    }
 }
 
 impl Text {

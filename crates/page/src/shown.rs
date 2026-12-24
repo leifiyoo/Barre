@@ -44,11 +44,17 @@ pub fn hides_all(node: &Node) -> bool {
     let Some(style) = node.primary_styles() else {
         return true;
     };
-    let closed = style.clone_overflow_x() != Overflow::Visible
-        || style.clone_overflow_y() != Overflow::Visible;
-    style.clone_display().is_none()
+    let display = style.clone_display();
+    // Inline text is never cut off, and a box can be larger than it was asked to be.
+    let closed = !display.is_inline_flow()
+        && (style.clone_overflow_x() != Overflow::Visible
+            || style.clone_overflow_y() != Overflow::Visible);
+    let size = node.final_layout().size;
+    display.is_none()
         || style.clone_opacity() < 0.05
-        || (closed && most(&style).is_some_and(|size| size < 1.0))
+        || (closed
+            && size.width.min(size.height) < 1.0
+            && most(&style).is_some_and(|size| size < 1.0))
 }
 
 /// Whether text right inside this element can be read.
