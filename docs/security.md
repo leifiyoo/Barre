@@ -65,9 +65,11 @@ A test records every connection and fails on any other.
 ### App lock
 
 - Optional passphrase. Argon2id derives a key that wraps the database key.
+- Wrong passphrases make the next try wait, up to 5 minutes. Data is never
+  destroyed by them.
 - Locked means the database is closed and the key is wiped. Sync and
   notifications stop.
-- Locks after idle time and when Windows locks.
+- Locks after idle time, and when Windows locks or goes to sleep.
 - Windows Hello may unlock later. A forgotten passphrase means reset and sync
   again; the mail is still on the server.
 

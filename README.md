@@ -3,13 +3,14 @@
 A secure desktop mail client for iCloud, Gmail, Outlook and any IMAP server,
 written in Rust with [GPUI](https://crates.io/crates/gpui).
 
-**Status:** early. Barre can receive and send mail, but accounts cannot be added in
-the window yet. `--demo` shows invented mail. Not audited, and version 1 will
-have no end-to-end encryption.
+**Status:** early. Accounts with a password work. Sign-in with Google and
+Microsoft comes next. `--demo` shows invented mail. Not audited, and version 1
+will have no end-to-end encryption.
 
 - Your mail stays on your computer and at your provider. No Barre server, no
   telemetry.
-- Encrypted local storage. Passwords and tokens in the system keyring.
+- Mail, passwords and tokens are stored encrypted. The key is in the system
+  keyring, on request behind a passphrase.
 - Remote images and trackers are blocked by default.
 - Windows first. macOS and Linux later.
 

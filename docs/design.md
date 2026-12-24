@@ -65,7 +65,7 @@ One question per step, centered, 400 wide.
 2. By provider:
    - Gmail: "Sign in with Google". Below it, quiet: "Use an app password".
    - Outlook: "Sign in with Microsoft".
-   - iCloud, Yahoo, Fastmail: password field, quiet link "Create app password"
+   - iCloud, Yahoo, AOL, Fastmail, GMX, WEB.DE: password field, quiet link "Create app password"
      that opens the provider's page.
    - Other: password field. "Server settings" opens host, port, security and
      user name. It also opens by itself if Barre finds no servers. Below it, who
@@ -101,7 +101,9 @@ message, actions. 560 wide, centered, no tabs.
 
 ## Lock screen
 
-Mark, one passphrase field, "Unlock". Nothing about the mail is visible.
+Mark, one passphrase field, "Unlock", quiet: "Forgot passphrase", which deletes
+all data after a question. After several wrong passphrases it counts down the
+seconds until the next try. Nothing about the mail is visible.
 
 ## States
 
