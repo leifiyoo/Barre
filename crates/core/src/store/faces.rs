@@ -1,5 +1,7 @@
-use rusqlite::{OptionalExtension, params};
+use barre_mime::{Headers, Verdict};
+use rusqlite::{Connection, OptionalExtension, params};
 
+use super::line::address_key;
 use super::{Store, StoreError};
 use crate::protocol::{AccountId, MessageId};
 
@@ -76,12 +78,33 @@ impl Store {
         Ok(all.collect::<Result<_, _>>()?)
     }
 
-    pub fn set_proven(&self, id: MessageId, proven: bool) -> Result<(), StoreError> {
-        self.db
-            .prepare_cached("UPDATE message SET proven = ?2 WHERE id = ?1")?
-            .execute(params![id.0, proven])?;
-        Ok(())
+    /// Notes whether the provider proved the sender. Returns whether it did.
+    /// `None` if the message cannot be read.
+    pub fn set_proven(&self, id: MessageId, headers: Option<&Headers>) -> Result<bool, StoreError> {
+        note_proof(&self.db, id.0, headers)
     }
+}
+
+/// The proof is about the address in the whole message. The list shows the one that
+/// the server gave with the headers, and only for the same one it counts.
+pub(super) fn note_proof(
+    db: &Connection,
+    id: i64,
+    headers: Option<&Headers>,
+) -> Result<bool, StoreError> {
+    let passed = headers.filter(|headers| headers.auth.dmarc == Verdict::Pass);
+    let address = match passed.map(|headers| headers.from.as_slice()) {
+        Some([only]) => address_key(&only.email),
+        _ => String::new(),
+    };
+    let mut note = db.prepare_cached(
+        "UPDATE message SET proven = (?2 <> '' AND from_address = ?2) WHERE id = ?1
+        RETURNING proven",
+    )?;
+    Ok(note
+        .query_row(params![id, address], |row| row.get(0))
+        .optional()?
+        .unwrap_or(false))
 }
 
 #[cfg(test)]
@@ -94,8 +117,43 @@ impl Store {
 
 #[cfg(test)]
 mod tests {
+    use barre_mime::Address;
+
     use super::*;
     use crate::store::DbKey;
+
+    #[test]
+    fn the_proof_counts_only_for_the_address_that_is_shown() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(&dir.path().join("mail.db"), &DbKey::from_bytes(&[1; 32])).unwrap();
+        let account = "INSERT INTO account(id, address, name, sender_name, signature, aliases,
+            keep_offline, notify, servers) VALUES (1, 'a', 'a', '', '', '[]', '', 0, '{}')";
+        let message = "INSERT INTO message(account, key, thread, from_name, from_address,
+            subject, date, size) VALUES (1, x'00', 1, '', 'news@shop.example', '', 0, 0)";
+        store.db.execute(account, []).unwrap();
+        store.db.execute(message, []).unwrap();
+        let headers = |addresses: &[&str]| {
+            let from = addresses.iter().map(|email| Address {
+                name: None,
+                email: (*email).into(),
+            });
+            let mut headers = Headers {
+                from: from.collect(),
+                ..Headers::default()
+            };
+            headers.auth.dmarc = Verdict::Pass;
+            headers
+        };
+        let proven = |headers: Option<&Headers>| store.set_proven(MessageId(1), headers).unwrap();
+        assert!(proven(Some(&headers(&["News@Shop.example"]))));
+        assert!(!proven(Some(&headers(&["news@other.example"]))));
+        assert!(!proven(Some(&headers(&[
+            "news@shop.example",
+            "news@other.example"
+        ]))));
+        assert!(!proven(Some(&headers(&[]))));
+        assert!(!proven(None));
+    }
 
     #[test]
     fn a_picture_is_kept_and_asked_for_again_after_a_while() {

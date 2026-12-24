@@ -1,7 +1,8 @@
-use barre_mime::{Headers, Message, Verdict};
+use barre_mime::{Headers, Message};
 use rusqlite::{OptionalExtension, Transaction, params};
 
 use super::accounts::to_json;
+use super::faces::note_proof;
 use super::line::{line_of, start};
 use super::people::add_contacts;
 use super::search::recipients_of;
@@ -122,18 +123,16 @@ impl Store {
         let words: Vec<_> = message.text.split_whitespace().take(60).collect();
         let step = self.db.transaction()?;
         let known = step
-            .prepare_cached(
-                "UPDATE message SET preview = ?2, attachments = ?3, proven = ?4 WHERE id = ?1",
-            )?
+            .prepare_cached("UPDATE message SET preview = ?2, attachments = ?3 WHERE id = ?1")?
             .execute(params![
                 id.0,
                 start(&words.join(" "), LONGEST_PREVIEW),
-                !message.attachments.is_empty(),
-                message.headers.auth.dmarc == Verdict::Pass
+                !message.attachments.is_empty()
             ])?;
         // The message may have been deleted while it was read.
         if known > 0 {
             fill_headers(&step, id.0, &message.headers)?;
+            note_proof(&step, id.0, Some(&message.headers))?;
             step.prepare_cached("INSERT OR REPLACE INTO body(message, problem) VALUES (?1, NULL)")?
                 .execute([id.0])?;
             step.prepare_cached(

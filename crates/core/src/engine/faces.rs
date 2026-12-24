@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use barre_mime::{Bitmap, FACE, ParseOptions, Verdict};
+use barre_mime::{Bitmap, FACE, ParseOptions};
 use barre_net::{StrangerError, on_page};
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
@@ -177,10 +177,11 @@ async fn check_older(views: &Arc<Vault>, account: AccountId) -> Result<bool, Syn
         let options = options.clone();
         let checked = views.run(move |views| {
             let read = views.read_body(id, options)?;
-            let proven =
-                matches!(&read, Some(Ok(mail)) if mail.headers.auth.dmarc == Verdict::Pass);
-            views.store().set_proven(id, proven)?;
-            Ok(proven)
+            let headers = match &read {
+                Some(Ok(mail)) => Some(&mail.headers),
+                _ => None,
+            };
+            Ok(views.store().set_proven(id, headers)?)
         });
         any |= checked.await?;
     }
