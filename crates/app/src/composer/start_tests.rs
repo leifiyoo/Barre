@@ -12,6 +12,7 @@ fn person(email: &str) -> Address {
 fn opened() -> Opened {
     Opened {
         account: AccountId(1),
+        designed: false,
         message: Message {
             page: None,
             headers: Headers {

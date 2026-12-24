@@ -18,6 +18,7 @@ mod live;
 mod open;
 mod open_file;
 mod outbox;
+mod pages;
 mod pictures;
 mod report;
 mod restart;

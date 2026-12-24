@@ -3,17 +3,17 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_channel::Sender;
 use barre_mime::{Block, ImageRef, Message, ParseOptions};
-use tokio::sync::{Notify, OwnedSemaphorePermit, Semaphore, oneshot};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
 
 use super::connect::Connect;
+use super::pages::{Canvas, Rest};
 use super::pictures::{far_pictures, load_at_once};
 use super::run::Core;
 use crate::log;
-use crate::protocol::{AccountId, Event, MessageId, Notice, Opened, Settings};
+use crate::protocol::{AccountId, Event, MessageId, Notice, Opened, PageSize, Settings};
 use crate::providers::trusted_authserv;
 use crate::store::{BodyState, People};
 use crate::sync::{Job, SyncError, Vault};
@@ -42,13 +42,13 @@ impl<C: Connect> Core<C> {
         }
         self.open = Some(id);
         // A click that came too late must not count for the next message.
-        self.wanted = Arc::new(Notify::new());
-        let wanted = self.wanted.clone();
+        self.wanted = watch::Sender::new(false);
         let opening = Opening {
             id,
             file,
             connect: self.connect.clone(),
-            at_once: AtomicBool::new(false),
+            wanted: self.wanted.clone(),
+            page_size: self.page_size.subscribe(),
             fetchers: self.fetchers.clone(),
             views: self.views.clone(),
             jobs: self
@@ -60,7 +60,7 @@ impl<C: Connect> Core<C> {
             events: self.events.clone(),
             readers: self.readers.clone(),
         };
-        self.opening = Some(tokio::spawn(Arc::new(opening).run(wanted)));
+        self.opening = Some(tokio::spawn(Arc::new(opening).run()));
     }
 }
 
@@ -68,8 +68,9 @@ pub(super) struct Opening<C> {
     pub id: MessageId,
     pub file: Option<PathBuf>,
     pub connect: C,
-    /// The pictures on servers come without a click.
-    pub at_once: AtomicBool,
+    /// Whether the pictures on servers may come.
+    pub wanted: watch::Sender<bool>,
+    pub page_size: watch::Receiver<PageSize>,
     pub fetchers: Arc<Semaphore>,
     pub views: Arc<Vault>,
     jobs: HashMap<AccountId, Sender<Job>>,
@@ -79,13 +80,18 @@ pub(super) struct Opening<C> {
 }
 
 impl<C: Connect> Opening<C> {
-    async fn run(self: Arc<Self>, wanted: Arc<Notify>) {
+    async fn run(self: Arc<Self>) {
         let opened = match &self.file {
             Some(path) => self.open_file(path.clone()).await,
             None => self.open().await,
         };
-        let failed = match opened {
-            Ok(Ok(far)) => return self.show_far_pictures(far, &wanted).await,
+        let done = match opened {
+            Ok(Ok(rest)) => self.show_rest(rest).await.map(Ok),
+            Ok(Err(sentence)) => Ok(Err(sentence)),
+            Err(error) => Err(error),
+        };
+        let failed = match done {
+            Ok(Ok(())) => return,
             Ok(Err(sentence)) => sentence,
             Err(error) => {
                 log::note(&log::describe(&error));
@@ -100,9 +106,8 @@ impl<C: Connect> Opening<C> {
         let _ = self.events.try_send(event);
     }
 
-    /// Gives back the pictures that lie on servers, or a sentence for the user
-    /// if the message cannot be shown.
-    async fn open(&self) -> Result<Result<Vec<String>, String>, SyncError> {
+    /// Shows the text. The error is a sentence for the user if that is not possible.
+    async fn open(&self) -> Result<Result<Rest, String>, SyncError> {
         let id = self.id;
         let known = self.views.run(move |views| {
             let store = views.store();
@@ -153,21 +158,23 @@ impl<C: Connect> Opening<C> {
         // one in the whole message.
         let same = is_from(&message, &facts.from_name, &facts.from_address);
         let trusted = same && trusts(&facts.from_address);
-        let (pictures, far) = (pictures_in(&message), far_pictures(&message));
+        let rest = Rest::of(&mut message);
         let at_once = load_at_once(&self.settings, &message, &facts, trusted, checked);
-        self.at_once.store(at_once, Ordering::Relaxed);
+        if at_once {
+            self.wanted.send_replace(true);
+        }
         self.emit(Event::Opened(
             id,
             Box::new(Opened {
                 account: facts.account,
                 message,
+                designed: rest.page.is_some(),
                 draft: facts.draft,
                 known_sender: same && (known_sender || trusted),
                 images_allowed: at_once,
             }),
         ));
-        self.show_pictures(pictures).await?;
-        Ok(Ok(far))
+        Ok(Ok(rest))
     }
 
     /// `None` if it is not on this computer. The error is a sentence.
@@ -213,7 +220,11 @@ impl<C: Connect> Opening<C> {
     }
 
     /// Pictures inside the mail need no connection, so they are always shown.
-    pub(super) async fn show_pictures(&self, parts: Vec<u32>) -> Result<(), SyncError> {
+    pub(super) async fn show_pictures(
+        &self,
+        parts: Vec<u32>,
+        page: Option<&Arc<Canvas>>,
+    ) -> Result<(), SyncError> {
         if parts.is_empty() {
             return Ok(());
         }
@@ -228,12 +239,17 @@ impl<C: Connect> Opening<C> {
             let picture = self.views.run(move |views| {
                 let _turn = turn;
                 let reader = &views.reader;
-                let picture = reader.attachment(raw.to_vec(), part);
+                let file = reader.attachment(raw.to_vec(), part);
                 // One that is damaged stays an empty frame.
-                Ok(picture.and_then(|bytes| reader.image(bytes)).ok())
+                let picture = file.and_then(|file| Ok((reader.image(file.clone())?, file)));
+                Ok(picture.ok())
             });
-            if let Some(picture) = picture.await? {
-                self.emit(Event::Image(id, format!("part:{part}"), Arc::new(picture)));
+            if let Some((picture, file)) = picture.await? {
+                let name = format!("part:{part}");
+                if let Some(page) = page {
+                    page.add(name.clone(), file);
+                }
+                self.emit(Event::Image(id, name, Arc::new(picture)));
             }
         }
         Ok(())
@@ -248,7 +264,18 @@ fn is_from(message: &Message, name: &str, address: &str) -> bool {
         })
 }
 
-pub(super) fn pictures_in(message: &Message) -> Vec<u32> {
+impl Rest {
+    /// Takes the page out of the message: the window has no use for it.
+    pub fn of(message: &mut Message) -> Self {
+        Self {
+            page: message.page.take(),
+            own: pictures_in(message),
+            far: far_pictures(message),
+        }
+    }
+}
+
+fn pictures_in(message: &Message) -> Vec<u32> {
     let mut parts = Vec::new();
     visit(&message.body, &mut |block| {
         if let Block::Image(ImageRef::Inline { part }) = block

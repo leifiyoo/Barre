@@ -34,6 +34,7 @@ fn a_mail_from_a_file_cannot_be_moved(cx: &mut TestAppContext) {
     let opened = barre_core::protocol::Opened {
         account: barre_core::protocol::AccountId(1),
         message: barre_core::mime::Message::default(),
+        designed: false,
         draft: false,
         known_sender: false,
         images_allowed: false,

@@ -135,6 +135,7 @@ mod tests {
         Opened {
             account: barre_core::protocol::AccountId(1),
             message,
+            designed: false,
             draft: false,
             known_sender,
             images_allowed: false,

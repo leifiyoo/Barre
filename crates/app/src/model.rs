@@ -191,7 +191,11 @@ impl Model {
             }
             // Answers to a question that nobody asks any more. Pictures go
             // through `add_picture`.
-            Event::Rows(..) | Event::Conversation(..) | Event::Opened(..) | Event::Image(..) => {}
+            Event::Rows(..)
+            | Event::Conversation(..)
+            | Event::Opened(..)
+            | Event::Image(..)
+            | Event::Page(..) => {}
             Event::Suggested(words, people) => self.suggested = (words, people),
             Event::Found(words, rows) => self.found = Some((words, rows)),
             Event::Searched { words, problem } => self.servers_answered(&words, problem),
