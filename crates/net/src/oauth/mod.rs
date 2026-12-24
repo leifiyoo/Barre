@@ -28,6 +28,8 @@ pub enum OAuthError {
     Unreachable,
     #[error("The sign-in service did not accept the request.")]
     Refused,
+    #[error("This build of Barre has no sign-in for this service.")]
+    NotOffered,
     #[error("This computer does not let Barre wait for the browser.")]
     NoPort,
 }

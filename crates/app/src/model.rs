@@ -123,6 +123,8 @@ impl Model {
             return;
         }
         match event {
+            // The setup screen opens it.
+            Event::OpenBrowser(_) => {}
             Event::Accounts(accounts) => {
                 self.folders
                     .retain(|id, _| accounts.iter().any(|account| account.id == *id));

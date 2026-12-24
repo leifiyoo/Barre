@@ -9,8 +9,9 @@ use tokio::time::sleep;
 
 use super::connect::{Connect, changed_certificate};
 use super::report::Report;
+use super::tokens::SignIn;
 use crate::log;
-use crate::protocol::{AccountId, MessageId};
+use crate::protocol::{AccountId, MessageId, ServerAddress};
 use crate::store::{Copy, Delay, Envelope};
 use crate::sync::changes::now;
 use crate::sync::{Job, SyncError, Vault};
@@ -30,7 +31,8 @@ pub(super) struct Outbox<C> {
     /// Tells it apart from the outboxes of this account before.
     pub run: u64,
     pub server: Server,
-    pub login: Login,
+    pub at: ServerAddress,
+    pub sign_in: Arc<SignIn<C>>,
     pub copy: Copy,
     pub vault: Arc<Vault>,
     pub connect: C,
@@ -86,17 +88,7 @@ impl<C: Connect> Outbox<C> {
             return self.failed(id, DAMAGED.into()).await;
         };
         let to = recipients(&envelope);
-        let sent = self
-            .connect
-            .smtp(
-                &self.server,
-                &self.login,
-                &envelope.from,
-                &to,
-                &raw,
-                self.begin(id),
-            )
-            .await;
+        let sent = self.hand_over(id, &envelope.from, &to, &raw).await;
         let copy = self.copy;
         match sent {
             Ok(()) => {
@@ -150,6 +142,31 @@ impl<C: Connect> Outbox<C> {
                     self.failed(id, error.to_string()).await
                 }
             },
+        }
+    }
+
+    async fn hand_over(
+        &self,
+        id: MessageId,
+        from: &str,
+        to: &[String],
+        raw: &[u8],
+    ) -> Result<(), SendError> {
+        let send = async |login: &Login| {
+            let begin = self.begin(id);
+            self.connect
+                .smtp(&self.server, login, from, to, raw, begin)
+                .await
+        };
+        let login = self.sign_in.login(&self.at).await?;
+        let first = send(&login).await;
+        // It says so before it gets the text.
+        let Err(SendError::Net(NetError::SignInExpired)) = first else {
+            return first;
+        };
+        match self.sign_in.another(&self.at, &login).await? {
+            Some(login) => send(&login).await,
+            None => first,
         }
     }
 

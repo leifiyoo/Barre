@@ -3,7 +3,9 @@ use std::sync::Arc;
 use barre_mime::{Address, Bitmap, Message};
 use serde::{Deserialize, Serialize};
 
-use super::{AccountId, FolderId, KeepOffline, MessageId, PinnedCertificate, Settings, Ticket};
+use super::{
+    AccountId, FolderId, KeepOffline, MessageId, PinnedCertificate, Service, Settings, Ticket,
+};
 
 /// Something the engine reports. No `Debug`, for the same reason as `Command`.
 #[derive(Clone)]
@@ -31,6 +33,8 @@ pub enum Event {
         sent: Option<Ticket>,
     },
     Settings(Box<Settings>),
+    /// The sign-in page of a service. The user continues there.
+    OpenBrowser(String),
     Locked,
     /// With the right passphrase.
     Unlocked,
@@ -100,6 +104,9 @@ pub struct Account {
     pub notify: bool,
     /// Mails that the server does not have: in the outbox, or drafts that wait.
     pub only_here: u32,
+    /// Where the user signs in with the browser, if the servers belong to such a
+    /// service.
+    pub service: Option<Service>,
     pub state: AccountState,
 }
 
@@ -222,6 +229,7 @@ mod tests {
             keep_offline: KeepOffline::Month,
             notify: true,
             only_here: 0,
+            service: None,
             state: AccountState::Ready,
         }
     }

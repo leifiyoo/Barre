@@ -14,7 +14,7 @@ fn address(host: &str, port: u16) -> ServerAddress {
     }
 }
 
-fn new(address: &str) -> NewAccount {
+pub(super) fn new(address: &str) -> NewAccount {
     NewAccount {
         address: address.into(),
         login: NewLogin::Password(PASSWORD.into()),
@@ -36,7 +36,7 @@ fn own_server() -> NewAccount {
 
 impl Setup {
     /// A Barre that was never used, and a mailbox that holds `count` mails.
-    fn empty(count: u32) -> Self {
+    pub(super) fn empty(count: u32) -> Self {
         let setup = Self::new(count);
         let store = setup.store();
         let id = store.accounts().unwrap()[0].id;
@@ -44,13 +44,13 @@ impl Setup {
         setup
     }
 
-    fn checked(&self) -> Vec<Server> {
+    pub(super) fn checked(&self) -> Vec<Server> {
         self.to.outbox.lock().unwrap().checked.clone()
     }
 }
 
 impl Running {
-    fn add(&self, new: NewAccount) {
+    pub(super) fn add(&self, new: NewAccount) {
         self.engine.send(Command::AddAccount(new));
     }
 
@@ -61,7 +61,7 @@ impl Running {
         })
     }
 
-    fn reason(&self) -> String {
+    pub(super) fn reason(&self) -> String {
         match self.not_added() {
             NotAdded::Reason(reason) => reason,
             other => panic!("{other:?}"),
@@ -108,7 +108,10 @@ fn the_password_is_only_in_the_encrypted_store() {
     run.add(new("me@icloud.com"));
     let account = run.state(|state| *state == AccountState::Ready);
     drop(run);
-    let StoredLogin::Password { password, .. } = setup.store().login(account.id).unwrap().unwrap();
+    let StoredLogin::Password { password, .. } = setup.store().login(account.id).unwrap().unwrap()
+    else {
+        panic!("another kind of login");
+    };
     use secrecy::ExposeSecret;
     assert_eq!(password.expose_secret(), PASSWORD);
     let mut folders = vec![setup.dir.path().to_owned()];

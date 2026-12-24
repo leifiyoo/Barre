@@ -5,14 +5,15 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use async_channel::{Receiver, Sender};
-use barre_net::{Login, NetError, Server};
+use barre_net::{NetError, Server};
 use tokio::sync::Notify;
 use tokio::time::{Instant, sleep, sleep_until};
 
 use super::connect::{Connect, changed_certificate};
 use super::report::Report;
+use super::tokens::SignIn;
 use crate::log;
-use crate::protocol::{AccountId, AccountState};
+use crate::protocol::{AccountId, AccountState, ServerAddress};
 use crate::sync::changes::now;
 use crate::sync::{Backoff, Changes, Job, Mailbox, SyncError, Vault};
 
@@ -28,7 +29,8 @@ pub(super) struct Runner<C> {
     pub id: AccountId,
     pub run: u64,
     pub server: Server,
-    pub login: Login,
+    pub at: ServerAddress,
+    pub sign_in: Arc<SignIn<C>>,
     /// Whole messages since then are stored.
     pub since: i64,
     pub vault: Arc<Vault>,
@@ -113,9 +115,21 @@ impl<C: Connect> Runner<C> {
         let _ = self.reports.try_send(report);
     }
 
+    /// Signs in, with a new token if the server does not take the old one.
+    pub(super) async fn session(&self) -> Result<C::Session, NetError> {
+        let login = self.sign_in.login(&self.at).await?;
+        let first = self.connect.imap(self.server.clone(), login.clone()).await;
+        let Err(NetError::SignInExpired) = first else {
+            return first;
+        };
+        match self.sign_in.another(&self.at, &login).await? {
+            Some(login) => self.connect.imap(self.server.clone(), login).await,
+            None => first,
+        }
+    }
+
     async fn open(&self) -> Result<C::Session, SyncError> {
-        let session = self.connect.imap(self.server.clone(), self.login.clone());
-        match session.await {
+        match self.session().await {
             Ok(session) => Ok(session),
             Err(error) => {
                 let reason = matches!(

@@ -1,3 +1,4 @@
+use barre_net::Service;
 use rusqlite::types::Type;
 use rusqlite::{OptionalExtension, Row, params};
 use secrecy::{ExposeSecret, SecretString};
@@ -7,6 +8,7 @@ use zeroize::Zeroizing;
 
 use super::{Store, StoreError};
 use crate::protocol::{Account, AccountId, AccountState, KeepOffline, Servers};
+use crate::providers::service_at;
 
 /// What is known when an account is added.
 pub struct NewStoredAccount {
@@ -24,11 +26,35 @@ pub enum StoredLogin {
         user: String,
         password: SecretString,
     },
+    /// Signed in on the page of the service.
+    Browser {
+        user: String,
+        service: Service,
+        /// Gets the token for the next hour.
+        refresh: SecretString,
+    },
+}
+
+impl StoredLogin {
+    pub fn user(&self) -> &str {
+        match self {
+            Self::Password { user, .. } | Self::Browser { user, .. } => user,
+        }
+    }
+}
+
+const PASSWORD: &str = "password";
+
+fn kind(service: Service) -> &'static str {
+    match service {
+        Service::Google => "google",
+        Service::Microsoft => "microsoft",
+    }
 }
 
 impl Store {
     pub fn add_account(&mut self, new: &NewStoredAccount) -> Result<AccountId, StoreError> {
-        let StoredLogin::Password { user, .. } = &new.login;
+        let user = new.login.user();
         let step = self.db.transaction()?;
         step.execute(
             "INSERT INTO account(
@@ -61,7 +87,8 @@ impl Store {
                                 WHERE message = m.id AND uid > 0)
                             -- A draft whose mail is in the outbox.
                             AND m.id NOT IN (SELECT replaces FROM outgoing
-                                WHERE replaces IS NOT NULL))))
+                                WHERE replaces IS NOT NULL)))),
+                servers
             FROM account ORDER BY id",
         )?;
         let all = all.query_map([], |row| {
@@ -75,6 +102,7 @@ impl Store {
                 keep_offline: from_json(row, 6)?,
                 notify: row.get(7)?,
                 only_here: row.get(9)?,
+                service: service_at(&from_json::<Servers>(row, 10)?.imap.host),
                 state: match row.get(8)? {
                     true => AccountState::Ready,
                     false => AccountState::FirstSync,
@@ -150,16 +178,43 @@ impl Store {
 
     /// `None` signs the account out.
     pub fn set_login(&self, id: AccountId, login: Option<&StoredLogin>) -> Result<(), StoreError> {
-        let Some(StoredLogin::Password { user, password }) = login else {
-            self.db
-                .execute("DELETE FROM login WHERE account = ?1", [id.0])?;
-            return Ok(());
+        let (kind, user, secret) = match login {
+            Some(StoredLogin::Password { user, password }) => (PASSWORD, user, password),
+            Some(StoredLogin::Browser {
+                user,
+                service,
+                refresh,
+            }) => (kind(*service), user, refresh),
+            None => {
+                self.db
+                    .execute("DELETE FROM login WHERE account = ?1", [id.0])?;
+                return Ok(());
+            }
         };
         self.db.execute(
-            "INSERT INTO login(account, kind, user, secret) VALUES (?1, 'password', ?2, ?3)
+            "INSERT INTO login(account, kind, user, secret) VALUES (?1, ?2, ?3, ?4)
             ON CONFLICT(account) DO UPDATE
                 SET kind = excluded.kind, user = excluded.user, secret = excluded.secret",
-            params![id.0, user, password.expose_secret().as_bytes()],
+            params![id.0, kind, user, secret.expose_secret().as_bytes()],
+        )?;
+        Ok(())
+    }
+
+    /// Keeps a newer refresh token. Does nothing if the user signed out or in
+    /// again meanwhile.
+    pub fn renew_login(
+        &self,
+        id: AccountId,
+        old: &SecretString,
+        new: &SecretString,
+    ) -> Result<(), StoreError> {
+        self.db.execute(
+            "UPDATE login SET secret = ?3 WHERE account = ?1 AND secret = ?2",
+            params![
+                id.0,
+                old.expose_secret().as_bytes(),
+                new.expose_secret().as_bytes()
+            ],
         )?;
         Ok(())
     }
@@ -167,14 +222,24 @@ impl Store {
     pub fn login(&self, id: AccountId) -> Result<Option<StoredLogin>, StoreError> {
         let mut one = self
             .db
-            .prepare_cached("SELECT user, secret FROM login WHERE account = ?1")?;
+            .prepare_cached("SELECT user, secret, kind FROM login WHERE account = ?1")?;
         let found = one.query_row([id.0], |row| {
             let secret = Zeroizing::new(row.get::<_, Vec<u8>>(1)?);
-            let password = std::str::from_utf8(&secret)
+            let secret = std::str::from_utf8(&secret)
                 .map_err(|error| rusqlite::Error::Utf8Error(1, error))?;
-            Ok(StoredLogin::Password {
-                user: row.get(0)?,
-                password: SecretString::from(password),
+            let (user, secret) = (row.get(0)?, SecretString::from(secret));
+            let name: String = row.get(2)?;
+            let service = Service::ALL.into_iter().find(|one| kind(*one) == name);
+            Ok(match service {
+                Some(service) => StoredLogin::Browser {
+                    user,
+                    service,
+                    refresh: secret,
+                },
+                None => StoredLogin::Password {
+                    user,
+                    password: secret,
+                },
             })
         });
         Ok(found.optional()?)

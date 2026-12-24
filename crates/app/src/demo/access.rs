@@ -46,6 +46,7 @@ impl World {
             aliases: Vec::new(),
             keep_offline: KeepOffline::Year,
             only_here: 0,
+            service: provider.service(),
             notify: true,
             state: AccountState::Ready,
         });

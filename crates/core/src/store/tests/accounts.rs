@@ -4,7 +4,7 @@ use tempfile::TempDir;
 
 use super::*;
 use crate::protocol::{
-    Account, AccountId, AccountState, KeepOffline, Role, ServerAddress, Servers,
+    Account, AccountId, AccountState, KeepOffline, Role, ServerAddress, Servers, Service,
 };
 
 pub(super) fn store() -> (TempDir, Store) {
@@ -61,6 +61,7 @@ fn an_account_is_kept_as_it_was_changed() {
         aliases: vec!["m@example.com".into()],
         keep_offline: KeepOffline::Month,
         only_here: 0,
+        service: None,
         notify: false,
         state: AccountState::Ready,
         ..account
@@ -115,4 +116,37 @@ fn folders_follow_the_server_and_keep_their_state() {
     assert_eq!(names, ["inbox", "bills"]);
     assert_eq!(store.sync_state(place.id).unwrap(), state);
     assert_eq!(store.place(place.id).unwrap(), Some(place));
+}
+
+#[test]
+fn a_newer_token_does_not_undo_a_sign_out() {
+    let (_dir, mut store) = store();
+    let id = add(&mut store, "mia@example.com");
+    let browser = |refresh: &str| StoredLogin::Browser {
+        user: "mia@example.com".into(),
+        service: Service::Google,
+        refresh: refresh.into(),
+    };
+    let refresh = |store: &Store| match store.login(id).unwrap() {
+        Some(StoredLogin::Browser {
+            service: Service::Google,
+            refresh,
+            ..
+        }) => Some(refresh.expose_secret().to_owned()),
+        None => None,
+        _ => panic!("another kind of login"),
+    };
+    store.set_login(id, Some(&browser("one"))).unwrap();
+    store.renew_login(id, &"one".into(), &"two".into()).unwrap();
+    assert_eq!(refresh(&store).as_deref(), Some("two"));
+    // Meanwhile the user signed in again, or out.
+    store
+        .renew_login(id, &"one".into(), &"three".into())
+        .unwrap();
+    assert_eq!(refresh(&store).as_deref(), Some("two"));
+    store.set_login(id, None).unwrap();
+    store
+        .renew_login(id, &"two".into(), &"three".into())
+        .unwrap();
+    assert_eq!(refresh(&store), None);
 }

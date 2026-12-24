@@ -3,11 +3,12 @@
 use async_channel::{bounded, unbounded};
 
 use super::account::Runner;
-use super::connect::{Connect, login_at, server};
+use super::connect::{Connect, server};
 use super::outbox::{Outbox, copy_at};
 use super::report::Report;
 use super::restart::keep_running;
 use super::run::{Core, Running};
+use super::tokens::SignIn;
 use crate::log;
 use crate::protocol::{AccountId, AccountState};
 use crate::sync::changes::now;
@@ -47,6 +48,7 @@ impl<C: Connect> Core<C> {
             self.problems.insert(id, AccountState::SignInExpired);
             return;
         };
+        let sign_in = SignIn::new(id, login, self.vault.clone(), self.connect.clone());
         let (jobs, orders) = unbounded();
         let (outbox, wake) = bounded(1);
         self.runs += 1;
@@ -55,8 +57,9 @@ impl<C: Connect> Core<C> {
             id,
             run,
             server: server(&servers.smtp, &self.settings),
-            login: login_at(&servers.smtp, &login),
             copy: copy_at(&servers.smtp.host),
+            at: servers.smtp,
+            sign_in: sign_in.clone(),
             vault: self.vault.clone(),
             connect: self.connect.clone(),
             wake,
@@ -76,7 +79,8 @@ impl<C: Connect> Core<C> {
             id,
             run,
             server: server(&servers.imap, &self.settings),
-            login: login_at(&servers.imap, &login),
+            at: servers.imap,
+            sign_in,
             since: offline_since(account.keep_offline, now()),
             vault: self.vault.clone(),
             connect: self.connect.clone(),

@@ -1,7 +1,7 @@
 use std::sync::{Mutex, PoisonError};
 
 use async_channel::{Receiver, Sender, unbounded};
-use barre_core::protocol::{Command, Engine, Event};
+use barre_core::protocol::{Command, Engine, Event, Service};
 
 use super::DemoState;
 use super::world::World;
@@ -33,6 +33,10 @@ impl Engine for DemoEngine {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .handle(command);
+    }
+
+    fn offers(&self, _: Service) -> bool {
+        true
     }
 
     fn events(&self) -> Receiver<Event> {

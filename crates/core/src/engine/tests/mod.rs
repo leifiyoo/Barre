@@ -1,5 +1,6 @@
 mod accounts;
 mod adding;
+mod browser;
 mod changes;
 mod drafts;
 mod live;
@@ -86,6 +87,7 @@ impl Setup {
                 outbox: Arc::default(),
                 found: Arc::default(),
                 asked: Arc::default(),
+                page: Arc::default(),
             },
         }
     }

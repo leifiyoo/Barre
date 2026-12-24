@@ -23,6 +23,7 @@ impl<C: Connect> Core<C> {
     pub async fn remove_account(&mut self, id: AccountId) {
         self.stop(id);
         self.problems.remove(&id);
+        self.revoke(id).await;
         self.write(move |views| {
             // If Barre ends in between, the account stays signed out.
             views.store().set_login(id, None)?;
@@ -66,6 +67,7 @@ impl<C: Connect> Core<C> {
 
     pub async fn sign_out(&mut self, id: AccountId) {
         self.stop(id);
+        self.revoke(id).await;
         self.write(move |views| Ok(views.store().set_login(id, None)?))
             .await;
         self.problems.insert(id, AccountState::SignInExpired);

@@ -11,10 +11,10 @@ use crate::protocol::{
     AccountId, AccountState, Event, NewAccount, NewLogin, NotAdded, Notice, PinnedCertificate,
     Settings,
 };
-use crate::providers::Provider;
+use crate::providers::{Provider, service_at};
 use crate::store::{NewStoredAccount, StoredLogin};
 
-const NO_BROWSER: &str = "Barre cannot sign in with the browser yet.";
+const OTHER_SERVERS: &str = "The servers of this account belong to somebody else.";
 const NOT_STORED: &str = "The sign-in could not be saved on this computer.";
 const HERE_ALREADY: &str = "This account is already here.";
 
@@ -41,9 +41,6 @@ pub(super) enum Checked {
 
 impl<C: Connect> Core<C> {
     pub async fn add_account(&mut self, new: NewAccount) {
-        let NewLogin::Password(password) = new.login else {
-            return self.not_added(NotAdded::Reason(NO_BROWSER.into()));
-        };
         let address = new.address.trim().to_owned();
         match self.is_here(&address).await {
             Ok(false) => {}
@@ -58,23 +55,18 @@ impl<C: Connect> Core<C> {
             settings,
             provider,
             may_pin: true,
-        };
-        let login = StoredLogin::Password {
-            user: address.clone(),
-            password,
+            events: self.events.clone(),
+            visitor: None,
         };
         self.check(async move {
             check
-                .new_account(address, login, new.servers, new.pins)
+                .new_account(address, new.login, new.servers, new.pins)
                 .await
                 .unwrap_or_else(Checked::Refused)
         });
     }
 
     pub async fn sign_in(&mut self, id: AccountId, login: NewLogin) {
-        let NewLogin::Password(password) = login else {
-            return self.not_added(NotAdded::Reason(NO_BROWSER.into()));
-        };
         let known = self.views.run(move |views| {
             let store = views.store();
             // The name can differ from the address.
@@ -85,16 +77,28 @@ impl<C: Connect> Core<C> {
             Ok(_) => return,
             Err(error) => return self.not_added(NotAdded::Reason(error.to_string())),
         };
-        let check = Check {
+        // Nobody but the service itself gets to see a token.
+        if let NewLogin::Browser(service) = login
+            && service_at(&servers.imap.host) != Some(service)
+        {
+            return self.not_added(NotAdded::Reason(OTHER_SERVERS.into()));
+        }
+        let mut check = Check {
             connect: self.connect.clone(),
             settings: self.settings.clone(),
             provider: Provider::of(&user),
             may_pin: false,
+            events: self.events.clone(),
+            visitor: None,
         };
-        let login = StoredLogin::Password { user, password };
         self.check(async move {
-            match check.both(&servers, &login).await {
-                Ok(()) => Checked::Again(id, login),
+            let tried = async {
+                let (login, proof) = check.prove(user, login).await?;
+                check.both(&servers, login.user(), &proof).await?;
+                Ok(login)
+            };
+            match tried.await {
+                Ok(login) => Checked::Again(id, login),
                 Err(Refusal::Changed(state)) => Checked::Paused(id, state),
                 Err(refusal) => Checked::Refused(refusal.into()),
             }

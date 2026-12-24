@@ -138,7 +138,11 @@ impl Setup {
                 }
             }
             Step::SignIn if self.asks_password() => self.with_password(cx),
-            Step::SignIn => self.sign_in(NewLogin::Browser, None, cx),
+            Step::SignIn => {
+                if let Some(service) = self.provider.service() {
+                    self.sign_in(NewLogin::Browser(service), None, cx);
+                }
+            }
             Step::Passphrase(_) | Step::Updates => {}
         }
         cx.notify();
