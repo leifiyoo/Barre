@@ -769,6 +769,7 @@ dependencies = [
  "image",
  "parley",
  "serde",
+ "stylo",
  "thiserror 2.0.23",
 ]
 

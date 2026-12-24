@@ -1,46 +1,105 @@
+//! Two things about tables that mails rely on and the renderer does otherwise.
+
 use blitz_dom::{BaseDocument, ElementData, NodeId};
+use style::values::specified::box_::DisplayInside;
+
+use crate::Fix;
 
 /// Gives columns the widths that the mail asks for in percent.
 ///
 /// The renderer reads them only in tables with a fixed layout and otherwise goes by
 /// the content, so three equal columns of a shop would all differ.
-pub fn settle(document: &mut BaseDocument) {
-    let tables = document.query_selector_all("table").unwrap_or_default();
-    let mut tables = tables.into_iter().collect::<Vec<NodeId>>();
-    tables.retain(|&table| is_split(document, table));
-    for table in tables {
+pub fn share_width(document: &mut BaseDocument) {
+    for table in all(document, "table") {
+        let Some(cells) = shared_cells(document, table) else {
+            continue;
+        };
         document.set_style_property(table, "table-layout", "fixed");
+        for cell in cells {
+            // Otherwise the space inside a cell is added to its share.
+            document.set_style_property(cell, "box-sizing", "border-box");
+        }
     }
 }
 
-/// Whether the first row shares out the whole width of the table.
-fn is_split(document: &BaseDocument, table: NodeId) -> bool {
-    let element = |id| document.get_node(id)?.element_data();
-    if element(table).is_none_or(|table| width(table).is_none()) {
-        return false;
-    }
-    let children = |id: NodeId| {
-        let node = document.get_node(id);
-        node.map(|node| node.children.to_vec()).unwrap_or_default()
-    };
-    let named = |id, name: &str| element(id).is_some_and(|one| &*one.name.local == name);
-    let rows = children(table).into_iter().flat_map(|part| {
-        match ["tbody", "thead"].iter().any(|name| named(part, name)) {
-            true => children(part),
-            false => vec![part],
+/// On narrow screens many mails turn cells into blocks, which then stand below each
+/// other. The renderer would drop them.
+pub fn stack(document: &BaseDocument) -> Vec<Fix> {
+    let mut fixes = Vec::new();
+    for table in all(document, "table") {
+        let rows = rows(document, table);
+        let inside = |id: &NodeId| Some(document.get_node(*id)?.display_style()?.inside());
+        let mut cells: Vec<NodeId> = rows.iter().flat_map(|&row| cells(document, row)).collect();
+        // Hidden ones often held only the space between the others.
+        cells.retain(|cell| inside(cell).is_some_and(|inside| inside != DisplayInside::None));
+        let is_loose = |cell: &NodeId| inside(cell) != Some(DisplayInside::TableCell);
+        let loose: Vec<NodeId> = cells.iter().copied().filter(is_loose).collect();
+        if loose.is_empty() {
+            continue;
         }
-    });
-    let Some(row) = rows.into_iter().find(|&row| named(row, "tr")) else {
-        return false;
+        if loose.len() < cells.len() {
+            // Half a table cannot be shown, so it stays a whole one.
+            fixes.extend(
+                loose
+                    .into_iter()
+                    .map(|cell| (cell, "display", "table-cell".into())),
+            );
+            continue;
+        }
+        let parts = children(document, table);
+        let parts = parts.into_iter().filter(|&part| is_part(document, part));
+        let blocks = parts.chain(rows).chain([table]);
+        fixes.extend(blocks.map(|block| (block, "display", "block".into())));
+    }
+    fixes
+}
+
+/// The cells of the first row, if they share out the whole width of the table.
+fn shared_cells(document: &BaseDocument, table: NodeId) -> Option<Vec<NodeId>> {
+    width(document.get_node(table)?.element_data()?)?;
+    let cells = cells(document, *rows(document, table).first()?);
+    let share = |&cell: &NodeId| -> Option<f32> {
+        let width = width(document.get_node(cell)?.element_data()?)?;
+        width.strip_suffix('%')?.trim().parse().ok()
     };
-    let cells = children(row).into_iter().filter_map(element);
-    let shares: Option<Vec<f32>> = cells
-        .map(|cell| width(cell)?.strip_suffix('%')?.trim().parse().ok())
-        .collect();
-    shares.is_some_and(|shares| {
-        let sum: f32 = shares.iter().sum();
-        shares.len() > 1 && (95.0..=101.0).contains(&sum)
-    })
+    let shares: Option<Vec<f32>> = cells.iter().map(share).collect();
+    let sum: f32 = shares?.iter().sum();
+    (cells.len() > 1 && (95.0..=101.0).contains(&sum)).then_some(cells)
+}
+
+fn all(document: &BaseDocument, tag: &str) -> Vec<NodeId> {
+    let found = document.query_selector_all(tag).unwrap_or_default();
+    found.into_iter().collect()
+}
+
+fn cells(document: &BaseDocument, row: NodeId) -> Vec<NodeId> {
+    let mut cells = children(document, row);
+    cells.retain(|&cell| is(document, cell, "td") || is(document, cell, "th"));
+    cells
+}
+
+fn rows(document: &BaseDocument, table: NodeId) -> Vec<NodeId> {
+    let parts = children(document, table).into_iter();
+    let rows = parts.flat_map(|part| match is_part(document, part) {
+        true => children(document, part),
+        false => vec![part],
+    });
+    rows.filter(|&row| is(document, row, "tr")).collect()
+}
+
+fn is_part(document: &BaseDocument, id: NodeId) -> bool {
+    let parts = ["tbody", "thead", "tfoot"];
+    parts.iter().any(|name| is(document, id, name))
+}
+
+fn is(document: &BaseDocument, id: NodeId, tag: &str) -> bool {
+    let element = document.get_node(id).and_then(|node| node.element_data());
+    element.is_some_and(|element| &*element.name.local == tag)
+}
+
+fn children(document: &BaseDocument, id: NodeId) -> Vec<NodeId> {
+    let node = document.get_node(id);
+    node.map(|node| node.children.to_vec()).unwrap_or_default()
 }
 
 /// The width of an element, from its style or else its attribute.

@@ -19,6 +19,8 @@ blitz-paint = { version = "=0.3.0-beta.8", default-features = false }
 blitz-traits = { version = "=0.3.0-beta.8", default-features = false }
 parley = { version = "0.14.0", default-features = false, features = ["std"] }
 serde = { version = "1.0.230", features = ["derive"] }
+# For the values of `display`. The renderer has the same version.
+stylo = "0.26.0"
 thiserror = "2.0.23"
 
 [dev-dependencies]

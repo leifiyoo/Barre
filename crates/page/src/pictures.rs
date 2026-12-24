@@ -2,7 +2,6 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use barre_mime::picture_for_page;
-use blitz_dom::BaseDocument;
 use blitz_traits::net::{Bytes, NetHandler, NetProvider, Request, Url};
 
 /// Decoded, all pictures of a page together. Each pixel takes four bytes.
@@ -45,21 +44,14 @@ impl Pictures {
         refused.contains(&url).then_some(url)
     }
 
-    /// Refused ones that are in no `img`, such as backgrounds.
-    pub fn missing_elsewhere(&self, document: &BaseDocument) -> Vec<String> {
-        let images = document.query_selector_all("img[src]").unwrap_or_default();
-        let sources = images.into_iter().filter_map(|id| {
-            let element = document.get_node(id)?.element_data()?;
-            let mut all = element.attrs().iter();
-            let source = all.find(|one| &*one.name.local == "src")?;
-            Some(Url::parse(&source.value).ok()?.into())
-        });
-        let sources: Vec<String> = sources.collect();
-        let Ok(refused) = self.refused.lock() else {
-            return Vec::new();
-        };
-        let others = refused.iter().filter(|url| !sources.contains(url));
-        others.cloned().collect()
+    /// Those that lie on a server and were not here.
+    pub fn refused_among(&self, urls: Vec<String>) -> Vec<String> {
+        let mut urls = urls;
+        match self.refused.lock() {
+            Ok(refused) => urls.retain(|url| refused.contains(url)),
+            Err(_) => urls.clear(),
+        }
+        urls
     }
 }
 

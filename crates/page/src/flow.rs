@@ -1,0 +1,85 @@
+//! Keeps everything in its own place, so that no text can lie over a link and name
+//! another target.
+
+use blitz_dom::{BaseDocument, CopyStyleGetters, NodeData, NodeId};
+use style::properties::ComputedValues;
+use style::values::computed::Margin;
+use style::values::generics::font::LineHeight;
+use style::values::generics::length::GenericMargin;
+
+use crate::Fix;
+use crate::shown::size_of_text;
+
+/// Lines that stand closer than this lie on top of each other.
+const TIGHTEST: f32 = 0.7;
+
+/// These win over the mail. Text that only a style sheet adds, or that is written
+/// backwards, would escape the check of the links.
+pub const RULES: &str = "
+* {
+    position: static !important;
+    transform: none !important;
+    translate: none !important;
+    rotate: none !important;
+    scale: none !important;
+    text-indent: 0 !important;
+    unicode-bidi: normal !important;
+    animation: none !important;
+    transition: none !important;
+}
+*::before, *::after { content: none !important; }
+";
+
+/// What a rule cannot say.
+pub fn straighten(document: &BaseDocument) -> Vec<Fix> {
+    let mut fixes = Vec::new();
+    for id in document.query_selector_all("body *").unwrap_or_default() {
+        let Some(node) = document.get_node(id) else {
+            continue;
+        };
+        let Some(style) = node.primary_styles() else {
+            continue;
+        };
+        let sides = [
+            ("margin-top", style.get_margin().margin_top.clone()),
+            ("margin-right", style.get_margin().margin_right.clone()),
+            ("margin-bottom", style.get_margin().margin_bottom.clone()),
+            ("margin-left", style.get_margin().margin_left.clone()),
+        ];
+        let back = sides.into_iter().filter(|(_, margin)| goes_back(margin));
+        fixes.extend(back.map(|(side, _)| (id, side, "0".to_owned())));
+        if is_squeezed(&style) && has_words(document, &node.children) {
+            fixes.push((id, "line-height", "1".to_owned()));
+        }
+    }
+    fixes
+}
+
+fn goes_back(margin: &Margin) -> bool {
+    let GenericMargin::LengthPercentage(size) = margin else {
+        return false;
+    };
+    let length = size.to_length().map(|length| length.px());
+    let share = size.to_percentage().map(|share| share.0);
+    // A calculated one can be anything.
+    length.or(share).is_none_or(|size| size < 0.0)
+}
+
+fn is_squeezed(style: &ComputedValues) -> bool {
+    let size = size_of_text(style);
+    let line = match style.clone_line_height() {
+        LineHeight::Normal => return false,
+        LineHeight::Number(times) => times.0 * size,
+        LineHeight::Length(length) => length.0.px(),
+    };
+    line < size * TIGHTEST
+}
+
+fn has_words(document: &BaseDocument, children: &[NodeId]) -> bool {
+    children.iter().any(|&id| {
+        document.get_node(id).is_some_and(|node| match &node.data {
+            NodeData::Text(text) => !text.content.trim().is_empty(),
+            _ => false,
+        })
+    })
+}

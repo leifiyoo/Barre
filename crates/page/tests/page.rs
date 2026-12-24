@@ -77,6 +77,11 @@ fn nobody_hears_of_pictures_that_only_report() {
         "<p>Hi</p><img src='https://t.example/1' width=1 height=1>
         <img src='https://t.example/2' style='width:1px'>
         <div style='display:none'><img src='https://t.example/3'></div>
+        <style>.dot{width:1px;height:1px} .flat{max-height:0;overflow:hidden}
+        .back{background-image:url(https://t.example/4)} .off{display:none}</style>
+        <img class=dot src='https://t.example/5'>
+        <div class=flat><img src='https://t.example/6' width=100 height=100></div>
+        <div class='back dot'></div><div class='back off'>x</div><div class='back flat'>x</div>
         <img src='file:///C:/Windows/win.ini'><img src='//server/share/x.png'>",
     );
     assert_eq!(page.missing, Vec::<String>::new());
@@ -140,6 +145,79 @@ fn columns_share_the_width_as_the_mail_asks() {
     ));
     assert_eq!(color(&page, 190, 3), [255, 0, 0]);
     assert_eq!(color(&page, 410, 3), [0, 0, 255]);
+    assert_eq!(page.width, 600.0);
+}
+
+#[test]
+fn cells_that_become_blocks_stand_below_each_other() {
+    let page = page(
+        "<style>td{display:block}</style><body style='margin:0'>
+        <table width='100%' cellspacing=0 cellpadding=0><tr><td bgcolor=red height=30>a</td>
+        <td bgcolor=blue height=30>b</td></tr></table>",
+    );
+    assert_eq!(color(&page, 500, 15), [255, 0, 0]);
+    assert_eq!(color(&page, 500, 45), [0, 0, 255]);
+}
+
+#[test]
+fn stacked_cells_survive_inside_another_table() {
+    let page = page(
+        "<style>.a{display:block;width:100%}.gap{display:none}</style><body style='margin:0'>
+        <table width='100%'><tr><td><table width='100%'><tr><td class=a width='50%' height=50>a</td>
+        <td class=gap>-</td><td class=a width='50%' height=50>b</td></tr></table></td></tr></table>",
+    );
+    assert!(page.height > 100.0, "{}", page.height);
+}
+
+fn warning(html: &str) -> Option<LinkWarning> {
+    let links = page(html).links;
+    let [link, ..] = links.as_slice() else {
+        panic!("no link in {html}");
+    };
+    link.link.warning
+}
+
+#[test]
+fn hidden_letters_do_not_split_the_name_of_a_host() {
+    for style in [
+        "visibility:hidden",
+        "opacity:0",
+        "font-size:0",
+        "font-size:1px",
+        "display:none",
+        "display:inline-block;width:0;overflow:hidden",
+    ] {
+        let html = format!(
+            "<style>.x{{{style}}}</style><a href='https://evil.example'>paypal<b class=x> - </b>.com</a>"
+        );
+        assert_eq!(
+            warning(&html),
+            Some(LinkWarning::TextNamesOtherHost),
+            "{style}"
+        );
+    }
+    let honest = "<a href='https://shop.example'>Shop<b style='display:none'>paypal.com</b></a>";
+    assert_eq!(warning(honest), None);
+}
+
+#[test]
+fn text_that_lies_over_a_link_is_judged_too() {
+    let link = "<a href='https://evil.example' style='display:block;height:20px'>Hello</a>";
+    let over = [
+        format!("<div style='height:0'>paypal.com</div>{link}"),
+        format!("{link}<div style='margin-top:-20px'>paypal.com</div>"),
+        format!("{link}<div style='transform:translateY(-20px)'>paypal.com</div>"),
+        format!("<div style='line-height:0'>paypal.com</div>{link}"),
+    ];
+    let [flat, back, moved, squeezed] = over;
+    assert_eq!(warning(&flat), Some(LinkWarning::TextNamesOtherHost));
+    // These stay in their own place.
+    for html in [back, moved, squeezed] {
+        assert_eq!(warning(&html), None, "{html}");
+        assert!(page(&html).height >= 35.0, "{html}");
+    }
+    let below = format!("<p>Pay with paypal.com</p>{link}<p>paypal.com</p>");
+    assert_eq!(warning(&below), None);
 }
 
 #[test]

@@ -3,10 +3,12 @@
 //! The page comes from a stranger, so only `barre-worker` runs this. The renderer
 //! has no scripts, and `Pictures` is the only thing that it can ask for files.
 
-mod columns;
+mod flow;
 mod fonts;
 mod links;
 mod pictures;
+mod shown;
+mod tables;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -51,12 +53,8 @@ const LEAST_SCALE: f32 = 0.5;
 const NARROWEST: f32 = 280.0;
 const WIDEST: f32 = 1_600.0;
 
-/// These win over the mail. Boxes that leave their place could cover others, and
-/// text that only a style sheet adds would escape the check of the links.
-const RULES: &str = "
-* { position: static !important; animation: none !important; transition: none !important; }
-*::before, *::after { content: none !important; }
-";
+/// A style that an element gets, because the renderer would show it wrong.
+type Fix = (NodeId, &'static str, String);
 
 /// `pictures` are files by their address in the page.
 pub fn draw(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Result<Page, PageError> {
@@ -74,7 +72,7 @@ pub fn draw(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Resul
         room
     };
     let missing = missing(&document, &pictures);
-    let mut urls = pictures.missing_elsewhere(&document);
+    let mut urls = pictures.refused_among(shown::backgrounds(&document));
     for (_, url) in &missing {
         if !urls.contains(url) {
             urls.push(url.clone());
@@ -108,21 +106,35 @@ fn clamp(value: f32, least: f32, most: f32) -> f32 {
 }
 
 fn lay_out(html: &str, width: f32, pictures: &Arc<Pictures>, fonts: &FontContext) -> HtmlDocument {
-    let viewport = Viewport::new(width.round() as u32, 800, 1.0, ColorScheme::Light);
-    let config = DocumentConfig {
-        viewport: Some(viewport),
-        ua_stylesheets: vec![
-            UserAgentStylesheet::default_sheet(),
-            UserAgentStylesheet::parse(RULES),
-        ],
-        net_provider: Some(pictures.clone()),
-        font_ctx: Some(fonts.clone()),
-        ..DocumentConfig::default()
+    let build = |fixes: &[Fix]| {
+        let viewport = Viewport::new(width.round() as u32, 800, 1.0, ColorScheme::Light);
+        let config = DocumentConfig {
+            viewport: Some(viewport),
+            ua_stylesheets: vec![
+                UserAgentStylesheet::default_sheet(),
+                UserAgentStylesheet::parse(flow::RULES),
+            ],
+            net_provider: Some(pictures.clone()),
+            font_ctx: Some(fonts.clone()),
+            ..DocumentConfig::default()
+        };
+        let mut document = HtmlDocument::from_html(html, config);
+        tables::share_width(&mut document);
+        for (id, name, value) in fixes {
+            document.set_style_property(*id, name, value);
+        }
+        document.resolve_at_time_origin();
+        document
     };
-    let mut document = HtmlDocument::from_html(html, config);
-    columns::settle(&mut document);
-    document.resolve_at_time_origin();
-    document
+    let document = build(&[]);
+    let mut fixes = tables::stack(&document);
+    fixes.extend(flow::straighten(&document));
+    // Only styles from the start reach every box, so it begins again. The same page
+    // gets the same nodes.
+    match fixes.is_empty() {
+        true => document,
+        false => build(&fixes),
+    }
 }
 
 fn content_width(document: &HtmlDocument) -> f32 {
@@ -152,7 +164,9 @@ fn missing(document: &HtmlDocument, pictures: &Pictures) -> Vec<(NodeId, String)
                 .map(|one| &*one.value)
         };
         let url = pictures.refused(attribute("src")?)?;
-        let seen = links::is_shown(document, id) && !barre_mime::is_pixel(attribute);
+        let seen = shown::is_shown(document, id)
+            && !shown::is_pixel(document, id)
+            && !barre_mime::is_pixel(attribute);
         seen.then_some((id, url))
     });
     images.collect()
