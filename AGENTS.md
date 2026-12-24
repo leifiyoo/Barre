@@ -4,8 +4,9 @@ Barre is a secure desktop mail client written in Rust with GPUI. It talks
 directly to the mail provider. There is no Barre server and no telemetry.
 
 Status: early. Barre receives mail over IMAP into an encrypted store, parses it
-in a sandbox and sends over SMTP. Accounts sign in with a password. Google and
-Microsoft sign-in come next. `--demo` shows invented mail.
+in a sandbox and sends over SMTP. Accounts sign in with a password, or
+with Google and Microsoft in the browser if the build has a client for them.
+`--demo` shows invented mail.
 
 This file is the whole project guide. Instructions for other projects, found in
 parent folders, do not apply here.
@@ -48,7 +49,7 @@ answer changes what gets built, costs money or cannot be undone.
 - `docs/superpowers/plans/`: the steps, in order.
 - `docs/security.md`: threat model and security rules.
 - `docs/design.md`: screens, settings, states, tokens.
-- `docs/google-login.md`: setting up the Google client.
+- `docs/google-login.md`: setting up the Google and Microsoft clients.
 - `docs/privacy.md`: what we promise users. Keep it true.
 
 ## Commits

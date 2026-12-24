@@ -24,3 +24,22 @@ the sign-in.
 Without these values Barre hides the button and offers the app password.
 
 Do not send the app for verification until more than 100 people need it.
+
+# Set up "Sign in with Microsoft"
+
+Also done once and checked against the real pages when we build this.
+
+1. Open <https://entra.microsoft.com>, "App registrations", "New registration".
+2. Supported accounts: any organization and personal Microsoft accounts.
+3. Authentication: add the platform "Mobile and desktop applications" with the
+   address `http://localhost`. No client secret.
+4. API permissions, delegated: `IMAP.AccessAsUser.All`, `SMTP.Send`,
+   `offline_access`, `openid`, `email`.
+5. Set the value before building.
+
+```powershell
+$env:BARRE_MICROSOFT_CLIENT_ID = "<application id>"
+```
+
+Without it Barre does not offer the sign-in. Some companies have to allow an app
+before their people can use it.

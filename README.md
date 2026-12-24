@@ -4,8 +4,10 @@ A secure desktop mail client for iCloud, Gmail, Outlook and any IMAP server,
 written in Rust with [GPUI](https://crates.io/crates/gpui).
 
 **Status:** early. Accounts with a password work. Sign-in with Google and
-Microsoft comes next. `--demo` shows invented mail. Not audited, and version 1
-will have no end-to-end encryption.
+Microsoft is built and tested against fake services, but not yet with real
+accounts. It needs a client of your own, see
+[the setup](docs/google-login.md). `--demo` shows invented mail. Not audited, and
+version 1 will have no end-to-end encryption.
 
 - Your mail stays on your computer and at your provider. No Barre server, no
   telemetry.
@@ -21,7 +23,7 @@ will have no end-to-end encryption.
 - [Security](docs/security.md)
 - [UI](docs/design.md)
 - [Privacy](docs/privacy.md)
-- [Google sign-in setup](docs/google-login.md)
+- [Google and Microsoft sign-in setup](docs/google-login.md)
 - [Contributing with agents](AGENTS.md)
 
 ## License

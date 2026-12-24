@@ -65,12 +65,17 @@ One question per step, centered, 400 wide.
 2. By provider:
    - Gmail: "Sign in with Google". Below it, quiet: "Use an app password".
    - Outlook: "Sign in with Microsoft".
+   - While the browser is open: the button turns, "Continue in your browser.",
+     "Open the page again" and "Cancel".
+   - A build without a client for Google asks for the app password. Without one
+     for Microsoft it says that it cannot sign in there.
    - iCloud, Yahoo, AOL, Fastmail: password field, quiet link "Create app
      password" that opens the provider's page.
    - GMX, WEB.DE: password field and "Server settings".
    - Other: password field. "Server settings" opens host, port, security and
      user name. It also opens by itself if Barre finds no servers. Below it, who
-     is asked for them.
+     is asked for them. "Sign in with Google" and "Sign in with Microsoft" are
+     there too, because a company can have its mail at one of them.
    - A server that nobody vouches for: "Trust this server?" with its
      fingerprint.
 3. First account only: "Protect Barre with a passphrase". "Set passphrase" or

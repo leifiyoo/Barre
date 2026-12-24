@@ -47,9 +47,16 @@ A test records every connection and fails on any other.
 
 ### Login
 
-- OAuth 2.0 in the system browser, loopback redirect, PKCE S256, `state`
-  checked, listener closed after one request.
-- Smallest scopes. Signing out revokes and deletes the tokens.
+- OAuth 2.0 in the system browser, loopback redirect on `127.0.0.1`, PKCE
+  S256, `state` checked. Requests with another `state` are refused and the wait
+  goes on. The listener closes with the right answer, when the user gives up, or
+  after 5 minutes.
+- Only the scopes for mail and the address. If the user does not grant mail,
+  nothing is stored.
+- A token is shown only to the servers of its own service.
+- Access tokens stay in memory. The refresh token is in the encrypted database.
+- Signing out or removing an account deletes the tokens and revokes them at
+  Google. Microsoft has no address for that. "Delete all data" only deletes them.
 
 ### Storage
 

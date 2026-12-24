@@ -139,7 +139,7 @@ pub enum AccountState {
 }
 pub struct Folder { pub id: FolderId, pub name: String, pub role: Option<Role>, pub unread: u32 }
 pub struct NewAccount { pub address: String, pub login: NewLogin, pub servers: Option<Servers>, pub pins: Vec<PinnedCertificate> }
-pub enum NewLogin { Password(SecretString), Browser }
+pub enum NewLogin { Password(SecretString), Browser(Service) }
 pub struct Servers { pub imap: ServerAddress, pub smtp: ServerAddress }
 pub struct ServerAddress { pub host: String, pub port: u16, pub start_tls: bool, pub user: Option<String> }
 pub enum Notice {
