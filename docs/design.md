@@ -40,8 +40,9 @@ hairlines split it. The title bar is ours and lies on the frame.
 - A newsletter is drawn the way its sender made it, on a light card. "Show as text"
   in the menu turns it into plain text that can be selected. Letters between people
   are always text.
-- Remote images blocked: one quiet row above the body with "Load images". The rest
-  of the sentence, what the sender learns, is its tooltip and is read out.
+- Remote images blocked: one quiet row above the body with "Load images". It says
+  that the sender learns of the reading. That they also see the IP address is the
+  tooltip of the button, and is read out.
 - A conversation is one line in the list with its number of messages. In the
   reader the others are single rows above and below the open one.
 - A click on an attachment opens it, the button beside it saves it. For a program
@@ -53,13 +54,15 @@ hairlines split it. The title bar is ours and lies on the frame.
 Opens in the reader pane. The list stays.
 
 ```
-|  From     me@example.com                                       [x] |
+|  Re: Studio visit on Thursday                                  [x] |
+|--------------------------------------------------------------------|
+|  From     me@example.com                                           |
 |  To       mia@example.com                                          |
 |  Subject  Re: Studio visit on Thursday                             |
 |                                                                    |
 |  See you at ten.                                                   |
 |                                                                    |
-|  [+]  [B] [I] [list] [link]                               [ Send ] |
+|  [clip]  [B] [I] [list] [link]                            [ Send ] |
 ```
 
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
@@ -140,7 +143,7 @@ seconds until the next try. Nothing about the mail is visible.
 
 ## Keyboard
 
-`C` write, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
+`C` new mail, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
 `J` `K` next and previous, `Shift J` `Shift K` select more, `Ctrl A` select all,
 `/` search, `Ctrl K` command search, `Ctrl Enter` send, `Ctrl B` bold and
 `Ctrl I` italic while writing, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
@@ -172,7 +175,7 @@ Neutrals are untinted. Blue marks unread, focus, links and the main action only.
 - Space: 4, 8, 12, 16, 24, 32.
 - Rows in the sidebar 28 high, bars 44, title bar 44.
 - Radius: buttons, fields and rows 8, cards and the panel 12, dialogs 16.
-- Buttons are 28 high. The main one is filled with the accent, the others have a
+- Buttons are 28 high, 32 below a field of the same width. The main one is filled with the accent, the others have a
   hairline, icon buttons have nothing until the pointer is over them.
 - No gradients, no glass, no shadows except on floating menus.
 

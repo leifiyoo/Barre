@@ -12,8 +12,9 @@ use crate::ui::plain_button;
 const FORGED: &str = "This message may not come from the address it shows.";
 const FROM_FILE: &str =
     "Opened from a file. It is not in your mailbox, and nobody checked who sent it.";
-const BLOCKED: &str =
-    "Images are blocked. Loading them shows the sender your IP address and that you read this.";
+const BLOCKED: &str = "Loading images tells the sender that you read this.";
+/// The rest of what it costs, on the button.
+const ADDRESS: &str = "The sender also sees your IP address";
 
 /// What the reader should know about the sender. One warning at most: the
 /// worst.
@@ -119,6 +120,8 @@ impl ReaderPane {
                     .child(div().flex_1().min_w(look.size(140.0)).child(BLOCKED))
                     .child(
                         plain_button("load-images", "Load images")
+                            .tooltip(ADDRESS)
+                            .accessibility_label(format!("Load images. {ADDRESS}."))
                             .on_click(cx.listener(|this, _, _, cx| this.load_images(cx))),
                     )
                     .into_any_element(),
