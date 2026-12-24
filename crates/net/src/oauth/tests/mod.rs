@@ -217,6 +217,12 @@ async fn a_token_is_renewed_or_the_user_has_to_sign_in_again() {
         ),
         (401, r#"{"error":"invalid_client"}"#, OAuthError::Refused),
         (503, "<html>Sorry", OAuthError::Unreachable),
+        (
+            500,
+            r#"{"error":"internal_failure"}"#,
+            OAuthError::Unreachable,
+        ),
+        (429, r#"{"error":"rate_limit"}"#, OAuthError::Unreachable),
         (200, "<html>Sign in to the hotel", OAuthError::Unreachable),
         (200, "", OAuthError::Unreachable),
         (302, "", OAuthError::Unreachable),

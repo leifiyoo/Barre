@@ -130,6 +130,10 @@ pub(super) fn web(agent: &Agent) -> impl Fn(HttpRequest) -> Result<HttpResponse,
     move |request| {
         let answer = agent.run(request).map_err(|_| NoConnection)?;
         let (head, mut body) = answer.into_parts();
+        // It has a problem of its own, whatever name it gives it.
+        if head.status.is_server_error() || head.status.as_u16() == 429 {
+            return Err(NoConnection);
+        }
         let body = body.with_config().limit(LARGEST).read_to_vec();
         Ok(HttpResponse::from_parts(
             head,
