@@ -147,7 +147,7 @@ fn start(
     fonts::load(cx);
     keys::bind(cx);
     // Until the engine reports the settings.
-    theme::apply(Mode::Light, &Settings::default(), 1.0, cx);
+    theme::apply(Mode::Light, &Settings::default(), 1.0, false, cx);
     let engine = match engine(&args, strict) {
         Ok(engine) => engine,
         Err(error) => {

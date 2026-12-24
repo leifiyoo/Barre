@@ -15,6 +15,8 @@ pub struct Settings {
     pub text_size: TextSize,
     pub density: Density,
     pub reduce_motion: MotionChoice,
+    /// The desktop shines through the frame of the window.
+    pub glass: bool,
     pub mark_read: MarkRead,
     /// Group messages that answer each other.
     pub conversations: bool,
@@ -49,6 +51,7 @@ impl Default for Settings {
             text_size: TextSize::default(),
             density: Density::default(),
             reduce_motion: MotionChoice::default(),
+            glass: true,
             mark_read: MarkRead::default(),
             conversations: true,
             undo_send: UndoSend::default(),
@@ -102,9 +105,6 @@ pub enum TextSize {
     Largest,
 }
 
-/// Height of the rows in the list.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Density {
 /// Whose site is asked for a logo. The sender is always one that the provider
 /// checked.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -117,6 +117,9 @@ pub enum SenderPictures {
     Never,
 }
 
+/// Height of the rows in the list.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Density {
     #[default]
     Comfortable,
     Compact,

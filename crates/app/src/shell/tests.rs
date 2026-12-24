@@ -31,7 +31,7 @@ pub fn open(state: DemoState, cx: &mut TestAppContext) -> (Entity<Shell>, &mut V
     cx.update(|cx| {
         gpui_component::init(cx);
         keys::bind(cx);
-        theme::apply(Mode::Light, &Settings::default(), 1.0, cx);
+        theme::apply(Mode::Light, &Settings::default(), 1.0, false, cx);
     });
     let engine = Arc::new(DemoEngine::new(state, 1_798_000_000, None));
     let mut shell = None;

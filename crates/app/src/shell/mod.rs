@@ -233,7 +233,9 @@ impl Shell {
                     .p(px(GAP))
                     .map(|place| match alone {
                         true => place
-                            .bg(look.frame)
+                            // Below it the list leaves, so it is glass only when it
+                            // is alone.
+                            .when(!covered, |place| place.bg(look.frame))
                             .when(part > 0.0, |place| place.occlude()),
                         false => place.pl_0(),
                     })
@@ -318,7 +320,7 @@ impl Render for Shell {
             .size_full()
             .flex()
             .flex_col()
-            .bg(look.frame)
+            .bg(look.ground())
             .text_color(look.ink)
             .on_action(cx.listener(Self::on_archive))
             .on_action(cx.listener(Self::on_delete))

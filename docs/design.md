@@ -144,10 +144,10 @@ Defaults are the safe choice.
 | Section | Rows (default) |
 | --- | --- |
 | Accounts | add; per account: name, sender name, signature, aliases, keep offline (1 year), sign out, remove |
-| Appearance | theme (System), text size, density (Comfortable), reduce motion (System) |
+| Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
 | Notifications | per account (on), show sender and subject (off), sound (on) |
-| Privacy | remote images (Ask), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
+| Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
 | Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
 | Shortcuts | list of all shortcuts |
 | About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder |
@@ -226,7 +226,11 @@ outline too.
 - What just happened is a small dark pill at the bottom with "Undo".
 - Space separates before a line does. Lines are only in tables, in dialogs and
   around floating menus, and one above the text of a new mail.
-- No gradients, no glass, no shadows except on floating menus.
+- The frame is glass on Windows 11: Mica, which the window manager blurs once from
+  the wallpaper, so it costs nothing for each frame. The gray of the frame lies over it at 50 %. The
+  sheets and menus on it are never see-through. Without Mica, with a contrast theme or with another
+  theme than the one of Windows, the frame is plain gray.
+- Gradients are only in the pictures of senders, shadows only on what floats.
 
 ## Icons and avatars
 

@@ -86,6 +86,11 @@ pub const APPEARANCE: &[Row] = &[
         "Reduced" => MotionChoice::Reduced,
         "Full" => MotionChoice::Full,
     ]),
+    switch!(
+        "Glass",
+        glass,
+        "The desktop shines softly through the sidebar."
+    ),
 ];
 
 pub const MAIL: &[Row] = &[

@@ -21,6 +21,8 @@ pub struct Look {
     pub danger: Hsla,
     pub negative: Hsla,
     pub density: Density,
+    /// Windows draws its material behind the window, and the frame lets it through.
+    pub glass: bool,
     /// The user's text size times that of Windows.
     scale: f32,
 }
@@ -50,6 +52,7 @@ impl Look {
             danger: hsla(colors.danger),
             negative: hsla(colors.negative),
             density: settings.density,
+            glass: false,
             // Beyond this the smallest window has no room for the list.
             scale: (own * system_scale).clamp(0.8, 1.6),
         }
@@ -83,6 +86,15 @@ impl Look {
     /// The subject above a message.
     pub fn text_title(&self) -> Pixels {
         self.size(28.0)
+    }
+
+    /// Behind everything. The sheets on it are never see-through: text stays on
+    /// plain color.
+    pub fn ground(&self) -> Hsla {
+        match self.glass {
+            true => self.frame.opacity(0.5),
+            false => self.frame,
+        }
     }
 
     /// Behind fields and tracks. A tint, so that it works on the window and a sheet.
@@ -131,14 +143,15 @@ pub fn resolve(choice: ThemeChoice, appearance: WindowAppearance) -> Mode {
 }
 
 /// Puts our tokens into every component and makes them the current `Look`.
-pub fn apply(mode: Mode, settings: &Settings, system_scale: f32, cx: &mut App) {
+pub fn apply(mode: Mode, settings: &Settings, system_scale: f32, glass: bool, cx: &mut App) {
     // Whoever chose a contrast theme in Windows needs it here too, whatever the
     // setting of Barre says.
     let (mode, colors) = match contrast_colors().map(contrast_palette) {
         Some(colors) => (colors.mode(), colors),
         None => (mode, palette(mode)),
     };
-    let look = Look::new(colors, settings, system_scale);
+    let mut look = Look::new(colors, settings, system_scale);
+    look.glass = glass;
     cx.set_global(look);
     let preference = match settings.reduce_motion {
         // The clock of a test stands still, and so would everything that moves.
@@ -155,7 +168,13 @@ pub fn apply(mode: Mode, settings: &Settings, system_scale: f32, cx: &mut App) {
             Mode::Dark => ThemeMode::Dark,
         };
     });
-    Theme::update(cx, |theme| paint(theme, &look));
+    Theme::update(cx, |theme| {
+        paint(theme, &look);
+        if glass {
+            // Only the root of the window has this color, and it lies on the glass.
+            theme.tokens.background = look.canvas.opacity(0.0).into();
+        }
+    });
 }
 
 fn paint(theme: &mut Theme, look: &Look) {
@@ -292,7 +311,7 @@ mod tests {
         cx.update(|cx| {
             gpui_component::init(cx);
             for mode in [Mode::Dark, Mode::Light, Mode::Dark] {
-                apply(mode, &Settings::default(), 1.0, cx);
+                apply(mode, &Settings::default(), 1.0, false, cx);
                 let colors = palette(mode);
                 assert_eq!(cx.theme().background, rgb(colors.canvas).into());
                 assert_eq!(cx.theme().foreground, rgb(colors.ink).into());
@@ -344,7 +363,7 @@ mod tests {
                     reduce_motion: choice,
                     ..Settings::default()
                 };
-                apply(Mode::Light, &settings, 1.0, cx);
+                apply(Mode::Light, &settings, 1.0, false, cx);
                 assert_eq!(cx.reduce_motion(), reduced);
             }
         });
