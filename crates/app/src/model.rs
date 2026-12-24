@@ -233,7 +233,6 @@ impl Model {
             Notice::Done(sentence) => {
                 self.news = Some(sentence);
                 self.error = None;
-                self.news = None;
             }
         }
     }

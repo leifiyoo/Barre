@@ -221,3 +221,12 @@ fn the_message_on_screen_is_meant_before_its_conversation_is_known() {
     settle(&mut model);
     assert!(model.rows.iter().any(|row| row.id == line.id));
 }
+
+#[test]
+fn good_news_is_shown_until_an_error_comes() {
+    let mut model = model(DemoState::Normal);
+    model.apply(Event::Notice(Notice::Done("Saved a.pdf.".into())));
+    assert_eq!(model.news.as_deref(), Some("Saved a.pdf."));
+    model.apply(Event::Notice(Notice::Error("The disk is full.".into())));
+    assert_eq!((model.news, model.error.is_some()), (None, true));
+}
