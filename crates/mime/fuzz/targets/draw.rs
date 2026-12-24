@@ -23,8 +23,10 @@ fuzz_target!(|html: &str| {
     if let Ok(drawn) = draw(&page, HashMap::new(), look) {
         let pixels = drawn.bitmap.width as usize * drawn.bitmap.height as usize;
         assert_eq!(drawn.bitmap.rgba.len(), pixels * 4);
-        for link in &drawn.links {
-            let sides = [link.x, link.y, link.width, link.height];
+        let places: Vec<_> = drawn.links.iter().flat_map(|link| &link.places).collect();
+        assert!(places.len() <= 2_000);
+        for place in places {
+            let sides = [place.x, place.y, place.width, place.height];
             assert!(sides.iter().all(|side| side.is_finite()));
         }
     }
