@@ -12,10 +12,11 @@ use super::marks::Mark;
 use super::{Composer, Phase};
 use crate::keys;
 use crate::layout::BAR;
-use crate::list::one_line;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{icon_button, primary_button};
 
+/// The room for the names of the fields. The people to choose from start there.
+pub(super) const LABEL: f32 = 52.0;
 /// The text never gets lower than this.
 const TEXT_HEIGHT: f32 = 96.0;
 
@@ -23,18 +24,13 @@ impl Composer {
     /// A label with its field.
     fn row(&self, label: &'static str, cx: &Context<Self>) -> gpui::Div {
         let look = cx.look();
-        h_flex()
-            .w_full()
-            .min_h(look.size(36.0))
-            .border_b_1()
-            .border_color(look.hairline)
-            .child(
-                div()
-                    .w(look.size(64.0))
-                    .flex_none()
-                    .text_color(look.ink_secondary)
-                    .child(label),
-            )
+        h_flex().w_full().min_h(look.size(32.0)).child(
+            div()
+                .w(look.size(LABEL))
+                .flex_none()
+                .text_color(look.ink_secondary)
+                .child(label),
+        )
     }
 
     fn input(&self, label: &'static str, field: &Entity<InputState>) -> impl IntoElement + use<> {
@@ -98,10 +94,6 @@ impl Render for Composer {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
         let copies = self.copies;
-        let title = match self.subject.read(cx).value().trim() {
-            "" => "New mail".to_owned(),
-            subject => one_line(subject),
-        };
         let to = self
             .row("To", cx)
             .child(self.input("To", &self.to))
@@ -112,6 +104,8 @@ impl Render for Composer {
                         .small()
                         .label("Cc")
                         .accessibility_label("Add Cc and Bcc")
+                        // Lines the word up with the text below it.
+                        .mr(px(-8.0))
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.copies = true;
                             this.cc.update(cx, |cc, cx| cc.focus(window, cx));
@@ -129,9 +123,17 @@ impl Render for Composer {
             .children(self.sender_row(cx))
             .child(self.with_people(to, &self.to, cx))
             .when(copies, |fields| fields.child(cc).child(bcc))
+            // As large as it will be for whoever gets it.
             .child(
-                self.row("Subject", cx)
-                    .child(self.input("Subject", &self.subject)),
+                Input::new(&self.subject)
+                    .appearance(false)
+                    .aria_label("Subject")
+                    .px_0()
+                    .mt_4()
+                    .h(look.size(36.0))
+                    .text_size(look.text_title())
+                    .line_height(look.size(32.0))
+                    .font_weight(FontWeight::SEMIBOLD),
             );
         let error = self.error.clone().map(|error| {
             div()
@@ -151,7 +153,8 @@ impl Render for Composer {
                     .ml(px(-6.0))
                     .gap_2()
                     .child(
-                        icon_button("attach", IconName::Paperclip, "Attach files")
+                        icon_button("attach", IconName::Plus, "Attach files")
+                            .text_color(look.ink_secondary)
                             .on_click(cx.listener(|this, _, _, cx| this.choose_files(cx))),
                     )
                     .child(self.mark_buttons(cx)),
@@ -173,22 +176,11 @@ impl Render for Composer {
                     .w_full()
                     .h(look.size(BAR))
                     .flex_none()
-                    .pl_4()
-                    .pr_3()
-                    .gap_2()
-                    .border_b_1()
-                    .border_color(look.hairline)
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .truncate()
-                            .text_size(look.text_body())
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(title),
-                    )
+                    .px_3()
+                    .justify_end()
                     .child(
                         icon_button("close-composer", IconName::Close, "Close")
+                            .text_color(look.ink_secondary)
                             .on_click(cx.listener(|this, _, _, cx| this.close(cx))),
                     ),
             )
@@ -209,7 +201,7 @@ impl Render for Composer {
                             .min_h_0()
                             .overflow_y_scroll()
                             .px_6()
-                            .pt_3()
+                            .pt_2()
                             .gap_3()
                             .child(fields.flex_none())
                             .child(

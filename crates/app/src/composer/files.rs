@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use barre_core::mime::safe_file_name;
 use gpui::{
     AppContext, Context, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    PathPromptOptions, Role, StatefulInteractiveElement, Styled, div, px,
+    PathPromptOptions, Role, StatefulInteractiveElement, Styled, div,
 };
 use gpui_component::{Icon, Sizable, h_flex, v_flex};
 
@@ -93,22 +93,16 @@ impl Composer {
                     .id(("file", place))
                     .role(Role::ListItem)
                     .aria_label(format!("{name}, {}", size_label(size)))
-                    .h(look.size(36.0))
-                    .pl_3()
-                    .pr_1p5()
+                    .h(look.size(32.0))
                     .gap_2()
-                    .rounded(px(8.0))
-                    .border_1()
-                    .border_color(look.hairline)
                     .child(
-                        Icon::new(IconName::Paperclip)
+                        Icon::new(IconName::File)
                             .size(look.size(16.0))
                             .flex_none()
                             .text_color(look.ink_secondary),
                     )
                     .child(
                         div()
-                            .flex_1()
                             .min_w_0()
                             .truncate()
                             .font_weight(FontWeight::MEDIUM)
@@ -123,6 +117,7 @@ impl Composer {
                     .child(
                         icon_button(("remove-file", place), IconName::Close, "Remove")
                             .small()
+                            .text_color(look.ink_secondary)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.remove_file(place);
                                 this.save_soon(cx);

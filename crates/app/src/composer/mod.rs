@@ -14,7 +14,7 @@ mod send;
 mod start;
 mod suggest;
 #[cfg(test)]
-mod tests;
+pub mod tests;
 #[cfg(test)]
 mod undo_tests;
 mod unsaved;
@@ -118,6 +118,9 @@ impl Composer {
         let cc = field(format_recipients(&draft.cc));
         let bcc = field(format_recipients(&draft.bcc));
         let subject = field(draft.subject.clone());
+        subject.update(cx, |subject, cx| {
+            subject.set_placeholder("Subject", window, cx);
+        });
         let text = cx.new(|cx| TextareaState::new(window, cx).default_value(draft.text.clone()));
         if draft.to.is_empty() {
             to.update(cx, |to, cx| to.focus(window, cx));

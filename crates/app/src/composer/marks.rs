@@ -3,11 +3,11 @@
 
 use std::ops::Range;
 
-use gpui::{Context, IntoElement, ParentElement, Window};
+use gpui::{Context, IntoElement, ParentElement, Styled, Window};
 use gpui_component::{Sizable, h_flex};
 
 use super::Composer;
-use crate::theme::IconName;
+use crate::theme::{ActiveLook, IconName};
 use crate::ui::icon_button;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,6 +49,7 @@ impl Composer {
         h_flex().children(all.map(|(mark, id, icon, name)| {
             icon_button(id, icon, name)
                 .small()
+                .text_color(cx.look().ink_secondary)
                 .on_click(cx.listener(move |this, _, window, cx| this.mark(mark, window, cx)))
         }))
     }
