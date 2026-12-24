@@ -20,7 +20,8 @@ use crate::ui::by_keyboard;
 use crate::{keys, motion};
 
 const HEIGHT: f32 = 36.0;
-const SPACE: f32 = 4.0;
+/// Between two places.
+pub const SPACE: f32 = 4.0;
 
 pub type Go = Rc<dyn Fn(View, &mut Window, &mut App)>;
 
@@ -52,7 +53,7 @@ pub fn rail(
             None => name.to_owned(),
         };
         let go = go.clone();
-        item(name, icon, name, named, cx)
+        place(name, icon, name, named, cx)
             .aria_label(spoken)
             .aria_selected(active)
             .when(active, |item| {
@@ -74,19 +75,19 @@ pub fn rail(
     });
     let update = update.map(|version| {
         let name = format!("Update to {version}");
-        item("show-update", IconName::Download, name, named, cx)
+        place("show-update", IconName::Download, name, named, cx)
             .hover(|item| item.bg(look.hover))
             .when(!named, |item| item.child(dot(cx)))
             .on_click(runs(|| Box::new(keys::ShowUpdate)))
     });
     let tools = [
-        item("search-everything", IconName::Search, "Search", named, cx)
+        place("search-everything", IconName::Search, "Search", named, cx)
             .on_click(runs(|| Box::new(keys::SearchAll))),
-        item("open-settings", IconName::Settings, "Settings", named, cx)
+        place("open-settings", IconName::Settings, "Settings", named, cx)
             .on_click(runs(|| Box::new(keys::OpenSettings))),
     ];
     let tools = tools.map(|tool| tool.hover(|item| item.bg(look.hover)));
-    let pill = pill(chosen, window, cx);
+    let pill = pill("rail-pill", chosen, window, cx);
     v_flex()
         .id("rail")
         .role(Role::Navigation)
@@ -112,16 +113,21 @@ pub fn rail(
 }
 
 /// Lies behind the chosen place and slides to the next one.
-fn pill(chosen: Option<usize>, window: &mut Window, cx: &mut App) -> impl IntoElement + use<> {
+pub fn pill(
+    id: &'static str,
+    chosen: Option<usize>,
+    window: &mut Window,
+    cx: &mut App,
+) -> impl IntoElement + use<> {
     let look = *cx.look();
     // Without a place it fades where it was.
-    let last = window.use_keyed_state("rail-last", cx, |_, _| 0);
+    let last = window.use_keyed_state((id, 0_usize), cx, |_, _| 0);
     if let Some(place) = chosen {
         last.update(cx, |last, _| *last = place);
     }
     let place = *last.read(cx) as f32;
-    let place = motion::follow("rail-pill", place, window, cx);
-    let shown = motion::surface("rail-pill-shown", chosen.is_some(), window, cx);
+    let place = motion::follow((id, 1_usize), place, window, cx);
+    let shown = motion::surface((id, 2_usize), chosen.is_some(), window, cx);
     let step = look.size(HEIGHT) + px(SPACE);
     div()
         .absolute()
@@ -141,7 +147,7 @@ fn runs(
 }
 
 /// An icon with its name, or alone. Then the name shows when the pointer rests on it.
-fn item(
+pub fn place(
     id: &'static str,
     icon: IconName,
     name: impl Into<SharedString>,

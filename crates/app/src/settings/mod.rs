@@ -14,23 +14,25 @@ use barre_core::protocol::AccountId;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, Render, Role, StatefulInteractiveElement, Styled, Subscription,
-    Window, div, px,
+    IntoElement, ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled,
+    Subscription, Window, div, px,
 };
-use gpui_component::{Icon, Sizable, h_flex, v_flex};
+use gpui_component::{Sizable, h_flex, v_flex};
 
 pub use lists::{ask_delete_all, ask_passphrase, fingerprint};
 pub use page::{change, picker, quiet};
 
-use crate::layout::{GAP, Panes, panes};
+use crate::layout::{GAP, has_names, sidebar_width};
 use crate::model::Model;
+use crate::motion;
 use crate::shell::sheet;
+use crate::sidebar::{SPACE, pill, place};
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{by_keyboard, icon_button, title};
+use crate::ui::icon_button;
 use accounts::AccountForm;
 
 /// Rows wider than this are hard to follow from title to value.
-const PAGE_WIDTH: f32 = 560.0;
+const PAGE_WIDTH: f32 = 640.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
@@ -113,52 +115,47 @@ impl SettingsPane {
         }
     }
 
-    fn sections(&self, narrow: bool, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn sections(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let look = *cx.look();
+        let named = has_names(window, cx);
+        let chosen = Section::ALL.iter().position(|one| one.0 == self.section);
         let entries = Section::ALL.map(|(section, name, icon)| {
             let active = section == self.section;
-            by_keyboard(h_flex().id(name), &look)
+            place(name, icon, name, named, cx)
                 .role(Role::Tab)
-                .aria_label(name)
                 .aria_selected(active)
-                .h(look.size(36.0))
-                .px_2p5()
-                .gap_2p5()
-                .rounded(px(10.0))
-                .when(narrow, |row| row.justify_center())
                 .when(active, |row| {
-                    row.bg(look.selected).font_weight(FontWeight::MEDIUM)
+                    row.text_color(look.ink).font_weight(FontWeight::MEDIUM)
                 })
                 .when(!active, |row| row.hover(|row| row.bg(look.hover)))
-                .child(Icon::new(icon).size(look.size(18.0)))
-                .when(!narrow, |row| row.child(name))
                 .on_click(cx.listener(move |this, _, _, cx| this.show(section, cx)))
         });
+        let pill = pill("sections-pill", chosen, window, cx);
+        // The way out stands where the eye starts and says where it leads.
+        let back = place("close-settings", IconName::Back, "Back to mail", named, cx)
+            .h(look.size(40.0))
+            .text_color(look.ink)
+            .font_weight(FontWeight::MEDIUM)
+            .bg(look.fill())
+            .hover(|back| back.bg(look.ink.opacity(0.09)))
+            .active(|back| back.bg(look.ink.opacity(0.12)))
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::Close)));
         v_flex()
             .h_full()
             .flex_none()
-            .w(if narrow { px(48.0) } else { look.size(220.0) })
-            .p_2()
-            .gap_3()
-            .child(
-                h_flex()
-                    .gap_1()
-                    .when(narrow, |row| row.justify_center())
-                    .child(
-                        icon_button("close-settings", IconName::Back, "Back to mail")
-                            .small()
-                            .on_click(cx.listener(|_, _, _, cx| {
-                                cx.emit(SettingsEvent::Close);
-                            })),
-                    )
-                    .when(!narrow, |row| row.child(title("Settings", look.size(20.0)))),
-            )
+            .w(sidebar_width(window, cx))
+            .px_3()
+            .pt(px(GAP) + look.size(8.0))
+            .gap_6()
+            .child(back)
             .child(
                 v_flex()
                     .id("sections")
                     .role(Role::TabList)
                     .aria_label("Sections")
-                    .gap_0p5()
+                    .relative()
+                    .gap(px(SPACE))
+                    .child(pill)
                     .children(entries),
             )
     }
@@ -173,12 +170,14 @@ impl SettingsPane {
             },
             Section::Appearance => parts.push(page::rows(rows::APPEARANCE, model, cx)),
             Section::Mail => {
-                parts.push(page::rows(rows::MAIL, model, cx));
-                parts.extend(lists::default_account(model, cx));
-                parts.push(mail_app::row(model, cx));
+                let mut all = page::lines(rows::MAIL, model, cx);
+                all.extend(lists::default_account(model, cx));
+                all.push(mail_app::row(model, cx));
+                parts.push(page::group(all, cx));
             }
             Section::Notifications => {
-                parts.extend(lists::notify_accounts(model, cx));
+                parts.push(page::group(lists::notify_accounts(model, cx), cx));
+                parts.push(div().h(px(16.0)).into_any_element());
                 parts.push(page::rows(rows::NOTIFICATIONS, model, cx));
             }
             Section::Privacy => {
@@ -187,17 +186,19 @@ impl SettingsPane {
                 parts.push(lists::blocked_senders(model, cx));
             }
             Section::Security => {
-                parts.push(lists::app_lock(model, cx));
-                parts.push(page::rows(rows::SECURITY, model, cx));
+                let mut all = vec![lists::app_lock(model, cx)];
+                all.extend(page::lines(rows::SECURITY, model, cx));
+                parts.push(page::group(all, cx));
                 parts.extend(lists::certificates(model, cx));
                 parts.push(lists::delete_everything(model, cx));
             }
             Section::Shortcuts => parts.push(lists::shortcuts(cx)),
             Section::About => {
-                parts.push(update::part(model, cx));
-                parts.push(lists::licenses(cx));
-                parts.extend(lists::libraries(cx));
-                parts.extend(lists::log_folder(cx));
+                let mut all = update::part(model, cx);
+                all.push(lists::licenses(cx));
+                all.extend(lists::libraries(cx));
+                all.extend(lists::log_folder(cx));
+                parts.push(page::group(all, cx));
             }
         }
         parts
@@ -207,7 +208,6 @@ impl SettingsPane {
 impl Render for SettingsPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
-        let narrow = panes(window, cx) == Panes::One;
         let account = self.account.as_ref().and_then(|form| {
             let id = form.read(cx).id;
             let accounts = &self.model.read(cx).accounts;
@@ -227,11 +227,13 @@ impl Render for SettingsPane {
                 }))
         });
         let content = self.content(cx);
+        // Each page rises once when it is chosen.
+        let shown = SharedString::from(format!("settings-{title}"));
         h_flex()
             .size_full()
             .items_start()
             .text_size(look.text())
-            .child(self.sections(narrow, cx))
+            .child(self.sections(window, cx))
             .child(
                 div().h_full().flex_1().min_w_0().p(px(GAP)).pl_0().child(
                     sheet(cx).child(
@@ -247,15 +249,18 @@ impl Render for SettingsPane {
                                     .w_full()
                                     .max_w(look.size(PAGE_WIDTH))
                                     .px_6()
-                                    .py_8()
+                                    .py_10()
                                     .child(
-                                        h_flex().gap_2().pb_3().children(back).child(
+                                        h_flex().gap_2().pb_6().children(back).child(
                                             crate::ui::title(title, look.text_title())
                                                 .min_w_0()
                                                 .truncate(),
                                         ),
                                     )
-                                    .children(content),
+                                    .child(motion::arrive(
+                                        v_flex().w_full().children(content),
+                                        shown,
+                                    )),
                             ),
                     ),
                 ),

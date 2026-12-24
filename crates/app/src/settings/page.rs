@@ -5,7 +5,7 @@ use std::rc::Rc;
 use barre_core::protocol::{Command, Settings};
 use gpui::{
     AnyElement, App, Div, Entity, FontWeight, IntoElement, ParentElement, SharedString, Styled,
-    Window, div,
+    Window, div, px,
 };
 use gpui_component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_component::switch::Switch;
@@ -63,8 +63,8 @@ pub fn row(title: impl Into<SharedString>, value: impl IntoElement, cx: &App) ->
 
 pub fn heading(text: &'static str, cx: &App) -> Div {
     div()
-        .pt_6()
-        .pb_1()
+        .pt_8()
+        .pb_3()
         .font_weight(FontWeight::SEMIBOLD)
         .text_size(cx.look().size(16.0))
         .child(text)
@@ -75,6 +75,11 @@ pub fn quiet(text: impl Into<SharedString>, cx: &App) -> Div {
 }
 
 pub fn rows(table: &'static [Row], model: &Entity<Model>, cx: &App) -> AnyElement {
+    group(lines(table, model, cx), cx)
+}
+
+/// The rows alone, for a group that has others too.
+pub fn lines(table: &'static [Row], model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
     let all = table.iter().map(|entry| {
         let settings = &model.read(cx).settings;
         let model = model.clone();
@@ -96,9 +101,24 @@ pub fn rows(table: &'static [Row], model: &Entity<Model>, cx: &App) -> AnyElemen
                 }
             }
         };
-        row_with_note(entry.title, entry.note, value, cx)
+        row_with_note(entry.title, entry.note, value, cx).into_any_element()
     });
-    v_flex().w_full().children(all).into_any_element()
+    all.collect()
+}
+
+/// Rows that belong together, on a fill of their own.
+pub fn group(rows: impl IntoIterator<Item = impl IntoElement>, cx: &App) -> AnyElement {
+    let look = cx.look();
+    v_flex()
+        .w_full()
+        .px_4()
+        .py_1()
+        .rounded(px(16.0))
+        .border_1()
+        .border_color(look.edge())
+        .bg(look.ink.opacity(0.035))
+        .children(rows)
+        .into_any_element()
 }
 
 pub fn switch(

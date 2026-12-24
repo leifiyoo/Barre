@@ -1,8 +1,8 @@
 //! The version of Barre, and a newer one if there is one.
 
-use gpui::{AnyElement, App, Entity, IntoElement, ParentElement, Styled};
+use gpui::{AnyElement, App, Entity, IntoElement, Styled};
+use gpui_component::Disableable;
 use gpui_component::button::Button;
-use gpui_component::{Disableable, v_flex};
 
 use super::{page, rows};
 use crate::keys;
@@ -11,30 +11,25 @@ use crate::theme::ActiveLook;
 use crate::ui::plain_button;
 use crate::updates::Update;
 
-pub fn part(model: &Entity<Model>, cx: &App) -> AnyElement {
+pub fn part(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
     let ours = page::quiet(env!("CARGO_PKG_VERSION"), cx);
-    let part = v_flex().w_full().child(page::row("Version", ours, cx));
+    let mut all = vec![page::row("Version", ours, cx).into_any_element()];
     if !model.read(cx).updates {
-        return part.into_any_element();
+        return all;
     }
-    let part = part.child(page::rows(rows::ABOUT, model, cx));
+    all.extend(page::lines(rows::ABOUT, model, cx));
     let update = &model.read(cx).update;
-    let part = match update.version() {
-        None => part,
-        Some(version) => {
-            let title = format!("Barre {version} is available");
-            part.child(page::row(title, install(update), cx))
-        }
-    };
-    let look = cx.look();
-    match update {
-        Update::Unknown(why) => part.child(page::quiet(why.clone(), cx)),
-        Update::NotInstalled(_, why) => {
-            part.child(page::quiet(why.clone(), cx).text_color(look.negative))
-        }
-        _ => part,
+    if let Some(version) = update.version() {
+        let title = format!("Barre {version} is available");
+        all.push(page::row(title, install(update), cx).into_any_element());
     }
-    .into_any_element()
+    let why = match update {
+        Update::Unknown(why) => page::quiet(why.clone(), cx),
+        Update::NotInstalled(_, why) => page::quiet(why.clone(), cx).text_color(cx.look().negative),
+        _ => return all,
+    };
+    all.push(why.pb_3().into_any_element());
+    all
 }
 
 fn install(update: &Update) -> Button {

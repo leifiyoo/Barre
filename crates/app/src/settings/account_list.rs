@@ -14,20 +14,20 @@ impl SettingsPane {
     pub(super) fn accounts(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let look = *cx.look();
         let accounts = self.model.read(cx).accounts.clone();
-        let mut rows: Vec<_> = accounts
+        let rows: Vec<_> = accounts
             .into_iter()
             .map(|account| {
                 let id = account.id;
                 by_keyboard(h_flex().id(("account", id.0 as usize)), &look)
                     .role(Role::Button)
                     .aria_label(format!("{}, {}", account.name, account.address))
-                    .h(look.size(56.0))
+                    .h(look.size(64.0))
                     .mx(px(-12.0))
                     .px_3()
                     .gap_3()
                     .rounded(px(12.0))
                     .hover(|row| row.bg(look.hover))
-                    .child(avatar(&account.address, look.size(32.0), cx))
+                    .child(avatar(&account.address, look.size(40.0), cx))
                     .child(
                         v_flex()
                             .flex_1()
@@ -53,7 +53,9 @@ impl SettingsPane {
             .collect();
         let add = plain_button("add-account", "Add account")
             .on_click(cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::AddAccount)));
-        rows.push(h_flex().pt_4().child(add).into_any_element());
-        rows
+        vec![
+            page::group(rows, cx),
+            h_flex().pt_4().child(add).into_any_element(),
+        ]
     }
 }

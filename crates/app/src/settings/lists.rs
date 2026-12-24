@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::button::ButtonVariant;
 use gpui_component::{Sizable, WindowExt, h_flex, v_flex};
 
-use super::page::{change, heading, picker, quiet, row, switch};
+use super::page::{change, group, heading, picker, quiet, row, switch};
 use crate::keys::SHORTCUTS;
 use crate::lock::PassphraseForm;
 use crate::model::Model;
@@ -70,7 +70,10 @@ fn senders(
     cx: &App,
 ) -> AnyElement {
     let addresses = list(&mut model.read(cx).settings.clone()).clone();
-    let none = addresses.is_empty().then(|| quiet("None", cx).py_2());
+    if addresses.is_empty() {
+        let none = row(title, quiet("None", cx), cx);
+        return div().pt_4().child(group([none], cx)).into_any_element();
+    }
     let all = addresses.into_iter().enumerate().map(|(place, address)| {
         let (model, gone) = (model.clone(), address.clone());
         let remove = icon_button((title, place), IconName::Close, "Remove")
@@ -84,8 +87,7 @@ fn senders(
     });
     v_flex()
         .child(heading(title, cx))
-        .children(none)
-        .children(all)
+        .child(group(all, cx))
         .into_any_element()
 }
 
@@ -109,6 +111,7 @@ pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
             .small()
             .on_click(move |_, window, cx| ask_remove_pin(&model, &pin, window, cx));
         v_flex()
+            .pb_3()
             .child(row(
                 format!("{host}, port {port}"),
                 div().debug_selector(|| "remove-pin".into()).child(remove),
@@ -118,7 +121,7 @@ pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
     });
     let list = v_flex()
         .child(heading("Accepted certificates", cx))
-        .children(all);
+        .child(group(all, cx));
     Some(list.into_any_element())
 }
 
@@ -195,7 +198,7 @@ pub fn delete_everything(model: &Entity<Model>, cx: &App) -> AnyElement {
                         Drafts that are not on the server yet are lost.";
             ask_delete_all(&model, text, window, cx);
         });
-    h_flex().pt_10().child(button).into_any_element()
+    h_flex().pt_8().child(button).into_any_element()
 }
 
 pub fn ask_delete_all(
@@ -229,13 +232,13 @@ pub fn shortcuts(cx: &App) -> AnyElement {
                 .px_1p5()
                 .py_0p5()
                 .rounded(px(6.0))
-                .bg(look.hover)
+                .bg(look.fill())
                 .text_center()
                 .child(key)
         });
-        row(*name, h_flex().gap_1().children(keys), cx).min_h(look.size(34.0))
+        row(*name, h_flex().gap_1().children(keys), cx).min_h(look.size(40.0))
     });
-    v_flex().children(all).into_any_element()
+    group(all, cx)
 }
 
 /// `None` if there is no log, as in the demo.
