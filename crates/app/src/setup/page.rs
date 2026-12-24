@@ -5,9 +5,10 @@ use gpui::{
     Context, FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render,
     Role, StatefulInteractiveElement, Styled, Window, div,
 };
-use gpui_component::{Icon, Sizable, h_flex, v_flex};
+use gpui_component::{Icon, h_flex, v_flex};
 
 use super::{Setup, Step};
+use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::icon_button;
 
@@ -41,13 +42,12 @@ impl Render for Setup {
             .text_size(look.text())
             .child(
                 h_flex()
-                    .h(look.size(52.0))
+                    .h(look.size(BAR))
                     .flex_none()
-                    .px_4()
+                    .px_3()
                     .when(can_go_back, |row| {
                         row.child(
                             icon_button("setup-back", IconName::Back, "Back")
-                                .small()
                                 .on_click(cx.listener(|this, _, _, cx| this.back(cx))),
                         )
                     }),
@@ -58,7 +58,7 @@ impl Render for Setup {
                     .items_center()
                     .justify_center()
                     .px_6()
-                    .pb(look.size(52.0))
+                    .pb(look.size(BAR))
                     .child(
                         v_flex()
                             .w_full()

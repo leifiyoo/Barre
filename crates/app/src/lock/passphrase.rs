@@ -9,7 +9,7 @@ use gpui_component::v_flex;
 
 use crate::model::Model;
 use crate::theme::ActiveLook;
-use crate::ui::primary_button;
+use crate::ui::wide_button;
 
 /// Short ones are guessed from a stolen file within days, even with Argon2.
 const SHORTEST: usize = 8;
@@ -111,8 +111,7 @@ impl Render for PassphraseForm {
                 ),
             )
             .child(
-                primary_button("set-passphrase", "Set passphrase")
-                    .w_full()
+                wide_button("set-passphrase", "Set passphrase")
                     .on_click(cx.listener(|this, _, _, cx| this.set(cx))),
             )
     }

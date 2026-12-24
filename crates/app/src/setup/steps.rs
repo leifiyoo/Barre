@@ -10,7 +10,7 @@ use super::{Setup, Step};
 use crate::reader::open_link;
 use crate::settings::quiet;
 use crate::theme::IconName;
-use crate::ui::primary_button;
+use crate::ui::wide_button;
 
 impl Setup {
     /// The title of the step and what is below it.
@@ -18,8 +18,7 @@ impl Setup {
         match &self.step {
             Step::Address => {
                 let field = Input::new(&self.address).aria_label("Your email address");
-                let next = primary_button("continue", "Continue")
-                    .w_full()
+                let next = wide_button("continue", "Continue")
                     .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)));
                 let parts = vec![field.into_any_element(), next.into_any_element()];
                 ("Your email address".to_owned(), parts)
@@ -29,8 +28,7 @@ impl Setup {
                 (title, self.sign_in_step(cx))
             }
             Step::Updates => {
-                let yes = primary_button("check-updates", "Check for updates")
-                    .w_full()
+                let yes = wide_button("check-updates", "Check for updates")
                     .on_click(cx.listener(|this, _, _, cx| this.check_updates(true, cx)));
                 let no = Self::quiet_button("no-updates", "Not now")
                     .on_click(cx.listener(|this, _, _, cx| this.check_updates(false, cx)));
@@ -62,8 +60,7 @@ impl Setup {
         if let Some(service) = self.browser {
             return self.browser_step(service, cx);
         }
-        let main = primary_button("sign-in", "Sign in")
-            .w_full()
+        let main = wide_button("sign-in", "Sign in")
             .loading(self.waiting)
             .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)))
             .into_any_element();

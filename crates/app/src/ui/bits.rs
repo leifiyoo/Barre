@@ -6,6 +6,8 @@ use crate::theme::IconName;
 
 /// Every button is 28 high at normal text size.
 const HEIGHT: Rems = rems(28.0 / 16.0);
+/// A text field.
+const FIELD: Rems = rems(2.0);
 const TEXT: Rems = rems(13.0 / 16.0);
 
 /// A button with an icon only. `name` is its tooltip and what a screen reader
@@ -32,6 +34,11 @@ pub fn primary_button(id: impl Into<ElementId>, label: impl Into<SharedString>) 
         .h(HEIGHT)
         .px_3()
         .text_size(TEXT)
+}
+
+/// The main action below a field, as wide and as high as the field.
+pub fn wide_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Button {
+    primary_button(id, label).w_full().h(FIELD)
 }
 
 /// Every other action with a word on it.

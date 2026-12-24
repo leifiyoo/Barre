@@ -23,7 +23,7 @@ pub use passphrase::{PassphraseForm, PassphraseSet};
 use crate::model::Model;
 use crate::settings::ask_delete_all;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::primary_button;
+use crate::ui::wide_button;
 
 /// Covers the whole window. Nothing here says whose mail it is.
 pub struct LockScreen {
@@ -179,8 +179,7 @@ impl Render for LockScreen {
                     .child(Input::new(&self.field).aria_label("Passphrase"))
                     .children(failed)
                     .child(
-                        primary_button("unlock", "Unlock")
-                            .w_full()
+                        wide_button("unlock", "Unlock")
                             .loading(self.trying)
                             .disabled(waits)
                             .on_click(cx.listener(|this, _, window, cx| this.unlock(window, cx))),
