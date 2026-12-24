@@ -2,15 +2,18 @@
 
 use std::ops::Range;
 
-use barre_mime::{MOST_PAGE_LETTERS, PageLetter, PageLine};
+use barre_mime::{Bitmap, MOST_PAGE_LETTERS, PageLetter, PageLine};
 use blitz_dom::{BaseDocument, Node};
 use parley::PositionedLayoutItem;
 use parley::layout::BreakReason;
 
-use crate::shown::has_text;
+use crate::shown::{has_text, window};
 
 /// Such a color cannot be told from none.
 const FAINT: f32 = 0.05;
+/// Letters whose pixels differ less than this from each other are part of the
+/// background.
+const LEAST_CONTRAST: u8 = 12;
 
 /// A letter, or several that are drawn as one. All sizes are in the units of the page.
 pub struct Seen<'a> {
@@ -89,25 +92,56 @@ fn is_seen(document: &BaseDocument, id: blitz_dom::NodeId) -> bool {
         && has_text(document, id)
 }
 
+/// Whether something stands out in this part of the picture.
+fn is_drawn(picture: &Bitmap, [left, top, right, bottom]: [f32; 4]) -> bool {
+    // A number below zero becomes zero.
+    let columns = left as usize..(right.ceil() as usize).min(picture.width as usize);
+    let rows = top as usize..(bottom.ceil() as usize).min(picture.height as usize);
+    let (mut least, mut most) = ([u8::MAX; 3], [0_u8; 3]);
+    for row in rows {
+        let start = row * picture.width as usize;
+        let pixels = start + columns.start..start + columns.end.max(columns.start);
+        let pixels = picture.rgba.get(pixels.start * 4..pixels.end * 4);
+        for pixel in pixels.unwrap_or_default().as_chunks::<4>().0 {
+            for ((least, most), value) in least.iter_mut().zip(&mut most).zip(pixel) {
+                *least = (*least).min(*value);
+                *most = (*most).max(*value);
+            }
+        }
+        let differs = |(least, most): (&u8, &u8)| most.saturating_sub(*least) >= LEAST_CONTRAST;
+        if least.iter().zip(&most).any(differs) {
+            return true;
+        }
+    }
+    false
+}
+
 /// A letter with its place in the text of its box.
 type Piece = (usize, String, PageLetter);
 
 /// The lines of a page in the order of the mail, which is the order for reading.
-pub fn lines(document: &BaseDocument, width: f32, height: f32) -> Vec<PageLine> {
+///
+/// Only what can be seen in `picture` counts. Otherwise a mail could put words
+/// between others that the user copies without knowing.
+pub fn lines(document: &BaseDocument, picture: &Bitmap, scale: f32) -> Vec<PageLine> {
     let mut lines = Vec::new();
     let mut left = MOST_PAGE_LETTERS;
     document.visit(|_, node| {
+        let cut = window(document, node.id);
         // One list of letters for each line of the box.
         let mut read: Vec<(usize, PageLine, Vec<Piece>)> = Vec::new();
         read_box(document, node, |seen| {
-            let on_page = seen.right >= 0.0
-                && seen.left <= width
-                && seen.top + seen.height >= 0.0
-                && seen.top <= height;
+            let is_cut = !(cut[0]..=cut[2]).contains(&f32::midpoint(seen.left, seen.right))
+                || !(cut[1]..=cut[3]).contains(&(seen.baseline - seen.size / 4.0));
+            let place = [seen.left, seen.top, seen.right, seen.top + seen.height];
+            let is_space = seen.text.trim().is_empty();
+            if is_cut || !(is_space || is_drawn(picture, place.map(|side| side * scale))) {
+                return;
+            }
             let Ok(bytes) = u16::try_from(seen.text.len()) else {
                 return;
             };
-            if left == 0 || !on_page || seen.text.contains('\n') {
+            if left == 0 || seen.text.contains('\n') {
                 return;
             }
             left -= 1;

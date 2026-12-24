@@ -42,3 +42,4 @@ pub use name::{is_bidi_control, name_risk, safe_file_name};
 pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, attachment, parse};
 pub use preview::{Preview, Sheet, preview};
 pub use rich::{FORWARDED, to_html};
+pub use text::is_invisible;

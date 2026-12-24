@@ -116,13 +116,14 @@ pub fn draw(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Resul
         document.resolve_at_time_origin();
     }
     let height = height(&document)?;
+    let bitmap = paint(&mut document, size, height)?;
     Ok(Page {
-        bitmap: paint(&mut document, size, height)?,
         width: size.width,
         height,
         links: links::all(&document, look.strip_tracking).ok_or(PageError::Tangled)?,
         missing: urls,
-        lines: letters::lines(&document, size.width, height),
+        lines: letters::lines(&document, &bitmap, size.scale),
+        bitmap,
     })
 }
 

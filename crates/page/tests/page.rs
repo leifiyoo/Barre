@@ -400,3 +400,17 @@ fn the_text_comes_with_its_place() {
         );
     }
 }
+
+/// Otherwise it would be copied along with the words around it.
+#[test]
+fn text_that_nobody_sees_is_not_offered() {
+    let drawn = page(
+        "<body style='margin:0;background:#fff'><p>Seen</p>\
+         <p style='color:#fff'>White</p><p style='color:#fefefe'>Nearly</p>\
+         <p style='font-size:1px'>Tiny</p>\
+         <div style='width:200px;height:20px;overflow:hidden;line-height:20px'>First<br>Cut</div>\
+         <p style='line-height:20px;margin:0'>Below</p></body>",
+    );
+    let lines: Vec<_> = drawn.lines.iter().map(|line| line.text.trim()).collect();
+    assert_eq!(lines, ["Seen", "First", "Below"]);
+}

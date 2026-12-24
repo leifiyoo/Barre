@@ -36,6 +36,34 @@ pub fn is_shown(document: &BaseDocument, id: NodeId) -> bool {
     false
 }
 
+/// What the boxes around an element leave of the page: left, top, right and bottom.
+/// Whatever lies outside is cut off.
+pub fn window(document: &BaseDocument, id: NodeId) -> [f32; 4] {
+    let mut window = [f32::MIN, f32::MIN, f32::MAX, f32::MAX];
+    let mut place = Some(id);
+    for _ in 0..DEEPEST {
+        let Some(node) = place.and_then(|id| document.get_node(id)) else {
+            break;
+        };
+        place = node.parent;
+        let Some(style) = node.primary_styles() else {
+            continue;
+        };
+        let Some(edge) = document.get_client_bounding_rect(node.id) else {
+            continue;
+        };
+        if style.clone_overflow_x() != Overflow::Visible {
+            window[0] = window[0].max(edge.x as f32);
+            window[2] = window[2].min((edge.x + edge.width) as f32);
+        }
+        if style.clone_overflow_y() != Overflow::Visible {
+            window[1] = window[1].max(edge.y as f32);
+            window[3] = window[3].min((edge.y + edge.height) as f32);
+        }
+    }
+    window
+}
+
 /// Whether nothing inside an element can be seen.
 pub fn hides_all(node: &Node) -> bool {
     if !matches!(node.data, NodeData::Element(_)) {
