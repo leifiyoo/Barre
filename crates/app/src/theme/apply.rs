@@ -82,7 +82,7 @@ impl Look {
 
     /// The subject above a message.
     pub fn text_title(&self) -> Pixels {
-        self.size(20.0)
+        self.size(24.0)
     }
 }
 
@@ -182,9 +182,10 @@ fn paint(theme: &mut Theme, look: &Look) {
         *hover = look.accent.opacity(0.9);
         *active = look.accent.opacity(0.8);
     }
-    colors.button = look.canvas;
-    colors.button_hover = look.hover;
-    colors.button_active = look.selected;
+    // A tint, so that the same button works on the window, a sheet and a notice.
+    colors.button = look.ink.opacity(0.06);
+    colors.button_hover = look.ink.opacity(0.09);
+    colors.button_active = look.ink.opacity(0.12);
     colors.button_foreground = look.ink;
     colors.primary_foreground = look.on_accent;
     colors.button_primary_foreground = look.on_accent;

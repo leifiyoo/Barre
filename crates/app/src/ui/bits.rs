@@ -41,10 +41,11 @@ pub fn wide_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> 
     primary_button(id, label).w_full().h(FIELD)
 }
 
-/// Every other action with a word on it.
+/// Every other action with a word on it. Filled, never outlined.
 pub fn plain_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Button {
     Button::new(id)
         .small()
+        .border_0()
         .label(label)
         .h(HEIGHT)
         .px_2p5()
