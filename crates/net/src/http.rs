@@ -16,6 +16,7 @@ const REDIRECTS: u32 = 3;
 /// 50 MB at 1 Mbit/s.
 const DOWNLOAD_PATIENCE: Duration = Duration::from_secs(10 * 60);
 const SIGN_IN_PATIENCE: Duration = Duration::from_secs(20);
+const CLAUDE_PATIENCE: Duration = Duration::from_secs(180);
 
 /// Gets a file from the web. Tests answer from memory.
 pub trait Http: Send + Sync {
@@ -50,9 +51,14 @@ pub(crate) fn agent_for_sign_in(roots: RootCerts) -> Agent {
     agent(roots, 0, SIGN_IN_PATIENCE, false)
 }
 
+/// The same for Claude, which thinks before it answers.
+pub(crate) fn agent_for_claude(roots: RootCerts) -> Agent {
+    agent(roots, 0, CLAUDE_PATIENCE, false)
+}
+
 #[expect(
     clippy::disallowed_methods,
-    reason = "sign-in services and lists of mail servers"
+    reason = "sign-in services, lists of mail servers and Claude"
 )]
 fn agent(roots: RootCerts, redirects: u32, patience: Duration, status_is_error: bool) -> Agent {
     let tls = TlsConfig::builder()
@@ -99,7 +105,7 @@ impl Download for Web {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::sync::Mutex;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -113,10 +119,36 @@ mod tests {
 
     use super::*;
 
-    /// Answers each request with what `answer` makes of its first line.
     async fn serve(
         answer: impl Fn(&str, u16) -> String + Send + 'static,
     ) -> (Web, u16, Arc<Mutex<Vec<String>>>) {
+        let (roots, port, seen) = serve_with(answer).await;
+        (Web::trusting(roots), port, seen)
+    }
+
+    /// The whole request, also if its body comes later.
+    async fn request(client: &mut (impl AsyncReadExt + Unpin)) -> String {
+        let mut request = Vec::new();
+        loop {
+            let size = client.read_buf(&mut request).await.unwrap_or(0);
+            let text = String::from_utf8_lossy(&request).into_owned();
+            let whole = text.split_once("\r\n\r\n").is_some_and(|(head, body)| {
+                let head = head.to_lowercase();
+                let length = head.split("content-length: ").nth(1);
+                let length = length.and_then(|rest| rest.lines().next()?.parse().ok());
+                body.len() >= length.unwrap_or(0)
+            });
+            if whole || size == 0 {
+                return text;
+            }
+        }
+    }
+
+    /// Answers each request with what `answer` makes of its first line. Also
+    /// gives the certificate to trust, the port and what was asked.
+    pub(crate) async fn serve_with(
+        answer: impl Fn(&str, u16) -> String + Send + 'static,
+    ) -> (RootCerts, u16, Arc<Mutex<Vec<String>>>) {
         let CertifiedKey { cert, signing_key } =
             generate_simple_self_signed(["127.0.0.1".to_owned()]).unwrap();
         let key = PrivateKeyDer::Pkcs8(signing_key.serialize_der().into());
@@ -136,9 +168,7 @@ mod tests {
                 let Ok(mut client) = acceptor.accept(client).await else {
                     continue;
                 };
-                let mut request = vec![0; 4096];
-                let size = client.read(&mut request).await.unwrap_or(0);
-                let request = String::from_utf8_lossy(&request[..size]).into_owned();
+                let request = request(&mut client).await;
                 let answer = answer(request.lines().next().unwrap_or_default(), port);
                 log.lock().unwrap().push(request);
                 let _ = client.write_all(answer.as_bytes()).await;
@@ -146,11 +176,7 @@ mod tests {
             }
         });
         let root = Certificate::from_der(cert.der()).to_owned();
-        (
-            Web::trusting(RootCerts::new_with_certs(&[root])),
-            port,
-            seen,
-        )
+        (RootCerts::new_with_certs(&[root]), port, seen)
     }
 
     async fn get(web: Web, url: String) -> Option<Vec<u8>> {

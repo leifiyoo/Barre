@@ -5,6 +5,7 @@
 )]
 
 mod autoconfig;
+mod claude;
 mod error;
 mod http;
 mod imap;
@@ -21,6 +22,7 @@ mod talk;
 mod tls;
 
 pub use autoconfig::{Discovered, Found, UserName, discover};
+pub use claude::{Claude, ClaudeError, Effort, Question};
 pub use error::NetError;
 pub use http::{Download, Http, Web};
 pub use imap::{ImapSession, connect};
