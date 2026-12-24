@@ -87,6 +87,9 @@ impl<C: Connect> Outbox<C> {
         let Some(raw) = raw else {
             return self.failed(id, DAMAGED.into()).await;
         };
+        // Without these lines nobody could tell a mail that was sent from one that
+        // still waits.
+        self.note("sending a mail");
         let to = recipients(&envelope);
         let sent = match self.hand_over(id, &envelope.from, &to, &raw).await {
             Ok(sent) => sent,
@@ -95,6 +98,7 @@ impl<C: Connect> Outbox<C> {
         let copy = self.copy;
         match sent {
             Ok(()) => {
+                self.note("the server took the mail");
                 let store = move |vault: &Vault| Ok(vault.store().sent(id, copy)?);
                 if !self.vault.run(store).await? {
                     self.report(Report::Refused(NO_COPY.into()));
@@ -198,6 +202,7 @@ impl<C: Connect> Outbox<C> {
     /// Writes down that the server gets the text now. False if that did not work:
     /// then it must not get it.
     async fn begin(&self, id: MessageId) -> bool {
+        self.note("the server gets the text of the mail");
         let noted = self
             .vault
             .run(move |vault| Ok(vault.store().send_started(id)?))
@@ -214,6 +219,10 @@ impl<C: Connect> Outbox<C> {
             .await?;
         self.report(Report::Changed);
         Ok(())
+    }
+
+    fn note(&self, what: &str) {
+        log::note(&format!("account {}: {what}", self.id.0));
     }
 
     fn trouble(&self, error: &SyncError) {
