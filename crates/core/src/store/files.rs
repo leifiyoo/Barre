@@ -39,6 +39,10 @@ impl MailFiles {
         Ok(Self { folder, cipher })
     }
 
+    pub fn delete_all(folder: &Path) -> Result<(), StoreError> {
+        super::delete(|| fs::remove_dir_all(folder))
+    }
+
     pub fn write(&self, id: MessageId, raw: &[u8]) -> Result<(), StoreError> {
         let mut nonce = [0; NONCE];
         getrandom::fill(&mut nonce).map_err(|_| StoreError::Random)?;

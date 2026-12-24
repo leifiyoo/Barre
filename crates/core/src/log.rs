@@ -36,6 +36,15 @@ pub fn note(sentence: &str) {
     }
 }
 
+/// Deletes what was written so far, and goes on in a new file.
+pub fn clear() {
+    let mut log = LOG.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(old) = log.take() {
+        // Without a log, everything else still works.
+        *log = old.clear().ok();
+    }
+}
+
 /// An error without anything that a server or a file name added to it.
 pub fn describe(error: &SyncError) -> String {
     match error {
@@ -69,6 +78,18 @@ impl Log {
         let file = OpenOptions::new().create(true).append(true).open(&path)?;
         let size = file.metadata()?.len();
         Ok(Self { path, file, size })
+    }
+
+    fn clear(self) -> io::Result<Self> {
+        let Self { path, file, .. } = self;
+        drop(file);
+        for old in [&path, &path.with_extension("old.log")] {
+            match fs::remove_file(old) {
+                Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
+                _ => {}
+            }
+        }
+        Self::open(path.parent().unwrap_or(&path))
     }
 
     fn write(&mut self, sentence: &str) -> io::Result<()> {
@@ -110,6 +131,20 @@ mod tests {
         assert!(sizes.iter().all(|size| *size < LARGEST + 2_000));
         let now = fs::read_to_string(folder.path().join("barre.log")).unwrap();
         assert!(now.ends_with(" the last one\n"));
+    }
+
+    #[test]
+    fn clearing_takes_the_one_before_as_well() {
+        let folder = tempfile::tempdir().unwrap();
+        let mut log = Log::open(folder.path()).unwrap();
+        log.write("something").unwrap();
+        fs::write(folder.path().join("barre.old.log"), "older").unwrap();
+        let mut log = log.clear().unwrap();
+        log.write("new").unwrap();
+        let files: Vec<_> = fs::read_dir(folder.path()).unwrap().collect();
+        assert_eq!(files.len(), 1);
+        let now = fs::read_to_string(folder.path().join("barre.log")).unwrap();
+        assert!(now.ends_with(" new\n") && now.lines().count() == 1);
     }
 
     #[test]
