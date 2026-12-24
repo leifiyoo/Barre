@@ -93,7 +93,7 @@ ways to open a socket outside of `barre-net`.
 
 ### Sandbox
 
-Parsing mail, sanitizing HTML and decoding images run in `barre-worker`, a
+Parsing mail, sanitizing HTML, drawing designed mails and decoding images run in `barre-worker`, a
 Windows process without network, user files or keyring.
 
 - It is a less privileged AppContainer (LPAC) without capabilities. Barre checks
@@ -134,6 +134,12 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
   IP addresses. This is checked for each connection, also after a redirect.
 - HTML passes an allow-list sanitizer. No scripts, forms, frames or external
   CSS.
+- A designed mail, such as a newsletter, is drawn in the sandbox with its own
+  colors and layout. Barre gets a picture and the places of the links. The drawing
+  loads nothing: it uses only pictures that Barre already has.
+- In such a picture nothing can be moved over a link, and text that can be seen on
+  a link counts for the check below. Some tricks remain, such as letters set
+  far apart. The tooltip of a link always shows its real domain.
 - Links show their real domain. A dialog opens first if the text names another
   domain or the domain is a look-alike (punycode).
 - Tracking parameters are stripped. Only `https`, `http` and `mailto` open.

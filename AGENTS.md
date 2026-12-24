@@ -94,5 +94,6 @@ set `OPENSSL_SRC_PERL` to its `perl.exe`. Git ships a different Perl.
 
 1. `cargo test --workspace`
 2. `cargo clippy --workspace --all-targets` with no warnings
-3. For UI: run `cargo run -p barre -- --demo` and look at it in light and dark
+3. For UI: run `cargo build -p barre-worker`, which draws the newsletters, then
+   `cargo run -p barre -- --demo`, and look at it in light and dark
 4. Report what you checked and what you could not
