@@ -9,62 +9,70 @@ Someone at their desk clearing mail. First thing they see: what is unread.
 
 ## Main window
 
-A gray frame with one panel in it. The panel has round corners and a hairline, and
-hairlines split it. The title bar is ours and lies on the frame.
+The normal Windows title bar on top. Below it a gray window. The open mail is the
+only white sheet on it. The rail and the list lie on the window itself, without
+boxes and lines.
 
 ```
- [|]        [ Search                    Ctrl K ]        [New mail]  _ [] x
-+--------------+----------------------+-----------------------------------+
-| Inbox      4 | Inbox            [o] | [archive] [trash] [flag]     [..] |
-| Flagged      |----------------------|-----------------------------------|
-| Sent         | Mia Berger     14:24 |  Studio visit on Thursday         |
-|              | Studio visit on Thu  |                                   |
-| Accounts     |                      |  (o) Mia Berger  mia@...    14:24 |
-| > iCloud   3 | . Jonas Weiss  13:52 |                                   |
-| v Gmail    2 |   Invoice 2041       |  I will bring the paper samples   |
-|     Inbox  2 |                      |                                   |
-|     Drafts   | . Field Notes  12:36 |  [file] samples.pdf       240 KB  |
-|              |   Five gardens       |                                   |
-| Settings     |                      |  [Reply] [Forward]                |
-+--------------+----------------------+-----------------------------------+
-   220, or none          340                   rest, text max 680
+ Barre                                                             _ [] x
+ [+]   All inboxes v          +-------------------------------------------+
+                              |                     [archive] [trash] [..] |
+ [in]  (o) Mia Berger   14:24 |                                           |
+ [fl]      Studio visit     . |     Studio visit on Thursday              |
+ [se]                         |                                           |
+       (o) Jonas Weiss  13:52 |     (o) Mia Berger  mia@...        14:24  |
+           Invoice 2041     . |                                           |
+                              |     I will bring the paper samples        |
+       (o) Field Notes  12:36 |                                           |
+           Five gardens       |     samples.pdf 240 KB                    |
+ [/]                          |                                           |
+ [=]                          |     ( Reply to Mia Berger              )  |
+                              +-------------------------------------------+
+ 52          328                rest, text max 680
 ```
 
 - Hero: the open message.
-- Below 1000 px the sidebar goes and opens over the mail with its button. Below
-  720 px list and reader take turns. With larger text this happens earlier.
-- One line per account. A click opens its folders, and only the account in use is
-  open. With a single account its folders stand there directly.
-- A mail in the list has two lines: sender and date, then the subject. Unread is a
-  dot and dark text. No avatar, no preview.
+- The rail has "New mail", inbox, flagged and sent, at the bottom search and
+  settings. A version that is ready to install shows up there too.
+- All other folders open from the title of the list, all accounts at once.
+  `Ctrl B` does the same.
+- Below 760 px list and mail take turns. With larger text this happens earlier.
+- A mail in the list has the picture of the sender and two lines: sender and
+  date, then the subject. Unread is a dot below the date and dark text. No
+  preview. Compact is one line without the picture.
+- Above the mail: archive, delete and the menu. Everything else is in the menu,
+  also reply all and forward. A flag shows there only if it is set.
+- One line below the mail starts the answer: "Reply to Mia Berger". For a draft
+  it says "Continue writing". A newsletter has no line, the menu can answer it.
 - A newsletter is drawn the way its sender made it, on a light card. "Show as text"
   in the menu turns it into plain text that can be selected. Letters between people
   are always text.
 - Remote images blocked: one quiet row above the body with "Load images". It says
   that the sender learns of the reading. That they also see the IP address is the
   tooltip of the button, and is read out.
-- A conversation is one line in the list with its number of messages. In the
-  reader the others are single rows above and below the open one.
-- A click on an attachment opens it, the button beside it saves it. For a program
-  both save it, after a question.
+- A conversation is one line in the list. In the reader the other messages are
+  single rows above and below the open one. A screen reader says their number.
+- Attachments stand side by side below the text. A click opens one, the button
+  beside it saves it. For a program both save it, after a question.
 - A mail from a file says so above the body. It has no archive or delete button.
 
 ## Composer
 
-Opens in the reader pane. The list stays.
+Opens on the sheet. The list stays. No bar with a title and no lines.
 
 ```
-|  Re: Studio visit on Thursday                                  [x] |
-|--------------------------------------------------------------------|
+|                                                                [x] |
 |  From     me@example.com                                           |
-|  To       mia@example.com                                          |
-|  Subject  Re: Studio visit on Thursday                             |
+|  To       mia@example.com                                      Cc  |
+|                                                                    |
+|  Re: Studio visit on Thursday                                      |
 |                                                                    |
 |  See you at ten.                                                   |
 |                                                                    |
-|  [clip]  [B] [I] [list] [link]                            [ Send ] |
+|  [+]  [B] [I] [list] [link]                               [ Send ] |
 ```
 
+The subject is as large as in the finished mail.
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
 "From" shows only with more than one address.
 
@@ -101,8 +109,8 @@ One question per step, centered, 400 wide.
 
 ## Settings
 
-Replaces the three panes. Sections on the left, rows on the right with the
-value on the right. Changes apply at once. Danger sits at the bottom, alone.
+Replaces list and mail. Sections on the window, the chosen one on the sheet. The
+value of a row is on the right, without lines between the rows. Changes apply at once. Danger sits at the bottom, alone.
 Defaults are the safe choice.
 
 | Section | Rows (default) |
@@ -119,7 +127,8 @@ Defaults are the safe choice.
 ## Command search
 
 `Ctrl K`. One field, results below: mail, people, folders, links of the open
-message, actions. 560 wide, centered, no tabs.
+message, actions. 560 wide, centered, no tabs. Folders show once something is
+typed.
 
 ## Lock screen
 
@@ -134,7 +143,7 @@ seconds until the next try. Nothing about the mail is visible.
 | first sync | rows as gray bars, then real rows as they arrive |
 | empty folder | "No mail" |
 | no results | "Nothing found", "Search the server" |
-| offline | pill "Offline", actions queue |
+| offline | "Offline" beside the title of the list, actions queue |
 | sign-in expired | banner on the account, "Sign in again" |
 | certificate changed | account paused, old and new fingerprint |
 | send failed | message stays in Outbox with the reason and "Retry" |
@@ -145,17 +154,17 @@ seconds until the next try. Nothing about the mail is visible.
 
 `C` new mail, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
 `J` `K` next and previous, `Shift J` `Shift K` select more, `Ctrl A` select all,
-`/` search, `Ctrl K` command search, `Ctrl Enter` send, `Ctrl B` bold and
+`/` search, `Ctrl K` command search, `Ctrl B` folders, `Ctrl Enter` send, `Ctrl B` bold and
 `Ctrl I` italic while writing, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
 
 ## Tokens
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| canvas, the panel | `#FFFFFF` | `#121212` |
-| frame | `#F7F7F7` | `#0A0A0A` |
-| hover | `#F7F7F7` | `#1A1A1A` |
-| selected | `#EFEFEF` | `#212121` |
+| canvas, the sheet | `#FFFFFF` | `#171717` |
+| frame, the window | `#F4F4F4` | `#0C0C0C` |
+| hover | `#EDEDED` | `#1F1F1F` |
+| selected | `#E6E6E6` | `#292929` |
 | hairline | `#E6E6E6` | `#262626` |
 | ink | `#1B1B1B` | `#EEEEEE` |
 | ink secondary | `#5F5F5F` | `#9C9C9C` |
@@ -170,21 +179,26 @@ Neutrals are untinted. Blue marks unread, focus, links and the main action only.
 ## Type, shape, space
 
 - Inter, bundled as static files. 400, 500, 600.
-- Lists, sidebar and buttons 13, small text 12, body 14 with 1.6 line height,
-  subject 20/600.
+- Lists, folders and buttons 13, small text 12, body 14 with 1.6 line height,
+  subject 24/600.
 - Space: 4, 8, 12, 16, 24, 32.
-- Rows in the sidebar 28 high, bars 44, title bar 44.
-- Radius: buttons, fields and rows 8, cards and the panel 12, dialogs 16.
-- Buttons are 28 high, 32 below a field of the same width. The main one is filled with the accent, the others have a
-  hairline, icon buttons have nothing until the pointer is over them.
+- Rows in the list 56 high, folders 30, the line for an answer 44, bars 52. The
+  sheet is 8 away from the edge of the window.
+- Radius: buttons, fields and folders 8, mails in the list 10, cards and the
+  sheet 12, dialogs 16.
+- Buttons are 28 high, 32 below a field of the same width. The main one is filled
+  with the accent, the others with gray. Icon buttons have nothing until the
+  pointer is over them.
+- Space separates before a line does. Lines are only in tables, in dialogs and
+  around fields and floating menus.
 - No gradients, no glass, no shadows except on floating menus.
 
 ## Icons and avatars
 
 The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
 drawn on its grid: reply, reply all, forward, send, offline, at, spinner. The mark is
-our own. Avatars are dithered patterns generated from the address. They stand only
-beside the open message and in settings. No initials.
+our own. Avatars are dithered patterns generated from the address. The two
+colors of a pattern are close, so that a full list stays calm. No initials.
 
 ## Motion
 

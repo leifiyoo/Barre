@@ -10,7 +10,7 @@ the look is [Pond](https://github.com/raphaelsalaja/pond) (MIT).
 
 ## Goals
 
-- One quiet window: a gray frame, one white panel, hairlines, few words.
+- One quiet window: gray, with the mail as the only white sheet on it, few words.
 - A newsletter looks the way its sender drew it.
 - The security rules stay: no request when a mail opens, no scripts, and mail is
   only read inside the sandbox.
@@ -78,17 +78,37 @@ draw    page, pictures, -> bitmap, links with their places,
 
 ## Look
 
-- **Frame.** The title bar belongs to us: sidebar button, search, "New mail" and
-  the window buttons. Below it one panel with round corners and a hairline holds
-  folders, list and mail, split by hairlines.
-- **Folders.** The views on top, then one line per account. A click opens its
-  folders. Only the account in use is open. With one account its folders stand
-  there directly.
-- **List.** Two lines per mail: sender and date, subject. No avatar and no
-  preview. Unread is a dot and a darker subject. Compact is one line.
-- **Mail.** Actions in a bar. Reply, reply all and forward below the mail.
-- **Buttons.** 28 high, corners of 8, a hairline instead of a gray fill. The
-  accent is only for the one main action of a page.
+The first version kept the three columns, put them into one panel with hairlines
+and drew its own title bar. The owner turned it down: it looked like before, had
+box after box, and the title bar has to be the normal one of Windows. So the
+layout changed too.
+
+### Approaches
+
+Four layouts were compared as pictures.
+
+1. A: three columns with less in them. Still the old window.
+2. B: rail, list and mail as three sheets. Three boxes side by side.
+3. **C: rail and list on the window, the mail as the only sheet. Picked.** It has
+   the fewest edges, and the mail is what the eye finds first. Pond is built the
+   same way.
+4. D: one column, the mail opens over the list. Quiet, but clearing an inbox
+   means going back after each mail.
+
+### Decisions
+
+- **Title bar.** That of Windows, in the color Windows gives it.
+- **Rail.** Icons for what is used all day: new mail, inbox, flagged, sent,
+  search, settings.
+- **Folders.** They open from the title of the list and close after the choice.
+  All accounts are open in there. Nobody needs the folders on screen all day.
+- **List.** The picture of the sender helps to find a mail faster than a third
+  line of text would. No preview.
+- **Mail.** Archive, delete and a menu above it. One line below it starts the
+  answer and replaces the buttons "Reply" and "Forward". Newsletters do without.
+- **Writing, settings, setup, lock.** The same sheet, without lines between rows.
+- **Buttons.** Gray fill, no outline. The accent is only for the one main action
+  of a page.
 - **Icons.** Those of Pond, 18 by 18 with a line of 1.25. Missing ones (reply,
   reply all, forward, send, offline, at) are drawn on the same grid.
 
