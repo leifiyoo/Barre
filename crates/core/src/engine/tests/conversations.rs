@@ -1,5 +1,6 @@
 use super::*;
 use crate::protocol::Flag;
+use crate::store::tests::messages::new;
 
 fn answer(n: u32, to: u32) -> Vec<u8> {
     format!(
@@ -46,6 +47,38 @@ fn the_open_message_comes_with_its_conversation() {
         rows.iter()
             .all(|row| row.count == 1 && row.others.is_empty())
     );
+}
+
+/// Such as at Gmail, where a folder stands for a label.
+#[test]
+fn a_view_with_messages_in_many_folders_is_complete() {
+    let setup = Setup::new(0);
+    setup.refuse(Some(NetError::Unreachable));
+    let mut store = setup.store();
+    let account = store.accounts().unwrap()[0].id;
+    let labels = ["INBOX", "All", "Starred", "Important", "Family"];
+    let labels = labels.map(|path| barre_net::RemoteFolder {
+        path: path.into(),
+        name: path.into(),
+        role: None,
+    });
+    store.set_folders(account, &labels).unwrap();
+    let mails: Vec<_> = (1..=60)
+        .map(|n| {
+            let mut one = new(n, "starred");
+            one.flags.flagged = true;
+            one
+        })
+        .collect();
+    for place in store.places(account).unwrap() {
+        store.upsert_headers(place.id, &mails).unwrap();
+    }
+    let run = setup.start();
+    run.engine.send(Command::Show(View::Flagged));
+    run.wait("all 60", |event| match event {
+        Event::Rows(View::Flagged, rows) => (rows.len() == 60).then_some(()),
+        _ => None,
+    });
 }
 
 #[test]
