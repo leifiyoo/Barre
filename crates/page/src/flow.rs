@@ -2,7 +2,9 @@
 //! another target.
 
 use blitz_dom::{BaseDocument, CopyStyleGetters, NodeData, NodeId};
+use style::counter_style::CounterStyle;
 use style::properties::ComputedValues;
+use style::values::computed::Length;
 use style::values::computed::Margin;
 use style::values::generics::font::LineHeight;
 use style::values::generics::length::GenericMargin;
@@ -13,6 +15,9 @@ use crate::shown::size_of_text;
 
 /// Lines that stand closer than this lie on top of each other.
 const TIGHTEST: f32 = 0.7;
+/// Headlines set their letters a little closer, by a part of their size. Every letter
+/// is wider than that, so no text moves back.
+const CLOSEST: f32 = -0.05;
 
 /// These win over the mail. Text that only a style sheet adds, or that is written
 /// backwards, would escape the check of the links.
@@ -50,6 +55,20 @@ pub fn straighten(document: &BaseDocument) -> Vec<Fix> {
         ];
         let back = sides.into_iter().filter(|(_, margin)| goes_back(margin));
         fixes.extend(back.map(|(side, _)| (id, side, "0".to_owned())));
+        let text = style.get_inherited_text();
+        let size = Length::new(size_of_text(&style));
+        let least = size.px() * CLOSEST;
+        if text.letter_spacing.0.resolve(size).px() < least {
+            fixes.push((id, "letter-spacing", "0".to_owned()));
+        }
+        if text.word_spacing.resolve(size).px() < least {
+            fixes.push((id, "word-spacing", "0".to_owned()));
+        }
+        // The mark of a list would be text that is in no element.
+        let mark = &style.get_list().list_style_type.0;
+        if matches!(mark, CounterStyle::String(_) | CounterStyle::Symbols { .. }) {
+            fixes.push((id, "list-style-type", "disc".to_owned()));
+        }
         let inside = style.clone_display().inside();
         if !has_words(document, &node.children) {
             continue;

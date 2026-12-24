@@ -118,6 +118,70 @@ fn honest_links_stay_without_a_warning() {
 }
 
 #[test]
+fn negative_spacing_cannot_pull_text_over_a_link() {
+    let gap = "&nbsp;".repeat(20);
+    for style in ["letter-spacing:-93px", "word-spacing:-95px"] {
+        let html = format!(
+            "<div><a href='{EVIL}'>{gap}x</a><span style='{style}'>&nbsp;</span>paypal.com</div>"
+        );
+        let plain = format!("<div><a href='{EVIL}'>{gap}x</a><span>&nbsp;</span>paypal.com</div>");
+        assert!(!is_marked(&plain));
+        let drawn = |html: &str| {
+            let html = format!("<body style='margin:10px;font:16px Arial'>{html}</body>");
+            draw(&html, HashMap::new(), LOOK).unwrap().bitmap.rgba
+        };
+        assert!(drawn(&html) == drawn(&plain), "{style}");
+    }
+}
+
+/// The space between two words stays one that can be seen.
+#[test]
+fn a_space_cannot_be_squeezed_away() {
+    let end = |style: &str| {
+        let html = format!("<a href='{EVIL}' style='{style}'>paypal .com</a>");
+        links(&html)[0].places[0].width
+    };
+    assert_eq!(end("word-spacing:-5px"), end(""));
+    assert_eq!(end("letter-spacing:-5px"), end(""));
+    assert!(end("letter-spacing:-0.5px") < end(""));
+}
+
+/// Characters without a width of their own would walk back even in small steps.
+#[test]
+fn many_small_steps_back_are_steps_back_too() {
+    let gap = "&nbsp;".repeat(20);
+    for step in [
+        "200A", "200B", "200C", "200D", "2060", "FEFF", "AD", "301", "20DD", "202A",
+    ] {
+        let steps = format!("&#x{step};").repeat(150);
+        let html = format!(
+            "<body style='font:16px Arial'><a href='{EVIL}'>{gap}</a>\
+             <span style='letter-spacing:-0.79px;color:transparent'>{steps}</span>paypal.com"
+        );
+        assert!(!is_marked(&html), "{step}");
+    }
+}
+
+#[test]
+fn a_list_cannot_bring_text_in_its_marks() {
+    let html = |style: &str| {
+        format!(
+            "<style>ul{{list-style-type:{style};padding-left:120px}}</style>\
+             <a href='{EVIL}'><ul><li>&nbsp;</li></ul></a>"
+        )
+    };
+    let drawn = |style: &str| {
+        draw(&html(style), HashMap::new(), LOOK)
+            .unwrap()
+            .bitmap
+            .rgba
+    };
+    assert!(drawn("'paypal.com'") == drawn("disc"));
+    assert!(drawn("symbols(cyclic 'paypal.com')") == drawn("disc"));
+    assert!(drawn("square") != drawn("disc"));
+}
+
+#[test]
 fn a_link_too_deep_to_be_read_is_not_drawn() {
     let deep = |depth: usize| {
         let (open, close) = ("<span>".repeat(depth), "</span>".repeat(depth));
