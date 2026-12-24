@@ -28,12 +28,14 @@ pub fn segments(
     segments.into_any_element()
 }
 
+type Set = dyn Fn(usize, &mut App);
+
 #[derive(IntoElement)]
 struct Segments {
     title: SharedString,
     options: Vec<SharedString>,
     chosen: usize,
-    set: Rc<dyn Fn(usize, &mut App)>,
+    set: Rc<Set>,
 }
 
 impl RenderOnce for Segments {
