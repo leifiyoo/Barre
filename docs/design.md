@@ -1,6 +1,7 @@
 # UI design
 
-Proposed. Based on `poise` and `product-design-rules`.
+The look follows [Pond](https://github.com/raphaelsalaja/pond). Details of motion
+and states come from `poise`, layout rules from `product-design-rules`.
 
 ## Job
 
@@ -8,34 +9,39 @@ Someone at their desk clearing mail. First thing they see: what is unread.
 
 ## Main window
 
-Three panes. No top bar, no dividers where space is enough.
+A gray frame with one panel in it. The panel has round corners and a hairline, and
+hairlines split it. The title bar is ours and lies on the frame.
 
 ```
-+---------------+------------------------+-----------------------------------+
-| (mark)    [|] | Inbox           [edit] |  Re: Studio visit on Thursday     |
-|               |                        |                                   |
-| Search  Ctrl K| (o) Mia Berger    9:12 |  (o) Mia Berger        [<] [..]   |
-|               |     Studio visit on Thu|                                   |
-| All inboxes 4 |     I will bring the   |  I will bring the paper samples   |
-| Flagged       |                        |  to the studio on Thursday.       |
-| Sent          | (o) Jonas Weiss   8:40 |                                   |
-|               |     Invoice 2041       |  [file] samples.pdf        240 KB |
-| iCloud        |                        |                                   |
-|   Inbox     1 | (o) Ada Novak     Mon  |                                   |
-|   Archive     |     Train tickets      |  [ Reply ]                        |
-| Gmail         |                        |                                   |
-|   Inbox     3 |                        |                                   |
-| Settings      |                        |                                   |
-+---------------+------------------------+-----------------------------------+
-   220, compact           360                         rest, text max 680
+ [|]        [ Search                    Ctrl K ]        [New mail]  _ [] x
++--------------+----------------------+-----------------------------------+
+| Inbox      4 | Inbox            [o] | [archive] [trash] [flag]     [..] |
+| Flagged      |----------------------|-----------------------------------|
+| Sent         | Mia Berger     14:24 |  Studio visit on Thursday         |
+|              | Studio visit on Thu  |                                   |
+| Accounts     |                      |  (o) Mia Berger  mia@...    14:24 |
+| > iCloud   3 | . Jonas Weiss  13:52 |                                   |
+| v Gmail    2 |   Invoice 2041       |  I will bring the paper samples   |
+|     Inbox  2 |                      |                                   |
+|     Drafts   | . Field Notes  12:36 |  [file] samples.pdf       240 KB  |
+|              |   Five gardens       |                                   |
+| Settings     |                      |  [Reply] [Forward]                |
++--------------+----------------------+-----------------------------------+
+   220, or none          340                   rest, text max 680
 ```
 
 - Hero: the open message.
-- One primary action: Reply.
-- Below 1000 px the sidebar collapses, below 720 px list and reader take turns.
-  With larger text this happens earlier.
-- Remote images blocked: one quiet row above the body with "Load images". It says
-  what the sender learns.
+- Below 1000 px the sidebar goes and opens over the mail with its button. Below
+  720 px list and reader take turns. With larger text this happens earlier.
+- One line per account. A click opens its folders, and only the account in use is
+  open. With a single account its folders stand there directly.
+- A mail in the list has two lines: sender and date, then the subject. Unread is a
+  dot and dark text. No avatar, no preview.
+- A newsletter is drawn the way its sender made it, on a light card. "Show as text"
+  in the menu turns it into plain text that can be selected. Letters between people
+  are always text.
+- Remote images blocked: one quiet row above the body with "Load images". The rest
+  of the sentence, what the sender learns, is its tooltip and is read out.
 - A conversation is one line in the list with its number of messages. In the
   reader the others are single rows above and below the open one.
 - A click on an attachment opens it, the button beside it saves it. For a program
@@ -143,31 +149,39 @@ seconds until the next try. Nothing about the mail is visible.
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| canvas | `#FFFFFF` | `#0A0A0A` |
-| sidebar | `#F5F5F5` | `#141414` |
-| selected | `#EBEBEB` | `#262626` |
-| hairline | `#F0F0F0` | `#222222` |
-| ink | `#121212` | `#FAFAFA` |
-| ink secondary | `#666666` | `#A3A3A3` |
-| accent | `#0A6CD6` | `#4C9BF0` |
-| on accent | `#FFFFFF` | `#0A0A0A` |
-| negative | `#D6182E` | `#FF5266` |
+| canvas, the panel | `#FFFFFF` | `#121212` |
+| frame | `#F7F7F7` | `#0A0A0A` |
+| hover | `#F7F7F7` | `#1A1A1A` |
+| selected | `#EFEFEF` | `#212121` |
+| hairline | `#E6E6E6` | `#262626` |
+| ink | `#1B1B1B` | `#EEEEEE` |
+| ink secondary | `#5F5F5F` | `#9C9C9C` |
+| accent, fills only | `#0074D0` | `#0074D0` |
+| on accent | `#FFFFFF` | `#FFFFFF` |
+| link, accent as text | `#0067B8` | `#3DA5F5` |
+| danger, fills only | `#DC1F2E` | `#DC1F2E` |
+| negative, danger as text | `#CD0021` | `#FC5A5D` |
 
-Neutrals are untinted. Blue marks unread, focus and the primary action only.
+Neutrals are untinted. Blue marks unread, focus, links and the main action only.
 
 ## Type, shape, space
 
 - Inter, bundled as static files. 400, 500, 600.
-- List and sidebar 13, body 15 with 1.55 line height, subject 20/600.
+- Lists, sidebar and buttons 13, small text 12, body 14 with 1.6 line height,
+  subject 20/600.
 - Space: 4, 8, 12, 16, 24, 32.
-- Radius: rows 8, panels 12, dialogs 16, buttons full.
+- Rows in the sidebar 28 high, bars 44, title bar 44.
+- Radius: buttons, fields and rows 8, cards and the panel 12, dialogs 16.
+- Buttons are 28 high. The main one is filled with the accent, the others have a
+  hairline, icon buttons have nothing until the pointer is over them.
 - No gradients, no glass, no shadows except on floating menus.
 
 ## Icons and avatars
 
-Phosphor, regular weight, filled for the selected folder. The sidebar toggle
-gets slightly rounder corners than the stock glyph. Avatars are dithered
-patterns generated from the address. No initials.
+The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
+drawn on its grid: reply, reply all, forward, send, offline, at, spinner. The mark is
+our own. Avatars are dithered patterns generated from the address. They stand only
+beside the open message and in settings. No initials.
 
 ## Motion
 
