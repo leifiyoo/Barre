@@ -146,7 +146,7 @@ pub enum Notice {
     Offline, Online, Sent(Option<Ticket>),
     NotSent { ticket: Ticket, reason: String }, TakenBack(Ticket),
     Saved(Ticket), NotSaved { ticket: Ticket, reason: String }, NotAdded(NotAdded),
-    UnlockFailed { wait: u64 }, CannotUnlock(String),
+    UnlockFailed { wait: u64, checked: bool }, CannotUnlock(String),
     Error(String),
 }
 pub enum NotAdded { Reason(String), Certificate(PinnedCertificate) }

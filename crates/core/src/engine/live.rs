@@ -120,23 +120,24 @@ impl<C: Connect> Live<C> {
     async fn unlock(&self, given: SecretString) -> State<C> {
         let secrets = self.secrets.clone();
         let work = move || lock::unlock(&*secrets, &given, now());
-        let wait = match tokio::task::spawn_blocking(work).await {
+        let (wait, checked) = match tokio::task::spawn_blocking(work).await {
             Ok(Ok(key)) => {
                 // First, or the window would drop what comes next.
                 self.emit(Event::Unlocked);
                 return self.open(Some(key)).await;
             }
-            Ok(Err(UnlockError::Wrong(wait) | UnlockError::TooSoon(wait))) => wait,
+            Ok(Err(UnlockError::Wrong(wait))) => (wait, true),
+            Ok(Err(UnlockError::TooSoon(wait))) => (wait, false),
             Ok(Err(UnlockError::Secret(error))) => {
                 return self.cannot_unlock(&StoreError::from(error).into());
             }
             Err(_) => return self.cannot_unlock(&SyncError::Stopped),
         };
-        self.emit(Event::Notice(Notice::UnlockFailed { wait }));
+        self.emit(Event::Notice(Notice::UnlockFailed { wait, checked }));
         State::Locked
     }
 
-    /// The window holds on to a mail until it hears what became of it.
+    /// The window waits for the answer to these.
     fn turn_down(&self, order: &Command, reason: &str) {
         let reason = reason.to_owned();
         let notice = match order {

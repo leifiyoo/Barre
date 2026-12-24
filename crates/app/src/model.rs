@@ -189,9 +189,13 @@ impl Model {
             | Notice::NotAdded(_)
             | Notice::Saved(_)
             | Notice::NotSaved { .. } => {}
-            Notice::UnlockFailed { wait } => {
+            Notice::UnlockFailed { wait, checked } => {
+                let reason = match checked {
+                    true => "Wrong passphrase.",
+                    false => "Too many wrong ones before. This passphrase was not checked.",
+                };
                 self.unlock_failed = Some(UnlockFailed {
-                    reason: "Wrong passphrase.".into(),
+                    reason: reason.into(),
                     wait,
                 });
             }

@@ -67,7 +67,10 @@ impl World {
                 Some(more) => 1 << more.min(8),
                 None => 0,
             };
-            self.emit(Event::Notice(Notice::UnlockFailed { wait }));
+            self.emit(Event::Notice(Notice::UnlockFailed {
+                wait,
+                checked: true,
+            }));
         }
     }
 }

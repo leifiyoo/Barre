@@ -108,7 +108,7 @@ fn a_passphrase_is_asked_for_at_the_next_start() {
     run.locked();
     run.engine.send(Command::Unlock(secret("wrong")));
     let wait = run.wait("an answer", |event| match event {
-        Event::Notice(Notice::UnlockFailed { wait }) => Some(wait),
+        Event::Notice(Notice::UnlockFailed { wait, .. }) => Some(wait),
         _ => None,
     });
     assert_eq!(wait, 0);
@@ -201,4 +201,30 @@ fn who_forgot_the_passphrase_can_start_over() {
     });
     run.no_accounts();
     assert!(!lock::is_locked(&*setup.secrets).unwrap());
+}
+
+/// "Wrong" would be a lie, and next to it is a button that deletes everything.
+#[test]
+fn a_passphrase_given_too_early_is_not_called_wrong() {
+    let setup = Setup::protected(1);
+    let run = setup.start();
+    run.locked();
+    let answer = || {
+        run.wait("an answer", |event| match event {
+            Event::Notice(Notice::UnlockFailed { wait, checked }) => Some((wait, checked)),
+            _ => None,
+        })
+    };
+    let mut last = (0, true);
+    for _ in 0..7 {
+        assert!(last.1);
+        run.engine.send(Command::Unlock(secret("wrong")));
+        last = answer();
+        if last.0 > 0 {
+            break;
+        }
+    }
+    run.engine.send(Command::Unlock(secret("the right one")));
+    let (wait, checked) = answer();
+    assert!(wait > 0 && !checked);
 }

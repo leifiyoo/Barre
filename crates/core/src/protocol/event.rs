@@ -185,6 +185,8 @@ pub enum Notice {
     NotAdded(NotAdded),
     /// The passphrase was wrong.
     UnlockFailed {
+        /// False if it came too early. It may have been the right one.
+        checked: bool,
         /// Seconds until the next try.
         wait: u64,
     },
