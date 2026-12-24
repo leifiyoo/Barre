@@ -1,6 +1,6 @@
 use barre_core::protocol::{
-    ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, RemoteImages, Settings, TextSize,
-    ThemeChoice, UndoSend,
+    ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, RemoteImages, SenderPictures,
+    Settings, TextSize, ThemeChoice, UndoSend,
 };
 
 /// A setting with a title on the left and its value on the right.
@@ -119,11 +119,11 @@ pub const PRIVACY: &[Row] = &[
         "Always load" => RemoteImages::Always,
         "Never load" => RemoteImages::Never,
     ]),
-    switch!(
-        "Show logos of companies",
-        sender_pictures,
-        "Barre gets them from the site of a checked sender, about once a month."
-    ),
+    pick!("Logos of companies", sender_pictures, "Come from the site of a checked sender, which sees your IP address.", [
+        "Well-known" => SenderPictures::WellKnown,
+        "All" => SenderPictures::All,
+        "Never" => SenderPictures::Never,
+    ]),
     switch!(
         "Remove tracking from links",
         strip_tracking,

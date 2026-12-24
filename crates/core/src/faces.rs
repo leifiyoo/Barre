@@ -1,5 +1,7 @@
 //! Whose site has a picture for a sender.
 
+use std::sync::LazyLock;
+
 use crate::providers::{Provider, domain_of};
 
 /// Mail from here is written by a person, and the sign of the provider would say
@@ -42,8 +44,24 @@ pub fn site_of(address: &str) -> Option<String> {
     if domain.len() > 253 || !domain.chars().all(letters) {
         return None;
     }
+    // Anyone can get a name such as `someone.github.io`, even one for each mail.
+    if psl::suffix(domain.as_bytes())?.typ() == Some(psl::Type::Private) {
+        return None;
+    }
     let site = psl::domain_str(&domain)?;
     (!FOR_PEOPLE.contains(&site)).then(|| site.to_owned())
+}
+
+static WELL_KNOWN: LazyLock<Vec<&str>> = LazyLock::new(|| {
+    include_str!("../data/well-known-sites.txt")
+        .lines()
+        .collect()
+});
+
+/// Sites that so many others point to that nobody gets on the list just to learn
+/// who reads their mail. The others could be made for a single mail.
+pub fn is_well_known(site: &str) -> bool {
+    WELL_KNOWN.binary_search(&site).is_ok()
 }
 
 #[cfg(test)]
@@ -60,6 +78,7 @@ mod tests {
             ("mia@icloud.com", None),
             ("mia@proton.me", None),
             ("mia@co.uk", None),
+            ("mia@shop.github.io", None),
             ("mia@localhost", None),
             ("mia@192.168.0.1/x", None),
             ("mia@shop.example/..", None),
@@ -68,5 +87,20 @@ mod tests {
         ] {
             assert_eq!(site_of(address).as_deref(), site, "{address}");
         }
+    }
+
+    #[test]
+    fn the_list_is_sorted_and_knows_everyday_companies() {
+        assert!(WELL_KNOWN.is_sorted() && WELL_KNOWN.len() > 19_000);
+        for site in [
+            "amazon.de",
+            "apple.com",
+            "dhl.de",
+            "paypal.com",
+            "zalando.de",
+        ] {
+            assert!(is_well_known(site), "{site}");
+        }
+        assert!(!is_well_known("made-for-one-mail.com") && !is_well_known(""));
     }
 }

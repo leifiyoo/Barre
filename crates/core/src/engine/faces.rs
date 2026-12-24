@@ -11,8 +11,8 @@ use tokio::task::JoinSet;
 use super::connect::Connect;
 use super::report::Report;
 use super::run::Core;
-use crate::faces::site_of;
-use crate::protocol::{AccountId, Event};
+use crate::faces::{is_well_known, site_of};
+use crate::protocol::{AccountId, Event, SenderPictures};
 use crate::store::Face;
 use crate::sync::{SyncError, Vault, checks_of, now};
 
@@ -41,7 +41,7 @@ impl<C: Connect> Core<C> {
     pub fn show_face(&mut self, site: String) {
         // The window only knows sites that `site_of` named. This makes sure.
         let is_site = site_of(&format!("x@{site}")).as_deref() == Some(&site);
-        if !self.settings.sender_pictures || !is_site {
+        if !is_site || !self.may_ask(&site) {
             return;
         }
         let (connect, views) = (self.connect.clone(), self.views.clone());
@@ -82,6 +82,19 @@ impl<C: Connect> Core<C> {
                 show(rgba);
             }
         });
+    }
+
+    /// A site that a stranger made for one mail would learn the IP address of
+    /// whoever has it in the list.
+    fn may_ask(&self, site: &str) -> bool {
+        let mut trusted = self.settings.trusted_senders.iter();
+        match self.settings.sender_pictures {
+            SenderPictures::All => true,
+            SenderPictures::Never => false,
+            SenderPictures::WellKnown => {
+                is_well_known(site) || trusted.any(|one| site_of(one).as_deref() == Some(site))
+            }
+        }
     }
 
     /// The user does not want them any more: nothing asks, and nothing is kept.

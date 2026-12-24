@@ -11,8 +11,9 @@ passwords, no usage data.
   IP address and that you opened the mail, and from a newsletter also how large
   your window is. Barre asks first, unless you trust the sender or chose to always
   load them.
-- Barre shows the logos of companies that write to you. It gets them from their own
-  websites, about once a month each, and only for senders that your provider
+- Barre shows the logos of well-known companies that write to you, or of all
+  companies if you choose so. It gets them from their own websites, about once a
+  month each, and only for senders that your provider
   checked. The website sees your IP address, as with any visit, but not that you got
   or opened a mail. You can turn this off under Privacy.
 - With Google or Microsoft sign-in, the tokens stay on your computer and are

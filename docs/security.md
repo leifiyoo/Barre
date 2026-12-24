@@ -33,7 +33,10 @@ Barre connects only to:
   IP address and that this is Barre, nothing else. It may send Barre on to another
   server, at most 3 times and only over HTTPS. GitHub does that for each file.
 - the sites of companies whose mail is in the list, for their logos, unless you
-  turn that off. Only if Gmail or iCloud found that the sender is who it says, and
+  turn that off. By default only sites from a list of the 20,000 most linked ones
+  and of senders you trust, because a stranger could make a site for a single mail
+  to learn your IP address. Only if Gmail or iCloud found that the sender is who
+  it says, and
   never for spam or a person at a mail provider. A site is asked about once a month,
   or once a week if it has no logo. It learns the IP address and that some mail app
   asks, not which mail or address. It may name an icon on another server.

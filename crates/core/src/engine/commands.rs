@@ -3,7 +3,7 @@ use secrecy::SecretString;
 use super::connect::Connect;
 use super::run::Core;
 use crate::lock::{self, Cost};
-use crate::protocol::{AccountId, Command, Event, Role, Settings};
+use crate::protocol::{AccountId, Command, Event, Role, SenderPictures, Settings};
 use crate::store::{StoreError, Target};
 use crate::sync::{Job, SyncError, Vault};
 
@@ -118,7 +118,8 @@ impl<C: Connect> Core<C> {
         }
         let regroup = settings.conversations != self.settings.conversations;
         let pins = settings.pinned_certificates != self.settings.pinned_certificates;
-        let forget = self.settings.sender_pictures && !settings.sender_pictures;
+        let never = SenderPictures::Never;
+        let forget = self.settings.sender_pictures != never && settings.sender_pictures == never;
         self.settings = settings;
         if forget {
             self.forget_faces().await;

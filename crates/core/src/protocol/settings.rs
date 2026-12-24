@@ -26,7 +26,8 @@ pub struct Settings {
     pub sound: bool,
     pub remote_images: RemoteImages,
     /// Get the pictures of companies from their sites.
-    pub sender_pictures: bool,
+    #[serde(rename = "logos")]
+    pub sender_pictures: SenderPictures,
     /// Addresses whose remote images load without asking.
     pub trusted_senders: Vec<String>,
     /// Addresses whose new mail goes to spam.
@@ -55,7 +56,7 @@ impl Default for Settings {
             show_content: false,
             sound: true,
             remote_images: RemoteImages::default(),
-            sender_pictures: true,
+            sender_pictures: SenderPictures::default(),
             trusted_senders: Vec::new(),
             blocked_senders: Vec::new(),
             strip_tracking: true,
@@ -104,6 +105,18 @@ pub enum TextSize {
 /// Height of the rows in the list.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Density {
+/// Whose site is asked for a logo. The sender is always one that the provider
+/// checked.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SenderPictures {
+    /// Large sites and trusted senders. Someone who makes a site for a single mail
+    /// learns nothing.
+    #[default]
+    WellKnown,
+    All,
+    Never,
+}
+
     #[default]
     Comfortable,
     Compact,

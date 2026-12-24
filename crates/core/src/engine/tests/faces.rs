@@ -1,6 +1,7 @@
 //! Pictures of companies.
 
 use super::*;
+use crate::protocol::SenderPictures;
 
 /// `width` pixels per side, as a BMP.
 fn icon(width: u32) -> Vec<u8> {
@@ -30,12 +31,27 @@ impl Setup {
         web.pictures.insert(url.into(), file);
     }
 
+    /// As a user who wants every logo.
+    fn start_for_all(&self) -> Running {
+        let run = self.start();
+        run.choose(SenderPictures::All);
+        run
+    }
+
     fn asked_for(&self) -> Vec<String> {
         self.to.web.lock().unwrap().asked.clone()
     }
 }
 
 impl Running {
+    fn choose(&self, sender_pictures: SenderPictures) {
+        let settings = Settings {
+            sender_pictures,
+            ..Settings::default()
+        };
+        self.engine.send(Command::SetSettings(Box::new(settings)));
+    }
+
     fn face(&self, site: &str) -> usize {
         self.engine.send(Command::Face(site.into()));
         self.wait("a face", |event| match event {
@@ -85,10 +101,10 @@ fn only_a_sender_that_the_provider_checked_is_proven() {
 fn a_site_is_asked_once_and_its_picture_is_kept() {
     let setup = Setup::new(0);
     setup.has("https://shop.example/apple-touch-icon.png", icon(120));
-    let run = setup.start();
+    let run = setup.start_for_all();
     assert_eq!(run.face("shop.example"), 96 * 96 * 4);
     drop(run);
-    let run = setup.start();
+    let run = setup.start_for_all();
     run.face("shop.example");
     assert_eq!(setup.asked_for().len(), 1);
 }
@@ -104,7 +120,7 @@ fn the_start_page_names_the_icon() {
     );
     setup.has("https://shop.example/", page.to_vec());
     setup.has("https://cdn.example/i.png", icon(180));
-    let run = setup.start();
+    let run = setup.start_for_all();
     run.face("shop.example");
     assert_eq!(
         setup.asked_for().last().unwrap(),
@@ -116,7 +132,7 @@ fn the_start_page_names_the_icon() {
 fn some_sites_answer_only_with_www() {
     let setup = Setup::new(0);
     setup.has("https://www.shop.example/apple-touch-icon.png", icon(60));
-    setup.start().face("shop.example");
+    setup.start_for_all().face("shop.example");
 }
 
 #[test]
@@ -133,11 +149,9 @@ fn nobody_is_asked_without_the_setting_or_for_a_strange_name() {
     ] {
         run.engine.send(Command::Face(site.into()));
     }
-    let settings = Settings {
-        sender_pictures: false,
-        ..Settings::default()
-    };
-    run.engine.send(Command::SetSettings(Box::new(settings)));
+    // It could be made for one mail, so not without being told to.
+    run.engine.send(Command::Face("shop.example".into()));
+    run.choose(SenderPictures::Never);
     run.engine.send(Command::Face("shop.example".into()));
     run.engine.send(Command::Find("nothing".into()));
     run.wait("an answer", |event| {
@@ -145,6 +159,22 @@ fn nobody_is_asked_without_the_setting_or_for_a_strange_name() {
     });
     std::thread::sleep(Duration::from_millis(50));
     assert!(setup.asked_for().is_empty());
+}
+
+#[test]
+fn a_well_known_or_trusted_site_is_asked_without_being_told() {
+    let setup = Setup::new(0);
+    for site in ["paypal.com", "shop.example"] {
+        setup.has(&format!("https://{site}/apple-touch-icon.png"), icon(120));
+    }
+    let run = setup.start();
+    run.face("paypal.com");
+    let settings = Settings {
+        trusted_senders: vec!["hello@mail.shop.example".into()],
+        ..Settings::default()
+    };
+    run.engine.send(Command::SetSettings(Box::new(settings)));
+    run.face("shop.example");
 }
 
 /// Asks real sites, so it does not run by itself.

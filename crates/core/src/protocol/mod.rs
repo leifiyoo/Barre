@@ -15,7 +15,7 @@ pub use event::{
 };
 pub use settings::{
     ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, PinnedCertificate, RemoteImages,
-    Settings, TextSize, ThemeChoice, UndoSend,
+    SenderPictures, Settings, TextSize, ThemeChoice, UndoSend,
 };
 
 use async_channel::Receiver;

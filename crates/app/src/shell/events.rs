@@ -75,6 +75,7 @@ impl Shell {
             }
             return cx.refresh_windows();
         }
+        let logos = self.model.read(cx).settings.sender_pictures;
         let settings_changed = matches!(event, Event::Settings(_));
         let rows = matches!(event, Event::Rows(..));
         let locks = matches!(event, Event::Locked);
@@ -157,9 +158,8 @@ impl Shell {
             }
             cx.notify();
         });
-        // After a lock the engine has to answer again, and with the setting off
-        // nothing may stay.
-        if locks || starts_over || !self.model.read(cx).settings.sender_pictures {
+        // After a lock and with another choice the engine has to answer again.
+        if locks || starts_over || logos != self.model.read(cx).settings.sender_pictures {
             Faces::forget(cx);
         }
         if settings_changed {
