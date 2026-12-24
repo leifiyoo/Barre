@@ -16,6 +16,7 @@ use tokio::io::AsyncWriteExt;
 use tokio::time::timeout;
 
 use super::ImapSession;
+use super::shape::at_step;
 use crate::{NetError, UidRange};
 
 /// How much the server may send and how long it may take.
@@ -67,7 +68,8 @@ impl ImapSession {
             self.finish(&tag, each).await
         };
         let done = timeout(limit.time, talk).await;
-        self.end(done.unwrap_or(Err(NetError::Timeout)))
+        let done = done.unwrap_or(Err(NetError::Timeout));
+        self.end(done.map_err(|error| at_step(command, error)))
     }
 
     /// Sends a command in which each part ends with some content. The server gets

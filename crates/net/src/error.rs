@@ -2,6 +2,8 @@ use std::io;
 
 use thiserror::Error;
 
+use crate::imap::of_refused;
+
 /// Why the talk with a server ended. Each message can be shown as it is, and
 /// none holds an address, a password or a part of a mail.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
@@ -29,6 +31,10 @@ pub enum NetError {
     NoToken(String),
     #[error("The mail server sent something that Barre does not understand.")]
     Protocol,
+    /// The same to the user. The text is for the log: the step and the shape of the
+    /// answer, never a word of it.
+    #[error("The mail server sent something that Barre does not understand.")]
+    Odd(String),
     #[error("This message is too large.")]
     TooLarge,
     #[error("The mail server did not answer in time.")]
@@ -49,7 +55,8 @@ impl From<io::Error> for NetError {
             // Set by our own limit on what a server may send.
             io::ErrorKind::FileTooLarge => Self::TooLarge,
             // How `async-imap` reports text that is no IMAP.
-            io::ErrorKind::Other | io::ErrorKind::InvalidData => Self::Protocol,
+            io::ErrorKind::Other => Self::Odd(of_refused(&error.to_string())),
+            io::ErrorKind::InvalidData => Self::Protocol,
             _ => Self::Unreachable,
         }
     }

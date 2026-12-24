@@ -52,6 +52,8 @@ pub fn describe(error: &SyncError) -> String {
     match error {
         SyncError::Net(NetError::Refused(_)) => "The mail server refused.".into(),
         SyncError::Net(NetError::MailboxFull(_)) => "The mailbox is full.".into(),
+        // Our own words and the shape of the answer, never what is in it.
+        SyncError::Net(NetError::Odd(shape)) => format!("{error} ({shape})"),
         SyncError::Store(StoreError::Database(error)) => match error.sqlite_error_code() {
             Some(code) => format!("The mail database reported {code:?}."),
             None => "The mail database reported an error.".into(),

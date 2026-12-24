@@ -7,11 +7,13 @@ mod folders;
 mod idle;
 mod login;
 mod search;
+mod shape;
 mod utf7;
 
 pub(crate) use command::reason;
 pub use login::connect;
 pub(crate) use login::{oauth_answer, plain_answer};
+pub(crate) use shape::of_refused;
 
 use std::time::Duration;
 
@@ -40,6 +42,8 @@ pub struct ImapSession {
     abilities: Abilities,
     /// The open folder.
     folder: FolderState,
+    /// The server said that nothing is in it.
+    empty: bool,
     /// A command did not come to its end. What arrives next belongs to it, so
     /// the connection cannot be used any more.
     broken: bool,

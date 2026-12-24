@@ -45,9 +45,10 @@ async fn uids(session: &mut ImapSession, command: &str) -> Result<Vec<u32>, NetE
             answered |= take_uids(answer, &mut found);
         })
         .await?;
-    if !answered {
-        // An empty folder says so. Silence must not look like one.
-        return Err(NetError::Protocol);
+    if !answered && !session.empty {
+        // Most servers send an empty list for an empty folder. From others, silence
+        // counts only if they said before that nothing is in it.
+        return Err(NetError::Odd("search: no list".into()));
     }
     found.sort_unstable();
     found.dedup();
@@ -164,7 +165,7 @@ pub(super) async fn body_part(
     let whole = index.is_none() && start == 0;
     let fits = index.is_none_or(|index| index == start) && bytes.len() <= length as usize;
     if !whole && !fits {
-        return Err(NetError::Protocol);
+        return Err(NetError::Odd("a message: another part".into()));
     }
     Ok(BodyPart {
         last: whole || bytes.len() < length as usize,

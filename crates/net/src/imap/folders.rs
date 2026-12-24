@@ -28,7 +28,7 @@ pub(super) async fn list(session: &mut ImapSession) -> Result<Vec<RemoteFolder>,
     if !inbox {
         // Every mailbox has one. A list that was cut must not look like a
         // mailbox whose folders were deleted.
-        return Err(NetError::Protocol);
+        return Err(NetError::Odd("folders: no inbox".into()));
     }
     Ok(name(found))
 }
@@ -157,9 +157,11 @@ pub(super) async fn select(session: &mut ImapSession, path: &str) -> Result<Fold
     };
     let command = format!("SELECT {}{changes}", quoted(path)?);
     let mut state = FolderState::default();
+    let mut said = None;
+    session.empty = false;
     session
         .run(&command, Limit::SMALL, &mut |answer| match answer {
-            Response::MailboxData(MailboxDatum::Exists(count)) => state.exists = *count,
+            Response::MailboxData(MailboxDatum::Exists(count)) => said = Some(*count),
             Response::Data { outcome, .. } => match outcome.code {
                 Some(ResponseCode::UidValidity(value)) => state.uid_validity = value,
                 Some(ResponseCode::UidNext(value)) => state.uid_next = value,
@@ -171,7 +173,9 @@ pub(super) async fn select(session: &mut ImapSession, path: &str) -> Result<Fold
         .await?;
     if state.uid_validity == 0 {
         // Without it nobody knows whether a UID still means the same message.
-        return Err(NetError::Protocol);
+        return Err(NetError::Odd("open a folder: no UIDVALIDITY".into()));
     }
+    session.empty = said == Some(0);
+    state.exists = said.unwrap_or_default();
     Ok(state)
 }

@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use barre_mime::{Block, ImageRef, Message, Verdict};
 use barre_net::{LARGEST_PICTURE, StrangerError};
-use tokio::sync::Notify;
+use tokio::sync::{Notify, OwnedSemaphorePermit};
 use tokio::task::JoinSet;
 
 use super::connect::Connect;
@@ -76,8 +76,19 @@ impl<C: Connect> Opening<C> {
         let left = Arc::new(AtomicU64::new(LARGEST_SUM));
         let mut all = JoinSet::new();
         for url in urls {
+            // Both are taken here, so that the first pictures of the mail come first.
+            // Later ones could use up the sum before them.
+            let Ok(turn) = self.fetchers.clone().acquire_owned().await else {
+                break;
+            };
+            // The largest one is taken off before, because others load meanwhile.
+            let less = |left: u64| left.checked_sub(LARGEST_PICTURE);
+            let taken = left.try_update(Ordering::Relaxed, Ordering::Relaxed, less);
+            if taken.is_err() {
+                continue;
+            }
             let (this, left) = (self.clone(), left.clone());
-            all.spawn(async move { this.show_far_picture(url, &left).await });
+            all.spawn(async move { this.show_far_picture(url, turn, &left).await });
         }
         let mut shown = false;
         while let Some(one) = all.join_next().await {
@@ -90,17 +101,15 @@ impl<C: Connect> Opening<C> {
     }
 
     /// False if it stays an empty frame.
-    async fn show_far_picture(&self, url: String, left: &AtomicU64) -> bool {
+    /// `left` is already without the largest size, and gets back what was not used.
+    async fn show_far_picture(
+        &self,
+        url: String,
+        fetching: OwnedSemaphorePermit,
+        left: &AtomicU64,
+    ) -> bool {
         let bytes = {
-            let Ok(_turn) = self.fetchers.acquire().await else {
-                return false;
-            };
-            // The largest one is taken off before, because others load meanwhile.
-            let less = |left: u64| left.checked_sub(LARGEST_PICTURE);
-            let taken = left.try_update(Ordering::Relaxed, Ordering::Relaxed, less);
-            if taken.is_err() {
-                return false;
-            }
+            let _fetching = fetching;
             let picture = self.connect.picture(url.clone()).await;
             let used = match &picture {
                 Ok(bytes) => bytes.len() as u64,
