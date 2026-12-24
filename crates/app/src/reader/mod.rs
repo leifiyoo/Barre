@@ -5,6 +5,7 @@ mod banner;
 mod blocks;
 mod conversation;
 mod header;
+mod leaving;
 mod links;
 mod spans;
 #[cfg(test)]

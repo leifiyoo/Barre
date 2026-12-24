@@ -109,6 +109,7 @@ impl<C: Connect> Opening<C> {
                 .collect(),
             strip_tracking: self.settings.strip_tracking,
         };
+        let checked = !options.trusted_authserv.is_empty();
         let mut read = self.read(options.clone()).await?;
         if read.is_none() {
             let (done, answer) = oneshot::channel();
@@ -136,7 +137,7 @@ impl<C: Connect> Opening<C> {
         let same = is_from(&message, &facts.from_name, &facts.from_address);
         let trusted = same && trusts(&facts.from_address);
         let (pictures, far) = (pictures_in(&message), far_pictures(&message));
-        let at_once = load_at_once(&self.settings, &message, &facts, trusted);
+        let at_once = load_at_once(&self.settings, &message, &facts, trusted, checked);
         self.at_once.store(at_once, Ordering::Relaxed);
         self.emit(Event::Opened(
             id,

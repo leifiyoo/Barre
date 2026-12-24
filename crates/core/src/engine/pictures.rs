@@ -4,7 +4,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use barre_mime::{Block, ImageRef, Message};
+use barre_mime::{Block, ImageRef, Message, Verdict};
 use tokio::sync::Notify;
 use tokio::task::JoinSet;
 
@@ -28,15 +28,20 @@ impl<C: Connect> Core<C> {
     }
 }
 
-/// Whether the pictures come without a click.
+/// Whether the pictures come without a click. `checked` means that the provider
+/// of the account checks senders and Barre can read the result.
 pub(super) fn load_at_once(
     settings: &Settings,
     message: &Message,
     facts: &MessageFacts,
     trusted: bool,
+    checked: bool,
 ) -> bool {
-    // Anybody can write the address of a trusted sender into a mail.
-    let honest = !message.headers.auth.failed() && !facts.spam;
+    let auth = message.headers.auth;
+    let honest = !auth.failed() && !facts.spam;
+    // Anybody can write the address of a trusted sender into a mail. Where the
+    // provider says what it found, it has to have found that the sender is real.
+    let trusted = trusted && (!checked || auth.dmarc == Verdict::Pass);
     honest
         && match settings.remote_images {
             RemoteImages::Always => true,
@@ -117,8 +122,6 @@ impl<C: Connect> Opening<C> {
 
 #[cfg(test)]
 mod tests {
-    use barre_mime::Verdict;
-
     use super::*;
     use crate::protocol::AccountId;
 
@@ -138,15 +141,21 @@ mod tests {
             draft: false,
             spam: false,
         };
-        assert!(load_at_once(&ask, &message, &facts, true));
-        assert!(!load_at_once(&ask, &message, &facts, false));
-        assert!(load_at_once(&always, &message, &facts, false));
-        assert!(!load_at_once(&never, &message, &facts, true));
+        assert!(load_at_once(&ask, &message, &facts, true, false));
+        assert!(!load_at_once(&ask, &message, &facts, false, false));
+        assert!(load_at_once(&always, &message, &facts, false, false));
+        assert!(!load_at_once(&never, &message, &facts, true, false));
+        assert!(!load_at_once(&ask, &message, &facts, true, true));
+        message.headers.auth.dkim = Verdict::Pass;
+        // It may be the signature of another domain.
+        assert!(!load_at_once(&ask, &message, &facts, true, true));
+        message.headers.auth.dmarc = Verdict::Pass;
+        assert!(load_at_once(&ask, &message, &facts, true, true));
         facts.spam = true;
-        assert!(!load_at_once(&always, &message, &facts, true));
+        assert!(!load_at_once(&always, &message, &facts, true, false));
         facts.spam = false;
         message.headers.auth.dmarc = Verdict::Fail;
-        assert!(!load_at_once(&ask, &message, &facts, true));
-        assert!(!load_at_once(&always, &message, &facts, true));
+        assert!(!load_at_once(&ask, &message, &facts, true, false));
+        assert!(!load_at_once(&always, &message, &facts, true, false));
     }
 }

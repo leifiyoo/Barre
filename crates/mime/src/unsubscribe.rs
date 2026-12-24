@@ -21,6 +21,8 @@ pub fn read(list: &[u8], post: Option<&[u8]>) -> Option<Unsubscribe> {
     })
 }
 
+/// It goes out in the name of the user, and is only there to name the list.
+const LONGEST_SUBJECT: usize = 300;
 const ONE_CLICK: &[u8] = b"List-Unsubscribe=One-Click";
 
 fn way(url: &Url, post: bool) -> Option<Unsubscribe> {
@@ -34,16 +36,24 @@ fn way(url: &Url, post: bool) -> Option<Unsubscribe> {
 }
 
 /// A number or a name from the user's own network is none that a list would
-/// use. The browser would open it without a question.
+/// use. Pages are only opened after a question, but nobody knows the address of
+/// their router by heart.
 fn is_on_the_web(url: &Url) -> bool {
-    const LOCAL: [&str; 7] = [
+    const LOCAL: [&str; 13] = [
         "localhost",
+        "localdomain",
         "local",
         "internal",
+        "intranet",
+        "private",
+        "corp",
         "lan",
         "home",
         "arpa",
         "test",
+        // The names of common routers: fritz.box and speedport.ip.
+        "box",
+        "ip",
     ];
     let Some(Host::Domain(host)) = url.host() else {
         return false;
@@ -68,7 +78,9 @@ fn mail(url: &Url) -> Option<Unsubscribe> {
     let subject = pairs.find(|(key, _)| key.eq_ignore_ascii_case("subject"));
     Some(Unsubscribe::Mail {
         to: to.to_owned(),
-        subject: subject.map_or("unsubscribe".into(), |(_, text)| one_line(&text)),
+        subject: subject.map_or("unsubscribe".into(), |(_, text)| {
+            one_line(&text).chars().take(LONGEST_SUBJECT).collect()
+        }),
     })
 }
 
@@ -115,7 +127,10 @@ mod tests {
             b"<https://2130706433/>",
             b"<https://[::1]/>",
             b"<https://router/reboot>",
-            b"<https://fritz.box:8443/>",
+            b"<https://news.example:8443/>",
+            b"<https://fritz.box/>",
+            b"<https://nas.fritz.box/>",
+            b"<https://speedport.ip/>",
             b"<https://printer.LOCAL./>",
             b"<mailto:>",
             b"<mailto:a@b.example%0d%0abcc:x@y.example>",

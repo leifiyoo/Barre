@@ -39,6 +39,11 @@ pub fn link(href: &str, text: &str, strip: bool) -> Option<Link> {
     })
 }
 
+/// A web page that a header names. There is no text that could lie about it.
+pub fn page(url: &str) -> Option<Link> {
+    link(url, "", false)
+}
+
 /// Takes out what only tells the site who clicked. The other parameters stay as
 /// they were written.
 fn strip_tracking(url: &mut Url) {
@@ -68,6 +73,14 @@ const TRACKING: [&str; 10] = [
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_from_a_header_is_judged_like_a_link() {
+        let link = page("https://b\u{430}nk.example/u?utm_a=1").unwrap();
+        assert_eq!(link.warning, Some(LinkWarning::LookAlike));
+        assert!(link.url.ends_with("utm_a=1"));
+        assert_eq!(page("https://news.example/u").unwrap().warning, None);
+    }
     use crate::LinkWarning;
 
     fn warning(href: &str, text: &str) -> Option<LinkWarning> {

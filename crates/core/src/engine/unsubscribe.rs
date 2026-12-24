@@ -84,7 +84,7 @@ fn letter(from: Address, to: String, subject: String) -> Outgoing {
         draft: Draft {
             from,
             to: vec![to],
-            text: subject.clone(),
+            text: "Please take this address off the list.".into(),
             subject,
             ..Draft::default()
         },
