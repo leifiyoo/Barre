@@ -6,7 +6,7 @@ use gpui_component::{Icon, h_flex};
 use super::ReaderPane;
 use crate::states::notice;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::pill_button;
+use crate::ui::plain_button;
 
 const FORGED: &str = "This message may not come from the address it shows.";
 const FROM_FILE: &str =
@@ -52,7 +52,7 @@ impl ReaderPane {
                 .py_1p5()
                 .gap_2()
                 .rounded(px(12.0))
-                .bg(look.sidebar)
+                .bg(look.hover)
                 .text_size(look.text())
         };
         let mut rows = Vec::new();
@@ -91,7 +91,7 @@ impl ReaderPane {
             .and_then(|id| Some((id, model.failures.get(&id)?)));
         if let Some((id, reason)) = failed {
             let retry =
-                pill_button("retry", "Retry").on_click(cx.listener(move |this, _, _, cx| {
+                plain_button("retry", "Retry").on_click(cx.listener(move |this, _, _, cx| {
                     this.model.update(cx, |model, cx| {
                         model.retry(id);
                         cx.notify();
@@ -114,7 +114,7 @@ impl ReaderPane {
                     )
                     .child(div().flex_1().min_w(look.size(140.0)).child(BLOCKED))
                     .child(
-                        pill_button("load-images", "Load images")
+                        plain_button("load-images", "Load images")
                             .on_click(cx.listener(|this, _, _, cx| this.load_images(cx))),
                     )
                     .into_any_element(),

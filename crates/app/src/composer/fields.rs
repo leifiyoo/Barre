@@ -154,7 +154,7 @@ impl Render for Composer {
             .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| {
                 this.attach(paths.paths().to_vec(), cx);
             }))
-            .drag_over::<ExternalPaths>(move |pane, _, _, _| pane.bg(look.sidebar))
+            .drag_over::<ExternalPaths>(move |pane, _, _, _| pane.bg(look.hover))
             .size_full()
             .items_center()
             .child(

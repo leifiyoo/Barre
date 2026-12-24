@@ -98,7 +98,7 @@ impl Composer {
                     .pr_1p5()
                     .gap_2()
                     .rounded(px(12.0))
-                    .bg(look.sidebar)
+                    .bg(look.hover)
                     .child(
                         Icon::new(IconName::File)
                             .size(look.size(16.0))

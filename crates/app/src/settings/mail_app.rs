@@ -5,14 +5,14 @@ use gpui::{AnyElement, App, AppContext, Entity, IntoElement};
 
 use super::page;
 use crate::model::Model;
-use crate::ui::pill_button;
+use crate::ui::plain_button;
 
 /// The page of Windows where the user chooses. No app may choose for them.
 const CHOICES: &str = "ms-settings:defaultapps?registeredAppUser=Barre";
 
 pub fn row(model: &Entity<Model>, cx: &App) -> AnyElement {
     let model = model.clone();
-    let choose = pill_button("mail-app", "Choose in Windows").on_click(move |_, _, cx| {
+    let choose = plain_button("mail-app", "Choose in Windows").on_click(move |_, _, cx| {
         let real = model.read(cx).real;
         let model = model.downgrade();
         let done = cx.background_spawn(async move {

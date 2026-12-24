@@ -65,7 +65,7 @@ pub fn row(
         .child(
             div()
                 .flex_none()
-                .text_size(look.size(12.0))
+                .text_size(look.text_small())
                 .text_color(look.ink_secondary)
                 .child(date),
         );
@@ -76,7 +76,7 @@ pub fn row(
             line.child(
                 div()
                     .flex_none()
-                    .text_size(look.size(12.0))
+                    .text_size(look.text_small())
                     .text_color(look.ink_secondary)
                     .child(row.count.to_string()),
             )
@@ -134,7 +134,7 @@ pub fn row(
             if selected {
                 row.bg(look.selected)
             } else {
-                row.hover(|row| row.bg(look.hover()))
+                row.hover(|row| row.bg(look.hover))
             }
         })
 }

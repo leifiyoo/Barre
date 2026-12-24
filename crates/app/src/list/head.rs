@@ -64,7 +64,7 @@ impl ListPane {
                             .py_0p5()
                             .rounded_full()
                             .bg(look.selected)
-                            .text_size(look.size(12.0))
+                            .text_size(look.text_small())
                             .child(Icon::new(IconName::Offline).size(look.size(13.0)))
                             .child("Offline"),
                     )

@@ -129,7 +129,7 @@ impl SettingsPane {
                 .when(active, |row| {
                     row.bg(look.selected).font_weight(FontWeight::MEDIUM)
                 })
-                .when(!active, |row| row.hover(|row| row.bg(look.hover())))
+                .when(!active, |row| row.hover(|row| row.bg(look.hover)))
                 .child(Icon::new(icon).size(look.size(16.0)))
                 .when(!narrow, |row| row.child(name))
                 .on_click(cx.listener(move |this, _, _, cx| this.show(section, cx)))
@@ -144,7 +144,7 @@ impl SettingsPane {
             })
             .p_2()
             .gap_3()
-            .bg(look.sidebar)
+            .bg(look.hover)
             .child(
                 h_flex()
                     .gap_1()

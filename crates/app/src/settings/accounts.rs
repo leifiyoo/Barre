@@ -11,7 +11,7 @@ use super::page::{picker, quiet, row};
 use crate::composer::{not_an_address, parse_recipients};
 use crate::model::Model;
 use crate::theme::ActiveLook;
-use crate::ui::pill_button;
+use crate::ui::plain_button;
 
 const KEEP: [(&str, KeepOffline); 3] = [
     ("1 month", KeepOffline::Month),
@@ -183,13 +183,13 @@ impl Render for AccountForm {
                 h_flex()
                     .pt_8()
                     .gap_2()
-                    .child(pill_button("sign-out", "Sign out").on_click(cx.listener(
+                    .child(plain_button("sign-out", "Sign out").on_click(cx.listener(
                         |this, _, _, cx| {
                             this.model.read(cx).send(Command::SignOut(this.id));
                         },
                     )))
                     .child(
-                        pill_button("remove-account", "Remove account")
+                        plain_button("remove-account", "Remove account")
                             .text_color(look.negative)
                             .rounded(px(999.0))
                             .on_click(cx.listener(move |this, _, window, cx| {

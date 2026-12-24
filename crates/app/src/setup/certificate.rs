@@ -30,7 +30,7 @@ pub fn ask(
             .description(
                 v_flex().gap_3().text_size(look.text()).child(text).child(
                     div()
-                        .text_size(look.size(12.0))
+                        .text_size(look.text_small())
                         .text_color(look.ink_secondary)
                         .child(fingerprint(&pin.sha256)),
                 ),

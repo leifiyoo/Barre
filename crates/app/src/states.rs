@@ -13,7 +13,7 @@ use crate::list::one_line;
 use crate::model::Model;
 use crate::settings::fingerprint;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::pill_button;
+use crate::ui::plain_button;
 
 /// The sentence for the banner. `None` if all is well.
 fn trouble(account: &Account) -> Option<String> {
@@ -44,7 +44,7 @@ pub fn notice(text: impl Into<SharedString>, cx: &App) -> gpui::Stateful<Div> {
         .py_1p5()
         .gap_2()
         .rounded(px(12.0))
-        .bg(look.sidebar)
+        .bg(look.hover)
         .text_size(look.text())
         .child(
             Icon::new(IconName::Warning)
@@ -71,7 +71,7 @@ pub fn banners(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
         let button = match &account.state {
             AccountState::SignInExpired => {
                 let id = account.id;
-                Some(pill_button("sign-in-again", "Sign in again").on_click(
+                Some(plain_button("sign-in-again", "Sign in again").on_click(
                     move |_, window, cx| {
                         window.dispatch_action(Box::new(SignInAgain { account: id.0 }), cx);
                     },
@@ -81,7 +81,7 @@ pub fn banners(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
                 let (model, account) = (model.clone(), account.clone());
                 let (host, old, new) = (host.clone(), *old, *new);
                 Some(
-                    pill_button("compare", "Compare").on_click(move |_, window, cx| {
+                    plain_button("compare", "Compare").on_click(move |_, window, cx| {
                         compare(&model, &account, &host, [old, new], window, cx);
                     }),
                 )
@@ -92,7 +92,7 @@ pub fn banners(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
     }
     if !data.failures.is_empty() && data.view != View::Outbox {
         let model = model.clone();
-        let button = pill_button("show-outbox", "Show").on_click(move |_, _, cx| {
+        let button = plain_button("show-outbox", "Show").on_click(move |_, _, cx| {
             model.update(cx, |model, cx| {
                 model.show(View::Outbox);
                 cx.notify();
@@ -128,7 +128,7 @@ fn compare(
         let part = |title: &'static str, sha256: &[u8; 32]| {
             v_flex().gap_1().child(title).child(
                 div()
-                    .text_size(look.size(12.0))
+                    .text_size(look.text_small())
                     .text_color(look.ink_secondary)
                     .child(fingerprint(sha256)),
             )

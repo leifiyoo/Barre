@@ -85,7 +85,7 @@ impl ReaderPane {
                 false => format!("Open {name}, {detail}"),
             })
             .cursor_pointer()
-            .hover(|row| row.bg(look.hover()))
+            .hover(|row| row.bg(look.hover))
             .on_click(cx.listener(move |this, _, window, cx| {
                 if risky {
                     this.save(id, &opened, window, cx);
@@ -100,7 +100,7 @@ impl ReaderPane {
             .pr_1p5()
             .gap_2()
             .rounded(px(12.0))
-            .bg(look.sidebar)
+            .bg(look.hover)
             .text_size(look.text())
             .child(
                 Icon::new(icon)

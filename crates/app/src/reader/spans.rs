@@ -51,7 +51,7 @@ fn style(span: &Span, look: &Look) -> HighlightStyle {
     HighlightStyle {
         font_weight: span.bold.then_some(FontWeight::SEMIBOLD),
         font_style: span.italic.then_some(FontStyle::Italic),
-        color: linked.then_some(look.accent),
+        color: linked.then_some(look.link),
         background_color: span.code.then_some(look.selected),
         underline: span.underline.then_some(UnderlineStyle {
             thickness: px(1.0),

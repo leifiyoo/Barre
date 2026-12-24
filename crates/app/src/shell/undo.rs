@@ -8,7 +8,7 @@ use super::Shell;
 use crate::keys;
 use crate::motion;
 use crate::theme::ActiveLook;
-use crate::ui::pill_button;
+use crate::ui::plain_button;
 
 impl Shell {
     /// Undo is offered for as long as a sent message waits.
@@ -57,7 +57,7 @@ impl Shell {
                         .text_color(look.canvas)
                         .text_size(look.text())
                         .child(div().child(what))
-                        .child(pill_button("undo", "Undo").on_click(|_, window, cx| {
+                        .child(plain_button("undo", "Undo").on_click(|_, window, cx| {
                             window.dispatch_action(Box::new(keys::Undo), cx);
                         })),
                     "undo-pill-opens",

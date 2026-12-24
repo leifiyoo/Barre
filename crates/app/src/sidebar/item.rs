@@ -74,7 +74,7 @@ pub fn entry(
         .text_size(look.text())
         .suffix(move |_, _| {
             div()
-                .text_size(look.size(12.0))
+                .text_size(look.text_small())
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(look.ink_secondary)
                 .children(count.clone())

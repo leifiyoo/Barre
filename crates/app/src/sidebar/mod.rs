@@ -70,12 +70,12 @@ fn header(collapsed: bool, _: &mut Window, cx: &mut App) -> impl IntoElement {
         .rounded(px(8.0))
         .text_size(look.text())
         .text_color(look.ink_secondary)
-        .hover(|row| row.bg(look.hover()))
+        .hover(|row| row.bg(look.hover))
         .when(collapsed, |row| row.justify_center())
         .child(Icon::new(IconName::Search).size(look.size(16.0)))
         .when(!collapsed, |row| {
             row.child(div().flex_1().child("Search"))
-                .child(div().text_size(look.size(12.0)).child("Ctrl K"))
+                .child(div().text_size(look.text_small()).child("Ctrl K"))
         })
         .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::SearchAll), cx));
     let top = if collapsed {
@@ -121,7 +121,7 @@ fn footer_row(
         .gap_2()
         .rounded(px(8.0))
         .text_size(look.text())
-        .hover(|row| row.bg(look.hover()))
+        .hover(|row| row.bg(look.hover))
         .when(collapsed, |row| row.justify_center())
         .child(Icon::new(icon).size(look.size(16.0)))
         .when(!collapsed, |row| row.child(text))

@@ -8,7 +8,7 @@ use super::{page, rows};
 use crate::keys;
 use crate::model::Model;
 use crate::theme::ActiveLook;
-use crate::ui::pill_button;
+use crate::ui::plain_button;
 use crate::updates::Update;
 
 pub fn part(model: &Entity<Model>, cx: &App) -> AnyElement {
@@ -39,7 +39,7 @@ pub fn part(model: &Entity<Model>, cx: &App) -> AnyElement {
 
 fn install(update: &Update) -> Button {
     let busy = matches!(update, Update::Installing(_));
-    pill_button("install-update", "Install and restart")
+    plain_button("install-update", "Install and restart")
         .loading(busy)
         .disabled(busy)
         .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::InstallUpdate), cx))

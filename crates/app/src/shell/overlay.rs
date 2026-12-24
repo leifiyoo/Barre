@@ -110,7 +110,7 @@ impl Shell {
             .pr_1p5()
             .py_1p5()
             .rounded(look.size(16.0))
-            .bg(look.sidebar)
+            .bg(look.hover)
             .text_size(look.text())
             .text_color(match failed {
                 true => look.negative,

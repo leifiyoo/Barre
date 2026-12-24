@@ -117,7 +117,7 @@ impl ReaderPane {
                     .w_full()
                     .p_3()
                     .rounded(px(12.0))
-                    .bg(look.sidebar)
+                    .bg(look.hover)
                     .font_family(cx.theme().mono_font_family.clone())
                     .text_size(look.text())
                     .child(SelectableText::new(("text", order), text.clone()).document_order(order))
@@ -196,7 +196,7 @@ impl ReaderPane {
         }
         let frame = frame.debug_selector(|| "picture-placeholder".into());
         frame
-            .bg(look.sidebar)
+            .bg(look.hover)
             .p_4()
             .child(
                 h_flex()
