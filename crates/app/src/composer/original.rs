@@ -8,30 +8,22 @@ use gpui_component::{Icon, Sizable, h_flex};
 use super::Composer;
 use crate::theme::{ActiveLook, IconName};
 
-/// Splits what was written from the original message below it. Both together are
-/// the text again. Anything written below or between the quoted lines stays with the
-/// text, because it must be seen.
-pub(super) fn split(text: &str) -> (&str, &str) {
-    let forwarded = text.match_indices("\n\nForwarded message\nFrom: ").next();
-    let answered = text.match_indices("\n\nOn ").find(|(at, _)| {
-        let rest = text.get(at + 2..).unwrap_or_default();
-        let mut lines = rest.lines();
-        lines.next().is_some_and(|line| line.ends_with(" wrote:"))
-            && lines.next().is_some_and(|line| line.starts_with('>'))
-            && lines.all(|line| line.starts_with('>'))
-    });
-    let at = match (forwarded, answered) {
-        (Some((one, _)), Some((other, _))) => one.min(other),
-        (Some((at, _)), None) | (None, Some((at, _))) => at,
-        (None, None) => text.len(),
-    };
-    text.split_at_checked(at).unwrap_or((text, ""))
+/// Takes the original from the end of the text. Only what Barre put there itself is
+/// left out: a link can bring text that looks like an original, and nobody may send
+/// that without seeing it.
+pub(super) fn split<'a>(text: &'a str, original: &str) -> Option<&'a str> {
+    text.strip_suffix(original).filter(|_| !original.is_empty())
 }
 
 impl Composer {
+    #[cfg(test)]
+    pub fn shown_text(&self, cx: &App) -> String {
+        self.text.read(cx).value().to_string()
+    }
+
     /// All that will be sent.
     pub(super) fn whole_text(&self, cx: &App) -> String {
-        format!("{}{}", self.text.read(cx).value(), self.original)
+        format!("{}{}", self.text.read(cx).value(), self.start.original)
     }
 
     /// The original can be changed like everything else once it is shown.
@@ -39,7 +31,7 @@ impl Composer {
         &self,
         cx: &mut Context<Self>,
     ) -> Option<impl IntoElement + use<>> {
-        if self.original.is_empty() {
+        if self.start.original.is_empty() {
             return None;
         }
         let look = *cx.look();
@@ -65,7 +57,7 @@ impl Composer {
 
     fn show_original(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let text = self.whole_text(cx);
-        self.original.clear();
+        self.start.original.clear();
         self.text.update(cx, |field, cx| {
             field.set_value(text, window, cx);
             field.focus(window, cx);
@@ -85,23 +77,11 @@ mod tests {
     use crate::shell::tests::open;
 
     #[test]
-    fn only_an_original_at_the_end_is_split_off() {
-        for (text, original) in [
-            (
-                "Yes\n\nRobin",
-                "\n\nOn Monday, Mia wrote:\n> Hi\n>\n>> On x wrote:",
-            ),
-            (
-                "",
-                "\n\nForwarded message\nFrom: a@x.com\nDate: x\n\nHi\n\nOn x, y wrote:\n> z",
-            ),
-            ("See below.\n\nOn Monday, Mia wrote:\n> Hi\nNo.\n> Bye", ""),
-            ("On my way.\n\nOn Monday we meet.", ""),
-            ("Grüße", ""),
-        ] {
-            let whole = format!("{text}{original}");
-            assert_eq!(split(&whole), (text, original));
-        }
+    fn only_a_known_original_at_the_end_is_left_out() {
+        let text = "Yes\n\nOn Monday, Mia wrote:\n> Hi";
+        assert_eq!(split(text, "\n\nOn Monday, Mia wrote:\n> Hi"), Some("Yes"));
+        assert_eq!(split(text, ""), None);
+        assert_eq!(split(text, "\n\nAnother"), None);
     }
 
     #[gpui::test]

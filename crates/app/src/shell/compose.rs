@@ -217,6 +217,10 @@ impl Shell {
             all: model.own_addresses(),
         };
         let mut mail = start(kind, id, &opened, &me, &date);
+        let original = match kind {
+            Kind::Edit => String::new(),
+            _ => mail.draft.text.clone(),
+        };
         let signature = model
             .account_of(&mail.draft.from.email)
             .map(|account| account.signature.trim().to_owned())
@@ -231,6 +235,7 @@ impl Shell {
         let start = Start {
             mail,
             kept,
+            original,
             unsaved: false,
             refused: false,
         };

@@ -59,6 +59,9 @@ pub struct Start {
     pub mail: Outgoing,
     /// The attachments that `mail.parts` points to, to show them.
     pub kept: Vec<Attachment>,
+    /// The end of the text, if Barre put the answered message there. It is not
+    /// shown until the user asks. Never taken from a link or a stored draft.
+    pub original: String,
     /// The drafts do not have all of it yet, though it was not changed since.
     pub unsaved: bool,
     /// Open again because it could not be saved. If the user closes it like that,
@@ -76,8 +79,6 @@ pub struct Composer {
     bcc: Entity<InputState>,
     subject: Entity<InputState>,
     text: Entity<TextareaState>,
-    /// The message that is answered, until the user wants to see it.
-    original: String,
     /// Shown as a card below the message that is answered.
     small: bool,
     /// Shows Cc and Bcc.
@@ -132,8 +133,13 @@ impl Composer {
         to.update(cx, |to, cx| {
             to.set_placeholder("Name or address", window, cx);
         });
-        let (written, original) = original::split(&draft.text);
-        let (written, original) = (written.to_owned(), original.to_owned());
+        let written = match original::split(&draft.text, &start.original) {
+            Some(written) => written.to_owned(),
+            None => {
+                start.original.clear();
+                start.mail.draft.text.clone()
+            }
+        };
         let text = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder("Write your mail")
@@ -184,7 +190,6 @@ impl Composer {
             bcc,
             subject,
             text,
-            original,
             small: false,
             copies: !draft.cc.is_empty() || !draft.bcc.is_empty(),
             typing: None,
