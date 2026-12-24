@@ -15,6 +15,8 @@ use crate::{Look, NARROWEST, PageError, WIDEST, clamp, draw};
 const MARK_WITHIN: usize = 1024;
 /// Four such pages fit into the memory of the window for one 4K picture.
 const MOST_PIXELS: f32 = 8_000_000.0;
+/// No graphics card takes a longer picture.
+const LONGEST_SIDE: f32 = 16_384.0;
 /// Enough to see what a text file is. The rest is for an editor.
 const MOST_LINES: usize = 200;
 const MOST_TEXT: usize = 32 * 1024;
@@ -77,8 +79,7 @@ fn pdf(file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, PageError> {
 fn scale(width: f32, height: f32, look: Look) -> Option<f32> {
     let room = clamp(look.width, NARROWEST, WIDEST) * clamp(look.scale, 1.0, 4.0);
     let scale = (room / width).min((MOST_PIXELS / (width * height)).sqrt());
-    // The renderer counts in 16 bits.
-    let scale = scale.min(f32::from(u16::MAX) / width.max(height));
+    let scale = scale.min(LONGEST_SIDE / width.max(height));
     (width.min(height) * scale >= 1.0).then_some(scale)
 }
 
@@ -178,7 +179,7 @@ mod tests {
         let huge = scale(14_400.0, 14_400.0, look).unwrap();
         assert!(14_400.0 * huge <= 1_265.0);
         let long = scale(100.0, 1_000_000.0, look).unwrap();
-        assert!(1_000_000.0 * long <= 65_535.0);
+        assert!(1_000_000.0 * long <= 16_385.0);
         assert_eq!(scale(1.0, 1e9, look), None);
     }
 }

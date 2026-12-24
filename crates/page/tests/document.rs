@@ -56,6 +56,14 @@ fn a_page_of_an_absurd_size_is_small_or_refused() {
     }
 }
 
+/// The renderer panics on a longer one, and no graphics card takes it.
+#[test]
+fn a_long_thin_page_is_drawn_smaller() {
+    let look = Look { scale: 2.0, ..LOOK };
+    let sheet = document(pdf("10 10000", &["0 0 9 9 re f"]), 0, look).unwrap();
+    assert!((16_000..=16_384).contains(&sheet.bitmap.height));
+}
+
 #[test]
 fn a_damaged_pdf_is_an_error() {
     let whole = pdf("300 400", &["0 0 9 9 re f"]);
