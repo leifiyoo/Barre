@@ -1,4 +1,4 @@
-use url::Url;
+use url::{Host, Url};
 
 use crate::Unsubscribe;
 use crate::text::one_line;
@@ -26,11 +26,34 @@ const ONE_CLICK: &[u8] = b"List-Unsubscribe=One-Click";
 fn way(url: &Url, post: bool) -> Option<Unsubscribe> {
     match url.scheme() {
         "mailto" => mail(url),
-        "https" | "http" if !url.username().is_empty() || url.password().is_some() => None,
+        "https" if !is_on_the_web(url) => None,
         "https" if post => Some(Unsubscribe::OneClick(url.to_string())),
-        "https" | "http" => Some(Unsubscribe::Page(url.to_string())),
+        "https" => Some(Unsubscribe::Page(url.to_string())),
         _ => None,
     }
+}
+
+/// A number or a name from the user's own network is none that a list would
+/// use. The browser would open it without a question.
+fn is_on_the_web(url: &Url) -> bool {
+    const LOCAL: [&str; 7] = [
+        "localhost",
+        "local",
+        "internal",
+        "lan",
+        "home",
+        "arpa",
+        "test",
+    ];
+    let Some(Host::Domain(host)) = url.host() else {
+        return false;
+    };
+    let host = host.trim_end_matches('.');
+    let last = host.rsplit_once('.').map(|(_, last)| last);
+    last.is_some_and(|last| !LOCAL.contains(&last))
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.port().is_none()
 }
 
 fn mail(url: &Url) -> Option<Unsubscribe> {
@@ -78,13 +101,6 @@ mod tests {
     }
 
     #[test]
-    fn a_click_is_only_sent_encrypted() {
-        let plain = b"<http://news.example/u>";
-        let page = Some(Unsubscribe::Page("http://news.example/u".into()));
-        assert_eq!(read(plain, POST), page);
-    }
-
-    #[test]
     fn other_addresses_are_no_way_out() {
         for bad in [
             &b""[..],
@@ -94,6 +110,13 @@ mod tests {
             b"<javascript:alert(1)>",
             b"<file:///c:/run.exe>",
             b"<https://user@news.example/>",
+            b"<http://news.example/u>",
+            b"<https://192.168.178.1/reboot>",
+            b"<https://2130706433/>",
+            b"<https://[::1]/>",
+            b"<https://router/reboot>",
+            b"<https://fritz.box:8443/>",
+            b"<https://printer.LOCAL./>",
             b"<mailto:>",
             b"<mailto:a@b.example%0d%0abcc:x@y.example>",
             b"<mailto:a@b.example,c@d.example>",
