@@ -5,6 +5,7 @@ mod bits;
 mod gradient;
 mod host;
 mod keyboard;
+mod scene;
 mod segments;
 
 pub use avatar::{Faces, avatar};
@@ -13,4 +14,5 @@ pub use bits::{
 };
 pub use host::short_host;
 pub use keyboard::by_keyboard;
+pub use scene::{Scene, scene};
 pub use segments::segments;

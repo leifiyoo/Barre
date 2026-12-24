@@ -96,6 +96,26 @@ icons! {
 
 const FOLDER: &str = "barre/";
 
+macro_rules! scenes {
+    ($($name:literal),*) => {
+        const SCENES: &[(&str, &[u8])] = &[
+            $((
+                concat!("scene/", $name, ".svg"),
+                include_bytes!(concat!("../../assets/scenes/", $name, ".svg")),
+            )),*
+        ];
+    };
+}
+
+// The layers of the pictures in `ui/scene.rs`. They are ours.
+scenes!(
+    "envelope-back",
+    "envelope-front",
+    "flag",
+    "lens",
+    "lens-glass"
+);
+
 impl IconNamed for IconName {
     fn path(self) -> SharedString {
         format!("{FOLDER}{}.svg", self.file()).into()
@@ -147,6 +167,9 @@ impl Assets {
 
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> gpui::Result<Option<Cow<'static, [u8]>>> {
+        if let Some((_, bytes)) = SCENES.iter().find(|(name, _)| *name == path) {
+            return Ok(Some(Cow::Borrowed(*bytes)));
+        }
         Ok(Self::find(path).map(|icon| Cow::Borrowed(icon.bytes())))
     }
 
