@@ -1,11 +1,12 @@
 //! What each step shows.
 
+use barre_core::providers::Provider;
 use gpui::{AnyElement, AppContext, Context, IntoElement, Styled, px};
 use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::input::Input;
 use gpui_component::{Icon, Sizable};
 
-use super::provider::Provider;
+use super::provider::browser_sign_in;
 use super::servers::ServerForm;
 use super::{Setup, Step};
 use crate::reader::open_link;
@@ -55,7 +56,7 @@ impl Setup {
     }
 
     fn sign_in_step(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let label = match self.provider.browser_sign_in() {
+        let label = match browser_sign_in(self.provider) {
             Some(label) if !self.with_password => label,
             _ => "Sign in",
         };

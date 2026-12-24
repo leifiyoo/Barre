@@ -11,6 +11,7 @@ use super::connect::Connect;
 use super::run::Core;
 use crate::log;
 use crate::protocol::{AccountId, Event, MessageId, Notice, Opened, Settings};
+use crate::providers::trusted_authserv;
 use crate::store::{BodyState, People};
 use crate::sync::{Job, SyncError, Vault};
 
@@ -88,7 +89,10 @@ impl Opening {
         };
         let options = ParseOptions {
             trusted_authserv: servers
-                .map_or_else(Vec::new, |servers| trusted_authserv(&servers.imap.host)),
+                .iter()
+                .flat_map(|servers| trusted_authserv(&servers.imap.host))
+                .map(ToString::to_string)
+                .collect(),
             strip_tracking: self.settings.strip_tracking,
         };
         let mut read = self.read(options.clone()).await?;
@@ -230,25 +234,6 @@ fn collect(blocks: &[Block], parts: &mut Vec<u32>) {
             _ => {}
         }
     }
-}
-
-/// The names under which these providers sign their findings about a mail. For
-/// others nothing is trusted, because the sender could have written it.
-fn trusted_authserv(host: &str) -> Vec<String> {
-    let host = host.to_ascii_lowercase();
-    let is_at = |name: &str| host == name || host.ends_with(&format!(".{name}"));
-    let names: &[&str] = if is_at("gmail.com") {
-        &["mx.google.com"]
-    } else if is_at("mail.me.com") {
-        &[
-            "dmarc.icloud.com",
-            "dkim-verifier.icloud.com",
-            "spf.icloud.com",
-        ]
-    } else {
-        &[]
-    };
-    names.iter().map(ToString::to_string).collect()
 }
 
 #[cfg(test)]

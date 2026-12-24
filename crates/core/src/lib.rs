@@ -3,6 +3,7 @@
 pub mod engine;
 pub mod log;
 pub mod protocol;
+pub mod providers;
 pub mod sandbox;
 pub mod secrets;
 pub mod store;

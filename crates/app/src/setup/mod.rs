@@ -7,6 +7,7 @@ mod steps;
 mod tests;
 
 use barre_core::protocol::{AccountId, AccountState, Command, NewAccount, NewLogin, Servers};
+use barre_core::providers::Provider;
 use barre_core::secrecy::SecretString;
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -22,7 +23,7 @@ use crate::model::Model;
 use crate::settings::change;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::icon_button;
-use provider::Provider;
+use provider::browser_sign_in;
 use servers::ServerForm;
 
 enum Step {
@@ -159,7 +160,7 @@ impl Setup {
     }
 
     fn asks_password(&self) -> bool {
-        self.with_password || self.provider.browser_sign_in().is_none()
+        self.with_password || browser_sign_in(self.provider).is_none()
     }
 
     fn with_password(&mut self, cx: &mut Context<Self>) {

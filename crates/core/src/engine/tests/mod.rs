@@ -121,6 +121,7 @@ impl Setup {
             host: "mail.example.com".into(),
             port: 993,
             start_tls: false,
+            user: None,
         };
         let new = NewStoredAccount {
             address: "me@example.com".into(),

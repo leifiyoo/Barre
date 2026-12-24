@@ -107,4 +107,7 @@ pub struct ServerAddress {
     /// Starts in clear text and switches to TLS before the sign-in. Otherwise
     /// the connection is encrypted from the first byte.
     pub start_tls: bool,
+    /// The name to sign in with, if it is not the address.
+    #[serde(default)]
+    pub user: Option<String>,
 }
