@@ -19,7 +19,12 @@ pub fn format_recipients(people: &[Address]) -> String {
         .map(|person| match &person.name {
             Some(name) if !name.trim().is_empty() => {
                 let name = name.replace(['"', '\\'], "");
-                format!("\"{name}\" <{}>", person.email)
+                // Marks only where the name could be taken for something else.
+                let plain = |c: char| c.is_alphanumeric() || " .'’-".contains(c);
+                match name.chars().all(plain) {
+                    true => format!("{name} <{}>", person.email),
+                    false => format!("\"{name}\" <{}>", person.email),
+                }
             }
             _ => person.email.clone(),
         })

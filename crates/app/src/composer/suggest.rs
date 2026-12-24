@@ -211,7 +211,11 @@ impl Composer {
             .aria_label("People you wrote to")
             .occlude()
             .absolute()
-            .top_full()
+            // Below the card the sheet ends.
+            .map(|list| match self.small {
+                true => list.bottom_full(),
+                false => list.top_full(),
+            })
             .left(look.size(super::fields::LABEL))
             .right_0()
             .p_1()
@@ -249,7 +253,7 @@ mod tests {
         cx.run_until_parked();
         assert_eq!(
             to(&composing, cx),
-            "a@x.com, \"Mia Berger\" <mia@example.com>, "
+            "a@x.com, Mia Berger <mia@example.com>, "
         );
         // Another one follows without a click.
         cx.simulate_input("b@x.com");
