@@ -136,7 +136,7 @@ fn sections(model: &Entity<Model>, cx: &App) -> Vec<Section> {
             View::AllInboxes,
             "All inboxes",
             IconName::Tray,
-            IconName::TrayFill,
+            IconName::Tray,
             data.unread(),
             cx,
         ))
@@ -154,7 +154,7 @@ fn sections(model: &Entity<Model>, cx: &App) -> Vec<Section> {
             View::AllSent,
             "Sent",
             IconName::Sent,
-            IconName::SentFill,
+            IconName::Sent,
             0,
             cx,
         ));
@@ -166,7 +166,7 @@ fn sections(model: &Entity<Model>, cx: &App) -> Vec<Section> {
             View::Outbox,
             "Outbox",
             IconName::Clock,
-            IconName::ClockFill,
+            IconName::Clock,
             failed,
             cx,
         ));

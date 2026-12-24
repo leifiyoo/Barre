@@ -85,13 +85,13 @@ pub fn entry(
 /// The icon of a folder, normal and filled.
 pub fn folder_icon(role: Option<Role>) -> (IconName, IconName) {
     match role {
-        Some(Role::Inbox | Role::All) => (IconName::Tray, IconName::TrayFill),
-        Some(Role::Sent) => (IconName::Sent, IconName::SentFill),
-        Some(Role::Drafts) => (IconName::Drafts, IconName::DraftsFill),
-        Some(Role::Archive) => (IconName::Archive, IconName::ArchiveFill),
-        Some(Role::Trash) => (IconName::Trash, IconName::TrashFill),
-        Some(Role::Spam) => (IconName::Spam, IconName::SpamFill),
+        Some(Role::Inbox | Role::All) => (IconName::Tray, IconName::Tray),
+        Some(Role::Sent) => (IconName::Sent, IconName::Sent),
+        Some(Role::Drafts) => (IconName::Drafts, IconName::Drafts),
+        Some(Role::Archive) => (IconName::Archive, IconName::Archive),
+        Some(Role::Trash) => (IconName::Trash, IconName::Trash),
+        Some(Role::Spam) => (IconName::Spam, IconName::Spam),
         Some(Role::Flagged) => (IconName::Flag, IconName::FlagFill),
-        None => (IconName::Folder, IconName::FolderFill),
+        None => (IconName::Folder, IconName::Folder),
     }
 }

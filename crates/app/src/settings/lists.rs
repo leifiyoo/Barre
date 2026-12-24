@@ -265,8 +265,8 @@ pub fn licenses(cx: &App) -> AnyElement {
                     include_str!("../../assets/fonts/LICENSE-INTER.txt"),
                 ),
                 (
-                    "Phosphor Icons",
-                    include_str!("../../assets/icons/LICENSE-PHOSPHOR.txt"),
+                    "Pond",
+                    include_str!("../../assets/icons/LICENSE-POND.txt"),
                 ),
             ];
             let parts = parts.map(|(name, text)| {
