@@ -3,11 +3,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use barre_mime::{ParseOptions, Risk, name_risk, safe_file_name};
+use barre_mime::{Attachment, ParseOptions, Risk, name_risk, safe_file_name};
 
 use super::connect::Connect;
 use super::run::Core;
-use super::taken_out::{Mark, TakenOut, reason, save};
+use super::taken_out::{Mark, TakenOut, reason, save, save_new};
 use crate::log;
 use crate::protocol::{Event, MessageId, Notice};
 use crate::sync::{SyncError, Vault};
@@ -19,11 +19,18 @@ const GONE: &str = "It is no longer in the message.";
 enum Goal {
     Save(PathBuf),
     Open(Arc<TakenOut>),
+    /// Some of the files, into a folder.
+    SaveAll(Vec<u32>, PathBuf),
 }
 
 impl<C: Connect> Core<C> {
     pub fn save_attachment(&mut self, id: MessageId, part: u32, to: PathBuf) {
         self.take_out(id, part, Goal::Save(to));
+    }
+
+    pub fn save_attachments(&mut self, id: MessageId, parts: Vec<u32>, folder: PathBuf) {
+        // The part says nothing here: the goal has them all.
+        self.take_out(id, 0, Goal::SaveAll(parts, folder));
     }
 
     pub fn open_attachment(&mut self, id: MessageId, part: u32) {
@@ -44,6 +51,7 @@ impl<C: Connect> Core<C> {
                 match goal {
                     Goal::Save(to) => save_file(views, id, part, &to),
                     Goal::Open(folder) => open_file(views, id, part, &folder),
+                    Goal::SaveAll(parts, folder) => save_all(views, id, &parts, &folder),
                 }
             };
             let event = match views.run(work).await {
@@ -81,6 +89,62 @@ fn save_file(
     })))
 }
 
+fn save_all(
+    views: &Vault,
+    id: MessageId,
+    parts: &[u32],
+    folder: &Path,
+) -> Result<Option<Event>, SyncError> {
+    let failed = |why: String| Some(Event::Notice(Notice::Error(why)));
+    let files = match attached(views, id)? {
+        Ok(files) => files,
+        Err(why) => return Ok(failed(format!("No file was saved. {why}"))),
+    };
+    let (mut saved, mut unmarked, mut first_failure) = (0, false, None);
+    for &part in parts {
+        let Some(file) = files.iter().find(|file| file.part == part) else {
+            first_failure.get_or_insert_with(|| format!("A file was not saved. {GONE}"));
+            continue;
+        };
+        let name = safe_file_name(&file.name);
+        let done = match content(views, id, part)? {
+            Ok(bytes) => save_new(folder, &name, &bytes).map_err(|error| reason(&error).to_owned()),
+            Err(why) => Err(why),
+        };
+        match done {
+            Ok(mark) => {
+                saved += 1;
+                unmarked |= mark == Mark::Missing;
+            }
+            Err(why) => {
+                first_failure.get_or_insert_with(|| format!("{name} was not saved. {why}"));
+            }
+        }
+    }
+    let count = match saved {
+        1 => "1 file".to_owned(),
+        saved => format!("{saved} files"),
+    };
+    Ok(match first_failure {
+        Some(why) => failed(format!("Saved {count} of {}. {why}", parts.len())),
+        None if unmarked => Some(Event::Notice(Notice::Done(format!(
+            "Saved {count}. This disk cannot mark them as downloads, so Windows will not warn you."
+        )))),
+        None => Some(Event::Notice(Notice::Done(format!("Saved {count}.")))),
+    })
+}
+
+/// The files of a message. The error is a sentence.
+fn attached(views: &Vault, id: MessageId) -> Result<Result<Vec<Attachment>, String>, SyncError> {
+    let Some(raw) = views.raw(id)? else {
+        return Ok(Err("The message is not on this computer.".into()));
+    };
+    let message = views.reader.parse(raw, ParseOptions::default());
+    Ok(message
+        .map(|message| message.attachments)
+        .map_err(|error| error.to_string()))
+}
+
 fn open_file(
     views: &Vault,
     id: MessageId,
@@ -88,15 +152,9 @@ fn open_file(
     folder: &TakenOut,
 ) -> Result<Option<Event>, SyncError> {
     let failed = |why: &str| Some(Event::Notice(Notice::Error(why.to_owned())));
-    let raw = views.raw(id)?;
-    let message = raw.map(|raw| views.reader.parse(raw, ParseOptions::default()));
-    let file = match message {
-        Some(Ok(message)) => {
-            let mut all = message.attachments.into_iter();
-            all.find(|one| one.part == part)
-        }
-        Some(Err(error)) => return Ok(failed(&error.to_string())),
-        None => None,
+    let file = match attached(views, id)? {
+        Ok(files) => files.into_iter().find(|one| one.part == part),
+        Err(why) => return Ok(failed(&why)),
     };
     let Some(file) = file else {
         return Ok(failed(&format!("The file was not opened. {GONE}")));

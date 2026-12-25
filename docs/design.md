@@ -89,6 +89,8 @@ boxes and lines.
 - Remote images blocked: one quiet row above the body with "Load images". It says
   that the sender learns of the reading. That they also see the IP address is the
   tooltip of the button, and is read out.
+- A mail with a code to sign in shows it above the body with a "Copy" button. The
+  code is found on this computer and written to no log.
 - A conversation is one line in the list. In the reader the other messages are
   single rows above and below the open one. A screen reader says their number.
 - Attached pictures and documents are shown below the text, nobody has to save
@@ -97,10 +99,14 @@ boxes and lines.
   others, 20 at most. A click opens the large view with "Save".
 - Other files are a line with name, size and a button to save. For a program there
   is a question first.
+- With several files, "Save all" puts them into one folder that the user picks. A file
+  that is there stays: the new one gets a number. Programs among them ask first.
 - A right click on the mail offers: copy, copy all text, reply, reply all,
   forward. On a link also open and copy, on a file open and save. In the list it
   offers what can be done with the mail. Fields have the same kind of menu with cut, copy
   and paste.
+- "All mail from sender", in the menu and on a right click on the sender, opens the
+  search with their address.
 - An invitation has a quiet card above the body: title, time in the zone of the reader,
   place, and "Cancelled" or "Repeats" where it is so. It is only to read. Barre has no
   calendar, and the file stays below to be saved.

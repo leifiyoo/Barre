@@ -261,6 +261,9 @@ fn picture() -> Bitmap {
 fn has_words(mail: &Mail, words: &str) -> bool {
     let (name, address) = sender(&mail.message);
     let subject = &mail.message.headers.subject;
+    if let Some(from) = words.strip_prefix("from:") {
+        return address.eq_ignore_ascii_case(from.trim_matches('"'));
+    }
     let words = words.to_lowercase();
     [&name, &address, subject, &mail.message.text]
         .iter()

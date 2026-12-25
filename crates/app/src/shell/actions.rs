@@ -53,6 +53,24 @@ impl Shell {
         self.move_targets(Command::Unsnooze, cx);
     }
 
+    pub(super) fn on_mail_from(
+        &mut self,
+        action: &keys::MailFrom,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // Else the view would keep the message open over the list.
+        self.model.update(cx, |model, cx| {
+            model.close();
+            cx.notify();
+        });
+        // A space or a quote would end the search word early.
+        let breaks = |c: char| c.is_whitespace() || "\"“”„".contains(c);
+        let words = format!("from:{}", action.address.replace(breaks, ""));
+        self.list
+            .update(cx, |list, cx| list.search_for(&words, window, cx));
+    }
+
     pub(super) fn on_spam(&mut self, _: &keys::Spam, _: &mut Window, cx: &mut Context<Self>) {
         self.model.update(cx, |model, cx| {
             model.spam_targets();

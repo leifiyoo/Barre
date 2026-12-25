@@ -14,7 +14,7 @@ use super::menu::Thing;
 use super::previews::{self, Seen};
 use crate::model::Design;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{by_keyboard, icon_button};
+use crate::ui::{by_keyboard, icon_button, plain_button};
 
 /// `240 KB`, in steps of 1024 like Windows.
 pub fn size_label(bytes: u64) -> String {
@@ -102,6 +102,20 @@ impl ReaderPane {
                 _ => others.push((file, None)),
             }
         }
+        let listed = pictures
+            .iter()
+            .map(|(file, _)| *file)
+            .chain(documents.iter().map(|(file, ..)| *file))
+            .chain(others.iter().map(|(file, _)| *file));
+        let listed: Vec<Attachment> = listed.cloned().collect();
+        let save_all = (listed.len() > 1).then(|| {
+            let button = plain_button("save-all", "Save all")
+                .debug_selector(|| "save-all".into())
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.save_all(id, &listed, window, cx);
+                }));
+            h_flex().child(button)
+        });
         let tiles = pictures.len() > 1;
         let shown: Vec<_> = pictures
             .into_iter()
@@ -151,7 +165,8 @@ impl ReaderPane {
                 .gap_6()
                 .children(others)
                 .children(shown)
-                .children(documents),
+                .children(documents)
+                .children(save_all),
         )
     }
 

@@ -84,6 +84,29 @@ fn a_saved_file_says_that_it_comes_from_the_internet() {
 }
 
 #[test]
+fn all_files_go_into_one_folder_and_none_is_overwritten() {
+    let setup = Setup::with_attachments();
+    let run = setup.start();
+    let (id, part, program) = run.files();
+    let folder = tempfile::tempdir().unwrap();
+    let mine = folder.path().join("a.txt");
+    std::fs::write(&mine, "mine").unwrap();
+    let parts = vec![part, program];
+    let to = folder.path().to_owned();
+    run.engine.send(Command::SaveAttachments {
+        id,
+        parts,
+        folder: to,
+    });
+    assert_eq!(run.done(), "Saved 2 files.");
+    assert_eq!(std::fs::read_to_string(&mine).unwrap(), "mine");
+    let new = folder.path().join("a (2).txt");
+    assert_eq!(std::fs::read_to_string(&new).unwrap(), "twelve bytes");
+    assert!(zone(&new).contains("ZoneId=3"));
+    assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 3);
+}
+
+#[test]
 fn an_opened_file_is_gone_with_barre() {
     let setup = Setup::with_attachments();
     let left = setup.dir.path().join("open").join("before");

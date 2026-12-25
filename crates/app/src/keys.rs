@@ -83,6 +83,13 @@ pub struct Snooze {
     pub choice: crate::snooze::Choice,
 }
 
+/// Shows the mail of one sender.
+#[derive(Clone, PartialEq, gpui::Action)]
+#[action(namespace = barre, no_json)]
+pub struct MailFrom {
+    pub address: String,
+}
+
 /// Asks for the sign-in of an account that exists.
 #[derive(Clone, PartialEq, gpui::Action)]
 #[action(namespace = barre, no_json)]

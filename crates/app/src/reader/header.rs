@@ -10,6 +10,7 @@ use jiff::tz::TimeZone;
 
 use super::ReaderPane;
 use super::leaving::leave_list;
+use super::menu::{Thing, mail_from};
 use super::muting::mute_item;
 use crate::keys;
 use crate::layout::{BAR, Panes, panes, reader_is_wide};
@@ -224,6 +225,7 @@ impl ReaderPane {
                                 .on_click(send(Command::Trust(sender.clone()))),
                         );
                     }
+                    menu = menu.item(mail_from(sender.clone()));
                     menu = menu.item(
                         menu_item("Block sender", Some(IconName::XCircle))
                             .danger()
@@ -281,8 +283,13 @@ impl ReaderPane {
             Some((before, domain)) => (before, format!("@{}", short_host(domain))),
             None => (from.email.as_str(), String::new()),
         };
+        // A right click on who wrote offers what is about them.
+        let (pointed, thing) = (self.pointed.clone(), Thing::Sender(from.email.clone()));
         // Always with the address: the name alone can say anything.
         let who = h_flex()
+            .id("sender")
+            .debug_selector(|| "sender".into())
+            .on_hover(move |over, _, _| pointed.hover(&thing, *over))
             .w_full()
             .min_w_0()
             // The address gets a line of its own if both do not fit.

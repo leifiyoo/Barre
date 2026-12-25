@@ -50,6 +50,25 @@ fn the_link_under_the_pointer_can_be_copied(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn the_menu_of_the_sender_shows_all_their_mail(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    open_row(&shell, cx, |_| true);
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let address = model.read_with(cx, |model, _| {
+        model.opened.as_ref().unwrap().message.headers.from[0]
+            .email
+            .clone()
+    });
+    right_click("sender", cx);
+    cx.simulate_keystrokes("down enter");
+    cx.run_until_parked();
+    model.read_with(cx, |model, _| {
+        let wanted = barre_core::protocol::View::Search(format!("from:{address}"));
+        assert_eq!(model.view, wanted);
+    });
+}
+
+#[gpui::test]
 fn a_right_click_on_a_row_acts_on_that_row(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     let model = shell.read_with(cx, |shell, _| shell.model().clone());

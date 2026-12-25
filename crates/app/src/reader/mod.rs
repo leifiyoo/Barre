@@ -26,6 +26,7 @@ mod preview_tests;
 mod previews;
 mod print;
 mod reply;
+mod save_all;
 mod spans;
 mod summary;
 #[cfg(test)]
@@ -74,6 +75,8 @@ pub struct ReaderPane {
     all_older: bool,
     /// Runs while an unread message is open. Another message replaces it.
     mark_read: Option<Task<()>>,
+    /// The login code of the open message was copied.
+    copied: bool,
     /// The dialog that asks where to save a file.
     saving: Option<Task<()>>,
     /// Waits for the pictures of the message and then for the print dialog.
@@ -107,6 +110,7 @@ impl ReaderPane {
             page_text: None,
             all_older: false,
             mark_read: None,
+            copied: false,
             saving: None,
             printing: None,
             pointed: Pointed::default(),
@@ -130,6 +134,7 @@ impl ReaderPane {
             self.page_text = None;
             self.question = None;
             self.find = None;
+            self.copied = false;
             self.pointed.point(None);
             return;
         }
@@ -143,6 +148,7 @@ impl ReaderPane {
         self.question = None;
         self.find = None;
         self.sideways = ScrollHandle::new();
+        self.copied = false;
         self.pointed.point(None);
         let unread = model
             .open

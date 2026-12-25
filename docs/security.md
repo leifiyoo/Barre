@@ -185,6 +185,9 @@ limits on Windows. `crates/platform` is the only crate of ours with
 - Attachments are never opened automatically in another program. Saved files get a safe name and
   the Windows "from the internet" mark. Programs and scripts can only be saved,
   after a second confirmation. Barre does not open them.
+- A code to sign in is looked for in the text of the open mail, on this computer. It
+  is copied only on a click and written to no log. The clipboard history of Windows
+  can keep it.
 - "Unsubscribe" uses the `List-Unsubscribe` header and only runs on click. A mail
   or a page asks first and shows the address.
 - The list of newsletters offers the same, one click for each sender. Mail in

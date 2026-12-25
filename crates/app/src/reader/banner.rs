@@ -1,6 +1,9 @@
-use barre_core::mime::{Block, ImageRef};
+use barre_core::mime::{Block, ImageRef, login_code};
 use barre_core::protocol::{Command, Opened, RemoteImages};
-use gpui::{AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Styled, div, px};
+use gpui::{
+    AnyElement, ClipboardItem, Context, InteractiveElement, IntoElement, ParentElement, Styled,
+    div, px,
+};
 use gpui_component::{Icon, h_flex};
 use jiff::tz::TimeZone;
 
@@ -86,6 +89,37 @@ impl ReaderPane {
                             .text_color(color),
                     )
                     .child(div().flex_1().min_w_0().child(warning))
+                    .into_any_element(),
+            );
+        }
+        let code = (!opened.draft)
+            .then(|| login_code(&opened.message.headers.subject, &opened.message.text))
+            .flatten();
+        if let Some(code) = code {
+            let label = match self.copied {
+                true => "Copied",
+                false => "Copy",
+            };
+            let text = format!("Code {code}");
+            rows.push(
+                row()
+                    .debug_selector(|| "login-code".into())
+                    .child(
+                        Icon::new(IconName::Lock)
+                            .size(look.size(16.0))
+                            .flex_none()
+                            .text_color(look.ink_secondary),
+                    )
+                    .child(div().flex_1().min_w_0().child(text))
+                    .child(
+                        plain_button("copy-code", label)
+                            .debug_selector(|| "copy-code".into())
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                cx.write_to_clipboard(ClipboardItem::new_string(code.clone()));
+                                this.copied = true;
+                                cx.notify();
+                            })),
+                    )
                     .into_any_element(),
             );
         }

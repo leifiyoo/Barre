@@ -122,6 +122,21 @@ fn with_confirm_always_a_plain_link_asks_too(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn one_click_copies_the_code_to_sign_in(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    open_row(&shell, cx, |_| true);
+    assert!(cx.debug_bounds("login-code").is_none());
+    change(&shell, cx, |model| {
+        let mut opened = (**model.opened.as_ref().unwrap()).clone();
+        opened.message.text = "Your login code:\n482913".into();
+        model.opened = Some(std::rc::Rc::new(opened));
+    });
+    click("copy-code", cx);
+    let copied = cx.read_from_clipboard().and_then(|item| item.text());
+    assert_eq!(copied.as_deref(), Some("482913"));
+}
+
+#[gpui::test]
 fn remote_image_is_a_placeholder_until_loaded(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     let id = open_row(&shell, cx, |_| true);

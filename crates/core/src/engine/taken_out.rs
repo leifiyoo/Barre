@@ -38,6 +38,38 @@ pub(super) fn save(to: &Path, bytes: &[u8]) -> io::Result<Mark> {
     written
 }
 
+/// Saves into `folder` without touching a file that is there: the new one gets a
+/// number, as with downloads.
+pub(super) fn save_new(folder: &Path, name: &str, bytes: &[u8]) -> io::Result<Mark> {
+    let (stem, ending) = match name.rsplit_once('.') {
+        Some((stem, ending)) if !stem.is_empty() => (stem, format!(".{ending}")),
+        _ => (name, String::new()),
+    };
+    for number in 1..1000 {
+        let to = match number {
+            1 => folder.join(name),
+            number => folder.join(format!("{stem} ({number}){ending}")),
+        };
+        // Also a folder or a dead link has the name.
+        if fs::symlink_metadata(&to).is_ok() {
+            continue;
+        }
+        // Takes the name, so that nothing else gets it while the file is written.
+        match File::create_new(&to) {
+            Ok(_) => {}
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(error),
+        }
+        let saved = save(&to, bytes);
+        if saved.is_err() {
+            // It is the empty file from above.
+            let _ = fs::remove_file(&to);
+        }
+        return saved;
+    }
+    Err(io::ErrorKind::AlreadyExists.into())
+}
+
 fn fill(mut file: File, path: &Path, bytes: &[u8]) -> io::Result<Mark> {
     let mut stream = path.as_os_str().to_owned();
     stream.push(":Zone.Identifier");
@@ -154,6 +186,23 @@ fn remove(file: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_that_is_there_stays() {
+        let folder = tempfile::tempdir().unwrap();
+        fs::write(folder.path().join("a.txt"), "mine").unwrap();
+        fs::create_dir(folder.path().join("a (2).txt")).unwrap();
+        save_new(folder.path(), "a.txt", b"one").unwrap();
+        save_new(folder.path(), "a.txt", b"two").unwrap();
+        save_new(folder.path(), ".env", b"x").unwrap();
+        save_new(folder.path(), ".env", b"y").unwrap();
+        let read = |name: &str| fs::read_to_string(folder.path().join(name)).unwrap();
+        assert_eq!(read("a.txt"), "mine");
+        assert_eq!(read("a (3).txt"), "one");
+        assert_eq!(read("a (4).txt"), "two");
+        assert_eq!(read(".env (2)"), "y");
+        save_new(&folder.path().join("missing"), "a.txt", b"x").unwrap_err();
+    }
 
     #[test]
     fn a_failed_save_leaves_the_files_of_the_user_alone() {

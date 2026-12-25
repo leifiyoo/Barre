@@ -202,6 +202,17 @@ impl ListPane {
         cx.notify();
     }
 
+    /// Opens the search with `words` already in it.
+    pub fn search_for(&mut self, words: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.start_search(window, cx);
+        let Some(search) = &self.search else { return };
+        let words = words.to_owned();
+        search.input.update(cx, |input, cx| {
+            input.set_value(words.clone(), window, cx);
+        });
+        self.look_for(words, cx);
+    }
+
     fn look_for(&mut self, words: String, cx: &mut Context<Self>) {
         let Some(search) = &self.search else { return };
         let view = if words.is_empty() {
