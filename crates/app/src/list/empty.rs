@@ -54,7 +54,7 @@ impl ListPane {
     }
 
     /// Gray bars where rows will be.
-    fn placeholders(&self, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn placeholders(&self, cx: &mut Context<Self>) -> AnyElement {
         let look = *cx.look();
         let bar = |width: f32| {
             div()

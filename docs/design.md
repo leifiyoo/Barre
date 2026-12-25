@@ -34,7 +34,7 @@ boxes and lines.
 
 - Hero: the open message. While none is open, the list lies on the sheet and has the
   whole window: sender, subject with the beginning of the mail, and date in one line.
-- The sidebar has inbox, flagged, drafts, sent and archive, at the
+- The sidebar has inbox, flagged, drafts, sent, archive and attachments, at the
   bottom search and settings. From 1100 px on it shows names and is 208 wide, below
   that only icons. A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name. The round button
@@ -77,6 +77,14 @@ boxes and lines.
   offers what can be done with the mail. Fields have the menu of Windows with cut,
   copy and paste.
 - A mail from a file says so above the body. It has no archive or delete button.
+
+## Attachments
+
+All files of all mail in one list, newest first: name, sender and subject, date and
+size. Above it a field that searches names and senders, and All, Images, Docs or
+Other. A click opens the mail, where the file is opened or saved as always. Spam and
+trash are left out. Only mail that is stored on this computer is listed. Mail that
+was stored before this list existed is read when the list is first shown.
 
 ## Composer
 

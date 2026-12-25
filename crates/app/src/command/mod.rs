@@ -252,6 +252,12 @@ fn folders(model: &Model) -> Vec<Found> {
         place(IconName::Drafts, "Drafts".into(), "", View::AllDrafts),
         place(IconName::Sent, "Sent".into(), "", View::AllSent),
         place(IconName::Archive, "Archive".into(), "", View::AllArchived),
+        place(
+            IconName::Paperclip,
+            "Attachments".into(),
+            "",
+            View::Attachments,
+        ),
     ];
     for account in &model.accounts {
         for folder in model.folders.get(&account.id).into_iter().flatten() {
