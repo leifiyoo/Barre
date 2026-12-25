@@ -22,6 +22,10 @@ impl Dictionary for Speller {
     fn add(&self, word: &str) {
         Speller::add(self, word);
     }
+
+    fn language(&self) -> &str {
+        Speller::language(self)
+    }
 }
 
 struct Windows(Rc<Languages<Speller>>);

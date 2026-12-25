@@ -1,5 +1,8 @@
 //! Which words of a mail are spelled wrong. A mail can be in several languages,
 //! so each line is checked with the word list that fits it best.
+//!
+//! Without the list for German or for English, its words would all look wrong.
+//! Then only lines that are clearly in a language with a list are checked.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -9,11 +12,30 @@ use std::ops::Range;
 /// were, and they need not be checked again.
 const REMEMBERED: usize = 500;
 
+/// Words that nearly every sentence has, and that the other language does not.
+const COMMON: [(&str, &str); 2] = [
+    (
+        "de",
+        "und der das ich du wir nicht ist mit für auf ein eine zu von den dem dir mir sie ihr \
+         bitte danke hallo liebe viele grüße auch noch bei",
+    ),
+    (
+        "en",
+        "the and you of to for is are with from this that your have be we it please thanks \
+         hello dear not will can",
+    ),
+];
+
+/// Stand before a subject and are in no word list.
+const PREFIXES: [&str; 5] = ["re", "fwd", "fw", "aw", "wg"];
+
 /// The word list of one language.
 pub trait Dictionary {
     fn check(&self, line: &str) -> Vec<Range<usize>>;
     fn suggest(&self, word: &str) -> Vec<String>;
     fn add(&self, word: &str);
+    /// Such as `de`.
+    fn language(&self) -> &str;
 }
 
 #[derive(Clone)]
@@ -56,9 +78,13 @@ impl<D: Dictionary> Languages<D> {
             return line.clone();
         }
         let mut best: Option<Line> = None;
+        let known = self.has_the_language_of(text);
         for (language, dictionary) in self.dictionaries.iter().enumerate() {
+            if !known {
+                break;
+            }
             let mut wrong = dictionary.check(text);
-            wrong.retain(|range| !in_address(text, range));
+            wrong.retain(|range| !in_address(text, range) && !is_prefix(text, range));
             if best
                 .as_ref()
                 .is_none_or(|best| wrong.len() < best.wrong.len())
@@ -79,6 +105,30 @@ impl<D: Dictionary> Languages<D> {
         }
         lines.insert(text.to_owned(), line.clone());
         line
+    }
+
+    /// False if `text` may be in a language whose list is missing.
+    fn has_the_language_of(&self, text: &str) -> bool {
+        let installed = |language: &str| {
+            let mut all = self.dictionaries.iter();
+            all.any(|one| one.language() == language)
+        };
+        if COMMON.iter().all(|(language, _)| installed(language)) {
+            return true;
+        }
+        let words: Vec<_> = text
+            .split(|c: char| !c.is_alphabetic())
+            .map(str::to_lowercase)
+            .collect();
+        let speaks = |common: &str| {
+            let mut common = common.split_whitespace();
+            common.any(|one| words.iter().any(|word| word == one))
+        };
+        let spoken = |wanted: bool| {
+            let mut all = COMMON.iter();
+            all.any(|(language, common)| installed(language) == wanted && speaks(common))
+        };
+        spoken(true) && !spoken(false)
     }
 
     /// From the word list of the line in which `word` was found to be wrong.
@@ -102,6 +152,18 @@ impl<D: Dictionary> Languages<D> {
     }
 }
 
+/// `Re:`, `AW:` and the like.
+fn is_prefix(text: &str, range: &Range<usize>) -> bool {
+    let word = text.get(range.clone()).unwrap_or_default();
+    let after = text.get(range.end..).unwrap_or_default();
+    let word = word.trim_end_matches(':');
+    PREFIXES.iter().any(|one| word.eq_ignore_ascii_case(one))
+        && (text
+            .get(range.clone())
+            .is_some_and(|all| all.ends_with(':'))
+            || after.starts_with(':'))
+}
+
 /// Parts of a mail address or a link are no words.
 fn in_address(text: &str, range: &Range<usize>) -> bool {
     let before = text.get(..range.start).unwrap_or_default();
@@ -118,99 +180,4 @@ fn in_address(text: &str, range: &Range<usize>) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use std::rc::Rc;
-
-    use super::*;
-
-    /// Knows the words it was given and those added to it.
-    struct Words {
-        known: RefCell<Vec<&'static str>>,
-        name: &'static str,
-        checks: Rc<RefCell<usize>>,
-    }
-
-    impl Dictionary for Words {
-        fn check(&self, line: &str) -> Vec<Range<usize>> {
-            *self.checks.borrow_mut() += 1;
-            let known = self.known.borrow();
-            (line.split(|c: char| !c.is_alphabetic()))
-                .filter(|word| !word.is_empty() && !known.contains(word))
-                .map(|word| {
-                    let start = word.as_ptr() as usize - line.as_ptr() as usize;
-                    start..start + word.len()
-                })
-                .collect()
-        }
-
-        fn suggest(&self, _: &str) -> Vec<String> {
-            vec![self.name.to_owned()]
-        }
-
-        fn add(&self, word: &str) {
-            self.known.borrow_mut().push(word.to_owned().leak());
-        }
-    }
-
-    fn german_and_english() -> (Languages<Words>, Rc<RefCell<usize>>) {
-        let checks = Rc::new(RefCell::new(0));
-        let words = |name, known: &[&'static str]| Words {
-            known: RefCell::new(known.to_vec()),
-            name,
-            checks: checks.clone(),
-        };
-        let languages = Languages::new(vec![
-            words("de", &["Hallo", "bis", "morgen", "Grüße"]),
-            words("en", &["see", "you", "soon", "also"]),
-        ]);
-        (languages, checks)
-    }
-
-    fn words<'a>(text: &'a str, ranges: &[Range<usize>]) -> Vec<&'a str> {
-        (ranges.iter())
-            .filter_map(|range| text.get(range.clone()))
-            .collect()
-    }
-
-    #[test]
-    fn each_line_has_its_own_language() {
-        let (languages, _) = german_and_english();
-        let text = "Hallo, bis morgn\r\n\nsee you sooon\nGrüße";
-        let wrong = languages.wrong(text);
-        assert_eq!(words(text, &wrong), ["morgn", "sooon"]);
-        assert_eq!(languages.suggest("morgn"), ["de"]);
-        assert_eq!(languages.suggest("sooon"), ["en"]);
-    }
-
-    #[test]
-    fn a_line_is_checked_once() {
-        let (languages, checks) = german_and_english();
-        languages.wrong("see you\nsee you");
-        let after_one = *checks.borrow();
-        languages.wrong("see you\nsee you");
-        assert_eq!(*checks.borrow(), after_one);
-    }
-
-    #[test]
-    fn an_added_word_is_right_in_every_language() {
-        let (languages, _) = german_and_english();
-        assert_eq!(languages.wrong("Hallo Zorp").len(), 1);
-        languages.add("Zorp");
-        assert!(languages.wrong("Hallo Zorp").is_empty());
-        assert!(languages.wrong("see Zorp").is_empty());
-    }
-
-    #[test]
-    fn addresses_and_links_are_no_words() {
-        let (languages, _) = german_and_english();
-        let text = "Hallo xy@ab.de https://qq.de/zz www.kk.de morgn";
-        assert_eq!(words(text, &languages.wrong(text)), ["morgn"]);
-    }
-
-    #[test]
-    fn without_a_word_list_nothing_is_wrong() {
-        let languages = Languages::<Words>::new(Vec::new());
-        assert!(languages.wrong("anything").is_empty());
-        assert!(languages.suggest("anything").is_empty());
-    }
-}
+mod tests;

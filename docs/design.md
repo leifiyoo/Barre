@@ -205,7 +205,8 @@ link put plain marks around the selection. The text is saved by itself, without
 a message.
 
 Misspelled words in the subject and the text have a wavy line, German and English
-also in one mail. A right click on one offers corrections and "Learn Spelling".
+also in one mail. If Windows has no list for one of the two, only lines that are
+clearly in the other are checked. "Re:", "Fwd:" and "AW:" are never marked. A right click on one offers corrections and "Learn Spelling".
 
 With an AI connected, a small glowing spot of color beside the marks, "Write with AI",
 opens a field for what

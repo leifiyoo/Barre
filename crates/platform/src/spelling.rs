@@ -13,11 +13,15 @@ use windows::core::{HSTRING, PWSTR};
 /// More would fill the menu that shows them.
 const SUGGESTIONS: usize = 5;
 
-/// The word list of one language.
-pub struct Speller(ISpellChecker);
+/// The variants that are tried, best first. Windows often has only one of them.
+const GERMAN: [&str; 3] = ["de-DE", "de-AT", "de-CH"];
+const ENGLISH: [&str; 5] = ["en-US", "en-GB", "en-AU", "en-CA", "en-IN"];
+
+/// The word list of one language, and its tag such as `en-GB`.
+pub struct Speller(ISpellChecker, String);
 
 /// The language of the user first, then German and English, as far as Windows
-/// has them. Empty if it has no spell checker or COM is not set up on this
+/// has them in any variant. Empty if it has no spell checker or COM is not set up on this
 /// thread.
 pub fn spellers() -> Vec<Speller> {
     // SAFETY: the class and the interface belong together.
@@ -33,13 +37,14 @@ pub fn spellers() -> Vec<Speller> {
             return None;
         }
         // SAFETY: as above.
-        unsafe { factory.CreateSpellChecker(&tag) }
+        let checker = unsafe { factory.CreateSpellChecker(&tag) };
+        checker
             .ok()
-            .map(Speller)
+            .map(|checker| Speller(checker, tag.to_string()))
     };
     languages(&user_language())
         .iter()
-        .filter_map(|tag| open(tag))
+        .filter_map(|variants| variants.iter().find_map(|tag| open(tag)))
         .collect()
 }
 
@@ -53,19 +58,35 @@ fn user_language() -> String {
     String::from_utf16_lossy(name.get(..length).unwrap_or_default())
 }
 
-/// One word list per language, so `de-AT` is not checked beside `de-DE`.
-fn languages(user: &str) -> Vec<&str> {
-    let primary = |tag: &str| tag.split('-').next().unwrap_or_default().to_owned();
-    let mut languages: Vec<&str> = Vec::new();
-    for tag in [user, "de-DE", "en-US"] {
-        if !tag.is_empty() && !languages.iter().any(|one| primary(one) == primary(tag)) {
-            languages.push(tag);
+fn primary(tag: &str) -> &str {
+    tag.split('-').next().unwrap_or_default()
+}
+
+/// One word list per language, so `de-AT` is not checked beside `de-DE`. Each
+/// entry is one language with the tags to try.
+fn languages(user: &str) -> Vec<Vec<&str>> {
+    let mut languages: Vec<Vec<&str>> = Vec::new();
+    for variants in [&[user][..], &GERMAN, &ENGLISH] {
+        let Some(&first) = variants.first().filter(|tag| !tag.is_empty()) else {
+            continue;
+        };
+        match languages.iter_mut().find(|one| {
+            let tag = one.first().copied().unwrap_or_default();
+            primary(tag) == primary(first)
+        }) {
+            Some(known) => known.extend(variants),
+            None => languages.push(variants.to_vec()),
         }
     }
     languages
 }
 
 impl Speller {
+    /// Such as `en` or `de`.
+    pub fn language(&self) -> &str {
+        primary(&self.1)
+    }
+
     /// The byte ranges of the words in `text` that are not in the list.
     pub fn check(&self, text: &str) -> Vec<Range<usize>> {
         // SAFETY: the string ends with zero and lives through the call.
@@ -170,9 +191,16 @@ mod tests {
 
     #[test]
     fn each_language_once_and_the_one_of_the_user_first() {
-        assert_eq!(languages("de-AT"), ["de-AT", "en-US"]);
-        assert_eq!(languages("fr-FR"), ["fr-FR", "de-DE", "en-US"]);
-        assert_eq!(languages(""), ["de-DE", "en-US"]);
+        let first = |user| {
+            let all = languages(user).into_iter();
+            all.map(|variants| variants[0]).collect::<Vec<_>>()
+        };
+        assert_eq!(first("de-AT"), ["de-AT", "en-US"]);
+        assert_eq!(first("fr-FR"), ["fr-FR", "de-DE", "en-US"]);
+        assert_eq!(first(""), ["de-DE", "en-US"]);
+        // The other variants are still there if the own one is not.
+        assert!(languages("de-AT")[0].contains(&"de-DE"));
+        assert!(languages("")[1].contains(&"en-GB"));
     }
 
     #[test]
