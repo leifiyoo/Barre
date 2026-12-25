@@ -404,6 +404,12 @@ impl Render for Shell {
             .on_action(cx.listener(|this, _: &keys::ResetZoom, _, cx| {
                 this.reader.update(cx, ReaderPane::reset_zoom);
             }))
+            .on_action(cx.listener(|this, _: &keys::PageDown, window, cx| {
+                this.turn_page(true, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &keys::PageUp, window, cx| {
+                this.turn_page(false, window, cx);
+            }))
             .on_action(cx.listener(|this, _: &keys::Next, _, cx| this.step(true, cx)))
             .on_action(cx.listener(|this, _: &keys::Previous, _, cx| this.step(false, cx)))
             .on_action(cx.listener(|this, _: &keys::MarkNext, window, cx| {

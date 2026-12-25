@@ -37,6 +37,8 @@ actions!(
         Italic,
         Find,
         ResetZoom,
+        PageDown,
+        PageUp,
     ]
 );
 
@@ -45,8 +47,8 @@ actions!(
 const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
-pub const SHORTCUTS: [(&str, &str); 28] = [
-    ("New mail", "C"),
+pub const SHORTCUTS: [(&str, &str); 29] = [
+    ("New mail", "C, Ctrl N"),
     ("Reply", "R"),
     ("Reply all", "A"),
     ("Forward", "F"),
@@ -60,7 +62,8 @@ pub const SHORTCUTS: [(&str, &str); 28] = [
     ("Previous message", "K"),
     ("Select more", "Shift J or K"),
     ("Select all", "Ctrl A"),
-    ("Undo", "Z"),
+    ("Undo", "Z, Ctrl Z"),
+    ("Scroll the mail", "Space, Shift Space"),
     ("Look for new mail", "F5"),
     ("Search mail", "/"),
     ("Search everything", "Ctrl K"),
@@ -110,6 +113,9 @@ pub fn bind(cx: &mut App) {
         // Bound again, so that menus name the key that people know, not Shift+Insert.
         KeyBinding::new("ctrl-v", gpui_component::input::Paste, Some("Input")),
         KeyBinding::new("c", Write, letters),
+        KeyBinding::new("ctrl-n", Write, Some("Mail")),
+        KeyBinding::new("space", PageDown, letters),
+        KeyBinding::new("shift-space", PageUp, letters),
         KeyBinding::new("r", Reply, letters),
         KeyBinding::new("a", ReplyAll, letters),
         KeyBinding::new("f", Forward, letters),
@@ -129,6 +135,7 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("shift-up", MarkPrevious, letters),
         KeyBinding::new("ctrl-a", MarkAll, letters),
         KeyBinding::new("z", Undo, letters),
+        KeyBinding::new("ctrl-z", Undo, letters),
         KeyBinding::new("/", SearchMail, letters),
         KeyBinding::new("ctrl-k", SearchAll, Some("Barre")),
         KeyBinding::new("ctrl-f", Find, Some("Mail")),

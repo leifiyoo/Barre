@@ -17,6 +17,16 @@ impl Shell {
         self.list.update(cx, |list, cx| list.step(down, cx));
     }
 
+    /// Space scrolls the open mail. A focused button keeps it.
+    pub(super) fn turn_page(&mut self, down: bool, window: &Window, cx: &mut Context<Self>) {
+        let elsewhere = window.focused(cx).is_some_and(|focus| focus != self.focus);
+        if elsewhere || self.model.read(cx).opened.is_none() {
+            return cx.propagate();
+        }
+        self.reader
+            .update(cx, |reader, cx| reader.turn_page(down, cx));
+    }
+
     fn move_targets(
         &mut self,
         command: impl FnOnce(Vec<MessageId>) -> Command,
