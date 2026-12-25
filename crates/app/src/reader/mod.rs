@@ -35,7 +35,6 @@ use gpui::{
     AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
     ScrollHandle, StatefulInteractiveElement, Styled, Subscription, Task, Window, div, px,
 };
-use gpui_component::menu::ContextMenuExt;
 use gpui_component::scroll::ScrollableElement;
 use gpui_component::{h_flex, v_flex};
 
@@ -43,6 +42,7 @@ use crate::layout::BAR;
 use crate::model::Model;
 use crate::motion;
 use crate::theme::ActiveLook;
+use crate::ui::RightClick;
 use crate::ui::glide;
 use menu::Pointed;
 use page_text::PageText;
@@ -212,7 +212,7 @@ impl Render for ReaderPane {
                                 h_flex().w_full().justify_center().child(text),
                                 ("message", self.shown.map_or(0, |id| id.0 as u64)),
                             ))
-                            .context_menu(self.message_menu(&opened, cx)),
+                            .right_click(self.message_menu(&opened, cx)),
                     )
                     .relative()
                     .child(glide("mail-glide", &self.scroll))

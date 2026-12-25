@@ -9,7 +9,6 @@ use gpui::{
     ParentElement, Render, Role, ScrollStrategy, StatefulInteractiveElement, Styled, Subscription,
     UniformListScrollHandle, Window, div, px, uniform_list,
 };
-use gpui_component::menu::ContextMenuExt;
 use gpui_component::{h_flex, v_flex};
 use jiff::tz::TimeZone;
 
@@ -23,6 +22,7 @@ use crate::layout::BAR;
 use crate::model::Model;
 use crate::states;
 use crate::theme::ActiveLook;
+use crate::ui::RightClick;
 use crate::ui::glide;
 
 pub struct ListPane {
@@ -195,7 +195,7 @@ impl ListPane {
                     this.click(id, event, window, cx);
                 }))
                 .debug_selector(|| format!("row-{place}"))
-                .context_menu(row_menu(self.model.clone(), message))
+                .right_click(row_menu(self.model.clone(), message))
                 .into_any_element();
                 self.moved(place, row, window, cx)
             })

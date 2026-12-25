@@ -13,6 +13,7 @@ use gpui_component::{Sizable, h_flex, v_flex};
 use super::{Composer, Phase};
 use crate::motion;
 use crate::theme::{ActiveLook, IconName};
+use crate::ui::field_menu;
 use crate::ui::{gliding, icon_button, plain_button, quiet_button};
 
 /// A longer answer scrolls, so that "Send" stays in sight.
@@ -134,6 +135,7 @@ impl Composer {
             .child(
                 div().flex_1().min_w_0().child(
                     Input::new(&help.wish)
+                        .context_menu(field_menu(&help.wish))
                         .appearance(false)
                         .aria_label("What the AI should write")
                         .px_0(),

@@ -11,6 +11,7 @@ use gpui_component::menu::PopupMenu;
 use crate::list::one_line;
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
+use crate::ui::field_menu;
 use crate::ui::menu_item;
 
 /// A name that nobody could read is a slip of the keyboard.
@@ -111,7 +112,11 @@ fn ask_name(
             .confirm()
             .title(title)
             .width(cx.look().size(360.0))
-            .child(Input::new(&input).aria_label("Folder name"))
+            .child(
+                Input::new(&input)
+                    .context_menu(field_menu(&input))
+                    .aria_label("Folder name"),
+            )
             .ok_text(ok)
             .on_ok(move |_, _, cx| {
                 let name = field.read(cx).value().trim().to_owned();

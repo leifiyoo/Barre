@@ -12,6 +12,7 @@ use super::{Composer, Phase};
 use crate::keys;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
+use crate::ui::{area_menu, field_menu};
 use crate::ui::{dropdown, icon_button, menu_item, primary_button};
 
 /// The room for the names of the fields. The people to choose from start there.
@@ -33,10 +34,13 @@ impl Composer {
     }
 
     fn input(&self, label: &'static str, field: &Entity<InputState>) -> impl IntoElement + use<> {
-        div()
-            .flex_1()
-            .min_w_0()
-            .child(Input::new(field).appearance(false).aria_label(label).px_0())
+        div().flex_1().min_w_0().child(
+            Input::new(field)
+                .context_menu(field_menu(field))
+                .appearance(false)
+                .aria_label(label)
+                .px_0(),
+        )
     }
 
     /// Shown only if there is a choice. An answer goes out from the address that got
@@ -187,6 +191,7 @@ impl Composer {
             .mx(px(-10.0))
             .child(
                 Textarea::new(&self.text)
+                    .context_menu(area_menu(&self.text))
                     .appearance(false)
                     .aria_label("Message")
                     .map(|field| match self.small {
@@ -207,16 +212,19 @@ impl Composer {
             .child(self.people_rows(cx))
             // As large as it will be for whoever gets it.
             .child(
-                Input::new(&self.subject)
-                    .appearance(false)
-                    .aria_label("Subject")
-                    .px_0()
-                    .mt_4()
-                    .h(look.size(40.0))
-                    .text_size(look.text_title())
-                    .line_height(look.size(36.0))
-                    .font_family(crate::theme::fonts::DISPLAY)
-                    .font_weight(FontWeight::SEMIBOLD),
+                div().debug_selector(|| "composer-subject".into()).child(
+                    Input::new(&self.subject)
+                        .context_menu(field_menu(&self.subject))
+                        .appearance(false)
+                        .aria_label("Subject")
+                        .px_0()
+                        .mt_4()
+                        .h(look.size(40.0))
+                        .text_size(look.text_title())
+                        .line_height(look.size(36.0))
+                        .font_family(crate::theme::fonts::DISPLAY)
+                        .font_weight(FontWeight::SEMIBOLD),
+                ),
             )
             // Shows where the text begins.
             .child(div().w_full().h(px(1.0)).mt_3().bg(look.hairline));

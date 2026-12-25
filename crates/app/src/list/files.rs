@@ -18,6 +18,7 @@ use super::{ListPane, long_date, now, one_line, row, short_date};
 use crate::layout::BAR;
 use crate::reader::size_label;
 use crate::theme::{ActiveLook, IconName};
+use crate::ui::field_menu;
 use crate::ui::{Scene, by_keyboard, glide, scene, segments};
 
 /// What the list of files keeps while it is on screen.
@@ -127,6 +128,7 @@ impl ListPane {
             .gap_2()
             .child(
                 Input::new(&input)
+                    .context_menu(field_menu(&input))
                     .aria_label("Search files or senders")
                     .prefix(Icon::new(IconName::Search).size(look.size(16.0))),
             )

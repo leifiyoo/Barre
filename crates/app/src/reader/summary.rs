@@ -15,6 +15,7 @@ use super::ReaderPane;
 use crate::model::{Said, Summary};
 use crate::motion;
 use crate::theme::{ActiveLook, IconName, concentric};
+use crate::ui::field_menu;
 use crate::ui::{glass_button, icon_button, plain_button, pressable, shine};
 
 /// The corners of the card.
@@ -210,6 +211,7 @@ impl ReaderPane {
                     .min_w_0()
                     .child(
                         Input::new(input)
+                            .context_menu(field_menu(input))
                             .appearance(false)
                             .aria_label("Ask about this mail")
                             .px_0(),

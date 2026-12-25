@@ -2,30 +2,22 @@
 //! it. That of the component library is there at once and gone at once.
 
 use std::rc::Rc;
-use std::time::Instant;
 
-use barre_glass::{Bend, Spring};
-use gpui::prelude::FluentBuilder;
 use gpui::{
-    Anchor, App, Bounds, Context, DismissEvent, DispatchPhase, Entity, Focusable,
-    InteractiveElement, IntoElement, MouseDownEvent, ParentElement, Pixels, RenderOnce,
-    SharedString, Styled, Subscription, Window, anchored, canvas, deferred, div, point, px,
+    Anchor, App, Bounds, Context, DispatchPhase, Entity, InteractiveElement, IntoElement,
+    MouseDownEvent, ParentElement, Pixels, RenderOnce, SharedString, Styled, Window, canvas, div,
+    point, px, rems,
 };
 use gpui_component::button::Button;
 use gpui_component::menu::{PopupMenu, PopupMenuItem};
 
+use super::aim::in_submenu;
 use super::bits::menu_icon;
-use super::moving::{self, Still};
+use super::popup::{Build, Popup};
 use crate::theme::{ActiveLook, IconName};
 
 /// Between the button and the menu.
 const GAP: f32 = 8.0;
-/// The size that it grows from.
-const SMALL: f32 = 0.4;
-/// Above the page and below what the library opens by itself.
-const PRIORITY: usize = 1;
-
-type Build = dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu;
 
 /// A menu below `button`, at its left or right side, or above its right side.
 pub fn dropdown(
@@ -42,27 +34,43 @@ pub fn dropdown(
     }
 }
 
-/// One line of a menu, higher than those of the library and in the size of our text.
+/// One line of a menu in the size of our text. As high as the lines that the library
+/// draws itself, such as that of a submenu.
 pub fn menu_item(name: impl Into<SharedString>, icon: Option<IconName>) -> PopupMenuItem {
-    let name = name.into();
+    let item = line(name.into(), false);
+    match icon {
+        Some(icon) => item.icon(menu_icon(icon)),
+        None => item,
+    }
+}
+
+/// A line of a submenu, which stays open on the way to it.
+pub fn submenu_item(name: impl Into<SharedString>) -> PopupMenuItem {
+    line(name.into(), true)
+}
+
+fn line(name: SharedString, below: bool) -> PopupMenuItem {
     let spoken = name.clone();
-    let item = PopupMenuItem::element(move |_, cx| {
+    PopupMenuItem::element(move |_, cx| {
         let look = cx.look();
         div()
-            .h(look.size(32.0))
+            .relative()
+            .h(rems(1.625))
             .flex()
             .items_center()
             .flex_1()
             .pr_4()
             .whitespace_nowrap()
+            .cursor_default()
             .text_size(look.text())
+            .children(below.then(in_submenu))
             .child(name.clone())
     })
-    .accessibility_label(spoken);
-    match icon {
-        Some(icon) => item.icon(menu_icon(icon)),
-        None => item,
-    }
+    .accessibility_label(spoken)
+}
+
+fn its_popup(menu: &mut Menu) -> &mut Popup {
+    &mut menu.popup
 }
 
 #[derive(IntoElement)]
@@ -74,60 +82,10 @@ pub struct Dropdown {
 }
 
 struct Menu {
-    /// Stays until it has shrunk.
-    menu: Option<(Entity<PopupMenu>, Subscription)>,
-    open: bool,
+    popup: Popup,
     /// The press on the button closed it already, so its click must not open it again.
     just_closed: bool,
-    grown: Spring,
-    last: Option<Instant>,
     button: Bounds<Pixels>,
-}
-
-impl Menu {
-    fn open(&mut self, build: &Rc<Build>, window: &mut Window, cx: &mut Context<Self>) {
-        let before = window.focused(cx);
-        let build = build.clone();
-        let menu = PopupMenu::build(window, cx, move |menu, window, cx| {
-            // Where the letters are shortcuts, and where the focus goes back to.
-            let menu = match before {
-                Some(before) => menu.action_context(before),
-                None => menu,
-            };
-            build(menu, window, cx)
-        });
-        let closed = cx.subscribe(&menu, |this, _, _: &DismissEvent, cx| {
-            this.open = false;
-            this.grown.to_in(0.0, (0.2, 1.0));
-            cx.notify();
-        });
-        window.focus(&menu.focus_handle(cx), cx);
-        self.menu = Some((menu, closed));
-        self.open = true;
-        self.last = None;
-        self.grown.to_in(1.0, (0.36, 0.78));
-        cx.notify();
-    }
-
-    fn step(&mut self, window: &mut Window, cx: &App) {
-        if cx.reduce_motion() {
-            self.grown.jump(self.grown.target());
-        } else {
-            let now = Instant::now();
-            let seconds = self
-                .last
-                .map_or(1.0 / 60.0, |last| (now - last).as_secs_f32())
-                .min(0.05);
-            let moving = self.grown.step(seconds, 0.002);
-            self.last = moving.then_some(now);
-            if moving {
-                window.request_animation_frame();
-            }
-        }
-        if !self.open && self.grown.value <= 0.01 {
-            self.menu = None;
-        }
-    }
 }
 
 impl RenderOnce for Dropdown {
@@ -140,24 +98,20 @@ impl RenderOnce for Dropdown {
         } = self;
         let state =
             window.use_keyed_state(SharedString::from(format!("{id}-menu")), cx, |_, _| Menu {
-                menu: None,
-                open: false,
+                popup: Popup::default(),
                 just_closed: false,
-                grown: Spring::new(0.0, (0.36, 0.78)),
-                last: None,
                 button: Bounds::default(),
             });
-        state.update(cx, |state, cx| state.step(window, cx));
-        let (open, grown, at) = {
+        state.update(cx, |state, cx| state.popup.step(window, cx));
+        let (open, at) = {
             let state = state.read(cx);
-            (state.open, state.grown.value, state.button)
+            (state.popup.open, state.button)
         };
-        let menu = state.read(cx).menu.as_ref().map(|(menu, _)| menu.clone());
         let clicked = state.clone();
         let button = button.aria_expanded(open).on_click(move |_, window, cx| {
             clicked.update(cx, |state, cx| {
-                if !std::mem::take(&mut state.just_closed) && !state.open {
-                    state.open(&build, window, cx);
+                if !std::mem::take(&mut state.just_closed) && !state.popup.open {
+                    Popup::show(&mut state.popup, &build, its_popup, window, cx);
                 }
             });
         });
@@ -167,58 +121,19 @@ impl RenderOnce for Dropdown {
             Anchor::BottomRight => point(at.right(), at.top() - px(GAP)),
             _ => point(at.left(), at.bottom() + px(GAP)),
         };
+        let name = format!("menu-{id}");
+        let menu = state
+            .read(cx)
+            .popup
+            .layer(name, corner, side, at.center(), cx);
         div()
-            .debug_selector({
-                let id = id.clone();
-                move || format!("dropdown-{id}")
-            })
+            .debug_selector(move || format!("dropdown-{id}"))
             .relative()
             .flex_none()
             .child(button)
             .child(place(&state))
-            .children(menu.map(|menu| {
-                deferred(
-                    anchored()
-                        .position(corner)
-                        .anchor(side)
-                        .snap_to_window_with_margin(px(8.0))
-                        .child(
-                            div()
-                                .debug_selector(move || format!("menu-{id}"))
-                                .child(grow(menu, grown, open, at)),
-                        ),
-                )
-                .with_priority(PRIORITY)
-            }))
+            .children(menu)
     }
-}
-
-/// `part` goes from 0 to 1 and a little beyond.
-fn grow(
-    menu: Entity<PopupMenu>,
-    part: f32,
-    open: bool,
-    button: Bounds<Pixels>,
-) -> impl IntoElement {
-    let size = SMALL + (1.0 - SMALL) * part;
-    let bend = Bend {
-        scale: [size; 2],
-        shift: [0.0; 2],
-    };
-    let [first, last] = moving::ends(bend, Still::Near(button.center()));
-    div()
-        .relative()
-        .children(first)
-        .child(
-            div()
-                .opacity((1.9 * part - 0.2).clamp(0.0, 1.0))
-                .child(menu)
-                // A second click must not choose again on its way out.
-                .when(!open, |menu| {
-                    menu.child(div().absolute().inset_0().occlude())
-                }),
-        )
-        .children(last)
 }
 
 /// Remembers where the button is, and whether a press on it found the menu open. This is
@@ -232,7 +147,7 @@ fn place(state: &Entity<Menu>) -> impl IntoElement {
             window.on_mouse_event(move |event: &MouseDownEvent, phase, _, cx| {
                 if phase == DispatchPhase::Capture {
                     let on_it = bounds.contains(&event.position);
-                    state.update(cx, |state, _| state.just_closed = on_it && state.open);
+                    state.update(cx, |state, _| state.just_closed = on_it && state.popup.open);
                 }
             });
         },

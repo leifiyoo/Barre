@@ -14,6 +14,7 @@ use super::ListPane;
 use crate::keys;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
+use crate::ui::field_menu;
 use crate::ui::{by_keyboard, floating, floating_bar, glass_button, icon_button};
 
 /// Of what floats over the list.
@@ -47,6 +48,7 @@ impl ListPane {
                 .child(div().w(px(12.0)))
                 .child(
                     Input::new(&search.input)
+                        .context_menu(field_menu(&search.input))
                         .appearance(false)
                         .aria_label("Search mail")
                         .prefix(Icon::new(IconName::Search).size(look.size(16.0))),

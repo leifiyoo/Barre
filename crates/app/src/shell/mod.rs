@@ -47,6 +47,7 @@ use crate::settings::Section;
 use crate::sidebar;
 use crate::theme::ActiveLook;
 use crate::ui::Faces;
+use crate::ui::pointer_menu;
 use background::Background;
 use compose::Writing;
 pub use notices::APP_ID;
@@ -394,5 +395,6 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
             .children(self.error_pill(window, cx))
+            .children(pointer_menu(window, cx))
     }
 }

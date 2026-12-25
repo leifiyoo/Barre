@@ -52,7 +52,7 @@ pub const SHORTCUTS: [(&str, &str); 26] = [
     ("Archive", "E"),
     ("Delete", "Del"),
     ("Spam", "!"),
-    ("Flag", "S"),
+    ("Pin", "S"),
     ("Mark as read or unread", "U"),
     ("Next message", "J"),
     ("Previous message", "K"),
@@ -96,6 +96,8 @@ pub struct WriteTo {
 pub fn bind(cx: &mut App) {
     let letters = Some(LETTERS);
     cx.bind_keys([
+        // Bound again, so that menus name the key that people know, not Shift+Insert.
+        KeyBinding::new("ctrl-v", gpui_component::input::Paste, Some("Input")),
         KeyBinding::new("c", Write, letters),
         KeyBinding::new("r", Reply, letters),
         KeyBinding::new("a", ReplyAll, letters),

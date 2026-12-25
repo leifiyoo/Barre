@@ -12,6 +12,7 @@ use super::page::{change, group, quiet};
 use crate::list::one_line;
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
+use crate::ui::area_menu;
 use crate::ui::{field, icon_button, plain_button, quiet_button};
 
 /// What is wrong with a name, as a sentence. `old` is the one being edited.
@@ -191,6 +192,7 @@ impl Render for SnippetsPane {
                     .bg(look.fill())
                     .child(
                         Textarea::new(&self.text)
+                            .context_menu(area_menu(&self.text))
                             .appearance(false)
                             .aria_label("Text"),
                     ),

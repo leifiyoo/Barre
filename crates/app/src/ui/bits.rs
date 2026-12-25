@@ -6,6 +6,7 @@ use gpui_component::button::{Button, ButtonCustomVariant, ButtonVariants};
 use gpui_component::input::{Input, InputState};
 use gpui_component::{Icon, Sizable};
 
+use super::field_menu;
 use crate::theme::{ActiveLook, IconName, fonts};
 
 /// Every button is 32 high at normal text size.
@@ -89,7 +90,9 @@ pub fn glass_button(id: impl Into<ElementId>, label: impl Into<SharedString>, cx
 /// Filled, without an outline until it has the focus.
 pub fn field(state: &Entity<InputState>, name: impl Into<SharedString>, cx: &App) -> Input {
     let look = cx.look();
-    let input = Input::new(state).aria_label(name);
+    let input = Input::new(state)
+        .context_menu(field_menu(state))
+        .aria_label(name);
     // `Input` has a method of the same name that is only for several lines.
     Styled::h(input, FIELD)
         .px_4()

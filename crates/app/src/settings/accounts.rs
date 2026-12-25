@@ -12,6 +12,7 @@ use super::page::{group, heading, picker, quiet, row};
 use crate::composer::{not_an_address, parse_recipients};
 use crate::model::Model;
 use crate::theme::ActiveLook;
+use crate::ui::area_menu;
 use crate::ui::plain_button;
 
 /// Apple makes the addresses of Hide My Email, and only on its page.
@@ -185,6 +186,7 @@ impl Render for AccountForm {
         rows.push(row("Mail on this computer", keep, cx).into_any_element());
         rows.extend(icloud);
         let signature = Textarea::new(&self.signature)
+            .context_menu(area_menu(&self.signature))
             .aria_label("Signature")
             .border_color(look.edge())
             .bg(look.fill());
