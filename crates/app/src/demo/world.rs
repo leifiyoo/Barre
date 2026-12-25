@@ -39,6 +39,8 @@ pub struct World {
     pub(super) writing: Option<(Ticket, MessageId)>,
     /// The mail that undo would stop.
     pub(super) undo_sent: Option<Ticket>,
+    /// Snoozed mail and when it wakes.
+    pub(super) snoozed: Vec<(MessageId, i64)>,
 }
 
 impl World {
@@ -104,6 +106,7 @@ impl World {
             undo: Vec::new(),
             writing: None,
             undo_sent: None,
+            snoozed: Vec::new(),
         }
     }
 
@@ -176,6 +179,14 @@ impl World {
             Command::Spam(ids) => self.relocate_to(&ids, "Moved to spam", Role::Spam),
             Command::Delete(ids) => self.delete(&ids),
             Command::Undo => self.undo(),
+            Command::Snooze { ids, until } => {
+                self.snoozed.extend(ids.into_iter().map(|id| (id, until)));
+                self.refresh();
+            }
+            Command::Unsnooze(ids) => {
+                self.snoozed.retain(|(id, _)| !ids.contains(id));
+                self.refresh();
+            }
             Command::Send(ticket, mail) => self.send(mail, Some(ticket)),
             Command::SaveDraft(mail) => self.send(mail, None),
             Command::Retry(id) => {

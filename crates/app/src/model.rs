@@ -339,6 +339,7 @@ impl Model {
             View::AllSent => "Sent".into(),
             View::AllArchived => "Archive".into(),
             View::Outbox => "Outbox".into(),
+            View::Snoozed => "Snoozed".into(),
             View::Search(words) => one_line(words),
             View::Folder(id) => self
                 .folder(*id)

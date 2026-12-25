@@ -17,7 +17,7 @@ use super::change::Moving;
 use super::head::Search;
 use super::menu::row_menu;
 use super::quick::quick;
-use super::{row, short_date};
+use super::{row, short_date, wake_date};
 use crate::layout::BAR;
 use crate::model::Model;
 use crate::states;
@@ -164,7 +164,10 @@ impl ListPane {
                 let id = message.id;
                 let selected = self.model.read(cx).selection.contains(id);
                 let current = self.model.read(cx).selection.is_current(id);
-                let date = short_date(message.date, now, &self.zone);
+                let date = match message.wakes {
+                    Some(wakes) => wake_date(wakes, now, &self.zone),
+                    None => short_date(message.date, now, &self.zone),
+                };
                 let row = row::row(
                     message,
                     date,

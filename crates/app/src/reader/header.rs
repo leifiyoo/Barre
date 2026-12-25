@@ -14,6 +14,7 @@ use crate::keys;
 use crate::layout::{BAR, Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
 use crate::model::Design;
+use crate::snooze;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{
     avatar, bar_button, dropdown, floating, floating_bar, menu_item, pressable, short_host, title,
@@ -129,7 +130,7 @@ impl ReaderPane {
             "more",
             bar_button("more", IconName::More, "More", cx),
             Anchor::TopRight,
-            move |menu, _, _| {
+            move |menu, window, cx| {
                 let send = |command: Command| {
                     let model = model.clone();
                     move |_: &gpui::ClickEvent, _: &mut Window, cx: &mut gpui::App| {
@@ -191,8 +192,8 @@ impl ReaderPane {
                                 .action(Box::new(keys::ToggleFlag)),
                         )
                     })
-                    .item(menu_item("Spam", Some(IconName::Spam)).action(Box::new(keys::Spam)))
-                    .separator();
+                    .item(menu_item("Spam", Some(IconName::Spam)).action(Box::new(keys::Spam)));
+                menu = snooze::menu_items(menu, &model, window, cx).separator();
                 if let (Some(id), Some(list)) = (open, &list) {
                     menu = menu.item(leave_list(&model, id, list));
                 }

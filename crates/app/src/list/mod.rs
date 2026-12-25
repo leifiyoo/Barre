@@ -11,7 +11,7 @@ mod row;
 mod selection;
 mod servers;
 
-pub use date::{long_date, short_date};
+pub use date::{long_date, short_date, wake_date};
 pub use pane::{ListPane, now};
 pub use row::one_line;
 pub use selection::Selection;

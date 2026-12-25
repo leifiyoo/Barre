@@ -30,6 +30,7 @@ impl ListPane {
             View::AllDrafts => (Scene::Letter, "No drafts"),
             View::AllSent => (Scene::Letter, "Nothing sent yet"),
             View::AllArchived => (Scene::Done, "Nothing archived"),
+            View::Snoozed => (Scene::Done, "Nothing snoozed"),
             _ => (Scene::Done, "No mail here"),
         };
         let servers = match &model.view {

@@ -75,6 +75,13 @@ boxes and lines.
   copy and paste.
 - A mail from a file says so above the body. It has no archive or delete button.
 
+## Snooze
+
+"Snooze" is in the menu of a mail in an inbox and in the menu at the open one, with
+"Today, 18:00", "Tomorrow, 8:00", "Saturday, 8:00" and "Monday, 8:00". Only choices
+that are still ahead show. "Snoozed" is with the folders. Its lines show when each
+mail comes back, and their menu has "Unsnooze". Command search can do both.
+
 ## Composer
 
 An answer is a card at the foot of the mail. The mail

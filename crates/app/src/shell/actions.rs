@@ -30,6 +30,29 @@ impl Shell {
         self.move_targets(Command::Delete, cx);
     }
 
+    pub(super) fn on_snooze(
+        &mut self,
+        action: &keys::Snooze,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.model.update(cx, |model, cx| {
+            if model.can_snooze() {
+                model.snooze_targets(action.choice);
+                cx.notify();
+            }
+        });
+    }
+
+    pub(super) fn on_unsnooze(
+        &mut self,
+        _: &keys::Unsnooze,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.move_targets(Command::Unsnooze, cx);
+    }
+
     pub(super) fn on_spam(&mut self, _: &keys::Spam, _: &mut Window, cx: &mut Context<Self>) {
         self.model.update(cx, |model, cx| {
             model.spam_targets();

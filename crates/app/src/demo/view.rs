@@ -25,8 +25,11 @@ impl World {
         let mut rows: Vec<_> = self
             .mails
             .iter()
-            .filter(|(_, mail)| self.is_in_view(mail))
-            .map(|(id, mail)| row(*id, mail))
+            .filter(|(id, mail)| self.is_in_view(*id, mail))
+            .map(|(id, mail)| Row {
+                wakes: self.wakes(*id),
+                ..row(*id, mail)
+            })
             .collect();
         rows.sort_by_key(|row| (-row.date, row.id));
         self.together(rows)
@@ -62,14 +65,20 @@ impl World {
         rows
     }
 
-    fn is_in_view(&self, mail: &Mail) -> bool {
+    fn wakes(&self, id: MessageId) -> Option<i64> {
+        let found = self.snoozed.iter().find(|(other, _)| *other == id);
+        found.map(|(_, until)| *until)
+    }
+
+    fn is_in_view(&self, id: MessageId, mail: &Mail) -> bool {
         let has_role = |role| {
             self.accounts
                 .iter()
                 .any(|account| folder(account.id, role) == mail.folder)
         };
         match &self.view {
-            View::AllInboxes => has_role(Role::Inbox),
+            View::AllInboxes => has_role(Role::Inbox) && self.wakes(id).is_none(),
+            View::Snoozed => self.wakes(id).is_some(),
             View::Flagged => mail.flagged,
             View::AllDrafts => has_role(Role::Drafts),
             View::AllSent => has_role(Role::Sent),

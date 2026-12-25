@@ -34,7 +34,7 @@ looks like a generic component demo.
 | Keyboard | every action, plus a command search |
 
 **Later:** PGP (1.1), JMAP, macOS and
-Linux, filters, snooze.
+Linux, filters. Snooze: see `2026-12-25-filters-snooze-design.md`.
 
 **Never or not planned:** calendar, contacts sync, POP3, Exchange (EWS),
 mobile, AI features, telemetry.
