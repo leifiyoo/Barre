@@ -1,5 +1,7 @@
 use barre_core::protocol::{Command, Flag, MessageId, Row};
 use gpui::{Context, Window};
+use gpui_component::WindowExt;
+use gpui_component::button::ButtonVariant;
 
 use super::Shell;
 use crate::keys;
@@ -26,8 +28,43 @@ impl Shell {
         self.move_targets(Command::Archive, cx);
     }
 
-    pub(super) fn on_delete(&mut self, _: &keys::Delete, _: &mut Window, cx: &mut Context<Self>) {
-        self.move_targets(Command::Delete, cx);
+    /// In the trash nothing can be taken back, so it asks first.
+    pub(super) fn on_delete(
+        &mut self,
+        _: &keys::Delete,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let model = self.model.read(cx);
+        if model.trashes_in_view().is_empty() {
+            return self.move_targets(Command::Delete, cx);
+        }
+        // What is marked now. Mail that arrives meanwhile is not meant.
+        let ids = model.whole(&model.targets());
+        if ids.is_empty() {
+            return;
+        }
+        let title = match ids.len() {
+            1 => "Delete this mail for good?".to_owned(),
+            count => format!("Delete {count} mails for good?"),
+        };
+        let model = self.model.clone();
+        window.open_alert_dialog(cx, move |dialog, _, _| {
+            let (model, ids) = (model.clone(), ids.clone());
+            dialog
+                .confirm()
+                .title(title.clone())
+                .description("Also on the mail server. This cannot be undone.")
+                .ok_text("Delete")
+                .ok_variant(ButtonVariant::Danger)
+                .on_ok(move |_, _, cx| {
+                    model.update(cx, |model, cx| {
+                        model.leave_with(ids.clone(), Command::Delete);
+                        cx.notify();
+                    });
+                    true
+                })
+        });
     }
 
     pub(super) fn on_snooze(

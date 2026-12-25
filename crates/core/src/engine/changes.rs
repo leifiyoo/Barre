@@ -50,7 +50,8 @@ impl<C: Connect> Core<C> {
         }
     }
 
-    /// Into the trash. What is there already is deleted for good.
+    /// Into the trash. What is there already is deleted for good, but only while
+    /// the trash is on screen: there the user was asked first.
     pub async fn delete(&mut self, ids: Vec<MessageId>) {
         let (shown, view) = (self.shown(), self.view.clone());
         let target = Target::Role(Role::Trash);
@@ -59,17 +60,26 @@ impl<C: Connect> Core<C> {
             let ids = store.put_away(&ids, &view)?;
             let ids = store.trash_outgoing(&ids)?;
             let trashed = store.in_trash(&ids, shown)?;
+            let mut kept = false;
             for (id, folder) in &trashed {
-                store.remove_messages(&[*id], *folder)?;
+                match view == View::AllTrash || shown == Some(*folder) {
+                    true => store.remove_messages(&[*id], *folder)?,
+                    false => kept = true,
+                }
             }
             let others = ids.into_iter();
             let others: Vec<_> = others
                 .filter(|id| !trashed.iter().any(|(trashed, _)| trashed == id))
                 .collect();
-            Ok(store.shift(&others, shown, target)?)
+            Ok((store.shift(&others, shown, target)?, kept))
         });
         match moves.await {
-            Ok(moves) => self.relocated(moves, target, "Moved to trash").await,
+            Ok((moves, kept)) => {
+                self.relocated(moves, target, "Moved to trash").await;
+                if kept {
+                    self.say("It is in the trash already. Delete it there.");
+                }
+            }
             Err(error) => self.fail(&error),
         }
     }

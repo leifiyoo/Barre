@@ -1,9 +1,11 @@
 //! Marking several messages by keyboard.
 
+use barre_core::protocol::View;
 use gpui::{TestAppContext, VisualTestContext, px, size};
 
 use super::tests::{model, open};
 use crate::demo::DemoState;
+use crate::keys;
 
 #[gpui::test]
 fn several_messages_are_marked_by_keyboard(cx: &mut TestAppContext) {
@@ -32,4 +34,31 @@ fn a_list_that_is_not_on_screen_is_not_marked(cx: &mut TestAppContext) {
     assert_eq!(model(&shell, cx, |model| model.selection.len()), 1);
     cx.simulate_keystrokes("escape ctrl-a");
     assert!(model(&shell, cx, |model| model.selection.len()) > 1);
+}
+
+#[gpui::test]
+fn deleting_in_the_trash_asks_first(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    model.update(cx, |model, _| {
+        let first = model.rows[0].id;
+        model.open(first);
+    });
+    cx.run_until_parked();
+    cx.dispatch_action(keys::Delete);
+    model.update(cx, |model, _| model.show(View::AllTrash));
+    cx.run_until_parked();
+    let trashed = model.read_with(cx, |model, _| model.rows.len());
+    assert!(trashed > 0);
+    model.update(cx, |model, _| {
+        let first = model.rows[0].id;
+        model.open(first);
+    });
+    cx.run_until_parked();
+    cx.dispatch_action(keys::Delete);
+    cx.run_until_parked();
+    model.read_with(cx, |model, _| assert_eq!(model.rows.len(), trashed));
+    cx.dispatch_action(gpui_base::actions::Confirm { secondary: false });
+    cx.run_until_parked();
+    model.read_with(cx, |model, _| assert_eq!(model.rows.len(), trashed - 1));
 }

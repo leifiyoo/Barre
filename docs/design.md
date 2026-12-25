@@ -52,6 +52,8 @@ boxes and lines.
   "Trash" in the sidebar take them too. The folder under the pointer is tinted, and those
   that cannot take them are faded. `Esc` puts them back. "Undo" works as after "Archive".
   Dragging never deletes for good.
+- In the trash, "Delete" asks first and says how many mails go. Nowhere else does it
+  delete for good.
 - "Pin" sets the flag of the server: in inboxes and folders, pinned mail stays above all other, newest
   first. The flag is the one of the server, so other mail apps see it too.
 - "New folder" is the last line of the folders of an account. A right click renames or
