@@ -265,7 +265,8 @@ impl Recipe {
             rim_spread: by(106.0 * PI / 180.0, 5.0 * PI / 12.0),
             highlight: 1.0,
             highlight_spread: highlight_spread(side),
-            glow_gain: by(1.67, 4.0),
+            // The original takes 4 on dark glass, where white words then fade.
+            glow_gain: by(1.67, 2.0),
             ..NONE
         }
     }
