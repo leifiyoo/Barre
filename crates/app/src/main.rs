@@ -201,6 +201,11 @@ fn start(
         ..Default::default()
     };
     let window = cx.open_window(options, move |window, cx| {
+        // Windows only places the window. It may stay minimized or behind others,
+        // if the start took long or whoever started Barre asked for that.
+        if shown {
+            window.activate_window();
+        }
         let shell = cx.new(|cx| {
             let mut shell = Shell::new(engine, args, asks, theme::system_text_scale(), window, cx);
             if let Some(file) = remembered {

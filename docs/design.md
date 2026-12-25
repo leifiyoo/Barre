@@ -10,6 +10,9 @@ Someone at their desk clearing mail. First thing they see: what is unread.
 
 ## Main window
 
+Whoever opens Barre sees the window in front, not minimized. Only the start
+with Windows stays in the background.
+
 The window opens with the size and place it had last, also maximized. If that
 screen is gone, it opens in the middle of the main one. The first time it is
 1280 by 800.
