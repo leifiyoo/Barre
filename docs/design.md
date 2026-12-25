@@ -220,7 +220,8 @@ Defaults are the safe choice.
 
 ## In the background
 
-Closing the window hides it. An icon by the clock stays: a click opens Barre, a
+Closing the window hides it, and the first time Windows says so, without a sound.
+An icon by the clock stays: a click opens Barre, a
 right click offers "Open Barre" and "Quit". New mail is told as before. With the
 app lock on, closing also locks, and a locked Barre gets no mail. "Start with
 Windows" starts it without a window.

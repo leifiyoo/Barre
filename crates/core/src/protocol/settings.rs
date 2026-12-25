@@ -30,6 +30,8 @@ pub struct Settings {
     pub sound: bool,
     /// Closing the window leaves Barre by the clock, so that new mail is told.
     pub keep_running: bool,
+    /// Windows said once that closing does not quit.
+    pub told_still_running: bool,
     pub start_with_windows: bool,
     pub remote_images: RemoteImages,
     /// Get the pictures of companies from their sites.
@@ -71,6 +73,7 @@ impl Default for Settings {
             notification_details: true,
             sound: true,
             keep_running: true,
+            told_still_running: false,
             start_with_windows: false,
             remote_images: RemoteImages::default(),
             sender_pictures: SenderPictures::default(),

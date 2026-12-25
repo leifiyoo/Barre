@@ -45,6 +45,22 @@ impl Notices {
         }
     }
 
+    /// The window is gone, so only Windows can say that Barre is not.
+    pub fn still_running(&self, locked: bool) {
+        let text = match locked {
+            true => "It is locked. Open it with the icon by the clock.",
+            false => "Quit it with the icon by the clock.",
+        };
+        let new = Announcement {
+            title: "Barre is still running".into(),
+            text: text.into(),
+            detail: String::new(),
+            open: None,
+        };
+        // It is no news, so it makes no sound.
+        self.show(vec![new], false);
+    }
+
     /// They may say what a mail is about.
     pub fn clear(&self) {
         if let Some(windows) = &self.windows {
