@@ -166,6 +166,7 @@ impl Composer {
                 h_flex()
                     .gap_1()
                     .child(self.later_button(cx))
+                    .child(self.remind_button(cx))
                     .child(self.send_button(cx)),
             )
     }
