@@ -1,4 +1,4 @@
-use barre_core::protocol::{Command, Ticket};
+use barre_core::protocol::{Account, Command, Ticket};
 use gpui::{AppContext, Context, Entity, Subscription, Window};
 use jiff::tz::TimeZone;
 
@@ -219,8 +219,9 @@ impl Shell {
         let model = self.model.read(cx);
         if let Some(account) = model.writing_account() {
             new.mail.draft.from = account.as_sender();
-            if !account.signature.trim().is_empty() {
-                new.mail.draft.text = format!("\n\n{}", account.signature);
+            let signature = account.signature_text();
+            if !signature.is_empty() {
+                new.mail.draft.text = format!("\n\n{signature}");
             }
         }
         new
@@ -264,7 +265,7 @@ impl Shell {
         };
         let signature = model
             .account_of(&mail.draft.from.email)
-            .map(|account| account.signature.trim().to_owned())
+            .map(Account::signature_text)
             .filter(|signature| !signature.is_empty() && kind != Kind::Edit);
         if let Some(signature) = signature {
             mail.draft.text = format!("\n\n{signature}{}", mail.draft.text);

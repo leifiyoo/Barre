@@ -2,7 +2,7 @@ use barre_core::protocol::{Account, AccountId, Command, KeepOffline};
 use barre_core::providers::Provider;
 use gpui::{
     AppContext, Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
-    Subscription, Window, div, px,
+    Subscription, Task, Window, div, px,
 };
 use gpui_component::button::ButtonVariant;
 use gpui_component::input::{InputEvent, InputState, Textarea, TextareaState};
@@ -33,6 +33,9 @@ pub struct AccountForm {
     aliases: Entity<InputState>,
     signature: Entity<TextareaState>,
     keep_offline: KeepOffline,
+    pub(super) logo: Option<Vec<u8>>,
+    pub(super) logo_error: Option<&'static str>,
+    pub(super) choosing: Option<Task<()>>,
     error: Option<String>,
     _changes: [Subscription; 4],
 }
@@ -87,11 +90,14 @@ impl AccountForm {
             aliases,
             signature,
             keep_offline: account.keep_offline,
+            logo: account.logo.clone(),
+            logo_error: None,
+            choosing: None,
             error: None,
         }
     }
 
-    fn save(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn save(&mut self, cx: &mut Context<Self>) {
         let model = self.model.read(cx);
         let Some(mut account) = model.accounts.iter().find(|one| one.id == self.id).cloned() else {
             return;
@@ -105,6 +111,7 @@ impl AccountForm {
         account.sender_name = self.sender_name.read(cx).value().trim().to_owned();
         account.signature = self.signature.read(cx).value().to_string();
         account.keep_offline = self.keep_offline;
+        account.logo = self.logo.clone();
         self.error = match read_aliases(&self.aliases.read(cx).value()) {
             Ok(aliases) => {
                 account.aliases = aliases;
@@ -195,6 +202,8 @@ impl Render for AccountForm {
             .child(group(rows, cx))
             .child(heading("Signature", cx))
             .child(signature)
+            .child(quiet("**bold**, *italic*, [text](https://…) or HTML code", cx).pt_2())
+            .child(div().pt_3().child(group(self.logo_rows(cx), cx)))
             .child(
                 h_flex().pt_8().child(
                     plain_button("remove-account", "Remove account")

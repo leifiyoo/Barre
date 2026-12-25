@@ -1,7 +1,9 @@
 //! The quoted mail below an answer. In a conversation it is above already, so it
 //! is folded.
 
-use barre_core::mime::{Block, Span};
+use barre_core::mime::{Block, PageLine, Span};
+
+use super::matches;
 
 /// Where the trailing quote of a body starts. `None` if there is none, or if the
 /// mail is nothing but quote. Answers written between quoted lines stay.
@@ -20,7 +22,34 @@ pub fn quoted_from(body: &[Block]) -> Option<usize> {
         }
         None => return None,
     };
+    // A line drawn above the quote goes with it.
+    let above = start.checked_sub(1).and_then(|at| body.get(at));
+    let start = start - usize::from(matches!(above, Some(Block::Rule)));
     (start > 0).then_some(start)
+}
+
+/// Where on a drawn page the quote starts that `quoted_from` found: at the line
+/// that announces it. `None` if nothing announces it or the page does not show
+/// that line as one of its own. Then all of the page stays.
+pub fn cut_at(body: &[Block], at: usize, lines: &[PageLine]) -> Option<f32> {
+    let at = at + usize::from(matches!(body.get(at), Some(Block::Rule)));
+    // Apple Mail writes the announcing line inside the quote.
+    let head = match body.get(at)? {
+        Block::Quote(inner) => inner.first()?,
+        block => block,
+    };
+    if !announces(head) && !starts_original(head) {
+        return None;
+    }
+    let Block::Paragraph(spans) = head else {
+        return None;
+    };
+    let head = text(spans);
+    let first = head.lines().next()?.trim();
+    let mut found = matches::on_page(lines, first).into_iter();
+    let line = found.find_map(|one| one.start.opens_line())?;
+    // Something has to be left above.
+    (line > 0).then(|| lines.get(line).map(|line| line.top))?
 }
 
 fn text(spans: &[Span]) -> String {
@@ -61,6 +90,36 @@ mod tests {
             text: text.into(),
             ..Span::default()
         }])
+    }
+
+    fn line(text: &str, top: f32) -> PageLine {
+        let letter = |c: char| barre_core::mime::PageLetter {
+            bytes: c.len_utf8() as u16,
+            left: 0.0,
+            right: 1.0,
+        };
+        PageLine {
+            text: text.into(),
+            top,
+            height: 20.0,
+            letters: text.chars().map(letter).collect(),
+            goes_on: false,
+        }
+    }
+
+    #[test]
+    fn a_page_is_cut_only_at_the_line_that_announces_the_quote() {
+        let quote = Block::Quote(vec![said("Shall we?")]);
+        let body = [said("Yes."), said("On Tue, Mia wrote:"), quote.clone()];
+        let lines = [line("Yes.", 0.0), line("On Tue, Mia wrote:", 40.0)];
+        assert_eq!(cut_at(&body, 1, &lines), Some(40.0));
+        // Not on the page, or nothing above it.
+        assert_eq!(cut_at(&body, 1, &lines[..1]), None);
+        assert_eq!(cut_at(&body, 1, &lines[1..]), None);
+        // Nothing says where the quote starts.
+        assert_eq!(cut_at(&[said("Yes."), quote], 1, &lines), None);
+        let inside = Block::Quote(vec![said("On Tue, Mia wrote:"), said("Shall we?")]);
+        assert_eq!(cut_at(&[said("Yes."), inside], 1, &lines), Some(40.0));
     }
 
     #[test]

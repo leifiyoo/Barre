@@ -18,6 +18,11 @@ impl Spot {
         Self { line, letter }
     }
 
+    /// The line, if this is before its first letter.
+    pub fn opens_line(self) -> Option<usize> {
+        (self.letter == 0).then_some(self.line)
+    }
+
     /// Behind this letter.
     pub fn after(self) -> Self {
         Self::new(self.line, self.letter + 1)

@@ -14,10 +14,11 @@ use gpui::{
 use gpui_base::TextSelection;
 use gpui_component::scroll::ScrollableElement;
 use gpui_component::tooltip::Tooltip;
+use gpui_component::v_flex;
 
 use super::menu::{Pointed, Thing};
 use super::page_text::{Found, Frame, PageText};
-use super::{ReaderPane, find, links, marked, matches};
+use super::{ReaderPane, find, links, marked, matches, quoted};
 use crate::model::{Design, Sheet};
 use crate::theme::ActiveLook;
 
@@ -44,6 +45,9 @@ impl ReaderPane {
             Design::None => return None,
         };
         let confirm = model.settings.confirm_links;
+        // The quoted mail is above in the conversation, as a mail of its own.
+        let quoted = self.folds_quote(opened, cx);
+        let cut = quoted.and_then(|at| quoted::cut_at(&opened.message.body, at, &sheet.lines));
         let known = self.page_text.clone();
         let marks = known.filter(|text| text.is_of(&sheet.lines));
         let marks = marks.unwrap_or_else(|| {
@@ -112,6 +116,21 @@ impl ReaderPane {
                 .size_full(),
             )
             .children(links);
+        // Folded, the page ends above the quote. It is all there, only cut off.
+        let page = match cut.filter(|_| !self.quote_open) {
+            Some(cut) => div()
+                .debug_selector(|| "cut-page".into())
+                .map(|part| match zoomed {
+                    Some(zoomed) => part.w(zoomed),
+                    None => part.w_full(),
+                })
+                .flex_none()
+                .overflow_hidden()
+                .aspect_ratio(width / cut)
+                .child(page)
+                .into_any_element(),
+            None => page.into_any_element(),
+        };
         // Larger than its place, it moves to the side.
         let place = div()
             .id("page-sideways")
@@ -127,7 +146,15 @@ impl ReaderPane {
             .w_full()
             .child(place)
             .horizontal_scrollbar(&self.sideways);
-        Some(place.into_any_element())
+        let button = cut.map(|_| self.quote_button(cx).ml_neg_3());
+        Some(
+            v_flex()
+                .w_full()
+                .gap_3()
+                .child(place)
+                .children(button)
+                .into_any_element(),
+        )
     }
 
     /// Tells the engine how wide the next page may be. It is there before the first

@@ -13,6 +13,7 @@ use gpui_component::{Icon, Sizable, h_flex};
 use super::ListPane;
 use crate::keys;
 use crate::layout::BAR;
+use crate::sidebar::Emptied;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::field_menu;
 use crate::ui::{bar_button, by_keyboard, floating, floating_bar, glass_button, icon_button};
@@ -127,18 +128,23 @@ impl ListPane {
             )
     }
 
-    /// In the trash, if there is mail.
+    /// In the trash or spam, if there is mail.
     fn empty_button(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
         let model = self.model.read(cx);
         let trashes = model.trashes_in_view();
-        if trashes.is_empty() || model.rows.is_empty() {
+        let (folders, what) = match (trashes.is_empty(), model.spam_in_view()) {
+            (false, _) => (trashes, Emptied::Trash),
+            (true, Some(spam)) => (vec![spam], Emptied::Spam),
+            (true, None) => return None,
+        };
+        if model.rows.is_empty() {
             return None;
         }
         let shown = self.model.clone();
-        let button = glass_button("empty-trash", "Empty trash", cx)
+        let button = glass_button("empty-trash", what.label(), cx)
             .h(rems(HEIGHT / 16.0))
             .on_click(move |_, window, cx| {
-                crate::sidebar::ask_empty(&shown, trashes.clone(), window, cx)
+                crate::sidebar::ask_empty(&shown, folders.clone(), what, window, cx)
             });
         let place = div().debug_selector(|| "empty-trash".into());
         Some(place.child(floating("empty-trash-glass").child(button)))

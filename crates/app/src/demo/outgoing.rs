@@ -8,6 +8,15 @@ use super::world::{OUTBOX, World};
 const REPLACED: FolderId = FolderId(-2);
 
 impl World {
+    pub(super) fn discard(&mut self, writing: Option<Ticket>, replaces: Option<MessageId>) {
+        let saved = self.writing.filter(|(one, _)| Some(*one) == writing);
+        if let Some(draft) = saved.map(|(_, id)| id).or(replaces) {
+            self.writing = None;
+            self.mails.retain(|(id, _)| *id != draft);
+            self.refresh();
+        }
+    }
+
     /// Puts a mail into the sent folder or the drafts.
     /// Only a mail that is sent has a ticket.
     pub(super) fn send(&mut self, outgoing: Outgoing, ticket: Option<Ticket>) {

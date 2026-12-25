@@ -4,9 +4,11 @@ use std::time::Duration;
 
 use barre_core::protocol::{Command, Ticket};
 use gpui::Context;
+use gpui_component::WindowExt;
+use gpui_component::button::ButtonVariant;
 
 use super::unsaved::not_saved;
-use super::{Composer, Phase};
+use super::{Composer, ComposerEvent, Phase};
 
 /// A pause in the writing. Long enough not to save in the middle of a word.
 const PAUSE: Duration = Duration::from_secs(2);
@@ -19,6 +21,47 @@ impl Composer {
             // Fails only when the composer is gone.
             let _ = this.update(cx, |this, cx| this.save(cx));
         }));
+    }
+
+    /// Asks first, because there is no way back.
+    pub(super) fn ask_discard(&mut self, cx: &mut Context<Self>) {
+        if self.phase != Phase::Writing {
+            return;
+        }
+        let (this, window) = (cx.entity().downgrade(), self.window);
+        cx.defer(move |cx| {
+            // Fails only when the window is gone.
+            let _ = window.update(cx, |_, window, cx| {
+                if window.has_active_dialog(cx) {
+                    return;
+                }
+                window.open_alert_dialog(cx, move |dialog, _, _| {
+                    let this = this.clone();
+                    dialog
+                        .confirm()
+                        .title("Discard this draft?")
+                        .description("It is deleted, also at your mail provider.")
+                        .ok_text("Discard")
+                        .ok_variant(ButtonVariant::Danger)
+                        .on_ok(move |_, _, cx| {
+                            // Fails only when the composer is gone.
+                            let _ = this.update(cx, |this, cx| this.discard(cx));
+                            true
+                        })
+                });
+            });
+        });
+    }
+
+    fn discard(&mut self, cx: &mut Context<Self>) {
+        self.saving = None;
+        self.close_help(cx);
+        let command = Command::DiscardDraft {
+            writing: self.start.mail.writing,
+            replaces: self.start.mail.replaces,
+        };
+        self.hand_over(command, cx);
+        cx.emit(ComposerEvent::Closed);
     }
 
     /// Puts the mail into the drafts, if there is anything new in it.

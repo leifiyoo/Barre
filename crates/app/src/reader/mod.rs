@@ -7,6 +7,7 @@ mod attachments;
 mod banner;
 mod blocks;
 mod conversation;
+mod elsewhere;
 mod find;
 #[cfg(test)]
 mod find_tests;
@@ -31,8 +32,11 @@ mod previews;
 mod print;
 mod print_preview;
 mod quoted;
+#[cfg(test)]
+mod quoted_tests;
 mod reply;
 mod save_all;
+mod save_mail;
 mod spans;
 mod summary;
 #[cfg(test)]
@@ -193,6 +197,19 @@ impl ReaderPane {
                     });
                 })
             });
+    }
+
+    /// Moves the open mail by most of its height.
+    pub fn turn_page(&mut self, down: bool, cx: &mut Context<Self>) {
+        let step = self.scroll.bounds().size.height * 0.9;
+        let most = self.scroll.max_offset().y;
+        let mut offset = self.scroll.offset();
+        offset.y = match down {
+            true => (offset.y - step).max(-most),
+            false => (offset.y + step).min(px(0.0)),
+        };
+        self.scroll.set_offset(offset);
+        cx.notify();
     }
 
     /// The list has the window then. This lies beside it and only measures.

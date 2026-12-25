@@ -21,11 +21,18 @@ enum Goal {
     Open(Arc<TakenOut>),
     /// Some of the files, into a folder.
     SaveAll(Vec<u32>, PathBuf),
+    /// The whole mail.
+    Mail(PathBuf),
 }
 
 impl<C: Connect> Core<C> {
     pub fn save_attachment(&mut self, id: MessageId, part: u32, to: PathBuf) {
         self.take_out(id, part, Goal::Save(to));
+    }
+
+    pub fn save_mail(&mut self, id: MessageId, to: PathBuf) {
+        // The part says nothing here.
+        self.take_out(id, 0, Goal::Mail(to));
     }
 
     pub fn save_attachments(&mut self, id: MessageId, parts: Vec<u32>, folder: PathBuf) {
@@ -52,6 +59,7 @@ impl<C: Connect> Core<C> {
                     Goal::Save(to) => save_file(views, id, part, &to),
                     Goal::Open(folder) => open_file(views, id, part, &folder),
                     Goal::SaveAll(parts, folder) => save_all(views, id, &parts, &folder),
+                    Goal::Mail(to) => save_mail(views, id, &to),
                 }
             };
             let event = match views.run(work).await {
@@ -75,18 +83,35 @@ fn save_file(
     part: u32,
     to: &Path,
 ) -> Result<Option<Event>, SyncError> {
-    let name = to.file_name().unwrap_or_default().to_string_lossy();
     let done = match content(views, id, part)? {
         Ok(bytes) => save(to, &bytes).map_err(|error| reason(&error).to_owned()),
         Err(sentence) => Err(sentence),
     };
-    Ok(Some(Event::Notice(match done {
+    Ok(Some(saved(to, done)))
+}
+
+fn save_mail(views: &Vault, id: MessageId, to: &Path) -> Result<Option<Event>, SyncError> {
+    match views.raw(id)? {
+        Some(raw) => Ok(Some(saved(
+            to,
+            save(to, &raw).map_err(|e| reason(&e).to_owned()),
+        ))),
+        None => Ok(Some(Event::Notice(Notice::Error(
+            "This mail is not on this computer. Open it and try again.".into(),
+        )))),
+    }
+}
+
+/// What the user is told after one file was saved.
+fn saved(to: &Path, done: Result<Mark, String>) -> Event {
+    let name = to.file_name().unwrap_or_default().to_string_lossy();
+    Event::Notice(match done {
         Ok(Mark::Set) => Notice::Done(format!("Saved {name}.")),
         Ok(Mark::Missing) => Notice::Done(format!(
             "Saved {name}. This disk cannot mark it as a download, so Windows will not warn you."
         )),
         Err(why) => Notice::Error(format!("{name} was not saved. {why}")),
-    })))
+    })
 }
 
 fn save_all(

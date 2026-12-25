@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 
-use barre_mime::{DraftFile, mailbox};
+use barre_mime::{DraftFile, logo, mailbox, signed_html};
 
 use super::changes::Undo;
 use super::connect::Connect;
@@ -40,6 +40,10 @@ pub(super) struct Writing(VecDeque<Saved>);
 impl Writing {
     fn of(&self, ticket: Option<Ticket>) -> Option<&Saved> {
         self.0.iter().find(|one| Some(one.ticket) == ticket)
+    }
+
+    fn forget(&mut self, ticket: Option<Ticket>) {
+        self.0.retain(|one| Some(one.ticket) != ticket);
     }
 
     fn keep(&mut self, saved: Saved) {
@@ -99,7 +103,13 @@ impl<C: Connect> Core<C> {
                 Ok(from) => from,
                 Err(error) => return Ok(Err(error.to_string())),
             };
-            let finished = match finish(views, account, &draft, people)? {
+            let logo = account.logo.as_deref().and_then(logo);
+            let width = logo.as_ref().map(|logo| logo.width);
+            if let Some(html) = signed_html(&draft.text, &account.signature, width) {
+                draft.html = Some(html);
+            }
+            let picture = logo.as_ref().map(|logo| &logo.file);
+            let finished = match finish(views, account, &draft, picture, people)? {
                 Ok(finished) => finished,
                 Err(reason) => return Ok(Err(reason)),
             };
@@ -176,6 +186,20 @@ impl<C: Connect> Core<C> {
         }
     }
 
+    /// Takes the draft away, also at the provider.
+    pub async fn discard_draft(&mut self, writing: Option<Ticket>, replaces: Option<MessageId>) {
+        let saved = self.writing.of(writing).and_then(|saved| saved.draft);
+        self.writing.forget(writing);
+        let Some(draft) = saved.or(replaces) else {
+            return;
+        };
+        let done = self.write(move |views| Ok(views.store().drop_written(draft)?));
+        if done.await {
+            self.push();
+            self.refresh().await;
+        }
+    }
+
     /// Each save makes a new message, and the one before goes. So there is a
     /// whole draft at any time.
     pub async fn save_draft(&mut self, mail: Outgoing) {
@@ -207,7 +231,7 @@ impl<C: Connect> Core<C> {
             draft
                 .files
                 .extend(parts.iter().map(|(_, file)| file.clone()));
-            let finished = match finish(views, account, &draft, people)? {
+            let finished = match finish(views, account, &draft, None, people)? {
                 Ok(finished) => finished,
                 Err(reason) => return Ok(Err(reason)),
             };

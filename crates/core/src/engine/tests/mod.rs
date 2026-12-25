@@ -21,6 +21,7 @@ mod outbox_pins;
 mod pages;
 mod passwords;
 mod planned;
+mod signed;
 mod snooze;
 mod speed;
 mod to_fake;

@@ -65,10 +65,14 @@ impl<C: Connect> Core<C> {
             Command::Retry(id) => self.send_again(id).await,
             Command::Unschedule(id) => self.unschedule(id).await,
             Command::SaveDraft(mail) => self.save_draft(mail).await,
+            Command::DiscardDraft { writing, replaces } => {
+                self.discard_draft(writing, replaces).await;
+            }
             Command::SetPassphrase(new) => self.set_passphrase(new).await,
             Command::RemovePassphrase(current) => self.remove_passphrase(current).await,
             // They end `Core::run`, or there is nothing to do.
             Command::Lock | Command::Unlock(_) | Command::OpenAgain | Command::DeleteAllData => {}
+            Command::SaveMail { id, to } => self.save_mail(id, to),
             Command::SaveAttachment { id, part, to } => self.save_attachment(id, part, to),
             Command::SaveAttachments { id, parts, folder } => {
                 self.save_attachments(id, parts, folder);

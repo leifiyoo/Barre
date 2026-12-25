@@ -25,6 +25,7 @@ mod parse;
 mod plain;
 mod preview;
 mod rich;
+mod signature;
 mod text;
 mod unsubscribe;
 mod webp;
@@ -33,7 +34,7 @@ pub use body::{
     Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, MOST_PAGE_LETTERS, Message, Page,
     PageLetter, PageLine, PageLink, Place, Risk, Span, TableRow,
 };
-pub use build::{BuildError, build, mailbox, redate};
+pub use build::{BuildError, build, build_with_logo, mailbox, redate};
 pub use code::login_code;
 pub use draft::{Draft, DraftFile};
 pub use face::{FACE, decode_face, site_icons};
@@ -49,4 +50,5 @@ pub use paper::{Slice, sheets};
 pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, attachment, parse};
 pub use preview::{Preview, Sheet, preview};
 pub use rich::{FORWARDED, Look, shown, to_html};
+pub use signature::{LARGEST_LOGO, Logo, logo, signature_text, signed_html};
 pub use text::{is_invisible, one_line};

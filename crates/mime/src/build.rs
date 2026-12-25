@@ -3,11 +3,13 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use mail_builder::MessageBuilder;
 use mail_builder::headers::address::{Address as Written, EmailAddress};
 use mail_builder::headers::date::Date;
+use mail_builder::mime::MimePart;
 use thiserror::Error;
 use url::Host;
 
+use crate::signature::LOGO_ID;
 use crate::text::one_line;
-use crate::{Address, Draft, safe_file_name};
+use crate::{Address, Draft, DraftFile, safe_file_name};
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum BuildError {
@@ -20,6 +22,11 @@ pub enum BuildError {
 /// Writes a mail as it goes to the server. The addresses in `bcc` are not in it,
 /// because everyone would see them.
 pub fn build(draft: &Draft) -> Result<Vec<u8>, BuildError> {
+    build_with_logo(draft, None)
+}
+
+/// [`build`] with the picture that the HTML of a signature shows.
+pub fn build_with_logo(draft: &Draft, logo: Option<&DraftFile>) -> Result<Vec<u8>, BuildError> {
     let from = address(&draft.from)?;
     let (_, host) = from.email.split_once('@').unwrap_or_default();
     let id = format!("{}@{host}", random_name()?);
@@ -43,15 +50,48 @@ pub fn build(draft: &Draft) -> Result<Vec<u8>, BuildError> {
     if !references.is_empty() {
         mail = mail.references(references);
     }
-    mail = mail.text_body(lines(&draft.text));
-    if let Some(html) = &draft.html {
-        mail = mail.html_body(lines(html));
-    }
-    for file in &draft.files {
-        let name = safe_file_name(&file.name);
-        mail = mail.attachment(kind(&file.mime), name, file.bytes.as_slice());
+    let logo_id = format!("cid:{LOGO_ID}");
+    let logo = logo.filter(|_| draft.html.as_ref().is_some_and(|h| h.contains(&logo_id)));
+    match (&draft.html, logo) {
+        (Some(html), Some(logo)) => mail = mail.body(with_picture(draft, html, logo)),
+        (html, _) => {
+            mail = mail.text_body(lines(&draft.text));
+            if let Some(html) = html {
+                mail = mail.html_body(lines(html));
+            }
+            for file in &draft.files {
+                let name = safe_file_name(&file.name);
+                mail = mail.attachment(kind(&file.mime), name, file.bytes.as_slice());
+            }
+        }
     }
     mail.write_to_vec().map_err(|_| BuildError::Failed)
+}
+
+/// The text and the HTML, with the picture as a part of the HTML.
+fn with_picture<'a>(draft: &'a Draft, html: &str, logo: &'a DraftFile) -> MimePart<'a> {
+    let picture = MimePart::new(kind(&logo.mime), logo.bytes.as_slice())
+        .inline()
+        .cid(LOGO_ID);
+    let shown = vec![MimePart::new("text/html", lines(html)), picture];
+    let body = MimePart::new(
+        "multipart/alternative",
+        vec![
+            MimePart::new("text/plain", lines(&draft.text)),
+            MimePart::new("multipart/related", shown),
+        ],
+    );
+    if draft.files.is_empty() {
+        return body;
+    }
+    let files = draft.files.iter().map(|file| {
+        MimePart::new(kind(&file.mime), file.bytes.as_slice())
+            .attachment(safe_file_name(&file.name))
+    });
+    MimePart::new(
+        "multipart/mixed",
+        std::iter::once(body).chain(files).collect::<Vec<_>>(),
+    )
 }
 
 /// Gives a built mail the date `unix`. A mail that waited for its time would

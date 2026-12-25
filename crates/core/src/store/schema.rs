@@ -14,6 +14,7 @@ pub(super) const VERSIONS: &[&str] = &[
     MUTED,
     PLANNED,
     FOLLOWUP,
+    LOGO,
 ];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
@@ -298,3 +299,6 @@ CREATE TABLE followup(
     woke INTEGER
 );
 ";
+
+/// The picture of a signature.
+const LOGO: &str = "ALTER TABLE account ADD COLUMN logo BLOB;";

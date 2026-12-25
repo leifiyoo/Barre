@@ -41,7 +41,8 @@ impl Composer {
         };
         let has_files = !self.files.is_empty() || !self.start.kept.is_empty();
         let text = self.text.read(cx).value();
-        let question = doubt::question(&mail.draft.subject, &text, has_files);
+        let seen = mail.draft.to.len() + mail.draft.cc.len();
+        let question = doubt::question(&mail.draft.subject, &text, has_files, seen);
         if let Some(question) = question.filter(|_| ask && self.error.is_none()) {
             self.ask_first(question, at, cx);
         } else if self.error.is_none() {

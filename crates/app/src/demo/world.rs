@@ -216,6 +216,7 @@ impl World {
             }
             Command::Send(ticket, mail) => self.send(mail, Some(ticket)),
             Command::SaveDraft(mail) => self.send(mail, None),
+            Command::DiscardDraft { writing, replaces } => self.discard(writing, replaces),
             Command::Unschedule(id) => self.unschedule(id),
             Command::Retry(id) => {
                 self.change(&[id], |mail| mail.folder = folder(ICLOUD, Role::Sent));
@@ -292,6 +293,7 @@ impl World {
                 self.emit(Event::Notice(Notice::Error(none.into())));
             }
             Command::SaveAttachment { .. }
+            | Command::SaveMail { .. }
             | Command::SaveAttachments { .. }
             | Command::OpenAttachment { .. } => {
                 let none = "The demo neither saves nor opens files.";
