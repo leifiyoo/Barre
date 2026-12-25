@@ -1,4 +1,4 @@
-//! `Ctrl V` with a picture on the clipboard, such as a screenshot, attaches it.
+//! `Ctrl V` with copied files or a picture, such as a screenshot, attaches them.
 
 use std::io::Cursor;
 
@@ -8,16 +8,30 @@ use gpui::{ClipboardEntry, Context, Image, ImageFormat};
 use super::{Composer, attach};
 
 impl Composer {
-    /// Takes the paste if there is a picture and no text. Text is pasted by the
-    /// field, as always.
+    /// Takes the paste if there are files or a picture and no text. Text is
+    /// pasted by the field, as always.
     pub(super) fn paste_image(&mut self, cx: &mut Context<Self>) {
         let Some(clipboard) = cx.read_from_clipboard() else {
             return;
         };
-        if clipboard.text().is_some() {
+        let entries = clipboard.into_entries();
+        let mut entries: Vec<_> = entries.collect();
+        if entries
+            .iter()
+            .any(|entry| matches!(entry, ClipboardEntry::String(_)))
+        {
             return;
         }
-        let image = clipboard.into_entries().find_map(|entry| match entry {
+        let paths = entries.iter().find_map(|entry| match entry {
+            ClipboardEntry::ExternalPaths(paths) => Some(paths.paths().to_vec()),
+            _ => None,
+        });
+        if let Some(paths) = paths {
+            cx.stop_propagation();
+            self.attach(paths, cx);
+            return;
+        }
+        let image = entries.drain(..).find_map(|entry| match entry {
             ClipboardEntry::Image(image) => Some(image),
             _ => None,
         });
@@ -69,7 +83,7 @@ fn to_png(bitmap: &[u8]) -> Result<Vec<u8>, String> {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{ClipboardItem, TestAppContext};
+    use gpui::{ClipboardItem, ExternalPaths, TestAppContext};
 
     use super::*;
     use crate::composer::tests::composer;
@@ -120,5 +134,15 @@ mod tests {
             assert_eq!(composer.to.read(cx).value(), "mia@example.com");
             assert_eq!(composer.files.len(), 2);
         });
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("plan.txt");
+        std::fs::write(&file, "soon").unwrap();
+        let entry = ClipboardEntry::ExternalPaths(ExternalPaths(vec![file].into()));
+        cx.write_to_clipboard(ClipboardItem {
+            entries: vec![entry],
+        });
+        cx.simulate_keystrokes("ctrl-v");
+        cx.run_until_parked();
+        composer.read_with(cx, |composer, _| assert_eq!(composer.files.len(), 3));
     }
 }
