@@ -1,37 +1,80 @@
 # Barre
 
-A secure desktop mail client for iCloud, Gmail, Yahoo, GMX, WEB.DE,
-T-Online and other providers, or your own IMAP server,
-written in Rust with [GPUI](https://crates.io/crates/gpui).
-
-**Status:** early. Barre works with real iCloud and Gmail accounts, but has seen
-little use so far. Outlook does not work yet: Microsoft takes no passwords from
-mail apps, and its sign-in is built but tested only against a fake service. Sign-in with Google or Microsoft needs a client of your own, see
-[the setup](docs/google-login.md). `--demo` shows invented mail. Not audited, and
-version 1 will have no end-to-end encryption.
+A desktop mail client for Windows that runs on your computer. No Barre server,
+no account with us, no telemetry. Barre talks directly to your mail provider.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/mail-dark.png">
   <img alt="Barre with an open message, showing invented mail" src="docs/images/mail-light.png">
 </picture>
 
-- Your mail stays on your computer and at your provider. No Barre server, no
-  telemetry.
-- Mail, passwords and tokens are stored encrypted. The key is in the system
-  keyring, on request behind a passphrase.
-- Remote images and trackers are blocked by default.
-- Windows first. macOS and Linux later.
+## What it does
 
-## Docs
+- Several accounts, one inbox for all of them, conversations and search.
+- `Ctrl K` finds mail, people, folders and actions.
+- Send later, undo send, reminders, filters and snippets.
+- Unsubscribe from newsletters in one place.
+- Mail and passwords are stored encrypted. You can lock Barre with a
+  passphrase.
+- Remote images are held back, and tracking is stripped from links.
+- AI is optional and off until you connect one.
 
+It is written in Rust with [GPUI](https://crates.io/crates/gpui).
+
+**Status:** early. It works with real iCloud and Gmail accounts, but has seen
+little use so far. The Microsoft sign-in has only been tested against a
+stand-in. It is not audited, and version 1 has no end-to-end encryption.
+
+## Build it
+
+There is no download. Everyone builds their own copy. You need Windows and:
+
+- [Rust](https://rustup.rs). The repository picks version 1.100.1 by itself.
+- The C++ build tools of Visual Studio.
+- [Strawberry Perl](https://strawberryperl.com), to build the encryption.
+
+```powershell
+git clone https://github.com/leifiyoo/Barre
+cd Barre
+$env:OPENSSL_SRC_PERL = "C:\Strawberry\perl\bin\perl.exe"
+cargo build --release -p barre -p barre-worker
+cargo run --release -p barre
+```
+
+The first build takes a while. To look around without an account, add
+`-- --demo` to the last command. It shows invented mail.
+
+For an installer, run `packaging\build.ps1`. What it needs is in
+[Releasing](docs/release.md).
+
+## Add your account
+
+Barre has no access of its own to any provider. You create an app password, or
+for Outlook a client ID, in your own account. Type your address into Barre and it
+shows what to do.
+
+| | |
+| --- | --- |
+| [Gmail](docs/providers/gmail.md) | app password |
+| [iCloud](docs/providers/icloud.md) | app-specific password |
+| [Yahoo and AOL](docs/providers/yahoo.md) | app password |
+| [Outlook and Microsoft 365](docs/providers/outlook.md) | a client ID of your own, free |
+| [GMX](docs/providers/gmx.md), [WEB.DE](docs/providers/web-de.md) | password, IMAP switched on |
+| [Your own server](docs/providers/own-server.md) | server address and password |
+| [T-Online, Proton, Zoho and others](docs/providers/others.md) | see the list |
+
+## Privacy and security
+
+Your mail stays on your computer and at your provider. What else Barre connects
+to, and when, is listed in [Privacy](docs/privacy.md) and
+[Security](docs/security.md).
+
+## More
+
+- [Screens and settings](docs/design.md)
 - [Design spec](docs/superpowers/specs/2026-12-23-barre-design.md)
-- [Plan](docs/superpowers/plans/2026-12-23-barre-plan.md)
-- [Security](docs/security.md)
-- [UI](docs/design.md)
-- [Privacy](docs/privacy.md)
 - [Releasing](docs/release.md)
-- [Google and Microsoft sign-in setup](docs/google-login.md)
-- [Contributing with agents](AGENTS.md)
+- [Working on the code with agents](AGENTS.md)
 
 ## License
 
