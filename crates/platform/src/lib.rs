@@ -7,6 +7,7 @@ pub mod idle;
 pub mod instance;
 pub mod mail_app;
 pub mod notify;
+pub mod print;
 pub mod process;
 pub mod sandbox;
 pub mod session;
