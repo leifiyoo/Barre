@@ -96,6 +96,13 @@ pub struct MailFrom {
     pub address: String,
 }
 
+/// Starts a filter for mail of one sender, in the settings.
+#[derive(Clone, PartialEq, gpui::Action)]
+#[action(namespace = barre, no_json)]
+pub struct FilterFrom {
+    pub address: String,
+}
+
 /// Asks for the sign-in of an account that exists.
 #[derive(Clone, PartialEq, gpui::Action)]
 #[action(namespace = barre, no_json)]

@@ -82,6 +82,8 @@ pub struct SettingsPane {
     /// Built like `ai`.
     snippets: Option<Entity<SnippetsPane>>,
     filters: Option<Entity<FiltersForm>>,
+    /// The sender that a new filter was asked for.
+    pub filter_from: Option<String>,
     /// The dialog and the file, while they run.
     backup: Option<Task<()>>,
     /// What saving or loading the settings file did.
@@ -112,6 +114,7 @@ impl SettingsPane {
             ai: None,
             snippets: None,
             filters: None,
+            filter_from: None,
             backup: None,
             backup_note: None,
         }
@@ -226,6 +229,11 @@ impl Render for SettingsPane {
             let model = self.model.clone();
             self.filters = Some(cx.new(|cx| FiltersForm::new(model, window, cx)));
         }
+        if let Some(filters) = self.filters.clone() {
+            if let Some(address) = self.filter_from.take() {
+                filters.update(cx, |form, cx| form.start_for(&address, window, cx));
+            }
+        }
         let content = self.content(window, cx);
         // Each page rises once when it is chosen.
         let shown = SharedString::from(format!("settings-{title}"));
@@ -278,5 +286,12 @@ impl Render for SettingsPane {
                         .child(glide("settings-glide", &scroll)),
                 ),
             )
+    }
+}
+
+#[cfg(test)]
+impl SettingsPane {
+    pub fn filters_form(&self) -> Option<Entity<FiltersForm>> {
+        self.filters.clone()
     }
 }

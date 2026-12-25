@@ -152,6 +152,14 @@ impl FiltersForm {
         cx.notify();
     }
 
+    /// The form with the sender filled in.
+    pub fn start_for(&mut self, address: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.from.update(cx, |field, cx| {
+            field.set_value(address.to_owned(), window, cx);
+        });
+        self.start(window, cx);
+    }
+
     fn add(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let filter = self.filter(cx);
         if !Self::complete(&filter) {
@@ -353,5 +361,12 @@ mod tests {
             describe(&filter, &[]),
             "From \u{201c}shop\u{201d} \u{2192} Folder that is gone, Mark as read"
         );
+    }
+}
+
+#[cfg(test)]
+impl FiltersForm {
+    pub fn sender(&self, cx: &App) -> String {
+        self.from.read(cx).value().to_string()
     }
 }

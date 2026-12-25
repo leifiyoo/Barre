@@ -14,7 +14,7 @@ use super::ReaderPane;
 use super::conversation::topic;
 use super::head_text::{WHOLE, details, everyone, selectable};
 use super::leaving::leave_list;
-use super::menu::{Thing, mail_from};
+use super::menu::{Thing, filter_from, mail_from};
 use super::muting::mute_item;
 use crate::composer::same;
 use crate::keys;
@@ -262,6 +262,7 @@ impl ReaderPane {
                         );
                     }
                     menu = menu.item(mail_from(sender.clone()));
+                    menu = menu.item(filter_from(sender.clone()));
                     menu = menu.item(
                         menu_item("Block sender", Some(IconName::XCircle))
                             .danger()

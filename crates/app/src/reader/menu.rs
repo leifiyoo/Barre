@@ -59,6 +59,11 @@ fn item(name: &'static str, icon: IconName) -> PopupMenuItem {
     menu_item(name, Some(icon))
 }
 
+/// What should happen to mail of one person.
+pub fn filter_from(address: String) -> PopupMenuItem {
+    item("Filter mail from sender…", IconName::Tray).action(Box::new(keys::FilterFrom { address }))
+}
+
 /// All mail of one person, as a search.
 pub(super) fn mail_from(address: String) -> PopupMenuItem {
     item("All mail from sender", IconName::Search).action(Box::new(keys::MailFrom { address }))
@@ -127,6 +132,7 @@ impl ReaderPane {
                             menu.item(item("Copy", IconName::Copy).on_click(copy(selected)))
                         })
                         .item(mail_from(address.clone()))
+                        .item(filter_from(address.clone()))
                         .item(item("Copy address", IconName::Copy).on_click(copy(address)));
                 }
                 _ => menu,

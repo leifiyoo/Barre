@@ -4,10 +4,12 @@ use gpui_component::WindowExt;
 use gpui_component::button::ButtonVariant;
 
 use super::Shell;
+use super::pages::Page;
 use crate::keys;
 use crate::layout::{Panes, panes};
 use crate::list::ListPane;
 use crate::model::Model;
+use crate::settings::Section;
 
 /// More than this at once is worth a question.
 pub(crate) const MANY: usize = 10;
@@ -105,6 +107,19 @@ impl Shell {
         let words = format!("from:{}", action.address.replace(breaks, ""));
         self.list
             .update(cx, |list, cx| list.search_for(&words, window, cx));
+    }
+
+    pub(super) fn on_filter_from(
+        &mut self,
+        action: &keys::FilterFrom,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.go_to_settings(Section::Mail, window, cx);
+        if let Page::Settings(page, _) = &self.page {
+            let address = action.address.clone();
+            page.update(cx, |page, _| page.filter_from = Some(address));
+        }
     }
 
     pub(super) fn on_spam(&mut self, _: &keys::Spam, _: &mut Window, cx: &mut Context<Self>) {

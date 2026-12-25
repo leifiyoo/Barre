@@ -215,3 +215,23 @@ fn an_accepted_certificate_is_listed_and_can_be_removed(cx: &mut TestAppContext)
     assert_eq!(left(cx), 0);
     assert!(cx.debug_bounds("remove-pin").is_none());
 }
+
+#[gpui::test]
+fn a_filter_starts_with_the_sender_of_a_mail(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.update(|window, cx| {
+        window.dispatch_action(
+            Box::new(crate::keys::FilterFrom {
+                address: "shop@example.com".into(),
+            }),
+            cx,
+        );
+    });
+    cx.run_until_parked();
+    let form = shell.read_with(cx, |shell, cx| {
+        let page = shell.settings().expect("the settings");
+        page.read(cx).filters_form()
+    });
+    let form = form.expect("the form");
+    assert_eq!(form.read_with(cx, |form, cx| form.sender(cx)), "shop@example.com");
+}
