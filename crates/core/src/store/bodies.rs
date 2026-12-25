@@ -4,6 +4,7 @@ use rusqlite::{OptionalExtension, Transaction, params};
 use super::accounts::to_json;
 use super::faces::note_proof;
 use super::line::{line_of, start};
+use super::lists::note_list;
 use super::people::add_contacts;
 use super::search::recipients_of;
 use super::threads::thread_of;
@@ -133,6 +134,7 @@ impl Store {
         if known > 0 {
             fill_headers(&step, id.0, &message.headers)?;
             note_proof(&step, id.0, Some(&message.headers))?;
+            note_list(&step, id.0, message.headers.unsubscribe.as_ref())?;
             step.prepare_cached("INSERT OR REPLACE INTO body(message, problem) VALUES (?1, NULL)")?
                 .execute([id.0])?;
             step.prepare_cached(

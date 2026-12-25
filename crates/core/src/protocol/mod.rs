@@ -13,8 +13,8 @@ pub use command::{
     Servers,
 };
 pub use event::{
-    Account, AccountState, Event, Flag, Folder, MOST_PAGES, NotAdded, Notice, Opened, Role, Row,
-    View,
+    Account, AccountState, Event, Flag, Folder, MOST_PAGES, MailingList, NotAdded, Notice, Opened,
+    Role, Row, View,
 };
 pub use settings::{
     Ai, ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, PinnedCertificate, RemoteImages,

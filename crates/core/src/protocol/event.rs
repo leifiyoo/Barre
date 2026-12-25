@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use barre_mime::{Address, Bitmap, Message, Page, Sheet};
+use barre_mime::{Address, Bitmap, Message, Page, Sheet, Unsubscribe};
 use serde::{Deserialize, Serialize};
 
 use super::{
@@ -64,6 +64,8 @@ pub enum Event {
         sent: Option<Ticket>,
     },
     Settings(Box<Settings>),
+    /// The senders that can be unsubscribed from, the latest mail first.
+    Lists(Vec<MailingList>),
     /// The sign-in page of a service. The user continues there.
     OpenBrowser(String),
     /// An attachment that the user wants to see. It is no program.
@@ -82,6 +84,23 @@ pub enum Event {
     Answer(Asked, Result<String, String>),
     /// The AI was not connected, with the reason.
     AiRefused(String),
+}
+
+/// A sender of newsletters.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MailingList {
+    /// The latest mail that names a way out. `Command::Unsubscribe` takes it.
+    pub id: MessageId,
+    pub account: AccountId,
+    pub name: String,
+    pub address: String,
+    /// Mails from this sender that are known here.
+    pub mails: u32,
+    /// When the latest of them came, in seconds since 1970.
+    pub latest: i64,
+    pub way: Unsubscribe,
+    /// The user asked to be taken off, and it may still take a while.
+    pub left: bool,
 }
 
 /// What the list shows.
