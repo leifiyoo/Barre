@@ -6,7 +6,7 @@ use crate::sync::jobs::Job;
 impl Mailbox<Fake> {
     async fn look(&mut self, word: &str) -> Result<Option<Vec<MessageId>>, SyncError> {
         let (done, answer) = tokio::sync::oneshot::channel();
-        self.search(&text(word), done).await?;
+        self.search(&text(word), done, &|| {}).await?;
         Ok(answer.await.unwrap())
     }
 }
@@ -56,7 +56,7 @@ async fn a_search_that_nobody_waits_for_ends_and_others_get_their_turn() {
     send.try_send(Job::Search(text("of 2"), next)).unwrap();
     send.try_send(Job::SyncNow).unwrap();
     let all = mailbox
-        .serve(Job::Search(text("Text"), done))
+        .serve(Job::Search(text("Text"), done), &nothing)
         .await
         .unwrap();
     assert!(all, "the sync that was asked for is not forgotten");
@@ -65,6 +65,6 @@ async fn a_search_that_nobody_waits_for_ends_and_others_get_their_turn() {
     let before = setup.fake.asked("search");
     let (done, answer) = tokio::sync::oneshot::channel();
     drop(answer);
-    mailbox.search(&text("Text"), done).await.unwrap();
+    mailbox.search(&text("Text"), done, &nothing).await.unwrap();
     assert_eq!(setup.fake.asked("search"), before);
 }

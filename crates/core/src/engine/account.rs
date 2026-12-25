@@ -210,7 +210,7 @@ impl<C: Connect> Runner<C> {
             tokio::select! {
                 biased;
                 job = self.jobs.recv() => match job {
-                    Ok(job) => pass |= open.mailbox.serve(job).await?,
+                    Ok(job) => pass |= open.mailbox.serve(job, &progress).await?,
                     Err(_) => return Ok(()),
                 },
                 () = sleep_until(push_at.unwrap_or(next_pass)), if push_at.is_some() => {
