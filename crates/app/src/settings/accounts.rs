@@ -203,7 +203,7 @@ impl Render for AccountForm {
             .child(heading("Signature", cx))
             .child(signature)
             .child(quiet("**bold**, *italic*, [text](https://…) or HTML code", cx).pt_2())
-            .child(group(self.logo_rows(cx), cx))
+            .child(div().pt_3().child(group(self.logo_rows(cx), cx)))
             .child(
                 h_flex().pt_8().child(
                     plain_button("remove-account", "Remove account")
