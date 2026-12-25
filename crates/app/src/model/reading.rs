@@ -48,6 +48,14 @@ fn sheet_key(part: u32, number: u32) -> String {
 }
 
 impl Model {
+    /// The sent mail in the open conversation that waits for an answer.
+    pub fn unanswered(&self) -> Option<MessageId> {
+        let open = self.open?;
+        let listed = self.rows.iter().filter(|row| row.id == open);
+        let mut all = self.conversation.iter().chain(listed);
+        all.find(|row| row.unanswered).map(|row| row.id)
+    }
+
     pub fn close(&mut self) {
         self.close_summary();
         self.open = None;

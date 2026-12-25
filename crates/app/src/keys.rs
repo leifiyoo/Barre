@@ -23,6 +23,7 @@ actions!(
         Undo,
         Refresh,
         OpenSettings,
+        OpenNewsletters,
         ShowUpdate,
         InstallUpdate,
         Lock,
@@ -31,6 +32,7 @@ actions!(
         ToggleRead,
         Spam,
         ShowFolders,
+        Unsnooze,
         Bold,
         Italic,
     ]
@@ -69,6 +71,13 @@ pub const SHORTCUTS: [(&str, &str); 26] = [
     ("Lock", "Ctrl L"),
     ("Close", "Esc"),
 ];
+
+/// Puts the marked mail away until later.
+#[derive(Clone, PartialEq, gpui::Action)]
+#[action(namespace = barre, no_json)]
+pub struct Snooze {
+    pub choice: crate::snooze::Choice,
+}
 
 /// Asks for the sign-in of an account that exists.
 #[derive(Clone, PartialEq, gpui::Action)]

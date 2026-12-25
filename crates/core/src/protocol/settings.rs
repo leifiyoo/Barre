@@ -3,7 +3,7 @@ use std::time::Duration;
 use barre_net::{AiConnection, AiModel, AiProvider};
 use serde::{Deserialize, Serialize};
 
-use super::AccountId;
+use super::{AccountId, Filter};
 
 /// Everything the user can change that is not part of one account.
 ///
@@ -38,6 +38,8 @@ pub struct Settings {
     pub trusted_senders: Vec<String>,
     /// Addresses whose new mail goes to spam.
     pub blocked_senders: Vec<String>,
+    /// What happens to new mail on its own, in this order.
+    pub filters: Vec<Filter>,
     pub strip_tracking: bool,
     pub confirm_links: ConfirmLinks,
     pub app_lock: bool,
@@ -73,6 +75,7 @@ impl Default for Settings {
             sender_pictures: SenderPictures::default(),
             trusted_senders: Vec::new(),
             blocked_senders: Vec::new(),
+            filters: Vec::new(),
             strip_tracking: true,
             confirm_links: ConfirmLinks::default(),
             app_lock: false,

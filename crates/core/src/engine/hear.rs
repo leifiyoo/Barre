@@ -8,10 +8,16 @@ use crate::protocol::{AccountId, Event, Notice};
 impl<C: Connect> Core<C> {
     pub async fn hear(&mut self, report: Report) {
         match report {
-            Report::Changed => self.refresh_soon(),
+            Report::Changed => {
+                // A mail that was just sent may have a reminder to wait for.
+                self.plan_wake().await;
+                self.refresh_soon();
+            }
             Report::New(new) => {
+                self.wake_answered(&new).await;
                 let new = self.sort_out(new).await;
-                self.announce(new).await;
+                self.filter(&new).await;
+                self.announce(new, false).await;
             }
             Report::Refused(reason) => self.say(reason),
             Report::Checked(number, found) => self.checked(number, *found).await,

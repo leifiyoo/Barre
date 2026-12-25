@@ -173,6 +173,10 @@ fn marks(row: &Row, window: &mut Window, cx: &mut App) -> Vec<AnyElement> {
     if row.attachments {
         marks.push(icon(IconName::Paperclip).into_any_element());
     }
+    if row.unanswered {
+        let words = quiet("No answer".into(), &look).flex_none();
+        marks.push(words.into_any_element());
+    }
     if dot > 0.01 {
         let dot = div()
             .size(px(7.0 * dot))
@@ -206,6 +210,9 @@ fn spoken(row: &Row, date: &str) -> String {
     }
     if row.flagged {
         words.push("Flagged");
+    }
+    if row.unanswered {
+        words.push("No answer yet");
     }
     words.extend([row.from.as_str(), row.subject.as_str(), date]);
     if row.count > 1 {

@@ -143,3 +143,32 @@ fn undo_waits_until_the_engine_stopped_the_mail(cx: &mut TestAppContext) {
     });
     assert_text(&shell, cx, "Long letter");
 }
+
+#[gpui::test]
+fn a_mail_is_scheduled_changed_and_cancelled(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_keystrokes("c");
+    cx.simulate_input("mia@example.com");
+    cx.simulate_keystrokes("tab tab tab");
+    cx.simulate_input("Long letter");
+    cx.run_until_parked();
+    let composing = composer(&shell, cx).expect("a new mail");
+    let later = jiff::Timestamp::now().as_second() + 3600;
+    composing.update(cx, |composer, cx| composer.send_at(Some(later), cx));
+    cx.run_until_parked();
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let id = model.read_with(cx, |model, _| {
+        assert_eq!(model.scheduled.len(), 1);
+        *model.scheduled.keys().next().unwrap()
+    });
+    cx.executor().advance_clock(Duration::from_secs(1));
+    cx.run_until_parked();
+    model.update(cx, |model, _| {
+        model.show(barre_core::protocol::View::Outbox);
+        model.open(id);
+    });
+    cx.run_until_parked();
+    model.update(cx, |model, _| model.unschedule(id, true));
+    assert_text(&shell, cx, "Long letter");
+    model.read_with(cx, |model, _| assert!(model.scheduled.is_empty()));
+}

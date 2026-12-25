@@ -3,8 +3,10 @@
 mod account_list;
 mod accounts;
 mod ai;
+mod filters;
 mod lists;
 mod mail_app;
+mod newsletters;
 mod page;
 mod rows;
 mod snippets;
@@ -12,7 +14,7 @@ mod snippets;
 mod tests;
 mod update;
 
-use barre_core::protocol::AccountId;
+use barre_core::protocol::{AccountId, Command};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement,
@@ -33,6 +35,7 @@ use crate::theme::{ActiveLook, IconName};
 use crate::ui::{glide, icon_button};
 use accounts::AccountForm;
 use ai::AiPane;
+use filters::FiltersForm;
 use snippets::SnippetsPane;
 
 /// Rows wider than this are hard to follow from title to value.
@@ -44,6 +47,8 @@ pub enum Section {
     Appearance,
     Mail,
     Snippets,
+    Newsletters,
+    Filters,
     Notifications,
     Ai,
     Privacy,
@@ -53,11 +58,13 @@ pub enum Section {
 }
 
 impl Section {
-    pub const ALL: [(Self, &str, IconName); 10] = [
+    pub const ALL: [(Self, &str, IconName); 12] = [
         (Self::Accounts, "Accounts", IconName::User),
         (Self::Appearance, "Appearance", IconName::Palette),
         (Self::Mail, "Mail", IconName::Mail),
         (Self::Snippets, "Snippets", IconName::List),
+        (Self::Newsletters, "Newsletters", IconName::Tray),
+        (Self::Filters, "Filters", IconName::List),
         (Self::Notifications, "Notifications", IconName::Bell),
         (Self::Ai, "AI", IconName::Drafts),
         (Self::Privacy, "Privacy", IconName::EyeOff),
@@ -80,6 +87,7 @@ pub struct SettingsPane {
     ai: Option<Entity<AiPane>>,
     /// Built like `ai`.
     snippets: Option<Entity<SnippetsPane>>,
+    filters: Option<Entity<FiltersForm>>,
     _model: Subscription,
 }
 
@@ -87,6 +95,7 @@ impl EventEmitter<SettingsEvent> for SettingsPane {}
 
 impl SettingsPane {
     pub fn new(model: Entity<Model>, section: Section, cx: &mut Context<Self>) -> Self {
+        ask_for_lists(&model, section, cx);
         Self {
             _model: cx.observe(&model, |this, model, cx| {
                 // The open account may be gone.
@@ -104,12 +113,14 @@ impl SettingsPane {
             account: None,
             ai: None,
             snippets: None,
+            filters: None,
         }
     }
 
     pub fn show(&mut self, section: Section, cx: &mut Context<Self>) {
         self.section = section;
         self.account = None;
+        ask_for_lists(&self.model, section, cx);
         cx.notify();
     }
 
@@ -192,6 +203,10 @@ impl SettingsPane {
             Section::Snippets => {
                 parts.extend(self.snippets.clone().map(IntoElement::into_any_element))
             }
+            Section::Filters => {
+                parts.extend(self.filters.clone().map(IntoElement::into_any_element));
+            }
+            Section::Newsletters => parts.push(newsletters::page(model, cx)),
             Section::Notifications => {
                 parts.push(page::group(lists::notify_accounts(model, cx), cx));
                 parts.push(div().h(px(16.0)).into_any_element());
@@ -223,6 +238,13 @@ impl SettingsPane {
     }
 }
 
+/// They are looked up each time the page is opened.
+fn ask_for_lists(model: &Entity<Model>, section: Section, cx: &gpui::App) {
+    if section == Section::Newsletters {
+        model.read(cx).send(Command::ShowLists);
+    }
+}
+
 impl Render for SettingsPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
@@ -251,6 +273,10 @@ impl Render for SettingsPane {
         if self.section == Section::Snippets && self.snippets.is_none() {
             let model = self.model.clone();
             self.snippets = Some(cx.new(|cx| SnippetsPane::new(model, window, cx)));
+        }
+        if self.section == Section::Filters && self.filters.is_none() {
+            let model = self.model.clone();
+            self.filters = Some(cx.new(|cx| FiltersForm::new(model, window, cx)));
         }
         let content = self.content(cx);
         // Each page rises once when it is chosen.

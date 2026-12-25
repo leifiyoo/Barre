@@ -1,8 +1,8 @@
 use barre_core::mime::Risk;
 use barre_core::protocol::{Event, FolderId, MessageId, Notice, Outgoing, Role, Ticket};
 
-use super::fixtures::{ICLOUD, mail, p};
-use super::world::World;
+use super::fixtures::{ICLOUD, folder, mail, p};
+use super::world::{OUTBOX, World};
 
 /// Where a draft waits after it was sent, in case the user undoes that.
 const REPLACED: FolderId = FolderId(-2);
@@ -21,6 +21,8 @@ impl World {
             parts,
             replaces,
             writing,
+            at,
+            remind: _,
         } = outgoing;
         let saved = self.writing.filter(|(one, _)| Some(*one) == writing);
         let replaces = saved.map(|(_, id)| id).or(replaces);
@@ -30,7 +32,8 @@ impl World {
             .find(|account| account.address == draft.from.email)
             .map_or(ICLOUD, |account| account.id);
         let body: Vec<_> = draft.text.lines().map(p).collect();
-        let mut new = mail(draft.from, &draft.subject, self.now, body).at(account, role);
+        let date = at.unwrap_or(self.now);
+        let mut new = mail(draft.from, &draft.subject, date, body).at(account, role);
         new.message.headers.to = draft.to;
         new.message.headers.cc = draft.cc;
         new.message.headers.bcc = draft.bcc;
@@ -57,8 +60,12 @@ impl World {
                 Risk::Normal,
             );
         }
+        if at.is_some() {
+            new.folder = OUTBOX;
+        }
         let id = MessageId(self.mails.iter().map(|(id, _)| id.0).max().unwrap_or(0) + 1);
         self.mails.push((id, new));
+        self.planned.extend(at.map(|at| (id, at)));
         if ticket.is_none() {
             self.writing = writing.map(|one| (one, id));
             if let Some(ticket) = writing {
@@ -75,11 +82,19 @@ impl World {
             self.undo
                 .extend(before.map(|(old, place)| (old, Some(place))));
             self.emit(Event::Notice(Notice::Sent(ticket)));
+            let what = if at.is_some() { "Scheduled" } else { "Sent" };
             self.emit(Event::Undoable {
-                what: "Sent".into(),
+                what: what.into(),
                 sent: ticket,
             });
         }
+        self.refresh();
+    }
+
+    pub(super) fn unschedule(&mut self, id: MessageId) {
+        self.planned.retain(|(one, _)| *one != id);
+        self.change(&[id], |mail| mail.folder = folder(ICLOUD, Role::Drafts));
+        self.emit(Event::Notice(Notice::Unscheduled(id)));
         self.refresh();
     }
 }

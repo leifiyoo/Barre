@@ -198,6 +198,32 @@ impl MailSession for Fake {
         Ok(all.collect())
     }
 
+    async fn create_folder(&mut self, name: &str) -> Result<(), NetError> {
+        let mut server = self.lock();
+        if server.folders.contains_key(name) {
+            return Err(NetError::Refused("The folder exists.".into()));
+        }
+        let folder = Folder {
+            validity: 1,
+            next: 1,
+            ..Folder::default()
+        };
+        server.folders.insert(name.into(), folder);
+        Ok(())
+    }
+
+    async fn rename_folder(&mut self, path: &str, name: &str) -> Result<String, NetError> {
+        let mut server = self.lock();
+        let folder = server.folders.remove(path).ok_or(NetError::Gone)?;
+        server.folders.insert(name.into(), folder);
+        Ok(name.into())
+    }
+
+    async fn delete_folder(&mut self, path: &str) -> Result<(), NetError> {
+        let folder = self.lock().folders.remove(path);
+        folder.map(|_| ()).ok_or(NetError::Gone)
+    }
+
     async fn select(&mut self, path: &str) -> Result<FolderState, NetError> {
         path.clone_into(&mut self.open);
         let modseq = self.lock().modseq;

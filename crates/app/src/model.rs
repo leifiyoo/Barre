@@ -6,8 +6,8 @@ use std::sync::Arc;
 
 use barre_core::mime::Address;
 use barre_core::protocol::{
-    Account, AccountId, Command, Engine, Event, Folder, FolderId, MessageId, Notice, Opened, Role,
-    Row, Service, Settings, Ticket, View,
+    Account, AccountId, AttachmentRow, Command, Engine, Event, Folder, FolderId, MailingList,
+    MessageId, Notice, Opened, Role, Row, Service, Settings, Ticket, View,
 };
 use gpui::RenderImage;
 
@@ -40,6 +40,8 @@ pub struct Model {
     pub folders: HashMap<AccountId, Vec<Folder>>,
     pub view: View,
     pub rows: Rc<Vec<Row>>,
+    /// The attached files, while their list is on screen.
+    pub files: Rc<Vec<AttachmentRow>>,
     /// False until the engine answered for the current view.
     pub loaded: bool,
     pub selection: Selection,
@@ -65,6 +67,8 @@ pub struct Model {
     /// Pictures of closed messages. The window still has to free them.
     unused: Vec<Arc<RenderImage>>,
     pub settings: Settings,
+    /// Senders of newsletters. `None` until they were asked for.
+    pub lists: Option<Vec<MailingList>>,
     /// What the last command did, while it can be taken back.
     pub undoable: Option<String>,
     /// The number of the last mail that was sent.
@@ -74,6 +78,10 @@ pub struct Model {
     pub offline: bool,
     /// Why messages in the outbox were not sent.
     pub failures: HashMap<MessageId, String>,
+    /// When messages in the outbox are to be sent.
+    pub scheduled: HashMap<MessageId, i64>,
+    /// The scheduled message that opens again once it is a draft.
+    pub editing: Option<MessageId>,
     /// A sentence to show once.
     pub error: Option<String>,
     /// The same about something that worked. One of both at a time.
@@ -110,6 +118,7 @@ impl Model {
             folders: HashMap::new(),
             view: View::AllInboxes,
             rows: Rc::default(),
+            files: Rc::default(),
             loaded: false,
             selection: Selection::default(),
             open: None,
@@ -124,11 +133,14 @@ impl Model {
             real,
             unused: Vec::new(),
             settings: Settings::default(),
+            lists: None,
             undoable: None,
             tickets: 0,
             refreshing: false,
             offline: false,
             failures: HashMap::new(),
+            scheduled: HashMap::new(),
+            editing: None,
             error: None,
             news: None,
             locked: false,
@@ -168,6 +180,7 @@ impl Model {
                     | Event::Settings(_)
                     // With the reasons of the server, but without mail.
                     | Event::Failures(_)
+                    | Event::Scheduled(_)
             )
         {
             return;
@@ -191,11 +204,23 @@ impl Model {
                 self.greeted = true;
             }
             Event::Folders(account, folders) => {
+                let had = |all: &Self, id| all.folder(id).is_some();
+                let open = match self.view {
+                    View::Folder(id) if had(self, id) => Some(id),
+                    _ => None,
+                };
                 self.folders.insert(account, folders);
+                if open.is_some_and(|id| !had(self, id)) {
+                    self.show(View::AllInboxes);
+                }
             }
             Event::Rows(view, rows) if view == self.view => {
                 self.selection.retain(&rows);
                 self.rows = Rc::new(rows);
+                self.loaded = true;
+            }
+            Event::Attachments(files) if self.view == View::Attachments => {
+                self.files = Rc::new(files);
                 self.loaded = true;
             }
             Event::Opened(id, opened) if self.open == Some(id) || id.is_file() => {
@@ -219,6 +244,7 @@ impl Model {
             // Answers to a question that nobody asks any more. Pictures go
             // through `add_picture` and `add_page`.
             Event::Rows(..)
+            | Event::Attachments(..)
             | Event::Conversation(..)
             | Event::Opened(..)
             | Event::Image(..)
@@ -229,9 +255,11 @@ impl Model {
             Event::Found(words, rows) => self.found = Some((words, rows)),
             Event::Searched { words, problem } => self.servers_answered(&words, problem),
             Event::Failures(failures) => self.failures = failures.into_iter().collect(),
+            Event::Scheduled(all) => self.scheduled = all.into_iter().collect(),
             Event::NewMail(_) => {}
             Event::Refreshed => self.refreshing = false,
             Event::Undoable { what, .. } => self.undoable = Some(what),
+            Event::Lists(lists) => self.lists = Some(lists),
             Event::Settings(settings) => {
                 if settings.ai.is_some() {
                     self.connecting = None;
@@ -261,6 +289,7 @@ impl Model {
             Notice::Sent(_)
             | Notice::NotSent { .. }
             | Notice::TakenBack(_)
+            | Notice::Unscheduled(_)
             | Notice::NotAdded(_)
             | Notice::Saved(_)
             | Notice::NotSaved { .. } => {}
@@ -301,6 +330,7 @@ impl Model {
             self.close();
             self.selection = Selection::default();
             self.rows = Rc::default();
+            self.files = Rc::default();
             self.loaded = false;
             self.view = view;
         }
@@ -330,6 +360,12 @@ impl Model {
         self.send(Command::Retry(id));
     }
 
+    /// Makes a draft of a scheduled message again, to change it or to leave it.
+    pub fn unschedule(&mut self, id: MessageId, edit: bool) {
+        self.editing = edit.then_some(id);
+        self.send(Command::Unschedule(id));
+    }
+
     /// The name above the list.
     pub fn title(&self) -> String {
         match &self.view {
@@ -339,6 +375,8 @@ impl Model {
             View::AllSent => "Sent".into(),
             View::AllArchived => "Archive".into(),
             View::Outbox => "Outbox".into(),
+            View::Attachments => "Attachments".into(),
+            View::Snoozed => "Snoozed".into(),
             View::Search(words) => one_line(words),
             View::Folder(id) => self
                 .folder(*id)

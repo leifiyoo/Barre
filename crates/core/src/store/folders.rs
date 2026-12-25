@@ -67,12 +67,23 @@ impl Store {
         Ok(step.commit()?)
     }
 
+    /// The server renamed it. The mail in it stays as it is here.
+    pub fn rename_folder(&self, id: FolderId, path: &str) -> Result<(), StoreError> {
+        // The listing that follows writes the readable name.
+        self.db
+            .prepare_cached("UPDATE folder SET path = ?2 WHERE id = ?1")?
+            .execute(params![id.0, path])?;
+        Ok(())
+    }
+
     /// For the sidebar: folders with a role first, then the order of the server.
     pub fn folders(&self, account: AccountId) -> Result<Vec<Folder>, StoreError> {
         let mut all = self.db.prepare_cached(
             "SELECT id, name, role,
                 (SELECT count(*) FROM placement
-                WHERE folder = folder.id AND seen = 0 AND deleted = 0)
+                WHERE folder = folder.id AND seen = 0 AND deleted = 0
+                    AND (folder.role IS NOT '\"Inbox\"'
+                        OR message NOT IN (SELECT message FROM snooze WHERE woke IS NULL)))
             FROM folder WHERE account = ?1 ORDER BY position",
         )?;
         let all = all.query_map([account.0], |row| {

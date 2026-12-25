@@ -34,7 +34,7 @@ boxes and lines.
 
 - Hero: the open message. While none is open, the list lies on the sheet and has the
   whole window: sender, subject with the beginning of the mail, and date in one line.
-- The sidebar has inbox, flagged, drafts, sent and archive, at the
+- The sidebar has inbox, flagged, drafts, sent, archive and attachments, at the
   bottom search and settings. From 1100 px on it shows names and is 208 wide, below
   that only icons. A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name. The round button
@@ -43,6 +43,10 @@ boxes and lines.
 - All other folders open from the title of the list. With several accounts each one is
   a line that unfolds, one at a time.
   `Ctrl B` does the same.
+- "New folder" is the last line of the folders of an account. A right click renames or
+  deletes a folder that the user made, and empties the trash. The trash has "Empty
+  trash" above its list too. Deleting a folder and emptying the trash ask first, and
+  name the mail server. Folders change only while connected.
 - Below 760 px list and mail take turns. With larger text this happens earlier.
 - A mail in the list has the picture of the sender and two lines: sender and
   date, then the subject. Unread is a dot below the date and dark text. No
@@ -54,6 +58,9 @@ boxes and lines.
   follow below each other. The card has corners of 20, because the field has 12.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
   reply. Everything else is in the menu, also reply all and forward. A flag shows there only if it is set.
+  A struck bell shows there only for a muted conversation and turns it on again.
+- "Mute conversation", in the menu and on a right click, stops notifications of new mail in
+  that conversation. The mail still arrives unread. Only this computer knows of it.
 - "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens the print
   dialog of Windows. On paper the mail has subject, sender, recipients and date above it,
   and looks as in the reader.
@@ -76,7 +83,25 @@ boxes and lines.
   forward. On a link also open and copy, on a file open and save. In the list it
   offers what can be done with the mail. Fields have the menu of Windows with cut,
   copy and paste.
+- An invitation has a quiet card above the body: title, time in the zone of the reader,
+  place, and "Cancelled" or "Repeats" where it is so. It is only to read. Barre has no
+  calendar, and the file stays below to be saved.
 - A mail from a file says so above the body. It has no archive or delete button.
+
+## Snooze
+
+"Snooze" is in the menu of a mail in an inbox and in the menu at the open one, with
+"Today, 18:00", "Tomorrow, 8:00", "Saturday, 8:00" and "Monday, 8:00". Only choices
+that are still ahead show. "Snoozed" is with the folders. Its lines show when each
+mail comes back, and their menu has "Unsnooze". Command search can do both.
+
+## Attachments
+
+All files of all mail in one list, newest first: name, sender and subject, date and
+size. Above it a field that searches names and senders, and All, Images, Docs or
+Other. A click opens the mail, where the file is opened or saved as always. Spam and
+trash are left out. Only mail that is stored on this computer is listed. Mail that
+was stored before this list existed is read when the list is first shown.
 
 ## Composer
 
@@ -105,8 +130,15 @@ The subject is as large as in the finished mail. The message that is answered is
 not in the text field until "Show original message", but it is always sent. Only
 text that Barre put there itself is left out like this. The text of a designed mail
 is shown at once, because it can hold more than its picture does.
+A bell beside "Send" reminds after 1 day, 3 days or 1 week if nobody answers. The
+mail then shows at the top of the inbox with "No answer".
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
 "From" shows only with more than one address, and not in the card.
+
+The arrow beside "Send" offers times: in an hour, this evening, tomorrow or Monday
+morning, or a day and time of the user's own. The mail waits in the Outbox. It can
+be changed or taken back there until it goes. It goes only while Barre runs and is
+unlocked, else at the next chance, and is dated when it goes.
 
 Below To, Cc and Bcc: up to 5 people the user wrote to, name and address. Arrows
 choose, `Enter` or `Tab` takes one, `Esc` closes the list. Bold, italic, list and
@@ -175,8 +207,10 @@ Defaults are the safe choice.
 | Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
 | Snippets | name and text of each (none), add, edit, remove |
+| Filters | the filters, each with a button to remove it; a new one: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, flag |
 | Notifications | per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
 | AI | one AI (none), its model |
+| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". Spam is left out |
 | Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
 | Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
 | Shortcuts | list of all shortcuts |
@@ -192,7 +226,7 @@ Windows" starts it without a window.
 ## Command search
 
 `Ctrl K`. One field, results below: mail, people, folders, links of the open
-message, actions. 560 wide, centered, no tabs. Folders show once something is
+message, actions such as "Newsletters". 560 wide, centered, no tabs. Folders show once something is
 typed.
 
 ## Lock screen
@@ -212,6 +246,7 @@ seconds until the next try. Nothing about the mail is visible.
 | sign-in expired | banner on the account, "Sign in again" |
 | no sign-in in this build | banner on the account, "Use a password", for Microsoft without a button |
 | certificate changed | account paused, old and new fingerprint |
+| send later | message waits in Outbox with its time, "Edit" and "Cancel sending" |
 | send failed | message stays in Outbox with the reason and "Retry" |
 | mailbox full | banner with the server's reason |
 | mail cannot be opened | fills the window: the reason, "Try again", "Delete all data" |

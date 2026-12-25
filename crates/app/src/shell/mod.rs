@@ -343,6 +343,8 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_archive))
             .on_action(cx.listener(Self::on_delete))
             .on_action(cx.listener(Self::on_spam))
+            .on_action(cx.listener(Self::on_snooze))
+            .on_action(cx.listener(Self::on_unsnooze))
             .on_action(cx.listener(Self::on_flag))
             .on_action(cx.listener(Self::on_read))
             .on_action(cx.listener(Self::on_undo))
@@ -352,6 +354,9 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_write_to))
             .on_action(cx.listener(|this, _: &keys::OpenSettings, window, cx| {
                 this.go_to_settings(Section::Accounts, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &keys::OpenNewsletters, window, cx| {
+                this.go_to_settings(Section::Newsletters, window, cx);
             }))
             .on_action(cx.listener(Self::on_lock))
             .on_action(cx.listener(Self::on_search_all))

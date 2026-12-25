@@ -2,6 +2,9 @@
 //! title of the list.
 
 mod item;
+mod manage;
+#[cfg(test)]
+mod manage_tests;
 mod rail;
 
 use barre_core::protocol::{Account, AccountId, AccountState, Role, View};
@@ -19,6 +22,7 @@ use crate::theme::{ActiveLook, IconName};
 use crate::ui::glide;
 pub use item::folder_icon;
 use item::{Entry, line};
+pub use manage::ask_empty;
 pub use rail::{SPACE, pill, place, rail};
 
 const WIDTH: f32 = 240.0;
@@ -57,15 +61,20 @@ pub fn folders(
     let data = model.read(cx);
     let draw = |entry: Entry| entry.draw(model, cx);
     let outbox = outbox(data).map(draw);
+    let snoozed = draw(Entry::new(View::Snoozed, "Snoozed", IconName::Clock));
+    let new_folder = |id: AccountId| new_folder(model, id, cx);
     let list = match data.accounts.as_slice() {
         // The name of the only account would say nothing.
         [only] => list
+            .child(snoozed)
             .children(outbox)
-            .children(of_account(data, only).map(draw)),
+            .children(of_account(data, only).map(draw))
+            .child(new_folder(only.id)),
         accounts => list
             .child(draw(
                 Entry::new(View::AllInboxes, "All inboxes", IconName::Tray).unread(data.unread()),
             ))
+            .child(snoozed)
             .children(outbox)
             .children(accounts.iter().flat_map(|account| {
                 let open = *unfolded.read(cx) == Some(account.id);
@@ -74,8 +83,11 @@ pub fn folders(
                     .then(|| of_account(data, account))
                     .into_iter()
                     .flatten();
-                let folders = folders.enumerate().map(|(place, entry)| {
-                    let row = div().pl_4().child(entry.draw(model, cx));
+                let rows = folders
+                    .map(|entry| entry.draw(model, cx))
+                    .chain(open.then(|| new_folder(account.id)));
+                let folders = rows.enumerate().map(|(place, row)| {
+                    let row = div().pl_4().child(row);
                     let id = ("unfolds", (account.id.0 as u64) << 16 | place as u64);
                     motion::in_turn(row, id, place).into_any_element()
                 });
@@ -89,9 +101,22 @@ pub fn folders(
         .child(glide("folders-glide", &scroll))
 }
 
+/// Below the folders of an account.
+fn new_folder(model: &Entity<Model>, account: AccountId, cx: &App) -> gpui::AnyElement {
+    let model = model.clone();
+    let id = ("new-folder", account.0 as u64);
+    line(id, IconName::Plus, "New folder".into(), cx)
+        .debug_selector(move || format!("new-folder-{}", account.0))
+        .role(gpui::Role::ListItem)
+        .text_color(cx.look().ink_secondary)
+        .on_click(move |_, window, cx| manage::ask_new(&model, account, window, cx))
+        .into_any_element()
+}
+
 /// It is normally empty, and then it is only noise.
 fn outbox(data: &Model) -> Option<Entry> {
-    let wanted = !data.failures.is_empty() || data.view == View::Outbox;
+    let waits = !data.failures.is_empty() || !data.scheduled.is_empty();
+    let wanted = waits || data.view == View::Outbox;
     let failed = u32::try_from(data.failures.len()).unwrap_or(u32::MAX);
     wanted.then(|| Entry::new(View::Outbox, "Outbox", IconName::Clock).unread(failed))
 }
@@ -105,7 +130,8 @@ fn of_account(data: &Model, account: &Account) -> impl Iterator<Item = Entry> {
             _ => folder.unread,
         };
         let name = one_line(&folder.name);
-        Entry::new(View::Folder(folder.id), &name, folder_icon(folder.role)).unread(unread)
+        let entry = Entry::new(View::Folder(folder.id), &name, folder_icon(folder.role));
+        entry.unread(unread).with_menu(folder)
     })
 }
 

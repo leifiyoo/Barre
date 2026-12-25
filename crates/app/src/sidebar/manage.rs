@@ -1,0 +1,174 @@
+//! Makes, renames and deletes folders, and empties the trash. What cannot be
+//! taken back asks first.
+
+use barre_core::protocol::{AccountId, Command, Folder, FolderChange, FolderId, Role};
+use gpui::{App, AppContext, Context, Entity, ParentElement, Window};
+use gpui_component::WindowExt;
+use gpui_component::button::ButtonVariant;
+use gpui_component::input::{Input, InputState};
+use gpui_component::menu::PopupMenu;
+
+use crate::list::one_line;
+use crate::model::Model;
+use crate::theme::{ActiveLook, IconName};
+use crate::ui::menu_item;
+
+/// A name that nobody could read is a slip of the keyboard.
+const LONGEST: usize = 100;
+
+/// What a right click on a folder offers. `None` for folders that stay as they are.
+pub(super) fn offers(folder: &Folder) -> bool {
+    matches!(folder.role, None | Some(Role::Trash))
+}
+
+pub(super) fn folder_menu(
+    model: Entity<Model>,
+    id: FolderId,
+    name: String,
+    role: Option<Role>,
+) -> impl Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu {
+    move |menu, _, _| {
+        let (model, name) = (model.clone(), name.clone());
+        if role == Some(Role::Trash) {
+            return menu.item(
+                menu_item("Empty trash", Some(IconName::Trash))
+                    .on_click(move |_, window, cx| ask_empty(&model, id, window, cx)),
+            );
+        }
+        let (renaming, old) = (model.clone(), name.clone());
+        menu.item(
+            menu_item("Rename folder", Some(IconName::Write))
+                .on_click(move |_, window, cx| ask_rename(&renaming, id, &old, window, cx)),
+        )
+        .item(
+            menu_item("Delete folder", Some(IconName::Trash))
+                .on_click(move |_, window, cx| ask_delete(&model, id, &name, window, cx)),
+        )
+    }
+}
+
+fn account_of(model: &Entity<Model>, id: FolderId, cx: &App) -> Option<AccountId> {
+    let all = &model.read(cx).folders;
+    let mut with = all
+        .iter()
+        .filter(|(_, folders)| folders.iter().any(|folder| folder.id == id));
+    with.next().map(|(account, _)| *account)
+}
+
+pub(super) fn ask_new(
+    model: &Entity<Model>,
+    account: AccountId,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let model = model.clone();
+    ask_name("New folder", "Create", "", window, cx, move |name, cx| {
+        let change = FolderChange::Create(name);
+        model.read(cx).send(Command::ChangeFolder(account, change));
+    });
+}
+
+fn ask_rename(model: &Entity<Model>, id: FolderId, old: &str, window: &mut Window, cx: &mut App) {
+    let Some(account) = account_of(model, id, cx) else {
+        return;
+    };
+    // A folder in a folder is listed as "Outer / Inner". Only its own name changes.
+    let old = old.rsplit(" / ").next().unwrap_or(old).to_owned();
+    let (model, before) = (model.clone(), old.clone());
+    ask_name(
+        "Rename folder",
+        "Rename",
+        &old,
+        window,
+        cx,
+        move |name, cx| {
+            if name != before {
+                let change = FolderChange::Rename(id, name);
+                model.read(cx).send(Command::ChangeFolder(account, change));
+            }
+        },
+    );
+}
+
+/// A form with one field. `done` gets the name without spaces around it.
+fn ask_name(
+    title: &'static str,
+    ok: &'static str,
+    old: &str,
+    window: &mut Window,
+    cx: &mut App,
+    done: impl Fn(String, &mut App) + 'static,
+) {
+    let input = cx.new(|cx| InputState::new(window, cx).placeholder("Name"));
+    input.update(cx, |input, cx| {
+        input.set_value(old.to_owned(), window, cx);
+        input.focus(window, cx);
+    });
+    let done = std::rc::Rc::new(done);
+    window.open_alert_dialog(cx, move |dialog, _, cx| {
+        let (field, done) = (input.clone(), done.clone());
+        dialog
+            .confirm()
+            .title(title)
+            .width(cx.look().size(360.0))
+            .child(Input::new(&input).aria_label("Folder name"))
+            .ok_text(ok)
+            .on_ok(move |_, _, cx| {
+                let name = field.read(cx).value().trim().to_owned();
+                let fits = !name.is_empty()
+                    && name.chars().count() <= LONGEST
+                    && !name.chars().any(char::is_control);
+                if fits {
+                    done(name, cx);
+                }
+                fits
+            })
+    });
+}
+
+fn ask_delete(model: &Entity<Model>, id: FolderId, name: &str, window: &mut Window, cx: &mut App) {
+    let Some(account) = account_of(model, id, cx) else {
+        return;
+    };
+    let (model, title) = (
+        model.clone(),
+        format!("Delete the folder {}?", one_line(name)),
+    );
+    window.open_alert_dialog(cx, move |dialog, _, _| {
+        let model = model.clone();
+        dialog
+            .confirm()
+            .title(title.clone())
+            .description(
+                "It is deleted on the mail server, with the mail that is only in it. \
+                 This cannot be undone.",
+            )
+            .ok_text("Delete")
+            .ok_variant(ButtonVariant::Danger)
+            .on_ok(move |_, _, cx| {
+                let change = FolderChange::Delete(id);
+                model.read(cx).send(Command::ChangeFolder(account, change));
+                true
+            })
+    });
+}
+
+pub fn ask_empty(model: &Entity<Model>, trash: FolderId, window: &mut Window, cx: &mut App) {
+    let model = model.clone();
+    window.open_alert_dialog(cx, move |dialog, _, _| {
+        let model = model.clone();
+        dialog
+            .confirm()
+            .title("Empty the trash?")
+            .description(
+                "All mail in it is deleted for good, also on the mail server. \
+                 This cannot be undone.",
+            )
+            .ok_text("Empty trash")
+            .ok_variant(ButtonVariant::Danger)
+            .on_ok(move |_, _, cx| {
+                model.read(cx).send(Command::EmptyTrash(trash));
+                true
+            })
+    });
+}

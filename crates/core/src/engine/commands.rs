@@ -30,10 +30,12 @@ impl<C: Connect> Core<C> {
             Command::TrustCertificate(id, sha256) => self.trust_certificate(id, sha256).await,
             Command::Block(address) => self.block(address).await,
             Command::Unsubscribe(id) => self.unsubscribe(id).await,
+            Command::ShowLists => self.show_lists(),
             Command::Face(site) => self.show_face(site),
             Command::LoadImages(id) => self.load_images(id),
             Command::PageSize(size) => self.set_page_size(size),
             Command::Set { ids, flag, on } => self.set_flag(ids, flag, on).await,
+            Command::Mute { ids, on } => self.mute(ids, on).await,
             Command::Move { ids, to } => self.relocate(ids, Target::Folder(to), "Moved").await,
             Command::Archive(ids) => {
                 let archive = Target::Role(Role::Archive);
@@ -44,10 +46,16 @@ impl<C: Connect> Core<C> {
                 self.relocate(ids, spam, "Moved to spam").await;
             }
             Command::Delete(ids) => self.delete(ids).await,
+            Command::DismissReminder(ids) => self.dismiss_reminders(ids).await,
+            Command::Snooze { ids, until } => self.snooze(ids, until).await,
+            Command::Unsnooze(ids) => self.unsnooze(ids).await,
+            Command::ChangeFolder(account, change) => self.change_folder(account, change),
+            Command::EmptyTrash(folder) => self.empty_trash(folder).await,
             Command::Undo => self.undo().await,
             Command::Suggest(words) => self.suggest(words).await,
             Command::Send(ticket, mail) => self.send_mail(ticket, mail).await,
             Command::Retry(id) => self.send_again(id).await,
+            Command::Unschedule(id) => self.unschedule(id).await,
             Command::SaveDraft(mail) => self.save_draft(mail).await,
             Command::SetPassphrase(new) => self.set_passphrase(new).await,
             // They end `Core::run`, or there is nothing to do.

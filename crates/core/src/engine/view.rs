@@ -41,6 +41,10 @@ impl<C: Connect> Core<C> {
     /// Another view was chosen.
     pub async fn show(&mut self, view: View) {
         self.view = view;
+        if self.view == View::Attachments {
+            self.show_files().await;
+            return self.list_older_files();
+        }
         match self.read_rows(FIRST).await {
             Ok(rows) => {
                 self.emit(Event::Rows(self.view.clone(), rows.clone()));
@@ -80,8 +84,22 @@ impl<C: Connect> Core<C> {
         }
     }
 
+    pub async fn show_scheduled(&mut self) {
+        match self.views.run(|views| Ok(views.store().planned()?)).await {
+            Ok(planned) if planned != self.scheduled => {
+                self.scheduled.clone_from(&planned);
+                self.emit(Event::Scheduled(planned));
+            }
+            Ok(_) => {}
+            Err(error) => self.fail(&error),
+        }
+    }
+
     /// The whole view.
     pub async fn show_rows(&self) {
+        if self.view == View::Attachments {
+            return self.show_files().await;
+        }
         match self.read_rows(ALL).await {
             Ok(rows) => self.emit(Event::Rows(self.view.clone(), rows)),
             Err(error) => self.fail(&error),
@@ -119,10 +137,10 @@ impl<C: Connect> Core<C> {
         }
     }
 
-    pub async fn announce(&self, new: Vec<MessageId>) {
+    pub async fn announce(&self, new: Vec<MessageId>, reminder: bool) {
         let rows = self
             .views
-            .run(move |views| Ok(views.store().worth_announcing(&new)?));
+            .run(move |views| Ok(views.store().worth_announcing(&new, reminder)?));
         match rows.await {
             Ok(rows) if rows.is_empty() => {}
             Ok(rows) => self.emit(Event::NewMail(announcements(

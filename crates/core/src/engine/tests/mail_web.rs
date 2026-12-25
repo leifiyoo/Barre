@@ -162,6 +162,30 @@ fn one_click_leaves_a_list() {
 }
 
 #[test]
+fn newsletters_are_listed_and_noted_as_left() {
+    let list = "List-Unsubscribe: <https://news.example/u>\r\n\
+                List-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n";
+    let setup = Setup::with_mail(&[from("news@example.com", list), from("mia@example.com", "")]);
+    let run = setup.start();
+    // Opening stores the body, which is what names the list.
+    for row in run.rows(2) {
+        run.opened(row.id);
+    }
+    let lists = |left: bool| {
+        run.wait("the newsletters", |event| match event {
+            Event::Lists(lists) if lists.iter().any(|one| one.left == left) => Some(lists),
+            _ => None,
+        })
+    };
+    run.engine.send(Command::ShowLists);
+    let found = lists(false);
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].address, "news@example.com");
+    run.engine.send(Command::Unsubscribe(found[0].id));
+    assert_eq!(lists(true).len(), 1);
+}
+
+#[test]
 fn a_list_can_be_left_with_a_mail() {
     let list = "List-Unsubscribe: <mailto:leave@news.example?subject=out%207>\r\n";
     let setup = Setup::with_mail(&[from("news@example.com", list)]);

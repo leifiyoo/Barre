@@ -11,11 +11,23 @@ use super::{Composer, ComposerEvent, Phase};
 const CHECK_STAYS: Duration = Duration::from_millis(600);
 
 impl Composer {
+    /// Now, or at the time in the fields.
     pub fn send(&mut self, cx: &mut Context<Self>) {
+        match self.planned_time(cx) {
+            Ok(at) => self.send_at(at, cx),
+            Err(error) => {
+                self.error = Some(error.into());
+                cx.notify();
+            }
+        }
+    }
+
+    pub(super) fn send_at(&mut self, at: Option<i64>, cx: &mut Context<Self>) {
         if self.phase != Phase::Writing {
             return;
         }
-        let (mail, error) = self.collect(cx);
+        let (mut mail, error) = self.collect(cx);
+        mail.at = at;
         self.error = match self.reading {
             0 => error,
             _ => Some("The files are still being attached. Send again in a moment.".into()),

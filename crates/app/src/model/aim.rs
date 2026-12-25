@@ -145,6 +145,18 @@ impl Model {
         }
     }
 
+    /// Mutes the conversations of the targets, or turns them on again.
+    pub fn mute(&mut self, on: bool) {
+        let ids = self.targets();
+        if ids.is_empty() {
+            return;
+        }
+        if let Some(row) = self.open_row.as_mut().filter(|row| ids.contains(&row.id)) {
+            row.muted = on;
+        }
+        self.send(Command::Mute { ids, on });
+    }
+
     /// Sets a flag on all targets, or removes it if all have it. A conversation
     /// has a flag as soon as one message has it, so it goes from all of them,
     /// and only one message gets it: the open one, or else the newest.

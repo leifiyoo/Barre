@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use barre_mime::{Address, Bitmap, Message, Page, Sheet};
+use barre_mime::{Address, Bitmap, Message, Page, Sheet, Unsubscribe};
 use serde::{Deserialize, Serialize};
 
 use super::{
@@ -20,6 +20,9 @@ pub enum Event {
     Folders(AccountId, Vec<Folder>),
     /// The whole content of a view, newest first.
     Rows(View, Vec<Row>),
+    /// The answer to `Show(View::Attachments)`, newest first. Comes again while
+    /// older messages are read.
+    Attachments(Vec<AttachmentRow>),
     /// The answer to `Find`, best first.
     Found(String, Vec<Row>),
     /// The answer to `SearchServer`. The list has the new messages.
@@ -56,6 +59,9 @@ pub enum Event {
     /// All mails in the outbox that were not sent, with the reasons. Reported
     /// when that changes.
     Failures(Vec<(MessageId, String)>),
+    /// All mails that wait for their time, with that time. Reported when that
+    /// changes.
+    Scheduled(Vec<(MessageId, i64)>),
     /// The last command can be taken back.
     Undoable {
         /// What it did, such as "Archived".
@@ -64,6 +70,8 @@ pub enum Event {
         sent: Option<Ticket>,
     },
     Settings(Box<Settings>),
+    /// The senders that can be unsubscribed from, the latest mail first.
+    Lists(Vec<MailingList>),
     /// The sign-in page of a service. The user continues there.
     OpenBrowser(String),
     /// An attachment that the user wants to see. It is no program.
@@ -84,6 +92,23 @@ pub enum Event {
     AiRefused(String),
 }
 
+/// A sender of newsletters.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MailingList {
+    /// The latest mail that names a way out. `Command::Unsubscribe` takes it.
+    pub id: MessageId,
+    pub account: AccountId,
+    pub name: String,
+    pub address: String,
+    /// Mails from this sender that are known here.
+    pub mails: u32,
+    /// When the latest of them came, in seconds since 1970.
+    pub latest: i64,
+    pub way: Unsubscribe,
+    /// The user asked to be taken off, and it may still take a while.
+    pub left: bool,
+}
+
 /// What the list shows.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum View {
@@ -93,6 +118,10 @@ pub enum View {
     AllSent,
     AllArchived,
     Outbox,
+    /// Not messages but their files. Answered by `Event::Attachments`.
+    Attachments,
+    /// Inbox mail that was put away until later.
+    Snoozed,
     Folder(FolderId),
     Search(String),
 }
@@ -102,6 +131,21 @@ pub enum Flag {
     Seen,
     Flagged,
     Answered,
+}
+
+/// One attached file, with the message it came in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AttachmentRow {
+    pub message: MessageId,
+    pub part: u32,
+    pub name: String,
+    pub mime: String,
+    pub size: u64,
+    pub from: String,
+    pub address: String,
+    pub subject: String,
+    /// Seconds since 1970.
+    pub date: i64,
 }
 
 /// One line of the list.
@@ -120,6 +164,8 @@ pub struct Row {
     /// The provider found that the sender is who it says, and it is not in spam.
     /// Only then a picture may speak for them.
     pub proven: bool,
+    /// The user does not want to hear of new mail in the conversation.
+    pub muted: bool,
     /// Messages in the conversation, in all folders.
     pub count: u32,
     /// The older messages of the conversation in this view, if the line stands
@@ -127,6 +173,10 @@ pub struct Row {
     pub others: Vec<MessageId>,
     /// What to open: the first unread message, or else the newest.
     pub opens: MessageId,
+    /// When a snoozed message comes back.
+    pub wakes: Option<i64>,
+    /// The user asked to be reminded, the time is up and nobody answered.
+    pub unanswered: bool,
 }
 
 #[derive(Clone)]
@@ -243,6 +293,8 @@ pub enum Notice {
     },
     /// `Undo` stopped a mail. It is stored nowhere, except for its draft.
     TakenBack(Ticket),
+    /// `Unschedule` moved the mail to the drafts.
+    Unscheduled(MessageId),
     /// The answer to `SaveDraft`, with the number of its composer.
     Saved(Ticket),
     /// The draft is not stored, or only as it was before.

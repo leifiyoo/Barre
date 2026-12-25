@@ -30,7 +30,7 @@ impl<S: MailSession> Mailbox<S> {
         }
     }
 
-    async fn push_all(&mut self, progress: Progress<'_>) -> Result<(), SyncError> {
+    pub(super) async fn push_all(&mut self, progress: Progress<'_>) -> Result<(), SyncError> {
         let account = self.account;
         let mut touched: Vec<FolderPlace> = Vec::new();
         loop {

@@ -56,9 +56,15 @@ impl<C: Connect> Core<C> {
         let replaces = saved.and_then(|saved| saved.draft).or(mail.replaces);
         let known = saved.map(|saved| saved.parts.clone()).unwrap_or_default();
         let delay = i64::try_from(self.settings.undo_send.delay().as_secs()).unwrap_or(0);
-        let due = match delay {
-            0 => 0,
-            delay => now() + delay + GRACE,
+        let at = mail.at;
+        if at.is_some_and(|at| at <= now()) {
+            let reason = "Choose a time that is still to come.".into();
+            return self.emit(Event::Notice(Notice::NotSent { ticket, reason }));
+        }
+        let due = match (at, delay) {
+            (Some(at), _) => at,
+            (None, 0) => 0,
+            (None, delay) => now() + delay + GRACE,
         };
         let queued = self.views.run(move |views| {
             let accounts = views.store().accounts()?;
@@ -93,15 +99,22 @@ impl<C: Connect> Core<C> {
             let id = store(views, finished)?;
             let mut store = views.store();
             store.queue(id, &from, due, replaces, answers.as_deref())?;
+            if at.is_some() {
+                store.plan(id)?;
+            }
+            if let Some(days) = mail.remind {
+                store.remind_after(id, days)?;
+            }
             Ok(Ok(id))
         });
         let reason = match queued.await {
             Ok(Ok(id)) => {
                 self.emit(Event::Notice(Notice::Sent(Some(ticket))));
-                if delay > 0 {
+                if delay > 0 || at.is_some() {
                     self.undo = Some(Undo::Send(id, ticket));
+                    let what = if at.is_some() { "Scheduled" } else { "Sent" };
                     self.emit(Event::Undoable {
-                        what: "Sent".into(),
+                        what: what.into(),
                         sent: Some(ticket),
                     });
                 }
@@ -115,6 +128,25 @@ impl<C: Connect> Core<C> {
             }
         };
         self.emit(Event::Notice(Notice::NotSent { ticket, reason }));
+    }
+
+    pub async fn unschedule(&mut self, id: MessageId) {
+        let done = self
+            .views
+            .run(move |views| Ok(views.store().unschedule(id, now() + UPLOAD_AFTER)?));
+        match done.await {
+            Ok(true) => {
+                // There is no mail left that undo could stop.
+                if matches!(self.undo, Some(Undo::Send(one, _)) if one == id) {
+                    self.undo = None;
+                }
+                self.emit(Event::Notice(Notice::Unscheduled(id)));
+                self.push();
+                self.refresh().await;
+            }
+            Ok(false) => self.say("The mail is on its way already."),
+            Err(error) => self.fail(&error),
+        }
     }
 
     pub async fn send_again(&mut self, id: MessageId) {

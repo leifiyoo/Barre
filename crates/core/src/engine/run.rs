@@ -110,6 +110,8 @@ pub(super) struct Core<C> {
     pub checks: u64,
     /// What the window knows about mails that were not sent.
     pub failures: Vec<(MessageId, String)>,
+    /// The same about mails that wait for their time.
+    pub scheduled: Vec<(MessageId, i64)>,
     pub readers: Arc<Semaphore>,
     pub fetchers: Arc<Semaphore>,
     /// The user wants the pictures of the open message.
@@ -121,14 +123,20 @@ pub(super) struct Core<C> {
     pub asking: Asking,
     /// Mailing lists that are being left.
     pub leaving: JoinSet<()>,
+    /// Looks for senders of newsletters.
+    pub listing: Option<JoinHandle<()>>,
     /// Attachments that are open in other programs.
     pub taken_out: Arc<TakenOut>,
     /// Attachments that are being saved or opened.
     pub taking_out: JoinSet<()>,
+    /// Reads older messages for the list of files.
+    pub filing: JoinSet<()>,
     /// When to show changes, if there are any.
     refresh_at: Option<Instant>,
     /// How long showing them took the last time.
     effort: Duration,
+    /// When to look for snoozed mail that is due, if there is any.
+    pub wake_at: Option<Instant>,
 }
 
 impl<C: Connect> Core<C> {
@@ -180,6 +188,7 @@ impl<C: Connect> Core<C> {
             checking: None,
             checks: 0,
             failures: Vec::new(),
+            scheduled: Vec::new(),
             readers: Arc::new(Semaphore::new(MOST_READERS)),
             fetchers: Arc::new(Semaphore::new(MOST_FETCHED)),
             wanted: watch::Sender::new(false),
@@ -187,10 +196,13 @@ impl<C: Connect> Core<C> {
             faces: Faces::default(),
             asking: Asking::default(),
             leaving: JoinSet::new(),
+            listing: None,
             taken_out,
             taking_out: JoinSet::new(),
+            filing: JoinSet::new(),
             refresh_at: None,
             effort: Duration::ZERO,
+            wake_at: None,
         }
     }
 
@@ -200,9 +212,11 @@ impl<C: Connect> Core<C> {
         self.start_all().await;
         // Some may not have started.
         self.show_accounts().await;
+        // What fell due while Barre was closed or locked.
+        self.wake_due().await;
         self.clean_up();
         loop {
-            let refresh_at = self.refresh_at;
+            let (refresh_at, wake_at) = (self.refresh_at, self.wake_at);
             tokio::select! {
                 biased;
                 order = orders.recv() => match order {
@@ -219,6 +233,8 @@ impl<C: Connect> Core<C> {
                 },
                 () = sleep_until(refresh_at.unwrap_or_else(Instant::now)),
                     if refresh_at.is_some() => self.refresh().await,
+                () = sleep_until(wake_at.unwrap_or_else(Instant::now)),
+                    if wake_at.is_some() => self.wake_due().await,
                 Ok(report) = self.heard.recv() => self.hear(report).await,
             }
         }
@@ -230,6 +246,8 @@ impl<C: Connect> Core<C> {
         // The window may know something from before it was locked.
         self.emit(Event::Notice(Notice::Online));
         self.emit(Event::Failures(Vec::new()));
+        self.emit(Event::Scheduled(Vec::new()));
+        self.scheduled.clear();
         self.said_offline = false;
         self.failures.clear();
         self.tell_offline();
@@ -237,6 +255,7 @@ impl<C: Connect> Core<C> {
         self.show(self.view.clone()).await;
         self.show_conversation().await;
         self.show_failures().await;
+        self.show_scheduled().await;
     }
 
     /// Ends every task and closes the database. A mail that is being sent gets
@@ -305,6 +324,7 @@ impl<C: Connect> Core<C> {
         self.show_rows().await;
         self.show_conversation().await;
         self.show_failures().await;
+        self.show_scheduled().await;
         self.effort = start.elapsed();
     }
 

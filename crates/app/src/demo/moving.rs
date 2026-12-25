@@ -1,6 +1,6 @@
 //! Moves invented mail between folders.
 
-use barre_core::protocol::{Event, FolderId, MessageId, Role};
+use barre_core::protocol::{AccountId, Event, Folder, FolderChange, FolderId, MessageId, Role};
 
 use super::fixtures::{Mail, folder};
 use super::world::{World, owner};
@@ -30,6 +30,42 @@ impl World {
                 what: done.into(),
                 sent: None,
             });
+        }
+        self.refresh();
+    }
+
+    pub(super) fn empty_trash(&mut self, trash: FolderId) {
+        self.mails.retain(|(_, mail)| mail.folder != trash);
+        self.undo.clear();
+        self.refresh();
+    }
+
+    pub(super) fn change_folder(&mut self, account: AccountId, change: FolderChange) {
+        let Some(all) = self.tree.get_mut(&account) else {
+            return;
+        };
+        match change {
+            FolderChange::Create(name) => {
+                // Ids go on where the last one is. `owner` needs them below ten.
+                let next = all.iter().map(|folder| folder.id.0 + 1).max();
+                if let Some(id) = next.filter(|id| id % 10 != 0) {
+                    all.push(Folder {
+                        id: FolderId(id),
+                        name,
+                        role: None,
+                        unread: 0,
+                    });
+                }
+            }
+            FolderChange::Rename(id, name) => {
+                if let Some(folder) = all.iter_mut().find(|folder| folder.id == id) {
+                    folder.name = name;
+                }
+            }
+            FolderChange::Delete(id) => {
+                all.retain(|folder| folder.id != id);
+                self.mails.retain(|(_, mail)| mail.folder != id);
+            }
         }
         self.refresh();
     }

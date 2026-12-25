@@ -2,9 +2,11 @@
 
 use super::connect::Connect;
 use super::run::Core;
-use crate::protocol::{Event, Flag, FolderId, MessageId, Notice, Role, Ticket, View};
+use crate::protocol::{
+    AccountId, Event, Flag, FolderChange, FolderId, MessageId, Notice, Role, Ticket, View,
+};
 use crate::store::{Moved, Moves, Target};
-use crate::sync::Job;
+use crate::sync::{Job, Vault};
 
 /// What `Command::Undo` takes back.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -13,6 +15,7 @@ pub(super) enum Undo {
     /// A sender was blocked, and their mail moved.
     Block(String, Vec<Moved>),
     Send(MessageId, Ticket),
+    Snooze(Vec<MessageId>),
 }
 
 impl<C: Connect> Core<C> {
@@ -25,11 +28,22 @@ impl<C: Connect> Core<C> {
     }
 
     /// `what` it is called afterwards, such as "Archived".
+    /// Nothing of this goes to the server.
+    pub async fn mute(&mut self, ids: Vec<MessageId>, on: bool) {
+        let work = move |views: &Vault| Ok(views.store().set_muted(&ids, on)?);
+        if self.write(work).await {
+            self.show_rows().await;
+            self.show_conversation().await;
+        }
+    }
+
     pub async fn relocate(&mut self, ids: Vec<MessageId>, target: Target, what: &str) {
-        let shown = self.shown();
-        let moves = self
-            .views
-            .run(move |views| Ok(views.store().shift(&ids, shown, target)?));
+        let (shown, view) = (self.shown(), self.view.clone());
+        let moves = self.views.run(move |views| {
+            let mut store = views.store();
+            let ids = store.put_away(&ids, &view)?;
+            Ok(store.shift(&ids, shown, target)?)
+        });
         match moves.await {
             Ok(moves) => self.relocated(moves, target, what).await,
             Err(error) => self.fail(&error),
@@ -38,10 +52,11 @@ impl<C: Connect> Core<C> {
 
     /// Into the trash. What is there already is deleted for good.
     pub async fn delete(&mut self, ids: Vec<MessageId>) {
-        let shown = self.shown();
+        let (shown, view) = (self.shown(), self.view.clone());
         let target = Target::Role(Role::Trash);
         let moves = self.views.run(move |views| {
             let mut store = views.store();
+            let ids = store.put_away(&ids, &view)?;
             let ids = store.trash_outgoing(&ids)?;
             let trashed = store.in_trash(&ids, shown)?;
             for (id, folder) in &trashed {
@@ -56,6 +71,27 @@ impl<C: Connect> Core<C> {
         match moves.await {
             Ok(moves) => self.relocated(moves, target, "Deleted").await,
             Err(error) => self.fail(&error),
+        }
+    }
+
+    /// For good, so there is nothing to undo.
+    pub async fn empty_trash(&mut self, folder: FolderId) {
+        let done = self.write(move |views| Ok(views.store().empty_trash(folder)?));
+        if done.await {
+            // It could name a message that is gone now.
+            self.undo = None;
+            self.push();
+            self.refresh().await;
+        }
+    }
+
+    /// Folders change on the server first, so it needs a connection.
+    pub fn change_folder(&self, account: AccountId, change: FolderChange) {
+        let jobs = self.running.get(&account).map(|one| &one.jobs);
+        let sent = !self.offline.contains(&account)
+            && jobs.is_some_and(|jobs| jobs.try_send(Job::Folder(change)).is_ok());
+        if !sent {
+            self.say("Folders can only be changed while the account is connected.");
         }
     }
 
@@ -92,6 +128,13 @@ impl<C: Connect> Core<C> {
                 self.unblock(&sender).await;
                 self.write(move |views| Ok(views.store().shift_back(&moved)?))
                     .await
+            }
+            Some(Undo::Snooze(ids)) => {
+                let done = self
+                    .write(move |views| Ok(views.store().unsnooze(&ids)?))
+                    .await;
+                self.plan_wake().await;
+                done
             }
             Some(Undo::Send(id, ticket)) => {
                 let taken = self

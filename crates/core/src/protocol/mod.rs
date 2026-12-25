@@ -5,17 +5,19 @@
 
 mod command;
 mod event;
+mod filter;
 mod settings;
 
 pub use barre_net::{AiModel, AiProvider, Service};
 pub use command::{
-    AiLogin, Asked, Command, NewAccount, NewLogin, Outgoing, PageSize, Printing, Question,
-    ServerAddress, Servers,
+    AiLogin, Asked, Command, FolderChange, NewAccount, NewLogin, Outgoing, PageSize, Printing,
+    Question, ServerAddress, Servers,
 };
 pub use event::{
-    Account, AccountState, Event, Flag, Folder, MOST_PAGES, NotAdded, Notice, Opened, Role, Row,
-    View,
+    Account, AccountState, AttachmentRow, Event, Flag, Folder, MOST_PAGES, MailingList, NotAdded,
+    Notice, Opened, Role, Row, View,
 };
+pub use filter::{Destination, Filter};
 pub use settings::{
     Ai, ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, PinnedCertificate, RemoteImages,
     SenderPictures, Settings, Snippet, TextSize, ThemeChoice, UndoSend,

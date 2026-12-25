@@ -19,6 +19,7 @@ use crate::keys;
 use crate::list::one_line;
 use crate::model::Model;
 use crate::sidebar::folder_icon;
+use crate::snooze::Choice;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::short_host;
 use rank::best;
@@ -63,7 +64,7 @@ type Entry = (
     fn() -> Box<dyn Action>,
 );
 
-const ACTIONS: [Entry; 13] = [
+const ACTIONS: [Entry; 18] = [
     ("New mail", "C", IconName::Write, false, || {
         Box::new(keys::Write)
     }),
@@ -104,8 +105,37 @@ const ACTIONS: [Entry; 13] = [
     ("Settings", "Ctrl ,", IconName::Settings, false, || {
         Box::new(keys::OpenSettings)
     }),
+    ("Newsletters", "", IconName::Tray, false, || {
+        Box::new(keys::OpenNewsletters)
+    }),
     ("Lock", "Ctrl L", IconName::Lock, false, || {
         Box::new(keys::Lock)
+    }),
+    (
+        "Snooze until today, 18:00",
+        "",
+        IconName::Clock,
+        true,
+        || {
+            Box::new(keys::Snooze {
+                choice: Choice::LaterToday,
+            })
+        },
+    ),
+    ("Snooze until tomorrow", "", IconName::Clock, true, || {
+        Box::new(keys::Snooze {
+            choice: Choice::Tomorrow,
+        })
+    }),
+    ("Snooze until Saturday", "", IconName::Clock, true, || {
+        Box::new(keys::Snooze {
+            choice: Choice::Saturday,
+        })
+    }),
+    ("Snooze until Monday", "", IconName::Clock, true, || {
+        Box::new(keys::Snooze {
+            choice: Choice::Monday,
+        })
     }),
 ];
 
@@ -181,7 +211,7 @@ impl CommandSearch {
             more: (*shortcut).into(),
             target: Target::Action(*action),
         });
-        groups.push(("Actions", best(words, actions, 11, texts)));
+        groups.push(("Actions", best(words, actions, ACTIONS.len(), texts)));
         groups.retain(|(_, found)| !found.is_empty());
         self.groups = groups;
     }
@@ -249,6 +279,13 @@ fn folders(model: &Model) -> Vec<Found> {
         place(IconName::Drafts, "Drafts".into(), "", View::AllDrafts),
         place(IconName::Sent, "Sent".into(), "", View::AllSent),
         place(IconName::Archive, "Archive".into(), "", View::AllArchived),
+        place(
+            IconName::Paperclip,
+            "Attachments".into(),
+            "",
+            View::Attachments,
+        ),
+        place(IconName::Clock, "Snoozed".into(), "", View::Snoozed),
     ];
     for account in &model.accounts {
         for folder in model.folders.get(&account.id).into_iter().flatten() {

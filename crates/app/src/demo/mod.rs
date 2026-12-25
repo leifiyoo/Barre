@@ -6,6 +6,7 @@ mod designs;
 mod engine;
 mod files;
 mod fixtures;
+mod lists;
 mod mails;
 mod moving;
 mod outgoing;
