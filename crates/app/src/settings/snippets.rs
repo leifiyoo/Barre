@@ -252,7 +252,7 @@ mod tests {
         cx.simulate_resize(gpui::size(gpui::px(1600.0), gpui::px(2000.0)));
         cx.simulate_keystrokes("ctrl-,");
         let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
-        pane.update(cx, |pane, cx| pane.show(Section::Snippets, cx));
+        pane.update(cx, |pane, cx| pane.show(Section::Mail, cx));
         cx.run_until_parked();
         let form = pane.read_with(cx, |pane, _| pane.snippets.clone().unwrap());
         let model = shell.read_with(cx, |shell, _| shell.model().clone());

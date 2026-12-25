@@ -1,6 +1,6 @@
 //! The parts of settings pages that are not a plain row.
 
-use barre_core::protocol::{Command, PinnedCertificate, Settings};
+use barre_core::protocol::{Command, PinnedCertificate};
 use gpui::{
     AnyElement, App, AppContext, Entity, InteractiveElement, IntoElement, ParentElement, Styled,
     Window, div, px,
@@ -60,43 +60,6 @@ pub fn notify_accounts(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
         row(title, value, cx).into_any_element()
     });
     all.collect()
-}
-
-/// Addresses that the user can take off a list again.
-fn senders(
-    title: &'static str,
-    list: fn(&mut Settings) -> &mut Vec<String>,
-    model: &Entity<Model>,
-    cx: &App,
-) -> AnyElement {
-    let addresses = list(&mut model.read(cx).settings.clone()).clone();
-    if addresses.is_empty() {
-        let none = row(title, quiet("None", cx), cx);
-        return div().pt_4().child(group([none], cx)).into_any_element();
-    }
-    let all = addresses.into_iter().enumerate().map(|(place, address)| {
-        let (model, gone) = (model.clone(), address.clone());
-        let remove = icon_button((title, place), IconName::Close, "Remove")
-            .small()
-            .on_click(move |_, _, cx| {
-                change(&model, cx, |settings| {
-                    list(settings).retain(|one| *one != gone);
-                });
-            });
-        row(address, remove, cx)
-    });
-    v_flex()
-        .child(heading(title, cx))
-        .child(group(all, cx))
-        .into_any_element()
-}
-
-pub fn trusted_senders(model: &Entity<Model>, cx: &App) -> AnyElement {
-    senders("Trusted senders", |all| &mut all.trusted_senders, model, cx)
-}
-
-pub fn blocked_senders(model: &Entity<Model>, cx: &App) -> AnyElement {
-    senders("Blocked senders", |all| &mut all.blocked_senders, model, cx)
 }
 
 pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {

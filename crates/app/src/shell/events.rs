@@ -211,7 +211,7 @@ impl Shell {
                 }
             }),
             Screen::Composer => self.on_write(&keys::Write, window, cx),
-            Screen::Appearance => self.open_settings(Section::Appearance, window, cx),
+            Screen::Appearance => self.open_settings(Section::General, window, cx),
             Screen::Settings => self.open_settings(Section::Accounts, window, cx),
             Screen::Ai => self.open_settings(Section::Ai, window, cx),
             Screen::Setup => self.open_setup(window, cx),

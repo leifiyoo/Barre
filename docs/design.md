@@ -203,20 +203,19 @@ choices lie side by side, longer ones open a menu. A gray line below the title i
 rare: only for what nobody could guess, such as what loading images tells the sender. Changes apply at once. Danger sits at the bottom, alone.
 Defaults are the safe choice.
 
+A page with more than one group names the further ones with a heading. The first
+group has none, so all pages start at the same height. The forms for a filter and a
+snippet show only after "Add".
+
 | Section | Rows (default) |
 | --- | --- |
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
-| Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
-| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
-| Snippets | name and text of each (none), add, edit, remove |
-| Filters | the filters, each with a button to remove it; a new one: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, flag |
-| Notifications | per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
-| AI | one AI (none), its model |
+| General | theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
+| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links. Senders: blocked and trusted in one list, each with a button to remove it. Filters: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, flag. Snippets: name and text of each |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". Spam is left out |
-| Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
-| Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
-| Shortcuts | list of all shortcuts |
-| About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder |
+| AI | one AI (none), its model |
+| Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only). Security: app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
+| About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder. Shortcuts: list of all shortcuts |
 
 ## In the background
 

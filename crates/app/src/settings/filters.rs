@@ -273,7 +273,7 @@ mod tests {
         let (shell, cx) = open(DemoState::Normal, cx);
         cx.simulate_keystrokes("ctrl-,");
         let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
-        pane.update(cx, |pane, cx| pane.show(Section::Filters, cx));
+        pane.update(cx, |pane, cx| pane.show(Section::Mail, cx));
         cx.run_until_parked();
         let model = shell.read_with(cx, |shell, _| shell.model().clone());
         let count = |cx: &mut gpui::VisualTestContext| {
