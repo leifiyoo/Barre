@@ -75,7 +75,7 @@ impl RenderOnce for Segments {
             || {
                 Thumb::new(
                     Material::Lens,
-                    Spring::new(center(chosen), (0.4, 0.85)),
+                    Spring::new(center(chosen), (0.26, 0.85)),
                     width,
                 )
             },
@@ -93,7 +93,7 @@ impl RenderOnce for Segments {
                     if thumb.x.target() != center(chosen) {
                         thumb.hop();
                     }
-                    thumb.x.to_in(center(chosen), (0.4, 0.85));
+                    thumb.x.to_in(center(chosen), (0.26, 0.85));
                 }
             }
             thumb.step(sizes, window, cx);
