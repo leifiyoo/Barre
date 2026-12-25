@@ -322,7 +322,8 @@ outline too.
 
 The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
 drawn on its grid: reply, reply all, forward, send, offline, spinner, expand. The mark is
-our own. A company whose address the provider checked shows the logo of its site,
+our own. A company whose address the provider checked shows its logo: one that comes
+with Barre, as a white or black sign on the brand color, or else the one of its site,
 with a faint ring so that white ones keep an edge. Everyone else gets a soft
 gradient made from the address. Its two colors are close, so that a full list
 stays calm. No initials. A logo fades in over the gradient.

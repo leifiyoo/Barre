@@ -16,11 +16,12 @@ passwords, no usage data.
   IP address and that you opened the mail, and from a newsletter also how large
   your window is. Barre asks first, unless you trust the sender or chose to always
   load them.
-- Barre shows the logos of well-known companies that write to you, or of all
-  companies if you choose so. It gets them from their own websites, about once a
-  month each, and only for senders that your provider
-  checked. The website sees your IP address, as with any visit, but not that you got
-  or opened a mail. You can turn this off under Privacy.
+- Barre shows company logos only for senders that your provider checked. Many
+  logos come with Barre, and showing one asks nobody. Barre gets the others from the
+  companies' own websites, about once a month each: from well-known companies, or
+  from all if you choose so. Choosing all asks right away for up to 200 companies
+  whose mail you have. A website sees your IP address, as with any visit, but not
+  that you got or opened a mail. You can turn logos off under Privacy.
 - AI is off until you connect one under "AI" in the settings. Then nothing is sent
   until you click. "Summarize" sends the text of that mail, its subject and the name of
   the sender to the AI you connected. A question about the mail sends the same again, with
