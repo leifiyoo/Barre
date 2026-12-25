@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use barre_net::{MailSession, NetError, UidRange};
 
 use super::{Mailbox, Progress, SyncError};
+use crate::protocol::Role;
 use crate::store::{FolderPlace, SyncState};
 
 /// Messages in one step. Small enough to show the first ones within seconds.
@@ -72,6 +73,9 @@ impl<S: MailSession> Mailbox<S> {
             .vault
             .run(move |vault| Ok(vault.store().drop_unconfirmed(folder)?))
             .await?;
+        if place.role == Some(Role::Inbox) {
+            self.inbox_seen = Some(now);
+        }
         if changed {
             self.found.any = true;
             // Something newer could come first now.

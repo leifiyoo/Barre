@@ -16,13 +16,13 @@ use crate::sync::SyncError;
 /// Servers may end a connection that was idle for 30 minutes.
 const RENEW: Duration = Duration::from_secs(25 * 60);
 
-/// How often to look for new mail if the server allows only one connection.
+/// How often to compare the inbox if the server allows only one connection.
 const ASK: Duration = Duration::from_secs(60);
 
 impl<C: Connect> Runner<C> {
     /// The waiting connection. Some servers allow only one, or end this one now
-    /// and then. That never ends the working connection: it looks for new mail
-    /// every minute until waiting works again.
+    /// and then. That never ends the working connection: it goes on asking for new
+    /// mail until waiting works again.
     pub(super) async fn listen(&self, arrived: &Notify) -> Result<(), SyncError> {
         const MOST_ROUNDS: u32 = 15;
         let id = self.id;
