@@ -4,6 +4,7 @@ use secrecy::SecretString;
 use serde::Deserialize;
 use serde_json::json;
 
+use super::error::inside;
 use super::{Ai, AiError, AiModel, AiProvider, Question, bearer, read, said};
 
 const GEMINI: &str = "https://generativelanguage.googleapis.com/v1beta/openai";
@@ -114,7 +115,9 @@ struct Message {
 }
 
 fn answer(body: &[u8]) -> Result<String, AiError> {
-    let answer: Answer = serde_json::from_slice(body).map_err(|_| AiError::Unclear)?;
+    // OpenRouter can fail after it has said that all is well.
+    let unclear = || inside(body).unwrap_or(AiError::Unclear);
+    let answer: Answer = serde_json::from_slice(body).map_err(|_| unclear())?;
     let choice = answer.choices.into_iter().next().ok_or(AiError::Unclear)?;
     match choice.finish_reason.as_deref() {
         Some("stop") => said(&choice.message.content.unwrap_or_default()),
@@ -142,5 +145,7 @@ mod tests {
         assert_eq!(read("content_filter"), Err(AiError::Declined));
         assert_eq!(read("tool_calls"), Err(AiError::Unclear));
         assert_eq!(answer(br#"{"choices":[]}"#), Err(AiError::Unclear));
+        let full = br#"{"error":{"code":429,"message":"x"}}"#;
+        assert_eq!(answer(full), Err(AiError::TooMany));
     }
 }

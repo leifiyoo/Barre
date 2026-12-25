@@ -7,9 +7,7 @@ use std::thread::{self, JoinHandle};
 
 use windows::Data::Xml::Dom::XmlDocument;
 use windows::Foundation::TypedEventHandler;
-use windows::UI::Notifications::{
-    ToastNotification, ToastNotificationManager, ToastNotifier, ToastTemplateType,
-};
+use windows::UI::Notifications::{ToastNotification, ToastNotificationManager, ToastNotifier};
 use windows::core::{HSTRING, h};
 use windows_registry::CURRENT_USER;
 
@@ -32,6 +30,8 @@ type Clicked = Box<dyn Fn() + Send>;
 pub struct Notice {
     pub title: String,
     pub text: String,
+    /// A third line, or empty.
+    pub detail: String,
     pub sound: bool,
     /// Runs on a thread of Windows. It must return quickly and must not panic.
     pub clicked: Clicked,
@@ -151,11 +151,16 @@ fn toast(notice: Notice) -> windows::core::Result<ToastNotification> {
 /// Text goes in as text, so nothing in a subject can become a button or a
 /// picture from the web.
 fn content(notice: &Notice) -> windows::core::Result<XmlDocument> {
-    let xml = ToastNotificationManager::GetTemplateContent(ToastTemplateType::ToastText02)?;
-    let places = xml.GetElementsByTagName(h!("text"))?;
-    for (place, text) in (0..).zip([&notice.title, &notice.text]) {
-        let node = xml.CreateTextNode(&HSTRING::from(text.as_str()))?;
-        places.Item(place)?.AppendChild(&node)?;
+    let xml = XmlDocument::new()?;
+    xml.LoadXml(h!(
+        "<toast><visual><binding template=\"ToastGeneric\"/></visual></toast>"
+    ))?;
+    let binding = xml.GetElementsByTagName(h!("binding"))?.Item(0)?;
+    let lines = [&notice.title, &notice.text, &notice.detail];
+    for text in lines.into_iter().filter(|text| !text.is_empty()) {
+        let line = xml.CreateElement(h!("text"))?;
+        line.AppendChild(&xml.CreateTextNode(&HSTRING::from(text.as_str()))?)?;
+        binding.AppendChild(&line)?;
     }
     if !notice.sound {
         let audio = xml.CreateElement(h!("audio"))?;
@@ -173,6 +178,7 @@ mod tests {
         Notice {
             title: "Mia".into(),
             text: text.into(),
+            detail: String::new(),
             sound,
             clicked: Box::new(|| {}),
         }
@@ -192,6 +198,17 @@ mod tests {
         assert!(whole.contains("silent=\"true\""), "{whole}");
         let loud = content(&notice("Hi", true)).unwrap();
         assert!(!loud.GetXml().unwrap().to_string_lossy().contains("audio"));
+    }
+
+    #[test]
+    fn the_start_of_the_mail_is_a_third_line() {
+        let mut with = notice("Lunch", true);
+        with.detail = "Are you free at noon?".into();
+        let read = content(&with).unwrap();
+        let read = read.GetElementsByTagName(h!("text")).unwrap();
+        assert_eq!(read.Length().unwrap(), 3);
+        let third = read.Item(2).unwrap().InnerText().unwrap();
+        assert_eq!(third.to_string_lossy(), "Are you free at noon?");
     }
 
     /// Goes straight to the notification centre and is gone at once.

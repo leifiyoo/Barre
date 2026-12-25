@@ -131,6 +131,7 @@ impl World {
             View::AllDrafts => has_role(Role::Drafts),
             View::AllSent => has_role(Role::Sent),
             View::AllArchived => has_role(Role::Archive),
+            View::AllTrash => has_role(Role::Trash),
             View::Outbox => mail.folder == OUTBOX,
             View::Attachments => false,
             View::Folder(folder) => mail.folder == *folder,

@@ -140,9 +140,16 @@ fn answer(printed: &[u8]) -> Result<String, AiError> {
             text => Ok(text.to_owned()),
         };
     }
+    // It gives no status if it never got to ask.
+    let says = |words: &str| answer.result.contains(words);
+    let limit = says("limit reached") || says("hit your limit");
+    // It may end with "|" and the time of the reset.
+    let reset = || answer.result.rsplit_once('|')?.1.trim().parse().ok();
     Err(match answer.api_error_status {
         Some(401 | 403) => AiError::ClaudeCodeSignedOut,
-        Some(429) => AiError::Plan,
+        None if says("/login") => AiError::ClaudeCodeSignedOut,
+        Some(429) => AiError::Plan(reset()),
+        None if limit => AiError::Plan(reset()),
         Some(413) => AiError::TooLong,
         Some(500..=599) => AiError::Busy,
         _ => AiError::Unclear,
@@ -158,7 +165,11 @@ mod tests {
         let good = br#"{"type":"result","subtype":"success","is_error":false,"result":" Hi\n"}"#;
         assert_eq!(answer(good).as_deref(), Ok("Hi"));
         let limit = br#"{"subtype":"success","is_error":true,"result":"x","api_error_status":429}"#;
-        assert_eq!(answer(limit), Err(AiError::Plan));
+        assert_eq!(answer(limit), Err(AiError::Plan(None)));
+        let reset = br#"{"subtype":"success","is_error":true,"result":"Claude AI usage limit reached|1800000000"}"#;
+        assert_eq!(answer(reset), Err(AiError::Plan(Some(1_800_000_000))));
+        let out = br#"{"subtype":"success","is_error":true,"result":"Please run /login"}"#;
+        assert_eq!(answer(out), Err(AiError::ClaudeCodeSignedOut));
         let turns = br#"{"subtype":"error_max_turns","is_error":true}"#;
         assert_eq!(answer(turns), Err(AiError::Unclear));
         assert_eq!(answer(b"Not logged in"), Err(AiError::Unclear));

@@ -278,6 +278,7 @@ impl World {
             Command::Unsubscribe(id) => {
                 self.leave(id);
                 self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
+                self.emit(Event::Left(id));
             }
             Command::ShowLists => self.show_lists(),
             Command::StopAdding => {}

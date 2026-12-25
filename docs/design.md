@@ -34,8 +34,8 @@ boxes and lines.
 
 - Hero: the open message. While none is open, the list lies on the sheet and has the
   whole window: sender, subject with the beginning of the mail, and date in one line.
-- The sidebar has inbox, flagged, drafts, sent, archive and attachments, at the
-  bottom search and settings. From 1100 px on it shows names and is 208 wide, below
+- The sidebar has inbox, flagged, drafts, sent, archive and trash, at the
+  bottom search and settings. Deleted mail goes to the trash and the pill says so. From 1100 px on it shows names and is 208 wide, below
   that only icons. A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name. The round button
   beside it looks for new mail in all accounts. Its arrow turns until the servers have
@@ -48,7 +48,8 @@ boxes and lines.
 - "New folder" is the last line of the folders of an account. A right click renames or
   deletes a folder that the user made, and empties the trash. The trash has "Empty
   trash" above its list too. Deleting a folder and emptying the trash ask first, and
-  name the mail server. Folders change only while connected.
+  name the mail server. Folders change only while connected. A new
+  folder shows at once, gray with a spinner, until the server has made it.
 - Below 760 px list and mail take turns. With larger text this happens earlier.
 - A mail in the list has the picture of the sender and two lines: sender and
   date, then the subject. Unread is a dot below the date and dark text. No
@@ -99,7 +100,7 @@ mail comes back, and their menu has "Unsnooze". Command search can do both.
 
 ## Attachments
 
-All files of all mail in one list, newest first: name, sender and subject, date and
+Opened from command search. All files of all mail in one list, newest first: name, sender and subject, date and
 size. Above it a field that searches names and senders, and All, Images, Docs or
 Other. A click opens the mail, where the file is opened or saved as always. Spam and
 trash are left out. Only mail that is stored on this computer is listed. Mail that
@@ -214,9 +215,9 @@ Defaults are the safe choice.
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
 | Snippets | name and text of each (none), add, edit, remove |
 | Filters | the filters, each with a button to remove it; a new one: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, flag |
-| Notifications | per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
+| Notifications | per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
 | AI | one AI (none), its model |
-| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". Spam is left out |
+| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". From the click until the answer the button turns and says "Unsubscribing…". A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
 | Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
 | Shortcuts | list of all shortcuts |
@@ -224,7 +225,8 @@ Defaults are the safe choice.
 
 ## In the background
 
-Closing the window hides it. An icon by the clock stays: a click opens Barre, a
+Closing the window hides it, and the first time Windows says so, without a sound.
+An icon by the clock stays: a click opens Barre, a
 right click offers "Open Barre" and "Quit". New mail is told as before. With the
 app lock on, closing also locks, and a locked Barre gets no mail. "Start with
 Windows" starts it without a window.
