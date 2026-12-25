@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use async_channel::Sender;
 use barre_mime::{Block, ImageRef, Message, ParseOptions};
@@ -45,6 +45,7 @@ impl<C: Connect> Core<C> {
         self.paging.abort_all();
         self.open = Some(id);
         self.room = Arc::new(Room::new());
+        self.canvas = Arc::default();
         // A click that came too late must not count for the next message.
         self.wanted = watch::Sender::new(false);
         let opening = Opening {
@@ -64,6 +65,7 @@ impl<C: Connect> Core<C> {
             events: self.events.clone(),
             readers: self.readers.clone(),
             room: self.room.clone(),
+            canvas: self.canvas.clone(),
         };
         self.opening = Some(tokio::spawn(Arc::new(opening).run()));
     }
@@ -83,6 +85,8 @@ pub(super) struct Opening<C> {
     events: Sender<Event>,
     pub readers: Arc<Semaphore>,
     pub room: Arc<Room>,
+    /// The page of a designed mail, for the printer.
+    pub canvas: Arc<Mutex<Option<Arc<Canvas>>>>,
 }
 
 impl<C: Connect> Opening<C> {

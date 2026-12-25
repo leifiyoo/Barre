@@ -364,6 +364,10 @@ impl Render for Shell {
             .on_action(cx.listener(|this, _: &keys::Forward, window, cx| {
                 this.answer(Kind::Forward, window, cx);
             }))
+            .on_action(cx.listener(|this, _: &keys::Print, window, cx| {
+                this.reader
+                    .update(cx, |reader, cx| reader.print(window, cx));
+            }))
             .on_action(cx.listener(|this, _: &keys::Next, _, cx| this.step(true, cx)))
             .on_action(cx.listener(|this, _: &keys::Previous, _, cx| this.step(false, cx)))
             .on_action(cx.listener(|this, _: &keys::MarkNext, window, cx| {
