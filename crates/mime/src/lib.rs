@@ -9,6 +9,7 @@ mod body;
 mod bounded;
 mod build;
 mod charset;
+mod code;
 mod content;
 mod draft;
 mod face;
@@ -33,6 +34,7 @@ pub use body::{
     PageLetter, PageLine, PageLink, Place, Risk, Span, TableRow,
 };
 pub use build::{BuildError, build, mailbox, redate};
+pub use code::login_code;
 pub use draft::{Draft, DraftFile};
 pub use face::{FACE, decode_face, site_icons};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
