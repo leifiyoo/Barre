@@ -7,6 +7,7 @@ use gpui_component::h_flex;
 
 use crate::model::Model;
 use crate::motion;
+use crate::shell::{MANY, ask_delete};
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::icon_button;
 
@@ -42,9 +43,7 @@ pub(super) fn quick(
             model.move_line(id, Command::Archive);
         }))
         .child(flag)
-        .child(button("Delete", IconName::Trash, |model, id, _| {
-            model.move_line(id, Command::Delete);
-        }));
+        .child(delete_button(model, id));
     h_flex()
         .absolute()
         .right_0()
@@ -58,6 +57,33 @@ pub(super) fn quick(
             false => look.hover,
         })
         .child(motion::swap(buttons, "quick"))
+}
+
+/// In the trash it deletes for good, so it asks, as the key does.
+fn delete_button(model: &Entity<Model>, id: MessageId) -> impl IntoElement + use<> {
+    let model = model.clone();
+    let button = icon_button("Delete", IconName::Trash, "Delete").on_click(move |_, window, cx| {
+        cx.stop_propagation();
+        let data = model.read(cx);
+        let marked = data.selection.contains(id);
+        let ids = match marked {
+            true => data.whole(&data.targets()),
+            false => data.whole(&[id]),
+        };
+        let gone = !data.trashes_in_view().is_empty();
+        let delete: fn(&mut Model, Vec<MessageId>) = match marked {
+            true => |model, ids| model.leave_with(ids, Command::Delete),
+            false => |model, ids| model.send(Command::Delete(ids)),
+        };
+        if gone || (marked && ids.len() > MANY) {
+            return ask_delete(&model, ids, gone, delete, window, cx);
+        }
+        model.update(cx, |model, cx| {
+            delete(model, ids);
+            cx.notify();
+        });
+    });
+    div().debug_selector(|| "quick-Delete".into()).child(button)
 }
 
 impl Model {

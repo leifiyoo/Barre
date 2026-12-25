@@ -220,16 +220,16 @@ impl AccountForm {
 
 /// What goes with an account. Some mails can be on this computer only.
 fn what_is_lost(only_here: u32) -> SharedString {
-    const DELETED: &str = "Its mail and sign-in are deleted from this computer.";
+    const REMOVED: &str = "Removes its mail and sign-in from this PC.";
     match only_here {
-        0 => format!("{DELETED} The server keeps everything."),
+        0 => format!("{REMOVED} Your mail stays at your provider."),
         1 => format!(
-            "{DELETED} One of the mails, a draft or one from the outbox, is not on the server \
-             yet. It will be lost."
+            "{REMOVED} Mail at your provider stays. One draft or unsent mail is only here and \
+             will be lost."
         ),
         some => format!(
-            "{DELETED} {some} of the mails, drafts or from the outbox, are not on the server \
-             yet. They will be lost."
+            "{REMOVED} Mail at your provider stays. {some} drafts or unsent mails are only here \
+             and will be lost."
         ),
     }
     .into()
@@ -252,9 +252,9 @@ mod tests {
 
     #[test]
     fn mails_that_would_be_lost_are_named() {
-        assert!(what_is_lost(0).ends_with("The server keeps everything."));
-        assert!(what_is_lost(1).ends_with("It will be lost."));
-        assert!(what_is_lost(3).contains(" 3 of the mails"));
+        assert!(what_is_lost(0).ends_with("Your mail stays at your provider."));
+        assert!(what_is_lost(1).ends_with("will be lost."));
+        assert!(what_is_lost(3).contains(" 3 drafts"));
     }
 
     #[test]

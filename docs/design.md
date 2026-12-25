@@ -257,10 +257,10 @@ snippet show only after "Add".
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
 | General | theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links. Senders: blocked and trusted in one list, each with a button to remove it. Filters: "If a new mail has" sender, recipient, subject, "Then" move to inbox, archive, trash or a folder, mark as read, pin. Snippets: ";name" and its text. Both forms unfold |
-| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". From the click until the answer the button turns and says "Unsubscribing…". A mail that unsubscribes leaves without the time to undo. Spam is left out |
+| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once, and the rest happens unseen. It comes back, with a short error, only if the sender could not be told. A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | AI | one AI (none), its model |
-| Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
-| About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder. Shortcuts: list of all shortcuts |
+| Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates |
+| About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder. Shortcuts: list of all shortcuts. "Reset Barre" at the very end |
 
 ## In the background
 
@@ -280,8 +280,8 @@ typed.
 
 ## Lock screen
 
-Mark, "Barre is locked", one passphrase field, "Unlock", quiet: "Forgot passphrase", which deletes
-all data after a question. After several wrong passphrases it counts down the
+Mark, "Barre is locked", one passphrase field, "Unlock", quiet: "Forgot passphrase", which resets
+Barre after a question. After several wrong passphrases it counts down the
 seconds until the next try. Nothing about the mail is visible.
 
 ## States
@@ -298,7 +298,7 @@ seconds until the next try. Nothing about the mail is visible.
 | send later | message waits in Outbox with its time, "Edit" and "Cancel sending" |
 | send failed | message stays in Outbox with the reason and "Retry" |
 | mailbox full | banner with the server's reason |
-| mail cannot be opened | fills the window: the reason, "Try again", "Delete all data" |
+| mail cannot be opened | fills the window: the reason, "Try again", "Reset Barre" |
 
 ## Keyboard
 
@@ -409,3 +409,10 @@ the command search. Every text has a role and a name for screen readers.
 
 Short and specific. Sentence case. "Archive", "Load images", "Add account".
 No helper text where the control explains itself.
+
+## Deleting
+
+Only what cannot be undone asks first, with a red button, and says in one short
+sentence whether the mail at the provider stays: delete in the trash, empty the
+trash, delete a folder, remove an account, reset Barre. Delete elsewhere moves to
+the trash.

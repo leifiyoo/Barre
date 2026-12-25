@@ -155,9 +155,9 @@ impl Render for LockScreen {
         let forgot = quiet_button("forgot-passphrase", "Forgot passphrase")
             .text_color(look.ink_secondary)
             .on_click(cx.listener(|this, _, window, cx| {
-                let text = "Without the passphrase, the mail on this computer cannot be read \
-                            any more. Barre starts empty, and your mail stays on the server. \
-                            Drafts that are not on the server yet are lost.";
+                let text = "Without the passphrase, Barre cannot open what it saved on this \
+                            PC. Resetting removes it. Your mail stays at your provider. Unsent \
+                            mail and drafts saved only here are lost.";
                 ask_delete_all(&this.model, text, window, cx);
             }));
         v_flex()

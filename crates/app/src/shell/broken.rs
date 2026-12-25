@@ -15,9 +15,9 @@ use crate::settings::ask_delete_all;
 use crate::theme::ActiveLook;
 use crate::ui::{primary_button, title};
 
-const LOST: &str = "Accounts and settings are deleted from this computer. Add your accounts \
-                    again, and Barre gets the mail from the server. Drafts and mail in the \
-                    outbox that are not on the server yet are lost.";
+const LOST: &str = "Removes your accounts and settings from this PC. Your mail stays at your \
+                    provider: add your accounts again to get it back. Unsent mail and drafts \
+                    saved only here are lost.";
 
 impl Shell {
     pub(super) fn cannot_open(
@@ -51,7 +51,7 @@ impl Shell {
         let delete = Button::new("delete-broken")
             .ghost()
             .small()
-            .label("Delete all data")
+            .label("Reset Barre")
             .text_color(look.negative)
             .disabled(trying)
             .on_click(cx.listener(|this, _, window, cx| {

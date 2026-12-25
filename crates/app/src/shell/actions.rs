@@ -1,5 +1,5 @@
 use barre_core::protocol::{Command, Flag, MessageId, Row};
-use gpui::{Context, Window};
+use gpui::{App, Context, Entity, Window};
 use gpui_component::WindowExt;
 use gpui_component::button::ButtonVariant;
 
@@ -7,9 +7,10 @@ use super::Shell;
 use crate::keys;
 use crate::layout::{Panes, panes};
 use crate::list::ListPane;
+use crate::model::Model;
 
 /// More than this at once is worth a question.
-const MANY: usize = 10;
+pub(crate) const MANY: usize = 10;
 
 impl Shell {
     pub(super) fn step(&mut self, down: bool, cx: &mut Context<Self>) {
@@ -45,36 +46,14 @@ impl Shell {
         if ids.is_empty() || (!gone && ids.len() <= MANY) {
             return self.move_targets(Command::Delete, cx);
         }
-        let count = ids.len();
-        let title = match (gone, count) {
-            (true, 1) => "Delete this mail for good?".to_owned(),
-            (true, _) => format!("Delete {count} mails for good?"),
-            (false, _) => format!("Move {count} mails to the trash?"),
-        };
-        let (words, ok) = match gone {
-            true => ("Also on the mail server. This cannot be undone.", "Delete"),
-            false => ("You can take them back from there.", "Move to trash"),
-        };
-        let model = self.model.clone();
-        window.open_alert_dialog(cx, move |dialog, _, _| {
-            let (model, ids) = (model.clone(), ids.clone());
-            let dialog = dialog
-                .confirm()
-                .title(title.clone())
-                .description(words)
-                .ok_text(ok)
-                .on_ok(move |_, _, cx| {
-                    model.update(cx, |model, cx| {
-                        model.leave_with(ids.clone(), Command::Delete);
-                        cx.notify();
-                    });
-                    true
-                });
-            match gone {
-                true => dialog.ok_variant(ButtonVariant::Danger),
-                false => dialog,
-            }
-        });
+        ask_delete(
+            &self.model,
+            ids,
+            gone,
+            |model, ids| model.leave_with(ids, Command::Delete),
+            window,
+            cx,
+        );
     }
 
     pub(super) fn on_snooze(
@@ -207,4 +186,49 @@ impl Shell {
         });
         window.focus(&self.focus, cx);
     }
+}
+
+/// Asks before `delete` runs. `gone`: the mails are in the trash, so nothing can
+/// bring them back.
+pub(crate) fn ask_delete(
+    model: &Entity<Model>,
+    ids: Vec<MessageId>,
+    gone: bool,
+    delete: fn(&mut Model, Vec<MessageId>),
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let count = ids.len();
+    let title = match (gone, count) {
+        (true, 1) => "Delete this mail for good?".to_owned(),
+        (true, _) => format!("Delete {count} mails for good?"),
+        (false, _) => format!("Move {count} mails to the trash?"),
+    };
+    let (words, ok) = match gone {
+        true => (
+            "Also deleted at your mail provider. There is no undo.",
+            "Delete",
+        ),
+        false => ("You can take them back from there.", "Move to trash"),
+    };
+    let model = model.clone();
+    window.open_alert_dialog(cx, move |dialog, _, _| {
+        let (model, ids) = (model.clone(), ids.clone());
+        let dialog = dialog
+            .confirm()
+            .title(title.clone())
+            .description(words)
+            .ok_text(ok)
+            .on_ok(move |_, _, cx| {
+                model.update(cx, |model, cx| {
+                    delete(model, ids.clone());
+                    cx.notify();
+                });
+                true
+            });
+        match gone {
+            true => dialog.ok_variant(ButtonVariant::Danger),
+            false => dialog,
+        }
+    });
 }

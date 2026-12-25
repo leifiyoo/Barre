@@ -77,7 +77,7 @@ ways to open a socket outside of `barre-net`.
 - Access tokens stay in memory. The refresh token is in the encrypted database.
 - Signing out or removing an account deletes the tokens and asks Google to
   revoke them. If that fails, Barre says so, unless it was closed a few seconds
-  later. Microsoft has no address for that. "Delete all data" only deletes them.
+  later. Microsoft has no address for that. "Reset Barre" only deletes them.
 
 ### Storage
 
@@ -93,7 +93,7 @@ ways to open a socket outside of `barre-net`.
   answer of a server, the log shows its shape: words of the protocol stay, all
   others become `aaa` and numbers `999`. The tests of `barre-core`
   stop if one of the words from the invented mails gets in.
-- "Delete all data" removes database, files, opened attachments, keys and tokens.
+- "Reset Barre" removes database, files, opened attachments, keys and tokens.
 
 ### App lock
 

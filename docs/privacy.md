@@ -4,7 +4,7 @@ Barre runs on your computer. We have no server and receive nothing: no mail, no
 passwords, no usage data.
 
 - Your mail moves between your computer and your mail provider.
-- It is stored encrypted on your computer. "Delete all data" removes it.
+- It is stored encrypted on your computer. "Reset Barre" removes it.
 - An attachment that you open is copied unencrypted into Barre's folder for the
   other program. Barre deletes the copy when it locks or ends.
 - A notification of new mail shows the sender, the subject and how the mail starts.
@@ -37,7 +37,7 @@ passwords, no usage data.
     and the name of the folder it runs in.
   - Keys and sign-ins stay in the encrypted database on your computer. "Disconnect"
     deletes them and tells ChatGPT that its sign-in no longer counts. ChatGPT knows
-    Barre on this computer by a random number, which stays until you delete all data.
+    Barre on this computer by a random number, which stays until you reset Barre.
 - With Google or Microsoft sign-in, the tokens stay on your computer and are
   used only to read, send and organize your mail. Removing the account deletes them.
   Google is told that they no longer count, which also signs out Barre on your

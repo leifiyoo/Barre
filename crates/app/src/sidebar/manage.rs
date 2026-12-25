@@ -206,8 +206,8 @@ fn ask_delete(model: &Entity<Model>, id: FolderId, name: &str, window: &mut Wind
             .confirm()
             .title(title.clone())
             .description(
-                "It is deleted on the mail server, with the mail that is only in it. \
-                 This cannot be undone.",
+                "Also deleted at your mail provider, with the mail that is only in it. \
+                 There is no undo.",
             )
             .ok_text("Delete")
             .ok_variant(ButtonVariant::Danger)
@@ -227,8 +227,8 @@ pub fn ask_empty(model: &Entity<Model>, trashes: Vec<FolderId>, window: &mut Win
             .confirm()
             .title("Empty the trash?")
             .description(
-                "All mail in it is deleted for good, also on the mail server. \
-                 This cannot be undone.",
+                "All mail in it is deleted for good, also at your mail provider. \
+                 There is no undo.",
             )
             .ok_text("Empty trash")
             .ok_variant(ButtonVariant::Danger)

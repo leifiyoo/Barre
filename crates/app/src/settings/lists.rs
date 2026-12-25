@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::button::ButtonVariant;
 use gpui_component::{Sizable, WindowExt, h_flex, v_flex};
 
-use super::page::{change, group, heading, picker, quiet, row};
+use super::page::{change, group, heading, picker, quiet, row, row_with_note};
 use crate::keys::SHORTCUTS;
 use crate::lock::{ask_passphrase, ask_to_remove};
 use crate::model::Model;
@@ -116,7 +116,6 @@ fn ask_remove_pin(
                 pin.host
             ))
             .ok_text("Remove")
-            .ok_variant(ButtonVariant::Danger)
             .on_ok(move |_, _, cx| {
                 change(&model, cx, |settings| {
                     settings.pinned_certificates.retain(|one| *one != pin);
@@ -139,17 +138,16 @@ pub fn app_lock(model: &Entity<Model>, cx: &App) -> AnyElement {
     row("Lock with a passphrase", value, cx).into_any_element()
 }
 
-/// Alone at the end of the page.
-pub fn delete_everything(model: &Entity<Model>, cx: &App) -> AnyElement {
+/// At the end of "About", away from what is changed often.
+pub fn reset(model: &Entity<Model>, cx: &App) -> AnyElement {
     let model = model.clone();
-    let button = plain_button("delete-all", "Delete all data")
-        .text_color(cx.look().negative)
-        .on_click(move |_, window, cx| {
-            let text = "All accounts, mail and settings are deleted from this computer. \
-                        Drafts that are not on the server yet are lost.";
-            ask_delete_all(&model, text, window, cx);
-        });
-    h_flex().pt_8().child(button).into_any_element()
+    let button = plain_button("delete-all", "Reset…").on_click(move |_, window, cx| {
+        let text = "Removes your accounts, settings and saved mail from this PC. Your mail \
+                    stays at your provider. Unsent mail and drafts saved only here are lost.";
+        ask_delete_all(&model, text, window, cx);
+    });
+    let note = "Starts over on this PC. Mail at your provider stays.";
+    row_with_note("Reset Barre", note, button, cx).into_any_element()
 }
 
 pub fn ask_delete_all(
@@ -163,9 +161,9 @@ pub fn ask_delete_all(
         let model = model.clone();
         dialog
             .confirm()
-            .title("Delete all data?")
+            .title("Reset Barre?")
             .description(text)
-            .ok_text("Delete")
+            .ok_text("Reset")
             .ok_variant(ButtonVariant::Danger)
             .on_ok(move |_, _, cx| {
                 model.read(cx).send(Command::DeleteAllData);
