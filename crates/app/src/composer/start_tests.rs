@@ -33,6 +33,7 @@ fn opened() -> Opened {
                 size: 1,
                 risk: Risk::Normal,
             }],
+            invite: None,
         },
         draft: false,
         known_sender: true,

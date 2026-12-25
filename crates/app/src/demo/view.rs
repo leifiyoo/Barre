@@ -2,7 +2,9 @@ use std::sync::Arc;
 
 use barre_core::faces::site_of;
 use barre_core::mime::{Address, Bitmap, Block, ImageRef, Message};
-use barre_core::protocol::{AccountId, Event, Folder, MessageId, Opened, Role, Row, View};
+use barre_core::protocol::{
+    AccountId, AttachmentRow, Event, Folder, MessageId, Opened, Role, Row, View,
+};
 
 use super::designs;
 use super::fixtures::{Mail, folder, folders, plain_text};
@@ -25,8 +27,11 @@ impl World {
         let mut rows: Vec<_> = self
             .mails
             .iter()
-            .filter(|(_, mail)| self.is_in_view(mail))
-            .map(|(id, mail)| row(*id, mail))
+            .filter(|(id, mail)| self.is_in_view(*id, mail))
+            .map(|(id, mail)| Row {
+                wakes: self.wakes(*id),
+                ..row(*id, mail)
+            })
             .collect();
         rows.sort_by_key(|row| (-row.date, row.id));
         let mut rows = self.together(rows);
@@ -35,6 +40,47 @@ impl World {
             rows.sort_by_key(|row| !row.flagged);
         }
         rows
+    }
+
+    /// What the list shows now.
+    pub(super) fn list(&self) -> Event {
+        if self.view == View::Attachments {
+            return Event::Attachments(self.attachments());
+        }
+        Event::Rows(self.view.clone(), self.rows())
+    }
+
+    fn attachments(&self) -> Vec<AttachmentRow> {
+        let gone = |mail: &Mail| {
+            let account = owner(mail.folder);
+            [Role::Trash, Role::Spam]
+                .iter()
+                .any(|role| folder(account, *role) == mail.folder)
+        };
+        let mut all: Vec<_> = self
+            .mails
+            .iter()
+            .filter(|(_, mail)| !gone(mail))
+            .flat_map(|(id, mail)| {
+                let line = row(*id, mail);
+                mail.message
+                    .attachments
+                    .iter()
+                    .map(move |file| AttachmentRow {
+                        message: *id,
+                        part: file.part,
+                        name: file.name.clone(),
+                        mime: file.mime.clone(),
+                        size: file.size,
+                        from: line.from.clone(),
+                        address: line.address.clone(),
+                        subject: line.subject.clone(),
+                        date: line.date,
+                    })
+            })
+            .collect();
+        all.sort_by_key(|file| (-file.date, file.message, file.part));
+        all
     }
 
     pub(super) fn suggest(&self, words: String) {
@@ -67,19 +113,26 @@ impl World {
         rows
     }
 
-    fn is_in_view(&self, mail: &Mail) -> bool {
+    fn wakes(&self, id: MessageId) -> Option<i64> {
+        let found = self.snoozed.iter().find(|(other, _)| *other == id);
+        found.map(|(_, until)| *until)
+    }
+
+    fn is_in_view(&self, id: MessageId, mail: &Mail) -> bool {
         let has_role = |role| {
             self.accounts
                 .iter()
                 .any(|account| folder(account.id, role) == mail.folder)
         };
         match &self.view {
-            View::AllInboxes => has_role(Role::Inbox),
+            View::AllInboxes => has_role(Role::Inbox) && self.wakes(id).is_none(),
+            View::Snoozed => self.wakes(id).is_some(),
             View::Flagged => mail.flagged,
             View::AllDrafts => has_role(Role::Drafts),
             View::AllSent => has_role(Role::Sent),
             View::AllArchived => has_role(Role::Archive),
             View::Outbox => mail.folder == OUTBOX,
+            View::Attachments => false,
             View::Folder(folder) => mail.folder == *folder,
             View::Search(words) => has_words(mail, words),
         }
@@ -171,9 +224,11 @@ pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
         flagged: mail.flagged,
         attachments: !mail.message.attachments.is_empty(),
         proven,
+        muted: mail.muted,
         count: 1,
         others: Vec::new(),
         opens: id,
+        wakes: None,
     }
 }
 

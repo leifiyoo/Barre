@@ -1,6 +1,6 @@
 use barre_core::mime::{
-    Address, Attachment, AuthResults, Block, Headers, Link, LinkWarning, Message, Risk, Span,
-    Verdict,
+    Address, Attachment, AuthResults, Block, Headers, Invite, Link, LinkWarning, Message, Risk,
+    Span, Verdict, When,
 };
 use barre_core::protocol::{
     Account, AccountId, AccountState, Folder, FolderId, KeepOffline, Role, Service,
@@ -13,6 +13,7 @@ pub struct Mail {
     pub message: Message,
     pub unread: bool,
     pub flagged: bool,
+    pub muted: bool,
     pub known_sender: bool,
 }
 
@@ -108,9 +109,11 @@ pub fn mail(from: Address, subject: &str, date: i64, body: Vec<Block>) -> Mail {
             body,
             page: None,
             attachments: Vec::new(),
+            invite: None,
         },
         unread: false,
         flagged: false,
+        muted: false,
         known_sender: true,
     }
 }
@@ -130,6 +133,20 @@ impl Mail {
     }
     pub fn at(mut self, account: AccountId, role: Role) -> Self {
         self.folder = folder(account, role);
+        self
+    }
+    /// An invitation to an hour and a half on the day of `start`, at 18:00 UTC.
+    pub fn invite(mut self, title: &str, location: &str, start: i64) -> Self {
+        let start = start - start.rem_euclid(24 * 60 * 60) + 18 * 60 * 60;
+        self.message.invite = Some(Invite {
+            title: title.into(),
+            location: location.into(),
+            start: When::At(start),
+            end: Some(When::At(start + 90 * 60)),
+            zone: String::new(),
+            cancelled: false,
+            repeats: true,
+        });
         self
     }
     pub fn file(mut self, name: &str, mime: &str, size: u64, risk: Risk) -> Self {

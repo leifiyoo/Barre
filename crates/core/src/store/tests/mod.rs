@@ -1,9 +1,11 @@
 mod accounts;
 mod actions;
+mod attachments;
 pub(crate) mod messages;
 mod outgoing;
 mod people;
 mod search;
+mod snooze;
 mod speed;
 
 use std::path::PathBuf;

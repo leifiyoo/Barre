@@ -39,6 +39,10 @@ pub struct World {
     pub(super) writing: Option<(Ticket, MessageId)>,
     /// The mail that undo would stop.
     pub(super) undo_sent: Option<Ticket>,
+    /// Senders that the user unsubscribed from.
+    pub(super) left: Vec<String>,
+    /// Snoozed mail and when it wakes.
+    pub(super) snoozed: Vec<(MessageId, i64)>,
 }
 
 impl World {
@@ -88,6 +92,7 @@ impl World {
             events,
             accounts,
             mails: (1..).map(MessageId).zip(list).collect(),
+            left: Vec::new(),
             view: View::AllInboxes,
             open: None,
             painter,
@@ -104,6 +109,7 @@ impl World {
             undo: Vec::new(),
             writing: None,
             undo_sent: None,
+            snoozed: Vec::new(),
         }
     }
 
@@ -132,7 +138,7 @@ impl World {
         match command {
             Command::Show(view) => {
                 self.view = view;
-                self.emit(Event::Rows(self.view.clone(), self.rows()));
+                self.emit(self.list());
             }
             Command::Open(id) => {
                 self.open = Some(id);
@@ -171,11 +177,23 @@ impl World {
                 });
                 self.refresh();
             }
+            Command::Mute { ids, on } => {
+                self.mute(&ids, on);
+                self.refresh();
+            }
             Command::Move { ids, to } => self.relocate(&ids, "Moved", |_| to),
             Command::Archive(ids) => self.relocate_to(&ids, "Archived", Role::Archive),
             Command::Spam(ids) => self.relocate_to(&ids, "Moved to spam", Role::Spam),
             Command::Delete(ids) => self.delete(&ids),
             Command::Undo => self.undo(),
+            Command::Snooze { ids, until } => {
+                self.snoozed.extend(ids.into_iter().map(|id| (id, until)));
+                self.refresh();
+            }
+            Command::Unsnooze(ids) => {
+                self.snoozed.retain(|(id, _)| !ids.contains(id));
+                self.refresh();
+            }
             Command::Send(ticket, mail) => self.send(mail, Some(ticket)),
             Command::SaveDraft(mail) => self.send(mail, None),
             Command::Retry(id) => {
@@ -244,9 +262,11 @@ impl World {
                 self.relocate_to(&from, "Sender blocked", Role::Spam);
             }
             // Nothing to talk to and nothing to write in the demo.
-            Command::Unsubscribe(_) => {
+            Command::Unsubscribe(id) => {
+                self.leave(id);
                 self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
             }
+            Command::ShowLists => self.show_lists(),
             Command::StopAdding => {}
             Command::Refresh => self.emit(Event::Refreshed),
             Command::OpenMail(_) => {
@@ -258,6 +278,10 @@ impl World {
                 self.emit(Event::Notice(Notice::Error(none.into())));
             }
             Command::ShowPages { id, part } => self.send_pages(id, part),
+            Command::Print(order) => {
+                // Fails only when nobody waits any more.
+                let _ = order.done.try_send(Err("The demo does not print.".into()));
+            }
             Command::StopConnectingAi => {}
             Command::ConnectAi(login) => {
                 self.settings.ai = Some(super::ai::connected(&login));
@@ -309,7 +333,7 @@ impl World {
         for account in &self.accounts {
             self.emit(Event::Folders(account.id, self.folders(account.id)));
         }
-        self.emit(Event::Rows(self.view.clone(), self.rows()));
+        self.emit(self.list());
         if let Some(id) = self.open {
             self.emit(Event::Conversation(id, self.conversation(id)));
         }

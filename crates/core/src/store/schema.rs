@@ -1,6 +1,18 @@
 /// One entry for each version of the database. Released entries never change:
 /// a later version adds a new one at the end.
-pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER, WRITING, RECIPIENTS, FACES];
+pub(super) const VERSIONS: &[&str] = &[
+    MAIL,
+    TRIES,
+    LOST,
+    USER,
+    WRITING,
+    RECIPIENTS,
+    FACES,
+    LISTS,
+    ATTACHMENTS,
+    SNOOZE,
+    MUTED,
+];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
 /// named by it, so an old file could otherwise turn up under a new message.
@@ -220,5 +232,50 @@ CREATE TABLE face(
     picture BLOB,
     -- When it was asked for.
     asked INTEGER NOT NULL
+);
+";
+
+/// Which mails can be unsubscribed from, and what the user left.
+const LISTS: &str = "
+-- How to leave the list, as JSON. Empty if the mail names none, NULL if nobody
+-- looked yet.
+ALTER TABLE message ADD COLUMN list TEXT;
+CREATE INDEX message_list ON message(from_address) WHERE list <> '';
+
+CREATE TABLE left_list(
+    account INTEGER NOT NULL REFERENCES account ON DELETE CASCADE,
+    address TEXT NOT NULL,
+    at INTEGER NOT NULL,
+    PRIMARY KEY(account, address)
+) WITHOUT ROWID;
+";
+
+/// What is attached, for the list of all files. Messages that were stored before
+/// are read when the list is shown.
+const ATTACHMENTS: &str = "
+CREATE TABLE attachment(
+    message INTEGER NOT NULL REFERENCES message ON DELETE CASCADE,
+    part INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    PRIMARY KEY(message, part)
+) WITHOUT ROWID;
+";
+
+/// Mail that the user put away. `woke` is when it came back, and sorts the inbox.
+const SNOOZE: &str = "
+CREATE TABLE snooze(
+    message INTEGER PRIMARY KEY REFERENCES message ON DELETE CASCADE,
+    due INTEGER NOT NULL,
+    woke INTEGER
+);
+";
+
+/// Conversations that are not announced. Only Barre knows of them.
+const MUTED: &str = "
+CREATE TABLE muted(
+    thread INTEGER PRIMARY KEY,
+    account INTEGER NOT NULL REFERENCES account ON DELETE CASCADE
 );
 ";

@@ -3,6 +3,8 @@
 mod change;
 mod date;
 mod empty;
+mod file_filter;
+mod files;
 mod head;
 mod menu;
 mod pane;
@@ -11,7 +13,7 @@ mod row;
 mod selection;
 mod servers;
 
-pub use date::{long_date, short_date};
+pub use date::{long_date, short_date, wake_date};
 pub use pane::{ListPane, now};
 pub use row::one_line;
 pub use selection::Selection;

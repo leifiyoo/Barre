@@ -47,6 +47,8 @@ pub struct Args {
     pub theme: Option<ThemeChoice>,
     pub state: DemoState,
     pub screen: Screen,
+    /// Start next to the clock, without showing the window.
+    pub background: bool,
     /// A mail link or a mail file.
     pub open: Option<String>,
     /// The installer of an update gave up and started this Barre again.
@@ -65,6 +67,7 @@ pub fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--demo" => parsed.demo = true,
+            "--background" => parsed.background = true,
             "--theme" => parsed.theme = Some(pick(&arg, args.next(), &THEMES)?),
             "--state" => parsed.state = pick(&arg, args.next(), &DemoState::ALL)?,
             "--screen" => parsed.screen = pick(&arg, args.next(), &Screen::ALL)?,

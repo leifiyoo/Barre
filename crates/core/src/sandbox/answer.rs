@@ -2,7 +2,7 @@
 //! anything.
 
 use barre_mime::{
-    Bitmap, Block, Link, MOST_PAGE_LETTERS, Message, Page, PageLink, Risk, name_risk,
+    Bitmap, Block, Link, MOST_PAGE_LETTERS, Message, Page, PageLink, Risk, name_risk, one_line,
     safe_file_name,
 };
 
@@ -16,6 +16,11 @@ pub fn check(mut message: Message) -> Message {
         }
     }
     check_links(&mut message.body);
+    if let Some(invite) = &mut message.invite {
+        for text in [&mut invite.title, &mut invite.location, &mut invite.zone] {
+            *text = one_line(text);
+        }
+    }
     message
 }
 

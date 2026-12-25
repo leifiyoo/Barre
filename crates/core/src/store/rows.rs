@@ -5,7 +5,7 @@ use rusqlite::{OptionalExtension, ToSql, params, params_from_iter};
 use super::accounts::to_json;
 use super::search::{match_of, start_of};
 use super::{Store, StoreError};
-use crate::protocol::{MessageId, Role, Row, View};
+use crate::protocol::{FolderId, MessageId, Role, Row, View};
 use crate::search::{Query, parse_query};
 
 /// Best and newest for the command search.
@@ -17,11 +17,13 @@ const GONE: &str = "SELECT id FROM folder WHERE role IN ('\"Trash\"', '\"Spam\"'
 /// Whether the sender is who it says. In spam nobody gets that honor.
 const PROVEN: &str = "coalesce(m.proven, 0) AND m.id NOT IN (SELECT message FROM placement
     WHERE deleted = 0 AND folder IN (SELECT id FROM folder WHERE role = '\"Spam\"'))";
+/// Whether the conversation is muted.
+const MUTED: &str = "m.thread IN (SELECT thread FROM muted)";
 
 impl Store {
     /// A part of a view, newest first, but in inboxes and folders flagged mail
-    /// comes before all other: flagging pins it to the top. A message that is in the view twice, as
-    /// with Gmail's labels, is returned once, so the part can be a bit shorter.
+    /// comes before all other: flagging pins it to the top. A message that is
+    /// in the view twice, as with Gmail's labels, is returned once, so the part can be a bit shorter.
     pub fn rows(&self, view: &View, limit: usize, offset: usize) -> Result<Vec<Row>, StoreError> {
         self.rows_and(view, &[], limit, offset)
     }
@@ -39,8 +41,9 @@ impl Store {
                     .flatten();
                 role == Some(to_json(&Role::Drafts)?)
             }
-            View::AllInboxes | View::AllSent | View::AllArchived => false,
+            View::AllInboxes | View::AllSent | View::AllArchived | View::Snoozed => false,
             View::AllDrafts | View::Flagged | View::Outbox | View::Search(_) => true,
+            View::Attachments => true,
         };
         let lines = self.lines(view, &[], !single, limit, 0)?;
         if single {
@@ -74,7 +77,7 @@ impl Store {
     pub fn conversation(&self, id: MessageId) -> Result<Vec<Row>, StoreError> {
         let mut all = self.db.prepare_cached(&format!(
             "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, max(p.date),
-                min(p.seen), max(p.flagged), m.attachments, 1, {PROVEN}
+                min(p.seen), max(p.flagged), m.attachments, 1, {PROVEN}, {MUTED}
             FROM message m JOIN placement p ON p.message = m.id
             WHERE m.thread = (SELECT thread FROM message WHERE id = ?1)
                 AND p.deleted = 0 AND (m.id = ?1 OR p.folder NOT IN ({GONE}))
@@ -99,6 +102,13 @@ impl Store {
         Ok(lines.into_iter().map(|(row, _)| row).collect())
     }
 
+    fn is_inbox(&self, folder: FolderId) -> Result<bool, StoreError> {
+        let mut one = self
+            .db
+            .prepare_cached("SELECT 1 FROM folder WHERE id = ?1 AND role = ?2")?;
+        Ok(one.exists(params![folder.0, to_json(&Role::Inbox)?])?)
+    }
+
     /// Each with the number of its conversation. With `together`, one flagged
     /// message pins its whole conversation, so that its line keeps the newest.
     fn lines(
@@ -110,15 +120,43 @@ impl Store {
         offset: usize,
     ) -> Result<Vec<(Row, i64)>, StoreError> {
         // A draft whose mail is in the outbox would be a second copy to send.
-        const HERE: &str = "SELECT message, date, seen, flagged FROM placement WHERE deleted = 0
+        const HERE: &str = "SELECT message, date, seen, flagged, date AS sort FROM placement
+            WHERE deleted = 0
             AND message NOT IN (SELECT replaces FROM outgoing WHERE replaces IS NOT NULL)";
+        const AWAKE: &str = "AND message NOT IN (SELECT message FROM snooze WHERE woke IS NULL)";
         const BY_ROLE: &str = "AND folder IN (SELECT id FROM folder WHERE role = ?3)";
         type Part = (String, Vec<Box<dyn ToSql>>);
         let by_role = |role: Role| -> Result<Part, StoreError> {
             Ok((format!("{HERE} {BY_ROLE}"), vec![Box::new(to_json(&role)?)]))
         };
+        // What woke up is at the top. Looking that up for each mail costs time,
+        // so it is done only if something did.
+        let woken = self.any_woken()?;
+        let inbox = |(from, values): Part| -> Part {
+            let from = match woken {
+                true => from.replacen(
+                    "date AS sort",
+                    "coalesce((SELECT woke FROM snooze s WHERE s.message = placement.message),
+                        date) AS sort",
+                    1,
+                ),
+                false => from,
+            };
+            (format!("{from} {AWAKE}"), values)
+        };
         let (from, values): Part = match view {
-            View::AllInboxes => by_role(Role::Inbox)?,
+            View::AllInboxes => inbox(by_role(Role::Inbox)?),
+            View::Snoozed => {
+                let (from, values) = by_role(Role::Inbox)?;
+                // The one that wakes first comes first.
+                let from = from.replacen(
+                    "date AS sort",
+                    "-(SELECT due FROM snooze s WHERE s.message = placement.message) AS sort",
+                    1,
+                );
+                let asleep = "AND message IN (SELECT message FROM snooze WHERE woke IS NULL)";
+                (format!("{from} {asleep}"), values)
+            }
             View::AllDrafts => by_role(Role::Drafts)?,
             View::AllSent => by_role(Role::Sent)?,
             // Gmail has no archive. There it is all mail without the other folders.
@@ -136,7 +174,13 @@ impl Store {
                 format!("{HERE} AND flagged = 1 AND folder NOT IN ({GONE})"),
                 Vec::new(),
             ),
-            View::Folder(id) => (format!("{HERE} AND folder = ?3"), vec![Box::new(id.0)]),
+            View::Folder(id) => {
+                let part: Part = (format!("{HERE} AND folder = ?3"), vec![Box::new(id.0)]);
+                match self.is_inbox(*id)? {
+                    true => inbox(part),
+                    false => part,
+                }
+            }
             View::Search(text) => {
                 let query = parse_query(text);
                 if query.is_empty() {
@@ -145,8 +189,10 @@ impl Store {
                 let (only, values) = matching(&query, elsewhere);
                 (format!("{HERE} AND folder NOT IN ({GONE}){only}"), values)
             }
+            // Its lines are files, see `attachments`.
+            View::Attachments => return Ok(Vec::new()),
             View::Outbox => (
-                "SELECT o.message, m.date, 1 AS seen, 0 AS flagged
+                "SELECT o.message, m.date, 1 AS seen, 0 AS flagged, m.date AS sort
                 FROM outgoing o JOIN message m ON m.id = o.message"
                     .into(),
                 Vec::new(),
@@ -166,19 +212,22 @@ impl Store {
                 max(1, (SELECT count(*) FROM message o WHERE o.thread = m.thread
                     AND EXISTS (SELECT 1 FROM placement WHERE message = o.id AND deleted = 0
                         AND folder NOT IN ({GONE})))),
-                {PROVEN}, m.thread
+                {PROVEN}, {MUTED}, m.thread
             FROM (SELECT *, {pinned} AS pinned FROM ({from})
-                ORDER BY pinned DESC, date DESC, message DESC LIMIT ?1 OFFSET ?2) p
+                ORDER BY pinned DESC, sort DESC, message DESC LIMIT ?1 OFFSET ?2) p
             JOIN message m ON m.id = p.message
-            ORDER BY p.pinned DESC, p.date DESC, m.id DESC"
+            ORDER BY p.pinned DESC, p.sort DESC, m.id DESC"
         ))?;
         let edges: [Box<dyn ToSql>; 2] = [Box::new(limit), Box::new(offset)];
         let rows = all.query_map(params_from_iter(edges.into_iter().chain(values)), |row| {
-            Ok((line(row)?, row.get(11)?))
+            Ok((line(row)?, row.get(12)?))
         })?;
         let mut rows: Vec<(Row, i64)> = rows.collect::<Result<_, _>>()?;
         let mut seen = HashSet::new();
         rows.retain(|(row, _)| seen.insert(row.id));
+        if *view == View::Snoozed {
+            self.set_wake_times(rows.iter_mut().map(|(row, _)| row))?;
+        }
         Ok(rows)
     }
 
@@ -188,20 +237,28 @@ impl Store {
     }
 
     /// Those of the messages that the user should hear of: unread, in an inbox,
-    /// and of an account that announces its mail.
-    pub fn worth_announcing(&self, ids: &[MessageId]) -> Result<Vec<Row>, StoreError> {
+    /// of an account that announces its mail, and not in a muted conversation. A
+    /// `reminder` that the user asked for comes even then.
+    pub fn worth_announcing(
+        &self,
+        ids: &[MessageId],
+        reminder: bool,
+    ) -> Result<Vec<Row>, StoreError> {
         let mut one = self.db.prepare_cached(
             "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, p.date, p.seen,
-                p.flagged, m.attachments, 1, 0
+                p.flagged, m.attachments, 1, 0, 0
             FROM placement p JOIN message m ON m.id = p.message
                 JOIN folder f ON f.id = p.folder JOIN account a ON a.id = f.account
             WHERE p.message = ?1 AND p.deleted = 0 AND p.seen = 0 AND a.notify = 1
-                AND f.role = ?2 LIMIT 1",
+                AND f.role = ?2 AND (?3 OR m.thread NOT IN (SELECT thread FROM muted)) LIMIT 1",
         )?;
         let inbox = to_json(&Role::Inbox)?;
         let mut rows = Vec::new();
         for id in ids {
-            rows.extend(one.query_row(params![id.0, inbox], line).optional()?);
+            rows.extend(
+                one.query_row(params![id.0, inbox, reminder], line)
+                    .optional()?,
+            );
         }
         Ok(rows)
     }
@@ -221,8 +278,10 @@ fn line(row: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
         attachments: row.get(8)?,
         count: row.get(9)?,
         proven: row.get(10)?,
+        muted: row.get(11)?,
         others: Vec::new(),
         opens: id,
+        wakes: None,
     })
 }
 
