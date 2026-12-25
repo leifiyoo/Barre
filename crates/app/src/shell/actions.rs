@@ -8,6 +8,9 @@ use crate::keys;
 use crate::layout::{Panes, panes};
 use crate::list::ListPane;
 
+/// More than this at once is worth a question.
+const MANY: usize = 10;
+
 impl Shell {
     pub(super) fn step(&mut self, down: bool, cx: &mut Context<Self>) {
         self.list.update(cx, |list, cx| list.step(down, cx));
@@ -28,7 +31,7 @@ impl Shell {
         self.move_targets(Command::Archive, cx);
     }
 
-    /// In the trash nothing can be taken back, so it asks first.
+    /// Asks first where nothing can be taken back, and where many mails go at once.
     pub(super) fn on_delete(
         &mut self,
         _: &keys::Delete,
@@ -36,34 +39,41 @@ impl Shell {
         cx: &mut Context<Self>,
     ) {
         let model = self.model.read(cx);
-        if model.trashes_in_view().is_empty() {
-            return self.move_targets(Command::Delete, cx);
-        }
         // What is marked now. Mail that arrives meanwhile is not meant.
         let ids = model.whole(&model.targets());
-        if ids.is_empty() {
-            return;
+        let gone = !model.trashes_in_view().is_empty();
+        if ids.is_empty() || (!gone && ids.len() <= MANY) {
+            return self.move_targets(Command::Delete, cx);
         }
-        let title = match ids.len() {
-            1 => "Delete this mail for good?".to_owned(),
-            count => format!("Delete {count} mails for good?"),
+        let count = ids.len();
+        let title = match (gone, count) {
+            (true, 1) => "Delete this mail for good?".to_owned(),
+            (true, _) => format!("Delete {count} mails for good?"),
+            (false, _) => format!("Move {count} mails to the trash?"),
+        };
+        let (words, ok) = match gone {
+            true => ("Also on the mail server. This cannot be undone.", "Delete"),
+            false => ("You can take them back from there.", "Move to trash"),
         };
         let model = self.model.clone();
         window.open_alert_dialog(cx, move |dialog, _, _| {
             let (model, ids) = (model.clone(), ids.clone());
-            dialog
+            let dialog = dialog
                 .confirm()
                 .title(title.clone())
-                .description("Also on the mail server. This cannot be undone.")
-                .ok_text("Delete")
-                .ok_variant(ButtonVariant::Danger)
+                .description(words)
+                .ok_text(ok)
                 .on_ok(move |_, _, cx| {
                     model.update(cx, |model, cx| {
                         model.leave_with(ids.clone(), Command::Delete);
                         cx.notify();
                     });
                     true
-                })
+                });
+            match gone {
+                true => dialog.ok_variant(ButtonVariant::Danger),
+                false => dialog,
+            }
         });
     }
 

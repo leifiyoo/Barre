@@ -29,8 +29,8 @@ impl Model {
         };
         let mut accounts = self.folders.values();
         let account = accounts.find(|folders| folders.iter().any(|one| one.id == spam));
-        let inbox = account.into_iter().flatten();
-        let inbox = inbox.filter(|one| one.role == Some(Role::Inbox)).next();
+        let mut folders = account.into_iter().flatten();
+        let inbox = folders.find(|one| one.role == Some(Role::Inbox));
         if let Some(inbox) = inbox.map(|one| one.id) {
             self.move_to(inbox);
         }

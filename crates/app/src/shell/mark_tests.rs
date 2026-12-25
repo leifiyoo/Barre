@@ -62,3 +62,19 @@ fn deleting_in_the_trash_asks_first(cx: &mut TestAppContext) {
     cx.run_until_parked();
     model.read_with(cx, |model, _| assert_eq!(model.rows.len(), trashed - 1));
 }
+
+#[gpui::test]
+fn many_mails_at_once_ask_before_they_go_to_the_trash(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let shown = |cx: &VisualTestContext| model(&shell, cx, |model| model.rows.len());
+    let all = shown(cx);
+    cx.simulate_keystrokes("ctrl-a");
+    let many = model(&shell, cx, |model| model.whole(&model.targets()).len());
+    assert!(many > 10, "{many}");
+    cx.dispatch_action(keys::Delete);
+    cx.run_until_parked();
+    assert_eq!(shown(cx), all);
+    cx.dispatch_action(gpui_base::actions::Confirm { secondary: false });
+    cx.run_until_parked();
+    assert_eq!(shown(cx), 0);
+}

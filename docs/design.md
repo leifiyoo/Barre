@@ -53,7 +53,7 @@ boxes and lines.
   that cannot take them are faded. `Esc` puts them back. "Undo" works as after "Archive".
   Dragging never deletes for good.
 - In the trash, "Delete" asks first and says how many mails go. Nowhere else does it
-  delete for good.
+  delete for good. Anywhere, more than 10 mails at once ask "Move 42 mails to the trash?" first.
 - "Move to" in the menu at a mail and on a right click lists the folders of its account.
   In a spam folder, "Spam" reads "Not spam" and brings the mail back to the inbox.
 - A right click on an inbox or folder offers "Mark all as read".
