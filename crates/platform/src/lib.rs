@@ -1,6 +1,7 @@
 //! Calls into Windows. No other crate has `unsafe` code.
 #![cfg(windows)]
 
+pub mod autostart;
 pub mod capture;
 pub mod contrast;
 pub mod idle;
@@ -10,3 +11,5 @@ pub mod notify;
 pub mod process;
 pub mod sandbox;
 pub mod session;
+pub mod tray;
+pub mod window;
