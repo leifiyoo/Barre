@@ -5,7 +5,7 @@ use secrecy::SecretString;
 use serde::Deserialize;
 use serde_json::json;
 
-use super::error::named;
+use super::error::Failure;
 use super::{Ai, AiError, AiProvider, Question, bearer, read, said};
 
 pub(super) const HOST: &str = "https://api.openai.com";
@@ -55,17 +55,14 @@ struct Piece {
     #[serde(default)]
     delta: serde_json::Value,
     response: Option<End>,
+    error: Option<Failure>,
+    code: Option<String>,
 }
 
 #[derive(Deserialize)]
 struct End {
     error: Option<Failure>,
     incomplete_details: Option<Incomplete>,
-}
-
-#[derive(Deserialize)]
-struct Failure {
-    code: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -95,9 +92,12 @@ fn answer(body: &[u8]) -> Result<String, AiError> {
                 });
             }
             "response.failed" | "error" => {
+                // An "error" piece may have its name at the top.
+                let top = || piece.code.map(Failure::named);
                 let error = piece.response.and_then(|end| end.error);
-                let code = error.and_then(|error| error.code).unwrap_or_default();
-                return Err(named(&code).unwrap_or(AiError::Busy));
+                let error = error.or(piece.error).or_else(top);
+                let meaning = error.and_then(|error| error.meaning(None));
+                return Err(meaning.unwrap_or(AiError::Failed));
             }
             _ => {}
         }
@@ -133,5 +133,11 @@ mod tests {
         let failed =
             r#"{"type":"response.failed","response":{"error":{"code":"rate_limit_exceeded"}}}"#;
         assert_eq!(read(&[HI, failed]), Err(AiError::TooMany));
+        let top = r#"{"type":"error","code":"usage_limit_reached"}"#;
+        assert_eq!(read(&[top]), Err(AiError::Plan(None)));
+        let nested = r#"{"type":"error","error":{"type":"usage_limit_reached","resets_at":7}}"#;
+        assert_eq!(read(&[nested]), Err(AiError::Plan(Some(7))));
+        let odd = r#"{"type":"response.failed","response":{"error":{"code":"new"}}}"#;
+        assert_eq!(read(&[odd]), Err(AiError::Failed));
     }
 }
