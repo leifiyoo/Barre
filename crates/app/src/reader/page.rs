@@ -12,6 +12,7 @@ use gpui::{
     px, relative, size,
 };
 use gpui_base::TextSelection;
+use gpui_component::scroll::ScrollableElement;
 use gpui_component::tooltip::Tooltip;
 
 use super::menu::{Pointed, Thing};
@@ -68,7 +69,12 @@ impl ReaderPane {
                 jump: find.jump.clone(),
             }
         });
-        let scroll = self.scroll.clone();
+        let scroll = (self.scroll.clone(), self.sideways.clone());
+        // As wide as without zoom, times the zoom.
+        let zoomed = (self.zoom.factor != 1.0)
+            .then_some(self.page_size)
+            .flatten()
+            .map(|size| cx.look().size(size.width) * self.zoom.factor);
         let page = div()
             .id("page")
             .role(Role::Label)
@@ -77,7 +83,11 @@ impl ReaderPane {
             .debug_selector(|| "page".into())
             .relative()
             .overflow_hidden()
-            .w_full()
+            .flex_none()
+            .map(|page| match zoomed {
+                Some(zoomed) => page.w(zoomed),
+                None => page.w_full(),
+            })
             .aspect_ratio(width / height)
             .child(
                 canvas(
@@ -86,10 +96,12 @@ impl ReaderPane {
                         paint(&sheet, bounds, window);
                         let zoom = bounds.size.width.as_f32() / width;
                         let frame = Frame { bounds, zoom };
-                        if let Some(found) = &found
-                            && let Some(here) = found.paint(frame, window, cx)
-                        {
-                            find::reveal(&found.jump, &scroll, here, window);
+                        if let Some(found) = &found {
+                            let here = found.paint(frame, window, cx);
+                            if let Some(here) = here {
+                                let scroll = (&scroll.0, &scroll.1);
+                                find::reveal(&found.jump, scroll, here, window);
+                            }
                         }
                         marks.paint(frame, &hitbox, window, cx);
                     },
@@ -98,7 +110,22 @@ impl ReaderPane {
                 .size_full(),
             )
             .children(links);
-        Some(page.into_any_element())
+        // Larger than its place, it moves to the side.
+        let place = div()
+            .id("page-sideways")
+            .w_full()
+            .flex()
+            .overflow_x_scroll()
+            .restrict_scroll_to_axis()
+            .track_scroll(&self.sideways)
+            .when(self.zoom.factor < 1.0, |place| place.justify_center())
+            .child(page);
+        let place = div()
+            .relative()
+            .w_full()
+            .child(place)
+            .horizontal_scrollbar(&self.sideways);
+        Some(place.into_any_element())
     }
 
     /// Tells the engine how wide the next page may be. It is there before the first
@@ -112,11 +139,17 @@ impl ReaderPane {
                     width: (bounds.size.width.as_f32() / grown).floor(),
                     scale: window.scale_factor() * grown,
                 };
+                // A larger mail is drawn again, so that it stays sharp.
                 // Fails only when the window is gone.
                 let _ = this.update(cx, |this, cx| {
-                    if size.width > 0.0 && this.page_size != Some(size) {
+                    let drawn = PageSize {
+                        scale: size.scale * this.zoom.factor,
+                        ..size
+                    };
+                    if size.width > 0.0 && this.drawn_size != Some(drawn) {
                         this.page_size = Some(size);
-                        this.model.read(cx).send(Command::PageSize(size));
+                        this.drawn_size = Some(drawn);
+                        this.model.read(cx).send(Command::PageSize(drawn));
                     }
                 });
             },

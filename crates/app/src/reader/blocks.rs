@@ -25,6 +25,8 @@ struct Drawing {
     next: u64,
     pointed: Pointed,
     finder: Option<Finder>,
+    /// The zoom of the mail.
+    zoom: f32,
 }
 
 /// Counts the places of the word that is looked for, block by block.
@@ -33,7 +35,7 @@ struct Finder {
     current: usize,
     total: Rc<Cell<usize>>,
     jump: Rc<Cell<bool>>,
-    scroll: ScrollHandle,
+    scroll: (ScrollHandle, ScrollHandle),
 }
 
 impl Drawing {
@@ -109,16 +111,20 @@ impl ReaderPane {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let look = *cx.look();
+        // Only the mail grows, not what stands around it.
+        let zoom = self.zoom.factor;
+        let look = look.zoomed(zoom);
         let finder = self.find.as_ref().map(|find| Finder {
             needle: find.needle(cx),
             current: find.current,
             total: find.total.clone(),
             jump: find.jump.clone(),
-            scroll: self.scroll.clone(),
+            scroll: (self.scroll.clone(), self.sideways.clone()),
         });
         let mut drawing = Drawing {
             look,
             finder,
+            zoom,
             confirm: self.model.read(cx).settings.confirm_links,
             next: 0,
             pointed: self.pointed.clone(),
@@ -284,7 +290,7 @@ impl ReaderPane {
                     div()
                         .debug_selector(|| "picture".into())
                         .w_full()
-                        .max_w(px(width))
+                        .max_w(px(width * drawing.zoom))
                         .aspect_ratio(ratio)
                         .child(img(picture.clone()).size_full().rounded(px(8.0))),
                 )

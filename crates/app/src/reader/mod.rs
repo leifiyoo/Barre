@@ -32,6 +32,7 @@ mod summary;
 mod summary_tests;
 #[cfg(test)]
 pub(crate) mod tests;
+mod zoom;
 
 use barre_core::protocol::{Flag, MessageId, PageSize};
 use gpui::prelude::FluentBuilder;
@@ -63,8 +64,10 @@ pub struct ReaderPane {
     scroll: ScrollHandle,
     /// The message the pane showed last, to notice a new one.
     shown: Option<MessageId>,
-    /// The last size that the engine was told.
+    /// The room for a page.
     page_size: Option<PageSize>,
+    /// The last size that the engine was told, with the zoom in it.
+    drawn_size: Option<PageSize>,
     /// The text on the page that is shown, for marking.
     page_text: Option<PageText>,
     /// All older messages of the conversation are listed.
@@ -81,6 +84,9 @@ pub struct ReaderPane {
     question: Option<summary::Field>,
     /// The answer is being written below the message.
     pub answering: bool,
+    zoom: zoom::Zoom,
+    /// Moves a page that is larger than its place to the side.
+    sideways: ScrollHandle,
     /// Looks for a word in the open message.
     find: Option<find::Find>,
     _model: Subscription,
@@ -97,6 +103,7 @@ impl ReaderPane {
             scroll: ScrollHandle::new(),
             shown: None,
             page_size: None,
+            drawn_size: None,
             page_text: None,
             all_older: false,
             mark_read: None,
@@ -105,6 +112,8 @@ impl ReaderPane {
             pointed: Pointed::default(),
             question: None,
             answering: false,
+            zoom: zoom::Zoom::default(),
+            sideways: ScrollHandle::new(),
             find: None,
         }
     }
@@ -133,6 +142,7 @@ impl ReaderPane {
         self.page_text = None;
         self.question = None;
         self.find = None;
+        self.sideways = ScrollHandle::new();
         self.pointed.point(None);
         let unread = model
             .open
@@ -185,6 +195,8 @@ impl Render for ReaderPane {
             Some(_) => page::PAGE_WIDTH,
             None => TEXT_WIDTH,
         };
+        // A larger mail takes more of a wide window.
+        let width = width * self.zoom.factor.max(1.0);
         let text = v_flex()
             .w_full()
             .max_w(cx.look().size(width))
@@ -213,6 +225,8 @@ impl Render for ReaderPane {
                 div()
                     .flex_1()
                     .min_h_0()
+                    // First, so that it sees the wheel before the mail scrolls.
+                    .child(self.zoom_wheel(cx))
                     .child(
                         div()
                             .id("message")

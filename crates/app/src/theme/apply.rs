@@ -68,6 +68,12 @@ impl Look {
         px((normal * self.scale).round())
     }
 
+    /// The same look with larger or smaller text.
+    pub fn zoomed(mut self, factor: f32) -> Self {
+        self.scale *= factor;
+        self
+    }
+
     /// How much larger text is than normal.
     pub fn scale(&self) -> f32 {
         self.scale

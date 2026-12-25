@@ -44,24 +44,46 @@ impl Find {
 }
 
 /// Scrolls so that `target` can be seen, once after each jump.
-pub fn reveal(jump: &Cell<bool>, down: &ScrollHandle, target: Bounds<Pixels>, window: &mut Window) {
+pub fn reveal(
+    jump: &Cell<bool>,
+    (down, sideways): (&ScrollHandle, &ScrollHandle),
+    target: Bounds<Pixels>,
+    window: &mut Window,
+) {
     if !jump.replace(false) {
         return;
     }
     let view = down.bounds();
     // The bar and the field float over the top.
     let top = view.top() + px(BAR * 2.0);
+    let mut moved = false;
     if target.top() < top || target.bottom() > view.bottom() {
         let offset = down.offset();
         let by = view.top() + view.size.height / 3.0 - target.top();
         down.set_offset(point(offset.x, (offset.y + by).min(px(0.0))));
+        moved = true;
+    }
+    // Only a mail that is larger than its place moves to the side.
+    let view = sideways.bounds();
+    let is_wide = sideways.max_offset().x > px(0.0);
+    if is_wide && (target.left() < view.left() || target.right() > view.right()) {
+        let offset = sideways.offset();
+        let by = view.left() + view.size.width / 3.0 - target.left();
+        sideways.set_offset(point((offset.x + by).min(px(0.0)), offset.y));
+        moved = true;
+    }
+    if moved {
         window.on_next_frame(|window, _| window.refresh());
     }
 }
 
 /// Watches where a block of text stands, to scroll to a place in it. `part` says how
 /// far down in the block the place is, from 0 to 1.
-pub fn spot(jump: Rc<Cell<bool>>, scroll: ScrollHandle, part: f32) -> impl IntoElement {
+pub fn spot(
+    jump: Rc<Cell<bool>>,
+    scroll: (ScrollHandle, ScrollHandle),
+    part: f32,
+) -> impl IntoElement {
     canvas(
         |_, _, _| {},
         move |bounds, (), window, _| {
@@ -69,7 +91,7 @@ pub fn spot(jump: Rc<Cell<bool>>, scroll: ScrollHandle, part: f32) -> impl IntoE
                 origin: bounds.origin + point(px(0.0), bounds.size.height * part),
                 size: gpui::size(bounds.size.width, px(20.0)),
             };
-            reveal(&jump, &scroll, target, window);
+            reveal(&jump, (&scroll.0, &scroll.1), target, window);
         },
     )
     .absolute()

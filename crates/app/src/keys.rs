@@ -36,6 +36,7 @@ actions!(
         Bold,
         Italic,
         Find,
+        ResetZoom,
     ]
 );
 
@@ -44,7 +45,7 @@ actions!(
 const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
-pub const SHORTCUTS: [(&str, &str); 27] = [
+pub const SHORTCUTS: [(&str, &str); 28] = [
     ("New mail", "C"),
     ("Reply", "R"),
     ("Reply all", "A"),
@@ -64,6 +65,7 @@ pub const SHORTCUTS: [(&str, &str); 27] = [
     ("Search mail", "/"),
     ("Search everything", "Ctrl K"),
     ("Find in this mail", "Ctrl F"),
+    ("Zoom the mail", "Ctrl wheel, Ctrl 0"),
     ("Send", "Ctrl Enter"),
     ("Bold, while writing", "Ctrl B"),
     ("Italic, while writing", "Ctrl I"),
@@ -123,6 +125,7 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("/", SearchMail, letters),
         KeyBinding::new("ctrl-k", SearchAll, Some("Barre")),
         KeyBinding::new("ctrl-f", Find, Some("Mail")),
+        KeyBinding::new("ctrl-0", ResetZoom, Some("Mail")),
         KeyBinding::new("f5", Refresh, Some("Barre")),
         KeyBinding::new("ctrl-r", Refresh, Some("Barre")),
         KeyBinding::new("ctrl-,", OpenSettings, Some("Barre")),

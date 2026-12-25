@@ -1,5 +1,5 @@
 use barre_core::mime::{Block, Span};
-use gpui::{Entity, TestAppContext, VisualTestContext};
+use gpui::{Entity, Modifiers, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext};
 
 use super::ReaderPane;
 use super::page_tests::sheet;
@@ -62,4 +62,34 @@ fn ctrl_f_counts_the_places_in_a_text_mail(cx: &mut TestAppContext) {
     });
     type_in("NOON", cx);
     assert_eq!(count(&shell, cx), (1, 2));
+}
+
+#[gpui::test]
+fn ctrl_and_the_wheel_make_the_mail_larger(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let id = open_row(&shell, cx, |_| true);
+    change(&shell, cx, |model| model.add_page(id, Some(sheet(None))));
+    let before = cx.debug_bounds("page").unwrap();
+    let turn = |lines: f32, control: bool, cx: &mut VisualTestContext| {
+        cx.simulate_event(ScrollEvent {
+            position: before.center(),
+            delta: ScrollDelta::Lines(gpui::point(0.0, lines)),
+            modifiers: Modifiers {
+                control,
+                ..Modifiers::default()
+            },
+            ..ScrollEvent::default()
+        });
+        cx.run_until_parked();
+        cx.debug_bounds("page").unwrap().size.width
+    };
+    assert_eq!(turn(3.0, false, cx), before.size.width);
+    assert!(turn(3.0, true, cx) > before.size.width);
+    cx.simulate_keystrokes("ctrl-0");
+    cx.run_until_parked();
+    assert_eq!(
+        cx.debug_bounds("page").unwrap().size.width,
+        before.size.width
+    );
+    assert!(turn(-3.0, true, cx) < before.size.width);
 }
