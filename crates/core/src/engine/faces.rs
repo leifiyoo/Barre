@@ -1,17 +1,20 @@
-//! The pictures of companies beside their mail. They come from the company's own
-//! site and are kept, so a site is asked about once a month, whatever it sends.
+//! The pictures of companies beside their mail. Many come with Barre. The others
+//! come from the company's own site and are kept, so a site is asked about once a
+//! month, whatever it sends.
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use barre_mime::{Bitmap, FACE, ParseOptions};
 use barre_net::{StrangerError, on_page};
-use tokio::sync::Semaphore;
+use tokio::sync::{Mutex, Semaphore};
 use tokio::task::JoinSet;
 
 use super::connect::Connect;
 use super::report::Report;
 use super::run::Core;
 use crate::faces::{is_well_known, site_of};
+use crate::logos;
 use crate::protocol::{AccountId, Event, SenderPictures};
 use crate::store::Face;
 use crate::sync::{SyncError, Vault, checks_of, now};
@@ -19,12 +22,17 @@ use crate::sync::{SyncError, Vault, checks_of, now};
 /// Sites that are asked at the same time.
 const MOST_ASKED: usize = 4;
 /// Older mail gets its sender checked when it is opened.
-const LOOK_BACK: usize = 300;
+const LOOK_BACK: usize = 2_000;
+/// Sites that are asked at once when the user wants every logo.
+const MOST_AHEAD: usize = 200;
 
 /// What runs for the pictures. Dropping it ends all of it.
 pub(super) struct Faces {
     turns: Arc<Semaphore>,
     tasks: JoinSet<()>,
+    /// Sites that nobody has an answer about yet, and the turn to report it.
+    left: Arc<AtomicUsize>,
+    report: Arc<Mutex<()>>,
 }
 
 impl Default for Faces {
@@ -32,6 +40,8 @@ impl Default for Faces {
         Self {
             turns: Arc::new(Semaphore::new(MOST_ASKED)),
             tasks: JoinSet::new(),
+            left: Arc::default(),
+            report: Arc::default(),
         }
     }
 }
@@ -41,13 +51,25 @@ impl<C: Connect> Core<C> {
     pub fn show_face(&mut self, site: String) {
         // The window only knows sites that `site_of` named. This makes sure.
         let is_site = site_of(&format!("x@{site}")).as_deref() == Some(&site);
-        if !is_site || !self.may_ask(&site) {
+        if !is_site || self.settings.sender_pictures == SenderPictures::Never {
+            return;
+        }
+        // Nobody is asked for these, so any sender may have one.
+        if let Some(face) = logos::brand(&site) {
+            // Fails only when the window is gone.
+            let _ = self.events.try_send(Event::Face(site, Arc::new(face)));
+            return;
+        }
+        if !self.may_ask(&site) {
             return;
         }
         let (connect, views) = (self.connect.clone(), self.views.clone());
         let (events, turns) = (self.events.clone(), self.faces.turns.clone());
         while self.faces.tasks.try_join_next().is_some() {}
-        self.faces.tasks.spawn(async move {
+        let (left, report) = (self.faces.left.clone(), self.faces.report.clone());
+        left.fetch_add(1, Ordering::Relaxed);
+        let done = events.clone();
+        let fetch = async move {
             let Ok(_turn) = turns.acquire_owned().await else {
                 return;
             };
@@ -81,7 +103,38 @@ impl<C: Connect> Core<C> {
             {
                 show(rgba);
             }
+        };
+        self.faces.tasks.spawn(async move {
+            // The turn to report keeps the counts in order.
+            let count = async |change: fn(&AtomicUsize) -> usize| {
+                let _turn = report.lock().await;
+                // Fails only when the window is gone.
+                let _ = done.send(Event::LogosLoading(change(&left))).await;
+            };
+            count(|left| left.load(Ordering::Relaxed)).await;
+            fetch.await;
+            count(|left| left.fetch_sub(1, Ordering::Relaxed).saturating_sub(1)).await;
         });
+    }
+
+    /// Asks ahead for the senders in the list, so that the logos are there when
+    /// the user comes back from the settings.
+    pub async fn load_faces(&mut self) {
+        let senders = self
+            .views
+            .run(|views| Ok(views.store().proven_senders(MOST_AHEAD * 5)?));
+        let Ok(senders) = senders.await else {
+            return;
+        };
+        let mut sites: Vec<String> = Vec::new();
+        for site in senders.iter().filter_map(|address| site_of(address)) {
+            if sites.len() < MOST_AHEAD && !sites.contains(&site) {
+                sites.push(site);
+            }
+        }
+        for site in sites {
+            self.show_face(site);
+        }
     }
 
     /// A site that a stranger made for one mail would learn the IP address of
@@ -100,6 +153,7 @@ impl<C: Connect> Core<C> {
     /// The user does not want them any more: nothing asks, and nothing is kept.
     pub async fn forget_faces(&mut self) {
         self.faces = Faces::default();
+        self.emit(Event::LogosLoading(0));
         self.write(|views| Ok(views.store().forget_faces()?)).await;
     }
 

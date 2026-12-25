@@ -66,6 +66,19 @@ impl Store {
         Ok(())
     }
 
+    /// The addresses of checked senders, those who wrote last first. Spam is
+    /// left out, as in the list.
+    pub fn proven_senders(&self, limit: usize) -> Result<Vec<String>, StoreError> {
+        let mut all = self.db.prepare_cached(
+            "SELECT from_address FROM message WHERE proven = 1 AND id NOT IN
+                (SELECT message FROM placement WHERE deleted = 0
+                    AND folder IN (SELECT id FROM folder WHERE role = '\"Spam\"'))
+            GROUP BY from_address ORDER BY max(date) DESC LIMIT ?1",
+        )?;
+        let all = all.query_map([limit], |row| row.get(0))?;
+        Ok(all.collect::<Result<_, _>>()?)
+    }
+
     /// Stored messages of an account whose sender nobody has checked yet, newest
     /// first.
     pub fn unproven(&self, account: AccountId, limit: usize) -> Result<Vec<MessageId>, StoreError> {

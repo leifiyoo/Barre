@@ -75,7 +75,7 @@ fn a_passphrase_is_set_changed_and_removed() {
         assert!(opens(&secrets, passphrase, &key));
     }
     assert!(!opens(&secrets, "the first one", &key));
-    remove_passphrase(&secrets, &key).unwrap();
+    remove_passphrase(&secrets, &key, &secret("the third one"), 0).unwrap();
     assert_eq!(taken(&secrets), 1);
     let again = load_or_create_db_key(&secrets, true).unwrap();
     assert_eq!(again.as_bytes(), key.as_bytes());
@@ -91,15 +91,16 @@ fn ending_in_the_middle_never_loses_the_key() {
         ("remove", Some("the old one"), None),
     ];
     for (what, old, new) in steps {
-        for left in 0..4 {
+        // Removing writes more than setting, as it checks the passphrase.
+        for left in 0..7 {
             let ends = Ends {
                 secrets: MemorySecrets::default(),
                 left: AtomicUsize::new(usize::MAX),
             };
             let key = load_or_create_db_key(&ends, false).unwrap();
             let change = |to: Option<&str>| match to {
-                Some(new) => set_passphrase(&ends, &key, &secret(new), CHEAP),
-                None => remove_passphrase(&ends, &key),
+                Some(new) => set_passphrase(&ends, &key, &secret(new), CHEAP).map_err(drop),
+                None => remove_passphrase(&ends, &key, &secret("the old one"), 0).map_err(drop),
             };
             if old.is_some() {
                 change(old).unwrap();
@@ -156,6 +157,26 @@ fn guessing_gets_slower_and_the_right_one_starts_over() {
     assert!(matches!(guess("wrong", 11), Err(UnlockError::Wrong(2))));
     assert!(guess("the right one", 13).is_ok());
     assert!(matches!(guess("wrong", 13), Err(UnlockError::Wrong(0))));
+}
+
+#[test]
+fn only_the_passphrase_turns_the_lock_off() {
+    let secrets = MemorySecrets::default();
+    let key = load_or_create_db_key(&secrets, false).unwrap();
+    set_passphrase(&secrets, &key, &secret("the right one"), CHEAP).unwrap();
+    let off = |given: &str, now| remove_passphrase(&secrets, &key, &secret(given), now);
+    for _ in 0..4 {
+        assert!(matches!(off("wrong", 10), Err(UnlockError::Wrong(0))));
+    }
+    assert!(matches!(off("wrong", 10), Err(UnlockError::Wrong(1))));
+    assert!(matches!(
+        off("the right one", 10),
+        Err(UnlockError::TooSoon(1))
+    ));
+    assert!(is_locked(&secrets).unwrap());
+    assert!(off("the right one", 11).is_ok());
+    assert!(!is_locked(&secrets).unwrap());
+    assert!(secrets.get("unlock-attempts").unwrap().is_none());
 }
 
 #[test]

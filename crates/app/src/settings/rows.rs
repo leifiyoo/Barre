@@ -122,7 +122,7 @@ pub const PRIVACY: &[Row] = &[
         "Always load" => RemoteImages::Always,
         "Never load" => RemoteImages::Never,
     ]),
-    pick!("Company logos", sender_pictures, [
+    pick!("Company logos", sender_pictures, "Only for mail your provider has checked.", [
         "Well-known" => SenderPictures::WellKnown,
         "All" => SenderPictures::All,
         "Never" => SenderPictures::Never,

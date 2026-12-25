@@ -39,6 +39,7 @@ impl SettingsPane {
             Section::Ai => parts.extend(self.ai.clone().map(IntoElement::into_any_element)),
             Section::Privacy => {
                 parts.push(page::rows(rows::PRIVACY, model, cx));
+                parts.extend(lists::logos_loading(model, cx));
                 let mut all = vec![lists::app_lock(model, cx)];
                 all.extend(page::lines(rows::SECURITY, model, cx));
                 parts.push(titled("Security", page::group(all, cx), cx));

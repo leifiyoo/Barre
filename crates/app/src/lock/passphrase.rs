@@ -76,7 +76,7 @@ impl PassphraseForm {
             Ok(()) => {
                 let secret = SecretString::from(first.to_string());
                 let model = self.model.read(cx);
-                model.send(Command::SetPassphrase(Some(secret)));
+                model.send(Command::SetPassphrase(secret));
                 cx.emit(PassphraseSet);
             }
             Err(error) => self.error = Some(error),

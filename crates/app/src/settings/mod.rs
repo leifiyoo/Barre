@@ -25,7 +25,7 @@ use gpui::{
 };
 use gpui_component::{Sizable, h_flex, v_flex};
 
-pub use lists::{ask_delete_all, ask_passphrase, fingerprint};
+pub use lists::{ask_delete_all, fingerprint};
 pub use page::{change, picker, quiet};
 
 use crate::layout::{GAP, has_names, sidebar_width};

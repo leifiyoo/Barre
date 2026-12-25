@@ -5,7 +5,7 @@ use barre_core::secrecy::SecretString;
 use gpui::{Entity, TestAppContext, VisualTestContext};
 use gpui_component::WindowExt;
 
-use super::failure;
+use super::{ask_to_remove, failure};
 use crate::demo::DemoState;
 use crate::shell::Shell;
 use crate::shell::tests::{open, set_idle};
@@ -27,7 +27,7 @@ fn locked_shell_renders_no_mail_text(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     cx.simulate_accessibility_activation();
     let secret = SecretString::from("grüße an alle");
-    send(&shell, cx, Command::SetPassphrase(Some(secret)));
+    send(&shell, cx, Command::SetPassphrase(secret));
     // A message is open, a mail is being written and the search has a word.
     cx.simulate_keystrokes("j r");
     cx.run_until_parked();
@@ -97,7 +97,7 @@ fn locking_without_a_passphrase_asks_for_one(cx: &mut TestAppContext) {
 fn protected(cx: &mut TestAppContext) -> (Entity<Shell>, &mut VisualTestContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     let secret = SecretString::from("grüße an alle");
-    send(&shell, cx, Command::SetPassphrase(Some(secret)));
+    send(&shell, cx, Command::SetPassphrase(secret));
     (shell, cx)
 }
 
@@ -206,4 +206,26 @@ fn the_window_is_covered_before_the_engine_answers(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter");
     cx.run_until_parked();
     assert!(!is_locked(&shell, cx));
+}
+
+#[gpui::test]
+fn the_lock_is_only_turned_off_with_the_passphrase(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let secret = SecretString::from("grüße an alle");
+    send(&shell, cx, Command::SetPassphrase(secret));
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    cx.update(|window, cx| ask_to_remove(&model, window, cx));
+    cx.run_until_parked();
+
+    cx.simulate_input("wrong");
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert!(model.read_with(cx, |model, _| model.settings.app_lock));
+    assert!(cx.update(|window, cx| window.has_active_dialog(cx)));
+
+    cx.simulate_input("grüße an alle");
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert!(!model.read_with(cx, |model, _| model.settings.app_lock));
+    assert!(!cx.update(|window, cx| window.has_active_dialog(cx)));
 }

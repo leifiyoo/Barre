@@ -5,6 +5,7 @@ pub mod engine;
 pub mod faces;
 pub mod lock;
 pub mod log;
+mod logos;
 pub mod notify;
 pub mod protocol;
 pub mod providers;

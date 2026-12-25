@@ -107,9 +107,20 @@ pub fn set_passphrase(
     attempts::forget(secrets)
 }
 
-pub fn remove_passphrase(secrets: &dyn SecretStore, key: &DbKey) -> Result<(), SecretError> {
+/// Turns the app lock off. It asks for the passphrase, or whoever sits at an
+/// unlocked computer could take the lock away. A wrong one counts as a wrong
+/// try to unlock. `now` is in seconds.
+pub fn remove_passphrase(
+    secrets: &dyn SecretStore,
+    key: &DbKey,
+    current: &SecretString,
+    now: i64,
+) -> Result<(), UnlockError> {
+    if is_locked(secrets)? {
+        unlock(secrets, current, now)?;
+    }
     replace(secrets, &plain(key))?;
-    attempts::forget(secrets)
+    Ok(attempts::forget(secrets)?)
 }
 
 /// Blocks for as long as the cost of a guess is. `now` is in seconds.
