@@ -21,6 +21,47 @@ pub(super) fn decode(name: &str) -> String {
     text
 }
 
+/// The other way round, for a name that goes to the server.
+pub(super) fn encode(name: &str) -> String {
+    let mut coded = String::new();
+    let mut units = Vec::new();
+    for c in name.chars() {
+        if matches!(c, ' '..='~') {
+            encode_part(&mut coded, &mut units);
+            coded.push(c);
+            if c == '&' {
+                coded.push('-');
+            }
+        } else {
+            units.extend_from_slice(c.encode_utf16(&mut [0; 2]));
+        }
+    }
+    encode_part(&mut coded, &mut units);
+    coded
+}
+
+fn encode_part(coded: &mut String, units: &mut Vec<u16>) {
+    const DIGITS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+,";
+    if units.is_empty() {
+        return;
+    }
+    let digit = |six: u32| DIGITS.get((six & 63) as usize).copied().map(char::from);
+    coded.push('&');
+    let (mut bits, mut count) = (0_u32, 0);
+    for unit in units.drain(..) {
+        bits = (bits & 0x3f) << 16 | u32::from(unit);
+        count += 16;
+        while count >= 6 {
+            count -= 6;
+            coded.extend(digit(bits >> count));
+        }
+    }
+    if count > 0 {
+        coded.extend(digit(bits << (6 - count)));
+    }
+    coded.push('-');
+}
+
 /// Base64 with `,` for `/`, without padding, over UTF-16.
 fn decode_part(coded: &str) -> Option<String> {
     let mut units = Vec::new();
@@ -56,6 +97,22 @@ mod tests {
         assert_eq!(decode("&U,BTFw-"), "台北");
         assert_eq!(decode("&2D3eAA-"), "\u{1F600}");
         assert_eq!(decode("Q&-A"), "Q&A");
+    }
+
+    #[test]
+    fn what_is_encoded_reads_the_same() {
+        for name in [
+            "INBOX",
+            "Entwürfe",
+            "台北",
+            "\u{1F600}",
+            "Q&A",
+            "Bücher / 2026 ü",
+        ] {
+            assert_eq!(decode(&encode(name)), name);
+        }
+        assert_eq!(encode("Entwürfe"), "Entw&APw-rfe");
+        assert_eq!(encode("台北"), "&U,BTFw-");
     }
 
     #[test]

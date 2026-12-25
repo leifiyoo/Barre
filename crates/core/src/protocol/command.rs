@@ -39,6 +39,10 @@ pub enum Command {
     },
     Archive(Vec<MessageId>),
     Delete(Vec<MessageId>),
+    /// Creates, renames or deletes a folder on the server.
+    ChangeFolder(AccountId, FolderChange),
+    /// Deletes all mail in this trash folder for good.
+    EmptyTrash(FolderId),
     Spam(Vec<MessageId>),
     /// Puts inbox mail away until the time, in seconds since 1970.
     Snooze {
@@ -47,12 +51,17 @@ pub enum Command {
     },
     /// Brings snoozed mail back now.
     Unsnooze(Vec<MessageId>),
+    /// No more reminding that nobody answered these.
+    DismissReminder(Vec<MessageId>),
     /// Takes back the last move, archive, delete, spam or send.
     Undo,
     /// Answered by `Notice::Sent` or `Notice::NotSent` with the same ticket.
     Send(Ticket, Outgoing),
     /// Sends a message from the outbox again.
     Retry(MessageId),
+    /// Takes a mail that waits for its time out of the outbox and into the
+    /// drafts. Answered by `Notice::Unscheduled`.
+    Unschedule(MessageId),
     SaveDraft(Outgoing),
     SaveAttachment {
         id: MessageId,
@@ -115,6 +124,15 @@ pub enum Command {
     Ask(Question),
     /// The answer is not wanted any more.
     StopAsking(Asked),
+}
+
+/// Only folders without a role can be renamed or deleted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FolderChange {
+    Create(String),
+    Rename(FolderId, String),
+    /// The mail that is only in it is deleted on the server.
+    Delete(FolderId),
 }
 
 /// What goes on paper.
@@ -228,6 +246,10 @@ pub struct Outgoing {
     pub replaces: Option<MessageId>,
     /// The composer it comes from. Each draft it saves replaces the one before.
     pub writing: Option<Ticket>,
+    /// When to send it, in seconds since 1970. `None` sends it now.
+    pub at: Option<i64>,
+    /// Reminds after so many days if nobody answered.
+    pub remind: Option<u16>,
 }
 
 #[derive(Clone)]

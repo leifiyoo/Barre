@@ -77,7 +77,12 @@ impl Composer {
     }
 
     fn send_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let button = primary_button("send", "Send")
+        let (send, sent) = match (&self.plan, self.start.mail.at) {
+            (_, Some(_)) => ("Schedule", "Scheduled"),
+            (Some(_), None) => ("Schedule", "Sent"),
+            (None, None) => ("Send", "Sent"),
+        };
+        let button = primary_button("send", send)
             .min_w(cx.look().size(80.0))
             .on_click(cx.listener(|this, _, _, cx| this.send(cx)));
         match self.phase {
@@ -85,7 +90,7 @@ impl Composer {
             Phase::Sending(_) => button.loading(true),
             Phase::Sent => button
                 .icon(Icon::new(IconName::Check))
-                .label("Sent")
+                .label(sent)
                 .disabled(true),
         }
     }
@@ -157,7 +162,13 @@ impl Composer {
                     .children(self.help_button(cx)),
             )
             .debug_selector(|| "composer-actions".into())
-            .child(self.send_button(cx))
+            .child(
+                h_flex()
+                    .gap_1()
+                    .child(self.later_button(cx))
+                    .child(self.remind_button(cx))
+                    .child(self.send_button(cx)),
+            )
     }
 
     /// The text field with its keys. It keeps 10 px to itself, so this lines it up
@@ -245,6 +256,10 @@ impl Composer {
                             .children(self.original_button(cx))
                             .children(self.file_rows(cx))
                             .children(self.error_line(cx)),
+                    )
+                    .children(
+                        self.plan_row(cx)
+                            .map(|row| div().w_full().flex_none().px_6().child(row)),
                     )
                     .children(
                         self.help_panel(cx)

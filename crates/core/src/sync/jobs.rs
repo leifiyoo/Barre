@@ -5,7 +5,7 @@ use tokio::sync::oneshot;
 use tokio::time::Instant;
 
 use super::{Mailbox, SyncError};
-use crate::protocol::MessageId;
+use crate::protocol::{FolderChange, MessageId};
 
 /// Something the user waits for. If the connection is lost, the sender of the
 /// answer is dropped, and whoever waits hears about it.
@@ -16,6 +16,8 @@ pub enum Job {
     /// Look for mail whose text is not on this computer. `None` if the server
     /// refuses to.
     Search(SearchFor, oneshot::Sender<Option<Vec<MessageId>>>),
+    /// Create, rename or delete a folder.
+    Folder(FolderChange),
     /// Look for changes in all folders now.
     SyncNow,
     /// The same for the user. Answered after the inbox, which is what they wait for.
@@ -44,6 +46,16 @@ impl<S: MailSession> Mailbox<S> {
     pub async fn serve(&mut self, job: Job) -> Result<bool, SyncError> {
         match job {
             Job::SyncNow => Ok(true),
+            Job::Folder(change) => {
+                match self.change_folder(change).await {
+                    Ok(()) => {}
+                    Err(SyncError::Net(error @ NetError::Refused(_))) => {
+                        self.found.refused.push(error.to_string());
+                    }
+                    Err(error) => return Err(error),
+                }
+                Ok(true)
+            }
             Job::Refresh(done) => {
                 self.waiting.push(done);
                 Ok(true)

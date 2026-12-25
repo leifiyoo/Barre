@@ -8,9 +8,11 @@ mod fields;
 mod files;
 mod help;
 mod language;
+mod later;
 mod marks;
 mod original;
 mod recipients;
+mod remind;
 mod save;
 #[cfg(test)]
 mod save_tests;
@@ -103,6 +105,8 @@ pub struct Composer {
     phase: Phase,
     /// The AI is asked for a text.
     help: Option<help::Help>,
+    /// Set while the user chooses when to send.
+    plan: Option<later::Plan>,
     /// Saves that the engine has not answered yet.
     asked: u32,
     /// Waits for a pause in the writing.
@@ -209,6 +213,7 @@ impl Composer {
             error: None,
             phase: Phase::Writing,
             help: None,
+            plan: None,
             asked: 0,
             saving: None,
             check: None,
@@ -271,6 +276,8 @@ impl Composer {
             parts: old.parts.clone(),
             replaces: old.replaces,
             writing: old.writing,
+            at: None,
+            remind: old.remind,
         };
         (mail, error)
     }

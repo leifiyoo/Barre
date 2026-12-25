@@ -13,6 +13,7 @@ use rusqlite::{OptionalExtension, Transaction, params};
 
 use super::accounts::from_json;
 use super::actions::{flag, place_before};
+use super::followup::start_waiting;
 use super::people::add_contacts;
 use super::written::{People, drop_written, folder_of, upload};
 use super::{Store, StoreError};
@@ -27,6 +28,8 @@ pub struct Envelope {
     pub tries: u32,
     /// How often the server could not be reached since then.
     pub offline: u32,
+    /// The user chose the time to send it.
+    pub planned: bool,
 }
 
 /// Why a mail has to wait.
@@ -91,7 +94,7 @@ impl Store {
             return Ok(None);
         }
         let mut one = self.db.prepare_cached(
-            "SELECT o.sender, w.people, o.tries, o.offline FROM outgoing o
+            "SELECT o.sender, w.people, o.tries, o.offline, o.planned FROM outgoing o
             JOIN written w ON w.message = o.message WHERE o.message = ?1",
         )?;
         let envelope = one.query_row([id.0], |row| {
@@ -100,6 +103,7 @@ impl Store {
                 people: from_json(row, 1)?,
                 tries: row.get(2)?,
                 offline: row.get(3)?,
+                planned: row.get::<_, i64>(4)? > 0,
             })
         });
         Ok(envelope.optional()?)
@@ -178,6 +182,18 @@ impl Store {
         let step = self.db.transaction()?;
         let mut others = Vec::new();
         for id in ids {
+            // The draft of a mail that waited for its time goes with it.
+            let draft: Option<Option<i64>> = step
+                .query_row(
+                    "SELECT replaces FROM outgoing
+                    WHERE message = ?1 AND state <> 'Sending' AND planned > 0",
+                    [id.0],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if let Some(draft) = draft.flatten() {
+                drop_written(&step, draft)?;
+            }
             let gone = step.execute(
                 "DELETE FROM outgoing WHERE message = ?1 AND state <> 'Sending'",
                 [id.0],
@@ -196,6 +212,7 @@ impl Store {
 
 /// What else changes once a mail was sent.
 pub(super) fn finish(step: &Transaction<'_>, message: i64) -> Result<(), StoreError> {
+    start_waiting(step, message)?;
     let known: Option<(Option<i64>, Option<i64>, People)> = step
         .prepare_cached(
             "SELECT o.replaces, o.answers, w.people FROM outgoing o

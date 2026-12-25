@@ -78,6 +78,10 @@ pub struct Model {
     pub offline: bool,
     /// Why messages in the outbox were not sent.
     pub failures: HashMap<MessageId, String>,
+    /// When messages in the outbox are to be sent.
+    pub scheduled: HashMap<MessageId, i64>,
+    /// The scheduled message that opens again once it is a draft.
+    pub editing: Option<MessageId>,
     /// A sentence to show once.
     pub error: Option<String>,
     /// The same about something that worked. One of both at a time.
@@ -135,6 +139,8 @@ impl Model {
             refreshing: false,
             offline: false,
             failures: HashMap::new(),
+            scheduled: HashMap::new(),
+            editing: None,
             error: None,
             news: None,
             locked: false,
@@ -174,6 +180,7 @@ impl Model {
                     | Event::Settings(_)
                     // With the reasons of the server, but without mail.
                     | Event::Failures(_)
+                    | Event::Scheduled(_)
             )
         {
             return;
@@ -197,7 +204,15 @@ impl Model {
                 self.greeted = true;
             }
             Event::Folders(account, folders) => {
+                let had = |all: &Self, id| all.folder(id).is_some();
+                let open = match self.view {
+                    View::Folder(id) if had(self, id) => Some(id),
+                    _ => None,
+                };
                 self.folders.insert(account, folders);
+                if open.is_some_and(|id| !had(self, id)) {
+                    self.show(View::AllInboxes);
+                }
             }
             Event::Rows(view, rows) if view == self.view => {
                 self.selection.retain(&rows);
@@ -240,6 +255,7 @@ impl Model {
             Event::Found(words, rows) => self.found = Some((words, rows)),
             Event::Searched { words, problem } => self.servers_answered(&words, problem),
             Event::Failures(failures) => self.failures = failures.into_iter().collect(),
+            Event::Scheduled(all) => self.scheduled = all.into_iter().collect(),
             Event::NewMail(_) => {}
             Event::Refreshed => self.refreshing = false,
             Event::Undoable { what, .. } => self.undoable = Some(what),
@@ -273,6 +289,7 @@ impl Model {
             Notice::Sent(_)
             | Notice::NotSent { .. }
             | Notice::TakenBack(_)
+            | Notice::Unscheduled(_)
             | Notice::NotAdded(_)
             | Notice::Saved(_)
             | Notice::NotSaved { .. } => {}
@@ -341,6 +358,12 @@ impl Model {
     pub fn retry(&mut self, id: MessageId) {
         self.failures.remove(&id);
         self.send(Command::Retry(id));
+    }
+
+    /// Makes a draft of a scheduled message again, to change it or to leave it.
+    pub fn unschedule(&mut self, id: MessageId, edit: bool) {
+        self.editing = edit.then_some(id);
+        self.send(Command::Unschedule(id));
     }
 
     /// The name above the list.

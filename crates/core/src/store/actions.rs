@@ -118,6 +118,24 @@ impl Store {
         Ok(step.commit()?)
     }
 
+    /// Deletes all mail in a trash folder for good. Nothing happens to any
+    /// other folder.
+    pub fn empty_trash(&mut self, folder: FolderId) -> Result<(), StoreError> {
+        let step = self.db.transaction()?;
+        let trash = to_json(&Role::Trash)?;
+        let all: Vec<i64> = step
+            .prepare_cached(
+                "SELECT p.message FROM placement p JOIN folder f ON f.id = p.folder
+                WHERE f.id = ?1 AND f.role = ?2 AND p.deleted = 0",
+            )?
+            .query_map(params![folder.0, trash], |row| row.get(0))?
+            .collect::<Result<_, _>>()?;
+        for message in all {
+            remove(&step, message, folder.0)?;
+        }
+        Ok(step.commit()?)
+    }
+
     /// Which of the messages the user sees in the trash. What is in another
     /// folder as well counts only when it is `shown` there.
     pub fn in_trash(

@@ -110,6 +110,8 @@ pub(super) struct Core<C> {
     pub checks: u64,
     /// What the window knows about mails that were not sent.
     pub failures: Vec<(MessageId, String)>,
+    /// The same about mails that wait for their time.
+    pub scheduled: Vec<(MessageId, i64)>,
     pub readers: Arc<Semaphore>,
     pub fetchers: Arc<Semaphore>,
     /// The user wants the pictures of the open message.
@@ -186,6 +188,7 @@ impl<C: Connect> Core<C> {
             checking: None,
             checks: 0,
             failures: Vec::new(),
+            scheduled: Vec::new(),
             readers: Arc::new(Semaphore::new(MOST_READERS)),
             fetchers: Arc::new(Semaphore::new(MOST_FETCHED)),
             wanted: watch::Sender::new(false),
@@ -243,6 +246,8 @@ impl<C: Connect> Core<C> {
         // The window may know something from before it was locked.
         self.emit(Event::Notice(Notice::Online));
         self.emit(Event::Failures(Vec::new()));
+        self.emit(Event::Scheduled(Vec::new()));
+        self.scheduled.clear();
         self.said_offline = false;
         self.failures.clear();
         self.tell_offline();
@@ -250,6 +255,7 @@ impl<C: Connect> Core<C> {
         self.show(self.view.clone()).await;
         self.show_conversation().await;
         self.show_failures().await;
+        self.show_scheduled().await;
     }
 
     /// Ends every task and closes the database. A mail that is being sent gets
@@ -318,6 +324,7 @@ impl<C: Connect> Core<C> {
         self.show_rows().await;
         self.show_conversation().await;
         self.show_failures().await;
+        self.show_scheduled().await;
         self.effort = start.elapsed();
     }
 

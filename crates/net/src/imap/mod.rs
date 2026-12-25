@@ -6,6 +6,7 @@ mod fetch;
 mod folders;
 mod idle;
 mod login;
+mod manage;
 mod search;
 mod shape;
 mod utf7;
@@ -59,6 +60,18 @@ impl std::fmt::Debug for ImapSession {
 impl MailSession for ImapSession {
     async fn folders(&mut self) -> Result<Vec<RemoteFolder>, NetError> {
         folders::list(self).await
+    }
+
+    async fn create_folder(&mut self, name: &str) -> Result<(), NetError> {
+        manage::create(self, name).await
+    }
+
+    async fn rename_folder(&mut self, path: &str, name: &str) -> Result<String, NetError> {
+        manage::rename(self, path, name).await
+    }
+
+    async fn delete_folder(&mut self, path: &str) -> Result<(), NetError> {
+        manage::delete(self, path).await
     }
 
     async fn select(&mut self, path: &str) -> Result<FolderState, NetError> {

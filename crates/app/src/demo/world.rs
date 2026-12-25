@@ -1,14 +1,15 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_channel::Sender;
 use barre_core::protocol::{
-    Account, AccountId, AccountState, AiLogin, Command, Event, Flag, FolderId, MessageId, Notice,
-    PageSize, Role, Settings, Ticket, View,
+    Account, AccountId, AccountState, AiLogin, Command, Event, Flag, Folder, FolderId, MessageId,
+    Notice, PageSize, Role, Settings, Ticket, View,
 };
 use barre_core::secrecy::SecretString;
 
 use super::DemoState;
-use super::fixtures::{ICLOUD, Mail, accounts, folder, mail, p};
+use super::fixtures::{ICLOUD, Mail, accounts, folder, folders, mail, p};
 use super::mails::{mails, many};
 use super::painter::Painter;
 use super::view::sender;
@@ -39,10 +40,14 @@ pub struct World {
     pub(super) writing: Option<(Ticket, MessageId)>,
     /// The mail that undo would stop.
     pub(super) undo_sent: Option<Ticket>,
+    /// The mails that wait for a time of the user's choice.
+    pub(super) planned: Vec<(MessageId, i64)>,
     /// Senders that the user unsubscribed from.
     pub(super) left: Vec<String>,
     /// Snoozed mail and when it wakes.
     pub(super) snoozed: Vec<(MessageId, i64)>,
+    /// The folders of each account.
+    pub(super) tree: HashMap<AccountId, Vec<Folder>>,
 }
 
 impl World {
@@ -86,7 +91,9 @@ impl World {
             failed.folder = OUTBOX;
             list.push(failed);
         }
+        let tree = accounts.iter().map(|one| (one.id, folders(one.id)));
         Self {
+            tree: tree.collect(),
             state,
             now,
             events,
@@ -109,6 +116,7 @@ impl World {
             undo: Vec::new(),
             writing: None,
             undo_sent: None,
+            planned: Vec::new(),
             snoozed: Vec::new(),
         }
     }
@@ -185,6 +193,10 @@ impl World {
             Command::Archive(ids) => self.relocate_to(&ids, "Archived", Role::Archive),
             Command::Spam(ids) => self.relocate_to(&ids, "Moved to spam", Role::Spam),
             Command::Delete(ids) => self.delete(&ids),
+            // The demo has no reminders.
+            Command::DismissReminder(_) => {}
+            Command::ChangeFolder(account, change) => self.change_folder(account, change),
+            Command::EmptyTrash(trash) => self.empty_trash(trash),
             Command::Undo => self.undo(),
             Command::Snooze { ids, until } => {
                 self.snoozed.extend(ids.into_iter().map(|id| (id, until)));
@@ -196,6 +208,7 @@ impl World {
             }
             Command::Send(ticket, mail) => self.send(mail, Some(ticket)),
             Command::SaveDraft(mail) => self.send(mail, None),
+            Command::Unschedule(id) => self.unschedule(id),
             Command::Retry(id) => {
                 self.change(&[id], |mail| mail.folder = folder(ICLOUD, Role::Sent));
                 self.emit(Event::Notice(Notice::Sent(None)));
@@ -330,6 +343,9 @@ impl World {
             account.only_here = waits.into();
         }
         self.emit(Event::Accounts(accounts));
+        let waits = |id| self.find(id).is_some_and(|mail| mail.folder == OUTBOX);
+        let planned = self.planned.iter().filter(|(id, _)| waits(*id));
+        self.emit(Event::Scheduled(planned.copied().collect()));
         for account in &self.accounts {
             self.emit(Event::Folders(account.id, self.folders(account.id)));
         }

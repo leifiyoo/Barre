@@ -84,9 +84,12 @@ impl<C: Connect> Outbox<C> {
         let (Some(envelope), raw) = begun.await? else {
             return Ok(());
         };
-        let Some(raw) = raw else {
+        let Some(mut raw) = raw else {
             return self.failed(id, DAMAGED.into()).await;
         };
+        if envelope.planned {
+            raw = self.redate(id, raw).await?;
+        }
         // Without these lines nobody could tell a mail that was sent from one that
         // still waits.
         self.note("sending a mail");
@@ -150,6 +153,20 @@ impl<C: Connect> Outbox<C> {
                 }
             },
         }
+    }
+
+    /// A mail that waited for its time is dated when it goes, here as well as
+    /// at the recipient.
+    async fn redate(&self, id: MessageId, raw: Vec<u8>) -> Result<Vec<u8>, SyncError> {
+        self.vault
+            .run(move |vault| {
+                let now = now();
+                let raw = barre_mime::redate(&raw, now);
+                vault.files.write(id, &raw)?;
+                vault.store().date_now(id, now)?;
+                Ok(raw)
+            })
+            .await
     }
 
     /// The mail did not get as far as its server, so nothing is wrong with it.

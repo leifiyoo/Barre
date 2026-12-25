@@ -7,14 +7,14 @@ use barre_core::protocol::{
 };
 
 use super::designs;
-use super::fixtures::{Mail, folder, folders, plain_text};
+use super::fixtures::{Mail, folder, plain_text};
 use super::painter::Job;
 use super::world::{OUTBOX, World, owner};
 
 /// What the demo shows, without changing anything.
 impl World {
     pub(super) fn folders(&self, account: AccountId) -> Vec<Folder> {
-        let mut all = folders(account);
+        let mut all = self.tree.get(&account).cloned().unwrap_or_default();
         for (_, mail) in self.mails.iter().filter(|(_, mail)| mail.unread) {
             if let Some(folder) = all.iter_mut().find(|folder| folder.id == mail.folder) {
                 folder.unread += 1;
@@ -229,6 +229,7 @@ pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
         others: Vec::new(),
         opens: id,
         wakes: None,
+        unanswered: false,
     }
 }
 
