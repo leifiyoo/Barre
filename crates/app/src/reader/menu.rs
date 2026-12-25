@@ -15,7 +15,7 @@ use super::{ReaderPane, links};
 use crate::keys;
 use crate::model::Design;
 use crate::theme::IconName;
-use crate::ui::menu_icon;
+use crate::ui::menu_item;
 
 /// Something in a message that has a menu of its own.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,7 +54,7 @@ fn copy(text: String) -> impl Fn(&gpui::ClickEvent, &mut Window, &mut App) + 'st
 }
 
 fn item(name: &'static str, icon: IconName) -> PopupMenuItem {
-    PopupMenuItem::new(name).icon(menu_icon(icon))
+    menu_item(name, Some(icon))
 }
 
 fn link_items(menu: PopupMenu, link: Link, confirm: ConfirmLinks) -> PopupMenu {
@@ -138,17 +138,9 @@ impl ReaderPane {
                     .on_click(copy(text.clone())),
             )
             .separator()
-            .menu_with_icon("Reply", menu_icon(IconName::Reply), Box::new(keys::Reply))
-            .menu_with_icon(
-                "Reply all",
-                menu_icon(IconName::ReplyAll),
-                Box::new(keys::ReplyAll),
-            )
-            .menu_with_icon(
-                "Forward",
-                menu_icon(IconName::Forward),
-                Box::new(keys::Forward),
-            )
+            .item(menu_item("Reply", Some(IconName::Reply)).action(Box::new(keys::Reply)))
+            .item(menu_item("Reply all", Some(IconName::ReplyAll)).action(Box::new(keys::ReplyAll)))
+            .item(menu_item("Forward", Some(IconName::Forward)).action(Box::new(keys::Forward)))
         }
     }
 

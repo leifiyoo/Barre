@@ -7,13 +7,12 @@ use gpui::{
     AnyElement, App, Div, Entity, FontWeight, IntoElement, ParentElement, SharedString, Styled,
     div, px,
 };
-use gpui_component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_component::{h_flex, v_flex};
 
 use super::rows::{Control, Row};
 use crate::model::Model;
 use crate::theme::ActiveLook;
-use crate::ui::{plain_button, segments, switch};
+use crate::ui::{dropdown, menu_item, plain_button, segments, switch};
 
 /// Changes the settings at once. The engine stores them and reports them back.
 pub fn change(model: &Entity<Model>, cx: &mut App, change: impl FnOnce(&mut Settings)) {
@@ -136,19 +135,19 @@ pub fn picker(
     let title = title.into();
     let shown = options.get(chosen).cloned().unwrap_or_default();
     let set = Rc::new(set);
-    plain_button(title.clone(), shown.clone())
+    let button = plain_button(title.clone(), shown.clone())
         .dropdown_caret(true)
-        .accessibility_label(format!("{title}: {shown}"))
-        .dropdown_menu_with_anchor(gpui::Anchor::TopRight, move |menu, _, _| {
-            let all = options.iter().enumerate();
-            all.fold(menu, |menu, (place, name)| {
-                let set = set.clone();
-                menu.item(
-                    PopupMenuItem::new(name.clone())
-                        .checked(place == chosen)
-                        .on_click(move |_, _, cx| set(place, cx)),
-                )
-            })
+        .accessibility_label(format!("{title}: {shown}"));
+    dropdown(title, button, gpui::Anchor::TopRight, move |menu, _, _| {
+        let all = options.iter().enumerate();
+        all.fold(menu, |menu, (place, name)| {
+            let set = set.clone();
+            menu.item(
+                menu_item(name.clone(), None)
+                    .checked(place == chosen)
+                    .on_click(move |_, _, cx| set(place, cx)),
+            )
         })
-        .into_any_element()
+    })
+    .into_any_element()
 }

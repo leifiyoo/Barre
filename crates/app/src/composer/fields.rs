@@ -5,7 +5,6 @@ use gpui::{
 };
 use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::input::{Input, InputState, Textarea};
-use gpui_component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_component::{Disableable, Icon, Sizable, h_flex, v_flex};
 
 use super::marks::Mark;
@@ -13,7 +12,7 @@ use super::{Composer, Phase};
 use crate::keys;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{icon_button, primary_button};
+use crate::ui::{dropdown, icon_button, menu_item, primary_button};
 
 /// The room for the names of the fields. The people to choose from start there.
 pub(super) const LABEL: f32 = 52.0;
@@ -59,11 +58,11 @@ impl Composer {
             .dropdown_caret(true)
             .accessibility_label(format!("From {}", self.from.email))
             .ml(px(-8.0));
-        let menu = button.dropdown_menu(move |menu, _, _| {
+        let menu = dropdown("from", button, gpui::Anchor::TopLeft, move |menu, _, _| {
             own.iter().fold(menu, |menu, address| {
                 let (this, address) = (this.clone(), address.clone());
                 menu.item(
-                    PopupMenuItem::new(address.email.clone()).on_click(move |_, _, cx| {
+                    menu_item(address.email.clone(), None).on_click(move |_, _, cx| {
                         // Fails only when the composer is gone.
                         let _ = this.update(cx, |this, cx| {
                             this.from = address.clone();

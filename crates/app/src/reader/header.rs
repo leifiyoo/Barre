@@ -5,7 +5,6 @@ use gpui::{
     Anchor, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
     StatefulInteractiveElement, Styled, Window, div, px, rems,
 };
-use gpui_component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_component::{h_flex, v_flex};
 use jiff::tz::TimeZone;
 
@@ -17,7 +16,7 @@ use crate::list::{long_date, now, one_line, short_date};
 use crate::model::Design;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{
-    avatar, bar_button, floating, floating_bar, menu_icon, pressable, short_host, title,
+    avatar, bar_button, dropdown, floating, floating_bar, menu_item, pressable, short_host, title,
 };
 
 /// The names of `people`, at most five of them.
@@ -126,7 +125,9 @@ impl ReaderPane {
         let as_text = model.as_text;
         let designed = !matches!(model.design, Design::None);
         let model = self.model.clone();
-        bar_button("more", IconName::More, "More", cx).dropdown_menu_with_anchor(
+        dropdown(
+            "more",
+            bar_button("more", IconName::More, "More", cx),
             Anchor::TopRight,
             move |menu, _, _| {
                 let send = |command: Command| {
@@ -136,16 +137,13 @@ impl ReaderPane {
                     }
                 };
                 let mut menu = menu
-                    .menu_with_icon("Reply", menu_icon(IconName::Reply), Box::new(keys::Reply))
-                    .menu_with_icon(
-                        "Reply all",
-                        menu_icon(IconName::ReplyAll),
-                        Box::new(keys::ReplyAll),
+                    .item(
+                        menu_item("Reply all", Some(IconName::ReplyAll))
+                            .action(Box::new(keys::ReplyAll)),
                     )
-                    .menu_with_icon(
-                        "Forward",
-                        menu_icon(IconName::Forward),
-                        Box::new(keys::Forward),
+                    .item(
+                        menu_item("Forward", Some(IconName::Forward))
+                            .action(Box::new(keys::Forward)),
                     );
                 if designed {
                     let model = model.clone();
@@ -155,18 +153,20 @@ impl ReaderPane {
                         "Show as text"
                     };
                     menu = menu.separator().item(
-                        PopupMenuItem::new(name)
-                            .icon(menu_icon(if as_text {
+                        menu_item(
+                            name,
+                            Some(if as_text {
                                 IconName::Image
                             } else {
                                 IconName::File
-                            }))
-                            .on_click(move |_, _, cx| {
-                                model.update(cx, |model, cx| {
-                                    model.as_text = !as_text;
-                                    cx.notify();
-                                });
                             }),
+                        )
+                        .on_click(move |_, _, cx| {
+                            model.update(cx, |model, cx| {
+                                model.as_text = !as_text;
+                                cx.notify();
+                            });
+                        }),
                     );
                 }
                 if !kept {
@@ -174,23 +174,24 @@ impl ReaderPane {
                 }
                 menu = menu
                     .separator()
-                    .menu_with_icon(
-                        if unread {
-                            "Mark as read"
-                        } else {
-                            "Mark as unread"
-                        },
-                        menu_icon(IconName::Mail),
-                        Box::new(keys::ToggleRead),
+                    .item(
+                        menu_item(
+                            if unread {
+                                "Mark as read"
+                            } else {
+                                "Mark as unread"
+                            },
+                            Some(IconName::Mail),
+                        )
+                        .action(Box::new(keys::ToggleRead)),
                     )
                     .when(!flagged, |menu| {
-                        menu.menu_with_icon(
-                            "Flag",
-                            menu_icon(IconName::Flag),
-                            Box::new(keys::ToggleFlag),
+                        menu.item(
+                            menu_item("Flag", Some(IconName::Flag))
+                                .action(Box::new(keys::ToggleFlag)),
                         )
                     })
-                    .menu_with_icon("Spam", menu_icon(IconName::Spam), Box::new(keys::Spam))
+                    .item(menu_item("Spam", Some(IconName::Spam)).action(Box::new(keys::Spam)))
                     .separator();
                 if let (Some(id), Some(list)) = (open, &list) {
                     menu = menu.item(leave_list(&model, id, list));
@@ -198,14 +199,12 @@ impl ReaderPane {
                 if let Some(sender) = sender.clone() {
                     if !trusted {
                         menu = menu.item(
-                            PopupMenuItem::new("Trust sender")
-                                .icon(menu_icon(IconName::Shield))
+                            menu_item("Trust sender", Some(IconName::Shield))
                                 .on_click(send(Command::Trust(sender.clone()))),
                         );
                     }
                     menu = menu.item(
-                        PopupMenuItem::new("Block sender")
-                            .icon(menu_icon(IconName::XCircle))
+                        menu_item("Block sender", Some(IconName::XCircle))
                             .danger()
                             .on_click(send(Command::Block(sender))),
                     );

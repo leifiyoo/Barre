@@ -12,7 +12,7 @@ use gpui::{
 };
 use gpui_component::h_flex;
 
-use super::moving;
+use super::moving::{self, Still};
 use crate::theme::ActiveLook;
 
 /// How much a button of glass lights up under the pointer.
@@ -110,7 +110,7 @@ impl RenderOnce for Springy {
         });
         press.update(cx, |press, cx| press.step(window, cx));
         let flex = press.read(cx).flex;
-        let [first, last] = moving::ends(flex.bend(), [0.5; 2]);
+        let [first, last] = moving::ends(flex.bend(), Still::Middle);
         let glass = (kind != Kind::Plain).then(|| {
             let glow = flex.glow();
             div()

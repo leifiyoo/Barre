@@ -229,7 +229,8 @@ fn paint(theme: &mut Theme, look: &Look) {
     colors.link_active = look.link;
     colors.muted = look.hover;
     colors.muted_foreground = look.ink_secondary;
-    colors.accent = look.selected;
+    // Behind the line of a menu, which is glass.
+    colors.accent = look.ink.opacity(0.08);
     colors.accent_foreground = look.ink;
     colors.popover = look.pane();
     colors.popover_foreground = look.ink;
