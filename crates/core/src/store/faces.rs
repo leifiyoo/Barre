@@ -105,7 +105,13 @@ pub(super) fn note_proof(
     id: i64,
     headers: Option<&Headers>,
 ) -> Result<bool, StoreError> {
-    let passed = headers.filter(|headers| headers.auth.dmarc == Verdict::Pass);
+    // Many senders sign their mail but publish no DMARC rule. A good signature of
+    // the sender's own domain proves as much. A failed rule always counts.
+    let passed = headers.filter(|headers| match headers.auth.dmarc {
+        Verdict::Pass => true,
+        Verdict::Unknown => headers.auth.dkim == Verdict::Pass,
+        Verdict::Fail => false,
+    });
     let address = match passed.map(|headers| headers.from.as_slice()) {
         // The list shows a longer one cut off, and it could end like another site.
         Some([only]) if only.email.trim().chars().count() <= LONGEST_ADDRESS => {
@@ -174,6 +180,14 @@ mod tests {
         assert!(!proven(Some(&headers(&[&format!("{cut}.other.example")]))));
         assert!(!proven(Some(&headers(&[]))));
         assert!(!proven(None));
+        // Without a rule of the domain, its own signature counts.
+        let signed = |dmarc| {
+            let mut headers = headers(&[&cut]);
+            (headers.auth.dmarc, headers.auth.dkim) = (dmarc, Verdict::Pass);
+            headers
+        };
+        assert!(proven(Some(&signed(Verdict::Unknown))));
+        assert!(!proven(Some(&signed(Verdict::Fail))));
     }
 
     #[test]

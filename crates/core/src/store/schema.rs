@@ -15,6 +15,7 @@ pub(super) const VERSIONS: &[&str] = &[
     PLANNED,
     FOLLOWUP,
     LOGO,
+    REPROVE,
 ];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
@@ -302,3 +303,7 @@ CREATE TABLE followup(
 
 /// The picture of a signature.
 const LOGO: &str = "ALTER TABLE account ADD COLUMN logo BLOB;";
+
+/// A signature of the sender counts now too, so the mails that had no proof are
+/// looked at again.
+const REPROVE: &str = "UPDATE message SET proven = NULL WHERE proven = 0;";
