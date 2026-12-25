@@ -183,13 +183,17 @@ fn newsletters_are_listed_and_noted_as_left() {
     assert_eq!(found[0].address, "news@example.com");
     run.engine.send(Command::Unsubscribe(found[0].id));
     assert_eq!(lists(true).len(), 1);
+    run.wait("the end of it", |event| {
+        matches!(event, Event::Left(id) if id == found[0].id).then_some(())
+    });
 }
 
 #[test]
 fn a_list_can_be_left_with_a_mail() {
     let list = "List-Unsubscribe: <mailto:leave@news.example?subject=out%207>\r\n";
     let setup = Setup::with_mail(&[from("news@example.com", list)]);
-    setup.change(|settings| settings.undo_send = crate::protocol::UndoSend::Off);
+    // The time to undo a mail does not hold this one back.
+    setup.change(|settings| settings.undo_send = crate::protocol::UndoSend::ThirtySeconds);
     let run = setup.start();
     let id = run.rows(1)[0].id;
     run.opened(id);
@@ -235,7 +239,7 @@ fn mail_of_a_blocked_sender_goes_to_spam() {
         Event::NewMail(new) => Some(new),
         _ => None,
     });
-    assert_eq!(new[0].text, "1 new message");
+    assert_eq!(new[0].text, "mail 2");
     let rows = run.rows(2);
     assert_eq!(new[0].open, Some(rows[0].id));
     assert_eq!(rows[0].subject, "mail 2");

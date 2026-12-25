@@ -1,6 +1,6 @@
 //! What the engine reported last, as plain data for the views.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -69,6 +69,8 @@ pub struct Model {
     pub settings: Settings,
     /// Senders of newsletters. `None` until they were asked for.
     pub lists: Option<Vec<MailingList>>,
+    /// Mails whose list is being left right now.
+    pub leaving: HashSet<MessageId>,
     /// What the last command did, while it can be taken back.
     pub undoable: Option<String>,
     /// The number of the last mail that was sent.
@@ -76,6 +78,8 @@ pub struct Model {
     /// The user asked for new mail, and the servers have not answered yet.
     pub refreshing: bool,
     pub offline: bool,
+    /// Folders that the server is still making, by account and name.
+    making: Vec<(AccountId, String)>,
     /// Why messages in the outbox were not sent.
     pub failures: HashMap<MessageId, String>,
     /// When messages in the outbox are to be sent.
@@ -106,6 +110,8 @@ pub struct UnlockFailed {
     pub wait: u64,
 }
 
+const LEAVING: &str = "Unsubscribing…";
+
 impl Model {
     pub fn new(engine: Arc<dyn Engine>, real: bool) -> Self {
         Self {
@@ -134,10 +140,12 @@ impl Model {
             unused: Vec::new(),
             settings: Settings::default(),
             lists: None,
+            leaving: HashSet::new(),
             undoable: None,
             tickets: 0,
             refreshing: false,
             offline: false,
+            making: Vec::new(),
             failures: HashMap::new(),
             scheduled: HashMap::new(),
             editing: None,
@@ -150,6 +158,16 @@ impl Model {
             connecting: None,
             updates: false,
             update: Update::None,
+        }
+    }
+
+    /// Says at once that it runs: a list can take a long time to answer. A
+    /// second click meanwhile does nothing.
+    pub fn leave_list(&mut self, id: MessageId) {
+        if self.leaving.insert(id) {
+            self.news = Some(LEAVING.into());
+            self.error = None;
+            self.send(Command::Unsubscribe(id));
         }
     }
 
@@ -209,6 +227,7 @@ impl Model {
                     View::Folder(id) if had(self, id) => Some(id),
                     _ => None,
                 };
+                self.folders_arrived(account, &folders);
                 self.folders.insert(account, folders);
                 if open.is_some_and(|id| !had(self, id)) {
                     self.show(View::AllInboxes);
@@ -260,6 +279,12 @@ impl Model {
             Event::Refreshed => self.refreshing = false,
             Event::Undoable { what, .. } => self.undoable = Some(what),
             Event::Lists(lists) => self.lists = Some(lists),
+            Event::Left(id) => {
+                self.leaving.remove(&id);
+                if self.news.as_deref() == Some(LEAVING) {
+                    self.news = None;
+                }
+            }
             Event::Settings(settings) => {
                 if settings.ai.is_some() {
                     self.connecting = None;
@@ -283,7 +308,11 @@ impl Model {
 
     fn notice(&mut self, notice: Notice) {
         match notice {
-            Notice::Offline => self.offline = true,
+            Notice::Offline => {
+                self.offline = true;
+                // What was asked for is lost with the connection.
+                self.making.clear();
+            }
             Notice::Online => self.offline = false,
             // The window has the mail and deals with it.
             Notice::Sent(_)
@@ -307,6 +336,8 @@ impl Model {
                 self.unlock_failed = Some(UnlockFailed { reason, wait: 0 });
             }
             Notice::Error(sentence) => {
+                // Perhaps a folder was refused. It must not wait for ever.
+                self.making.clear();
                 self.error = Some(sentence);
                 self.news = None;
             }
@@ -366,6 +397,18 @@ impl Model {
         self.send(Command::Unschedule(id));
     }
 
+    /// The trash folders whose mail the list shows.
+    pub fn trashes_in_view(&self) -> Vec<FolderId> {
+        let all = self.folders.values().flatten();
+        let trashes = all.filter(|folder| folder.role == Some(Role::Trash));
+        let shown = trashes.filter(|folder| match self.view {
+            View::AllTrash => true,
+            View::Folder(id) => folder.id == id,
+            _ => false,
+        });
+        shown.map(|folder| folder.id).collect()
+    }
+
     /// The name above the list.
     pub fn title(&self) -> String {
         match &self.view {
@@ -374,6 +417,7 @@ impl Model {
             View::AllDrafts => "Drafts".into(),
             View::AllSent => "Sent".into(),
             View::AllArchived => "Archive".into(),
+            View::AllTrash => "Trash".into(),
             View::Outbox => "Outbox".into(),
             View::Attachments => "Attachments".into(),
             View::Snoozed => "Snoozed".into(),
@@ -385,5 +429,6 @@ impl Model {
     }
 }
 
+mod making;
 #[cfg(test)]
 mod tests;

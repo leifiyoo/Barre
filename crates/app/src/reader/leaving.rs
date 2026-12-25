@@ -1,7 +1,7 @@
 //! Leaves a mailing list.
 
 use barre_core::mime::{Unsubscribe, page_link};
-use barre_core::protocol::{Command, ConfirmLinks, MessageId};
+use barre_core::protocol::{ConfirmLinks, MessageId};
 use gpui::{App, Entity, Window};
 use gpui_component::WindowExt;
 use gpui_component::menu::PopupMenuItem;
@@ -38,7 +38,7 @@ pub fn leave(
     cx: &mut App,
 ) {
     match list {
-        Unsubscribe::OneClick(_) => model.read(cx).send(Command::Unsubscribe(id)),
+        Unsubscribe::OneClick(_) => start(model, id, cx),
         Unsubscribe::Mail { to, .. } => ask(model.clone(), id, to, window, cx),
         Unsubscribe::Page(url) => {
             if let Some(link) = page_link(url) {
@@ -46,6 +46,13 @@ pub fn leave(
             }
         }
     }
+}
+
+fn start(model: &Entity<Model>, id: MessageId, cx: &mut App) {
+    model.update(cx, |model, cx| {
+        model.leave_list(id);
+        cx.notify();
+    });
 }
 
 fn ask(model: Entity<Model>, id: MessageId, to: &str, window: &mut Window, cx: &mut App) {
@@ -58,7 +65,7 @@ fn ask(model: Entity<Model>, id: MessageId, to: &str, window: &mut Window, cx: &
             .description(format!("It goes to {to} and shows them your address."))
             .ok_text("Send")
             .on_ok(move |_, _, cx| {
-                model.read(cx).send(Command::Unsubscribe(id));
+                start(&model, id, cx);
                 true
             })
     });

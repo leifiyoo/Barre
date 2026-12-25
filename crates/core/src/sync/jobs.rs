@@ -4,7 +4,7 @@ use barre_net::{MailSession, NetError, SearchFor};
 use tokio::sync::oneshot;
 use tokio::time::Instant;
 
-use super::{Mailbox, SyncError};
+use super::{Mailbox, Progress, SyncError};
 use crate::protocol::{FolderChange, MessageId};
 
 /// Something the user waits for. If the connection is lost, the sender of the
@@ -29,33 +29,37 @@ pub enum Job {
 impl<S: MailSession> Mailbox<S> {
     /// Does what is waiting, between two steps of something longer. True if all
     /// folders should be compared.
-    pub(super) fn serve_jobs(
-        &mut self,
-    ) -> Pin<Box<dyn Future<Output = Result<bool, SyncError>> + Send + '_>> {
+    pub(super) fn serve_jobs<'a>(
+        &'a mut self,
+        progress: Progress<'a>,
+    ) -> Pin<Box<dyn Future<Output = Result<bool, SyncError>> + Send + 'a>> {
         // Boxed, because a search serves others and can be served itself.
         Box::pin(async {
             let mut compare = false;
             while let Ok(job) = self.jobs.try_recv() {
-                compare |= self.serve(job).await?;
+                compare |= self.serve(job, progress).await?;
             }
             Ok(compare)
         })
     }
 
     /// Does one job. True if all folders should be compared.
-    pub async fn serve(&mut self, job: Job) -> Result<bool, SyncError> {
+    pub async fn serve(&mut self, job: Job, progress: Progress<'_>) -> Result<bool, SyncError> {
         match job {
             Job::SyncNow => Ok(true),
-            Job::Folder(change) => {
-                match self.change_folder(change).await {
-                    Ok(()) => {}
-                    Err(SyncError::Net(error @ NetError::Refused(_))) => {
-                        self.found.refused.push(error.to_string());
-                    }
-                    Err(error) => return Err(error),
+            Job::Folder(change) => match self.change_folder(change).await {
+                // Shown at once. The folders are already taken over, and whoever
+                // waits should not wait for the mail in all the others.
+                Ok(()) => {
+                    progress();
+                    Ok(false)
                 }
-                Ok(true)
-            }
+                Err(SyncError::Net(error @ NetError::Refused(_))) => {
+                    self.found.refused.push(error.to_string());
+                    Ok(true)
+                }
+                Err(error) => Err(error),
+            },
             Job::Refresh(done) => {
                 self.waiting.push(done);
                 Ok(true)
@@ -66,7 +70,7 @@ impl<S: MailSession> Mailbox<S> {
             }
             // The user looks for something else meanwhile.
             Job::Search(_, done) if done.is_closed() => Ok(false),
-            Job::Search(wanted, done) => self.search(&wanted, done).await,
+            Job::Search(wanted, done) => self.search(&wanted, done, progress).await,
             // Another message was opened meanwhile.
             Job::Fetch(_, done) if done.is_closed() => Ok(false),
             Job::Fetch(id, done) => {

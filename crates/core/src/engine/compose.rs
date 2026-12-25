@@ -8,6 +8,7 @@ use super::changes::Undo;
 use super::connect::Connect;
 use super::letter::{PartKey, finish, people_of, store, take_along};
 use super::run::Core;
+use super::unsubscribe::TICKET as UNSUBSCRIBE;
 use crate::protocol::{Account, Event, MessageId, Notice, Outgoing, Ticket};
 use crate::sync::changes::now;
 
@@ -51,15 +52,21 @@ impl Writing {
 }
 
 impl<C: Connect> Core<C> {
-    pub async fn send_mail(&mut self, ticket: Ticket, mail: Outgoing) {
+    /// True if it is in the outbox.
+    pub async fn send_mail(&mut self, ticket: Ticket, mail: Outgoing) -> bool {
         let saved = self.writing.of(mail.writing);
         let replaces = saved.and_then(|saved| saved.draft).or(mail.replaces);
         let known = saved.map(|saved| saved.parts.clone()).unwrap_or_default();
-        let delay = i64::try_from(self.settings.undo_send.delay().as_secs()).unwrap_or(0);
+        // The mail that leaves a list was asked for and has nothing to correct.
+        let delay = match ticket {
+            UNSUBSCRIBE => 0,
+            _ => i64::try_from(self.settings.undo_send.delay().as_secs()).unwrap_or(0),
+        };
         let at = mail.at;
         if at.is_some_and(|at| at <= now()) {
             let reason = "Choose a time that is still to come.".into();
-            return self.emit(Event::Notice(Notice::NotSent { ticket, reason }));
+            self.emit(Event::Notice(Notice::NotSent { ticket, reason }));
+            return false;
         }
         let due = match (at, delay) {
             (Some(at), _) => at,
@@ -119,7 +126,8 @@ impl<C: Connect> Core<C> {
                     });
                 }
                 self.wake_outboxes();
-                return self.refresh().await;
+                self.refresh().await;
+                return true;
             }
             Ok(Err(reason)) => reason,
             Err(error) => {
@@ -128,6 +136,7 @@ impl<C: Connect> Core<C> {
             }
         };
         self.emit(Event::Notice(Notice::NotSent { ticket, reason }));
+        false
     }
 
     pub async fn unschedule(&mut self, id: MessageId) {

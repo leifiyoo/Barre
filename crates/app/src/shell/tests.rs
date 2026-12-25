@@ -352,6 +352,7 @@ fn the_sidebar_shows_every_kind_of_mail(cx: &mut TestAppContext) {
         ("rail-Drafts", View::AllDrafts),
         ("rail-Sent", View::AllSent),
         ("rail-Archive", View::AllArchived),
+        ("rail-Trash", View::AllTrash),
         ("rail-Inbox", View::AllInboxes),
     ] {
         crate::reader::tests::click(name, cx);

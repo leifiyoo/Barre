@@ -146,7 +146,7 @@ impl<S: MailSession> Mailbox<S> {
             let news = self.session.headers(UidRange::List(batch.to_vec())).await?;
             self.store_headers(place, news, changed).await?;
             progress();
-            self.serve_jobs().await?;
+            self.serve_jobs(progress).await?;
             self.reopen(place).await?;
         }
         Ok(())

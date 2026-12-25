@@ -1,4 +1,4 @@
-use barre_core::protocol::{Command, Role, View};
+use barre_core::protocol::{Command, Event, Notice, Role, View};
 use gpui::{Entity, Modifiers, MouseButton, TestAppContext, VisualTestContext};
 use gpui_component::dialog::Confirm;
 
@@ -28,6 +28,53 @@ fn a_new_folder_gets_the_typed_name(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter");
     cx.run_until_parked();
     assert_eq!(names(&shell, cx).last().map(String::as_str), Some("Taxes"));
+}
+
+#[gpui::test]
+fn the_button_below_the_name_creates_the_folder(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.update(|_, cx| cx.set_reduce_motion(true));
+    cx.dispatch_action(crate::keys::ShowFolders);
+    cx.run_until_parked();
+    click("account-1", cx);
+    click("new-folder-1", cx);
+    cx.simulate_input("Taxes");
+    click("folder-name-ok", cx);
+    assert_eq!(names(&shell, cx).last().map(String::as_str), Some("Taxes"));
+}
+
+#[gpui::test]
+fn a_folder_shows_while_the_server_makes_it(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.update(|_, cx| cx.set_reduce_motion(true));
+    let account = shell.read_with(cx, |shell, cx| shell.model().read(cx).accounts[0].id);
+    let waits = |cx: &mut VisualTestContext| {
+        shell.read_with(cx, |shell, cx| {
+            shell.model().read(cx).waiting_folders(account).count()
+        })
+    };
+    let ask = |cx: &mut VisualTestContext| {
+        shell.update(cx, |shell, cx| {
+            shell.model().update(cx, |model, cx| {
+                model.make_folder(account, "Taxes".into());
+                cx.notify();
+            });
+        });
+    };
+    ask(cx);
+    assert_eq!(waits(cx), 1);
+    // The answer of the server takes its place.
+    cx.run_until_parked();
+    assert_eq!(waits(cx), 0);
+    assert!(names(&shell, cx).contains(&"Taxes".into()));
+    // A refusal does not leave it waiting.
+    ask(cx);
+    shell.update(cx, |shell, cx| {
+        shell.model().update(cx, |model, _| {
+            model.apply(Event::Notice(Notice::Error("No.".into())));
+        });
+    });
+    assert_eq!(waits(cx), 0);
 }
 
 #[gpui::test]

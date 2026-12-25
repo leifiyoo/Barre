@@ -74,6 +74,6 @@ impl World {
         self.mails.retain(|(id, mail)| {
             !(ids.contains(id) && mail.folder == folder(owner(mail.folder), Role::Trash))
         });
-        self.relocate_to(ids, "Deleted", Role::Trash);
+        self.relocate_to(ids, "Moved to trash", Role::Trash);
     }
 }

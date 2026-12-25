@@ -3,7 +3,7 @@
 use barre_net::{MailSession, NetError, SearchFor};
 use tokio::sync::oneshot;
 
-use super::{Mailbox, SyncError};
+use super::{Mailbox, Progress, SyncError};
 use crate::protocol::{MessageId, Role};
 use crate::store::FolderPlace;
 
@@ -17,6 +17,7 @@ impl<S: MailSession> Mailbox<S> {
         &mut self,
         wanted: &SearchFor,
         done: oneshot::Sender<Option<Vec<MessageId>>>,
+        progress: Progress<'_>,
     ) -> Result<bool, SyncError> {
         let account = self.account;
         let places = self
@@ -43,7 +44,7 @@ impl<S: MailSession> Mailbox<S> {
                 .vault
                 .run(move |vault| Ok(vault.store().messages_at(place.id, &uids)?));
             found.extend(here.await?);
-            compare |= self.serve_jobs().await?;
+            compare |= self.serve_jobs(progress).await?;
         }
         // Fails if nobody waits any more.
         let _ = done.send(answered.then_some(found));

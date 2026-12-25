@@ -30,6 +30,7 @@ use gpui::{
     ParentElement, Render, Role, StatefulInteractiveElement, Styled, Subscription, Task, Window,
     div, px,
 };
+use gpui_component::WindowExt as _;
 
 use gpui_component::v_flex;
 
@@ -95,7 +96,7 @@ pub struct Shell {
     _tray: Task<()>,
     _auto_lock: AutoLock,
     _events: Task<()>,
-    _subscriptions: [Subscription; 2],
+    _subscriptions: [Subscription; 3],
 }
 
 /// How long nobody touched the computer.
@@ -153,6 +154,7 @@ impl Shell {
             _events: Self::listen(&engine, window, cx),
             _subscriptions: [
                 cx.observe_window_appearance(window, |this, window, cx| this.restyle(window, cx)),
+                cx.on_focus_lost(window, Self::regain_focus),
                 cx.observe(&model, |this, _, cx| {
                     this.leave_composer(cx);
                     if this.model.read(cx).error.is_some() && this.error_timer.is_none() {
@@ -176,6 +178,15 @@ impl Shell {
             closes.unwrap_or(true)
         });
         shell
+    }
+
+    /// Actions start where the focus is. A row that had it can leave with its
+    /// panel, and then no key and no button would do anything.
+    fn regain_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // A dialog looks after its own.
+        if !window.has_active_dialog(cx) {
+            window.focus(&self.focus, cx);
+        }
     }
 
     /// The window is about to close.

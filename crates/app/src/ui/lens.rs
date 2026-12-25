@@ -119,7 +119,8 @@ impl Thumb {
             .shape([self.x.value, middle], sizes.rest, sizes.lifted)
     }
 
-    /// The plain pill, which lies below the words.
+    /// The plain pill. It lies below the words of a choice, and over the glass of a
+    /// knob, which has none.
     pub fn pill(&self, middle: f32, sizes: Sizes, color: Hsla, cx: &App) -> Div {
         // Without glass nothing takes its place while it is lifted.
         let shown = match cx.look().glass {
