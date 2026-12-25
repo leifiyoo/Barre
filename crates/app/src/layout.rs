@@ -12,6 +12,10 @@ const SIDEBAR: f32 = 208.0;
 const WITH_NAMES: f32 = 1100.0;
 /// The list beside a mail.
 const LIST: f32 = 360.0;
+/// How narrow and how wide the user can drag it.
+const LIST_RANGE: (f32, f32) = (280.0, 560.0);
+/// What the reader needs beside a dragged list.
+const LEAST_READER: f32 = 400.0;
 /// The room around the sheet that the mail lies on.
 pub const GAP: f32 = 8.0;
 /// The corners that Windows 11 draws around a window.
@@ -42,12 +46,37 @@ pub fn panes(window: &Window, cx: &App) -> Panes {
 
 /// Whether the reader has room for more than what is needed.
 pub fn reader_is_wide(window: &Window, cx: &App) -> bool {
-    reader_width(window.viewport_size().width.as_f32() / growth(cx)) >= WIDE_READER
+    let width = window.viewport_size().width.as_f32() / growth(cx);
+    reader_width(width, list_in(width, cx.look().list)) >= WIDE_READER
 }
 
 /// Beside an open mail. Without one, the list has the whole window.
-pub fn list_width(cx: &App) -> Pixels {
-    px((LIST * growth(cx)).round())
+pub fn list_width(window: &Window, cx: &App) -> Pixels {
+    let width = window.viewport_size().width.as_f32() / growth(cx);
+    px((list_in(width, cx.look().list) * growth(cx)).round())
+}
+
+/// What a saved width stands for.
+pub fn chosen_list(saved: u16) -> f32 {
+    match saved {
+        0 => LIST,
+        saved => f32::from(saved).clamp(LIST_RANGE.0, LIST_RANGE.1),
+    }
+}
+
+/// The width to save, if the divider is let go at `at` pixels of the window.
+pub fn dragged_list(at: Pixels, window: &Window, cx: &App) -> u16 {
+    let width = window.viewport_size().width.as_f32() / growth(cx);
+    let at = at.as_f32() / growth(cx) - sidebar_for(width);
+    let kept = list_in(width, at.clamp(LIST_RANGE.0, LIST_RANGE.1));
+    // It is between the bounds above, so it fits.
+    kept.round() as u16
+}
+
+/// A wide list gives way to the reader, down to the usual width.
+fn list_in(width: f32, chosen: f32) -> f32 {
+    let most = width - sidebar_for(width) - GAP - LEAST_READER;
+    chosen.min(most.max(LIST))
 }
 
 /// Whether the sidebar shows names beside its icons.
@@ -79,9 +108,9 @@ fn panes_for(width: f32) -> Panes {
     }
 }
 
-fn reader_width(width: f32) -> f32 {
+fn reader_width(width: f32, list: f32) -> f32 {
     match panes_for(width) {
-        Panes::Two => width - sidebar_for(width) - LIST - GAP,
+        Panes::Two => width - sidebar_for(width) - list - GAP,
         Panes::One => width - 2.0 * GAP,
     }
 }
@@ -98,10 +127,21 @@ mod tests {
 
     #[test]
     fn the_reader_is_wider_alone_than_beside_a_list() {
-        assert!(reader_width(1200.0) >= WIDE_READER);
-        assert!(reader_width(860.0) < WIDE_READER);
-        assert!(reader_width(760.0) < WIDE_READER);
-        assert!(reader_width(740.0) >= WIDE_READER);
-        assert!(reader_width(480.0) < WIDE_READER);
+        assert!(reader_width(1200.0, LIST) >= WIDE_READER);
+        assert!(reader_width(860.0, LIST) < WIDE_READER);
+        assert!(reader_width(760.0, LIST) < WIDE_READER);
+        assert!(reader_width(740.0, LIST) >= WIDE_READER);
+        assert!(reader_width(480.0, LIST) < WIDE_READER);
+    }
+
+    #[test]
+    fn a_dragged_list_stays_in_its_bounds() {
+        assert_eq!(chosen_list(0), LIST);
+        assert_eq!(chosen_list(100), LIST_RANGE.0);
+        assert_eq!(chosen_list(9000), LIST_RANGE.1);
+        // Room for the reader, but never less than usual.
+        assert_eq!(list_in(1600.0, 560.0), 560.0);
+        assert_eq!(list_in(1000.0, 560.0), 1000.0 - RAIL - GAP - LEAST_READER);
+        assert_eq!(list_in(760.0, 560.0), LIST);
     }
 }

@@ -24,6 +24,8 @@ pub struct Look {
     pub negative: Hsla,
     pub on: Hsla,
     pub density: Density,
+    /// The width of the list beside a mail, before the text size.
+    pub list: f32,
     /// Pixels of the screen to one of ours, if what floats is glass.
     pub glass: Option<f32>,
     /// The user's text size times that of Windows.
@@ -57,6 +59,7 @@ impl Look {
             negative: hsla(colors.negative),
             on: hsla(colors.on),
             density: settings.density,
+            list: crate::layout::chosen_list(settings.list_width),
             glass: None,
             // Beyond this the smallest window has no room for the list.
             scale: (own * system_scale).clamp(0.8, 1.6),

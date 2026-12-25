@@ -15,6 +15,9 @@ pub struct Settings {
     pub theme: ThemeChoice,
     pub text_size: TextSize,
     pub density: Density,
+    /// The width of the list beside a mail, as the user dragged it. 0 is the
+    /// usual one.
+    pub list_width: u16,
     pub reduce_motion: MotionChoice,
     /// The desktop shines through the frame of the window.
     pub glass: bool,
@@ -67,6 +70,7 @@ impl Default for Settings {
             theme: ThemeChoice::default(),
             text_size: TextSize::default(),
             density: Density::default(),
+            list_width: 0,
             reduce_motion: MotionChoice::default(),
             glass: true,
             mark_read: MarkRead::default(),

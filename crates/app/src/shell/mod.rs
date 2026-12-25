@@ -7,6 +7,7 @@ mod asks;
 mod background;
 mod broken;
 mod compose;
+mod divider;
 mod events;
 #[cfg(test)]
 mod mark_tests;
@@ -40,7 +41,7 @@ use crate::args::{Args, Screen};
 use crate::ask::Ask;
 use crate::composer::{Kind, Start};
 use crate::keys;
-use crate::layout::{GAP, Panes, list_width, panes, sheet_round, sidebar_width};
+use crate::layout::{GAP, Panes, panes, sheet_round, sidebar_width};
 use crate::list::ListPane;
 use crate::lock::{AutoLock, LockScreen};
 use crate::model::Model;
@@ -69,6 +70,8 @@ pub struct Shell {
     /// Covers everything while the app is locked.
     lock: Option<Entity<LockScreen>>,
     writing: Option<Writing>,
+    /// Where the divider is while it is dragged.
+    list_drag: Option<u16>,
     /// An answer to a message whose content is still on its way.
     answer_later: Option<(MessageId, Kind)>,
     /// The mail that undo brings back.
@@ -138,6 +141,7 @@ impl Shell {
             page: Page::Mail,
             lock: None,
             writing: None,
+            list_drag: None,
             answer_later: None,
             undo_start: None,
             sending: Vec::new(),
@@ -228,7 +232,7 @@ impl Shell {
         let (list, reader) = match alone {
             true => (all - side - px(GAP), all),
             false => {
-                let beside = list_width(cx);
+                let beside = self.list_width(window, cx);
                 let list = motion::between(all - side - px(GAP), beside, part);
                 (list, all - side - beside)
             }
@@ -241,7 +245,7 @@ impl Shell {
         let covered = alone && part >= 1.0;
         let undo = self.undo_pill(window, cx);
         let rail = (!covered).then(|| self.rail(window, cx));
-        div()
+        let row = div()
             .size_full()
             .relative()
             .overflow_hidden()
@@ -278,9 +282,10 @@ impl Shell {
                     })
                     .child(sheet(cx).child(shown)),
             )
+            .children((!alone && part >= 1.0).then(|| self.divider(side + list, cx)))
             .children(self.folder_panel(window, cx))
-            .children(undo)
-            .into_any_element()
+            .children(undo);
+        self.follow_divider(row, cx).into_any_element()
     }
 
     pub(super) fn rail(

@@ -233,5 +233,8 @@ fn a_filter_starts_with_the_sender_of_a_mail(cx: &mut TestAppContext) {
         page.read(cx).filters_form()
     });
     let form = form.expect("the form");
-    assert_eq!(form.read_with(cx, |form, cx| form.sender(cx)), "shop@example.com");
+    assert_eq!(
+        form.read_with(cx, |form, cx| form.sender(cx)),
+        "shop@example.com"
+    );
 }

@@ -41,6 +41,8 @@ boxes and lines.
 
 - Hero: the open message. While none is open, the list lies on the sheet and has the
   whole window: sender, subject with the beginning of the mail, and date in one line.
+- The line between list and open mail can be dragged, from 280 to 560 px. The reader
+  keeps 400. A double click goes back to 360.
 - The sidebar has inbox, pinned, drafts, sent, archive and trash, at the
   bottom search and settings. The folder of one account that is chosen from the title marks the
   place of its kind. Deleted mail goes to the trash and the pill says so. From 1100 px on it shows names and is 208 wide, below

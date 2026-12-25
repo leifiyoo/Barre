@@ -127,6 +127,7 @@ pub fn load(
     settings.theme = theirs.theme;
     settings.text_size = theirs.text_size;
     settings.density = theirs.density;
+    settings.list_width = theirs.list_width;
     settings.reduce_motion = theirs.reduce_motion;
     settings.glass = theirs.glass;
     settings.mark_read = theirs.mark_read;
