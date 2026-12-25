@@ -1,5 +1,9 @@
 //! Turns the marks that the composer writes into HTML: `**bold**`, `*italic*`,
-//! `- item` and `[text](https://...)`.
+//! `- item`, `• item` and `[text](https://...)`.
+
+mod shown;
+
+pub use shown::{Look, shown};
 
 /// Stands above the text of a mail that is passed on.
 pub const FORWARDED: &str = "Forwarded message";
@@ -21,7 +25,7 @@ pub fn to_html(text: &str) -> Option<String> {
             false => quote(line),
         };
         let own = !foreign && level == 0;
-        let item = own.then(|| line.strip_prefix("- ")).flatten();
+        let item = own.then(|| item(line)).flatten();
         if list && item.is_none() {
             html.push_str("</ul>");
             list = false;
@@ -63,6 +67,11 @@ pub fn to_html(text: &str) -> Option<String> {
     }
     html.push_str(&"</blockquote>".repeat(depth));
     marked.then_some(html)
+}
+
+/// The text of a list item.
+fn item(line: &str) -> Option<&str> {
+    line.strip_prefix("• ").or_else(|| line.strip_prefix("- "))
 }
 
 /// How deep a line is quoted, and what is left of it.
@@ -172,6 +181,7 @@ mod tests {
 
     #[test]
     fn marks_become_html() {
+        assert_eq!(html("• one\n- two"), "<ul><li>one</li><li>two</li></ul>");
         assert_eq!(
             html("**Ten** or *ten **thirty** now*?"),
             "<div><strong>Ten</strong> or <em>ten <strong>thirty</strong> now</em>?</div>"
