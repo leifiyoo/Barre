@@ -16,6 +16,7 @@ use super::head_text::{WHOLE, details, everyone, selectable};
 use super::leaving::leave_list;
 use super::menu::{Thing, mail_from};
 use super::muting::mute_item;
+use crate::composer::same;
 use crate::keys;
 use crate::layout::{BAR, Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
@@ -144,6 +145,12 @@ impl ReaderPane {
             all.iter().any(|one| one.eq_ignore_ascii_case(sender))
         });
         let kept = !self.shows_file(cx);
+        let own = model.own_addresses();
+        let from = &opened.message.headers.from;
+        let sent = !opened.draft
+            && from
+                .iter()
+                .any(|one| own.iter().any(|mine| same(mine, one)));
         let as_text = model.as_text;
         let designed = !matches!(model.design, Design::None);
         let spam = model.in_spam();
@@ -173,6 +180,12 @@ impl ReaderPane {
                         menu_item("Print or save as PDF…", Some(IconName::File))
                             .action(Box::new(keys::Print)),
                     );
+                if sent && kept {
+                    menu = menu.item(
+                        menu_item("Edit as new mail", Some(IconName::Write))
+                            .action(Box::new(keys::WriteAgain)),
+                    );
+                }
                 if let Some(id) = open.filter(|_| kept) {
                     let this = this.clone();
                     menu = menu.item(menu_item("Save as file…", Some(IconName::File)).on_click(

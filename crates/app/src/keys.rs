@@ -9,6 +9,7 @@ actions!(
         Reply,
         ReplyAll,
         Forward,
+        WriteAgain,
         Print,
         Archive,
         Delete,

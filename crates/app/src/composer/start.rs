@@ -11,6 +11,8 @@ pub enum Kind {
     Forward,
     /// Goes on with a saved draft.
     Edit,
+    /// A new mail that starts as a copy of a sent one.
+    Again,
 }
 
 /// The user's own addresses.
@@ -73,7 +75,10 @@ pub fn start(kind: Kind, id: MessageId, opened: &Opened, me: &Me, date: &str) ->
                 remind: None,
             };
         }
-        Kind::Edit => {
+        Kind::Edit | Kind::Again => {
+            // A copy is a mail of its own: the sent one stays, and nobody
+            // answers anything.
+            let edit = kind == Kind::Edit;
             // It was the user who chose this one. If it is gone, nobody else can.
             let from = |own: &&Address| headers.from.iter().any(|one| same(own, one));
             draft.from = me.all.iter().find(from).cloned().unwrap_or_default();
@@ -81,13 +86,15 @@ pub fn start(kind: Kind, id: MessageId, opened: &Opened, me: &Me, date: &str) ->
             draft.cc = headers.cc.clone();
             draft.bcc = headers.bcc.clone();
             draft.subject = headers.subject.clone();
-            draft.in_reply_to = headers.in_reply_to.clone();
-            draft.references = headers.references.clone();
+            if edit {
+                draft.in_reply_to = headers.in_reply_to.clone();
+                draft.references = headers.references.clone();
+            }
             draft.text = text.clone();
             return Outgoing {
                 draft,
                 parts,
-                replaces: Some(id),
+                replaces: edit.then_some(id),
                 writing: None,
                 at: None,
                 remind: None,

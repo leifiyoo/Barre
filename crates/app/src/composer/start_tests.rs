@@ -156,3 +156,17 @@ fn forwarding_and_editing_keep_the_files() {
     assert_eq!(mail.replaces, Some(MessageId(7)));
     assert_eq!(mail.draft.text, "One\n\n> Two");
 }
+
+#[test]
+fn a_copy_of_a_sent_mail_is_a_mail_of_its_own() {
+    let mut sent = opened();
+    sent.message.headers.from = vec![person("me@me.com")];
+    sent.message.headers.in_reply_to = Some("<before@x>".into());
+    let mail = begin(Kind::Again, &sent);
+    assert_eq!(mail.draft.from, person("me@me.com"));
+    assert_eq!(mail.draft.to, sent.message.headers.to);
+    assert_eq!(mail.draft.subject, sent.message.headers.subject);
+    assert_eq!(mail.draft.text, sent.message.text);
+    assert_eq!(mail.draft.in_reply_to, None);
+    assert_eq!(mail.replaces, None);
+}

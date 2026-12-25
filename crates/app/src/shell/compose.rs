@@ -257,7 +257,7 @@ impl Shell {
         };
         let mut mail = start(kind, id, &opened, &me, &date);
         let original = match kind {
-            Kind::Edit => String::new(),
+            Kind::Edit | Kind::Again => String::new(),
             // Its text can hold more than its picture shows. Nobody may send that
             // without seeing it.
             _ if !matches!(model.design, Design::None) => String::new(),
@@ -266,7 +266,8 @@ impl Shell {
         let signature = model
             .account_of(&mail.draft.from.email)
             .map(Account::signature_text)
-            .filter(|signature| !signature.is_empty() && kind != Kind::Edit);
+            // A copy has the signature of back then in its text.
+            .filter(|signature| !signature.is_empty() && !matches!(kind, Kind::Edit | Kind::Again));
         if let Some(signature) = signature {
             mail.draft.text = format!("\n\n{signature}{}", mail.draft.text);
         }

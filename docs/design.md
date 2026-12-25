@@ -81,6 +81,8 @@ boxes and lines.
 - "Replies go to …, not to the sender." shows above the body if an answer would go to
   another domain. Lists and newsletters are left out.
 - "Save as file…" in the menu writes the mail as an `.eml` file.
+- "Edit as new mail" in the menu of a sent mail starts a copy with the same
+  recipients, text and files.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
   reply. Everything else is in the menu, also reply all and forward. A pin shows there only if it is set.
   A struck bell shows there only for a muted conversation and turns it on again.
@@ -303,7 +305,7 @@ Windows" starts it without a window.
 
 `Ctrl K`. One field, results below: mail, people, folders, links of the open
 message, actions such as "Newsletters". 560 wide, centered, no tabs. Folders show once something is
-typed.
+typed, and "Move to …" for the open or marked mail.
 
 ## Lock screen
 

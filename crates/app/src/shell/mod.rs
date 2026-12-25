@@ -394,6 +394,9 @@ impl Render for Shell {
             .on_action(cx.listener(|this, _: &keys::ReplyAll, window, cx| {
                 this.answer(Kind::ReplyAll, window, cx);
             }))
+            .on_action(cx.listener(|this, _: &keys::WriteAgain, window, cx| {
+                this.answer(Kind::Again, window, cx);
+            }))
             .on_action(cx.listener(|this, _: &keys::Forward, window, cx| {
                 this.answer(Kind::Forward, window, cx);
             }))
