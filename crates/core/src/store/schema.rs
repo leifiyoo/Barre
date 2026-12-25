@@ -1,6 +1,6 @@
 /// One entry for each version of the database. Released entries never change:
 /// a later version adds a new one at the end.
-pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER, WRITING, RECIPIENTS, FACES];
+pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER, WRITING, RECIPIENTS, FACES, SNOOZE];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
 /// named by it, so an old file could otherwise turn up under a new message.
@@ -220,5 +220,14 @@ CREATE TABLE face(
     picture BLOB,
     -- When it was asked for.
     asked INTEGER NOT NULL
+);
+";
+
+/// Mail that the user put away. `woke` is when it came back, and sorts the inbox.
+const SNOOZE: &str = "
+CREATE TABLE snooze(
+    message INTEGER PRIMARY KEY REFERENCES message ON DELETE CASCADE,
+    due INTEGER NOT NULL,
+    woke INTEGER
 );
 ";

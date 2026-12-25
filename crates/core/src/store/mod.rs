@@ -23,6 +23,7 @@ mod rows;
 mod schema;
 mod search;
 mod settings;
+mod snooze;
 #[cfg(test)]
 pub(crate) mod tests;
 mod threads;

@@ -169,6 +169,7 @@ pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
         count: 1,
         others: Vec::new(),
         opens: id,
+        wakes: None,
     }
 }
 

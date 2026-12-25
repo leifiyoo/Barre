@@ -93,6 +93,8 @@ pub enum View {
     AllSent,
     AllArchived,
     Outbox,
+    /// Inbox mail that was put away until later.
+    Snoozed,
     Folder(FolderId),
     Search(String),
 }
@@ -127,6 +129,8 @@ pub struct Row {
     pub others: Vec<MessageId>,
     /// What to open: the first unread message, or else the newest.
     pub opens: MessageId,
+    /// When a snoozed message comes back.
+    pub wakes: Option<i64>,
 }
 
 #[derive(Clone)]

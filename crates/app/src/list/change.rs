@@ -178,6 +178,7 @@ mod tests {
             count: 1,
             others: Vec::new(),
             opens: MessageId(*id),
+            wakes: None,
         };
         ids.iter().map(row).collect()
     }
