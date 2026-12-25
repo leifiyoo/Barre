@@ -163,6 +163,7 @@ impl<C: Connect> Core<C> {
             && settings.sender_pictures != SenderPictures::All;
         let load = self.settings.sender_pictures != settings.sender_pictures
             && settings.sender_pictures == SenderPictures::All;
+        self.connect.use_own_client(&settings.microsoft_client_id);
         self.settings = settings;
         if forget {
             self.forget_faces().await;

@@ -389,3 +389,23 @@ fn signing_out_tells_the_service() {
         setup.store().accounts().unwrap().is_empty()
     });
 }
+
+#[test]
+fn the_own_client_is_passed_on_before_it_is_used() {
+    let setup = Setup::empty(0);
+    let run = setup.start();
+    let settings = Settings {
+        microsoft_client_id: "0a1b2c3d-0000-1111-2222-333344445555".into(),
+        ..Settings::default()
+    };
+    run.engine
+        .send(Command::SetSettings(Box::new(settings.clone())));
+    run.wait("the settings", |event| match event {
+        Event::Settings(now) if *now == settings => Some(()),
+        _ => None,
+    });
+    assert_eq!(
+        *setup.to.own_client.lock().unwrap(),
+        settings.microsoft_client_id
+    );
+}

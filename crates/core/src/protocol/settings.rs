@@ -56,6 +56,9 @@ pub struct Settings {
     pub ai: Option<Ai>,
     /// `None` until the user was asked.
     pub check_updates: Option<bool>,
+    /// The app that the user registered at Microsoft, or empty. It is not a
+    /// secret.
+    pub microsoft_client_id: String,
 }
 
 impl Default for Settings {
@@ -89,6 +92,7 @@ impl Default for Settings {
             snippets: Vec::new(),
             ai: None,
             check_updates: None,
+            microsoft_client_id: String::new(),
         }
     }
 }

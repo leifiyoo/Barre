@@ -17,6 +17,8 @@ use super::*;
 #[derive(Clone)]
 pub struct ToFake {
     pub fake: Fake,
+    /// The client that the user registered, as the engine passed it on.
+    pub own_client: Arc<Mutex<String>>,
     /// What a sign-in is answered with instead.
     pub refuse: Arc<Mutex<Option<NetError>>>,
     /// Certificates that were accepted.
@@ -48,6 +50,7 @@ impl ToFake {
             fake.deliver("INBOX", raw(n));
         }
         Self {
+            own_client: Arc::default(),
             fake,
             refuse: Arc::default(),
             pins: Arc::default(),
@@ -283,6 +286,10 @@ impl Connect for ToFake {
         self.visit("autoconfig.thunderbird.net");
         self.asked.lock().unwrap().push(domain);
         self.found.lock().unwrap().clone()
+    }
+
+    fn use_own_client(&self, id: &str) {
+        id.clone_into(&mut self.own_client.lock().unwrap());
     }
 
     async fn authorize(

@@ -1,3 +1,5 @@
+use std::sync::{Arc, RwLock};
+
 use barre_net::{
     Ai, AiAccess, AiConnection, AiError, AiProvider, ChatGptApp, Discovered, ImapSession, Login,
     MailSession, NetError, OAuthError, OAuthProvider, Question, Security, SendError, Server,
@@ -40,6 +42,9 @@ pub(super) trait Connect: Clone + Send + Sync + 'static {
 
     /// Asks the internet for the mail servers of a domain.
     fn discover(&self, domain: String) -> impl Future<Output = Option<Discovered>> + Send;
+
+    /// The app that the user registered at Microsoft, for the sign-ins to come.
+    fn use_own_client(&self, id: &str);
 
     /// Signs in with the browser. `open` gets the address of the page.
     fn authorize(
@@ -97,6 +102,15 @@ pub(super) trait Connect: Clone + Send + Sync + 'static {
 pub(super) struct OverTls {
     strangers: Strangers,
     ai: Ai,
+    /// Shared, so that the accounts that run already learn a new one.
+    own_client: Arc<RwLock<String>>,
+}
+
+impl OverTls {
+    fn oauth(&self, service: Service) -> Result<OAuthProvider, OAuthError> {
+        let own = self.own_client.read().map(|own| own.clone());
+        OAuthProvider::with_own(service, &own.unwrap_or_default()).ok_or(OAuthError::NotOffered)
+    }
 }
 
 impl Connect for OverTls {
@@ -127,23 +141,29 @@ impl Connect for OverTls {
         tokio::task::spawn_blocking(asked).await.ok().flatten()
     }
 
+    fn use_own_client(&self, id: &str) {
+        if let Ok(mut own) = self.own_client.write() {
+            id.clone_into(&mut own);
+        }
+    }
+
     async fn authorize(
         &self,
         service: Service,
         address: String,
         open: impl FnOnce(String) + Send,
     ) -> Result<Tokens, OAuthError> {
-        let provider = OAuthProvider::of(service).ok_or(OAuthError::NotOffered)?;
+        let provider = self.oauth(service)?;
         barre_net::authorize(&provider, &address, open).await
     }
 
     async fn refresh(&self, service: Service, refresh: SecretString) -> Result<Tokens, OAuthError> {
-        let provider = OAuthProvider::of(service).ok_or(OAuthError::NotOffered)?;
+        let provider = self.oauth(service)?;
         barre_net::refresh(&provider, &refresh).await
     }
 
     async fn revoke(&self, service: Service, refresh: SecretString) -> Result<(), OAuthError> {
-        let provider = OAuthProvider::of(service).ok_or(OAuthError::NotOffered)?;
+        let provider = self.oauth(service)?;
         barre_net::revoke(&provider, &refresh).await
     }
 

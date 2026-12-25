@@ -157,6 +157,8 @@ impl<C: Connect> Core<C> {
             key,
             taken_out,
         } = opened;
+        // Before an account starts and asks for a token.
+        connect.use_own_client(&settings.microsoft_client_id);
         Self {
             vault,
             views,

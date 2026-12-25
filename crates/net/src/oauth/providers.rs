@@ -42,17 +42,26 @@ pub struct OAuthProvider {
 
 impl OAuthProvider {
     /// `None` if this build has no client for the service. See
-    /// `docs/google-login.md`.
+    /// `docs/providers/`.
     pub fn of(service: Service) -> Option<Self> {
+        Self::with_own(service, "")
+    }
+
+    /// `own` is the client that the user registered at Microsoft, or empty. It
+    /// goes before the one of the build.
+    pub fn with_own(service: Service, own: &str) -> Option<Self> {
         let set = |value: Option<&'static str>| value.filter(|value| !value.is_empty());
         match service {
             Service::Google => Some(Self::google(
                 set(option_env!("BARRE_GOOGLE_CLIENT_ID"))?,
                 set(option_env!("BARRE_GOOGLE_CLIENT_SECRET")),
             )),
-            Service::Microsoft => Some(Self::microsoft(set(option_env!(
-                "BARRE_MICROSOFT_CLIENT_ID"
-            ))?)),
+            Service::Microsoft => {
+                let built = set(option_env!("BARRE_MICROSOFT_CLIENT_ID"));
+                Some(Self::microsoft(
+                    Some(own).filter(|own| !own.is_empty()).or(built)?,
+                ))
+            }
         }
     }
 

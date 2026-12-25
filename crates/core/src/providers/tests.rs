@@ -156,3 +156,16 @@ fn a_refused_password_names_what_is_missing() {
             .contains("Check it.")
     );
 }
+
+#[test]
+fn a_client_id_has_one_shape() {
+    assert!(is_client_id("0a1B2c3d-0000-1111-2222-333344445555"));
+    for wrong in [
+        "",
+        "secret",
+        "0a1b2c3d000011112222333344445555",
+        "0a1b2c3d-0000-1111-2222-33334444555g",
+    ] {
+        assert!(!is_client_id(wrong), "{wrong}");
+    }
+}

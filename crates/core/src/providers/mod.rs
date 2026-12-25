@@ -24,8 +24,18 @@ pub enum Provider {
 
 /// Why there is no field for a password of Outlook or Microsoft 365. An app
 /// password does not help: Microsoft takes OAuth only.
-pub const NO_PASSWORDS_AT_MICROSOFT: &str = "Outlook does not work with Barre yet. Microsoft \
-    takes no passwords from mail apps, not even app passwords.";
+pub const NO_PASSWORDS_AT_MICROSOFT: &str = "Microsoft takes no passwords from mail apps, \
+    not even app passwords. Sign in with Microsoft instead.";
+
+/// Whether this can be the ID of an app at Microsoft: 32 hex digits in five
+/// groups.
+pub fn is_client_id(text: &str) -> bool {
+    let groups: Vec<_> = text.split('-').collect();
+    groups.iter().map(|group| group.len()).eq([8, 4, 4, 4, 12])
+        && groups
+            .iter()
+            .all(|group| group.bytes().all(|byte| byte.is_ascii_hexdigit()))
+}
 
 /// Port 993 or 465, or 587 where the provider has no other.
 const IMAP: u16 = 993;
