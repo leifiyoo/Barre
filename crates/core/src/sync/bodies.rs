@@ -4,6 +4,7 @@ use barre_mime::{Message, ParseOptions};
 use barre_net::{MailSession, NetError};
 
 use super::{Mailbox, SyncError, Vault};
+use crate::notify::MOST as MOST_TOLD;
 use crate::protocol::{KeepOffline, MessageId};
 use crate::providers::trusted_authserv;
 use crate::sandbox::WorkerError;
@@ -20,6 +21,9 @@ pub(super) const PART: u32 = 1024 * 1024;
 const AHEAD: usize = 100;
 /// After so many refusals in a row it is not about the messages.
 const MOST_REFUSED: usize = 3;
+/// A larger new mail is announced without the start of its text, so that the
+/// notification does not wait for it.
+const QUICK: u32 = 5 * PART;
 
 /// The download of the messages that should be here offline.
 #[derive(Default)]
@@ -88,6 +92,27 @@ impl<S: MailSession> Mailbox<S> {
         }
         self.background.refused = 0;
         Ok(true)
+    }
+
+    /// Fetches new mail before it is announced, so that the notification can say
+    /// how it starts. With more than a notification each, none of them does.
+    pub async fn read_ahead(&mut self, new: &[MessageId]) -> Result<(), SyncError> {
+        if new.len() > MOST_TOLD {
+            return Ok(());
+        }
+        for &id in new {
+            let from = self.vault.run(move |vault| {
+                let store = vault.store();
+                Ok(match store.body_state(id)? {
+                    BodyState::Missing => store.location(id)?,
+                    _ => None,
+                })
+            });
+            if let Some(from) = from.await?.filter(|from| from.size <= QUICK) {
+                self.fetch_body(&from).await?;
+            }
+        }
+        Ok(())
     }
 
     async fn next_body(&mut self, since: i64) -> Result<Option<Location>, SyncError> {

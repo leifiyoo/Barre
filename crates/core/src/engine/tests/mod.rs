@@ -231,8 +231,9 @@ fn new_mail_arrives_without_asking() {
         Event::NewMail(new) => Some(new),
         _ => None,
     });
-    // What it is about stays hidden unless the user wants it.
-    assert_eq!((new.len(), new[0].text.as_str()), (1, "1 new message"));
+    // It is read before it is announced, so the start of its text is there.
+    assert_eq!((new.len(), new[0].text.as_str()), (1, "mail 2"));
+    assert_eq!(new[0].detail, "Text of 2");
     let rows = run.rows(2);
     assert_eq!(
         (new[0].open, rows[0].subject.as_str()),

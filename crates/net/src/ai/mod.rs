@@ -184,6 +184,10 @@ impl Ai {
         };
         answer.map_err(|error| match error {
             AiError::Key if access.provider.signs_in() => AiError::SignIn,
+            // A plan has no other reason to be asked too much.
+            AiError::Plan(None) | AiError::TooMany if access.provider == AiProvider::ChatGpt => {
+                AiError::ChatGptLimit
+            }
             error => error,
         })
     }
@@ -218,10 +222,12 @@ fn bearer(token: &SecretString) -> Result<String, AiError> {
 fn read(answer: Result<Response<Body>, Error>) -> Result<Vec<u8>, AiError> {
     let mut answer = answer.map_err(|_| AiError::Unreachable)?;
     let status = answer.status().as_u16();
+    let wait = answer.headers().get("retry-after");
+    let wait = wait.and_then(|wait| wait.to_str().ok()?.trim().parse().ok());
     let body = answer.body_mut().with_config().limit(LARGEST);
     let body = body.read_to_vec();
     if status != 200 {
-        return Err(error::refusal(status, &body.unwrap_or_default()));
+        return Err(error::refusal(status, wait, &body.unwrap_or_default()));
     }
     body.map_err(|error| match error {
         Error::BodyExceedsLimit(_) => AiError::Unclear,

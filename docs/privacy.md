@@ -7,6 +7,9 @@ passwords, no usage data.
 - It is stored encrypted on your computer. "Delete all data" removes it.
 - An attachment that you open is copied unencrypted into Barre's folder for the
   other program. Barre deletes the copy when it locks or ends.
+- A notification of new mail shows the sender, the subject and how the mail starts.
+  Windows may show it on its lock screen. You can turn this off under Notifications.
+  Barre takes notifications back when it locks or ends.
 - Spelling is checked by Windows on your computer. A word that you add with
   "Learn Spelling" goes into the dictionary of Windows, which is not encrypted.
 - Images in a mail lie on the sender's server. Loading them shows the sender your

@@ -106,7 +106,7 @@ pub const MAIL: &[Row] = &[
 ];
 
 pub const NOTIFICATIONS: &[Row] = &[
-    switch!("Show sender and subject", show_content),
+    switch!("Show sender, subject and text", notification_details),
     switch!("Sound", sound),
     switch!(
         "Keep running when closed",
@@ -223,7 +223,7 @@ mod tests {
         assert_eq!(shown("Ask before opening links"), "Risky only");
         assert_eq!(shown("Undo send"), "10 seconds");
         assert_eq!(shown("Lock after"), "5 minutes");
-        assert_eq!(shown("Show sender and subject"), "Off");
+        assert_eq!(shown("Show sender, subject and text"), "On");
         assert_eq!(shown("Keep running when closed"), "On");
         assert_eq!(shown("Start with Windows"), "Off");
     }

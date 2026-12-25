@@ -196,7 +196,7 @@ impl<S: MailSession> Mailbox<S> {
             .find(|place| place.role == Some(Role::Inbox))
             .cloned();
         for place in places {
-            self.serve_jobs().await?;
+            self.serve_jobs(progress).await?;
             // The user asked while the other folders were compared.
             if place.role != Some(Role::Inbox)
                 && !self.waiting.is_empty()

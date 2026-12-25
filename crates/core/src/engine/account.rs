@@ -10,6 +10,7 @@ use tokio::sync::Notify;
 use tokio::time::{Instant, sleep, sleep_until};
 
 use super::connect::{Connect, changed_certificate};
+use super::hand_over::Open;
 use super::report::Report;
 use super::tokens::SignIn;
 use crate::log;
@@ -123,7 +124,7 @@ impl<C: Connect> Runner<C> {
         }
     }
 
-    fn report(&self, report: Report) {
+    pub(super) fn report(&self, report: Report) {
         // Fails only when the engine is going away.
         let _ = self.reports.try_send(report);
     }
@@ -177,10 +178,11 @@ impl<C: Connect> Runner<C> {
             announce: self.is_synced().await?,
             runner: self,
             mailbox,
+            untold: Vec::new(),
         };
         let progress = || self.report(Report::Changed);
         let changes = open.mailbox.sync_all(&progress).await?;
-        open.tell(&changes);
+        open.hand_over(changes).await?;
         open.announce = true;
         let arrived = Notify::new();
         tokio::try_join!(self.serve(&mut open, &arrived), self.listen(&arrived))?;
@@ -208,33 +210,33 @@ impl<C: Connect> Runner<C> {
             tokio::select! {
                 biased;
                 job = self.jobs.recv() => match job {
-                    Ok(job) => pass |= open.mailbox.serve(job).await?,
+                    Ok(job) => pass |= open.mailbox.serve(job, &progress).await?,
                     Err(_) => return Ok(()),
                 },
                 () = sleep_until(push_at.unwrap_or(next_pass)), if push_at.is_some() => {
                     let changes = open.mailbox.push(&progress).await?;
-                    open.tell(&changes);
+                    open.hand_over(changes).await?;
                 }
                 () = arrived.notified() => {
                     let changes = open.mailbox.sync_inbox(&progress).await?;
-                    open.tell(&changes);
                     next_look = Instant::now() + LOOK;
                     more = true;
+                    open.hand_over(changes).await?;
                 }
                 () = sleep_until(next_look) => {
                     let changes = open.mailbox.sync_inbox(&progress).await?;
                     // Mostly there is nothing, and then nothing is drawn again.
                     if changes != Changes::default() {
-                        open.tell(&changes);
                         more = true;
+                        open.hand_over(changes).await?;
                     }
                     next_look = Instant::now() + LOOK;
                 }
                 () = sleep_until(next_glance) => {
                     let changes = open.mailbox.glance_inbox(&progress).await?;
                     if changes != Changes::default() {
-                        open.tell(&changes);
                         more = true;
+                        open.hand_over(changes).await?;
                     }
                     next_glance = Instant::now() + GLANCE;
                 }
@@ -250,42 +252,11 @@ impl<C: Connect> Runner<C> {
             }
             if pass {
                 let changes = open.mailbox.sync_all(&progress).await?;
-                open.tell(&changes);
                 next_pass = Instant::now() + FULL_PASS;
                 next_look = Instant::now() + LOOK;
                 more = true;
+                open.hand_over(changes).await?;
             }
-        }
-    }
-}
-
-/// A connection that works. When it ends, for whatever reason, the user still
-/// hears what it found.
-struct Open<'a, C: Connect> {
-    runner: &'a Runner<C>,
-    mailbox: Mailbox<C::Session>,
-    announce: bool,
-}
-
-impl<C: Connect> Open<'_, C> {
-    fn tell(&self, changes: &Changes) {
-        if self.announce && !changes.new.is_empty() {
-            let (id, count) = (self.runner.id.0, changes.new.len());
-            log::note(&format!("account {id}: {count} new in the inbox"));
-            self.runner.report(Report::New(changes.new.clone()));
-        }
-        for reason in &changes.refused {
-            self.runner.report(Report::Refused(reason.clone()));
-        }
-        self.runner.report(Report::Changed);
-    }
-}
-
-impl<C: Connect> Drop for Open<'_, C> {
-    fn drop(&mut self) {
-        let rest = self.mailbox.take_found();
-        if rest != Changes::default() {
-            self.tell(&rest);
         }
     }
 }

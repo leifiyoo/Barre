@@ -42,7 +42,11 @@ impl Store {
                     .flatten();
                 role == Some(to_json(&Role::Drafts)?)
             }
-            View::AllInboxes | View::AllSent | View::AllArchived | View::Snoozed => false,
+            View::AllInboxes
+            | View::AllSent
+            | View::AllArchived
+            | View::AllTrash
+            | View::Snoozed => false,
             View::AllDrafts | View::Flagged | View::Outbox | View::Search(_) => true,
             View::Attachments => true,
         };
@@ -166,6 +170,7 @@ impl Store {
             }
             View::AllDrafts => by_role(Role::Drafts)?,
             View::AllSent => by_role(Role::Sent)?,
+            View::AllTrash => by_role(Role::Trash)?,
             // Gmail has no archive. There it is all mail without the other folders.
             View::AllArchived => (
                 format!(
