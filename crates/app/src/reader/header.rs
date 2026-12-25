@@ -16,6 +16,7 @@ use crate::keys;
 use crate::layout::{BAR, Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
 use crate::model::Design;
+use crate::moving;
 use crate::snooze;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{
@@ -141,6 +142,7 @@ impl ReaderPane {
         let kept = !self.shows_file(cx);
         let as_text = model.as_text;
         let designed = !matches!(model.design, Design::None);
+        let spam = model.in_spam();
         let model = self.model.clone();
         dropdown(
             "more",
@@ -213,7 +215,14 @@ impl ReaderPane {
                         )
                     })
                     .item(mute_item(&model, muted))
-                    .item(menu_item("Spam", Some(IconName::Spam)).action(Box::new(keys::Spam)));
+                    .item(
+                        match spam {
+                            true => menu_item("Not spam", Some(IconName::Tray)),
+                            false => menu_item("Spam", Some(IconName::Spam)),
+                        }
+                        .action(Box::new(keys::Spam)),
+                    );
+                menu = moving::menu_items(menu, &model, window, cx);
                 menu = snooze::menu_items(menu, &model, window, cx).separator();
                 if let (Some(id), Some(list)) = (open, &list) {
                     menu = menu.item(leave_list(&model, id, list));

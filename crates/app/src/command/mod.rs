@@ -199,9 +199,14 @@ impl CommandSearch {
         let actions = ACTIONS
             .iter()
             .filter(|(.., needs_open, _)| open || !needs_open);
+        // In a spam folder the same key brings mail back.
+        let spam = model.in_spam();
         let actions = actions.map(|(name, shortcut, icon, _, action)| Found {
             icon: *icon,
-            text: (*name).into(),
+            text: match spam && *name == "Move to spam" {
+                true => "Not spam".into(),
+                false => (*name).into(),
+            },
             more: (*shortcut).into(),
             target: Target::Action(*action),
         });

@@ -128,6 +128,9 @@ impl Model {
     /// Only one message of a conversation is spam. Anyone can write a mail that
     /// joins one, and it must not take the others with it.
     pub fn spam_targets(&mut self) {
+        if self.in_spam() {
+            return self.not_spam();
+        }
         let ids = self.single(&self.targets());
         self.leave_with(ids, Command::Spam);
     }

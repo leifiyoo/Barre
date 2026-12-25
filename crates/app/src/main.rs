@@ -16,6 +16,7 @@ mod list;
 mod lock;
 mod model;
 mod motion;
+mod moving;
 mod places;
 mod reader;
 mod removal;

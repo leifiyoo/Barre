@@ -7,6 +7,7 @@ use gpui_component::menu::PopupMenu;
 use crate::keys;
 use crate::layout::{Panes, panes};
 use crate::model::Model;
+use crate::moving;
 use crate::snooze;
 use crate::theme::IconName;
 use crate::ui::menu_item;
@@ -71,6 +72,10 @@ pub(super) fn row_menu(
             true => "Unpin",
             false => "Pin",
         };
+        let spam = match model.read(cx).in_spam() {
+            true => menu_item("Not spam", Some(IconName::Tray)),
+            false => menu_item("Spam", Some(IconName::Spam)),
+        };
         let mute = {
             let model = model.clone();
             let name = match muted {
@@ -103,8 +108,9 @@ pub(super) fn row_menu(
             .item(mute)
             .separator()
             .item(menu_item("Archive", Some(IconName::Archive)).action(Box::new(keys::Archive)))
-            .item(menu_item("Spam", Some(IconName::Spam)).action(Box::new(keys::Spam)))
+            .item(spam.action(Box::new(keys::Spam)))
             .item(menu_item("Delete", Some(IconName::Trash)).action(Box::new(keys::Delete)));
+        let menu = moving::menu_items(menu, &model, window, cx);
         snooze::menu_items(menu, &model, window, cx)
     }
 }
