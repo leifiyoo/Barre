@@ -242,23 +242,25 @@ mod tests {
     #[gpui::test]
     fn a_name_and_enter_put_the_text_in(cx: &mut TestAppContext) {
         let (composing, cx) = writing(cx);
+        let signature = text(&composing, cx);
         cx.simulate_input("Hallo ;da");
         cx.run_until_parked();
         assert!(cx.debug_bounds("snippet-list").is_some());
         cx.simulate_keystrokes("down enter");
         cx.run_until_parked();
-        assert_eq!(text(&composing, cx), "Hallo Am Montag.");
+        assert_eq!(text(&composing, cx), format!("Hallo Am Montag.{signature}"));
         assert!(cx.debug_bounds("snippet-list").is_none());
     }
 
     #[gpui::test]
     fn escape_closes_only_the_list(cx: &mut TestAppContext) {
         let (composing, cx) = writing(cx);
+        let signature = text(&composing, cx);
         cx.simulate_input(";dan");
         cx.simulate_keystrokes("escape");
         cx.run_until_parked();
         assert!(cx.debug_bounds("snippet-list").is_none());
-        assert_eq!(text(&composing, cx), ";dan");
+        assert_eq!(text(&composing, cx), format!(";dan{signature}"));
         cx.simulate_keystrokes("tab");
         assert!(!text(&composing, cx).contains("Vielen"));
     }
