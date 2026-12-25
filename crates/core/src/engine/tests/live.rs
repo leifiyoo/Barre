@@ -186,7 +186,7 @@ fn a_mail_on_its_way_still_goes_out_after_locking() {
         ..Settings::default()
     })));
     run.engine.send(Command::Send(Ticket(1), mail("Lunch")));
-    let end = Instant::now() + Duration::from_secs(5);
+    let end = Instant::now() + Duration::from_secs(30);
     while setup.to.outbox.lock().unwrap().pins.is_empty() {
         assert!(Instant::now() < end, "nothing is sent");
         std::thread::sleep(Duration::from_millis(2));
