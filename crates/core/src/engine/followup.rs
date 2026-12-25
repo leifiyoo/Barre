@@ -13,7 +13,7 @@ impl<C: Connect> Core<C> {
             Ok(due) if due.is_empty() => {}
             Ok(due) => {
                 self.refresh().await;
-                let show = self.settings.show_content;
+                let show = self.settings.notification_details;
                 let told: Vec<_> = due
                     .into_iter()
                     .filter(|(_, _, notify)| *notify)

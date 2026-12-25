@@ -116,10 +116,21 @@ impl Shell {
             return true;
         };
         self.keep_writing(cx);
+        // Only once ever. A locked Barre cannot remember that it said it.
+        let tell = self.lock.is_none() && !self.model.read(cx).settings.told_still_running;
+        if tell {
+            crate::settings::change(&self.model, cx, |settings| {
+                settings.told_still_running = true;
+            });
+        }
         // Closing used to end Barre, so it must not leave the mail open to others.
         self.lock_when(|settings| settings.app_lock, window, cx);
         self.background.away = true;
         hide_window(handle);
+        // After the lock, which takes all notifications back.
+        if tell {
+            self.notices.still_running(self.lock.is_some());
+        }
         false
     }
 

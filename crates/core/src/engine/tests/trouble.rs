@@ -229,5 +229,5 @@ fn new_mail_is_announced_even_if_the_connection_ends_then() {
         Event::NewMail(new) => Some(new),
         _ => None,
     });
-    assert_eq!((new.len(), new[0].text.as_str()), (1, "1 new message"));
+    assert_eq!((new.len(), new[0].text.as_str()), (1, "mail 2"));
 }

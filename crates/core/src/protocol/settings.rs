@@ -24,11 +24,14 @@ pub struct Settings {
     pub undo_send: UndoSend,
     /// The account that writes new mail. `None` is the first one.
     pub default_account: Option<AccountId>,
-    /// Show sender and subject in notifications, which others may see.
-    pub show_content: bool,
+    /// Show sender, subject and the start of a mail in notifications. On, so that
+    /// one knows what arrived without opening Barre.
+    pub notification_details: bool,
     pub sound: bool,
     /// Closing the window leaves Barre by the clock, so that new mail is told.
     pub keep_running: bool,
+    /// Windows said once that closing does not quit.
+    pub told_still_running: bool,
     pub start_with_windows: bool,
     pub remote_images: RemoteImages,
     /// Get the pictures of companies from their sites.
@@ -67,9 +70,10 @@ impl Default for Settings {
             conversations: true,
             undo_send: UndoSend::default(),
             default_account: None,
-            show_content: false,
+            notification_details: true,
             sound: true,
             keep_running: true,
+            told_still_running: false,
             start_with_windows: false,
             remote_images: RemoteImages::default(),
             sender_pictures: SenderPictures::default(),
@@ -271,7 +275,6 @@ mod tests {
         assert_eq!(settings.remote_images, RemoteImages::Ask);
         assert_eq!(settings.confirm_links, ConfirmLinks::Suspicious);
         assert!(settings.strip_tracking);
-        assert!(!settings.show_content);
         assert!(!settings.app_lock);
         assert_eq!(settings.check_updates, None);
     }
@@ -283,6 +286,7 @@ mod tests {
         assert_eq!(settings.undo_send, UndoSend::TenSeconds);
         assert_eq!(settings.lock_after, LockAfter::FiveMinutes);
         assert!(settings.conversations && settings.sound);
+        assert!(settings.notification_details);
         assert!(!settings.hide_from_capture);
     }
 

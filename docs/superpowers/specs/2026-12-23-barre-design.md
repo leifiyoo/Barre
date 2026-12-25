@@ -409,6 +409,9 @@ Decided in milestone 8:
   the open one only. Anyone can write a mail that joins a conversation, and it
   must not take the others with it.
 - Search, Flagged, Drafts and Outbox do not group.
+- A notification says sender, subject and the start of the text, unless this is
+  turned off. New mail up to 5 MB is fetched before it is announced for this. The
+  AI is not asked: it gets nothing without a click.
 - More than 3 new mails become one notification. There are none while Barre is
   locked or its window is active. They are taken back on locking and closing.
 - Mail from a blocked sender goes to spam when it arrives and is not announced.

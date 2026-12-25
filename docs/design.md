@@ -210,7 +210,7 @@ Defaults are the safe choice.
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
 | Snippets | name and text of each (none), add, edit, remove |
 | Filters | the filters, each with a button to remove it; a new one: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, flag |
-| Notifications | per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
+| Notifications | per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
 | AI | one AI (none), its model |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". From the click until the answer the button turns and says "Unsubscribing…". A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
@@ -220,7 +220,8 @@ Defaults are the safe choice.
 
 ## In the background
 
-Closing the window hides it. An icon by the clock stays: a click opens Barre, a
+Closing the window hides it, and the first time Windows says so, without a sound.
+An icon by the clock stays: a click opens Barre, a
 right click offers "Open Barre" and "Quit". New mail is told as before. With the
 app lock on, closing also locks, and a locked Barre gets no mail. "Start with
 Windows" starts it without a window.
