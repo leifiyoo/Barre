@@ -231,7 +231,9 @@ Defaults are the safe choice.
 
 Closing the window hides it, and the first time Windows says so, without a sound.
 An icon by the clock stays: a click opens Barre, a
-right click offers "Open Barre" and "Quit". New mail is told as before. With the
+right click offers "Open Barre" and "Quit". New mail is told as before. While an
+inbox has unread mail, this icon and the button in the taskbar carry a blue dot.
+A locked Barre shows none. With the
 app lock on, closing also locks, and a locked Barre gets no mail. "Start with
 Windows" starts it without a window.
 

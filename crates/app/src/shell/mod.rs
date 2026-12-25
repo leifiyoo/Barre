@@ -99,7 +99,7 @@ pub struct Shell {
     _tray: Task<()>,
     _auto_lock: AutoLock,
     _events: Task<()>,
-    _subscriptions: [Subscription; 3],
+    _subscriptions: [Subscription; 4],
 }
 
 /// How long nobody touched the computer.
@@ -159,7 +159,8 @@ impl Shell {
             _subscriptions: [
                 cx.observe_window_appearance(window, |this, window, cx| this.restyle(window, cx)),
                 cx.on_focus_lost(window, Self::regain_focus),
-                cx.observe(&model, |this, _, cx| {
+                cx.observe_in(&model, window, |this, _, window, cx| {
+                    this.follow_unread(false, window, cx);
                     this.leave_composer(cx);
                     if this.model.read(cx).error.is_some() && this.error_timer.is_none() {
                         this.start_error_timer(cx);
@@ -170,6 +171,11 @@ impl Shell {
                         this.folders_open = false;
                     }
                     cx.notify();
+                }),
+                cx.observe_window_activation(window, |this, window, cx| {
+                    if window.is_window_active() {
+                        this.follow_unread(true, window, cx);
+                    }
                 }),
             ],
             model,
