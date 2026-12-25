@@ -168,12 +168,19 @@ Defaults are the safe choice.
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
 | Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
-| Notifications | per account (on), show sender and subject (off), sound (on) |
+| Notifications | per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
 | AI | one AI (none), its model |
 | Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
 | Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
 | Shortcuts | list of all shortcuts |
 | About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder |
+
+## In the background
+
+Closing the window hides it. An icon by the clock stays: a click opens Barre, a
+right click offers "Open Barre" and "Quit". New mail is told as before. With the
+app lock on, closing also locks, and a locked Barre gets no mail. "Start with
+Windows" starts it without a window.
 
 ## Command search
 

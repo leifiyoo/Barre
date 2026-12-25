@@ -19,7 +19,10 @@ impl Shell {
         cx.spawn_in(window, async move |this, cx| {
             while let Ok(ask) = asks.recv().await {
                 let done = this.update_in(cx, |this, window, cx| {
-                    window.activate_window();
+                    if ask == Ask::Quit {
+                        return this.quit(window, cx);
+                    }
+                    this.bring_up(window, cx);
                     this.ask(ask, window, cx);
                 });
                 if done.is_err() {
@@ -49,7 +52,7 @@ impl Shell {
             self.show_mail(window, cx);
         }
         match ask {
-            Ask::Show => {}
+            Ask::Show | Ask::Quit => {}
             Ask::Write(mail) => self.write_to(mail, window, cx),
             Ask::Open(path) => self.model.read(cx).send(Command::OpenMail(path)),
         }
