@@ -14,6 +14,11 @@ pub const FORWARDED: &str = "Forwarded message";
 /// is: a stranger could hide the target of a link in it.
 pub fn to_html(text: &str) -> Option<String> {
     let mut html = String::new();
+    render(text, &mut html).then_some(html)
+}
+
+/// Appends the text as HTML. True if something in it was marked.
+pub(crate) fn render(text: &str, html: &mut String) -> bool {
     let mut marked = false;
     let mut list = false;
     let mut depth = 0;
@@ -45,15 +50,15 @@ pub fn to_html(text: &str) -> Option<String> {
             }
             marked = true;
             html.push_str("<li>");
-            inline(item, &mut html);
+            inline(item, html);
             html.push_str("</li>");
         } else if own {
             html.push_str("<div>");
-            marked |= inline(line, &mut html);
+            marked |= inline(line, html);
             html.push_str("</div>");
         } else {
             html.push_str("<div>");
-            escape(line, &mut html);
+            escape(line, html);
             html.push_str("</div>");
         }
         // An empty block has no height.
@@ -66,7 +71,7 @@ pub fn to_html(text: &str) -> Option<String> {
         html.push_str("</ul>");
     }
     html.push_str(&"</blockquote>".repeat(depth));
-    marked.then_some(html)
+    marked
 }
 
 /// The text of a list item.
