@@ -15,8 +15,8 @@ use gpui_base::TextSelection;
 use gpui_component::tooltip::Tooltip;
 
 use super::menu::{Pointed, Thing};
-use super::page_text::{Frame, PageText};
-use super::{ReaderPane, links};
+use super::page_text::{Found, Frame, PageText};
+use super::{ReaderPane, find, links, marked, matches};
 use crate::model::{Design, Sheet};
 use crate::theme::ActiveLook;
 
@@ -55,6 +55,20 @@ impl ReaderPane {
             .enumerate()
             .map(|(number, link)| area(number, link, (width, height), confirm, &self.pointed))
             .collect();
+        let found = self.find.as_ref().map(|find| {
+            let all = matches::on_page(&sheet.lines, &find.needle(cx));
+            find.total.set(all.len());
+            let here = find.current.min(all.len().saturating_sub(1));
+            let places = all.iter().enumerate().flat_map(|(number, one)| {
+                let places = marked::places(&sheet.lines, one).into_iter();
+                places.map(move |place| (place, number == here))
+            });
+            Found {
+                places: places.collect(),
+                jump: find.jump.clone(),
+            }
+        });
+        let scroll = self.scroll.clone();
         let page = div()
             .id("page")
             .role(Role::Label)
@@ -71,7 +85,13 @@ impl ReaderPane {
                     move |bounds, hitbox, window, cx| {
                         paint(&sheet, bounds, window);
                         let zoom = bounds.size.width.as_f32() / width;
-                        marks.paint(Frame { bounds, zoom }, &hitbox, window, cx);
+                        let frame = Frame { bounds, zoom };
+                        if let Some(found) = &found
+                            && let Some(here) = found.paint(frame, window, cx)
+                        {
+                            find::reveal(&found.jump, &scroll, here, window);
+                        }
+                        marks.paint(frame, &hitbox, window, cx);
                     },
                 )
                 .absolute()

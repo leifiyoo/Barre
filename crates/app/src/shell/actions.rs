@@ -102,6 +102,14 @@ impl Shell {
         }
     }
 
+    pub(super) fn on_find(&mut self, _: &keys::Find, window: &mut Window, cx: &mut Context<Self>) {
+        // Not while a mail is written over the open one.
+        if self.writing.is_none() || self.writes_below(window, cx) {
+            self.reader
+                .update(cx, |reader, cx| reader.start_find(window, cx));
+        }
+    }
+
     /// `Esc` closes what is on top: the search, then the message.
     pub(super) fn on_close(
         &mut self,
@@ -114,6 +122,10 @@ impl Shell {
             return;
         }
         if self.close_page(window, cx) {
+            return;
+        }
+        if self.reader.update(cx, |reader, cx| reader.end_find(cx)) {
+            window.focus(&self.focus, cx);
             return;
         }
         if self.list.update(cx, |list, cx| list.end_search(window, cx)) {

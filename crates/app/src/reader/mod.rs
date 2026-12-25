@@ -4,11 +4,15 @@ mod attachments;
 mod banner;
 mod blocks;
 mod conversation;
+mod find;
+#[cfg(test)]
+mod find_tests;
 mod header;
 mod invite;
 mod leaving;
 mod links;
 mod marked;
+mod matches;
 mod menu;
 #[cfg(test)]
 mod menu_tests;
@@ -77,6 +81,8 @@ pub struct ReaderPane {
     question: Option<summary::Field>,
     /// The answer is being written below the message.
     pub answering: bool,
+    /// Looks for a word in the open message.
+    find: Option<find::Find>,
     _model: Subscription,
 }
 
@@ -99,6 +105,7 @@ impl ReaderPane {
             pointed: Pointed::default(),
             question: None,
             answering: false,
+            find: None,
         }
     }
 
@@ -113,6 +120,7 @@ impl ReaderPane {
             // They hold parts of the mail.
             self.page_text = None;
             self.question = None;
+            self.find = None;
             self.pointed.point(None);
             return;
         }
@@ -124,6 +132,7 @@ impl ReaderPane {
         self.all_older = false;
         self.page_text = None;
         self.question = None;
+        self.find = None;
         self.pointed.point(None);
         let unread = model
             .open
@@ -167,6 +176,10 @@ impl Render for ReaderPane {
         let Some(opened) = self.model.read(cx).opened.clone() else {
             return self.nothing_open(cx);
         };
+        // The mail below counts anew.
+        if let Some(find) = &self.find {
+            find.total.set(0);
+        }
         let page = self.page(&opened, window, cx);
         let width = match page {
             Some(_) => page::PAGE_WIDTH,
@@ -219,6 +232,7 @@ impl Render for ReaderPane {
                     .vertical_scrollbar(&self.scroll),
             )
             .child(self.toolbar(&opened, window, cx))
+            .children(self.find_bar(cx))
             .into_any_element()
     }
 }

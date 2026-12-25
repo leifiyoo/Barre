@@ -12,7 +12,7 @@ use crate::demo::DemoState;
 use crate::model::{Design, Sheet};
 use crate::shell::tests::open;
 
-fn sheet(warning: Option<LinkWarning>) -> Sheet {
+pub fn sheet(warning: Option<LinkWarning>) -> Sheet {
     let pixels = image::RgbaImage::new(300, 100);
     let tile = gpui::RenderImage::new(vec![image::Frame::new(pixels)]);
     Sheet {

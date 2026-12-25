@@ -2,7 +2,7 @@
 //! which letters lie between the two ends of the selection. The window does the rest:
 //! it follows the pointer, scrolls along and copies with Ctrl C.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -15,6 +15,7 @@ use gpui_base::{
     TextSelectionCoverage, TextSelectionEndpoint, TextSelectionHandle, TextSelectionRegistration,
 };
 
+use super::find::{self, TINT_HERE};
 use super::marked::{self, Marked};
 use crate::theme::ActiveLook;
 
@@ -31,6 +32,34 @@ pub struct PageText {
     /// What is marked and where it stands, kept for the same reason.
     tinted: Rc<RefCell<(Option<Marked>, Vec<Place>)>>,
     _changes: Rc<Subscription>,
+}
+
+/// The places of the word that the user looks for.
+pub struct Found {
+    /// Each with whether it is the one that the user is at.
+    pub places: Vec<(Place, bool)>,
+    /// The mail still has to scroll there.
+    pub jump: Rc<Cell<bool>>,
+}
+
+impl Found {
+    /// Draws them and returns where the current one stands.
+    pub fn paint(&self, frame: Frame, window: &mut Window, cx: &App) -> Option<Bounds<Pixels>> {
+        let shown = window.content_mask().bounds;
+        let accent = cx.look().accent;
+        let mut at = None;
+        for (place, here) in &self.places {
+            let bounds = frame.to_window(place);
+            let tint = if *here { TINT_HERE } else { find::TINT };
+            if *here && at.is_none() {
+                at = Some(bounds);
+            }
+            if bounds.intersects(&shown) {
+                window.paint_quad(fill(bounds, accent.opacity(tint)));
+            }
+        }
+        at
+    }
 }
 
 /// Where a page lies in the window.

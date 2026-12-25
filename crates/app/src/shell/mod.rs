@@ -396,6 +396,7 @@ impl Render for Shell {
                 this.reader
                     .update(cx, |reader, cx| reader.print(window, cx));
             }))
+            .on_action(cx.listener(Self::on_find))
             .on_action(cx.listener(|this, _: &keys::Next, _, cx| this.step(true, cx)))
             .on_action(cx.listener(|this, _: &keys::Previous, _, cx| this.step(false, cx)))
             .on_action(cx.listener(|this, _: &keys::MarkNext, window, cx| {
