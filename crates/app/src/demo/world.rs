@@ -235,11 +235,8 @@ impl World {
                 self.emit(Event::Settings(settings));
                 self.refresh();
             }
-            Command::SetPassphrase(passphrase) => {
-                self.settings.app_lock = passphrase.is_some();
-                self.passphrase = passphrase;
-                self.emit(Event::Settings(Box::new(self.settings.clone())));
-            }
+            Command::SetPassphrase(new) => self.set_passphrase(Some(new)),
+            Command::RemovePassphrase(current) => self.remove_passphrase(&current),
             Command::Lock => self.emit(Event::Locked),
             Command::Unlock(given) => self.unlock(&given),
             Command::Trust(address) => {
@@ -278,6 +275,7 @@ impl World {
             Command::Unsubscribe(id) => {
                 self.leave(id);
                 self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
+                self.emit(Event::Left(id));
             }
             Command::ShowLists => self.show_lists(),
             Command::StopAdding => {}

@@ -23,6 +23,7 @@ mod start;
 mod suggest;
 #[cfg(test)]
 pub mod tests;
+mod typing;
 #[cfg(test)]
 mod undo_tests;
 mod unsaved;
@@ -85,6 +86,8 @@ pub struct Composer {
     bcc: Entity<InputState>,
     subject: Entity<InputState>,
     text: Entity<TextareaState>,
+    /// The text after the last change, to tell what was typed.
+    last: SharedString,
     /// Shown as a card below the message that is answered.
     small: bool,
     /// Shows Cc and Bcc.
@@ -190,7 +193,10 @@ impl Composer {
                 cx.subscribe(&subject, move |this, _, event, cx| {
                     on_input(this, event, cx)
                 }),
-                cx.subscribe(&text, move |this, _, event, cx| {
+                cx.subscribe_in(&text, window, move |this, _, event, window, cx| {
+                    if matches!(event, InputEvent::Change) {
+                        this.on_typed(window, cx);
+                    }
                     on_input(this, event, cx);
                     this.on_snippet(event, cx);
                 }),
@@ -205,6 +211,7 @@ impl Composer {
             cc,
             bcc,
             subject,
+            last: text.read(cx).value(),
             text,
             small: false,
             copies: !draft.cc.is_empty() || !draft.bcc.is_empty(),
@@ -227,6 +234,7 @@ impl Composer {
             model,
         };
         composer.before = composer.values(cx);
+        composer.show_marks(cx);
         composer
     }
 

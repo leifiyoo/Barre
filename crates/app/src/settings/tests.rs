@@ -107,7 +107,7 @@ fn sections_and_accounts_open_by_keyboard(cx: &mut TestAppContext) {
     // "Back to mail" and "Accounts" come first.
     cx.simulate_keystrokes("tab tab tab");
     press_enter(cx);
-    assert!(pane.read_with(cx, |pane, _| pane.section == Section::Appearance));
+    assert!(pane.read_with(cx, |pane, _| pane.section == Section::General));
 
     pane.update(cx, |pane, cx| pane.show(Section::Accounts, cx));
     cx.run_until_parked();
@@ -131,7 +131,7 @@ fn a_click_on_a_segment_chooses_it(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     cx.simulate_keystrokes("ctrl-,");
     let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
-    pane.update(cx, |pane, cx| pane.show(Section::Appearance, cx));
+    pane.update(cx, |pane, cx| pane.show(Section::General, cx));
     cx.run_until_parked();
     crate::reader::tests::click("segment-Dark", cx);
     let model = shell.read_with(cx, |shell, _| shell.model().clone());
@@ -144,7 +144,7 @@ fn a_segment_can_be_held_and_pulled_on(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     cx.simulate_keystrokes("ctrl-,");
     let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
-    pane.update(cx, |pane, cx| pane.show(Section::Appearance, cx));
+    pane.update(cx, |pane, cx| pane.show(Section::General, cx));
     cx.run_until_parked();
     let model = shell.read_with(cx, |shell, _| shell.model().clone());
     let theme =
@@ -200,7 +200,7 @@ fn an_accepted_certificate_is_listed_and_can_be_removed(cx: &mut TestAppContext)
     cx.update(|_, cx| page::change(&model, cx, |all| all.pinned_certificates = vec![pin]));
     cx.simulate_keystrokes("ctrl-,");
     let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
-    pane.update(cx, |pane, cx| pane.show(Section::Security, cx));
+    pane.update(cx, |pane, cx| pane.show(Section::Privacy, cx));
     cx.run_until_parked();
     let place = cx.debug_bounds("remove-pin").unwrap().center();
     let left = |cx: &VisualTestContext| {

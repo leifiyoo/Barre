@@ -152,7 +152,9 @@ impl Composer {
         h_flex()
             .w_full()
             .flex_none()
+            .flex_wrap()
             .justify_between()
+            .gap_y_2()
             .child(
                 h_flex()
                     .ml(px(-6.0))
@@ -168,9 +170,11 @@ impl Composer {
             .debug_selector(|| "composer-actions".into())
             .child(
                 h_flex()
+                    // Stays at the right when it has a line of its own.
+                    .ml_auto()
                     .gap_1()
-                    .child(self.later_button(cx))
                     .child(self.remind_button(cx))
+                    .child(self.later_button(cx))
                     .child(self.send_button(cx)),
             )
     }

@@ -32,13 +32,14 @@ Barre connects only to:
 - the update server, if checks are on: at the start and once a day. It learns the
   IP address and that this is Barre, nothing else. It may send Barre on to another
   server, at most 3 times and only over HTTPS. GitHub does that for each file.
-- the sites of companies whose mail is in the list, for their logos, unless you
-  turn that off. By default only sites from a list of the 20,000 most linked ones
+- the sites of companies whose mail is in the list, for logos that do not come
+  with Barre, unless you turn logos off. By default only sites from a list of the 20,000 most linked ones
   and of senders you trust, because a stranger could make a site for a single mail
   to learn your IP address. Only if Gmail or iCloud found that the sender is who
   it says, and
   never for spam or a person at a mail provider. A site is asked about once a month,
-  or once a week if it has no logo. It learns the IP address and that some mail app
+  or once a week if it has no logo. Choosing all logos asks up to 200 sites of
+  stored mail at once. It learns the IP address and that some mail app
   asks, not which mail or address. It may name an icon on another server.
 - the AI that the user connected: to connect it, and for a click on "Summarize" or
   "Write with AI" or a question about a summary. One of `api.anthropic.com`, `api.openai.com` with
@@ -97,8 +98,12 @@ ways to open a socket outside of `barre-net`.
 ### App lock
 
 - Optional passphrase. Argon2id derives a key that wraps the database key.
+- A new passphrase has at least 12 characters. Repeats, rows of keys, common words
+  and short ones without letters are refused. An older, shorter one still opens.
 - Wrong passphrases make the next try wait, up to 5 minutes. Data is never
   destroyed by them.
+- Turning the lock off takes the passphrase, and so does choosing another one:
+  it is turned off first. Wrong ones wait the same way.
 - Locked means the database is closed and the key is wiped. Sync and
   notifications stop. The window is covered at once. Work under way ends first:
   a mail being sent gets up to a minute.
@@ -235,11 +240,14 @@ limits on Windows. `crates/platform` is the only crate of ours with
 
 - No telemetry, no accounts with us.
 - No picture service such as Gravatar: it would learn who writes to you. Logos come
-  from the company's own site and are read in the sandbox. A sender without a
+  with Barre (Simple Icons, CC0), or from the company's own site and are read in the
+  sandbox. A sender without a
   checked address never gets one, because a logo makes a forged mail look real.
 - Autoconfig sends only the domain of the address, over HTTPS, to the domain
   itself and then to the Mozilla database. The setup screen says so.
-- Notifications can hide sender and subject.
+- Notifications show sender, subject and the start of a mail, as plain text. They
+  can be limited to the number of new mails. There are none while Barre is locked,
+  and locking takes them back.
 
 ### Build and release
 

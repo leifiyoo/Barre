@@ -41,6 +41,8 @@ pub enum Event {
     Image(MessageId, String, Arc<Bitmap>),
     /// The answer to `Face`, if the site has a picture. Always a square.
     Face(String, Arc<Bitmap>),
+    /// How many sites have not answered about their logo yet.
+    LogosLoading(usize),
     /// A page of an attached document, or why it cannot be shown.
     Sheet {
         id: MessageId,
@@ -72,6 +74,8 @@ pub enum Event {
     Settings(Box<Settings>),
     /// The senders that can be unsubscribed from, the latest mail first.
     Lists(Vec<MailingList>),
+    /// `Command::Unsubscribe` is done, whether it worked or not.
+    Left(MessageId),
     /// The sign-in page of a service. The user continues there.
     OpenBrowser(String),
     /// An attachment that the user wants to see. It is no program.
@@ -117,6 +121,7 @@ pub enum View {
     AllDrafts,
     AllSent,
     AllArchived,
+    AllTrash,
     Outbox,
     /// Not messages but their files. Answered by `Event::Attachments`.
     Attachments,

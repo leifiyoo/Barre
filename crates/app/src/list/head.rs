@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use barre_core::protocol::{Role, View};
+use barre_core::protocol::View;
 use gpui::{
     Animation, AnimationExt, AppContext, Context, InteractiveElement, IntoElement, ParentElement,
     Role as A11y, StatefulInteractiveElement, Styled, Transformation, Window, div, percentage, px,
@@ -117,20 +117,19 @@ impl ListPane {
             )
     }
 
-    /// In a trash folder that has mail.
+    /// In the trash, if there is mail.
     fn empty_button(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
         let model = self.model.read(cx);
-        let View::Folder(id) = model.view else {
-            return None;
-        };
-        let trash = model.folder(id)?.role == Some(Role::Trash);
-        if !trash || model.rows.is_empty() {
+        let trashes = model.trashes_in_view();
+        if trashes.is_empty() || model.rows.is_empty() {
             return None;
         }
         let shown = self.model.clone();
         let button = glass_button("empty-trash", "Empty trash", cx)
             .h(rems(HEIGHT / 16.0))
-            .on_click(move |_, window, cx| crate::sidebar::ask_empty(&shown, id, window, cx));
+            .on_click(move |_, window, cx| {
+                crate::sidebar::ask_empty(&shown, trashes.clone(), window, cx)
+            });
         let place = div().debug_selector(|| "empty-trash".into());
         Some(place.child(floating("empty-trash-glass").child(button)))
     }

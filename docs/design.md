@@ -10,6 +10,10 @@ Someone at their desk clearing mail. First thing they see: what is unread.
 
 ## Main window
 
+The window opens with the size and place it had last, also maximized. If that
+screen is gone, it opens in the middle of the main one. The first time it is
+1280 by 800.
+
 The normal Windows title bar on top. Below it a gray window. The open mail is the
 only white sheet on it. The rail and the list lie on the window itself, without
 boxes and lines.
@@ -34,8 +38,8 @@ boxes and lines.
 
 - Hero: the open message. While none is open, the list lies on the sheet and has the
   whole window: sender, subject with the beginning of the mail, and date in one line.
-- The sidebar has inbox, pinned, drafts, sent, archive and attachments, at the
-  bottom search and settings. From 1100 px on it shows names and is 208 wide, below
+- The sidebar has inbox, pinned, drafts, sent, archive and trash, at the
+  bottom search and settings. Deleted mail goes to the trash and the pill says so. From 1100 px on it shows names and is 208 wide, below
   that only icons. A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name. The round button
   beside it looks for new mail in all accounts. Its arrow turns until the servers have
@@ -48,7 +52,8 @@ boxes and lines.
 - "New folder" is the last line of the folders of an account. A right click renames or
   deletes a folder that the user made, and empties the trash. The trash has "Empty
   trash" above its list too. Deleting a folder and emptying the trash ask first, and
-  name the mail server. Folders change only while connected.
+  name the mail server. Folders change only while connected. A new
+  folder shows at once, gray with a spinner, until the server has made it.
 - Below 760 px list and mail take turns. With larger text this happens earlier.
 - A mail in the list has the picture of the sender and two lines: sender and
   date, then the subject. Unread is a dot below the date and dark text. No
@@ -99,7 +104,7 @@ mail comes back, and their menu has "Back to inbox". Command search can do both.
 
 ## Attachments
 
-All files of all mail in one list, newest first: name, sender and subject, date and
+Opened from command search. All files of all mail in one list, newest first: name, sender and subject, date and
 size. Above it a field that searches names and senders, and All, Images, Docs or
 Other. A click opens the mail, where the file is opened or saved as always. Spam and
 trash are left out. Only mail that is stored on this computer is listed. Mail that
@@ -132,12 +137,16 @@ The subject is as large as in the finished mail. The message that is answered is
 not in the text field until "Show original message", but it is always sent. Only
 text that Barre put there itself is left out like this. The text of a designed mail
 is shown at once, because it can hold more than its picture does.
-A bell beside "Send" reminds after 1 day, 3 days or 1 week if nobody answers. The
-mail then shows at the top of the inbox with "No answer".
+
+What is marked looks like it while it is written: bold is bold, italic is italic, a
+link's text is underlined. The marks stay, faint. "- " at the start of a line turns
+into a bullet, Enter goes on with the list, and Enter on an empty item ends it.
+"Remind me" beside "Send" reminds after 1 day, 3 days or 1 week if nobody
+replies. The mail then shows at the top of the inbox with "No answer".
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
 "From" shows only with more than one address, and not in the card.
 
-The arrow beside "Send" offers times: in an hour, this evening, tomorrow or Monday
+"Send later" beside "Send" offers times: in an hour, this evening, tomorrow or Monday
 morning, or a day and time of the user's own. The mail waits in the Outbox. It can
 be changed or taken back there until it goes. It goes only while Barre runs and is
 unlocked, else at the next chance, and is dated when it goes.
@@ -203,25 +212,27 @@ choices lie side by side, longer ones open a menu. A gray line below the title i
 rare: only for what nobody could guess, such as what loading images tells the sender. Changes apply at once. Danger sits at the bottom, alone.
 Defaults are the safe choice.
 
+A page with more than one group names the further ones with a heading. The first
+group has none, so all pages start at the same height. The forms for a filter and a
+snippet show only after "Add".
+
 | Section | Rows (default) |
 | --- | --- |
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
-| Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
-| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
-| Snippets | name and text of each (none), add, edit, remove |
-| Filters | the filters, each with a button to remove it; a new one: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, pin |
-| Notifications | per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
+| General | theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
+| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links. Senders: blocked and trusted in one list, each with a button to remove it. Filters: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, pin. Snippets: name and text of each |
+| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". From the click until the answer the button turns and says "Unsubscribing…". A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | AI | one AI (none), its model |
-| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". Spam is left out |
-| Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
-| Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
-| Shortcuts | list of all shortcuts |
-| About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder |
+| Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
+| About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder. Shortcuts: list of all shortcuts |
 
 ## In the background
 
-Closing the window hides it. An icon by the clock stays: a click opens Barre, a
-right click offers "Open Barre" and "Quit". New mail is told as before. With the
+Closing the window hides it, and the first time Windows says so, without a sound.
+An icon by the clock stays: a click opens Barre, a
+right click offers "Open Barre" and "Quit". New mail is told as before. While an
+inbox has unread mail, this icon and the button in the taskbar carry a blue dot.
+A locked Barre shows none. With the
 app lock on, closing also locks, and a locked Barre gets no mail. "Start with
 Windows" starts it without a window.
 
@@ -292,8 +303,10 @@ outline too.
 - Space: 4, 8, 12, 16, 24, 32.
 - Rows in the list 60 high with a picture of 36, places in the sidebar 36, folders 34, settings 52, bars 56. The
   sheet is 8 away from the edge of the window.
-- Radius: buttons full, places in the sidebar 10, fields, mails in the list and the
-  sheet 12, dialogs and cards 16, the panel with the folders 20.
+- Radius: buttons full, places in the sidebar 10, fields and mails in the list 12, dialogs and cards 16, the panel with the folders 20.
+- The sheet follows the corners of the window, which are 8 on Windows 11. At 8 away
+  that gives 6, the smallest rounded corner. A maximized window has square corners,
+  the sheet keeps its own.
 - Corners inside of corners are concentric: inner radius = outer radius - the space
   between the two edges. A row 6 inside of a panel with 20 has 14. In code this is
   `theme::concentric(outer, padding)`. Never pick the inner number by eye. A shape that
@@ -325,7 +338,8 @@ outline too.
 
 The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
 drawn on its grid: reply, reply all, forward, send, offline, spinner, expand. The mark is
-our own. A company whose address the provider checked shows the logo of its site,
+our own. A company whose address the provider checked shows its logo: one that comes
+with Barre, as a white or black sign on the brand color, or else the one of its site,
 with a faint ring so that white ones keep an edge. Everyone else gets a soft
 gradient made from the address. Its two colors are close, so that a full list
 stays calm. No initials. A logo fades in over the gradient.

@@ -722,6 +722,7 @@ dependencies = [
  "minisign",
  "minisign-verify",
  "psl",
+ "resvg",
  "rusqlite",
  "secrecy",
  "serde",

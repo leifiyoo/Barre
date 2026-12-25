@@ -187,7 +187,8 @@ impl Ai {
     fn token(&self, form: &[(&str, &str)]) -> Result<Tokens, AiError> {
         let body = read(self.service(TOKEN).send_form(form.iter().copied()));
         let body = body.map_err(|error| match error {
-            AiError::Unreachable | AiError::Busy | AiError::TooMany | AiError::NotEligible => error,
+            AiError::Unreachable | AiError::Busy | AiError::NotEligible => error,
+            AiError::TooMany | AiError::Plan(_) => error,
             _ => AiError::SignIn,
         })?;
         serde_json::from_slice(&body).map_err(|_| AiError::Unclear)

@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use async_channel::{Receiver, Sender};
 use barre_platform::autostart;
+use barre_platform::badge::mark_taskbar;
 use barre_platform::tray::{Tray, TrayEvent};
 use barre_platform::window::{hide_window, show_window};
 use gpui::{AppContext, Context, Task, Window};
@@ -20,6 +21,10 @@ pub struct Background {
     /// What Windows was told last about the sign-in.
     autostart: Option<bool>,
     chosen: Sender<TrayEvent>,
+    /// There is unread mail, and the icons show it.
+    unread: bool,
+    /// Tells the taskbar.
+    mark: Option<Task<()>>,
 }
 
 impl Background {
@@ -32,6 +37,8 @@ impl Background {
             away: real && away,
             autostart: None,
             chosen,
+            unread: false,
+            mark: None,
         };
         // Without the icon nobody could reach a hidden window.
         if background.away {
@@ -49,6 +56,9 @@ impl Background {
                 // Fails when the window is gone.
                 let _ = chosen.try_send(event);
             });
+            if let Some(tray) = &self.tray {
+                tray.set_unread(self.unread);
+            }
         }
     }
 
@@ -58,7 +68,7 @@ impl Background {
     }
 }
 
-fn handle(window: &Window) -> Option<isize> {
+pub(super) fn handle(window: &Window) -> Option<isize> {
     let handle = HasWindowHandle::window_handle(window).map(|handle| handle.as_raw());
     match handle {
         Ok(RawWindowHandle::Win32(handle)) => Some(handle.hwnd.get()),
@@ -67,6 +77,27 @@ fn handle(window: &Window) -> Option<isize> {
 }
 
 impl Shell {
+    /// Puts the dot on the icons while an inbox has unread mail. A locked Barre
+    /// knows of none. `again` puts it there once more, because a window that was
+    /// hidden comes back to the taskbar without it.
+    pub(super) fn follow_unread(&mut self, again: bool, window: &Window, cx: &mut Context<Self>) {
+        let unread = self.model.read(cx).unread() > 0;
+        let background = &mut self.background;
+        if !background.real || (unread == background.unread && !(again && unread)) {
+            return;
+        }
+        background.unread = unread;
+        if let Some(tray) = &background.tray {
+            tray.set_unread(unread);
+        }
+        background.mark = handle(window).map(|handle| {
+            cx.background_spawn(async move {
+                // No button while the window is hidden.
+                mark_taskbar(handle, unread);
+            })
+        });
+    }
+
     pub(super) fn wait_for_tray(
         choices: Receiver<TrayEvent>,
         window: &Window,
@@ -116,10 +147,21 @@ impl Shell {
             return true;
         };
         self.keep_writing(cx);
+        // Only once ever. A locked Barre cannot remember that it said it.
+        let tell = self.lock.is_none() && !self.model.read(cx).settings.told_still_running;
+        if tell {
+            crate::settings::change(&self.model, cx, |settings| {
+                settings.told_still_running = true;
+            });
+        }
         // Closing used to end Barre, so it must not leave the mail open to others.
         self.lock_when(|settings| settings.app_lock, window, cx);
         self.background.away = true;
         hide_window(handle);
+        // After the lock, which takes all notifications back.
+        if tell {
+            self.notices.still_running(self.lock.is_some());
+        }
         false
     }
 

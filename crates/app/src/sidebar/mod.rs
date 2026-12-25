@@ -10,10 +10,11 @@ mod rail;
 use barre_core::protocol::{Account, AccountId, AccountState, Role, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Entity, InteractiveElement, IntoElement, ParentElement, ScrollHandle,
+    App, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement, ScrollHandle,
     StatefulInteractiveElement, Styled, Window, div,
 };
-use gpui_component::{Icon, v_flex};
+use gpui_component::spinner::Spinner;
+use gpui_component::{Icon, Sizable, v_flex};
 
 use crate::list::one_line;
 use crate::model::Model;
@@ -69,6 +70,7 @@ pub fn folders(
             .child(snoozed)
             .children(outbox)
             .children(of_account(data, only).map(draw))
+            .children(waiting(data, only.id, cx))
             .child(new_folder(only.id)),
         accounts => list
             .child(draw(
@@ -85,6 +87,7 @@ pub fn folders(
                     .flatten();
                 let rows = folders
                     .map(|entry| entry.draw(model, cx))
+                    .chain(waiting(data, account.id, cx).filter(|_| open))
                     .chain(open.then(|| new_folder(account.id)));
                 let folders = rows.enumerate().map(|(place, row)| {
                     let row = div().pl_4().child(row);
@@ -101,6 +104,26 @@ pub fn folders(
         .child(glide("folders-glide", &scroll))
 }
 
+/// Folders that the server is still making.
+fn waiting<'a>(
+    data: &'a Model,
+    account: AccountId,
+    cx: &'a App,
+) -> impl Iterator<Item = gpui::AnyElement> + 'a {
+    let names = data.waiting_folders(account).enumerate();
+    names.map(move |(number, name)| {
+        let name = one_line(name);
+        let id = ("making-folder", (account.0 as u64) << 16 | number as u64);
+        line(id, IconName::Folder, name.clone().into(), cx)
+            .debug_selector(move || format!("making-folder-{number}"))
+            .role(gpui::Role::ListItem)
+            .aria_label(format!("{name}, being created"))
+            .text_color(cx.look().ink_secondary)
+            .child(Spinner::new().small())
+            .into_any_element()
+    })
+}
+
 /// Below the folders of an account.
 fn new_folder(model: &Entity<Model>, account: AccountId, cx: &App) -> gpui::AnyElement {
     let model = model.clone();
@@ -108,7 +131,7 @@ fn new_folder(model: &Entity<Model>, account: AccountId, cx: &App) -> gpui::AnyE
     line(id, IconName::Plus, "New folder".into(), cx)
         .debug_selector(move || format!("new-folder-{}", account.0))
         .role(gpui::Role::ListItem)
-        .text_color(cx.look().ink_secondary)
+        .font_weight(FontWeight::MEDIUM)
         .on_click(move |_, window, cx| manage::ask_new(&model, account, window, cx))
         .into_any_element()
 }

@@ -2,6 +2,7 @@
 #![cfg(windows)]
 
 pub mod autostart;
+pub mod badge;
 pub mod capture;
 pub mod contrast;
 pub mod idle;

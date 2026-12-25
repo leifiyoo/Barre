@@ -30,6 +30,7 @@ impl ListPane {
             View::AllDrafts => (Scene::Letter, "No drafts"),
             View::AllSent => (Scene::Letter, "Nothing sent yet"),
             View::AllArchived => (Scene::Done, "Nothing archived"),
+            View::AllTrash => (Scene::Done, "The trash is empty"),
             View::Snoozed => (Scene::Done, "No reminders"),
             _ => (Scene::Done, "No mail here"),
         };

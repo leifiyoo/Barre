@@ -273,6 +273,7 @@ fn folders(model: &Model) -> Vec<Found> {
         place(IconName::Drafts, "Drafts".into(), "", View::AllDrafts),
         place(IconName::Sent, "Sent".into(), "", View::AllSent),
         place(IconName::Archive, "Archive".into(), "", View::AllArchived),
+        place(IconName::Trash, "Trash".into(), "", View::AllTrash),
         place(
             IconName::Paperclip,
             "Attachments".into(),

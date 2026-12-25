@@ -1,18 +1,21 @@
 //! Makes, renames and deletes folders, and empties the trash. What cannot be
 //! taken back asks first.
 
+use std::rc::Rc;
+
 use barre_core::protocol::{AccountId, Command, Folder, FolderChange, FolderId, Role};
-use gpui::{App, AppContext, Context, Entity, ParentElement, Window};
-use gpui_component::WindowExt;
+use gpui::{
+    App, AppContext, Context, Entity, InteractiveElement, ParentElement, Styled, Window, div,
+};
 use gpui_component::button::ButtonVariant;
-use gpui_component::input::{Input, InputState};
+use gpui_component::input::InputState;
 use gpui_component::menu::PopupMenu;
+use gpui_component::{WindowExt, v_flex};
 
 use crate::list::one_line;
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::field_menu;
-use crate::ui::menu_item;
+use crate::ui::{field, menu_item, wide_button};
 
 /// A name that nobody could read is a slip of the keyboard.
 const LONGEST: usize = 100;
@@ -33,7 +36,7 @@ pub(super) fn folder_menu(
         if role == Some(Role::Trash) {
             return menu.item(
                 menu_item("Empty trash", Some(IconName::Trash))
-                    .on_click(move |_, window, cx| ask_empty(&model, id, window, cx)),
+                    .on_click(move |_, window, cx| ask_empty(&model, vec![id], window, cx)),
             );
         }
         let (renaming, old) = (model.clone(), name.clone());
@@ -64,8 +67,10 @@ pub(super) fn ask_new(
 ) {
     let model = model.clone();
     ask_name("New folder", "Create", "", window, cx, move |name, cx| {
-        let change = FolderChange::Create(name);
-        model.read(cx).send(Command::ChangeFolder(account, change));
+        model.update(cx, |model, cx| {
+            model.make_folder(account, name);
+            cx.notify();
+        });
     });
 }
 
@@ -91,7 +96,8 @@ fn ask_rename(model: &Entity<Model>, id: FolderId, old: &str, window: &mut Windo
     );
 }
 
-/// A form with one field. `done` gets the name without spaces around it.
+/// A form with one field, as large as the other forms of Barre. `done` gets the
+/// name without spaces around it.
 fn ask_name(
     title: &'static str,
     ok: &'static str,
@@ -100,34 +106,46 @@ fn ask_name(
     cx: &mut App,
     done: impl Fn(String, &mut App) + 'static,
 ) {
-    let input = cx.new(|cx| InputState::new(window, cx).placeholder("Name"));
+    let input = cx.new(|cx| InputState::new(window, cx).placeholder("Folder name"));
     input.update(cx, |input, cx| {
         input.set_value(old.to_owned(), window, cx);
         input.focus(window, cx);
     });
-    let done = std::rc::Rc::new(done);
-    window.open_alert_dialog(cx, move |dialog, _, cx| {
-        let (field, done) = (input.clone(), done.clone());
+    let text = input.clone();
+    // False if the name does not work, and then the dialog stays.
+    let submit = Rc::new(move |cx: &mut App| {
+        let name = text.read(cx).value().trim().to_owned();
+        let fits = !name.is_empty()
+            && name.chars().count() <= LONGEST
+            && !name.chars().any(char::is_control);
+        if fits {
+            done(name, cx);
+        }
+        fits
+    });
+    window.open_dialog(cx, move |dialog, _, cx| {
+        let look = cx.look();
+        let (entered, clicked) = (submit.clone(), submit.clone());
+        let button = wide_button("folder-name-ok", ok).on_click(move |_, window, cx| {
+            if clicked(cx) {
+                window.close_dialog(cx);
+            }
+        });
         dialog
-            .confirm()
-            .title(title)
-            .width(cx.look().size(360.0))
+            .title(crate::ui::title(title, look.size(20.0)))
+            .w(look.size(400.0))
+            .on_ok(move |_, _, cx| entered(cx))
             .child(
-                Input::new(&input)
-                    .context_menu(field_menu(&input))
-                    .aria_label("Folder name"),
+                v_flex()
+                    .pt_2()
+                    .gap_3()
+                    .child(field(&input, "Folder name", cx))
+                    .child(
+                        div()
+                            .debug_selector(|| "folder-name-ok".into())
+                            .child(button),
+                    ),
             )
-            .ok_text(ok)
-            .on_ok(move |_, _, cx| {
-                let name = field.read(cx).value().trim().to_owned();
-                let fits = !name.is_empty()
-                    && name.chars().count() <= LONGEST
-                    && !name.chars().any(char::is_control);
-                if fits {
-                    done(name, cx);
-                }
-                fits
-            })
     });
 }
 
@@ -158,10 +176,10 @@ fn ask_delete(model: &Entity<Model>, id: FolderId, name: &str, window: &mut Wind
     });
 }
 
-pub fn ask_empty(model: &Entity<Model>, trash: FolderId, window: &mut Window, cx: &mut App) {
+pub fn ask_empty(model: &Entity<Model>, trashes: Vec<FolderId>, window: &mut Window, cx: &mut App) {
     let model = model.clone();
     window.open_alert_dialog(cx, move |dialog, _, _| {
-        let model = model.clone();
+        let (model, trashes) = (model.clone(), trashes.clone());
         dialog
             .confirm()
             .title("Empty the trash?")
@@ -172,7 +190,9 @@ pub fn ask_empty(model: &Entity<Model>, trash: FolderId, window: &mut Window, cx
             .ok_text("Empty trash")
             .ok_variant(ButtonVariant::Danger)
             .on_ok(move |_, _, cx| {
-                model.read(cx).send(Command::EmptyTrash(trash));
+                for trash in &trashes {
+                    model.read(cx).send(Command::EmptyTrash(*trash));
+                }
                 true
             })
     });

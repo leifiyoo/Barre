@@ -10,10 +10,18 @@ use crate::protocol::{Account, AccountId, Event, MessageId, Notice, Outgoing, Ti
 /// Lists that are being left at the same time.
 const MOST: usize = 8;
 /// No composer has it, so the window does not look for one.
-const TICKET: Ticket = Ticket(u64::MAX);
+pub(super) const TICKET: Ticket = Ticket(u64::MAX);
 
 impl<C: Connect> Core<C> {
     pub async fn unsubscribe(&mut self, id: MessageId) {
+        // The request to a list goes on by itself and says when it is done.
+        if !self.leave(id).await {
+            self.emit(Event::Left(id));
+        }
+    }
+
+    /// True if it is still under way.
+    async fn leave(&mut self, id: MessageId) -> bool {
         let read = self.views.run(move |views| {
             let (accounts, facts) = {
                 let store = views.store();
@@ -28,31 +36,43 @@ impl<C: Connect> Core<C> {
         });
         let (account, message) = match read.await {
             Ok(Some(read)) => read,
-            Ok(None) => return self.say("This message is no longer on this computer."),
-            Err(error) => return self.fail(&error),
+            Ok(None) => {
+                self.say("This message is no longer on this computer.");
+                return false;
+            }
+            Err(error) => {
+                self.fail(&error);
+                return false;
+            }
         };
         let list = message.headers.from.first();
         let list = list.map(|from| (account.id, from.email.clone()));
         match message.headers.unsubscribe {
-            Some(Unsubscribe::OneClick(url)) => self.one_click(url, list),
+            Some(Unsubscribe::OneClick(url)) => return self.one_click(id, url, list),
             Some(Unsubscribe::Mail { to, subject }) => {
                 let everybody = message.headers.to.iter().chain(&message.headers.cc);
                 let from = sender(&account, everybody);
-                self.send_mail(TICKET, letter(from, to, subject)).await;
-                note_left(&self.views, &self.events, list).await;
-                read_lists(&self.views, &self.events).await;
+                if self.send_mail(TICKET, letter(from, to, subject)).await {
+                    note_left(&self.views, &self.events, list).await;
+                    read_lists(&self.views, &self.events).await;
+                    self.emit(Event::Notice(Notice::Done("Unsubscribe mail sent.".into())));
+                } else {
+                    self.say("You are still subscribed. The mail could not be sent.");
+                }
             }
             // The window opens pages, and it knows when to ask before.
             Some(Unsubscribe::Page(_)) | None => {
                 self.say("This message names no way to unsubscribe from here.");
             }
         }
+        false
     }
 
-    fn one_click(&mut self, url: String, list: Option<(AccountId, String)>) {
+    fn one_click(&mut self, id: MessageId, url: String, list: Option<(AccountId, String)>) -> bool {
         while self.leaving.try_join_next().is_some() {}
         if self.leaving.len() >= MOST {
-            return self.say("Barre is still leaving other lists. Try again in a moment.");
+            self.say("Barre is still leaving other lists. Try again in a moment.");
+            return false;
         }
         let (connect, events) = (self.connect.clone(), self.events.clone());
         let views = self.views.clone();
@@ -68,7 +88,9 @@ impl<C: Connect> Core<C> {
             };
             // Fails only when the window is gone.
             let _ = events.try_send(Event::Notice(notice));
+            let _ = events.try_send(Event::Left(id));
         });
+        true
     }
 }
 

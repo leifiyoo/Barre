@@ -145,7 +145,7 @@ impl<C: Connect> Core<C> {
             Ok(rows) if rows.is_empty() => {}
             Ok(rows) => self.emit(Event::NewMail(announcements(
                 &rows,
-                self.settings.show_content,
+                self.settings.notification_details,
             ))),
             Err(error) => self.fail(&error),
         }

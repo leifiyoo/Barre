@@ -7,17 +7,15 @@ use gpui::{
 use gpui_component::input::{InputEvent, InputState};
 use gpui_component::v_flex;
 
+use super::strength::weakness;
 use crate::model::Model;
 use crate::theme::ActiveLook;
 use crate::ui::{field, wide_button};
 
-/// Short ones are guessed from a stolen file within days, even with Argon2.
-const SHORTEST: usize = 8;
-
 /// Both fields are fine, or a sentence that says what is wrong.
 fn check(first: &str, again: &str) -> Result<(), String> {
-    if first.chars().count() < SHORTEST {
-        Err(format!("Use at least {SHORTEST} characters."))
+    if let Some(weakness) = weakness(first) {
+        Err(weakness)
     } else if first != again {
         Err("The passphrases do not match.".into())
     } else {
@@ -78,7 +76,7 @@ impl PassphraseForm {
             Ok(()) => {
                 let secret = SecretString::from(first.to_string());
                 let model = self.model.read(cx);
-                model.send(Command::SetPassphrase(Some(secret)));
+                model.send(Command::SetPassphrase(secret));
                 cx.emit(PassphraseSet);
             }
             Err(error) => self.error = Some(error),
@@ -122,11 +120,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_passphrase_is_long_enough_and_typed_twice() {
-        assert!(check("1234567", "1234567").unwrap_err().contains('8'));
-        assert!(check("12345678", "12345679").unwrap_err().contains("match"));
+    fn a_passphrase_is_strong_and_typed_twice() {
+        assert!(check("12345678", "12345678").unwrap_err().contains("12"));
+        assert!(
+            check("grüße an alle", "grüße an all")
+                .unwrap_err()
+                .contains("match")
+        );
         assert_eq!(check("grüße an alle", "grüße an alle"), Ok(()));
-        // Eight characters, not eight bytes.
-        assert!(check("üüüü", "üüüü").is_err());
     }
 }

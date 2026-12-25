@@ -13,6 +13,7 @@ mod mark_tests;
 mod notices;
 mod overlay;
 mod pages;
+mod placed;
 #[cfg(test)]
 pub mod tests;
 mod undo;
@@ -30,6 +31,7 @@ use gpui::{
     ParentElement, Render, Role, StatefulInteractiveElement, Styled, Subscription, Task, Window,
     div, px,
 };
+use gpui_component::WindowExt as _;
 
 use gpui_component::v_flex;
 
@@ -37,7 +39,7 @@ use crate::args::{Args, Screen};
 use crate::ask::Ask;
 use crate::composer::{Kind, Start};
 use crate::keys;
-use crate::layout::{GAP, Panes, list_width, panes, sidebar_width};
+use crate::layout::{GAP, Panes, list_width, panes, sheet_round, sidebar_width};
 use crate::list::ListPane;
 use crate::lock::{AutoLock, LockScreen};
 use crate::model::Model;
@@ -88,6 +90,8 @@ pub struct Shell {
     undo_timer: Option<Task<()>>,
     notices: Notices,
     background: Background,
+    /// `None` for invented mail and in tests.
+    placed: Option<placed::Placed>,
     updates: Updates,
     /// What Windows wants opened, until mail is on screen.
     asked: Option<Ask>,
@@ -96,7 +100,7 @@ pub struct Shell {
     _tray: Task<()>,
     _auto_lock: AutoLock,
     _events: Task<()>,
-    _subscriptions: [Subscription; 2],
+    _subscriptions: [Subscription; 4],
 }
 
 /// How long nobody touched the computer.
@@ -145,6 +149,7 @@ impl Shell {
             undo_timer: None,
             notices,
             background,
+            placed: None,
             updates,
             asked: None,
             _asks: Self::wait_for_asks(asks, window, cx),
@@ -154,7 +159,9 @@ impl Shell {
             _events: Self::listen(&engine, window, cx),
             _subscriptions: [
                 cx.observe_window_appearance(window, |this, window, cx| this.restyle(window, cx)),
-                cx.observe(&model, |this, _, cx| {
+                cx.on_focus_lost(window, Self::regain_focus),
+                cx.observe_in(&model, window, |this, _, window, cx| {
+                    this.follow_unread(false, window, cx);
                     this.leave_composer(cx);
                     if this.model.read(cx).error.is_some() && this.error_timer.is_none() {
                         this.start_error_timer(cx);
@@ -165,6 +172,11 @@ impl Shell {
                         this.folders_open = false;
                     }
                     cx.notify();
+                }),
+                cx.observe_window_activation(window, |this, window, cx| {
+                    if window.is_window_active() {
+                        this.follow_unread(true, window, cx);
+                    }
                 }),
             ],
             model,
@@ -179,9 +191,19 @@ impl Shell {
         shell
     }
 
+    /// Actions start where the focus is. A row that had it can leave with its
+    /// panel, and then no key and no button would do anything.
+    fn regain_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // A dialog looks after its own.
+        if !window.has_active_dialog(cx) {
+            window.focus(&self.focus, cx);
+        }
+    }
+
     /// The window is about to close.
     fn leave(&mut self, cx: &mut Context<Self>) {
         self.keep_writing(cx);
+        self.save_place();
         self.notices.end();
         self.background.end();
     }
@@ -226,7 +248,7 @@ impl Shell {
                     div().h_full().flex_none().w(list).py(px(GAP)).child(
                         div()
                             .size_full()
-                            .rounded(px(12.0))
+                            .rounded(sheet_round())
                             .overflow_hidden()
                             // Without a mail the list is the sheet.
                             .bg(look.canvas.opacity(if alone { 1.0 } else { 1.0 - part }))
@@ -307,7 +329,7 @@ impl Shell {
 pub fn sheet(cx: &App) -> gpui::Div {
     div()
         .size_full()
-        .rounded(px(12.0))
+        .rounded(sheet_round())
         .overflow_hidden()
         .bg(cx.look().canvas)
 }

@@ -87,7 +87,7 @@ impl Model {
     }
 }
 
-/// Adds "Snooze" to a menu of mail in an inbox, and "Unsnooze" to one of
+/// Adds "Remind me" to a menu of mail in an inbox, and "Back to inbox" to one of
 /// snoozed mail.
 pub fn menu_items(
     menu: PopupMenu,

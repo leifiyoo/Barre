@@ -412,6 +412,24 @@ fn the_archive_of_gmail_is_all_mail_without_the_other_folders() {
 }
 
 #[test]
+fn the_trash_of_all_accounts_shows_what_was_thrown_away() {
+    use barre_net::Role;
+    let (_dir, mut store, account, _) = mailbox();
+    let folders = [
+        remote("INBOX", Some(Role::Inbox)),
+        remote("Trash", Some(Role::Trash)),
+    ];
+    store.set_folders(account, &folders).unwrap();
+    let places = store.places(account).unwrap();
+    let find = |path: &str| places.iter().find(|place| place.path == path).unwrap().id;
+    let (inbox, trash) = (find("INBOX"), find("Trash"));
+    store.upsert_headers(inbox, &[new(1, "kept")]).unwrap();
+    store.upsert_headers(trash, &[new(2, "thrown")]).unwrap();
+    let rows = store.rows(&View::AllTrash, 10, 0).unwrap();
+    assert_eq!(subjects(&rows), ["thrown"]);
+}
+
+#[test]
 fn flagged_mail_stays_on_top_of_its_folder() {
     let (_dir, mut store, _, [inbox, archive, ..]) = mailbox();
     let mut old = new(1, "old");

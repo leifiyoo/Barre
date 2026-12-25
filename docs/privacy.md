@@ -7,17 +7,21 @@ passwords, no usage data.
 - It is stored encrypted on your computer. "Delete all data" removes it.
 - An attachment that you open is copied unencrypted into Barre's folder for the
   other program. Barre deletes the copy when it locks or ends.
+- A notification of new mail shows the sender, the subject and how the mail starts.
+  Windows may show it on its lock screen. You can turn this off under Notifications.
+  Barre takes notifications back when it locks or ends.
 - Spelling is checked by Windows on your computer. A word that you add with
   "Learn Spelling" goes into the dictionary of Windows, which is not encrypted.
 - Images in a mail lie on the sender's server. Loading them shows the sender your
   IP address and that you opened the mail, and from a newsletter also how large
   your window is. Barre asks first, unless you trust the sender or chose to always
   load them.
-- Barre shows the logos of well-known companies that write to you, or of all
-  companies if you choose so. It gets them from their own websites, about once a
-  month each, and only for senders that your provider
-  checked. The website sees your IP address, as with any visit, but not that you got
-  or opened a mail. You can turn this off under Privacy.
+- Barre shows company logos only for senders that your provider checked. Many
+  logos come with Barre, and showing one asks nobody. Barre gets the others from the
+  companies' own websites, about once a month each: from well-known companies, or
+  from all if you choose so. Choosing all asks right away for up to 200 companies
+  whose mail you have. A website sees your IP address, as with any visit, but not
+  that you got or opened a mail. You can turn logos off under Privacy.
 - AI is off until you connect one under "AI" in the settings. Then nothing is sent
   until you click. "Summarize" sends the text of that mail, its subject and the name of
   the sender to the AI you connected. A question about the mail sends the same again, with
