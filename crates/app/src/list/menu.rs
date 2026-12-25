@@ -33,6 +33,7 @@ pub(super) fn row_menu(
     row: &Row,
 ) -> impl Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu + use<> {
     let (id, unread, flagged) = (row.id, row.unread, row.flagged);
+    let muted = row.muted;
     move |menu, window, cx| {
         aim(&model, id, window, cx);
         let alone = model.read(cx).selection.len() <= 1;
@@ -70,6 +71,24 @@ pub(super) fn row_menu(
             true => "Remove flag",
             false => "Flag",
         };
+        let mute = {
+            let model = model.clone();
+            let name = match muted {
+                true => "Unmute conversation",
+                false => "Mute conversation",
+            };
+            let icon = if muted {
+                IconName::Bell
+            } else {
+                IconName::BellOff
+            };
+            menu_item(name, Some(icon)).on_click(move |_, _, cx| {
+                model.update(cx, |model, cx| {
+                    model.mute(!muted);
+                    cx.notify();
+                });
+            })
+        };
         let menu = menu
             .item(answer("Reply", IconName::Reply, || Box::new(keys::Reply)))
             .item(answer("Reply all", IconName::ReplyAll, || {
@@ -81,6 +100,7 @@ pub(super) fn row_menu(
             .separator()
             .item(set(read, IconName::Mail, Flag::Seen, unread))
             .item(set(flag, IconName::Flag, Flag::Flagged, !flagged))
+            .item(mute)
             .separator()
             .item(menu_item("Archive", Some(IconName::Archive)).action(Box::new(keys::Archive)))
             .item(menu_item("Spam", Some(IconName::Spam)).action(Box::new(keys::Spam)))

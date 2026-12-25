@@ -164,6 +164,8 @@ pub struct Row {
     /// The provider found that the sender is who it says, and it is not in spam.
     /// Only then a picture may speak for them.
     pub proven: bool,
+    /// The user does not want to hear of new mail in the conversation.
+    pub muted: bool,
     /// Messages in the conversation, in all folders.
     pub count: u32,
     /// The older messages of the conversation in this view, if the line stands

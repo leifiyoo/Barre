@@ -4,7 +4,7 @@ use super::connect::Connect;
 use super::run::Core;
 use crate::protocol::{Event, Flag, FolderId, MessageId, Notice, Role, Ticket, View};
 use crate::store::{Moved, Moves, Target};
-use crate::sync::Job;
+use crate::sync::{Job, Vault};
 
 /// What `Command::Undo` takes back.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,6 +26,15 @@ impl<C: Connect> Core<C> {
     }
 
     /// `what` it is called afterwards, such as "Archived".
+    /// Nothing of this goes to the server.
+    pub async fn mute(&mut self, ids: Vec<MessageId>, on: bool) {
+        let work = move |views: &Vault| Ok(views.store().set_muted(&ids, on)?);
+        if self.write(work).await {
+            self.show_rows().await;
+            self.show_conversation().await;
+        }
+    }
+
     pub async fn relocate(&mut self, ids: Vec<MessageId>, target: Target, what: &str) {
         let shown = self.shown();
         let moves = self

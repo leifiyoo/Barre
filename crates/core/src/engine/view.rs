@@ -137,10 +137,10 @@ impl<C: Connect> Core<C> {
         }
     }
 
-    pub async fn announce(&self, new: Vec<MessageId>) {
+    pub async fn announce(&self, new: Vec<MessageId>, reminder: bool) {
         let rows = self
             .views
-            .run(move |views| Ok(views.store().worth_announcing(&new)?));
+            .run(move |views| Ok(views.store().worth_announcing(&new, reminder)?));
         match rows.await {
             Ok(rows) if rows.is_empty() => {}
             Ok(rows) => self.emit(Event::NewMail(announcements(

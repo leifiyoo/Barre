@@ -42,6 +42,12 @@ pub(super) fn thread_of(
         threads.extend(known);
     }
     let thread = threads.pop_first().unwrap_or(message);
+    // A message that gets its headers late can have been muted on its own.
+    let alone = (thread != message).then_some(message);
+    for other in threads.iter().copied().chain(alone) {
+        step.prepare_cached("UPDATE OR IGNORE muted SET thread = ?1 WHERE thread = ?2")?
+            .execute([thread, other])?;
+    }
     for other in threads {
         for table in ["message", "mention"] {
             step.prepare_cached(&format!("UPDATE {table} SET thread = ?1 WHERE thread = ?2"))?

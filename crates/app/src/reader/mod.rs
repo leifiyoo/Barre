@@ -12,6 +12,7 @@ mod marked;
 mod menu;
 #[cfg(test)]
 mod menu_tests;
+mod muting;
 mod page;
 #[cfg(test)]
 mod page_tests;

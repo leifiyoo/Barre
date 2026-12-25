@@ -11,6 +11,7 @@ pub(super) const VERSIONS: &[&str] = &[
     LISTS,
     ATTACHMENTS,
     SNOOZE,
+    MUTED,
     PLANNED,
 ];
 
@@ -269,6 +270,14 @@ CREATE TABLE snooze(
     message INTEGER PRIMARY KEY REFERENCES message ON DELETE CASCADE,
     due INTEGER NOT NULL,
     woke INTEGER
+);
+";
+
+/// Conversations that are not announced. Only Barre knows of them.
+const MUTED: &str = "
+CREATE TABLE muted(
+    thread INTEGER PRIMARY KEY,
+    account INTEGER NOT NULL REFERENCES account ON DELETE CASCADE
 );
 ";
 
