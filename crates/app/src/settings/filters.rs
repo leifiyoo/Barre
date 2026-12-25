@@ -307,6 +307,13 @@ impl Render for FiltersForm {
 }
 
 #[cfg(test)]
+impl FiltersForm {
+    pub fn sender(&self, cx: &App) -> String {
+        self.from.read(cx).value().to_string()
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use gpui::TestAppContext;
 
@@ -361,12 +368,5 @@ mod tests {
             describe(&filter, &[]),
             "From \u{201c}shop\u{201d} \u{2192} Folder that is gone, Mark as read"
         );
-    }
-}
-
-#[cfg(test)]
-impl FiltersForm {
-    pub fn sender(&self, cx: &App) -> String {
-        self.from.read(cx).value().to_string()
     }
 }

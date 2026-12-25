@@ -230,10 +230,10 @@ impl Render for SettingsPane {
             let model = self.model.clone();
             self.filters = Some(cx.new(|cx| FiltersForm::new(model, window, cx)));
         }
-        if let Some(filters) = self.filters.clone() {
-            if let Some(address) = self.filter_from.take() {
-                filters.update(cx, |form, cx| form.start_for(&address, window, cx));
-            }
+        if let Some(filters) = &self.filters
+            && let Some(address) = self.filter_from.take()
+        {
+            filters.update(cx, |form, cx| form.start_for(&address, window, cx));
         }
         let content = self.content(window, cx);
         // Each page rises once when it is chosen.

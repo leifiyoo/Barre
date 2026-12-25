@@ -270,7 +270,7 @@ Each step has the mark, a title and, where it helps, one gray line.
    "Not now".
 4. Once: "Keep Barre up to date?". "Check for updates" or "Not now".
 5. Once: "Open mail links with Barre?". "Choose in Windows" or "Not now".
-5. The inbox fills while syncing.
+6. The inbox fills while syncing.
 
 ## Settings
 
