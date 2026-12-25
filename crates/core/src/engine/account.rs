@@ -17,6 +17,13 @@ use crate::protocol::{AccountId, AccountState, ServerAddress};
 use crate::sync::changes::now;
 use crate::sync::{Backoff, Changes, Job, Mailbox, SyncError, Vault};
 
+/// The inbox is looked at this often, even if the server promised to tell about new
+/// mail. iCloud forgets it now and then, and a router can drop a connection that is
+/// silent for minutes.
+const LOOK: Duration = match cfg!(test) {
+    true => Duration::from_secs(2),
+    false => Duration::from_secs(60),
+};
 /// Folders other than the inbox are compared this often.
 const FULL_PASS: Duration = Duration::from_secs(10 * 60);
 /// After so long, a connection that ends was a good one.
@@ -186,6 +193,7 @@ impl<C: Connect> Runner<C> {
     async fn serve(&self, open: &mut Open<'_, C>, arrived: &Notify) -> Result<(), SyncError> {
         let progress = || self.report(Report::Changed);
         let mut next_pass = Instant::now() + FULL_PASS;
+        let mut next_look = Instant::now() + LOOK;
         let mut bodies = 0;
         let mut more = true;
         loop {
@@ -204,7 +212,17 @@ impl<C: Connect> Runner<C> {
                 () = arrived.notified() => {
                     let changes = open.mailbox.sync_inbox(&progress).await?;
                     open.tell(&changes);
+                    next_look = Instant::now() + LOOK;
                     more = true;
+                }
+                () = sleep_until(next_look) => {
+                    let changes = open.mailbox.sync_inbox(&progress).await?;
+                    // Mostly there is nothing, and then nothing is drawn again.
+                    if changes != Changes::default() {
+                        open.tell(&changes);
+                        more = true;
+                    }
+                    next_look = Instant::now() + LOOK;
                 }
                 () = sleep_until(next_pass), if !more => pass = true,
                 () = std::future::ready(()), if more => {
@@ -220,6 +238,7 @@ impl<C: Connect> Runner<C> {
                 let changes = open.mailbox.sync_all(&progress).await?;
                 open.tell(&changes);
                 next_pass = Instant::now() + FULL_PASS;
+                next_look = Instant::now() + LOOK;
                 more = true;
             }
         }
@@ -237,6 +256,8 @@ struct Open<'a, C: Connect> {
 impl<C: Connect> Open<'_, C> {
     fn tell(&self, changes: &Changes) {
         if self.announce && !changes.new.is_empty() {
+            let (id, count) = (self.runner.id.0, changes.new.len());
+            log::note(&format!("account {id}: {count} new in the inbox"));
             self.runner.report(Report::New(changes.new.clone()));
         }
         for reason in &changes.refused {

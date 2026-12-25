@@ -226,6 +226,25 @@ fn new_mail_arrives_without_asking() {
     );
 }
 
+/// As iCloud does now and then.
+#[test]
+fn new_mail_is_found_even_if_the_server_does_not_tell() {
+    let setup = Setup::new(1);
+    setup.to.fake.lock().mute = true;
+    let run = setup.start();
+    run.rows(1);
+    while setup.to.open.load(Ordering::SeqCst) < 2 {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    // What the second connection looks for when it starts is over.
+    std::thread::sleep(Duration::from_millis(500));
+    setup.to.fake.deliver("INBOX", raw(2));
+    run.wait("new mail", |event| {
+        matches!(event, Event::NewMail(_)).then_some(())
+    });
+    run.rows(2);
+}
+
 #[test]
 fn the_first_mail_of_a_sender_is_marked() {
     let setup = Setup::new(2);

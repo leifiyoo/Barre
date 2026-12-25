@@ -39,6 +39,8 @@ pub struct Server {
     pub drop_on: Option<String>,
     pub refuse: Option<String>,
     pub full_on: Option<String>,
+    /// It says that it tells about new mail, and then does not.
+    pub mute: bool,
     /// The connection drops after the server did this.
     pub drop_after: Option<String>,
 }
@@ -320,7 +322,11 @@ impl MailSession for Fake {
         let before = self.lock().modseq;
         let end = tokio::time::Instant::now() + timeout;
         while tokio::time::Instant::now() < end {
-            if self.lock().modseq != before {
+            let (mute, now) = {
+                let server = self.lock();
+                (server.mute, server.modseq)
+            };
+            if !mute && now != before {
                 return Ok(IdleEvent::Changed);
             }
             tokio::time::sleep(Duration::from_millis(5)).await;
