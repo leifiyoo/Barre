@@ -165,11 +165,11 @@ fn nobody_is_asked_without_the_setting_or_for_a_strange_name() {
 #[test]
 fn a_well_known_or_trusted_site_is_asked_without_being_told() {
     let setup = Setup::new(0);
-    for site in ["paypal.com", "shop.example"] {
+    for site in ["1001fonts.com", "shop.example"] {
         setup.has(&format!("https://{site}/apple-touch-icon.png"), icon(120));
     }
     let run = setup.start();
-    run.face("paypal.com");
+    run.face("1001fonts.com");
     let settings = Settings {
         trusted_senders: vec!["hello@mail.shop.example".into()],
         ..Settings::default()
@@ -192,6 +192,27 @@ fn a_stricter_choice_forgets_what_it_would_not_ask_for() {
     drop(run);
     let kept = setup.store().face("shop.example", 0).unwrap();
     assert!(matches!(kept, Face::Unknown));
+}
+
+#[test]
+fn a_logo_that_comes_with_barre_asks_nobody() {
+    let setup = Setup::new(0);
+    let run = setup.start();
+    assert_eq!(run.face("paypal.com"), 96 * 96 * 4);
+    assert!(setup.asked_for().is_empty());
+}
+
+#[test]
+fn the_window_hears_how_many_logos_are_still_loading() {
+    let setup = Setup::new(0);
+    let run = setup.start_for_all();
+    run.engine.send(Command::Face("shop.example".into()));
+    for left in [1, 0] {
+        run.wait("the count", |event| match event {
+            Event::LogosLoading(found) if found == left => Some(()),
+            _ => None,
+        });
+    }
 }
 
 /// Asks real sites, so it does not run by itself.

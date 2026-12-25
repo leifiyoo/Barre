@@ -127,11 +127,16 @@ impl<C: Connect> Core<C> {
         // With "All" everything that is there may stay.
         let forget = self.settings.sender_pictures != settings.sender_pictures
             && settings.sender_pictures != SenderPictures::All;
+        let load = self.settings.sender_pictures != settings.sender_pictures
+            && settings.sender_pictures == SenderPictures::All;
         self.settings = settings;
         if forget {
             self.forget_faces().await;
         }
         self.emit(Event::Settings(Box::new(self.settings.clone())));
+        if load {
+            self.load_faces().await;
+        }
         if regroup {
             self.show_rows().await;
             self.show_conversation().await;

@@ -215,6 +215,7 @@ impl SettingsPane {
             Section::Ai => parts.extend(self.ai.clone().map(IntoElement::into_any_element)),
             Section::Privacy => {
                 parts.push(page::rows(rows::PRIVACY, model, cx));
+                parts.extend(lists::logos_loading(model, cx));
                 parts.push(lists::trusted_senders(model, cx));
                 parts.push(lists::blocked_senders(model, cx));
             }

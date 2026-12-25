@@ -91,6 +91,16 @@ fn senders(
         .into_any_element()
 }
 
+/// Says that logos are still on their way, as long as they are.
+pub fn logos_loading(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
+    let text = match model.read(cx).logos_loading {
+        0 => return None,
+        1 => "Loading 1 logo…".to_owned(),
+        left => format!("Loading {left} logos…"),
+    };
+    Some(quiet(text, cx).pt_2().px_4().into_any_element())
+}
+
 pub fn trusted_senders(model: &Entity<Model>, cx: &App) -> AnyElement {
     senders("Trusted senders", |all| &mut all.trusted_senders, model, cx)
 }
