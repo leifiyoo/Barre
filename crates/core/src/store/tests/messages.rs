@@ -162,6 +162,24 @@ fn a_conversation_is_one_line() {
 }
 
 #[test]
+fn a_mail_to_yourself_is_in_the_conversation_once() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    // The copy in "Sent" differs in the lines that a server adds.
+    let mut batch = [new(1, "plan"), new(2, "plan")];
+    batch[0].headers.message_id = Some("<a@example.com>".into());
+    batch[0].headers.date = Some(1_700_000_000);
+    batch[1].headers = batch[0].headers.clone();
+    let ids = store.upsert_headers(inbox, &batch).unwrap();
+    assert_eq!(ids.len(), 2);
+    let all = store.conversation(ids[1]).unwrap();
+    assert_eq!(all.iter().map(|row| row.id).collect::<Vec<_>>(), [ids[1]]);
+    assert_eq!(
+        store.conversations(&View::AllInboxes, 10).unwrap()[0].count,
+        1
+    );
+}
+
+#[test]
 fn gmail_says_what_belongs_together() {
     let (_dir, mut store, _, [inbox, ..]) = mailbox();
     let mut batch = [new(1, "one"), new(2, "two")];

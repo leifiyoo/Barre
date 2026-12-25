@@ -92,8 +92,48 @@ impl Store {
         let rows = all.query_map(params![id.0, MOST_TOGETHER], line)?;
         let mut rows = rows.collect::<Result<Vec<_>, _>>()?;
         rows.reverse();
+        self.drop_copies(&mut rows, id)?;
         self.set_unanswered(rows.iter_mut())?;
         Ok(rows)
+    }
+
+    /// A mail to yourself is in the inbox and in "Sent", and some providers keep
+    /// a copy of what was sent beside the one that Barre uploaded. They differ
+    /// in lines that servers add, but one is enough to read: the `asked` one, or
+    /// else an unread one.
+    fn drop_copies(&self, rows: &mut Vec<Row>, asked: MessageId) -> Result<(), StoreError> {
+        // A sender cannot hide an older mail by repeating its `Message-ID`: it
+        // would need the same sender, subject and second too.
+        let mut name = self.db.prepare_cached(
+            "SELECT message_id, from_address, subject, date FROM message
+            WHERE id = ?1 AND message_id IS NOT NULL",
+        )?;
+        let mut names = Vec::with_capacity(rows.len());
+        for row in rows.iter() {
+            let found = name.query_row([row.id.0], |found| {
+                let id: String = found.get(0)?;
+                let from: String = found.get(1)?;
+                let subject: String = found.get(2)?;
+                Ok((id, from, subject, found.get::<_, i64>(3)?))
+            });
+            names.push(found.optional()?);
+        }
+        let rank = |row: &Row| (row.id != asked, !row.unread);
+        let mut best: HashMap<&_, (bool, bool, MessageId)> = HashMap::new();
+        for (row, name) in rows.iter().zip(&names) {
+            let Some(name) = name else { continue };
+            let (other, read) = rank(row);
+            let kept = best.entry(name).or_insert((other, read, row.id));
+            if (other, read) < (kept.0, kept.1) {
+                *kept = (other, read, row.id);
+            }
+        }
+        let mut names = names.iter();
+        rows.retain(|row| match names.next().and_then(Option::as_ref) {
+            Some(name) => best.get(name).is_some_and(|kept| kept.2 == row.id),
+            None => true,
+        });
+        Ok(())
     }
 
     /// As `rows`. A search also shows `elsewhere`: what the server found in text
@@ -225,7 +265,9 @@ impl Store {
         let mut all = self.db.prepare_cached(&format!(
             "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, p.date, p.seen,
                 p.flagged, m.attachments,
-                max(1, (SELECT count(*) FROM message o WHERE o.thread = m.thread
+                max(1, (SELECT count(DISTINCT coalesce(
+                        o.message_id || o.from_address || o.date || o.subject, o.id))
+                    FROM message o WHERE o.thread = m.thread
                     AND EXISTS (SELECT 1 FROM placement WHERE message = o.id AND deleted = 0
                         AND folder NOT IN ({GONE})))),
                 {PROVEN}, {MUTED}, m.account, m.thread
