@@ -735,6 +735,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "barre-glass"
+version = "0.1.0"
+
+[[package]]
 name = "barre-mime"
 version = "0.1.0"
 dependencies = [

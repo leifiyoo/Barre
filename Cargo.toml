@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+# A copy of a crate of GPUI that can draw glass. See its CHANGES.md.
+exclude = ["vendor"]
 
 [workspace.package]
 version = "0.1.0"
@@ -10,6 +12,7 @@ license = "MIT OR Apache-2.0"
 publish = false
 
 [workspace.dependencies]
+barre-glass = { path = "crates/glass" }
 barre-core = { path = "crates/core" }
 barre-mime = { path = "crates/mime" }
 barre-page = { path = "crates/page" }
