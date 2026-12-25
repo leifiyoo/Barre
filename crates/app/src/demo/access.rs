@@ -67,14 +67,32 @@ impl World {
     }
 
     pub(super) fn unlock(&mut self, given: &SecretString) {
+        if self.takes(given) {
+            self.emit(Event::Unlocked);
+            self.refresh();
+        }
+    }
+
+    pub(super) fn set_passphrase(&mut self, new: Option<SecretString>) {
+        self.settings.app_lock = new.is_some();
+        self.passphrase = new;
+        self.emit(Event::Settings(Box::new(self.settings.clone())));
+    }
+
+    pub(super) fn remove_passphrase(&mut self, current: &SecretString) {
+        if self.takes(current) {
+            self.set_passphrase(None);
+        }
+    }
+
+    /// Whether this is the passphrase. A wrong one is counted and answered.
+    fn takes(&mut self, given: &SecretString) -> bool {
         let fits = match &self.passphrase {
             Some(right) => right.expose_secret() == given.expose_secret(),
             None => !given.expose_secret().is_empty(),
         };
         if fits {
             self.wrong = 0;
-            self.emit(Event::Unlocked);
-            self.refresh();
         } else {
             self.wrong += 1;
             let wait = match self.wrong.checked_sub(5) {
@@ -86,5 +104,6 @@ impl World {
                 checked: true,
             }));
         }
+        fits
     }
 }

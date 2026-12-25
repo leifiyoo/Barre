@@ -41,6 +41,8 @@ pub enum Event {
     Image(MessageId, String, Arc<Bitmap>),
     /// The answer to `Face`, if the site has a picture. Always a square.
     Face(String, Arc<Bitmap>),
+    /// How many sites have not answered about their logo yet.
+    LogosLoading(usize),
     /// A page of an attached document, or why it cannot be shown.
     Sheet {
         id: MessageId,

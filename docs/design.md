@@ -219,7 +219,7 @@ Defaults are the safe choice.
 | AI | one AI (none), its model |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". From the click until the answer the button turns and says "Unsubscribing…". A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
-| Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
+| Security | app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
 | Shortcuts | list of all shortcuts |
 | About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder |
 
@@ -326,7 +326,8 @@ outline too.
 
 The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
 drawn on its grid: reply, reply all, forward, send, offline, spinner, expand. The mark is
-our own. A company whose address the provider checked shows the logo of its site,
+our own. A company whose address the provider checked shows its logo: one that comes
+with Barre, as a white or black sign on the brand color, or else the one of its site,
 with a faint ring so that white ones keep an edge. Everyone else gets a soft
 gradient made from the address. Its two colors are close, so that a full list
 stays calm. No initials. A logo fades in over the gradient.

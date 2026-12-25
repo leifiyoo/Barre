@@ -23,7 +23,7 @@ use gpui::{
 };
 use gpui_component::{Sizable, h_flex, v_flex};
 
-pub use lists::{ask_delete_all, ask_passphrase, fingerprint};
+pub use lists::{ask_delete_all, fingerprint};
 pub use page::{change, picker, quiet};
 
 use crate::layout::{GAP, has_names, sidebar_width};
@@ -215,6 +215,7 @@ impl SettingsPane {
             Section::Ai => parts.extend(self.ai.clone().map(IntoElement::into_any_element)),
             Section::Privacy => {
                 parts.push(page::rows(rows::PRIVACY, model, cx));
+                parts.extend(lists::logos_loading(model, cx));
                 parts.push(lists::trusted_senders(model, cx));
                 parts.push(lists::blocked_senders(model, cx));
             }

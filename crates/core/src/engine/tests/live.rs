@@ -108,7 +108,7 @@ fn a_passphrase_is_asked_for_at_the_next_start() {
     let setup = Setup::new(2);
     let run = setup.start();
     run.rows(2);
-    let set = Command::SetPassphrase(Some(secret("the right one")));
+    let set = Command::SetPassphrase(secret("the right one"));
     run.engine.send(set);
     let on = |event| match event {
         Event::Settings(settings) => Some(settings.app_lock),
@@ -131,7 +131,12 @@ fn a_passphrase_is_asked_for_at_the_next_start() {
     run.unlock();
     assert!(run.wait("settings", on));
     run.rows(2);
-    run.engine.send(Command::SetPassphrase(None));
+    let off = |word| Command::RemovePassphrase(secret(word));
+    run.engine.send(off("wrong"));
+    run.wait("an answer", |event| {
+        matches!(event, Event::Notice(Notice::UnlockFailed { .. })).then_some(())
+    });
+    run.engine.send(off("the right one"));
     assert!(!run.wait("settings", on));
     drop(run);
     setup.start().rows(2);

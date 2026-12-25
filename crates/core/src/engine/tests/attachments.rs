@@ -122,7 +122,7 @@ fn locking_takes_opened_files_away() {
     let run = setup.start();
     let (id, part, _) = run.files();
     let word = secrecy::SecretString::from("correct horse battery");
-    run.engine.send(Command::SetPassphrase(Some(word)));
+    run.engine.send(Command::SetPassphrase(word));
     run.engine.send(Command::OpenAttachment { id, part });
     run.file();
     run.engine.send(Command::Lock);
