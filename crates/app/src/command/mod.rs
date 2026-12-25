@@ -64,7 +64,7 @@ type Entry = (
     fn() -> Box<dyn Action>,
 );
 
-const ACTIONS: [Entry; 17] = [
+const ACTIONS: [Entry; 18] = [
     ("New mail", "C", IconName::Write, false, || {
         Box::new(keys::Write)
     }),
@@ -104,6 +104,9 @@ const ACTIONS: [Entry; 17] = [
     }),
     ("Settings", "Ctrl ,", IconName::Settings, false, || {
         Box::new(keys::OpenSettings)
+    }),
+    ("Newsletters", "", IconName::Tray, false, || {
+        Box::new(keys::OpenNewsletters)
     }),
     ("Lock", "Ctrl L", IconName::Lock, false, || {
         Box::new(keys::Lock)
@@ -208,7 +211,7 @@ impl CommandSearch {
             more: (*shortcut).into(),
             target: Target::Action(*action),
         });
-        groups.push(("Actions", best(words, actions, 11, texts)));
+        groups.push(("Actions", best(words, actions, ACTIONS.len(), texts)));
         groups.retain(|(_, found)| !found.is_empty());
         self.groups = groups;
     }
@@ -276,6 +279,12 @@ fn folders(model: &Model) -> Vec<Found> {
         place(IconName::Drafts, "Drafts".into(), "", View::AllDrafts),
         place(IconName::Sent, "Sent".into(), "", View::AllSent),
         place(IconName::Archive, "Archive".into(), "", View::AllArchived),
+        place(
+            IconName::Paperclip,
+            "Attachments".into(),
+            "",
+            View::Attachments,
+        ),
         place(IconName::Clock, "Snoozed".into(), "", View::Snoozed),
     ];
     for account in &model.accounts {

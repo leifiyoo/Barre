@@ -40,6 +40,7 @@ impl Store {
             }
             View::AllInboxes | View::AllSent | View::AllArchived | View::Snoozed => false,
             View::AllDrafts | View::Flagged | View::Outbox | View::Search(_) => true,
+            View::Attachments => true,
         };
         let lines = self.lines(view, &[], limit, 0)?;
         if single {
@@ -183,6 +184,8 @@ impl Store {
                 let (only, values) = matching(&query, elsewhere);
                 (format!("{HERE} AND folder NOT IN ({GONE}){only}"), values)
             }
+            // Its lines are files, see `attachments`.
+            View::Attachments => return Ok(Vec::new()),
             View::Outbox => (
                 "SELECT o.message, m.date, 1 AS seen, 0 AS flagged, m.date AS sort
                 FROM outgoing o JOIN message m ON m.id = o.message"

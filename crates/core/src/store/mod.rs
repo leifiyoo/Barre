@@ -3,6 +3,7 @@
 mod accounts;
 mod actions;
 mod ai;
+mod attachments;
 mod bodies;
 mod cut_off;
 mod error;
@@ -12,6 +13,7 @@ mod folders;
 mod gone;
 mod key;
 mod line;
+mod lists;
 mod lock;
 mod look;
 mod messages;

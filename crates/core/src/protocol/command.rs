@@ -67,6 +67,8 @@ pub enum Command {
     /// Draws the open message on paper. Answered through `Printing::done`.
     Print(Printing),
     Unsubscribe(MessageId),
+    /// Answered by `Event::Lists`, again whenever more old mail was looked at.
+    ShowLists,
     /// Answered by the new account, or by `Notice::NotAdded`.
     AddAccount(NewAccount),
     /// Ends what `AddAccount` or `SignIn` started, if it still runs.

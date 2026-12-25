@@ -13,7 +13,7 @@ impl World {
         }
         let single = matches!(
             self.view,
-            View::AllDrafts | View::Flagged | View::Outbox | View::Search(_)
+            View::AllDrafts | View::Flagged | View::Outbox | View::Attachments | View::Search(_)
         );
         // The long list of the demo has none, and comparing all takes a while.
         if rows.len() > 1000 {

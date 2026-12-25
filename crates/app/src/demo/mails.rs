@@ -172,6 +172,7 @@ fn older(now: i64) -> Vec<Mail> {
                 vec![p(text)],
             );
             match address {
+                "lena" => mail.invite("Choir rehearsal", "Music room, second floor", now + 4 * DAY),
                 "noor" => mail.with("ridge.png").with("terrace.png").with("wall.png"),
                 "theo" => mail.with("packing-list.txt"),
                 _ => mail,

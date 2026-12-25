@@ -157,6 +157,10 @@ impl ListPane {
     }
 
     pub fn start_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // The files have their own field.
+        if self.focus_files(window, cx) {
+            return;
+        }
         if let Some(search) = &self.search {
             search.input.update(cx, |input, cx| input.focus(window, cx));
             return;
@@ -193,7 +197,7 @@ impl ListPane {
     /// Returns to the view from before the search.
     pub fn end_search(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(search) = self.search.take() else {
-            return false;
+            return self.clear_files(window, cx);
         };
         self.model.update(cx, |model, cx| {
             if matches!(model.view, View::Search(_)) {

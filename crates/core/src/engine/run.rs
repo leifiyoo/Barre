@@ -121,10 +121,14 @@ pub(super) struct Core<C> {
     pub asking: Asking,
     /// Mailing lists that are being left.
     pub leaving: JoinSet<()>,
+    /// Looks for senders of newsletters.
+    pub listing: Option<JoinHandle<()>>,
     /// Attachments that are open in other programs.
     pub taken_out: Arc<TakenOut>,
     /// Attachments that are being saved or opened.
     pub taking_out: JoinSet<()>,
+    /// Reads older messages for the list of files.
+    pub filing: JoinSet<()>,
     /// When to show changes, if there are any.
     refresh_at: Option<Instant>,
     /// How long showing them took the last time.
@@ -189,8 +193,10 @@ impl<C: Connect> Core<C> {
             faces: Faces::default(),
             asking: Asking::default(),
             leaving: JoinSet::new(),
+            listing: None,
             taken_out,
             taking_out: JoinSet::new(),
+            filing: JoinSet::new(),
             refresh_at: None,
             effort: Duration::ZERO,
             wake_at: None,

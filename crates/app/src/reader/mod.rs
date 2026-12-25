@@ -5,6 +5,7 @@ mod banner;
 mod blocks;
 mod conversation;
 mod header;
+mod invite;
 mod leaving;
 mod links;
 mod marked;
@@ -49,6 +50,7 @@ use page_text::PageText;
 pub const TEXT_WIDTH: f32 = 680.0;
 
 pub use attachments::size_label;
+pub use leaving::{leave, leave_label};
 pub use links::{click as click_link, open_link};
 
 pub struct ReaderPane {
@@ -182,6 +184,7 @@ impl Render for ReaderPane {
             .child(self.header(&opened, window, cx))
             .children(self.summary(cx))
             .children(self.banners(&opened, cx))
+            .children(self.invite(&opened, cx))
             .map(|text| match page {
                 Some(page) => text.child(page),
                 None => text.child(self.body(&opened, window, cx)),

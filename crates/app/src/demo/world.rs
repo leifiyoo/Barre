@@ -39,6 +39,8 @@ pub struct World {
     pub(super) writing: Option<(Ticket, MessageId)>,
     /// The mail that undo would stop.
     pub(super) undo_sent: Option<Ticket>,
+    /// Senders that the user unsubscribed from.
+    pub(super) left: Vec<String>,
     /// Snoozed mail and when it wakes.
     pub(super) snoozed: Vec<(MessageId, i64)>,
 }
@@ -90,6 +92,7 @@ impl World {
             events,
             accounts,
             mails: (1..).map(MessageId).zip(list).collect(),
+            left: Vec::new(),
             view: View::AllInboxes,
             open: None,
             painter,
@@ -135,7 +138,7 @@ impl World {
         match command {
             Command::Show(view) => {
                 self.view = view;
-                self.emit(Event::Rows(self.view.clone(), self.rows()));
+                self.emit(self.list());
             }
             Command::Open(id) => {
                 self.open = Some(id);
@@ -255,9 +258,11 @@ impl World {
                 self.relocate_to(&from, "Sender blocked", Role::Spam);
             }
             // Nothing to talk to and nothing to write in the demo.
-            Command::Unsubscribe(_) => {
+            Command::Unsubscribe(id) => {
+                self.leave(id);
                 self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
             }
+            Command::ShowLists => self.show_lists(),
             Command::StopAdding => {}
             Command::Refresh => self.emit(Event::Refreshed),
             Command::OpenMail(_) => {
@@ -324,7 +329,7 @@ impl World {
         for account in &self.accounts {
             self.emit(Event::Folders(account.id, self.folders(account.id)));
         }
-        self.emit(Event::Rows(self.view.clone(), self.rows()));
+        self.emit(self.list());
         if let Some(id) = self.open {
             self.emit(Event::Conversation(id, self.conversation(id)));
         }

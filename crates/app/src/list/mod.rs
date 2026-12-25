@@ -3,6 +3,8 @@
 mod change;
 mod date;
 mod empty;
+mod file_filter;
+mod files;
 mod head;
 mod menu;
 mod pane;
