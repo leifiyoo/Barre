@@ -15,10 +15,12 @@ use crate::keys;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::field_menu;
-use crate::ui::{by_keyboard, floating, floating_bar, glass_button, icon_button};
+use crate::ui::{bar_button, by_keyboard, floating, floating_bar, glass_button, icon_button};
 
 /// Of what floats over the list.
 const HEIGHT: f32 = 40.0;
+/// The longest name of a view that is surely shown whole.
+const SHORT: usize = 14;
 /// The arrow of the refresh, once around.
 const ROUND: Duration = Duration::from_millis(800);
 
@@ -79,11 +81,16 @@ impl ListPane {
             .gap_1p5()
             .rounded_full()
             .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::ShowFolders), cx))
-            .child(
-                crate::ui::title(title, look.size(20.0))
-                    .min_w_0()
-                    .truncate(),
-            )
+            .child({
+                // A short name is never cut: the first measurement can stay and
+                // leave only dots.
+                let short = title.chars().count() <= SHORT;
+                let name = crate::ui::title(title, look.size(20.0));
+                match short {
+                    true => name.flex_none().whitespace_nowrap(),
+                    false => name.min_w_0().truncate(),
+                }
+            })
             .child(
                 Icon::new(IconName::CaretDown)
                     .size(look.size(14.0))
@@ -100,6 +107,9 @@ impl ListPane {
                 .child(Icon::new(IconName::Offline).size(look.size(14.0)))
                 .child("Offline")
         });
+        let empty = self.empty_button(cx);
+        // Beside an open mail there is no room for both words.
+        let narrow = empty.is_some() && self.model.read(cx).open.is_some();
         bar.justify_between()
             .child(
                 div()
@@ -111,9 +121,9 @@ impl ListPane {
                     .flex_none()
                     .gap_1p5()
                     .children(offline)
-                    .children(self.empty_button(cx))
+                    .children(empty)
                     .child(self.refresh_button(cx))
-                    .child(write_button(cx)),
+                    .child(write_button(narrow, cx)),
             )
     }
 
@@ -244,16 +254,18 @@ impl ListPane {
 }
 
 /// Above the list, because that is where a new mail starts. It has a word on it:
-/// a pencil alone could also mean "edit".
-fn write_button(cx: &gpui::App) -> impl IntoElement + use<> {
-    div().debug_selector(|| "write".into()).child(
-        floating("write-glass").child(
-            glass_button("write", "New mail", cx)
-                .icon(Icon::new(IconName::Write))
-                .h(rems(HEIGHT / 16.0))
-                .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Write), cx)),
-        ),
-    )
+/// a pencil alone could also mean "edit". Only where `narrow` is there no room for it.
+fn write_button(narrow: bool, cx: &gpui::App) -> impl IntoElement + use<> {
+    let button = match narrow {
+        true => bar_button("write", IconName::Write, "New mail", cx).size(rems(HEIGHT / 16.0)),
+        false => glass_button("write", "New mail", cx)
+            .icon(Icon::new(IconName::Write))
+            .h(rems(HEIGHT / 16.0)),
+    };
+    let button = button.on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Write), cx));
+    div()
+        .debug_selector(|| "write".into())
+        .child(floating("write-glass").child(button))
 }
 
 #[cfg(test)]
