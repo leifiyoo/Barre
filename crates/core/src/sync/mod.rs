@@ -140,6 +140,8 @@ pub struct Mailbox<S> {
     found: Changes,
     /// Whoever waits for the next look at the inbox.
     waiting: Vec<oneshot::Sender<()>>,
+    /// The inbox as the server described it at the last sync.
+    inbox_seen: Option<FolderState>,
 }
 
 impl<S: MailSession> Mailbox<S> {
@@ -156,6 +158,7 @@ impl<S: MailSession> Mailbox<S> {
             push_at: Some(Instant::now()),
             found: Changes::default(),
             waiting: Vec::new(),
+            inbox_seen: None,
         }
     }
 
@@ -255,19 +258,34 @@ impl<S: MailSession> Mailbox<S> {
 
     /// Fetches what arrived in the inbox.
     pub async fn sync_inbox(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError> {
+        if let Some(inbox) = self.inbox().await? {
+            self.sync_folder(&inbox, progress).await?;
+            self.answer_waiting();
+        }
+        Ok(self.take_found())
+    }
+
+    /// Like `sync_inbox`, but cheap enough to repeat every few seconds: one
+    /// command, unless the server describes the inbox differently. Flags that
+    /// changed elsewhere do not show on a server without `CONDSTORE`.
+    pub async fn glance_inbox(&mut self, progress: Progress<'_>) -> Result<Changes, SyncError> {
+        if let Some(inbox) = self.inbox().await? {
+            let now = self.select(&inbox.path).await?;
+            if self.inbox_seen != Some(now) {
+                self.sync_folder(&inbox, progress).await?;
+            }
+        }
+        Ok(self.take_found())
+    }
+
+    async fn inbox(&mut self) -> Result<Option<FolderPlace>, SyncError> {
         let account = self.account;
         let places = self
             .vault
             .run(move |vault| Ok(vault.store().places(account)?))
             .await?;
-        let inbox = places
-            .into_iter()
-            .find(|place| place.role == Some(Role::Inbox));
-        if let Some(inbox) = inbox {
-            self.sync_folder(&inbox, progress).await?;
-            self.answer_waiting();
-        }
-        Ok(self.take_found())
+        let mut places = places.into_iter();
+        Ok(places.find(|place| place.role == Some(Role::Inbox)))
     }
 
     async fn select(&mut self, path: &str) -> Result<FolderState, SyncError> {
