@@ -5,6 +5,7 @@ mod banner;
 mod blocks;
 mod conversation;
 mod header;
+mod invite;
 mod leaving;
 mod links;
 mod marked;
@@ -183,6 +184,7 @@ impl Render for ReaderPane {
             .child(self.header(&opened, window, cx))
             .children(self.summary(cx))
             .children(self.banners(&opened, cx))
+            .children(self.invite(&opened, cx))
             .map(|text| match page {
                 Some(page) => text.child(page),
                 None => text.child(self.body(&opened, window, cx)),
