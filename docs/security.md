@@ -236,7 +236,9 @@ limits on Windows. `crates/platform` is the only crate of ours with
 - Barre downloads and starts an installer only after a click.
 - The installer needs no administrator rights. It checks each file against its
   SHA-256, unpacks beside the old files, and puts the old ones back if a step fails.
-- Uninstalling removes the entries in Windows and the sandbox. It asks whether to
+- Start with Windows is off unless the user turns it on. It is one entry for this
+  user in `CurrentVersion\Run`.
+- Uninstalling ends a running Barre and removes the entries in Windows and the sandbox. It asks whether to
   delete the mail as well. Unencrypted copies of attachments are always deleted.
 - Before a public release: an independent security review. Until then the
   README says Barre is not audited.
