@@ -7,6 +7,7 @@ mod draft_tests;
 mod fields;
 mod files;
 mod help;
+mod language;
 mod marks;
 mod original;
 mod recipients;
@@ -14,6 +15,7 @@ mod save;
 #[cfg(test)]
 mod save_tests;
 mod send;
+mod spelling;
 mod start;
 mod suggest;
 #[cfg(test)]
@@ -148,6 +150,7 @@ impl Composer {
                 .placeholder("Write your mail")
                 .default_value(written)
         });
+        spelling::check(&subject, &text, cx);
         if draft.to.is_empty() {
             to.update(cx, |to, cx| to.focus(window, cx));
         } else {

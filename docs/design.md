@@ -54,6 +54,9 @@ boxes and lines.
   follow below each other. The card has corners of 20, because the field has 12.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
   reply. Everything else is in the menu, also reply all and forward. A flag shows there only if it is set.
+- "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens the print
+  dialog of Windows. On paper the mail has subject, sender, recipients and date above it,
+  and looks as in the reader.
 - A newsletter is drawn the way its sender made it, on a light card. Its
   text can be marked by dragging, a word with two clicks and a paragraph with three,
   and copied. A drag over a link does not open it. "Show as text" in the menu turns
@@ -109,6 +112,9 @@ Below To, Cc and Bcc: up to 5 people the user wrote to, name and address. Arrows
 choose, `Enter` or `Tab` takes one, `Esc` closes the list. Bold, italic, list and
 link put plain marks around the selection. The text is saved by itself, without
 a message.
+
+Misspelled words in the subject and the text have a wavy line, German and English
+also in one mail. A right click on one offers corrections and "Learn Spelling".
 
 With an AI connected, "Write with AI" is beside the marks. It opens a field for what
 to write or change. The answer shows below it with "Use this text". `Ctrl Z` brings

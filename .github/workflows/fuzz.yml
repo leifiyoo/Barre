@@ -1,9 +1,9 @@
 name: Fuzz
 
 # Feeds random input to everything that reads mail. Too slow for each push.
+# By hand only while the repository is private: a full run takes about three
+# hours of paid minutes. Add a nightly schedule when it is public.
 on:
-  schedule:
-    - cron: "17 2 * * *"
   workflow_dispatch:
 
 permissions:

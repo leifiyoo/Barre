@@ -76,6 +76,13 @@ const ACTIONS: [Entry; 13] = [
     ("Forward", "F", IconName::Forward, true, || {
         Box::new(keys::Forward)
     }),
+    (
+        "Print or save as PDF",
+        "Ctrl P",
+        IconName::File,
+        true,
+        || Box::new(keys::Print),
+    ),
     ("Archive", "E", IconName::Archive, true, || {
         Box::new(keys::Archive)
     }),

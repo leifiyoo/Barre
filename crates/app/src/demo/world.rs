@@ -263,6 +263,10 @@ impl World {
                 self.emit(Event::Notice(Notice::Error(none.into())));
             }
             Command::ShowPages { id, part } => self.send_pages(id, part),
+            Command::Print(order) => {
+                // Fails only when nobody waits any more.
+                let _ = order.done.try_send(Err("The demo does not print.".into()));
+            }
             Command::StopConnectingAi => {}
             Command::ConnectAi(login) => {
                 self.settings.ai = Some(super::ai::connected(&login));

@@ -183,6 +183,14 @@ limits on Windows. `crates/platform` is the only crate of ours with
   spam is not listed, so that nobody answers a spammer from there.
 - A mail from a file is shown the same way. Nothing in it proves its sender.
 
+### Printing
+
+- The sandbox draws the message for paper. The header is a picture of its own, so
+  nothing in the mail can change who it says it is from.
+- Printing loads nothing. It uses the pictures that are on screen.
+- Windows gets finished pictures, never HTML. What the printer or "Microsoft Print to
+  PDF" keeps is not encrypted by Barre.
+
 ### Writing mail
 
 - The message is sent only over the encrypted connection to the account's own
