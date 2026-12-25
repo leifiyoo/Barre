@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 
-use barre_mime::{DraftFile, mailbox};
+use barre_mime::{DraftFile, logo, mailbox, signed_html};
 
 use super::changes::Undo;
 use super::connect::Connect;
@@ -99,7 +99,13 @@ impl<C: Connect> Core<C> {
                 Ok(from) => from,
                 Err(error) => return Ok(Err(error.to_string())),
             };
-            let finished = match finish(views, account, &draft, people)? {
+            let logo = account.logo.as_deref().and_then(logo);
+            let width = logo.as_ref().map(|logo| logo.width);
+            if let Some(html) = signed_html(&draft.text, &account.signature, width) {
+                draft.html = Some(html);
+            }
+            let picture = logo.as_ref().map(|logo| &logo.file);
+            let finished = match finish(views, account, &draft, picture, people)? {
                 Ok(finished) => finished,
                 Err(reason) => return Ok(Err(reason)),
             };
@@ -207,7 +213,7 @@ impl<C: Connect> Core<C> {
             draft
                 .files
                 .extend(parts.iter().map(|(_, file)| file.clone()));
-            let finished = match finish(views, account, &draft, people)? {
+            let finished = match finish(views, account, &draft, None, people)? {
                 Ok(finished) => finished,
                 Err(reason) => return Ok(Err(reason)),
             };

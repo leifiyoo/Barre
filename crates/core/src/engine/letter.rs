@@ -1,6 +1,6 @@
 //! Makes a mail of what the user wrote, and stores it.
 
-use barre_mime::{Draft, DraftFile, Message, ParseOptions, build};
+use barre_mime::{Draft, DraftFile, Message, ParseOptions, build_with_logo};
 
 use crate::protocol::{Account, AccountId, MessageId};
 use crate::store::People;
@@ -76,9 +76,10 @@ pub(super) fn finish(
     views: &Vault,
     account: &Account,
     draft: &Draft,
+    logo: Option<&DraftFile>,
     people: People,
 ) -> Result<Result<Finished, String>, SyncError> {
-    let raw = match build(draft) {
+    let raw = match build_with_logo(draft, logo) {
         Ok(raw) => raw,
         Err(error) => return Ok(Err(error.to_string())),
     };

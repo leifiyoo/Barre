@@ -88,7 +88,7 @@ impl Store {
                             -- A draft whose mail is in the outbox.
                             AND m.id NOT IN (SELECT replaces FROM outgoing
                                 WHERE replaces IS NOT NULL)))),
-                servers
+                servers, logo
             FROM account ORDER BY id",
         )?;
         let all = all.query_map([], |row| {
@@ -98,6 +98,7 @@ impl Store {
                 name: row.get(2)?,
                 sender_name: row.get(3)?,
                 signature: row.get(4)?,
+                logo: row.get(11)?,
                 aliases: from_json(row, 5)?,
                 keep_offline: from_json(row, 6)?,
                 notify: row.get(7)?,
@@ -116,7 +117,7 @@ impl Store {
     pub fn update_account(&self, account: &Account) -> Result<(), StoreError> {
         self.db.execute(
             "UPDATE account SET name = ?2, sender_name = ?3, signature = ?4, aliases = ?5,
-                keep_offline = ?6, notify = ?7
+                keep_offline = ?6, notify = ?7, logo = ?8
             WHERE id = ?1",
             params![
                 account.id.0,
@@ -126,6 +127,7 @@ impl Store {
                 to_json(&account.aliases)?,
                 to_json(&account.keep_offline)?,
                 account.notify,
+                account.logo,
             ],
         )?;
         Ok(())

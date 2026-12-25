@@ -207,7 +207,10 @@ pub struct Account {
     pub name: String,
     /// The name other people see.
     pub sender_name: String,
+    /// Text with the marks of the composer, or HTML code.
     pub signature: String,
+    /// The picture under the signature, as the file of the user.
+    pub logo: Option<Vec<u8>>,
     pub aliases: Vec<String>,
     pub keep_offline: KeepOffline,
     pub notify: bool,
@@ -220,6 +223,11 @@ pub struct Account {
 }
 
 impl Account {
+    /// What goes under a new mail. Empty if there is no signature.
+    pub fn signature_text(&self) -> String {
+        barre_mime::signature_text(&self.signature, self.logo.is_some())
+    }
+
     /// The account as others see it.
     pub fn as_sender(&self) -> Address {
         let name = self.sender_name.trim();
@@ -348,6 +356,7 @@ mod tests {
             name: String::new(),
             sender_name: String::new(),
             signature: String::new(),
+            logo: None,
             aliases: aliases.iter().map(|&alias| alias.to_owned()).collect(),
             keep_offline: KeepOffline::Month,
             notify: true,

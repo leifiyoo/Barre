@@ -57,7 +57,8 @@ fn an_account_is_kept_as_it_was_changed() {
     let changed = Account {
         name: "Work".into(),
         sender_name: "Mia Berger".into(),
-        signature: "Mia".into(),
+        signature: "<b>Mia</b>".into(),
+        logo: Some(vec![1, 2, 3]),
         aliases: vec!["m@example.com".into()],
         keep_offline: KeepOffline::Month,
         only_here: 0,
