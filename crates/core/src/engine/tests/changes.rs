@@ -94,6 +94,26 @@ fn deleting_in_the_trash_is_for_good() {
 }
 
 #[test]
+fn moving_to_the_trash_never_deletes_for_good() {
+    let setup = Setup::new(1);
+    let run = setup.start();
+    run.state(|state| *state == AccountState::Ready);
+    let id = run.rows(1)[0].id;
+    run.engine.send(Command::Trash(vec![id]));
+    until(&setup, "the mail in the trash", |setup| {
+        count(setup, "Trash") == 1
+    });
+    run.engine.send(Command::Show(View::AllTrash));
+    run.rows(1);
+    run.engine.send(Command::Trash(vec![id]));
+    run.engine.send(Command::Show(View::AllInboxes));
+    run.rows(0);
+    run.engine.send(Command::Show(View::AllTrash));
+    run.rows(1);
+    assert_eq!(count(&setup, "Trash"), 1);
+}
+
+#[test]
 fn a_refusal_is_told_and_the_message_comes_back() {
     let setup = Setup::new(1);
     let run = setup.start();

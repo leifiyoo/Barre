@@ -39,6 +39,8 @@ pub enum Command {
     },
     Archive(Vec<MessageId>),
     Delete(Vec<MessageId>),
+    /// Into the trash, and never further.
+    Trash(Vec<MessageId>),
     /// Creates, renames or deletes a folder on the server.
     ChangeFolder(AccountId, FolderChange),
     /// Deletes all mail in this trash folder for good.

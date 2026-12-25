@@ -193,6 +193,7 @@ impl World {
             Command::Archive(ids) => self.relocate_to(&ids, "Archived", Role::Archive),
             Command::Spam(ids) => self.relocate_to(&ids, "Moved to spam", Role::Spam),
             Command::Delete(ids) => self.delete(&ids),
+            Command::Trash(ids) => self.relocate_to(&ids, "Deleted", Role::Trash),
             // The demo has no reminders.
             Command::DismissReminder(_) => {}
             Command::ChangeFolder(account, change) => self.change_folder(account, change),
