@@ -99,7 +99,7 @@ pub struct Composer {
     before: Vec<SharedString>,
     error: Option<String>,
     phase: Phase,
-    /// Claude is asked for a text.
+    /// The AI is asked for a text.
     help: Option<help::Help>,
     /// Saves that the engine has not answered yet.
     asked: u32,

@@ -4,9 +4,8 @@
     allow(clippy::disallowed_methods, reason = "servers on this computer")
 )]
 
-pub mod ai;
+mod ai;
 mod autoconfig;
-mod claude;
 mod error;
 mod http;
 mod imap;
@@ -22,7 +21,9 @@ mod stream;
 mod talk;
 mod tls;
 
-pub use claude::{Claude, ClaudeError, Effort, Question};
+pub use ai::{
+    Ai, AiAccess, AiConnection, AiError, AiModel, AiProvider, ChatGptApp, Effort, Question, Renewal,
+};
 pub use autoconfig::{Discovered, Found, UserName, discover};
 pub use error::NetError;
 pub use http::{Download, Http, Web};

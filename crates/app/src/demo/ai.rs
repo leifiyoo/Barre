@@ -1,6 +1,6 @@
-//! Answers as Claude would give them. Nothing is asked.
+//! An AI that is made up. Nothing is asked.
 
-use barre_core::protocol::Question;
+use barre_core::protocol::{Ai, AiLogin, AiModel, AiProvider, Question};
 
 /// Words that only one mail has, and its summary.
 const SUMMARIES: [(&str, &str); 4] = [
@@ -26,6 +26,30 @@ const SUMMARIES: [(&str, &str); 4] = [
         "Ada wants to book the train tonight.\n- Say whether you want a window or an aisle seat",
     ),
 ];
+
+/// Every way works at once.
+pub fn connected(login: &AiLogin) -> Ai {
+    let provider = match login {
+        AiLogin::ChatGpt => AiProvider::ChatGpt,
+        AiLogin::ClaudeCode => AiProvider::ClaudeCode,
+        AiLogin::OpenRouter => AiProvider::OpenRouter,
+        AiLogin::Ollama => AiProvider::Ollama,
+        AiLogin::Key(_) => AiProvider::Claude,
+    };
+    let mut models = provider.models();
+    if models.is_empty() {
+        models = AiProvider::OpenAi.models();
+    }
+    Ai {
+        provider,
+        account: matches!(login, AiLogin::ChatGpt).then(|| "nora@studio.example".into()),
+        model: models
+            .first()
+            .map(|one: &AiModel| one.id.clone())
+            .unwrap_or_default(),
+        models,
+    }
+}
 
 pub fn answer(question: &Question) -> String {
     match question {

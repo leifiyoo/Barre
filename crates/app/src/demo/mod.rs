@@ -1,7 +1,7 @@
 //! An engine with invented mail. It needs no network and no files.
 
 mod access;
-mod claude;
+mod ai;
 mod designs;
 mod engine;
 mod files;

@@ -87,16 +87,35 @@ pub enum Command {
     Suggest(String),
     SearchServer(String),
     TrustCertificate(AccountId, [u8; 32]),
-    /// The user's own key for Claude, or `None` to forget it. Answered by
-    /// `Event::Settings`, or by `Event::AiKeyRefused`.
-    SetAiKey(Option<SecretString>),
-    /// Asks Claude. Answered by `Event::Answer`.
+    /// Answered by `Event::Settings`, or by `Event::AiRefused`.
+    ConnectAi(AiLogin),
+    /// The user does not want to wait for the browser any more.
+    StopConnectingAi,
+    DisconnectAi,
+    /// The `id` of one of the models of the connected AI.
+    SetAiModel(String),
+    /// Asks the AI. Answered by `Event::Answer`.
     Ask(Question),
     /// The answer is not wanted any more.
     StopAsking(Asked),
 }
 
-/// What Claude gets to see. Only sent after a click.
+/// How the user gets to an AI.
+#[derive(Clone)]
+pub enum AiLogin {
+    /// In the browser.
+    ChatGpt,
+    /// In the browser.
+    OpenRouter,
+    /// With the program that the user installed.
+    ClaudeCode,
+    /// On this computer.
+    Ollama,
+    /// The key says itself whose it is.
+    Key(SecretString),
+}
+
+/// What the AI gets to see. Only sent after a click.
 #[derive(Clone)]
 pub enum Question {
     Summary {

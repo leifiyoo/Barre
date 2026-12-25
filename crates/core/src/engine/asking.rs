@@ -1,12 +1,13 @@
-//! Questions to Claude. Nothing leaves without a key that the user entered and a
+//! Questions to the AI. Nothing leaves without an AI that the user connected and a
 //! click for this one text.
 
-use barre_net::{ClaudeError, Effort};
-use secrecy::{ExposeSecret, SecretString};
+use std::sync::Arc;
+
+use barre_net::{AiError, Effort};
+use tokio::sync::Mutex;
 use tokio::task::JoinSet;
 
 use super::connect::Connect;
-use super::report::Report;
 use super::run::Core;
 use crate::hidden::random_end;
 use crate::mime::is_invisible;
@@ -40,9 +41,11 @@ Leave out the signature unless the text already has one.";
 pub(super) struct Asking {
     summary: JoinSet<()>,
     text: JoinSet<()>,
-    key: JoinSet<()>,
-    /// False once the user removed the key while it was tried.
-    wants_key: bool,
+    connecting: JoinSet<()>,
+    /// The number of the newest try. What an older one brings is not wanted.
+    tries: u64,
+    /// One renewal of a sign-in after the other: each one works once.
+    pub renewing: Arc<Mutex<()>>,
 }
 
 impl Asking {
@@ -56,6 +59,32 @@ impl Asking {
         *self.of(asked) = JoinSet::new();
     }
 
+    /// Ends every question as well.
+    pub fn connect(&mut self, work: impl Future<Output = ()> + Send + 'static) {
+        self.stop_all();
+        self.connecting.spawn(work);
+    }
+
+    pub fn next_try(&mut self) -> u64 {
+        self.tries += 1;
+        self.tries
+    }
+
+    pub fn is_wanted(&self, number: u64) -> bool {
+        self.tries == number
+    }
+
+    pub fn stop_connecting(&mut self) {
+        self.next_try();
+        self.connecting = JoinSet::new();
+    }
+
+    pub fn stop_all(&mut self) {
+        self.connecting = JoinSet::new();
+        self.summary = JoinSet::new();
+        self.text = JoinSet::new();
+    }
+
     fn of(&mut self, asked: Asked) -> &mut JoinSet<()> {
         match asked {
             Asked::Summary(_) => &mut self.summary,
@@ -65,68 +94,26 @@ impl Asking {
 }
 
 impl<C: Connect> Core<C> {
-    /// Tries a new key and keeps it if it works. `None` forgets the old one.
-    pub async fn set_ai_key(&mut self, key: Option<SecretString>) {
-        self.asking = Asking::default();
-        let Some(key) = key else {
-            return self.keep_ai_key(None).await;
-        };
-        self.asking.wants_key = true;
-        let key = SecretString::from(key.expose_secret().trim());
-        let (connect, events) = (self.connect.clone(), self.events.clone());
-        let reports = self.reports.clone();
-        self.asking.key.spawn(async move {
-            // Both fail only while Barre ends.
-            let _ = match connect.check_claude(key.clone()).await {
-                Ok(()) => reports.try_send(Report::AiKey(key)).map_err(drop),
-                Err(error) => events
-                    .try_send(Event::AiKeyRefused(error.to_string()))
-                    .map_err(drop),
-            };
-        });
-    }
-
-    pub async fn ai_key_works(&mut self, key: SecretString) {
-        if std::mem::take(&mut self.asking.wants_key) {
-            self.keep_ai_key(Some(key)).await;
-        }
-    }
-
-    async fn keep_ai_key(&mut self, key: Option<SecretString>) {
-        let on = key.is_some();
-        let kept = self
-            .write(move |views| Ok(views.store().set_ai_key(key.as_ref())?))
-            .await;
-        if kept {
-            self.settings.ai = on;
-        }
-        self.emit(Event::Settings(Box::new(self.settings.clone())));
-    }
-
     pub fn ask(&mut self, question: Question) {
         let asked = question.asked();
-        let (connect, events) = (self.connect.clone(), self.events.clone());
-        let views = self.views.clone();
+        let events = self.events.clone();
+        let (connect, opened) = (self.connect.clone(), self.opened_ai());
         self.asking.start(asked, async move {
-            let key = views.run(|views| Ok(views.store().ai_key()?)).await;
-            let answer = match (key, put(&question)) {
-                (Err(error), _) => Err(error.to_string()),
-                (Ok(None), _) => Err("Add your key for Claude in the settings first.".into()),
-                (_, None) => Err(ClaudeError::TooLong.to_string()),
-                (Ok(Some(key)), Some(put)) => {
-                    let answer = connect.ask_claude(key, put).await;
-                    answer
-                        .map(|text| shown(&text))
-                        .map_err(|error| error.to_string())
-                }
+            let answer = async {
+                let put = put(&question).ok_or_else(|| AiError::TooLong.to_string())?;
+                let ai = opened.await?;
+                let answer = connect.ask_ai(ai.access, ai.model, put).await;
+                answer
+                    .map(|text| shown(&text))
+                    .map_err(|error| error.to_string())
             };
             // Fails only when the window is gone.
-            let _ = events.try_send(Event::Answer(asked, answer));
+            let _ = events.try_send(Event::Answer(asked, answer.await));
         });
     }
 }
 
-/// What a mail may have talked Claude into hiding does not get into an answer.
+/// What a mail may have talked the AI into hiding does not get into an answer.
 fn shown(text: &str) -> String {
     let hidden = |c: char| c != '\n' && (c.is_control() || is_invisible(c));
     text.chars().filter(|c| !hidden(*c)).collect()

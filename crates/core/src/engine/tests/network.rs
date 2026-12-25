@@ -39,14 +39,13 @@ fn opening_a_hostile_mail_reaches_nobody() {
     let list = include_bytes!("../../../../mime/tests/mails/list.eml");
     let files = include_bytes!("../../../../mime/tests/mails/files.eml");
     let setup = Setup::with_mail(&[HOSTILE.into(), list.to_vec(), files.to_vec()]);
-    let key = secrecy::SecretString::from("right");
-    setup.store().set_ai_key(Some(&key)).unwrap();
+    setup.store().set_ai(&to_fake::an_ai("right", 0)).unwrap();
     let run = setup.start();
     for row in run.rows(3) {
         run.opened(row.id);
         run.settle();
     }
-    // Claude is among those that a mail does not reach, with or without a key.
+    // The AI is among those that a mail does not reach, connected or not.
     assert_eq!(setup.visited(), ["mail.example.com"]);
     assert_eq!(setup.sent().len(), 0);
 }

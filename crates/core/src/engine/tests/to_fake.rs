@@ -3,7 +3,12 @@
 use std::collections::{BTreeSet, HashMap};
 use std::time::SystemTime;
 
-use barre_net::{ClaudeError, OAuthError, Question, Service, StrangerError, Tokens};
+use barre_net::{
+    AiAccess, AiConnection, AiError, AiModel, AiProvider, ChatGptApp, OAuthError, Question,
+    Renewal, Service, StrangerError, Tokens,
+};
+
+use crate::protocol::AiLogin;
 use secrecy::{ExposeSecret, SecretString};
 
 use super::*;
@@ -30,7 +35,7 @@ pub struct ToFake {
     pub asked: Arc<Mutex<Vec<String>>>,
     pub page: Arc<Mutex<Page>>,
     pub web: Arc<Mutex<Web>>,
-    pub claude: Arc<Mutex<Claude>>,
+    pub ai: Arc<Mutex<Ai>>,
     /// Every host that anything was sent to.
     pub visited: Arc<Mutex<BTreeSet<String>>>,
 }
@@ -56,7 +61,7 @@ impl ToFake {
             asked: Arc::default(),
             page: Arc::default(),
             web: Arc::default(),
-            claude: Arc::default(),
+            ai: Arc::default(),
             visited: Arc::default(),
         }
     }
@@ -82,13 +87,38 @@ impl ToFake {
     }
 }
 
+/// Opened by this secret. With an end, it is a sign-in that has to be renewed.
+pub fn an_ai(secret: &str, expires_at: u64) -> AiConnection {
+    let model = |id: &str| AiModel {
+        id: id.into(),
+        name: id.into(),
+    };
+    let access = AiAccess {
+        provider: match expires_at {
+            0 => AiProvider::Claude,
+            _ => AiProvider::ChatGpt,
+        },
+        secret: Some(secret.into()),
+        renewal: (expires_at > 0).then(|| Renewal {
+            client_id: "named".into(),
+            token: secret.into(),
+            expires_at,
+        }),
+        account: None,
+    };
+    AiConnection::new(access, vec![model("one"), model("two")]).unwrap()
+}
+
 /// Takes the key `right`.
 #[derive(Default)]
-pub struct Claude {
+pub struct Ai {
     /// The texts that it got.
     pub asked: Vec<String>,
     /// It never answers.
     pub silent: bool,
+    /// When the sign-ins ended that were renewed.
+    pub renewed: Vec<u64>,
+    pub revoked: usize,
 }
 
 /// Servers that mails name.
@@ -320,28 +350,59 @@ impl Connect for ToFake {
         }
     }
 
-    async fn check_claude(&self, key: SecretString) -> Result<(), ClaudeError> {
-        self.visit("api.anthropic.com");
-        match key.expose_secret() {
-            "right" => Ok(()),
-            _ => Err(ClaudeError::Key),
+    async fn connect_ai(
+        &self,
+        login: AiLogin,
+        app: ChatGptApp,
+        open: impl FnOnce(String) + Send,
+        named: impl FnOnce(ChatGptApp) + Send,
+    ) -> Result<AiConnection, AiError> {
+        self.visit("ai.example");
+        match login {
+            AiLogin::Key(key) if key.expose_secret() == "right" => Ok(an_ai("right", 0)),
+            AiLogin::ChatGpt => {
+                open(format!("https://ai.example/{}", app.host_id));
+                let name = app.client_id.clone().unwrap_or("named".into());
+                named(ChatGptApp {
+                    client_id: Some(name),
+                    ..app
+                });
+                if self.ai.lock().unwrap().silent {
+                    std::future::pending::<()>().await;
+                }
+                Ok(an_ai("old", 1))
+            }
+            _ => Err(AiError::Key),
         }
     }
 
-    async fn ask_claude(
+    async fn ask_ai(
         &self,
-        key: SecretString,
+        access: AiAccess,
+        model: String,
         question: Question,
-    ) -> Result<String, ClaudeError> {
-        self.check_claude(key).await?;
+    ) -> Result<String, AiError> {
+        self.visit("ai.example");
         let silent = {
-            let mut claude = self.claude.lock().unwrap();
-            claude.asked.push(question.text);
-            claude.silent
+            let mut ai = self.ai.lock().unwrap();
+            ai.asked.push(question.text);
+            ai.silent
         };
         if silent {
             std::future::pending::<()>().await;
         }
-        Ok("An answer.".into())
+        let secret = access.secret.unwrap();
+        Ok(format!("{} says {model}.", secret.expose_secret()))
+    }
+
+    async fn renew_ai(&self, access: AiAccess) -> Result<AiAccess, AiError> {
+        let mut ai = self.ai.lock().unwrap();
+        ai.renewed.push(access.renewal.unwrap().expires_at);
+        Ok(an_ai("new", u64::MAX).access)
+    }
+
+    async fn revoke_ai(&self, _: AiAccess) -> Result<(), AiError> {
+        self.ai.lock().unwrap().revoked += 1;
+        Ok(())
     }
 }

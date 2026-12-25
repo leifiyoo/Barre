@@ -4,7 +4,7 @@ use std::sync::Arc;
 use super::taken_out::{self, TakenOut};
 use crate::lock::{forget_key, is_locked};
 use crate::log;
-use crate::protocol::Settings;
+use crate::protocol::{Ai, Settings};
 use crate::sandbox::Reader;
 use crate::secrets::SecretStore;
 use crate::store::{DbKey, MailFiles, Store, StoreError};
@@ -48,7 +48,7 @@ pub fn vaults(
     let mut settings = store.settings()?;
     // The keyring knows. The two could differ after Barre ended in between.
     settings.app_lock = is_locked(secrets).map_err(StoreError::from)?;
-    settings.ai = store.ai_key()?.is_some();
+    settings.ai = store.ai()?.as_ref().map(Ai::from);
     store.forget_tries()?;
     store.interrupt_sending()?;
     let vault = Vault::new(store, files()?, reader.clone());

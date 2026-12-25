@@ -1,8 +1,9 @@
-use barre_core::protocol::{PinnedCertificate, ThemeChoice};
+use barre_core::protocol::{AiProvider, PinnedCertificate, ThemeChoice};
 use gpui::{KeyUpEvent, Keystroke, TestAppContext, VisualTestContext, px, size};
 
 use super::*;
 use crate::demo::DemoState;
+use crate::model::{AiWay, Connecting};
 use crate::shell::tests::open;
 
 #[gpui::test]
@@ -28,16 +29,62 @@ fn ai_is_turned_on_and_off_again(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let model = shell.read_with(cx, |shell, _| shell.model().clone());
     let click = crate::reader::tests::click;
-    let on = |cx: &VisualTestContext| model.read_with(cx, |model, _| model.settings.ai);
+    let on = |cx: &VisualTestContext| {
+        model.read_with(cx, |model, _| {
+            let ai = model.settings.ai.as_ref();
+            ai.map(|ai| ai.provider)
+        })
+    };
+    assert_eq!(on(cx), Some(AiProvider::ChatGpt));
+    for (way, provider) in [
+        ("ai-chatgpt", AiProvider::ChatGpt),
+        ("ai-claude", AiProvider::ClaudeCode),
+        ("ai-openrouter", AiProvider::OpenRouter),
+        ("ai-ollama", AiProvider::Ollama),
+    ] {
+        click("ai-off", cx);
+        assert_eq!(on(cx), None);
+        click(way, cx);
+        assert_eq!(on(cx), Some(provider));
+    }
     click("ai-off", cx);
-    assert!(!on(cx));
     // Without a key nothing happens.
-    click("ai-on", cx);
-    assert!(!on(cx));
+    click("ai-key", cx);
+    assert_eq!(on(cx), None);
     let form = pane.read_with(cx, |pane, _| pane.ai.clone().unwrap());
     form.update_in(cx, |form, window, cx| form.type_key("key", window, cx));
-    click("ai-on", cx);
-    assert!(on(cx));
+    click("ai-key", cx);
+    assert_eq!(on(cx), Some(AiProvider::Claude));
+}
+
+#[gpui::test]
+fn waiting_for_the_browser_can_be_ended(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_keystrokes("ctrl-,");
+    let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
+    pane.update(cx, |pane, cx| pane.show(Section::Ai, cx));
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let waits = |refused: Option<&str>| {
+        Some(Connecting {
+            way: AiWay::OpenRouter,
+            refused: refused.map(Into::into),
+        })
+    };
+    let show = |connecting, cx: &mut VisualTestContext| {
+        model.update(cx, |model, cx| {
+            model.settings.ai = None;
+            model.connecting = connecting;
+            cx.notify();
+        });
+        cx.run_until_parked();
+    };
+    show(waits(Some("No.")), cx);
+    assert!(cx.debug_bounds("ai-error").is_some());
+    assert!(cx.debug_bounds("ai-cancel").is_none());
+    show(waits(None), cx);
+    assert!(cx.debug_bounds("ai-error").is_none());
+    crate::reader::tests::click("ai-cancel", cx);
+    assert!(model.read_with(cx, |model, _| model.connecting.is_none()));
 }
 
 /// A focused row is clicked when the key goes up again.

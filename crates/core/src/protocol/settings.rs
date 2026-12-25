@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use barre_net::{AiConnection, AiModel, AiProvider};
 use serde::{Deserialize, Serialize};
 
 use super::AccountId;
@@ -42,8 +43,9 @@ pub struct Settings {
     pub lock_after: LockAfter,
     pub hide_from_capture: bool,
     pub pinned_certificates: Vec<PinnedCertificate>,
-    /// There is a key for Claude. Only entering or removing one changes this.
-    pub ai: bool,
+    /// The AI that is connected. It is stored apart, with what opens it.
+    #[serde(skip)]
+    pub ai: Option<Ai>,
     /// `None` until the user was asked.
     pub check_updates: Option<bool>,
 }
@@ -73,8 +75,30 @@ impl Default for Settings {
             lock_after: LockAfter::default(),
             hide_from_capture: false,
             pinned_certificates: Vec::new(),
-            ai: false,
+            ai: None,
             check_updates: None,
+        }
+    }
+}
+
+/// What the window may know about the AI.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ai {
+    pub provider: AiProvider,
+    /// Who signed in.
+    pub account: Option<String>,
+    pub models: Vec<AiModel>,
+    /// The `id` of one of `models`.
+    pub model: String,
+}
+
+impl From<&AiConnection> for Ai {
+    fn from(connection: &AiConnection) -> Self {
+        Self {
+            provider: connection.access.provider,
+            account: connection.access.account.clone(),
+            models: connection.models.clone(),
+            model: connection.model.clone(),
         }
     }
 }

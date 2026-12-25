@@ -16,13 +16,13 @@ use crate::list::{Selection, one_line};
 use crate::updates::Update;
 
 mod accounts;
+mod ai;
 mod aim;
-mod claude;
 mod forget;
 mod reading;
 mod servers;
 
-pub use claude::{AiKey, Summary};
+pub use ai::{AiWay, Connecting, Summary};
 pub use reading::{Design, Document, Sheet};
 pub use servers::Servers;
 
@@ -79,9 +79,10 @@ pub struct Model {
     pub locked: bool,
     pub unlock_failed: Option<UnlockFailed>,
     pub unsaved: Unsaved,
-    /// What Claude says about the open message.
+    /// What the AI says about the open message.
     pub summary: Option<Summary>,
-    pub ai_key: AiKey,
+    /// `None` if nothing is being connected.
+    pub connecting: Option<Connecting>,
     /// This build can look for a newer version.
     pub updates: bool,
     pub update: Update,
@@ -131,7 +132,7 @@ impl Model {
             unlock_failed: None,
             unsaved: Unsaved::default(),
             summary: None,
-            ai_key: AiKey::None,
+            connecting: None,
             updates: false,
             update: Update::None,
         }
@@ -228,15 +229,15 @@ impl Model {
             Event::NewMail(_) => {}
             Event::Undoable { what, .. } => self.undoable = Some(what),
             Event::Settings(settings) => {
-                if settings.ai {
-                    self.ai_key = AiKey::None;
+                if settings.ai.is_some() {
+                    self.connecting = None;
                 } else {
                     self.close_summary();
                 }
                 self.settings = *settings;
             }
             Event::Answer(asked, answer) => self.answered(asked, answer),
-            Event::AiKeyRefused(reason) => self.ai_key = AiKey::Refused(reason),
+            Event::AiRefused(reason) => self.ai_refused(reason),
             Event::Locked => self.lock(),
             Event::Unlocked => {
                 self.locked = false;

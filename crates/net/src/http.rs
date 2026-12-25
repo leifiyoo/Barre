@@ -57,11 +57,6 @@ pub(crate) fn agent_for_ai(roots: RootCerts) -> Agent {
     agent(roots, 0, AI_PATIENCE, false)
 }
 
-/// The same for Claude.
-pub(crate) fn agent_for_claude(roots: RootCerts) -> Agent {
-    agent(roots, 0, AI_PATIENCE, false)
-}
-
 /// For an AI on this computer, which is slower and has no certificate. Nothing
 /// else may use it: it does not encrypt.
 #[expect(clippy::disallowed_methods, reason = "asks only 127.0.0.1")]

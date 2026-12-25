@@ -1,12 +1,13 @@
 use barre_net::{
-    Claude, ClaudeError, Discovered, ImapSession, Login, MailSession, NetError, OAuthError,
-    OAuthProvider, Question, Security, SendError, Server, Service, StrangerError, Strangers,
-    Tokens,
+    Ai, AiAccess, AiConnection, AiError, AiProvider, ChatGptApp, Discovered, ImapSession, Login,
+    MailSession, NetError, OAuthError, OAuthProvider, Question, Security, SendError, Server,
+    Service, StrangerError, Strangers, Tokens,
 };
 use secrecy::SecretString;
 
 use super::tokens::Proof;
-use crate::protocol::{AccountState, ServerAddress, Settings};
+use crate::claude_code;
+use crate::protocol::{AccountState, AiLogin, ServerAddress, Settings};
 use crate::providers::takes_token;
 
 /// Makes connections to mail servers. Tests use a mailbox in memory.
@@ -70,23 +71,32 @@ pub(super) trait Connect: Clone + Send + Sync + 'static {
     /// Leaves a mailing list at an address that a mail names.
     fn one_click(&self, url: String) -> impl Future<Output = Result<(), StrangerError>> + Send;
 
-    /// Whether Claude takes this key.
-    fn check_claude(
+    /// Gets to an AI. `open` gets the address of a page for the browser, and
+    /// `named` the name that ChatGPT gives Barre.
+    fn connect_ai(
         &self,
-        key: SecretString,
-    ) -> impl Future<Output = Result<(), ClaudeError>> + Send;
+        login: AiLogin,
+        app: ChatGptApp,
+        open: impl FnOnce(String) + Send,
+        named: impl FnOnce(ChatGptApp) + Send,
+    ) -> impl Future<Output = Result<AiConnection, AiError>> + Send;
 
-    fn ask_claude(
+    fn ask_ai(
         &self,
-        key: SecretString,
+        access: AiAccess,
+        model: String,
         question: Question,
-    ) -> impl Future<Output = Result<String, ClaudeError>> + Send;
+    ) -> impl Future<Output = Result<String, AiError>> + Send;
+
+    fn renew_ai(&self, access: AiAccess) -> impl Future<Output = Result<AiAccess, AiError>> + Send;
+
+    fn revoke_ai(&self, access: AiAccess) -> impl Future<Output = Result<(), AiError>> + Send;
 }
 
 #[derive(Clone, Default)]
 pub(super) struct OverTls {
     strangers: Strangers,
-    claude: Claude,
+    ai: Ai,
 }
 
 impl Connect for OverTls {
@@ -155,21 +165,52 @@ impl Connect for OverTls {
         done.unwrap_or(Err(StrangerError::Unreachable))
     }
 
-    async fn check_claude(&self, key: SecretString) -> Result<(), ClaudeError> {
-        let claude = self.claude.clone();
-        let done = tokio::task::spawn_blocking(move || claude.check(&key)).await;
-        done.unwrap_or(Err(ClaudeError::Unreachable))
+    async fn connect_ai(
+        &self,
+        login: AiLogin,
+        app: ChatGptApp,
+        open: impl FnOnce(String) + Send,
+        named: impl FnOnce(ChatGptApp) + Send,
+    ) -> Result<AiConnection, AiError> {
+        let ai = self.ai.clone();
+        match login {
+            AiLogin::ChatGpt => ai.connect_chatgpt(app, open, named).await,
+            AiLogin::OpenRouter => ai.connect_openrouter(open).await,
+            AiLogin::ClaudeCode => claude_code::connect().await,
+            AiLogin::Ollama => off_thread(move || ai.connect_ollama()).await,
+            AiLogin::Key(key) => off_thread(move || ai.connect_key(&key)).await,
+        }
     }
 
-    async fn ask_claude(
+    async fn ask_ai(
         &self,
-        key: SecretString,
+        access: AiAccess,
+        model: String,
         question: Question,
-    ) -> Result<String, ClaudeError> {
-        let claude = self.claude.clone();
-        let done = tokio::task::spawn_blocking(move || claude.ask(&key, &question)).await;
-        done.unwrap_or(Err(ClaudeError::Unreachable))
+    ) -> Result<String, AiError> {
+        if access.provider == AiProvider::ClaudeCode {
+            return claude_code::ask(&model, &question).await;
+        }
+        let ai = self.ai.clone();
+        off_thread(move || ai.ask(&access, &model, &question)).await
     }
+
+    async fn renew_ai(&self, access: AiAccess) -> Result<AiAccess, AiError> {
+        let ai = self.ai.clone();
+        off_thread(move || ai.renew(&access)).await
+    }
+
+    async fn revoke_ai(&self, access: AiAccess) -> Result<(), AiError> {
+        let ai = self.ai.clone();
+        off_thread(move || ai.revoke(&access)).await
+    }
+}
+
+async fn off_thread<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, AiError> + Send + 'static,
+) -> Result<T, AiError> {
+    let done = tokio::task::spawn_blocking(work).await;
+    done.unwrap_or(Err(AiError::Unreachable))
 }
 
 /// With the certificate that the user confirmed for this server, if there is one.

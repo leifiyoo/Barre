@@ -1,5 +1,5 @@
-//! What Claude says about the open message. Only there with a key, and only after
-//! a click.
+//! What the AI says about the open message. Only there once one is connected, and
+//! only after a click.
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -20,7 +20,7 @@ impl ReaderPane {
     pub(super) fn summarize_button(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let model = self.model.read(cx);
         let draft = model.opened.as_ref().is_some_and(|opened| opened.draft);
-        if !model.settings.ai || model.summary.is_some() || draft {
+        if model.settings.ai.is_none() || model.summary.is_some() || draft {
             return None;
         }
         let button = quiet_button("summarize", "Summarize")
@@ -103,11 +103,7 @@ impl ReaderPane {
                     .w_full()
                     .justify_between()
                     .text_size(look.text())
-                    .child(
-                        div()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child("Summary by Claude"),
-                    )
+                    .child(div().font_weight(FontWeight::SEMIBOLD).child("Summary"))
                     .child(close),
             )
             .child(motion::swap(
@@ -150,11 +146,11 @@ mod tests {
     }
 
     #[gpui::test]
-    fn without_a_key_there_is_no_button(cx: &mut TestAppContext) {
+    fn without_an_ai_there_is_no_button(cx: &mut TestAppContext) {
         let (shell, cx) = open(DemoState::Normal, cx);
         open_row(&shell, cx, |_| true);
         assert!(cx.debug_bounds("summarize").is_some());
-        change(&shell, cx, |model| model.send(Command::SetAiKey(None)));
+        change(&shell, cx, |model| model.send(Command::DisconnectAi));
         assert!(cx.debug_bounds("summarize").is_none());
     }
 }

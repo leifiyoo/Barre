@@ -1,34 +1,30 @@
-//! Help from Claude. It is off until the user enters a key of their own.
+//! The AI: pick one, and it is on. Nothing here explains what it does. The buttons
+//! at a mail do.
 
-use barre_core::protocol::Command;
+use barre_core::protocol::{Ai, AiLogin, AiProvider, Command};
 use barre_core::secrecy::SecretString;
+use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Render, Role, StatefulInteractiveElement, Styled, Subscription, Window, div,
+    Render, Role, SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div,
 };
 use gpui_component::input::{InputEvent, InputState};
-use gpui_component::{h_flex, v_flex};
+use gpui_component::{Disableable, h_flex, v_flex};
 
-use super::page::{group, quiet, row_with_note};
-use crate::model::{AiKey, Model};
+use super::page::{group, picker, row, row_with_note};
+use crate::model::{AiWay, Model};
 use crate::motion;
 use crate::theme::ActiveLook;
-use crate::ui::{field, plain_button, primary_button, quiet_button};
+use crate::ui::{field, plain_button, quiet_button};
 
-/// Where Anthropic gives out keys.
-const KEYS: &str = "https://platform.claude.com/settings/keys";
-const WHAT: &str = "Claude can summarize a mail and help you write one. You need a key from \
-                    Anthropic, and Anthropic bills you for what you use.";
-/// Also in `docs/privacy.md`.
-const SENT: &str = "Nothing is sent until you click. A summary sends the text of that one mail, \
-                    its subject and the name of the sender to Anthropic. Writing sends your text \
-                    and the mail you answer. Anthropic usually keeps this for 30 days.";
+const USAGE: &str = "https://chatgpt.com/settings/usage";
+const SOME_KEY: &str = "API key from Claude, OpenAI or Gemini";
 
 pub struct AiPane {
     model: Entity<Model>,
     key: Entity<InputState>,
     _model: Subscription,
-    _enter: Subscription,
+    _key: Subscription,
 }
 
 impl AiPane {
@@ -36,20 +32,21 @@ impl AiPane {
         let key = cx.new(|cx| {
             InputState::new(window, cx)
                 .masked(true)
-                .placeholder("API key")
+                .placeholder(SOME_KEY)
         });
         Self {
             _model: cx.observe_in(&model, window, |this, model, window, cx| {
                 // The key is kept now. It does not have to stay in the field.
-                if model.read(cx).settings.ai && !this.key.read(cx).value().is_empty() {
+                let on = model.read(cx).settings.ai.is_some();
+                if on && !this.key.read(cx).value().is_empty() {
                     this.key.update(cx, |key, cx| key.set_value("", window, cx));
                 }
                 cx.notify();
             }),
-            _enter: cx.subscribe(&key, |this, _, event, cx| {
-                if matches!(event, InputEvent::PressEnter { .. }) {
-                    this.turn_on(cx);
-                }
+            _key: cx.subscribe(&key, |this, _, event, cx| match event {
+                InputEvent::Change => cx.notify(),
+                InputEvent::PressEnter { .. } => this.connect_key(cx),
+                _ => {}
             }),
             model,
             key,
@@ -63,94 +60,192 @@ impl AiPane {
             .update(cx, |field, cx| field.set_value(key, window, cx));
     }
 
-    fn turn_on(&mut self, cx: &mut Context<Self>) {
-        let key = self.key.read(cx).value().trim().to_owned();
+    fn connect(&self, login: AiLogin, cx: &mut Context<Self>) {
         self.model.update(cx, |model, cx| {
-            if key.is_empty() {
-                model.ai_key = AiKey::Refused("Enter your key first.".into());
-            } else if model.ai_key != AiKey::Checking {
-                model.try_ai_key(SecretString::from(key));
-            }
+            model.connect_ai(login);
             cx.notify();
         });
     }
 
-    fn off(&self, cx: &mut Context<Self>) -> AnyElement {
-        let look = *cx.look();
-        let state = self.model.read(cx).ai_key.clone();
-        let error = match &state {
-            AiKey::Refused(reason) => Some(
-                div()
-                    .id("ai-error")
-                    .role(Role::Alert)
-                    .aria_label(reason.clone())
-                    .text_color(look.negative)
-                    .child(reason.clone()),
-            ),
-            _ => None,
-        };
-        let buttons = h_flex()
-            .gap_2()
-            .child(
-                primary_button("ai-on", "Turn on")
-                    .debug_selector(|| "ai-on".into())
-                    .loading(state == AiKey::Checking)
-                    .on_click(cx.listener(|this, _, _, cx| this.turn_on(cx))),
-            )
-            .child(quiet_button("ai-keys", "Get a key").on_click(|_, _, cx| cx.open_url(KEYS)));
+    fn connect_key(&self, cx: &mut Context<Self>) {
+        let key = self.key.read(cx).value().trim().to_owned();
+        if !key.is_empty() && !self.waits(AiWay::Key, cx) {
+            self.connect(AiLogin::Key(SecretString::from(key)), cx);
+        }
+    }
+
+    fn waits(&self, way: AiWay, cx: &App) -> bool {
+        let connecting = self.model.read(cx).connecting.as_ref();
+        connecting.is_some_and(|one| one.way == way && one.refused.is_none())
+    }
+
+    /// Below the row that it is about.
+    fn error(&self, way: AiWay, cx: &App) -> Option<AnyElement> {
+        let connecting = self.model.read(cx).connecting.as_ref()?;
+        let reason = connecting
+            .refused
+            .clone()
+            .filter(|_| connecting.way == way)?;
+        let error = div()
+            .id("ai-error")
+            .debug_selector(|| "ai-error".into())
+            .role(Role::Alert)
+            .aria_label(reason.clone())
+            .pb_3()
+            .text_color(cx.look().negative)
+            .child(reason);
+        Some(error.into_any_element())
+    }
+
+    fn way(
+        &self,
+        way: AiWay,
+        [id, title, note, button]: [&'static str; 4],
+        login: AiLogin,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let waits = self.waits(way, cx);
+        let model = self.model.clone();
+        let cancel = (waits && way.is_in_browser()).then(|| {
+            quiet_button("ai-cancel", "Cancel")
+                .debug_selector(|| "ai-cancel".into())
+                .on_click(move |_, _, cx| {
+                    model.update(cx, |model, cx| {
+                        model.stop_connecting();
+                        cx.notify();
+                    });
+                })
+        });
+        let connect = plain_button(id, button)
+            .debug_selector(move || id.into())
+            .accessibility_label(format!("{button}: {title}"))
+            .loading(waits)
+            .on_click(cx.listener(move |this, _, _, cx| this.connect(login.clone(), cx)));
+        let buttons = h_flex().gap_2().children(cancel).child(connect);
         v_flex()
             .w_full()
-            .gap_4()
-            .child(WHAT)
-            .child(field(&self.key, "API key", cx))
-            .children(error)
-            .child(buttons)
-            .child(quiet(SENT, cx))
+            .child(row_with_note(title, note, buttons, cx))
+            .children(self.error(way, cx))
             .into_any_element()
     }
 
-    fn on(&self, cx: &App) -> AnyElement {
-        let model = self.model.clone();
-        let remove = plain_button("ai-off", "Remove key")
-            .debug_selector(|| "ai-off".into())
-            .on_click(move |_, _, cx| model.read(cx).send(Command::SetAiKey(None)));
-        let rows = [
-            row_with_note(
-                "Claude is on",
-                "Your key is in the encrypted database on this computer.",
-                remove,
+    fn key(&self, cx: &mut Context<Self>) -> AnyElement {
+        let empty = self.key.read(cx).value().trim().is_empty();
+        let line = h_flex()
+            .w_full()
+            .py_3()
+            .gap_3()
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .child(field(&self.key, SOME_KEY, cx)),
+            )
+            .child(
+                plain_button("ai-key", "Connect")
+                    .debug_selector(|| "ai-key".into())
+                    .accessibility_label("Connect with this key")
+                    .disabled(empty)
+                    .loading(self.waits(AiWay::Key, cx))
+                    .on_click(cx.listener(|this, _, _, cx| this.connect_key(cx))),
+            );
+        v_flex()
+            .w_full()
+            .child(line)
+            .children(self.error(AiWay::Key, cx))
+            .into_any_element()
+    }
+
+    fn off(&self, cx: &mut Context<Self>) -> AnyElement {
+        let ways = [
+            self.way(
+                AiWay::ChatGpt,
+                [
+                    "ai-chatgpt",
+                    "ChatGPT",
+                    "Your subscription",
+                    "Continue with ChatGPT",
+                ],
+                AiLogin::ChatGpt,
                 cx,
             ),
-            row_with_note(
-                "Summarize",
-                "Above an open mail, for the short version of it.",
-                div(),
+            self.way(
+                AiWay::ClaudeCode,
+                [
+                    "ai-claude",
+                    "Claude",
+                    "Your subscription, through Claude Code",
+                    "Connect",
+                ],
+                AiLogin::ClaudeCode,
                 cx,
             ),
-            row_with_note(
-                "Write with AI",
-                "Below a mail you write. You decide whether to use the text.",
-                div(),
+            self.way(
+                AiWay::OpenRouter,
+                ["ai-openrouter", "OpenRouter", "", "Connect"],
+                AiLogin::OpenRouter,
+                cx,
+            ),
+            self.way(
+                AiWay::Ollama,
+                ["ai-ollama", "Ollama", "On this computer", "Connect"],
+                AiLogin::Ollama,
                 cx,
             ),
         ];
         v_flex()
             .w_full()
-            .gap_4()
-            .child(group(rows, cx))
-            .child(quiet(SENT, cx))
+            .gap_6()
+            .child(group(ways, cx))
+            .child(group([self.key(cx)], cx))
             .into_any_element()
+    }
+
+    fn on(&self, ai: Ai, cx: &App) -> AnyElement {
+        let model = self.model.clone();
+        let off = plain_button("ai-off", "Disconnect")
+            .debug_selector(|| "ai-off".into())
+            .on_click(move |_, _, cx| model.read(cx).send(Command::DisconnectAi));
+        let account = ai.account.unwrap_or_default();
+        let mut rows = vec![row_with_note(ai.provider.name(), account, off, cx)];
+        if ai.models.len() > 1 {
+            let chosen = ai.models.iter().position(|one| one.id == ai.model);
+            let names = ai.models.iter();
+            let names = names.map(|one| SharedString::from(&one.name)).collect();
+            let (model, models) = (self.model.clone(), ai.models);
+            let set = move |place: usize, cx: &mut App| {
+                if let Some(one) = models.get(place) {
+                    model.read(cx).send(Command::SetAiModel(one.id.clone()));
+                }
+            };
+            let picker = picker("Model", names, chosen.unwrap_or(0), set);
+            rows.push(row("Model", picker, cx));
+        }
+        // OpenAI asks for a way there.
+        if ai.provider == AiProvider::ChatGpt {
+            let open = plain_button("ai-usage", "Manage usage");
+            rows.push(row(
+                "Usage",
+                open.on_click(|_, _, cx| cx.open_url(USAGE)),
+                cx,
+            ));
+        }
+        group(rows, cx)
     }
 }
 
 impl Render for AiPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let on = self.model.read(cx).settings.ai;
-        let content = match on {
-            true => self.on(cx),
-            false => self.off(cx),
+        let ai = self.model.read(cx).settings.ai.clone();
+        let id = if ai.is_some() {
+            "ai-is-on"
+        } else {
+            "ai-is-off"
         };
-        let id = if on { "ai-is-on" } else { "ai-is-off" };
-        motion::arrive(div().w_full().child(content), id)
+        let content = match ai {
+            Some(ai) => self.on(ai, cx),
+            None => self.off(cx),
+        };
+        motion::arrive(div().w_full().map(|page| page.child(content)), id)
     }
 }

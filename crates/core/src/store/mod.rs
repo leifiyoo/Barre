@@ -2,6 +2,7 @@
 
 mod accounts;
 mod actions;
+mod ai;
 mod bodies;
 mod cut_off;
 mod error;

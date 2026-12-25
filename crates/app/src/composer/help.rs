@@ -1,4 +1,4 @@
-//! Claude writes or changes the text. What it says is only shown until the user
+//! The AI writes or changes the text. What it says is only shown until the user
 //! takes it, and it never gets into a mail by itself.
 
 use barre_core::protocol::{Asked, Command, Question, Ticket};
@@ -27,9 +27,9 @@ pub(super) struct Help {
 }
 
 impl Composer {
-    /// Only there with a key.
+    /// Only there once an AI is connected.
     pub(super) fn help_button(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        if !self.model.read(cx).settings.ai || self.help.is_some() {
+        if self.model.read(cx).settings.ai.is_none() || self.help.is_some() {
             return None;
         }
         let button = quiet_button("help", "Write with AI")
@@ -40,9 +40,8 @@ impl Composer {
     }
 
     fn open_help(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let wish = cx.new(|cx| {
-            InputState::new(window, cx).placeholder("What should Claude write or change?")
-        });
+        let wish =
+            cx.new(|cx| InputState::new(window, cx).placeholder("What should it write or change?"));
         wish.update(cx, |wish, cx| wish.focus(window, cx));
         self.help = Some(Help {
             _enter: cx.subscribe(&wish, |this, _, event, cx| {
@@ -136,7 +135,7 @@ impl Composer {
                 div().flex_1().min_w_0().child(
                     Input::new(&help.wish)
                         .appearance(false)
-                        .aria_label("What Claude should write")
+                        .aria_label("What the AI should write")
                         .px_0(),
                 ),
             )

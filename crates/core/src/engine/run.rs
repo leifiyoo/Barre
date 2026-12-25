@@ -112,7 +112,7 @@ pub(super) struct Core<C> {
     /// The space that the window has for a designed mail.
     pub page_size: watch::Sender<PageSize>,
     pub faces: Faces,
-    /// Questions to Claude.
+    /// Questions to the AI.
     pub asking: Asking,
     /// Mailing lists that are being left.
     pub leaving: JoinSet<()>,

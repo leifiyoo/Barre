@@ -108,7 +108,7 @@ impl Shell {
         }
     }
 
-    /// Claude wrote a text, or did not.
+    /// The AI wrote a text, or did not.
     pub(super) fn helped(
         &self,
         ticket: Ticket,

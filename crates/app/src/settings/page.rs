@@ -26,11 +26,12 @@ pub fn change(model: &Entity<Model>, cx: &mut App, change: impl FnOnce(&mut Sett
 
 /// The same with a gray line below the title, for what a title cannot say.
 pub fn row_with_note(
-    title: &'static str,
-    note: &'static str,
+    title: impl Into<SharedString>,
+    note: impl Into<SharedString>,
     value: impl IntoElement,
     cx: &App,
 ) -> Div {
+    let (title, note) = (title.into(), note.into());
     if note.is_empty() {
         return row(title, value, cx);
     }

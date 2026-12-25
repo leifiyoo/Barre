@@ -1,5 +1,6 @@
 //! Accounts, the encrypted store, secrets, sync and search.
 
+mod claude_code;
 pub mod engine;
 pub mod faces;
 pub mod hidden;

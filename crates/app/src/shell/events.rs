@@ -12,6 +12,7 @@ use crate::capture;
 use crate::demo::SHOP;
 use crate::keys;
 use crate::model::Sheet;
+use crate::reader::open_link;
 use crate::settings::Section;
 use crate::theme;
 use crate::ui::Faces;
@@ -107,7 +108,10 @@ impl Shell {
             Event::Answer(Asked::Text(ticket), answer) => self.helped(*ticket, answer, cx),
             Event::OpenFile(path) if self.lock.is_none() => cx.open_with_system(path),
             Event::OpenBrowser(page) => {
-                if let Page::Setup(setup, _) = &self.page {
+                // It may come after the user gave up.
+                if self.model.read(cx).waits_for_browser() {
+                    open_link(page, cx);
+                } else if let Page::Setup(setup, _) = &self.page {
                     setup
                         .clone()
                         .update(cx, |setup, cx| setup.open_page(page, cx));

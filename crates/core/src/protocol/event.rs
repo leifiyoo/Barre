@@ -78,8 +78,8 @@ pub enum Event {
     Notice(Notice),
     /// The answer to `Ask`, or a sentence about why there is none.
     Answer(Asked, Result<String, String>),
-    /// The new key for Claude does not work, with the reason. The old one stays.
-    AiKeyRefused(String),
+    /// The AI was not connected, with the reason.
+    AiRefused(String),
 }
 
 /// What the list shows.

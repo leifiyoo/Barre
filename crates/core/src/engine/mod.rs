@@ -3,6 +3,7 @@
 mod account;
 mod accounts;
 mod add;
+mod ai;
 mod asking;
 mod attachments;
 mod browser;

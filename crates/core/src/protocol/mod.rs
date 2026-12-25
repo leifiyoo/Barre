@@ -7,16 +7,17 @@ mod command;
 mod event;
 mod settings;
 
-pub use barre_net::Service;
+pub use barre_net::{AiModel, AiProvider, Service};
 pub use command::{
-    Asked, Command, NewAccount, NewLogin, Outgoing, PageSize, Question, ServerAddress, Servers,
+    AiLogin, Asked, Command, NewAccount, NewLogin, Outgoing, PageSize, Question, ServerAddress,
+    Servers,
 };
 pub use event::{
     Account, AccountState, Event, Flag, Folder, MOST_PAGES, NotAdded, Notice, Opened, Role, Row,
     View,
 };
 pub use settings::{
-    ConfirmLinks, Density, HiddenAddress, LockAfter, MarkRead, MotionChoice, PinnedCertificate,
+    Ai, ConfirmLinks, Density, HiddenAddress, LockAfter, MarkRead, MotionChoice, PinnedCertificate,
     RemoteImages, SenderPictures, Settings, TextSize, ThemeChoice, UndoSend,
 };
 

@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use async_channel::Sender;
 use barre_core::protocol::{
-    Account, AccountId, AccountState, Command, Event, Flag, FolderId, MessageId, Notice, PageSize,
-    Role, Settings, Ticket, View,
+    Account, AccountId, AccountState, AiLogin, Command, Event, Flag, FolderId, MessageId, Notice,
+    PageSize, Role, Settings, Ticket, View,
 };
 use barre_core::secrecy::SecretString;
 
@@ -96,7 +96,7 @@ impl World {
                 check_updates: (state == DemoState::Update).then_some(true),
                 trusted_senders: vec![super::designs::SHOP_ADDRESS.into()],
                 hidden_addresses: super::fixtures::hidden_addresses(),
-                ai: true,
+                ai: Some(super::ai::connected(&AiLogin::ChatGpt)),
                 ..Settings::default()
             },
             passphrase: None,
@@ -257,13 +257,24 @@ impl World {
                 self.emit(Event::Notice(Notice::Error(none.into())));
             }
             Command::ShowPages { id, part } => self.send_pages(id, part),
-            Command::SetAiKey(key) => {
-                self.settings.ai = key.is_some();
+            Command::StopConnectingAi => {}
+            Command::ConnectAi(login) => {
+                self.settings.ai = Some(super::ai::connected(&login));
+                self.emit(Event::Settings(Box::new(self.settings.clone())));
+            }
+            Command::SetAiModel(id) => {
+                if let Some(ai) = &mut self.settings.ai {
+                    ai.model = id;
+                }
+                self.emit(Event::Settings(Box::new(self.settings.clone())));
+            }
+            Command::DisconnectAi => {
+                self.settings.ai = None;
                 self.emit(Event::Settings(Box::new(self.settings.clone())));
             }
             Command::Ask(question) => {
                 let asked = question.asked();
-                self.emit(Event::Answer(asked, Ok(super::claude::answer(&question))));
+                self.emit(Event::Answer(asked, Ok(super::ai::answer(&question))));
             }
             Command::StopAsking(_) => {}
         }
