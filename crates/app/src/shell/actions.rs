@@ -64,13 +64,9 @@ impl Shell {
             model.close();
             cx.notify();
         });
-        // Quotes would end the search word early.
-        let address: String = action
-            .address
-            .chars()
-            .filter(|c| !"\"“”„".contains(*c))
-            .collect();
-        let words = format!("from:\"{address}\"");
+        // A space or a quote would end the search word early.
+        let breaks = |c: char| c.is_whitespace() || "\"“”„".contains(c);
+        let words = format!("from:{}", action.address.replace(breaks, ""));
         self.list
             .update(cx, |list, cx| list.search_for(&words, window, cx));
     }

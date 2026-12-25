@@ -63,7 +63,7 @@ fn the_menu_of_the_sender_shows_all_their_mail(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("down enter");
     cx.run_until_parked();
     model.read_with(cx, |model, _| {
-        let wanted = barre_core::protocol::View::Search(format!("from:\"{address}\""));
+        let wanted = barre_core::protocol::View::Search(format!("from:{address}"));
         assert_eq!(model.view, wanted);
     });
 }
