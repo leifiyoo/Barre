@@ -1,6 +1,7 @@
 /// One entry for each version of the database. Released entries never change:
 /// a later version adds a new one at the end.
-pub(super) const VERSIONS: &[&str] = &[MAIL, TRIES, LOST, USER, WRITING, RECIPIENTS, FACES];
+pub(super) const VERSIONS: &[&str] =
+    &[MAIL, TRIES, LOST, USER, WRITING, RECIPIENTS, FACES, PLANNED];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
 /// named by it, so an old file could otherwise turn up under a new message.
@@ -221,4 +222,10 @@ CREATE TABLE face(
     -- When it was asked for.
     asked INTEGER NOT NULL
 );
+";
+
+/// The time that the user chose to send a mail at, 0 if none. `due` moves on
+/// when a try fails, this stays.
+const PLANNED: &str = "
+ALTER TABLE outgoing ADD COLUMN planned INTEGER NOT NULL DEFAULT 0;
 ";

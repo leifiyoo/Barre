@@ -80,6 +80,17 @@ impl<C: Connect> Core<C> {
         }
     }
 
+    pub async fn show_scheduled(&mut self) {
+        match self.views.run(|views| Ok(views.store().planned()?)).await {
+            Ok(planned) if planned != self.scheduled => {
+                self.scheduled.clone_from(&planned);
+                self.emit(Event::Scheduled(planned));
+            }
+            Ok(_) => {}
+            Err(error) => self.fail(&error),
+        }
+    }
+
     /// The whole view.
     pub async fn show_rows(&self) {
         match self.read_rows(ALL).await {

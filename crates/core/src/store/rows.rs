@@ -143,7 +143,7 @@ impl Store {
                 (format!("{HERE} AND folder NOT IN ({GONE}){only}"), values)
             }
             View::Outbox => (
-                "SELECT o.message, m.date, 1 AS seen, 0 AS flagged
+                "SELECT o.message, iif(o.planned > 0, o.planned, m.date) AS date, 1 AS seen, 0 AS flagged
                 FROM outgoing o JOIN message m ON m.id = o.message"
                     .into(),
                 Vec::new(),

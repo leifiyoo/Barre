@@ -27,7 +27,7 @@ const PRIORITY: usize = 1;
 
 type Build = dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu;
 
-/// A menu below `button`, at its left or right side.
+/// A menu below `button`, at its left or right side, or above its right side.
 pub fn dropdown(
     id: impl Into<SharedString>,
     button: Button,
@@ -161,10 +161,11 @@ impl RenderOnce for Dropdown {
                 }
             });
         });
-        let right = side == Anchor::TopRight;
-        let corner = match right {
-            true => point(at.right(), at.bottom() + px(GAP)),
-            false => point(at.left(), at.bottom() + px(GAP)),
+        let corner = match side {
+            Anchor::TopRight => point(at.right(), at.bottom() + px(GAP)),
+            // For a button at the foot of the window.
+            Anchor::BottomRight => point(at.right(), at.top() - px(GAP)),
+            _ => point(at.left(), at.bottom() + px(GAP)),
         };
         div()
             .debug_selector({

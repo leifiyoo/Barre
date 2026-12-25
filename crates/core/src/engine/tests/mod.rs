@@ -18,6 +18,7 @@ mod outbox;
 mod outbox_pins;
 mod pages;
 mod passwords;
+mod planned;
 mod speed;
 mod to_fake;
 mod trouble;

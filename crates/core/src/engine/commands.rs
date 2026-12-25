@@ -48,6 +48,7 @@ impl<C: Connect> Core<C> {
             Command::Suggest(words) => self.suggest(words).await,
             Command::Send(ticket, mail) => self.send_mail(ticket, mail).await,
             Command::Retry(id) => self.send_again(id).await,
+            Command::Unschedule(id) => self.unschedule(id).await,
             Command::SaveDraft(mail) => self.save_draft(mail).await,
             Command::SetPassphrase(new) => self.set_passphrase(new).await,
             // They end `Core::run`, or there is nothing to do.

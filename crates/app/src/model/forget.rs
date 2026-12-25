@@ -31,6 +31,7 @@ impl Model {
             // Reported only when it changes. No mail in it.
             offline: self.offline,
             failures: std::mem::take(&mut self.failures),
+            scheduled: std::mem::take(&mut self.scheduled),
             // Nobody else has these. They are not shown until it is unlocked.
             unsaved: std::mem::take(&mut self.unsaved),
             updates: self.updates,

@@ -56,6 +56,9 @@ pub enum Event {
     /// All mails in the outbox that were not sent, with the reasons. Reported
     /// when that changes.
     Failures(Vec<(MessageId, String)>),
+    /// All mails that wait for their time, with that time. Reported when that
+    /// changes.
+    Scheduled(Vec<(MessageId, i64)>),
     /// The last command can be taken back.
     Undoable {
         /// What it did, such as "Archived".
@@ -243,6 +246,8 @@ pub enum Notice {
     },
     /// `Undo` stopped a mail. It is stored nowhere, except for its draft.
     TakenBack(Ticket),
+    /// `Unschedule` moved the mail to the drafts.
+    Unscheduled(MessageId),
     /// The answer to `SaveDraft`, with the number of its composer.
     Saved(Ticket),
     /// The draft is not stored, or only as it was before.

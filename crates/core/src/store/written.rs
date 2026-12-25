@@ -71,13 +71,7 @@ impl Store {
     /// or never.
     pub fn place_draft(&mut self, id: MessageId, due: Option<i64>) -> Result<(), StoreError> {
         let step = self.db.transaction()?;
-        let folder = drafts_folder(&step, id.0)?;
-        place_before(&step, id.0, folder, None)?;
-        step.execute(
-            "UPDATE placement SET draft = 1 WHERE message = ?1 AND folder = ?2",
-            [id.0, folder],
-        )?;
-        upload(&step, id.0, folder, due.unwrap_or(NEVER))?;
+        place_in_drafts(&step, id.0, due.unwrap_or(NEVER))?;
         Ok(step.commit()?)
     }
 
@@ -88,6 +82,20 @@ impl Store {
         drop_written(&step, id.0)?;
         Ok(step.commit()?)
     }
+}
+
+pub(super) fn place_in_drafts(
+    step: &Transaction<'_>,
+    message: i64,
+    due: i64,
+) -> Result<(), StoreError> {
+    let folder = drafts_folder(step, message)?;
+    place_before(step, message, folder, None)?;
+    step.execute(
+        "UPDATE placement SET draft = 1 WHERE message = ?1 AND folder = ?2",
+        [message, folder],
+    )?;
+    upload(step, message, folder, due)
 }
 
 /// Lets the sync store the file of a message in this folder.

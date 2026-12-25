@@ -41,6 +41,9 @@ pub enum Command {
     Send(Ticket, Outgoing),
     /// Sends a message from the outbox again.
     Retry(MessageId),
+    /// Takes a mail that waits for its time out of the outbox and into the
+    /// drafts. Answered by `Notice::Unscheduled`.
+    Unschedule(MessageId),
     SaveDraft(Outgoing),
     SaveAttachment {
         id: MessageId,
@@ -197,6 +200,8 @@ pub struct Outgoing {
     pub replaces: Option<MessageId>,
     /// The composer it comes from. Each draft it saves replaces the one before.
     pub writing: Option<Ticket>,
+    /// When to send it, in seconds since 1970. `None` sends it now.
+    pub at: Option<i64>,
 }
 
 #[derive(Clone)]

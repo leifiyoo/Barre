@@ -2,8 +2,10 @@ use barre_core::mime::{Block, ImageRef};
 use barre_core::protocol::{Opened, RemoteImages};
 use gpui::{AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Styled, div, px};
 use gpui_component::{Icon, h_flex};
+use jiff::tz::TimeZone;
 
 use super::ReaderPane;
+use crate::list::long_date;
 use crate::model::Design;
 use crate::states::notice;
 use crate::theme::{ActiveLook, IconName};
@@ -101,6 +103,36 @@ impl ReaderPane {
                 }));
             let text = format!("Not sent. {}", crate::list::one_line(reason));
             rows.push(notice(text, cx).child(retry).into_any_element());
+        }
+        let planned = model
+            .open
+            .and_then(|id| Some((id, *model.scheduled.get(&id)?)))
+            .filter(|_| failed.is_none());
+        if let Some((id, at)) = planned {
+            let text = if at > jiff::Timestamp::now().as_second() {
+                let at = long_date(at, &TimeZone::system());
+                format!("Will be sent {at}. Barre has to be running then.")
+            } else {
+                "Waiting to be sent.".to_owned()
+            };
+            let button = |name: &'static str, label: &'static str, edit: bool| {
+                plain_button(name, label).on_click(cx.listener(move |this, _, _, cx| {
+                    this.model.update(cx, |model, _| model.unschedule(id, edit));
+                }))
+            };
+            rows.push(
+                row()
+                    .child(
+                        Icon::new(IconName::Clock)
+                            .size(look.size(16.0))
+                            .flex_none()
+                            .text_color(look.ink_secondary),
+                    )
+                    .child(div().flex_1().min_w(look.size(140.0)).child(text))
+                    .child(button("edit-scheduled", "Edit", true))
+                    .child(button("cancel-scheduled", "Cancel sending", false))
+                    .into_any_element(),
+            );
         }
         // Whoever never wants them does not need to hear of them each time.
         let never = model.settings.remote_images == RemoteImages::Never;
