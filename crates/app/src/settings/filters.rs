@@ -1,14 +1,16 @@
 //! What happens to new mail on its own.
 
+use std::time::Instant;
+
 use barre_core::protocol::{Destination, Filter, Role};
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Window, div,
+    ParentElement, Render, ScrollHandle, SharedString, Styled, Subscription, Window, div,
 };
 use gpui_component::input::{InputEvent, InputState};
 use gpui_component::{Disableable, Sizable, h_flex, v_flex};
 
-use super::page::{change, group, picker, quiet, row};
+use super::page::{change, group, picker, quiet, reveal, row};
 use crate::list::{now, one_line};
 use crate::model::Model;
 use crate::motion;
@@ -36,6 +38,10 @@ pub struct FiltersForm {
     flag: bool,
     /// The fields show only while a filter is being made.
     open: bool,
+    /// When they were opened, to scroll them into view.
+    opened: Option<Instant>,
+    /// The scrolling of the settings page.
+    pub page: ScrollHandle,
     _model: Subscription,
     _typing: [Subscription; 3],
 }
@@ -113,6 +119,8 @@ impl FiltersForm {
             mark_read: false,
             flag: false,
             open: false,
+            opened: None,
+            page: ScrollHandle::new(),
         }
     }
 
@@ -139,6 +147,7 @@ impl FiltersForm {
     /// The first field has the focus, so that typing can start at once.
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open = true;
+        self.opened = Some(Instant::now());
         self.from.update(cx, |field, cx| field.focus(window, cx));
         cx.notify();
     }
@@ -266,8 +275,12 @@ impl Render for FiltersForm {
         let last = match self.open {
             true => {
                 let full = cx.look().size(560.0);
-                motion::unfold(div().w_full().child(self.form(cx)), "filter-form", full)
-                    .into_any_element()
+                let form = div()
+                    .relative()
+                    .w_full()
+                    .child(self.form(cx))
+                    .child(reveal(&self.page, self.opened));
+                motion::unfold(form, "filter-form", full).into_any_element()
             }
             false => h_flex()
                 .child(

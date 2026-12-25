@@ -68,14 +68,21 @@ pub fn scene_in() -> Animation {
     curve(OPEN * 2)
 }
 
-/// Unfolds downwards to `full` high at most, then takes the height it needs.
+/// Unfolds downwards to `full`, about its height, then takes the height it needs.
+/// Starts as high as the button it replaces, so nothing below jumps.
 pub fn unfold<E: Styled + IntoElement + 'static>(
     element: E,
     id: impl Into<ElementId>,
     full: Pixels,
 ) -> AnimationElement<E> {
-    element.with_animation(id, curve(OPEN), move |element, part| match part < 1.0 {
-        true => element.max_h(full * part).overflow_hidden().opacity(part),
+    // Slow at the start, so that the growing is seen.
+    let grow = Animation::new(UNFOLD).with_easing(cubic_bezier(0.4, 0.0, 0.2, 1.0));
+    let button = px(32.0);
+    element.with_animation(id, grow, move |element, part| match part < 1.0 {
+        true => element
+            .max_h(button + (full - button) * part)
+            .overflow_hidden()
+            .opacity(part),
         false => element,
     })
 }
@@ -129,6 +136,9 @@ pub fn glide<E: Styled + IntoElement + 'static>(
         element.relative().top(distance * (1.0 - part))
     })
 }
+
+/// A form that unfolds below a button.
+pub const UNFOLD: Duration = Duration::from_millis(280);
 
 /// Between one row and the next.
 const STEP: Duration = Duration::from_millis(6);

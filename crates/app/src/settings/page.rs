@@ -1,21 +1,52 @@
 //! What settings pages are made of.
 
 use std::rc::Rc;
+use std::time::Instant;
 
 use barre_core::protocol::{Command, Settings};
 use gpui::{
-    AnyElement, App, Div, Entity, FontWeight, IntoElement, ParentElement, SharedString, Styled,
-    div, px,
+    AnyElement, App, Div, Entity, FontWeight, IntoElement, ParentElement, ScrollHandle,
+    SharedString, Styled, canvas, div, point, px,
 };
 use gpui_component::{h_flex, v_flex};
 
 use super::rows::{Control, Row};
 use crate::model::Model;
+use crate::motion;
 use crate::theme::ActiveLook;
 use crate::ui::{dropdown, menu_item, plain_button, segments, switch};
 
 /// The corners of a group.
 pub const ROUND: f32 = 16.0;
+
+/// Room left below a form that was scrolled into view.
+const BELOW: f32 = 24.0;
+
+/// Lies over a form that was opened at `since`, and scrolls the page along while it
+/// unfolds, until all of it shows. Later the page stays where the user puts it.
+pub fn reveal(page: &ScrollHandle, since: Option<Instant>) -> impl IntoElement + use<> {
+    let page = page.clone();
+    let fresh = since.is_some_and(|since| since.elapsed() < motion::UNFOLD * 2);
+    canvas(
+        move |bounds, window, _| {
+            if !fresh {
+                return;
+            }
+            let shown = page.bounds();
+            let over = bounds.bottom() + px(BELOW) - shown.bottom();
+            // Its start stays on screen, also if it is higher than the window.
+            let more = over.min(bounds.top() - shown.top());
+            if more > px(0.5) {
+                let at = page.offset();
+                page.set_offset(point(at.x, at.y - more));
+            }
+            window.on_next_frame(|window, _| window.refresh());
+        },
+        |_, (), _, _| (),
+    )
+    .absolute()
+    .size_full()
+}
 
 /// Changes the settings at once. The engine stores them and reports them back.
 pub fn change(model: &Entity<Model>, cx: &mut App, change: impl FnOnce(&mut Settings)) {

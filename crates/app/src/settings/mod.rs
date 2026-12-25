@@ -223,6 +223,13 @@ impl Render for SettingsPane {
         let shown = SharedString::from(format!("settings-{title}"));
         let scroll = window.use_keyed_state(shown.clone(), cx, |_, _| ScrollHandle::new());
         let scroll = scroll.read(cx).clone();
+        // Their forms scroll the page when they open.
+        if let Some(filters) = &self.filters {
+            filters.update(cx, |form, _| form.page = scroll.clone());
+        }
+        if let Some(snippets) = &self.snippets {
+            snippets.update(cx, |form, _| form.page = scroll.clone());
+        }
         h_flex()
             .size_full()
             .items_start()

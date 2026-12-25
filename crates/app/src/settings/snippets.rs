@@ -1,14 +1,16 @@
 //! The snippets: a list, and one form for a new or a chosen one.
 
+use std::time::Instant;
+
 use barre_core::protocol::Snippet;
 use gpui::{
     AnyElement, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Render, Role, StatefulInteractiveElement, Styled, Subscription, Window, div, px,
+    Render, Role, ScrollHandle, StatefulInteractiveElement, Styled, Subscription, Window, div, px,
 };
 use gpui_component::input::{InputEvent, InputState, Textarea, TextareaState};
 use gpui_component::{Sizable, h_flex, v_flex};
 
-use super::page::{change, group, quiet};
+use super::page::{change, group, quiet, reveal};
 use crate::list::one_line;
 use crate::model::Model;
 use crate::motion;
@@ -43,6 +45,10 @@ pub struct SnippetsPane {
     error: Option<String>,
     /// The fields show only while a snippet is made or changed.
     open: bool,
+    /// When they were opened, to scroll them into view.
+    opened: Option<Instant>,
+    /// The scrolling of the settings page.
+    pub page: ScrollHandle,
     _model: Subscription,
     _enter: Subscription,
 }
@@ -68,11 +74,14 @@ impl SnippetsPane {
             editing: None,
             error: None,
             open: false,
+            opened: None,
+            page: ScrollHandle::new(),
         }
     }
 
     fn fill(&mut self, snippet: Option<Snippet>, window: &mut Window, cx: &mut Context<Self>) {
         self.open = snippet.is_some();
+        self.opened = self.open.then(Instant::now);
         self.editing = snippet.as_ref().map(|one| one.name.clone());
         self.error = None;
         let (name, text) = snippet.map_or_else(Default::default, |one| (one.name, one.text));
@@ -211,8 +220,12 @@ impl Render for SnippetsPane {
             .child(h_flex().justify_end().gap_2().child(cancel).child(save));
         let last = match self.open {
             true => {
-                let full = look.size(480.0);
-                let form = div().w_full().child(group([form], cx));
+                let full = look.size(300.0);
+                let form = div()
+                    .relative()
+                    .w_full()
+                    .child(group([form], cx))
+                    .child(reveal(&self.page, self.opened));
                 motion::unfold(form, "snippet-form", full).into_any_element()
             }
             false => h_flex()
@@ -222,6 +235,7 @@ impl Render for SnippetsPane {
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.fill(None, window, cx);
                             this.open = true;
+                            this.opened = Some(Instant::now());
                             this.name.update(cx, |field, cx| field.focus(window, cx));
                         })),
                 )
