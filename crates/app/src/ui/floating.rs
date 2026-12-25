@@ -5,9 +5,9 @@ use std::time::Instant;
 
 use barre_glass::Flex;
 use gpui::{
-    AnyElement, App, Bounds, DispatchPhase, ElementId, Entity, HitboxBehavior, IntoElement,
-    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point,
-    Refineable, RenderOnce, StyleRefinement, Styled, Window, canvas, div, px,
+    AnyElement, App, Bounds, DispatchPhase, ElementId, Entity, HitboxBehavior, InteractiveElement,
+    IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels,
+    Point, Refineable, RenderOnce, StyleRefinement, Styled, Window, canvas, div, px,
 };
 use gpui_component::h_flex;
 
@@ -92,7 +92,8 @@ impl RenderOnce for Floating {
             .border_1()
             .border_color(look.pane_edge())
             .bg(look.lit_pane(glow));
-        let mut bar = h_flex().relative().flex_none();
+        // A click on it must not reach a link of the mail that scrolls below.
+        let mut bar = h_flex().relative().flex_none().block_mouse_except_scroll();
         bar.style().refine(&self.style);
         bar.child(glass)
             .children(self.children)

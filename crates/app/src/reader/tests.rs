@@ -258,3 +258,23 @@ fn archiving_a_conversation_takes_all_its_messages_in_the_view(cx: &mut TestAppC
         assert!(model.rows.iter().all(|row| row.subject != subject));
     });
 }
+
+/// A sender knows where the bars are and could put a link right below one.
+#[gpui::test]
+fn a_click_on_a_bar_does_not_reach_a_link_below_it(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    open_row(&shell, cx, |row| row.subject == "Train tickets");
+    let mut body = linked("https://example.com/", None);
+    if let Some(Block::Paragraph(spans)) = body.first_mut() {
+        spans[0].text = "a link in a message ".repeat(400);
+    }
+    show(&shell, cx, body);
+    let reply = cx.debug_bounds("reply").unwrap();
+    let above = gpui::point(reply.center().x, reply.top() - gpui::px(60.0));
+    click("reply", cx);
+    assert_eq!(cx.opened_url(), None);
+    // The link is there, only not where the bar is.
+    cx.simulate_keystrokes("escape");
+    cx.simulate_click(above, gpui::Modifiers::default());
+    assert_eq!(cx.opened_url().as_deref(), Some("https://example.com/"));
+}
