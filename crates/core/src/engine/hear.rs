@@ -12,6 +12,7 @@ impl<C: Connect> Core<C> {
             Report::New(new) => {
                 self.wake_answered(&new).await;
                 let new = self.sort_out(new).await;
+                self.filter(&new).await;
                 self.announce(new).await;
             }
             Report::Refused(reason) => self.say(reason),

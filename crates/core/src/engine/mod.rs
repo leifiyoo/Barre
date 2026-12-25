@@ -14,6 +14,7 @@ mod compose;
 mod connect;
 mod faces;
 mod file_list;
+mod filters;
 mod find;
 mod hear;
 mod letter;

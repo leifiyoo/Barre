@@ -8,6 +8,7 @@ mod conversations;
 mod damage;
 mod drafts;
 mod faces;
+mod filters;
 mod find;
 mod leaks;
 mod live;

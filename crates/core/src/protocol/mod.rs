@@ -5,6 +5,7 @@
 
 mod command;
 mod event;
+mod filter;
 mod settings;
 
 pub use barre_net::{AiModel, AiProvider, Service};
@@ -16,6 +17,7 @@ pub use event::{
     Account, AccountState, AttachmentRow, Event, Flag, Folder, MOST_PAGES, MailingList, NotAdded,
     Notice, Opened, Role, Row, View,
 };
+pub use filter::{Destination, Filter};
 pub use settings::{
     Ai, ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, PinnedCertificate, RemoteImages,
     SenderPictures, Settings, TextSize, ThemeChoice, UndoSend,
