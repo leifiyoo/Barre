@@ -5,7 +5,7 @@ use barre_mime::is_bidi_control;
 use crate::protocol::{MessageId, Row};
 
 /// With more at once, one notification stands for all.
-const MOST: usize = 3;
+pub(crate) const MOST: usize = 3;
 /// More does not fit into a notification.
 const LONGEST: usize = 120;
 
