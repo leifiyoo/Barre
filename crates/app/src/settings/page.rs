@@ -37,14 +37,17 @@ pub fn row_with_note(
     }
     let words = v_flex()
         .flex_1()
-        .min_w(cx.look().size(160.0))
-        .py_2()
+        .min_w(cx.look().size(120.0))
         .child(title)
         .child(quiet(note, cx).text_size(cx.look().text_small()));
     h_flex()
         .w_full()
         .min_h(cx.look().size(52.0))
-        .gap_4()
+        // In a small window the value goes below if it is wide.
+        .flex_wrap()
+        .py_2()
+        .gap_x_4()
+        .gap_y_2()
         .child(words)
         .child(div().flex_none().child(value))
 }
@@ -55,7 +58,9 @@ pub fn row(title: impl Into<SharedString>, value: impl IntoElement, cx: &App) ->
         .w_full()
         .min_h(cx.look().size(52.0))
         .flex_wrap()
-        .gap_4()
+        .py_2()
+        .gap_x_4()
+        .gap_y_2()
         .justify_between()
         .child(div().min_w_0().child(title.into()))
         .child(div().flex_none().child(value))

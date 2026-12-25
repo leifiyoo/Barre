@@ -83,6 +83,11 @@ fn waiting_for_the_browser_can_be_ended(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("ai-cancel").is_none());
     show(waits(None), cx);
     assert!(cx.debug_bounds("ai-error").is_none());
+    // Both buttons stay in the smallest window.
+    cx.simulate_resize(size(px(480.0), px(480.0)));
+    cx.run_until_parked();
+    let last = cx.debug_bounds("ai-openrouter").unwrap();
+    assert!(last.right() < px(460.0), "{last:?}");
     crate::reader::tests::click("ai-cancel", cx);
     assert!(model.read_with(cx, |model, _| model.connecting.is_none()));
 }
