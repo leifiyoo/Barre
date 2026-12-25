@@ -1,0 +1,141 @@
+//! Keeps Barre by the clock when its window is closed.
+
+use std::path::PathBuf;
+
+use async_channel::{Receiver, Sender};
+use barre_platform::autostart;
+use barre_platform::tray::{Tray, TrayEvent};
+use barre_platform::window::{hide_window, show_window};
+use gpui::{AppContext, Context, Task, Window};
+use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+
+use super::Shell;
+
+pub struct Background {
+    /// False for invented mail, which leaves nothing in Windows.
+    real: bool,
+    tray: Option<Tray>,
+    /// The window is hidden.
+    pub away: bool,
+    /// What Windows was told last about the sign-in.
+    autostart: Option<bool>,
+    chosen: Sender<TrayEvent>,
+}
+
+impl Background {
+    /// `away` if Barre starts without showing its window.
+    pub fn start(real: bool, away: bool) -> (Self, Receiver<TrayEvent>) {
+        let (chosen, choices) = async_channel::unbounded();
+        let mut background = Self {
+            real,
+            tray: None,
+            away: real && away,
+            autostart: None,
+            chosen,
+        };
+        // Without the icon nobody could reach a hidden window.
+        if background.away {
+            background.show_icon(true);
+        }
+        (background, choices)
+    }
+
+    fn show_icon(&mut self, wanted: bool) {
+        if !wanted || !self.real {
+            self.tray = None;
+        } else if self.tray.is_none() {
+            let chosen = self.chosen.clone();
+            self.tray = Tray::new("Barre", move |event| {
+                // Fails when the window is gone.
+                let _ = chosen.try_send(event);
+            });
+        }
+    }
+
+    /// Takes the icon away.
+    pub fn end(&mut self) {
+        self.tray = None;
+    }
+}
+
+fn handle(window: &Window) -> Option<isize> {
+    let handle = HasWindowHandle::window_handle(window).map(|handle| handle.as_raw());
+    match handle {
+        Ok(RawWindowHandle::Win32(handle)) => Some(handle.hwnd.get()),
+        _ => None,
+    }
+}
+
+impl Shell {
+    pub(super) fn wait_for_tray(
+        choices: Receiver<TrayEvent>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Task<()> {
+        cx.spawn_in(window, async move |this, cx| {
+            while let Ok(chosen) = choices.recv().await {
+                let done = this.update_in(cx, |this, window, cx| match chosen {
+                    TrayEvent::Open => this.bring_up(window, cx),
+                    TrayEvent::Quit => this.quit(window, cx),
+                });
+                if done.is_err() {
+                    break;
+                }
+            }
+        })
+    }
+
+    /// The settings arrived or changed.
+    pub(super) fn follow_settings(&mut self, cx: &mut Context<Self>) {
+        let settings = &self.model.read(cx).settings;
+        let (keep, start) = (settings.keep_running, settings.start_with_windows);
+        let background = &mut self.background;
+        background.show_icon(keep || background.away);
+        if !background.real || background.autostart == Some(start) {
+            return;
+        }
+        background.autostart = Some(start);
+        cx.background_spawn(async move {
+            let done = match start {
+                true => std::env::current_exe()
+                    .and_then(|program: PathBuf| autostart::enable(&program, "--background")),
+                false => autostart::disable(),
+            };
+            if done.is_err() {
+                barre_core::log::note("Windows did not take the choice about starting Barre");
+            }
+        })
+        .detach();
+    }
+
+    /// The close button. True if the window may close.
+    pub(super) fn closing(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let stays = self.background.tray.is_some() && self.model.read(cx).settings.keep_running;
+        let Some(handle) = handle(window).filter(|_| stays) else {
+            self.leave(cx);
+            return true;
+        };
+        self.keep_writing(cx);
+        // Closing used to end Barre, so it must not leave the mail open to others.
+        self.lock_when(|settings| settings.app_lock, window, cx);
+        self.background.away = true;
+        hide_window(handle);
+        false
+    }
+
+    pub(super) fn bring_up(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if std::mem::take(&mut self.background.away) {
+            if let Some(handle) = handle(window) {
+                show_window(handle);
+            }
+            let keep = self.model.read(cx).settings.keep_running;
+            self.background.show_icon(keep);
+        }
+        window.activate_window();
+    }
+
+    pub(super) fn quit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.leave(cx);
+        window.remove_window();
+    }
+}

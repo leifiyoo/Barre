@@ -1,15 +1,20 @@
 //! What the uninstaller calls before it deletes the program.
 
 use std::path::Path;
-use std::{fs, io};
+use std::time::{Duration, Instant};
+use std::{fs, io, thread};
 
 use barre_core::engine::delete_all_data;
 use barre_core::secrets::{SecretStore, SystemSecrets};
 use barre_core::update;
-use barre_platform::{instance, mail_app, notify, process, sandbox};
+use barre_platform::{autostart, instance, mail_app, notify, process, sandbox};
 
+use crate::ask;
 use crate::places;
 use crate::shell::APP_ID;
+
+/// A mail that is being sent may take a while.
+const QUITTING: Duration = Duration::from_secs(30);
 
 const QUESTION: &str = "Also delete your accounts, mail and settings from this computer?\n\n\
 Mail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.";
@@ -19,9 +24,7 @@ Mail on the server stays. Drafts and mail in the outbox that are not on the serv
 /// user.
 pub fn uninstall(ask: bool) -> Result<(), String> {
     // Two at once would write what the other one deletes.
-    let instance::Start::First(_alone) = instance::start("Barre", "", |_| {}) else {
-        return Err("Barre is still running. Close it first.".into());
-    };
+    let _alone = alone()?;
     let data = places::places().ok_or("Windows does not name a folder for its data.")?;
     delete_copies(&data.data)?;
     let entries = remove_entries();
@@ -34,9 +37,24 @@ pub fn uninstall(ask: bool) -> Result<(), String> {
     entries
 }
 
+/// Asks a Barre that runs next to the clock to end, and waits for it.
+fn alone() -> Result<instance::Instance, String> {
+    let end = Instant::now() + QUITTING;
+    loop {
+        match instance::start("Barre", ask::QUIT, |_| {}) {
+            instance::Start::First(alone) => return Ok(alone),
+            _ if Instant::now() < end => thread::sleep(Duration::from_millis(250)),
+            _ => return Err("Barre is still running. Close it first.".into()),
+        }
+    }
+}
+
 fn remove_entries() -> Result<(), String> {
     let left = [
         mail_app::unregister().is_err().then_some("the mail app"),
+        autostart::disable()
+            .is_err()
+            .then_some("the start with Windows"),
         notify::forget(APP_ID)
             .is_err()
             .then_some("the notifications"),

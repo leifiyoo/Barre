@@ -165,7 +165,11 @@ fn start(
     })
     .detach();
 
+    // Invented mail has no icon by the clock to bring the window back.
+    let shown = args.demo || !args.background;
     let options = WindowOptions {
+        show: shown,
+        focus: shown,
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
             None,
             size(px(1280.0), px(800.0)),
