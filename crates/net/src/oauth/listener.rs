@@ -10,6 +10,7 @@ use tokio::time::timeout;
 use zeroize::Zeroizing;
 
 use super::OAuthError;
+use super::landing::Landing;
 
 /// A code and the rest of the request line. Browsers send some headers too.
 const LONGEST: usize = 16 * 1024;
@@ -80,13 +81,13 @@ type Found = Result<Back, OAuthError>;
 async fn answer(mut visitor: TcpStream, path: &str, state: String) -> Option<Found> {
     let request = timeout(PATIENCE, read(&mut visitor)).await.ok()??;
     let found = understand(&request, path, &state);
-    let (status, text) = match &found {
-        Some(Ok(_)) => ("200 OK", "Go back to Barre. You can close this page."),
-        Some(Err(_)) => ("200 OK", "You are not signed in. Go back to Barre."),
-        None => ("404 Not Found", "There is nothing here."),
+    let landing = match &found {
+        Some(Ok(_)) => Landing::SignedIn,
+        Some(Err(_)) => Landing::Refused,
+        None => Landing::Nothing,
     };
     // The code counts even if the browser does not wait for the page.
-    let _ = timeout(PATIENCE, say(&mut visitor, status, text)).await;
+    let _ = timeout(PATIENCE, say(&mut visitor, landing)).await;
     found
 }
 
@@ -135,12 +136,8 @@ fn understand(request: &[u8], path: &str, state: &str) -> Option<Found> {
     }))
 }
 
-async fn say(visitor: &mut TcpStream, status: &str, text: &str) -> std::io::Result<()> {
-    let page = format!(
-        "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\">\
-         <meta name=\"color-scheme\" content=\"light dark\"><title>Barre</title>\
-         <body style=\"font:17px system-ui;text-align:center;margin-top:30vh\">{text}"
-    );
+async fn say(visitor: &mut TcpStream, landing: Landing) -> std::io::Result<()> {
+    let (status, page) = (landing.status(), landing.page());
     let size = page.len();
     // The address of this page holds the code. It must not travel any further.
     let answer = format!(

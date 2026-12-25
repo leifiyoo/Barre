@@ -2,6 +2,7 @@
 //! never sees the password.
 
 mod flow;
+mod landing;
 mod listener;
 mod providers;
 #[cfg(test)]
