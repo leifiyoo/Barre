@@ -1,6 +1,7 @@
 //! What the engine answers to a sign-in.
 
-use barre_core::protocol::{NotAdded, PinnedCertificate};
+use barre_core::protocol::{NotAdded, PinnedCertificate, Service};
+use barre_core::providers::NO_PASSWORDS_AT_MICROSOFT;
 use gpui::{AppContext, Context, Window};
 
 use super::servers::ServerForm;
@@ -40,6 +41,12 @@ impl Setup {
         self.waiting = false;
         self.page = None;
         match why {
+            // A company domain turned out to be at Microsoft.
+            NotAdded::Reason(reason) if reason == NO_PASSWORDS_AT_MICROSOFT => {
+                self.know(Some(Service::Microsoft));
+                self.error = self.browser.map(|_| reason);
+                self.focus_step(window, cx);
+            }
             NotAdded::Reason(reason) => self.error = Some(reason),
             NotAdded::NoServers(domain) => {
                 self.error = Some(format!(

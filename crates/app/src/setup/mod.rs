@@ -47,6 +47,8 @@ pub struct Setup {
     address: Entity<InputState>,
     /// Kept after a failed try, so that a typing mistake can be fixed.
     password: Entity<InputState>,
+    /// The app that the user registered at Microsoft.
+    client: Entity<InputState>,
     provider: Provider,
     /// Those that this build can sign in to with the browser.
     offered: Vec<Service>,
@@ -63,6 +65,7 @@ pub struct Setup {
     waiting: bool,
     error: Option<String>,
     _address: Subscription,
+    _client: Subscription,
     _password: Option<Subscription>,
     _form: Option<Subscription>,
 }
@@ -74,7 +77,19 @@ impl Setup {
         let address = cx.new(|cx| InputState::new(window, cx).placeholder("name@example.com"));
         let password = cx.new(|cx| InputState::new(window, cx).masked(true));
         address.update(cx, |field, cx| field.focus(window, cx));
+        let own = model.read(cx).settings.microsoft_client_id.clone();
+        let client = cx.new(|cx| {
+            InputState::new(window, cx)
+                .placeholder("Application (client) ID")
+                .default_value(own)
+        });
         Self {
+            _client: cx.subscribe_in(&client, window, |this, _, event, window, cx| {
+                if matches!(event, InputEvent::PressEnter { .. }) {
+                    this.go_on(window, cx);
+                }
+            }),
+            client,
             _address: cx.subscribe_in(&address, window, |this, _, event, window, cx| {
                 if matches!(event, InputEvent::PressEnter { .. }) {
                     this.go_on(window, cx);
@@ -144,7 +159,7 @@ impl Setup {
                     self.focus_step(window, cx);
                 }
             }
-            Step::SignIn if self.cannot_sign_in() => {}
+            Step::SignIn if self.cannot_sign_in() => self.with_own_client(window, cx),
             Step::SignIn => match self.browser {
                 Some(service) => self.sign_in_with(service, cx),
                 None => self.with_password(cx),

@@ -72,11 +72,13 @@ pub fn banners(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
             continue;
         };
         let button = match &account.state {
-            // Microsoft takes no passwords from mail programs, so there is nothing to do.
-            AccountState::NotOffered if account.service == Some(Service::Microsoft) => None,
             AccountState::SignInExpired | AccountState::NotOffered => {
                 let id = account.id;
+                // Microsoft takes no passwords, so the way on is a client of one's own.
                 let label = match account.state {
+                    AccountState::NotOffered if account.service == Some(Service::Microsoft) => {
+                        "Set up sign-in"
+                    }
                     AccountState::NotOffered => "Use a password",
                     _ => "Sign in again",
                 };

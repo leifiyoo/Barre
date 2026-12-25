@@ -181,7 +181,11 @@ impl Model {
     /// Where this build of Barre can sign in with the browser.
     pub fn browser_services(&self) -> Vec<Service> {
         let all = Service::ALL.into_iter();
-        all.filter(|service| self.engine.offers(*service)).collect()
+        let own = !self.settings.microsoft_client_id.is_empty();
+        all.filter(|service| {
+            self.engine.offers(*service) || (own && *service == Service::Microsoft)
+        })
+        .collect()
     }
 
     pub fn next_ticket(&mut self) -> Ticket {

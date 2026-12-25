@@ -1,6 +1,6 @@
 //! What each step shows.
 
-use barre_core::providers::{NO_PASSWORDS_AT_MICROSOFT, Provider};
+use barre_core::providers::Provider;
 use gpui::{AnyElement, Context, IntoElement, Styled};
 use gpui_component::Icon;
 use gpui_component::button::Button;
@@ -60,8 +60,7 @@ impl Setup {
 
     fn sign_in_step(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         if self.cannot_sign_in() {
-            let why = quiet(NO_PASSWORDS_AT_MICROSOFT, cx).text_center();
-            return vec![why.into_any_element()];
+            return self.client_step(cx);
         }
         if let Some(service) = self.browser {
             return self.browser_step(service, cx);

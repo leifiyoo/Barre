@@ -1,15 +1,17 @@
 //! Signing in on the page of Google or Microsoft.
 
 use barre_core::protocol::{Command, NewLogin, Service};
-use barre_core::providers::Provider;
+use barre_core::providers::{Provider, is_client_id};
 use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, Window};
 use gpui_component::{Disableable, Icon, h_flex};
 
 use super::{Setup, Step};
 use crate::reader::open_link;
-use crate::settings::quiet;
+use crate::settings::{change, quiet};
 use crate::theme::IconName;
-use crate::ui::wide_button;
+use crate::ui::{field, wide_button};
+
+const CLIENT_GUIDE: &str = "https://github.com/leifiyoo/Barre/blob/main/docs/providers/outlook.md";
 
 fn label(service: Service) -> &'static str {
     match service {
@@ -19,10 +21,52 @@ fn label(service: Service) -> &'static str {
 }
 
 impl Setup {
-    /// This build has no client for the only way in. Microsoft does not take
-    /// passwords from mail programs any more.
+    /// There is no client for the only way in yet. Microsoft does not take
+    /// passwords from mail programs any more, so the user brings their own.
     pub(super) fn cannot_sign_in(&self) -> bool {
         self.browser.is_none() && self.theirs == Some(Service::Microsoft)
+    }
+
+    /// Asks for the client ID, which is needed once.
+    pub(super) fn client_step(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let why = "Outlook takes no app passwords. Sign in with a free Microsoft client ID of \
+                   your own. You create it once.";
+        let field = field(&self.client, "Application (client) ID", cx);
+        let main = wide_button("sign-in", label(Service::Microsoft))
+            .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)));
+        let guide = Self::quiet_button("client-guide", "How to get the ID")
+            .icon(Icon::new(IconName::External))
+            .on_click(|_, _, cx| open_link(CLIENT_GUIDE, cx));
+        vec![
+            quiet(why, cx).text_center().into_any_element(),
+            field.into_any_element(),
+            main.into_any_element(),
+            guide.into_any_element(),
+        ]
+    }
+
+    /// Keeps the client ID and signs in with it.
+    pub(super) fn with_own_client(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let id = self.client.read(cx).value().trim().to_owned();
+        if !is_client_id(&id) {
+            self.error =
+                Some("A client ID looks like 00000000-0000-0000-0000-000000000000.".into());
+            return;
+        }
+        change(&self.model, cx, |settings| {
+            settings.microsoft_client_id = id
+        });
+        self.offered = self.model.read(cx).browser_services();
+        self.sign_in_with(Service::Microsoft, cx);
+        self.focus_step(window, cx);
+    }
+
+    /// A typing mistake in the ID shows only on Microsoft's page.
+    fn change_client(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.browser = None;
+        self.error = None;
+        self.focus_step(window, cx);
+        cx.notify();
     }
 
     pub(super) fn sign_in_with(&mut self, service: Service, cx: &mut Context<Self>) {
@@ -71,12 +115,21 @@ impl Setup {
                 .on_click(cx.listener(|this, _, window, cx| this.use_password(window, cx)))
                 .into_any_element()
         });
-        [main].into_iter().chain(password).collect()
+        let own = !self.model.read(cx).settings.microsoft_client_id.is_empty();
+        let client = (service == Service::Microsoft && own).then(|| {
+            Self::quiet_button("change-client", "Change client ID")
+                .on_click(cx.listener(|this, _, window, cx| this.change_client(window, cx)))
+                .into_any_element()
+        });
+        [main].into_iter().chain(password).chain(client).collect()
     }
 
     pub(super) fn focus_step(&self, window: &mut Window, cx: &mut Context<Self>) {
         match self.browser {
             Some(_) => self.focus.focus(window, cx),
+            None if self.cannot_sign_in() => {
+                self.client.update(cx, |field, cx| field.focus(window, cx));
+            }
             None => self
                 .password
                 .update(cx, |field, cx| field.focus(window, cx)),

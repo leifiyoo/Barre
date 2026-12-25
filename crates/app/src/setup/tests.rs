@@ -250,3 +250,27 @@ fn a_build_without_clients_offers_no_browser(cx: &mut TestAppContext) {
         assert!(!page.cannot_sign_in() && page.other_services(cx).is_none());
     });
 }
+
+#[gpui::test]
+fn outlook_without_a_client_asks_for_one(cx: &mut TestAppContext) {
+    let (_, page, cx) = at_the_browser("robin@outlook.com", cx);
+    page.update_in(cx, |page, window, cx| {
+        page.offered.clear();
+        page.know(Some(Service::Microsoft));
+        page.focus_step(window, cx);
+    });
+    cx.simulate_input("secret");
+    cx.simulate_keystrokes("enter");
+    page.read_with(cx, |page, _| {
+        assert!(page.error.as_ref().unwrap().contains("client ID") && !page.waiting);
+    });
+    page.update_in(cx, |page, window, cx| {
+        let id = "0a1b2c3d-0000-1111-2222-333344445555";
+        page.client
+            .update(cx, |field, cx| field.set_value(id, window, cx));
+        page.go_on(window, cx);
+        assert_eq!(page.browser, Some(Service::Microsoft));
+        assert!(page.waiting);
+        assert_eq!(page.model.read(cx).settings.microsoft_client_id, id);
+    });
+}
