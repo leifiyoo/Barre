@@ -31,6 +31,8 @@ mod previews;
 mod print;
 mod print_preview;
 mod quoted;
+#[cfg(test)]
+mod quoted_tests;
 mod reply;
 mod save_all;
 mod spans;

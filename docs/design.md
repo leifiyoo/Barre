@@ -106,8 +106,9 @@ boxes and lines.
   single rows above and below the open one. A screen reader says their number.
   Each mail shows once: a mail to yourself is in the inbox and in "Sent". A click
   on a row opens that mail where the row was. The quote at the end of an answer is
-  folded behind "Show quoted text". The title keeps its words from mail to mail,
-  without "Re:".
+  folded behind "Show quoted text", on a drawn page only if a line like "wrote:"
+  or "From:" and "Sent:" says where it starts. The title keeps its words from mail
+  to mail, without "Re:".
 - Attached pictures and documents are shown below the text, nobody has to save
   them first. One picture has the width of the text, several are tiles in two
   columns. Of a PDF or a text file the first page shows, a button shows the
