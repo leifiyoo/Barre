@@ -7,8 +7,8 @@ mod rail;
 use barre_core::protocol::{Account, AccountId, AccountState, Role, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Entity, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement,
-    Styled, Window, div,
+    App, Entity, InteractiveElement, IntoElement, ParentElement, ScrollHandle,
+    StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::{Icon, v_flex};
 
@@ -16,6 +16,7 @@ use crate::list::one_line;
 use crate::model::Model;
 use crate::motion;
 use crate::theme::{ActiveLook, IconName};
+use crate::ui::glide;
 pub use item::folder_icon;
 use item::{Entry, line};
 pub use rail::{SPACE, pill, place, rail};
@@ -41,6 +42,8 @@ pub fn folders(
 ) -> impl IntoElement + use<> {
     let shown = model.read(cx).shown_account();
     let unfolded = window.use_keyed_state("unfolded", cx, |_, _| shown);
+    let scroll = window.use_keyed_state("folders-scroll", cx, |_, _| ScrollHandle::new());
+    let scroll = scroll.read(cx).clone();
     let look = *cx.look();
     let list = v_flex()
         .id("folders")
@@ -49,11 +52,12 @@ pub fn folders(
         .w(look.size(WIDTH))
         .p_1p5()
         .gap_0p5()
-        .overflow_y_scroll();
+        .overflow_y_scroll()
+        .track_scroll(&scroll);
     let data = model.read(cx);
     let draw = |entry: Entry| entry.draw(model, cx);
     let outbox = outbox(data).map(draw);
-    match data.accounts.as_slice() {
+    let list = match data.accounts.as_slice() {
         // The name of the only account would say nothing.
         [only] => list
             .children(outbox)
@@ -77,7 +81,12 @@ pub fn folders(
                 });
                 std::iter::once(name).chain(folders).collect::<Vec<_>>()
             })),
-    }
+    };
+    v_flex()
+        .relative()
+        .min_h_0()
+        .child(list.min_h_0())
+        .child(glide("folders-glide", &scroll))
 }
 
 /// It is normally empty, and then it is only noise.

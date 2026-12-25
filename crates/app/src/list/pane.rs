@@ -22,6 +22,7 @@ use crate::layout::BAR;
 use crate::model::Model;
 use crate::states;
 use crate::theme::ActiveLook;
+use crate::ui::glide;
 
 pub struct ListPane {
     pub(crate) model: Entity<Model>,
@@ -196,6 +197,7 @@ impl ListPane {
 
 impl Render for ListPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let scroll = self.scroll.0.borrow().base_handle.clone();
         let count = self.model.read(cx).rows.len();
         let banners = states::banners(&self.model, cx);
         let bar = cx.look().size(BAR);
@@ -220,6 +222,7 @@ impl Render for ListPane {
                     .id("messages")
                     .role(Role::List)
                     .aria_label("Messages")
+                    .relative()
                     .flex_1()
                     .min_h_0()
                     .px_2()
@@ -227,13 +230,15 @@ impl Render for ListPane {
                         if count == 0 {
                             return place.pt(bar).child(self.empty(cx));
                         }
-                        place.child(
-                            uniform_list("rows", count, cx.processor(Self::rows))
-                                .track_scroll(&self.scroll)
-                                .size_full()
-                                .when(floats, |rows| rows.pt(bar))
-                                .pb(px(12.0)),
-                        )
+                        place
+                            .child(
+                                uniform_list("rows", count, cx.processor(Self::rows))
+                                    .track_scroll(&self.scroll)
+                                    .size_full()
+                                    .when(floats, |rows| rows.pt(bar))
+                                    .pb(px(12.0)),
+                            )
+                            .child(glide("list-glide", &scroll))
                     }),
             )
             .when(count > 0, |pane| {

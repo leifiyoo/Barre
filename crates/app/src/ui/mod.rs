@@ -4,6 +4,7 @@ mod avatar;
 mod bits;
 mod dropdown;
 mod floating;
+mod glide;
 mod gradient;
 mod host;
 mod keyboard;
@@ -21,6 +22,7 @@ pub use bits::{
 };
 pub use dropdown::{dropdown, menu_item};
 pub use floating::{floating, floating_bar, pressable};
+pub use glide::{glide, gliding};
 pub use host::short_host;
 pub use keyboard::by_keyboard;
 pub use scene::{Scene, scene};

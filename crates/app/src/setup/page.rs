@@ -3,18 +3,20 @@
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Context, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Role,
-    StatefulInteractiveElement, Styled, Window, div,
+    ScrollHandle, StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::{Icon, h_flex, v_flex};
 
 use super::{Setup, Step};
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{icon_button, title};
+use crate::ui::{glide, icon_button, title};
 
 impl Render for Setup {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
+        let scroll = window.use_keyed_state("setup-scroll", cx, |_, _| ScrollHandle::new());
+        let scroll = scroll.read(cx).clone();
         let (name, about, parts) = self.parts(cx);
         let can_go_back = match self.step {
             Step::Address => self.can_leave,
@@ -29,7 +31,7 @@ impl Render for Setup {
                 .text_color(look.negative)
                 .child(error)
         });
-        v_flex()
+        let page = v_flex()
             .id("setup")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
@@ -39,6 +41,7 @@ impl Render for Setup {
             }))
             .size_full()
             .overflow_y_scroll()
+            .track_scroll(&scroll)
             .text_size(look.text())
             .child(
                 h_flex()
@@ -91,6 +94,11 @@ impl Render for Setup {
                             .children(parts)
                             .children(error),
                     ),
-            )
+            );
+        div()
+            .size_full()
+            .relative()
+            .child(page)
+            .child(glide("setup-glide", &scroll))
     }
 }

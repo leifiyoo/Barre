@@ -40,6 +40,7 @@ use crate::layout::BAR;
 use crate::model::Model;
 use crate::motion;
 use crate::theme::ActiveLook;
+use crate::ui::glide;
 use menu::Pointed;
 use page_text::PageText;
 
@@ -203,6 +204,8 @@ impl Render for ReaderPane {
                             ))
                             .context_menu(self.message_menu(&opened, cx)),
                     )
+                    .relative()
+                    .child(glide("mail-glide", &self.scroll))
                     .vertical_scrollbar(&self.scroll),
             )
             .child(self.toolbar(&opened, window, cx))

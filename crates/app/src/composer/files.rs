@@ -10,7 +10,7 @@ use gpui_component::{Icon, Sizable, h_flex, v_flex};
 use super::{Composer, attach};
 use crate::reader::size_label;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::icon_button;
+use crate::ui::{gliding, icon_button};
 
 impl Composer {
     /// Asks which files to attach.
@@ -127,13 +127,13 @@ impl Composer {
             })
             .collect();
         (!rows.is_empty()).then(|| {
-            v_flex()
+            let files = v_flex()
                 .id("files")
                 .max_h(look.size(120.0))
-                .overflow_y_scroll()
                 .gap_1()
                 .text_size(look.text())
-                .children(rows)
+                .children(rows);
+            gliding("files-glide", files)
         })
     }
 

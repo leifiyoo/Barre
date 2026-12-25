@@ -13,7 +13,7 @@ use gpui_component::{Sizable, h_flex, v_flex};
 use super::{Composer, Phase};
 use crate::motion;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{icon_button, plain_button, quiet_button};
+use crate::ui::{gliding, icon_button, plain_button, quiet_button};
 
 /// A longer answer scrolls, so that "Send" stays in sight.
 const HIGHEST: f32 = 200.0;
@@ -158,12 +158,12 @@ impl Composer {
                 .w_full()
                 .gap_3()
                 .items_start()
-                .child(
+                .child(gliding(
+                    "answer-glide",
                     div()
                         .id("answer")
                         .w_full()
                         .max_h(look.size(HIGHEST))
-                        .overflow_y_scroll()
                         .text_size(look.text_body())
                         .line_height(relative(1.5))
                         // Behind every text of a message that is on screen too.
@@ -171,7 +171,7 @@ impl Composer {
                             SelectableText::new("answer-text", text.clone())
                                 .document_order(u64::MAX),
                         ),
-                )
+                ))
                 .child(
                     plain_button("use-answer", "Use this text")
                         .debug_selector(|| "use-answer".into())

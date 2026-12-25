@@ -15,8 +15,8 @@ use barre_core::protocol::AccountId;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled,
-    Subscription, Window, div, px,
+    IntoElement, ParentElement, Render, Role, ScrollHandle, SharedString,
+    StatefulInteractiveElement, Styled, Subscription, Window, div, px,
 };
 use gpui_component::{Sizable, h_flex, v_flex};
 
@@ -29,7 +29,7 @@ use crate::motion;
 use crate::shell::sheet;
 use crate::sidebar::{SPACE, pill, place};
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::icon_button;
+use crate::ui::{glide, icon_button};
 use accounts::AccountForm;
 use ai::AiPane;
 
@@ -241,6 +241,8 @@ impl Render for SettingsPane {
         let content = self.content(cx);
         // Each page rises once when it is chosen.
         let shown = SharedString::from(format!("settings-{title}"));
+        let scroll = window.use_keyed_state(shown.clone(), cx, |_, _| ScrollHandle::new());
+        let scroll = scroll.read(cx).clone();
         h_flex()
             .size_full()
             .items_start()
@@ -248,33 +250,37 @@ impl Render for SettingsPane {
             .child(self.sections(window, cx))
             .child(
                 div().h_full().flex_1().min_w_0().p(px(GAP)).pl_0().child(
-                    sheet(cx).child(
-                        v_flex()
-                            .id("settings-page")
-                            .role(Role::TabPanel)
-                            .aria_label(title.clone())
-                            .size_full()
-                            .items_center()
-                            .overflow_y_scroll()
-                            .child(
-                                v_flex()
-                                    .w_full()
-                                    .max_w(look.size(PAGE_WIDTH))
-                                    .px_6()
-                                    .py_10()
-                                    .child(
-                                        h_flex().gap_2().pb_6().children(back).child(
-                                            crate::ui::title(title, look.text_title())
-                                                .min_w_0()
-                                                .truncate(),
-                                        ),
-                                    )
-                                    .child(motion::arrive(
-                                        v_flex().w_full().children(content),
-                                        shown,
-                                    )),
-                            ),
-                    ),
+                    sheet(cx)
+                        .relative()
+                        .child(
+                            v_flex()
+                                .id("settings-page")
+                                .role(Role::TabPanel)
+                                .aria_label(title.clone())
+                                .size_full()
+                                .items_center()
+                                .overflow_y_scroll()
+                                .track_scroll(&scroll)
+                                .child(
+                                    v_flex()
+                                        .w_full()
+                                        .max_w(look.size(PAGE_WIDTH))
+                                        .px_6()
+                                        .py_10()
+                                        .child(
+                                            h_flex().gap_2().pb_6().children(back).child(
+                                                crate::ui::title(title, look.text_title())
+                                                    .min_w_0()
+                                                    .truncate(),
+                                            ),
+                                        )
+                                        .child(motion::arrive(
+                                            v_flex().w_full().children(content),
+                                            shown,
+                                        )),
+                                ),
+                        )
+                        .child(glide("settings-glide", &scroll)),
                 ),
             )
     }

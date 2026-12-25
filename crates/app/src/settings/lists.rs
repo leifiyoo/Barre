@@ -2,8 +2,8 @@
 
 use barre_core::protocol::{Command, PinnedCertificate, Settings};
 use gpui::{
-    AnyElement, App, AppContext, Entity, InteractiveElement, IntoElement, ParentElement,
-    StatefulInteractiveElement, Styled, Window, div, px,
+    AnyElement, App, AppContext, Entity, InteractiveElement, IntoElement, ParentElement, Styled,
+    Window, div, px,
 };
 use gpui_component::button::ButtonVariant;
 use gpui_component::{Sizable, WindowExt, h_flex, v_flex};
@@ -14,7 +14,7 @@ use crate::lock::PassphraseForm;
 use crate::model::Model;
 use crate::places;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{icon_button, plain_button, switch};
+use crate::ui::{gliding, icon_button, plain_button, switch};
 
 /// A SHA-256 the way browsers show it, in two halves for two lines.
 pub fn fingerprint(sha256: &[u8; 32]) -> String {
@@ -274,13 +274,13 @@ pub fn licenses(cx: &App) -> AnyElement {
                     .child(heading(name, cx))
                     .child(quiet(text, cx).text_size(look.text_small()))
             });
-            dialog.title("Licenses").w(look.size(560.0)).child(
+            dialog.title("Licenses").w(look.size(560.0)).child(gliding(
+                "license-glide",
                 div()
                     .id("license-text")
                     .max_h(look.size(360.0))
-                    .overflow_y_scroll()
                     .children(parts),
-            )
+            ))
         });
     });
     row("Licenses", show, cx).into_any_element()
