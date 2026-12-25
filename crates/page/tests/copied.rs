@@ -23,7 +23,9 @@ fn a_line_or_a_pattern_does_not_make_hidden_letters_copyable() {
         "<u style='color:#000'><span style='color:#fff'>HIDDEN</span></u>",
         "<span style='color:#fff;text-decoration:underline #000'>HIDDEN</span>",
         "<span style='color:#fff;text-decoration:line-through red'>HIDDEN</span>",
-        "<div style='color:#fff;line-height:20px;background:linear-gradient(#fff 75%,#000 75%)'>HIDDEN</div>",
+        // The bar lies below the letters and inside the place of each.
+        "<div style='color:#fff;font-size:40px;line-height:60px;\
+         background:linear-gradient(#fff 50px,#000 50px)'>HIDDEN</div>",
     ] {
         assert!(lines(html).is_empty(), "{html}: {:?}", lines(html));
     }
