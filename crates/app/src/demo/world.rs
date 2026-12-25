@@ -1,14 +1,15 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_channel::Sender;
 use barre_core::protocol::{
-    Account, AccountId, AccountState, AiLogin, Command, Event, Flag, FolderId, MessageId, Notice,
-    PageSize, Role, Settings, Ticket, View,
+    Account, AccountId, AccountState, AiLogin, Command, Event, Flag, Folder, FolderId, MessageId,
+    Notice, PageSize, Role, Settings, Ticket, View,
 };
 use barre_core::secrecy::SecretString;
 
 use super::DemoState;
-use super::fixtures::{ICLOUD, Mail, accounts, folder, mail, p};
+use super::fixtures::{ICLOUD, Mail, accounts, folder, folders, mail, p};
 use super::mails::{mails, many};
 use super::painter::Painter;
 use super::view::sender;
@@ -45,6 +46,8 @@ pub struct World {
     pub(super) left: Vec<String>,
     /// Snoozed mail and when it wakes.
     pub(super) snoozed: Vec<(MessageId, i64)>,
+    /// The folders of each account.
+    pub(super) tree: HashMap<AccountId, Vec<Folder>>,
 }
 
 impl World {
@@ -88,7 +91,9 @@ impl World {
             failed.folder = OUTBOX;
             list.push(failed);
         }
+        let tree = accounts.iter().map(|one| (one.id, folders(one.id)));
         Self {
+            tree: tree.collect(),
             state,
             now,
             events,
@@ -190,6 +195,8 @@ impl World {
             Command::Delete(ids) => self.delete(&ids),
             // The demo has no reminders.
             Command::DismissReminder(_) => {}
+            Command::ChangeFolder(account, change) => self.change_folder(account, change),
+            Command::EmptyTrash(trash) => self.empty_trash(trash),
             Command::Undo => self.undo(),
             Command::Snooze { ids, until } => {
                 self.snoozed.extend(ids.into_iter().map(|id| (id, until)));

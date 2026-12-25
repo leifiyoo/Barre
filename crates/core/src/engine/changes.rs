@@ -2,7 +2,9 @@
 
 use super::connect::Connect;
 use super::run::Core;
-use crate::protocol::{Event, Flag, FolderId, MessageId, Notice, Role, Ticket, View};
+use crate::protocol::{
+    AccountId, Event, Flag, FolderChange, FolderId, MessageId, Notice, Role, Ticket, View,
+};
 use crate::store::{Moved, Moves, Target};
 use crate::sync::{Job, Vault};
 
@@ -69,6 +71,27 @@ impl<C: Connect> Core<C> {
         match moves.await {
             Ok(moves) => self.relocated(moves, target, "Deleted").await,
             Err(error) => self.fail(&error),
+        }
+    }
+
+    /// For good, so there is nothing to undo.
+    pub async fn empty_trash(&mut self, folder: FolderId) {
+        let done = self.write(move |views| Ok(views.store().empty_trash(folder)?));
+        if done.await {
+            // It could name a message that is gone now.
+            self.undo = None;
+            self.push();
+            self.refresh().await;
+        }
+    }
+
+    /// Folders change on the server first, so it needs a connection.
+    pub fn change_folder(&self, account: AccountId, change: FolderChange) {
+        let jobs = self.running.get(&account).map(|one| &one.jobs);
+        let sent = !self.offline.contains(&account)
+            && jobs.is_some_and(|jobs| jobs.try_send(Job::Folder(change)).is_ok());
+        if !sent {
+            self.say("Folders can only be changed while the account is connected.");
         }
     }
 

@@ -39,6 +39,10 @@ pub enum Command {
     },
     Archive(Vec<MessageId>),
     Delete(Vec<MessageId>),
+    /// Creates, renames or deletes a folder on the server.
+    ChangeFolder(AccountId, FolderChange),
+    /// Deletes all mail in this trash folder for good.
+    EmptyTrash(FolderId),
     Spam(Vec<MessageId>),
     /// Puts inbox mail away until the time, in seconds since 1970.
     Snooze {
@@ -120,6 +124,15 @@ pub enum Command {
     Ask(Question),
     /// The answer is not wanted any more.
     StopAsking(Asked),
+}
+
+/// Only folders without a role can be renamed or deleted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FolderChange {
+    Create(String),
+    Rename(FolderId, String),
+    /// The mail that is only in it is deleted on the server.
+    Delete(FolderId),
 }
 
 /// What goes on paper.
