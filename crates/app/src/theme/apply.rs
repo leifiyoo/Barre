@@ -1,7 +1,7 @@
 use barre_core::protocol::{Density, MotionChoice, Settings, TextSize, ThemeChoice};
 use barre_glass::{Fill, Material};
 use barre_platform::contrast::contrast_colors;
-use gpui::{App, Global, Hsla, Pixels, WindowAppearance, px, rgb};
+use gpui::{App, BoxShadow, Global, Hsla, Pixels, WindowAppearance, px, rgb};
 use gpui_component::{Theme, ThemeMode};
 
 use super::{Mode, Palette, contrast_palette, fonts, glass, palette};
@@ -14,6 +14,7 @@ pub struct Look {
     pub hover: Hsla,
     pub selected: Hsla,
     pub hairline: Hsla,
+    surface: Hsla,
     pub ink: Hsla,
     pub ink_secondary: Hsla,
     pub accent: Hsla,
@@ -46,6 +47,7 @@ impl Look {
             hover: hsla(colors.hover),
             selected: hsla(colors.selected),
             hairline: hsla(colors.hairline),
+            surface: hsla(colors.raised),
             ink: hsla(colors.ink),
             ink_secondary: hsla(colors.ink_secondary),
             accent: hsla(colors.accent),
@@ -95,12 +97,32 @@ impl Look {
         self.ink.l > self.canvas.l
     }
 
-    /// What floats over a page: a menu, a bar, a notice.
+    /// What pops up to be read: a menu, a list of choices, a notice. Never glass, so
+    /// that nothing below shows through its words.
     pub fn pane(&self) -> Hsla {
-        self.lit_pane(0.0)
+        self.surface
     }
 
-    /// The same while it is pressed. `glow` goes from 0 to 1.
+    /// The line around what pops up.
+    pub fn ring(&self) -> Hsla {
+        match self.hairline == self.ink {
+            true => self.ink,
+            false => self.ink.opacity(if self.is_dark() { 0.2 } else { 0.14 }),
+        }
+    }
+
+    /// The shadow that lifts it off the page.
+    pub fn lift(&self) -> Vec<BoxShadow> {
+        let shadow = |down: f32, blur: f32, ink: f32| {
+            let dark = if self.is_dark() { 2.5 } else { 1.0 };
+            BoxShadow::new(px(0.0), px(down), gpui::black().opacity(ink * dark))
+                .blur_radius(px(blur))
+        };
+        let ring = BoxShadow::new(px(0.0), px(0.0), self.ring()).spread_radius(px(1.0));
+        vec![ring, shadow(8.0, 16.0, 0.16), shadow(2.0, 4.0, 0.08)]
+    }
+
+    /// Glass for bars and buttons that float. `glow` goes from 0 to 1.
     pub fn lit_pane(&self, glow: f32) -> Hsla {
         self.glass(Material::Regular, 0.0, glow)
             .unwrap_or(self.canvas)
@@ -238,7 +260,8 @@ fn paint(theme: &mut Theme, look: &Look) {
     colors.group_box_foreground = look.ink;
     colors.skeleton = look.selected;
     colors.progress_bar = look.accent;
-    colors.overlay = gpui::black().opacity(0.3);
+    // Dark enough that a dialog stands apart from the page.
+    colors.overlay = gpui::black().opacity(if look.is_dark() { 0.6 } else { 0.36 });
 
     // The main action is ink. Blue stays free for what is unread, links and focus.
     for (rest, hover, active) in [
@@ -392,14 +415,14 @@ mod tests {
     }
 
     #[gpui::test]
-    fn menus_are_glass_and_the_window_is_not(cx: &mut TestAppContext) {
+    fn menus_and_the_window_are_never_glass(cx: &mut TestAppContext) {
         cx.update(|cx| {
             gpui_component::init(cx);
             let settings = Settings::default();
             for glass in [Some(1.5), None] {
                 apply(Mode::Dark, &settings, 1.0, glass, cx);
                 let read = |color: Hsla| Fill::read([color.h, color.s, color.l]);
-                assert_eq!(read(cx.theme().popover).map(|fill| fill.scale), glass);
+                assert_eq!(read(cx.theme().popover), None);
                 assert_eq!(read(cx.theme().background), None);
             }
         });

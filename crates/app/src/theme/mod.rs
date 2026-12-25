@@ -38,6 +38,8 @@ pub struct Palette {
     pub hover: u32,
     pub selected: u32,
     pub hairline: u32,
+    /// Menus, dialogs and notices: lighter than the page below them in dark.
+    pub raised: u32,
     pub ink: u32,
     pub ink_secondary: u32,
     /// Fills only. As text it is `link`.
@@ -76,6 +78,7 @@ pub const fn palette(mode: Mode) -> Palette {
             hover: 0xEDEDED,
             selected: 0xE6E6E6,
             hairline: 0xE6E6E6,
+            raised: 0xFFFFFF,
             ink: 0x1B1B1B,
             ink_secondary: 0x5F5F5F,
             accent: 0x0074D0,
@@ -91,6 +94,7 @@ pub const fn palette(mode: Mode) -> Palette {
             hover: 0x1F1F1F,
             selected: 0x292929,
             hairline: 0x262626,
+            raised: 0x272727,
             ink: 0xEEEEEE,
             ink_secondary: 0x9C9C9C,
             accent: 0x0074D0,
@@ -113,6 +117,7 @@ pub fn contrast_palette(colors: ContrastColors) -> Palette {
         hover: mix(window, text, 7),
         selected: mix(window, text, 12),
         hairline: text,
+        raised: window,
         ink: text,
         ink_secondary: text,
         accent: link,
@@ -163,7 +168,7 @@ mod tests {
     #[test]
     fn text_is_readable_in_both_modes() {
         for p in [palette(Mode::Light), palette(Mode::Dark)] {
-            for bg in [p.canvas, p.frame, p.hover, p.selected] {
+            for bg in [p.canvas, p.frame, p.hover, p.selected, p.raised] {
                 for text in [p.ink, p.ink_secondary, p.link, p.negative] {
                     assert!(contrast(text, bg) >= 4.5, "{text:06X} on {bg:06X}");
                 }

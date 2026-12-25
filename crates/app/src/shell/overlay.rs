@@ -20,7 +20,9 @@ use crate::ui::moving::{self, Still};
 use crate::{keys, sidebar};
 
 /// Long enough to read two sentences.
-const ERROR_STAYS: Duration = Duration::from_secs(10);
+const ERROR_STAYS: Duration = Duration::from_secs(7);
+/// What worked needs only a glance.
+const NEWS_STAYS: Duration = Duration::from_secs(4);
 
 impl Shell {
     pub(super) fn on_show_folders(
@@ -66,8 +68,9 @@ impl Shell {
             .max_h_full()
             .rounded(px(sidebar::ROUND))
             .border_1()
-            .border_color(look.pane_edge())
+            .border_color(look.ring())
             .bg(look.pane())
+            .shadow(look.lift())
             .child(sidebar::folders(&self.model, window, cx));
         // Grows out of the title and goes back into it.
         let size = 0.4 + 0.6 * part;
@@ -96,8 +99,12 @@ impl Shell {
     }
 
     pub(super) fn start_error_timer(&mut self, cx: &mut Context<Self>) {
+        let stays = match self.model.read(cx).error {
+            Some(_) => ERROR_STAYS,
+            None => NEWS_STAYS,
+        };
         self.error_timer = Some(cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(ERROR_STAYS).await;
+            cx.background_executor().timer(stays).await;
             // Fails only when the window is gone.
             let _ = this.update(cx, |this, cx| this.hide_error(cx));
         }));
@@ -145,8 +152,9 @@ impl Shell {
             .py_1p5()
             .rounded(px(20.0))
             .border_1()
-            .border_color(look.pane_edge())
+            .border_color(look.ring())
             .bg(look.pane())
+            .shadow(look.lift())
             .text_size(look.text())
             .text_color(match failed {
                 true => look.negative,
@@ -155,13 +163,7 @@ impl Shell {
             .child(div().flex_1().min_w_0().child(text))
             .child(hide);
         // Above the place of the undo pill, which may be there too.
-        let place = h_flex()
-            .absolute()
-            .bottom(look.size(136.0))
-            .left_0()
-            .right_0()
-            .px_4()
-            .justify_center();
+        let place = h_flex().absolute().bottom(look.size(136.0)).right(px(16.0));
         Some(place.child(motion::risen(pill, part)))
     }
 }

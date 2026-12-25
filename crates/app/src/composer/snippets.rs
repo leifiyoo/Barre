@@ -188,8 +188,9 @@ impl Composer {
             .p_1()
             .rounded(px(ROUND))
             .border_1()
-            .border_color(look.pane_edge())
+            .border_color(look.ring())
             .bg(look.pane())
+            .shadow(look.lift())
             .text_size(look.text())
             .children(rows);
         Some(list.into_any_element())

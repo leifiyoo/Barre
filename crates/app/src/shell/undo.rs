@@ -1,6 +1,6 @@
 use gpui::{
     Context, InteractiveElement, IntoElement, ParentElement, Role, StatefulInteractiveElement,
-    Styled, Window, div,
+    Styled, Window, div, px,
 };
 use gpui_component::h_flex;
 
@@ -43,11 +43,9 @@ impl Shell {
         Some(
             h_flex()
                 .absolute()
-                // Above the line that starts an answer.
+                // Above "Send" and the line that starts an answer.
                 .bottom(look.size(84.0))
-                .left_0()
-                .right_0()
-                .justify_center()
+                .right(px(16.0))
                 .child(motion::risen(
                     h_flex()
                         .id("undo-pill")
