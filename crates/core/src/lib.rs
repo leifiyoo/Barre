@@ -3,7 +3,6 @@
 mod claude_code;
 pub mod engine;
 pub mod faces;
-pub mod hidden;
 pub mod lock;
 pub mod log;
 pub mod notify;

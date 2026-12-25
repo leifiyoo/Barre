@@ -35,7 +35,6 @@ icons! {
     Mark => "mark",
     Sidebar => "sidebar-left",
     Archive => "archive",
-    At => "at",
     Back => "arrow-left",
     Bell => "bell",
     Bold => "text-bold",

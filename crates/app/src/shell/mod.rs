@@ -343,9 +343,6 @@ impl Render for Shell {
             .on_action(cx.listener(|this, _: &keys::OpenSettings, window, cx| {
                 this.go_to_settings(Section::Accounts, window, cx);
             }))
-            .on_action(cx.listener(|this, _: &keys::ShowAddresses, window, cx| {
-                this.go_to_settings(Section::HideMyEmail, window, cx);
-            }))
             .on_action(cx.listener(Self::on_lock))
             .on_action(cx.listener(Self::on_search_all))
             .on_action(cx.listener(|this, _: &keys::Reply, window, cx| {

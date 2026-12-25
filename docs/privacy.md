@@ -31,9 +31,8 @@ passwords, no usage data.
   - Keys and sign-ins stay in the encrypted database on your computer. "Disconnect"
     deletes them and tells ChatGPT that its sign-in no longer counts. ChatGPT knows
     Barre on this computer by a random number, which stays until you delete all data.
-- Hide My Email sends nothing. The addresses are made and kept on your computer.
 - With Google or Microsoft sign-in, the tokens stay on your computer and are
-  used only to read, send and organize your mail. Signing out deletes them.
+  used only to read, send and organize your mail. Removing the account deletes them.
   Google is told that they no longer count, which also signs out Barre on your
   other computers. Microsoft has no way to tell it: you can remove Barre in the
   settings of your Microsoft account.

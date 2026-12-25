@@ -76,12 +76,6 @@ impl Shell {
         let events = cx.subscribe_in(&page, window, |this, _, event, window, cx| match event {
             SettingsEvent::AddAccount => this.open_setup(window, cx),
             SettingsEvent::Close => this.show_mail(window, cx),
-            SettingsEvent::MailTo(address) => {
-                let words = format!("to:{address}");
-                this.show_mail(window, cx);
-                this.list
-                    .update(cx, |list, cx| list.search_for(&words, window, cx));
-            }
         });
         self.page = Page::Settings(page, events);
         cx.notify();

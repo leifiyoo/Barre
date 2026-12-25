@@ -3,7 +3,7 @@ use barre_core::mime::{
     Verdict,
 };
 use barre_core::protocol::{
-    Account, AccountId, AccountState, Folder, FolderId, HiddenAddress, KeepOffline, Role, Service,
+    Account, AccountId, AccountState, Folder, FolderId, KeepOffline, Role, Service,
 };
 
 /// One invented message and where it is.
@@ -38,19 +38,6 @@ pub fn accounts() -> Vec<Account> {
         state: AccountState::Ready,
     })
     .into()
-}
-
-/// What the user gave to a shop and a library.
-pub fn hidden_addresses() -> Vec<HiddenAddress> {
-    let all = [
-        ("Harbor Roastery", "studio+harbor-7kq2@example.com"),
-        ("City Library", "dusty.maples-0q@icloud.example"),
-    ];
-    let made = all.map(|(label, address)| HiddenAddress {
-        address: address.into(),
-        label: label.into(),
-    });
-    made.into()
 }
 
 /// Folder ids are the account id times 10 plus the place in this list.

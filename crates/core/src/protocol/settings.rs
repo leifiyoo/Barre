@@ -35,8 +35,6 @@ pub struct Settings {
     pub trusted_senders: Vec<String>,
     /// Addresses whose new mail goes to spam.
     pub blocked_senders: Vec<String>,
-    /// Addresses that the user gives out in place of the real one, newest first.
-    pub hidden_addresses: Vec<HiddenAddress>,
     pub strip_tracking: bool,
     pub confirm_links: ConfirmLinks,
     pub app_lock: bool,
@@ -68,7 +66,6 @@ impl Default for Settings {
             sender_pictures: SenderPictures::default(),
             trusted_senders: Vec::new(),
             blocked_senders: Vec::new(),
-            hidden_addresses: Vec::new(),
             strip_tracking: true,
             confirm_links: ConfirmLinks::default(),
             app_lock: false,
@@ -101,14 +98,6 @@ impl From<&AiConnection> for Ai {
             model: connection.model.clone(),
         }
     }
-}
-
-/// An address for one shop or site.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct HiddenAddress {
-    pub address: String,
-    /// Who got it.
-    pub label: String,
 }
 
 /// A certificate the user accepted although the system does not trust it.
