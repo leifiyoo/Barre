@@ -93,7 +93,7 @@ mod tests {
     #[test]
     fn everyday_senders_have_one() {
         for address in [
-            "a@email.apple.com",
+            "a@email.spotify.com",
             "a@paypal.de",
             "a@facebookmail.com",
             "a@redditmail.com",

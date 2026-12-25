@@ -19,7 +19,7 @@ americanexpress:americanexpress.com bookingdotcom:booking.com deezer:deezer.com
 deutschebahn:bahn.de deutschebahn:deutschebahn.com dhl:dhl.com dhl:dhl.de
 duckduckgo:duckduckgo.com ebay:ebay.de ebay:ebay.co.uk expedia:expedia.com
 facebook:facebook.com facebook:facebookmail.com google:google.com google:google.de
-hellofresh:hellofresh.com hellofresh:hellofresh.de icloud:icloud.com imgur:imgur.com
+hellofresh:hellofresh.com hellofresh:hellofresh.de imgur:imgur.com
 instagram:instagram.com paypal:paypal.de reddit:reddit.com reddit:redditmail.com
 steam:steampowered.com strava:strava.com tinder:gotinder.com tinder:tinder.com
 todoist:todoist.com tripadvisor:tripadvisor.com trello:trello.com
@@ -47,6 +47,8 @@ def main(package, out):
         icon["slug"]: icon
         for icon in icons
         if icon.get("license", {}).get("type", "CC0-1.0") == "CC0-1.0"
+        # Apple allows nobody to use its signs. apple.com shows its own.
+        and not icon["slug"].startswith(("apple", "icloud"))
     }
     domains = {}
     for slug, icon in icons.items():

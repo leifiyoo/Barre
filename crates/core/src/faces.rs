@@ -58,8 +58,8 @@ static WELL_KNOWN: LazyLock<Vec<&str>> = LazyLock::new(|| {
         .collect()
 });
 
-/// Sites that so many others point to that nobody gets on the list just to learn
-/// who reads their mail. The others could be made for a single mail.
+/// Sites that so many others point to that hardly anybody gets on the list just to
+/// learn who reads their mail. The others could be made for a single mail.
 pub fn is_well_known(site: &str) -> bool {
     WELL_KNOWN.binary_search(&site).is_ok()
 }
@@ -91,7 +91,7 @@ mod tests {
 
     #[test]
     fn the_list_is_sorted_and_knows_everyday_companies() {
-        assert!(WELL_KNOWN.is_sorted() && WELL_KNOWN.len() > 19_000);
+        assert!(WELL_KNOWN.is_sorted() && WELL_KNOWN.len() > 150_000);
         for site in [
             "amazon.de",
             "apple.com",

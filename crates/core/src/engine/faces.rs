@@ -20,7 +20,7 @@ use crate::store::Face;
 use crate::sync::{SyncError, Vault, checks_of, now};
 
 /// Sites that are asked at the same time.
-const MOST_ASKED: usize = 4;
+const MOST_ASKED: usize = 8;
 /// Older mail gets its sender checked when it is opened.
 const LOOK_BACK: usize = 2_000;
 /// Sites that are asked at once when the user wants every logo.
