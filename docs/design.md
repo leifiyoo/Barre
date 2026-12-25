@@ -110,6 +110,9 @@ choose, `Enter` or `Tab` takes one, `Esc` closes the list. Bold, italic, list an
 link put plain marks around the selection. The text is saved by itself, without
 a message.
 
+Misspelled words in the subject and the text have a wavy line, German and English
+also in one mail. A right click on one offers corrections and "Learn Spelling".
+
 With an AI connected, "Write with AI" is beside the marks. It opens a field for what
 to write or change. The answer shows below it with "Use this text". `Ctrl Z` brings
 the old text back.
