@@ -3,6 +3,7 @@
 //! Both come from a stranger, so only `barre-worker` runs this. The renderer
 //! has no scripts, and `Pictures` is the only thing that it can ask for files.
 
+mod bare;
 mod document;
 mod flow;
 mod fonts;
@@ -116,13 +117,15 @@ pub fn draw(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Resul
         document.resolve_at_time_origin();
     }
     let height = height(&document)?;
-    let bitmap = paint(&mut document, size, height)?;
+    check_length(size, height)?;
+    let bitmap = paint(&mut document, size, height, Letters::Drawn);
+    let bare = paint(&mut document, size, height, Letters::LeftOut);
     Ok(Page {
         width: size.width,
         height,
         links: links::all(&document, look.strip_tracking).ok_or(PageError::Tangled)?,
         missing: urls,
-        lines: letters::lines(&document, &bitmap, size.scale),
+        lines: letters::lines(&document, &bitmap, &bare, size.scale),
         bitmap,
     })
 }
@@ -244,17 +247,34 @@ fn scale(size: Size, height: f32) -> Result<f32, PageError> {
     }
 }
 
-fn paint(document: &mut HtmlDocument, size: Size, height: f32) -> Result<Bitmap, PageError> {
-    // Gray boxes can make it a little longer than it was.
-    if scale(size, height * 0.9)? < size.scale {
-        return Err(PageError::TooLong);
+/// Gray boxes can make it a little longer than it was.
+fn check_length(size: Size, height: f32) -> Result<(), PageError> {
+    match scale(size, height * 0.9)? < size.scale {
+        true => Err(PageError::TooLong),
+        false => Ok(()),
     }
+}
+
+#[derive(Clone, Copy)]
+enum Letters {
+    Drawn,
+    /// All else as it is, to tell what the letters change.
+    LeftOut,
+}
+
+fn paint(document: &mut HtmlDocument, size: Size, height: f32, letters: Letters) -> Bitmap {
     let pixels = |side: f32| ((side * size.scale).floor() as u32).max(1);
     let (across, down) = (pixels(size.width), pixels(height));
     let mut renderer = VelloCpuImageRenderer::new(across, down);
     let mut rgba = Vec::new();
     renderer.render_to_vec(
-        |scene| blitz_paint::paint_scene(scene, document, 1.0, across, down, 0, 0),
+        |scene| match letters {
+            Letters::Drawn => blitz_paint::paint_scene(scene, document, 1.0, across, down, 0, 0),
+            Letters::LeftOut => {
+                let scene = &mut bare::Bare(scene);
+                blitz_paint::paint_scene(scene, document, 1.0, across, down, 0, 0);
+            }
+        },
         &mut rgba,
     );
     // Only what the mail leaves open, and paper is white.
@@ -267,9 +287,9 @@ fn paint(document: &mut HtmlDocument, size: Size, height: f32) -> Result<Bitmap,
             *alpha = 255;
         }
     }
-    Ok(Bitmap {
+    Bitmap {
         width: across,
         height: down,
         rgba,
-    })
+    }
 }

@@ -11,8 +11,7 @@ use crate::shown::{has_text, window};
 
 /// Such a color cannot be told from none.
 const FAINT: f32 = 0.05;
-/// Letters whose pixels differ less than this from each other are part of the
-/// background.
+/// Letters that change no pixel by at least this much cannot be seen.
 const LEAST_CONTRAST: u8 = 12;
 /// Huge letters without a color would take long to look at.
 const MOST_PIXELS: usize = 60_000_000;
@@ -94,32 +93,31 @@ fn is_seen(document: &BaseDocument, id: blitz_dom::NodeId) -> bool {
         && has_text(document, id)
 }
 
-/// Whether something stands out in this part of the picture.
+/// Whether the letters changed something in this part of the picture. Lines under
+/// them and patterns behind them are in `bare` as well.
 fn is_drawn(
     picture: &Bitmap,
+    bare: &Bitmap,
     [left, top, right, bottom]: [f32; 4],
     pixels_left: &mut usize,
 ) -> bool {
     // A number below zero becomes zero.
     let columns = left as usize..(right.ceil() as usize).min(picture.width as usize);
     let rows = top as usize..(bottom.ceil() as usize).min(picture.height as usize);
-    let (mut least, mut most) = ([u8::MAX; 3], [0_u8; 3]);
     for row in rows {
         *pixels_left = pixels_left.saturating_sub(columns.len());
         if *pixels_left == 0 {
             return false;
         }
         let start = row * picture.width as usize;
-        let pixels = start + columns.start..start + columns.end.max(columns.start);
-        let pixels = picture.rgba.get(pixels.start * 4..pixels.end * 4);
-        for pixel in pixels.unwrap_or_default().as_chunks::<4>().0 {
-            for ((least, most), value) in least.iter_mut().zip(&mut most).zip(pixel) {
-                *least = (*least).min(*value);
-                *most = (*most).max(*value);
-            }
-        }
-        let differs = |(least, most): (&u8, &u8)| most.saturating_sub(*least) >= LEAST_CONTRAST;
-        if least.iter().zip(&most).any(differs) {
+        let bytes = (start + columns.start) * 4..(start + columns.end.max(columns.start)) * 4;
+        let with = picture.rgba.get(bytes.clone()).unwrap_or_default();
+        let without = bare.rgba.get(bytes).unwrap_or_default();
+        if with
+            .iter()
+            .zip(without)
+            .any(|(one, other)| one.abs_diff(*other) >= LEAST_CONTRAST)
+        {
             return true;
         }
     }
@@ -133,7 +131,12 @@ type Piece = (usize, String, PageLetter);
 ///
 /// Only what can be seen in `picture` counts. Otherwise a mail could put words
 /// between others that the user copies without knowing.
-pub fn lines(document: &BaseDocument, picture: &Bitmap, scale: f32) -> Vec<PageLine> {
+pub fn lines(
+    document: &BaseDocument,
+    picture: &Bitmap,
+    bare: &Bitmap,
+    scale: f32,
+) -> Vec<PageLine> {
     let mut lines = Vec::new();
     let mut left = MOST_PAGE_LETTERS;
     let mut pixels = MOST_PIXELS;
@@ -168,7 +171,7 @@ pub fn lines(document: &BaseDocument, picture: &Bitmap, scale: f32) -> Vec<PageL
             ];
             let place = place.map(|side| side * scale);
             let is_space = seen.text.trim().is_empty();
-            if is_cut || !(is_space || is_drawn(picture, place, &mut pixels)) {
+            if is_cut || !(is_space || is_drawn(picture, bare, place, &mut pixels)) {
                 return;
             }
             let Ok(bytes) = u16::try_from(seen.text.len()) else {

@@ -18,7 +18,10 @@ blitz-html = { version = "=0.3.0-beta.8", default-features = false }
 blitz-paint = { version = "=0.3.0-beta.8", default-features = false }
 blitz-traits = { version = "=0.3.0-beta.8", default-features = false }
 hayro = "0.10.0"
+# The shapes and colors in what `anyrender` paints.
+kurbo = "0.13.1"
 parley = { version = "0.14.0", default-features = false, features = ["std"] }
+peniko = "0.6"
 serde = { version = "1.0.230", features = ["derive"] }
 # For the values of `display`. The renderer has the same version.
 stylo = "0.26.0"

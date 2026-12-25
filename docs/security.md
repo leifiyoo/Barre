@@ -162,6 +162,9 @@ limits on Windows. `crates/platform` is the only crate of ours with
   letters where they are drawn, so it does not matter from which boxes of the mail
   they come. A click reaches one link only. Some tricks remain: letters set far
   apart, and a picture of a name. The tooltip of a link always shows its real domain.
+- Only letters that change the picture can be marked and copied. A line under
+  hidden text or a pattern behind it does not count. The edge of a neighbor can still
+  let a single letter slip in.
 - The text of a designed mail can hold more than its picture shows. An answer to
   such a mail shows the quoted text at once.
 - Links show their real domain. A dialog opens first if the text names another
