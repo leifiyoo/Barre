@@ -24,6 +24,7 @@ mod outbox;
 mod pages;
 mod pictures;
 mod previews;
+mod print;
 mod refresh;
 mod report;
 mod restart;
