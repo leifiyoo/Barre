@@ -14,6 +14,14 @@ const WITH_NAMES: f32 = 1100.0;
 const LIST: f32 = 360.0;
 /// The room around the sheet that the mail lies on.
 pub const GAP: f32 = 8.0;
+/// The corners that Windows 11 draws around a window.
+const WINDOW_ROUND: f32 = 8.0;
+
+/// The corners of the sheet follow those of the window. A maximized window has
+/// none, and the sheet keeps them.
+pub fn sheet_round() -> Pixels {
+    crate::theme::concentric(WINDOW_ROUND, GAP)
+}
 /// The line above the list and the message.
 pub const BAR: f32 = 56.0;
 /// Sender, address and the whole date side by side.

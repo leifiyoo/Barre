@@ -292,8 +292,10 @@ outline too.
 - Space: 4, 8, 12, 16, 24, 32.
 - Rows in the list 60 high with a picture of 36, places in the sidebar 36, folders 34, settings 52, bars 56. The
   sheet is 8 away from the edge of the window.
-- Radius: buttons full, places in the sidebar 10, fields, mails in the list and the
-  sheet 12, dialogs and cards 16, the panel with the folders 20.
+- Radius: buttons full, places in the sidebar 10, fields and mails in the list 12, dialogs and cards 16, the panel with the folders 20.
+- The sheet follows the corners of the window, which are 8 on Windows 11. At 8 away
+  that gives 6, the smallest rounded corner. A maximized window has square corners,
+  the sheet keeps its own.
 - Corners inside of corners are concentric: inner radius = outer radius - the space
   between the two edges. A row 6 inside of a panel with 20 has 14. In code this is
   `theme::concentric(outer, padding)`. Never pick the inner number by eye. A shape that

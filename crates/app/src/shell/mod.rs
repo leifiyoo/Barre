@@ -37,7 +37,7 @@ use crate::args::{Args, Screen};
 use crate::ask::Ask;
 use crate::composer::{Kind, Start};
 use crate::keys;
-use crate::layout::{GAP, Panes, list_width, panes, sidebar_width};
+use crate::layout::{GAP, Panes, list_width, panes, sheet_round, sidebar_width};
 use crate::list::ListPane;
 use crate::lock::{AutoLock, LockScreen};
 use crate::model::Model;
@@ -225,7 +225,7 @@ impl Shell {
                     div().h_full().flex_none().w(list).py(px(GAP)).child(
                         div()
                             .size_full()
-                            .rounded(px(12.0))
+                            .rounded(sheet_round())
                             .overflow_hidden()
                             // Without a mail the list is the sheet.
                             .bg(look.canvas.opacity(if alone { 1.0 } else { 1.0 - part }))
@@ -306,7 +306,7 @@ impl Shell {
 pub fn sheet(cx: &App) -> gpui::Div {
     div()
         .size_full()
-        .rounded(px(12.0))
+        .rounded(sheet_round())
         .overflow_hidden()
         .bg(cx.look().canvas)
 }
