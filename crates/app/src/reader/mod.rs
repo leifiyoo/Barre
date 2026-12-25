@@ -307,11 +307,14 @@ impl Render for ReaderPane {
                     .relative()
                     .child(glide("mail-glide", &self.scroll).fade({
                         let round = sheet_round();
-                        Fade::into_color(cx.look().canvas).corners(Corners {
-                            top_left: round,
-                            top_right: round,
-                            ..Corners::default()
-                        })
+                        Fade::into_color(cx.look().canvas)
+                            .corners(Corners {
+                                top_left: round,
+                                top_right: round,
+                                ..Corners::default()
+                            })
+                            // The buttons float over the mail.
+                            .under_bar(cx.look().size(BAR))
                     }))
                     .vertical_scrollbar(&self.scroll),
             )

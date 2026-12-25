@@ -12,6 +12,9 @@ use crate::theme::ActiveLook;
 const HIGH: f32 = 32.0;
 /// An edge comes over this much scrolling, so that it never jumps into sight.
 const COMES: f32 = 24.0;
+/// The part of a floating bar that is covered fully, so that the edge starts
+/// behind it. What passes there must not compete with the name and the buttons.
+const SOLID: f32 = 0.8;
 
 /// What scrolls and what is behind it.
 #[derive(Debug, Clone, Copy)]
@@ -20,8 +23,8 @@ pub struct Fade {
     under: Hsla,
     /// Of the area, where it ends in a round corner.
     corners: Corners<Pixels>,
-    /// Higher where a bar floats over the top.
-    top: Option<Pixels>,
+    /// The height of a bar that floats over the top.
+    bar: Option<Pixels>,
 }
 
 impl Fade {
@@ -29,7 +32,7 @@ impl Fade {
         Self {
             under: under.alpha(1.0),
             corners: Corners::default(),
-            top: None,
+            bar: None,
         }
     }
 
@@ -37,9 +40,11 @@ impl Fade {
         Self { corners, ..self }
     }
 
-    pub fn top(self, top: Pixels) -> Self {
+    /// A bar floats over the top: the content is covered behind it and comes
+    /// out below.
+    pub fn under_bar(self, bar: Pixels) -> Self {
         Self {
-            top: Some(top),
+            bar: Some(bar),
             ..self
         }
     }
@@ -58,14 +63,26 @@ impl Fade {
             )
         };
         if top > 0.0 {
-            let high = self.top.unwrap_or(high).min(area.size.height);
-            let part = Bounds::new(area.origin, size(area.size.width, high));
             let corners = Corners {
                 bottom_left: px(0.0),
                 bottom_right: px(0.0),
                 ..self.corners
             };
-            window.paint_quad(fill(part, edge(180.0, top)).corner_radii(corners));
+            let (covered, fades) = match self.bar {
+                Some(bar) => (bar * SOLID, bar * (1.0 - SOLID) + high * 0.75),
+                None => (px(0.0), high),
+            };
+            let mut from = area.origin;
+            let mut corners_left = corners;
+            if covered > px(0.0) {
+                let part = Bounds::new(from, size(area.size.width, covered));
+                let color = self.under.opacity(top);
+                window.paint_quad(fill(part, color).corner_radii(corners));
+                from.y += covered;
+                corners_left = Corners::default();
+            }
+            let part = Bounds::new(from, size(area.size.width, fades));
+            window.paint_quad(fill(part, edge(180.0, top)).corner_radii(corners_left));
         }
         if bottom > 0.0 {
             let high = high.min(area.size.height);

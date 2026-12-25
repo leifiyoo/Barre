@@ -417,8 +417,9 @@ our own. The place that is chosen in the sidebar or the settings shows its icon
 filled.
 
 What scrolls has soft edges: below, and above once it has moved, it runs out into
-the color behind it, over 32 and under the bar of the list over 70. An edge comes
-over the first 24 of scrolling.
+the color behind it, over 32. Behind a floating bar, in the list and the open
+mail, it is covered and comes out below. An edge comes over the first 24 of
+scrolling.
 
 A company whose address the provider checked shows its logo: one that comes
 with Barre, as a white or black sign on the brand color, or else the one of its site,

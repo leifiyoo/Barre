@@ -262,7 +262,7 @@ impl Render for ListPane {
                                     .corners(Corners::all(sheet_round()));
                                 // Below the floating bar the rows end.
                                 match floats {
-                                    true => fade.top(bar * 1.25),
+                                    true => fade.under_bar(bar),
                                     false => fade,
                                 }
                             }))
