@@ -36,6 +36,7 @@ mod quoted;
 mod quoted_tests;
 mod reply;
 mod save_all;
+mod save_mail;
 mod spans;
 mod summary;
 #[cfg(test)]

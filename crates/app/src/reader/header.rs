@@ -148,6 +148,7 @@ impl ReaderPane {
         let designed = !matches!(model.design, Design::None);
         let spam = model.in_spam();
         let model = self.model.clone();
+        let this = cx.entity().downgrade();
         dropdown(
             "more",
             bar_button("more", IconName::More, "More", cx),
@@ -172,6 +173,15 @@ impl ReaderPane {
                         menu_item("Print or save as PDF…", Some(IconName::File))
                             .action(Box::new(keys::Print)),
                     );
+                if let Some(id) = open.filter(|_| kept) {
+                    let this = this.clone();
+                    menu = menu.item(menu_item("Save as file…", Some(IconName::File)).on_click(
+                        move |_, _, cx| {
+                            // Fails only when the window is gone.
+                            let _ = this.update(cx, |this, cx| this.save_mail(id, cx));
+                        },
+                    ));
+                }
                 if designed {
                     let model = model.clone();
                     let name = if as_text {

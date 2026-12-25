@@ -69,6 +69,7 @@ impl<C: Connect> Core<C> {
             Command::RemovePassphrase(current) => self.remove_passphrase(current).await,
             // They end `Core::run`, or there is nothing to do.
             Command::Lock | Command::Unlock(_) | Command::OpenAgain | Command::DeleteAllData => {}
+            Command::SaveMail { id, to } => self.save_mail(id, to),
             Command::SaveAttachment { id, part, to } => self.save_attachment(id, part, to),
             Command::SaveAttachments { id, parts, folder } => {
                 self.save_attachments(id, parts, folder);

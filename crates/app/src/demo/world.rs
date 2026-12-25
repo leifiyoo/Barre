@@ -291,6 +291,7 @@ impl World {
                 self.emit(Event::Notice(Notice::Error(none.into())));
             }
             Command::SaveAttachment { .. }
+            | Command::SaveMail { .. }
             | Command::SaveAttachments { .. }
             | Command::OpenAttachment { .. } => {
                 let none = "The demo neither saves nor opens files.";

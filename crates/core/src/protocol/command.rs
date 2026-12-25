@@ -67,6 +67,11 @@ pub enum Command {
     /// drafts. Answered by `Notice::Unscheduled`.
     Unschedule(MessageId),
     SaveDraft(Outgoing),
+    /// The whole mail as an `.eml` file.
+    SaveMail {
+        id: MessageId,
+        to: PathBuf,
+    },
     SaveAttachment {
         id: MessageId,
         part: u32,
