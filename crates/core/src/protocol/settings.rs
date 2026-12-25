@@ -3,7 +3,7 @@ use std::time::Duration;
 use barre_net::{AiConnection, AiModel, AiProvider};
 use serde::{Deserialize, Serialize};
 
-use super::AccountId;
+use super::{AccountId, Filter};
 
 /// Everything the user can change that is not part of one account.
 ///
@@ -38,12 +38,16 @@ pub struct Settings {
     pub trusted_senders: Vec<String>,
     /// Addresses whose new mail goes to spam.
     pub blocked_senders: Vec<String>,
+    /// What happens to new mail on its own, in this order.
+    pub filters: Vec<Filter>,
     pub strip_tracking: bool,
     pub confirm_links: ConfirmLinks,
     pub app_lock: bool,
     pub lock_after: LockAfter,
     pub hide_from_capture: bool,
     pub pinned_certificates: Vec<PinnedCertificate>,
+    /// Texts for frequent answers, sorted by name.
+    pub snippets: Vec<Snippet>,
     /// The AI that is connected. It is stored apart, with what opens it.
     #[serde(skip)]
     pub ai: Option<Ai>,
@@ -71,16 +75,26 @@ impl Default for Settings {
             sender_pictures: SenderPictures::default(),
             trusted_senders: Vec::new(),
             blocked_senders: Vec::new(),
+            filters: Vec::new(),
             strip_tracking: true,
             confirm_links: ConfirmLinks::default(),
             app_lock: false,
             lock_after: LockAfter::default(),
             hide_from_capture: false,
             pinned_certificates: Vec::new(),
+            snippets: Vec::new(),
             ai: None,
             check_updates: None,
         }
     }
+}
+
+/// A text that the user puts into a mail by typing `;` and its name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Snippet {
+    /// One word, or it could not be typed.
+    pub name: String,
+    pub text: String,
 }
 
 /// What the window may know about the AI.

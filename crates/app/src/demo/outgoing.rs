@@ -22,6 +22,7 @@ impl World {
             replaces,
             writing,
             at,
+            remind: _,
         } = outgoing;
         let saved = self.writing.filter(|(one, _)| Some(*one) == writing);
         let replaces = saved.map(|(_, id)| id).or(replaces);

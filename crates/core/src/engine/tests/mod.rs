@@ -8,7 +8,9 @@ mod conversations;
 mod damage;
 mod drafts;
 mod faces;
+mod filters;
 mod find;
+mod followup;
 mod leaks;
 mod live;
 mod mail_file;
@@ -137,8 +139,18 @@ struct Running {
 
 impl Running {
     /// Waits for the first event that `wanted` takes.
-    fn wait<T>(&self, what: &str, mut wanted: impl FnMut(Event) -> Option<T>) -> T {
-        let end = Instant::now() + Duration::from_secs(10);
+    fn wait<T>(&self, what: &str, wanted: impl FnMut(Event) -> Option<T>) -> T {
+        self.wait_up_to(Duration::from_secs(10), what, wanted)
+    }
+
+    /// For work that takes seconds even when nothing else runs.
+    fn wait_up_to<T>(
+        &self,
+        longest: Duration,
+        what: &str,
+        mut wanted: impl FnMut(Event) -> Option<T>,
+    ) -> T {
+        let end = Instant::now() + longest;
         while Instant::now() < end {
             match self.engine.events.try_recv() {
                 Ok(event) => {

@@ -7,14 +7,14 @@ use barre_core::protocol::{
 };
 
 use super::designs;
-use super::fixtures::{Mail, folder, folders, plain_text};
+use super::fixtures::{Mail, folder, plain_text};
 use super::painter::Job;
 use super::world::{OUTBOX, World, owner};
 
 /// What the demo shows, without changing anything.
 impl World {
     pub(super) fn folders(&self, account: AccountId) -> Vec<Folder> {
-        let mut all = folders(account);
+        let mut all = self.tree.get(&account).cloned().unwrap_or_default();
         for (_, mail) in self.mails.iter().filter(|(_, mail)| mail.unread) {
             if let Some(folder) = all.iter_mut().find(|folder| folder.id == mail.folder) {
                 folder.unread += 1;
@@ -34,7 +34,12 @@ impl World {
             })
             .collect();
         rows.sort_by_key(|row| (-row.date, row.id));
-        self.together(rows)
+        let mut rows = self.together(rows);
+        // Flagged mail is pinned to the top of inboxes and folders.
+        if matches!(self.view, View::AllInboxes | View::Folder(_)) {
+            rows.sort_by_key(|row| !row.flagged);
+        }
+        rows
     }
 
     /// What the list shows now.
@@ -224,6 +229,7 @@ pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
         others: Vec::new(),
         opens: id,
         wakes: None,
+        unanswered: false,
     }
 }
 

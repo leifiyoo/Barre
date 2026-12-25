@@ -33,12 +33,13 @@ fn engine(state: DemoState) -> DemoEngine {
 }
 
 #[test]
-fn show_all_inboxes_returns_rows_newest_first() {
+fn show_all_inboxes_returns_flagged_rows_first_then_newest() {
     let rows = rows(&engine(DemoState::Normal), Command::Show(View::AllInboxes));
     assert!(rows.len() > 10);
-    assert!(rows.is_sorted_by_key(|row| -row.date));
-    assert_eq!(rows[0].from, "Mia Berger");
-    assert!(rows[0].unread && rows[0].attachments);
+    assert!(rows.is_sorted_by_key(|row| (!row.flagged, -row.date)));
+    assert_eq!(rows[0].subject, "Train tickets");
+    assert_eq!(rows[1].from, "Mia Berger");
+    assert!(rows[1].unread && rows[1].attachments);
 }
 
 #[test]
@@ -69,20 +70,20 @@ fn archive_removes_the_row_and_undo_restores_it() {
 #[test]
 fn a_row_is_read_after_seen_is_set_not_after_open() {
     let engine = engine(DemoState::Normal);
-    let id = rows(&engine, Command::Show(View::AllInboxes))[0].id;
+    let id = rows(&engine, Command::Show(View::AllInboxes))[1].id;
     engine.send(Command::Open(id));
     assert!(
         events(&engine)
             .iter()
             .any(|event| matches!(event, Event::Opened(opened, _) if *opened == id))
     );
-    assert!(rows(&engine, Command::Show(View::AllInboxes))[0].unread);
+    assert!(rows(&engine, Command::Show(View::AllInboxes))[1].unread);
     let seen = Command::Set {
         ids: vec![id],
         flag: Flag::Seen,
         on: true,
     };
-    assert!(!rows(&engine, seen)[0].unread);
+    assert!(!rows(&engine, seen)[1].unread);
 }
 
 #[test]

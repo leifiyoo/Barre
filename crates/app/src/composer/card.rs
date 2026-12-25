@@ -58,6 +58,7 @@ impl Composer {
                                 .child(buttons),
                         )
                         .child(self.text_field(cx).flex_none())
+                        .children(self.snippet_list(cx))
                         .children(self.original_button(cx))
                         .children(self.file_rows(cx))
                         .children(self.error_line(cx))

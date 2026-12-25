@@ -175,6 +175,8 @@ pub struct Row {
     pub opens: MessageId,
     /// When a snoozed message comes back.
     pub wakes: Option<i64>,
+    /// The user asked to be reminded, the time is up and nobody answered.
+    pub unanswered: bool,
 }
 
 #[derive(Clone)]

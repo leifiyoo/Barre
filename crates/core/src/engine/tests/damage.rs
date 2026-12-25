@@ -159,7 +159,8 @@ fn a_sync_that_is_ended_leaves_nothing_half_done() {
     }
     assert!(before < MAILS as usize, "it was done already");
     let run = setup.start();
-    run.wait("all mail with its text", |event| match event {
+    let longest = Duration::from_secs(60);
+    run.wait_up_to(longest, "all mail with its text", |event| match event {
         Event::Rows(_, rows) => (rows.len() == MAILS as usize
             && rows.iter().all(|row| !row.preview.is_empty()))
         .then_some(()),

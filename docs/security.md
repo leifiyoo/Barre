@@ -186,6 +186,8 @@ limits on Windows. `crates/platform` is the only crate of ours with
   spam is not listed, so that nobody answers a spammer from there.
 - A calendar file is read in the sandbox. Only title, time and place are shown, as plain
   text. Nothing in it is clickable and nothing is answered.
+- A filter acts on what a mail claims, so it only moves to archive, trash or a folder,
+  marks as read and flags. It never deletes for good and never sends.
 - A mail from a file is shown the same way. Nothing in it proves its sender.
 
 ### Printing

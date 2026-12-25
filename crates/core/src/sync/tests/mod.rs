@@ -3,6 +3,7 @@ mod broken;
 mod changes;
 pub(crate) mod fake;
 mod gmail;
+mod manage;
 mod moves;
 mod search;
 

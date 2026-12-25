@@ -43,7 +43,7 @@ actions!(
 const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
-pub const SHORTCUTS: [(&str, &str); 25] = [
+pub const SHORTCUTS: [(&str, &str); 26] = [
     ("New mail", "C"),
     ("Reply", "R"),
     ("Reply all", "A"),
@@ -65,6 +65,7 @@ pub const SHORTCUTS: [(&str, &str); 25] = [
     ("Send", "Ctrl Enter"),
     ("Bold, while writing", "Ctrl B"),
     ("Italic, while writing", "Ctrl I"),
+    ("Snippet, while writing", "; and its name"),
     ("Folders", "Ctrl B"),
     ("Settings", "Ctrl ,"),
     ("Lock", "Ctrl L"),

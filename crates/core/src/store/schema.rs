@@ -13,6 +13,7 @@ pub(super) const VERSIONS: &[&str] = &[
     SNOOZE,
     MUTED,
     PLANNED,
+    FOLLOWUP,
 ];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
@@ -285,4 +286,15 @@ CREATE TABLE muted(
 /// when a try fails, this stays.
 const PLANNED: &str = "
 ALTER TABLE outgoing ADD COLUMN planned INTEGER NOT NULL DEFAULT 0;
+";
+
+/// Sent mail that asks to be reminded if nobody answers. `due` is set once it
+/// was sent, `woke` once the reminder shows.
+const FOLLOWUP: &str = "
+CREATE TABLE followup(
+    message INTEGER PRIMARY KEY REFERENCES message ON DELETE CASCADE,
+    days INTEGER NOT NULL,
+    due INTEGER,
+    woke INTEGER
+);
 ";

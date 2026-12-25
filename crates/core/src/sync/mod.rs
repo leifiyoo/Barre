@@ -6,6 +6,7 @@ mod flags;
 mod folder;
 mod headers;
 mod jobs;
+mod manage;
 mod schedule;
 mod search;
 #[cfg(test)]

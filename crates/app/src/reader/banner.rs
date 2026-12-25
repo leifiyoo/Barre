@@ -1,5 +1,5 @@
 use barre_core::mime::{Block, ImageRef};
-use barre_core::protocol::{Opened, RemoteImages};
+use barre_core::protocol::{Command, Opened, RemoteImages};
 use gpui::{AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Styled, div, px};
 use gpui_component::{Icon, h_flex};
 use jiff::tz::TimeZone;
@@ -131,6 +131,21 @@ impl ReaderPane {
                     .child(div().flex_1().min_w(look.size(140.0)).child(text))
                     .child(button("edit-scheduled", "Edit", true))
                     .child(button("cancel-scheduled", "Cancel sending", false))
+                    .into_any_element(),
+            );
+        }
+        if let Some(id) = model.unanswered() {
+            let dismiss = plain_button("dismiss-reminder", "Dismiss").on_click(cx.listener(
+                move |this, _, _, cx| {
+                    this.model.update(cx, |model, cx| {
+                        model.send(Command::DismissReminder(vec![id]));
+                        cx.notify();
+                    });
+                },
+            ));
+            rows.push(
+                notice("No answer yet.", cx)
+                    .child(dismiss)
                     .into_any_element(),
             );
         }

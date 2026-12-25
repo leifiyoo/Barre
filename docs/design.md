@@ -43,6 +43,12 @@ boxes and lines.
 - All other folders open from the title of the list. With several accounts each one is
   a line that unfolds, one at a time.
   `Ctrl B` does the same.
+- Flagging pins: in inboxes and folders, flagged mail stays above all other, newest
+  first. The flag is the one of the server, so other mail apps see it too.
+- "New folder" is the last line of the folders of an account. A right click renames or
+  deletes a folder that the user made, and empties the trash. The trash has "Empty
+  trash" above its list too. Deleting a folder and emptying the trash ask first, and
+  name the mail server. Folders change only while connected.
 - Below 760 px list and mail take turns. With larger text this happens earlier.
 - A mail in the list has the picture of the sender and two lines: sender and
   date, then the subject. Unread is a dot below the date and dark text. No
@@ -126,6 +132,8 @@ The subject is as large as in the finished mail. The message that is answered is
 not in the text field until "Show original message", but it is always sent. Only
 text that Barre put there itself is left out like this. The text of a designed mail
 is shown at once, because it can hold more than its picture does.
+A bell beside "Send" reminds after 1 day, 3 days or 1 week if nobody answers. The
+mail then shows at the top of the inbox with "No answer".
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
 "From" shows only with more than one address, and not in the card.
 
@@ -200,6 +208,8 @@ Defaults are the safe choice.
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
 | Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
+| Snippets | name and text of each (none), add, edit, remove |
+| Filters | the filters, each with a button to remove it; a new one: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, flag |
 | Notifications | per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
 | AI | one AI (none), its model |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". Spam is left out |
@@ -248,7 +258,8 @@ seconds until the next try. Nothing about the mail is visible.
 `C` new mail, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
 `J` `K` next and previous, `Shift J` `Shift K` select more, `Ctrl A` select all,
 `F5` or `Ctrl R` look for new mail, `/` search, `Ctrl K` command search, `Ctrl B` folders, `Ctrl Enter` send, `Ctrl B` bold and
-`Ctrl I` italic while writing, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
+`Ctrl I` italic while writing, `;` and a name
+inserts a snippet, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
 
 ## Tokens
 

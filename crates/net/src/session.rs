@@ -8,6 +8,15 @@ use crate::NetError;
 /// need no server.
 pub trait MailSession: Send {
     fn folders(&mut self) -> impl Future<Output = Result<Vec<RemoteFolder>, NetError>> + Send;
+    fn create_folder(&mut self, name: &str) -> impl Future<Output = Result<(), NetError>> + Send;
+    /// Gives the folder a new name where it is. Returns its new path.
+    fn rename_folder(
+        &mut self,
+        path: &str,
+        name: &str,
+    ) -> impl Future<Output = Result<String, NetError>> + Send;
+    /// With the mail in it.
+    fn delete_folder(&mut self, path: &str) -> impl Future<Output = Result<(), NetError>> + Send;
     /// Opens a folder. Everything below works on the open one.
     fn select(&mut self, path: &str) -> impl Future<Output = Result<FolderState, NetError>> + Send;
     /// All messages of the folder, in ascending order.

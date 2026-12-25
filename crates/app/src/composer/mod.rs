@@ -12,10 +12,12 @@ mod later;
 mod marks;
 mod original;
 mod recipients;
+mod remind;
 mod save;
 #[cfg(test)]
 mod save_tests;
 mod send;
+mod snippets;
 mod spelling;
 mod start;
 mod suggest;
@@ -89,6 +91,8 @@ pub struct Composer {
     copies: bool,
     /// The recipient being typed, to offer people for it.
     typing: Option<suggest::Typing>,
+    /// The chosen one of the offered snippets. `None` while none are offered.
+    snippet: Option<usize>,
     /// Attachments of stored messages.
     start: Start,
     files: Vec<DraftFile>,
@@ -186,7 +190,10 @@ impl Composer {
                 cx.subscribe(&subject, move |this, _, event, cx| {
                     on_input(this, event, cx)
                 }),
-                cx.subscribe(&text, move |this, _, event, cx| on_input(this, event, cx)),
+                cx.subscribe(&text, move |this, _, event, cx| {
+                    on_input(this, event, cx);
+                    this.on_snippet(event, cx);
+                }),
             ],
             // Empty if the account is gone. Then the user has to choose.
             from: match own.iter().any(|own| own.email == draft.from.email) {
@@ -202,6 +209,7 @@ impl Composer {
             small: false,
             copies: !draft.cc.is_empty() || !draft.bcc.is_empty(),
             typing: None,
+            snippet: None,
             files: draft.files.clone(),
             files_changed: false,
             reading: 0,
@@ -276,6 +284,7 @@ impl Composer {
             replaces: old.replaces,
             writing: old.writing,
             at: None,
+            remind: old.remind,
         };
         (mail, error)
     }
