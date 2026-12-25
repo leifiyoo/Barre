@@ -54,6 +54,9 @@ boxes and lines.
   follow below each other. The card has corners of 20, because the field has 12.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
   reply. Everything else is in the menu, also reply all and forward. A flag shows there only if it is set.
+  A struck bell shows there only for a muted conversation and turns it on again.
+- "Mute conversation", in the menu and on a right click, stops notifications of new mail in
+  that conversation. The mail still arrives unread. Only this computer knows of it.
 - "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens the print
   dialog of Windows. On paper the mail has subject, sender, recipients and date above it,
   and looks as in the reader.

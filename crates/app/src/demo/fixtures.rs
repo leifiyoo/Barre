@@ -13,6 +13,7 @@ pub struct Mail {
     pub message: Message,
     pub unread: bool,
     pub flagged: bool,
+    pub muted: bool,
     pub known_sender: bool,
 }
 
@@ -112,6 +113,7 @@ pub fn mail(from: Address, subject: &str, date: i64, body: Vec<Block>) -> Mail {
         },
         unread: false,
         flagged: false,
+        muted: false,
         known_sender: true,
     }
 }

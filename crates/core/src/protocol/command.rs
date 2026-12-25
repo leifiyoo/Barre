@@ -32,6 +32,11 @@ pub enum Command {
         ids: Vec<MessageId>,
         to: FolderId,
     },
+    /// Turns notifications of whole conversations off or on again.
+    Mute {
+        ids: Vec<MessageId>,
+        on: bool,
+    },
     Archive(Vec<MessageId>),
     Delete(Vec<MessageId>),
     Spam(Vec<MessageId>),
