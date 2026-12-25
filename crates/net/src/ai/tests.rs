@@ -351,14 +351,22 @@ async fn ollama_answers_on_this_computer() {
     let port = listener.local_addr().unwrap().port();
     tokio::spawn(async move {
         while let Ok((mut client, _)) = listener.accept().await {
-            let mut request = vec![0; 4096];
-            let size = client.read(&mut request).await.unwrap();
-            let (_, body) = match request[..size].starts_with(b"GET /models ") {
+            // The text of a request may come after its head. Closing before it was
+            // read would take the answer back.
+            let mut request = Vec::new();
+            while !request.starts_with(b"GET ") && !request.ends_with(b"}")
+                || !request.windows(4).any(|end| end == b"\r\n\r\n")
+            {
+                assert_ne!(client.read_buf(&mut request).await.unwrap(), 0);
+            }
+            let (_, body) = match request.starts_with(b"GET /models ") {
                 true => (200, r#"{"data":[{"id":"qwen4:latest"}]}"#.to_owned()),
                 false => hi("POST /chat/completions"),
             };
             let size = body.len();
-            let answer = format!("HTTP/1.1 200 OK\r\nContent-Length: {size}\r\n\r\n{body}");
+            let answer = format!(
+                "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {size}\r\n\r\n{body}"
+            );
             let _ = client.write_all(answer.as_bytes()).await;
             let _ = client.shutdown().await;
         }
