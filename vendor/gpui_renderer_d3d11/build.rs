@@ -1,3 +1,4 @@
+// Changed for Barre: compiles the shaders for glass, see `CHANGES.md`.
 #![allow(clippy::disallowed_methods, reason = "build scripts are exempt")]
 
 use std::{

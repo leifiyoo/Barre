@@ -206,6 +206,12 @@ pub fn libraries(cx: &App) -> Option<AnyElement> {
     Some(row("Licenses of the libraries", open, cx).into_any_element())
 }
 
+/// The list of websites asks for its name to be given.
+const DATA_NOTICE: &str = "Company logos: Simple Icons (CC0). The names and logos are \
+    trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, \
+    https://majestic.com/reports/majestic-million, under CC BY 3.0 \
+    (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.";
+
 pub fn licenses(cx: &App) -> AnyElement {
     let show = plain_button("licenses", "Show").on_click(|_, window, cx| {
         window.open_dialog(cx, |dialog, _, cx| {
@@ -217,6 +223,12 @@ pub fn licenses(cx: &App) -> AnyElement {
                     include_str!("../../assets/fonts/LICENSE-INTER.txt"),
                 ),
                 ("Pond", include_str!("../../assets/icons/LICENSE-POND.txt")),
+                (
+                    "Glass: Glass-HQ",
+                    include_str!("../../../glass/LICENSE-GLASS-HQ"),
+                ),
+                ("Glass: IPR", include_str!("../../../glass/LICENSE-IPR")),
+                ("Logos and websites", DATA_NOTICE),
             ];
             let parts = parts.map(|(name, text)| {
                 v_flex()
