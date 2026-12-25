@@ -22,6 +22,7 @@ actions!(
         Undo,
         Refresh,
         OpenSettings,
+        OpenNewsletters,
         ShowUpdate,
         InstallUpdate,
         Lock,

@@ -170,6 +170,7 @@ Defaults are the safe choice.
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
 | Notifications | per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
 | AI | one AI (none), its model |
+| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". Spam is left out |
 | Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
 | Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
 | Shortcuts | list of all shortcuts |
@@ -185,7 +186,7 @@ Windows" starts it without a window.
 ## Command search
 
 `Ctrl K`. One field, results below: mail, people, folders, links of the open
-message, actions. 560 wide, centered, no tabs. Folders show once something is
+message, actions such as "Newsletters". 560 wide, centered, no tabs. Folders show once something is
 typed.
 
 ## Lock screen

@@ -48,6 +48,7 @@ use page_text::PageText;
 pub const TEXT_WIDTH: f32 = 680.0;
 
 pub use attachments::size_label;
+pub use leaving::{leave, leave_label};
 pub use links::{click as click_link, open_link};
 
 pub struct ReaderPane {
