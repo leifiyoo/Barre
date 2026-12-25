@@ -43,6 +43,8 @@ boxes and lines.
 - All other folders open from the title of the list. With several accounts each one is
   a line that unfolds, one at a time.
   `Ctrl B` does the same.
+- Flagging pins: in inboxes and folders, flagged mail stays above all other, newest
+  first. The flag is the one of the server, so other mail apps see it too.
 - Below 760 px list and mail take turns. With larger text this happens earlier.
 - A mail in the list has the picture of the sender and two lines: sender and
   date, then the subject. Unread is a dot below the date and dark text. No

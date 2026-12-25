@@ -29,7 +29,12 @@ impl World {
             .map(|(id, mail)| row(*id, mail))
             .collect();
         rows.sort_by_key(|row| (-row.date, row.id));
-        self.together(rows)
+        let mut rows = self.together(rows);
+        // Flagged mail is pinned to the top of inboxes and folders.
+        if matches!(self.view, View::AllInboxes | View::Folder(_)) {
+            rows.sort_by_key(|row| !row.flagged);
+        }
+        rows
     }
 
     pub(super) fn suggest(&self, words: String) {
