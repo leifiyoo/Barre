@@ -182,6 +182,7 @@ mod tests {
             opens: MessageId(*id),
             wakes: None,
             unanswered: false,
+            draft: false,
         };
         ids.iter().map(row).collect()
     }

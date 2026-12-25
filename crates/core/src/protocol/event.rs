@@ -39,6 +39,9 @@ pub enum Event {
     Conversation(MessageId, Vec<Row>),
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),
+    /// What `Command::Thumbnail` asked for. `None` if the file is no picture
+    /// that can be read.
+    Thumbnail(Ticket, Option<Arc<Bitmap>>),
     /// The answer to `Face`, if the site has a picture. Always a square.
     Face(String, Arc<Bitmap>),
     /// How many sites have not answered about their logo yet.
@@ -184,6 +187,8 @@ pub struct Row {
     pub wakes: Option<i64>,
     /// The user asked to be reminded, the time is up and nobody answered.
     pub unanswered: bool,
+    /// The user's own unfinished mail. Only said of the lines of a conversation.
+    pub draft: bool,
 }
 
 #[derive(Clone)]

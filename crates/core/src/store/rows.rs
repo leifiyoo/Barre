@@ -83,13 +83,19 @@ impl Store {
     pub fn conversation(&self, id: MessageId) -> Result<Vec<Row>, StoreError> {
         let mut all = self.db.prepare_cached(&format!(
             "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, max(p.date),
-                min(p.seen), max(p.flagged), m.attachments, 1, {PROVEN}, {MUTED}, m.account
+                min(p.seen), max(p.flagged), m.attachments, 1, {PROVEN}, {MUTED}, m.account,
+                EXISTS (SELECT 1 FROM placement d JOIN folder f ON f.id = d.folder
+                    WHERE d.message = m.id AND d.deleted = 0 AND f.role = ?3)
             FROM message m JOIN placement p ON p.message = m.id
             WHERE m.thread = (SELECT thread FROM message WHERE id = ?1)
                 AND p.deleted = 0 AND (m.id = ?1 OR p.folder NOT IN ({GONE}))
             GROUP BY m.id ORDER BY max(p.date) DESC, m.id DESC LIMIT ?2"
         ))?;
-        let rows = all.query_map(params![id.0, MOST_TOGETHER], line)?;
+        let drafts = to_json(&Role::Drafts)?;
+        let rows = all.query_map(params![id.0, MOST_TOGETHER, drafts], |row| {
+            let draft = row.get(13)?;
+            line(row).map(|line| Row { draft, ..line })
+        })?;
         let mut rows = rows.collect::<Result<Vec<_>, _>>()?;
         rows.reverse();
         self.drop_copies(&mut rows, id)?;
@@ -343,6 +349,7 @@ fn line(row: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
         opens: id,
         wakes: None,
         unanswered: false,
+        draft: false,
     })
 }
 

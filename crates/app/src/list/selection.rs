@@ -165,6 +165,7 @@ mod tests {
                 opens: MessageId(*id),
                 wakes: None,
                 unanswered: false,
+                draft: false,
             })
             .collect()
     }

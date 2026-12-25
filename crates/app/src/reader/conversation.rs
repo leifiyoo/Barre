@@ -43,12 +43,20 @@ fn around(rows: &[Row], open: Option<MessageId>) -> (&[Row], &[Row]) {
 }
 
 impl ReaderPane {
+    /// The lines around the open message. While an answer is written, the draft
+    /// of it is not shown beside it.
+    fn lines(&self, cx: &Context<Self>) -> Vec<Row> {
+        let model = self.model.read(cx);
+        let rows = model.conversation.iter();
+        let rows = rows.filter(|row| !(self.answering && row.draft) || Some(row.id) == model.open);
+        rows.cloned().collect()
+    }
+
     /// The older messages of the conversation, folded. The last few, until the
     /// user asks for all.
     pub(super) fn older(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let model = self.model.read(cx);
-        let rows = model.conversation.clone();
-        let (older, _) = around(&rows, model.open);
+        let rows = self.lines(cx);
+        let (older, _) = around(&rows, self.model.read(cx).open);
         // One line that says "1 older message" would only cost a click.
         let fitting = match older.len().saturating_sub(FEW) {
             1 => 0,
@@ -90,9 +98,8 @@ impl ReaderPane {
     }
 
     pub(super) fn newer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let model = self.model.read(cx);
-        let rows = model.conversation.clone();
-        let (_, newer) = around(&rows, model.open);
+        let rows = self.lines(cx);
+        let (_, newer) = around(&rows, self.model.read(cx).open);
         self.folded("newer", None, newer, cx)
     }
 

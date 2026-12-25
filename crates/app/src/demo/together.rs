@@ -74,7 +74,10 @@ impl World {
                 *other == id
                     || (!gone(mail.folder) && topic(&mail.message.headers.subject) == subject)
             })
-            .map(|(id, mail)| row(*id, mail))
+            .map(|(id, mail)| Row {
+                draft: mail.folder == folder(owner(mail.folder), Role::Drafts),
+                ..row(*id, mail)
+            })
             .collect();
         rows.sort_by_key(|row| (row.date, row.id));
         rows

@@ -232,6 +232,7 @@ pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
         opens: id,
         wakes: None,
         unanswered: false,
+        draft: false,
     }
 }
 
