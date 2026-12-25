@@ -23,7 +23,10 @@ fn a_snoozed_message_leaves_the_inbox_until_its_time() {
         assert_eq!(subjects(&store, &view), ["older"]);
     }
     let rows = store.rows(&View::Snoozed, 10, 0).unwrap();
-    assert_eq!((rows[0].subject.as_str(), rows[0].wakes), ("newer", Some(100)));
+    assert_eq!(
+        (rows[0].subject.as_str(), rows[0].wakes),
+        ("newer", Some(100))
+    );
     assert_eq!(store.next_wake().unwrap(), Some(100));
     assert_eq!(store.folders(account).unwrap()[0].unread, 1);
     assert_eq!(store.wake_due(99).unwrap(), []);

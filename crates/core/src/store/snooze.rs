@@ -117,9 +117,7 @@ fn wake(step: &Transaction<'_>, ids: &[i64], now: i64) -> Result<Vec<MessageId>,
     for id in ids {
         if step.prepare_cached(IN_INBOX)?.exists([*id])? {
             let changed = step
-                .prepare_cached(
-                    "UPDATE snooze SET woke = ?2 WHERE message = ?1 AND woke IS NULL",
-                )?
+                .prepare_cached("UPDATE snooze SET woke = ?2 WHERE message = ?1 AND woke IS NULL")?
                 .execute(params![id, now])?;
             woken.extend((changed > 0).then_some(MessageId(*id)));
         } else {
