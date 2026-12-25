@@ -3,8 +3,9 @@
 use barre_mime::{Address, Draft, ParseOptions, Unsubscribe};
 
 use super::connect::Connect;
+use super::lists::{note_left, read_lists};
 use super::run::Core;
-use crate::protocol::{Account, Event, MessageId, Notice, Outgoing, Ticket};
+use crate::protocol::{Account, AccountId, Event, MessageId, Notice, Outgoing, Ticket};
 
 /// Lists that are being left at the same time.
 const MOST: usize = 8;
@@ -30,12 +31,16 @@ impl<C: Connect> Core<C> {
             Ok(None) => return self.say("This message is no longer on this computer."),
             Err(error) => return self.fail(&error),
         };
+        let list = message.headers.from.first();
+        let list = list.map(|from| (account.id, from.email.clone()));
         match message.headers.unsubscribe {
-            Some(Unsubscribe::OneClick(url)) => self.one_click(url),
+            Some(Unsubscribe::OneClick(url)) => self.one_click(url, list),
             Some(Unsubscribe::Mail { to, subject }) => {
                 let everybody = message.headers.to.iter().chain(&message.headers.cc);
                 let from = sender(&account, everybody);
                 self.send_mail(TICKET, letter(from, to, subject)).await;
+                note_left(&self.views, &self.events, list).await;
+                read_lists(&self.views, &self.events).await;
             }
             // The window opens pages, and it knows when to ask before.
             Some(Unsubscribe::Page(_)) | None => {
@@ -44,14 +49,20 @@ impl<C: Connect> Core<C> {
         }
     }
 
-    fn one_click(&mut self, url: String) {
+    fn one_click(&mut self, url: String, list: Option<(AccountId, String)>) {
         while self.leaving.try_join_next().is_some() {}
         if self.leaving.len() >= MOST {
             return self.say("Barre is still leaving other lists. Try again in a moment.");
         }
         let (connect, events) = (self.connect.clone(), self.events.clone());
+        let views = self.views.clone();
         self.leaving.spawn(async move {
-            let notice = match connect.one_click(url).await {
+            let done = connect.one_click(url).await;
+            if done.is_ok() {
+                note_left(&views, &events, list).await;
+                read_lists(&views, &events).await;
+            }
+            let notice = match done {
                 Ok(()) => Notice::Done("Unsubscribed.".into()),
                 Err(error) => Notice::Error(format!("You are still subscribed. {error}")),
             };

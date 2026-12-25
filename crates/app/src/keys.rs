@@ -9,6 +9,7 @@ actions!(
         Reply,
         ReplyAll,
         Forward,
+        Print,
         Archive,
         Delete,
         Next,
@@ -22,6 +23,7 @@ actions!(
         Undo,
         Refresh,
         OpenSettings,
+        OpenNewsletters,
         ShowUpdate,
         InstallUpdate,
         Lock,
@@ -30,6 +32,7 @@ actions!(
         ToggleRead,
         Spam,
         ShowFolders,
+        Unsnooze,
         Bold,
         Italic,
     ]
@@ -40,11 +43,12 @@ actions!(
 const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
-pub const SHORTCUTS: [(&str, &str); 24] = [
+pub const SHORTCUTS: [(&str, &str); 25] = [
     ("New mail", "C"),
     ("Reply", "R"),
     ("Reply all", "A"),
     ("Forward", "F"),
+    ("Print or save as PDF", "Ctrl P"),
     ("Archive", "E"),
     ("Delete", "Del"),
     ("Spam", "!"),
@@ -67,6 +71,13 @@ pub const SHORTCUTS: [(&str, &str); 24] = [
     ("Close", "Esc"),
 ];
 
+/// Puts the marked mail away until later.
+#[derive(Clone, PartialEq, gpui::Action)]
+#[action(namespace = barre, no_json)]
+pub struct Snooze {
+    pub choice: crate::snooze::Choice,
+}
+
 /// Asks for the sign-in of an account that exists.
 #[derive(Clone, PartialEq, gpui::Action)]
 #[action(namespace = barre, no_json)]
@@ -88,6 +99,7 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("r", Reply, letters),
         KeyBinding::new("a", ReplyAll, letters),
         KeyBinding::new("f", Forward, letters),
+        KeyBinding::new("ctrl-p", Print, Some("Mail")),
         KeyBinding::new("e", Archive, letters),
         KeyBinding::new("delete", Delete, letters),
         KeyBinding::new("!", Spam, letters),

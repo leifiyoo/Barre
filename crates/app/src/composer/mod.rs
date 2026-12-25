@@ -7,6 +7,8 @@ mod draft_tests;
 mod fields;
 mod files;
 mod help;
+mod language;
+mod later;
 mod marks;
 mod original;
 mod recipients;
@@ -14,6 +16,7 @@ mod save;
 #[cfg(test)]
 mod save_tests;
 mod send;
+mod spelling;
 mod start;
 mod suggest;
 #[cfg(test)]
@@ -101,6 +104,8 @@ pub struct Composer {
     phase: Phase,
     /// The AI is asked for a text.
     help: Option<help::Help>,
+    /// Set while the user chooses when to send.
+    plan: Option<later::Plan>,
     /// Saves that the engine has not answered yet.
     asked: u32,
     /// Waits for a pause in the writing.
@@ -148,6 +153,7 @@ impl Composer {
                 .placeholder("Write your mail")
                 .default_value(written)
         });
+        spelling::check(&subject, &text, cx);
         if draft.to.is_empty() {
             to.update(cx, |to, cx| to.focus(window, cx));
         } else {
@@ -206,6 +212,7 @@ impl Composer {
             error: None,
             phase: Phase::Writing,
             help: None,
+            plan: None,
             asked: 0,
             saving: None,
             check: None,
@@ -268,6 +275,7 @@ impl Composer {
             parts: old.parts.clone(),
             replaces: old.replaces,
             writing: old.writing,
+            at: None,
         };
         (mail, error)
     }

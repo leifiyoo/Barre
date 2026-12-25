@@ -10,10 +10,12 @@ use jiff::tz::TimeZone;
 
 use super::ReaderPane;
 use super::leaving::leave_list;
+use super::muting::mute_item;
 use crate::keys;
 use crate::layout::{BAR, Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
 use crate::model::Design;
+use crate::snooze;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{
     avatar, bar_button, dropdown, floating, floating_bar, menu_item, pressable, short_host, title,
@@ -54,6 +56,8 @@ impl ReaderPane {
             .read(cx)
             .open_line()
             .is_some_and(|row| row.flagged);
+        let muted = self.model.read(cx).open_line().is_some_and(|row| row.muted);
+        let model = self.model.clone();
         let summarize = self.summarize_button(cx);
         let more = pressable("more-press", self.more(opened, cx));
         let cx = &*cx;
@@ -80,6 +84,17 @@ impl ReaderPane {
                 bar.child(press("flag", IconName::FlagFill, "Remove flag", || {
                     Box::new(keys::ToggleFlag)
                 }))
+            })
+            // The same goes for a muted conversation.
+            .when(kept && muted, |bar| {
+                let button = bar_button("unmute", IconName::BellOff, "Unmute conversation", cx)
+                    .on_click(move |_, _, cx| {
+                        model.update(cx, |model, cx| {
+                            model.mute(false);
+                            cx.notify();
+                        });
+                    });
+                bar.child(pressable(("unmute", 0_usize), button))
             })
             .when(kept, |bar| {
                 bar.child(press("archive", IconName::Archive, "Archive", || {
@@ -109,6 +124,7 @@ impl ReaderPane {
         let row = model.open_line();
         let unread = row.is_some_and(|row| row.unread);
         let flagged = row.is_some_and(|row| row.flagged);
+        let muted = row.is_some_and(|row| row.muted);
         let list = opened.message.headers.unsubscribe.clone();
         let sender = opened
             .message
@@ -129,7 +145,7 @@ impl ReaderPane {
             "more",
             bar_button("more", IconName::More, "More", cx),
             Anchor::TopRight,
-            move |menu, _, _| {
+            move |menu, window, cx| {
                 let send = |command: Command| {
                     let model = model.clone();
                     move |_: &gpui::ClickEvent, _: &mut Window, cx: &mut gpui::App| {
@@ -144,6 +160,10 @@ impl ReaderPane {
                     .item(
                         menu_item("Forward", Some(IconName::Forward))
                             .action(Box::new(keys::Forward)),
+                    )
+                    .item(
+                        menu_item("Print or save as PDF…", Some(IconName::File))
+                            .action(Box::new(keys::Print)),
                     );
                 if designed {
                     let model = model.clone();
@@ -191,8 +211,9 @@ impl ReaderPane {
                                 .action(Box::new(keys::ToggleFlag)),
                         )
                     })
-                    .item(menu_item("Spam", Some(IconName::Spam)).action(Box::new(keys::Spam)))
-                    .separator();
+                    .item(mute_item(&model, muted))
+                    .item(menu_item("Spam", Some(IconName::Spam)).action(Box::new(keys::Spam)));
+                menu = snooze::menu_items(menu, &model, window, cx).separator();
                 if let (Some(id), Some(list)) = (open, &list) {
                     menu = menu.item(leave_list(&model, id, list));
                 }

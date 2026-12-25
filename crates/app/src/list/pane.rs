@@ -14,10 +14,11 @@ use gpui_component::{h_flex, v_flex};
 use jiff::tz::TimeZone;
 
 use super::change::Moving;
+use super::files::Files;
 use super::head::Search;
 use super::menu::row_menu;
 use super::quick::quick;
-use super::{row, short_date};
+use super::{row, short_date, wake_date};
 use crate::layout::BAR;
 use crate::model::Model;
 use crate::states;
@@ -39,6 +40,8 @@ pub struct ListPane {
     pointed: Option<MessageId>,
     /// 0 if the list has the window, 1 beside a mail, and between while it moves.
     pub narrow: f32,
+    /// The field and the choice above the list of files.
+    pub(super) files: Option<Files>,
     _model: Subscription,
 }
 
@@ -54,12 +57,14 @@ impl ListPane {
         Self {
             _model: cx.observe(&model, |this, _, cx| {
                 this.follow_change(cx);
+                this.forget_files(cx);
                 cx.notify();
             }),
             before: (View::AllInboxes, Rc::default()),
             moving: Moving::default(),
             pointed: None,
             narrow: 0.0,
+            files: None,
             model,
             search: None,
             focus,
@@ -164,7 +169,10 @@ impl ListPane {
                 let id = message.id;
                 let selected = self.model.read(cx).selection.contains(id);
                 let current = self.model.read(cx).selection.is_current(id);
-                let date = short_date(message.date, now, &self.zone);
+                let date = match message.wakes {
+                    Some(wakes) => wake_date(wakes, now, &self.zone),
+                    None => short_date(message.date, now, &self.zone),
+                };
                 let row = row::row(
                     message,
                     date,
@@ -196,7 +204,10 @@ impl ListPane {
 }
 
 impl Render for ListPane {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.model.read(cx).view == View::Attachments {
+            return self.files_pane(window, cx);
+        }
         let scroll = self.scroll.0.borrow().base_handle.clone();
         let count = self.model.read(cx).rows.len();
         let banners = states::banners(&self.model, cx);
@@ -252,5 +263,6 @@ impl Render for ListPane {
                 }))
             })
             .child(self.head(cx))
+            .into_any_element()
     }
 }

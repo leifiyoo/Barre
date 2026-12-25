@@ -57,15 +57,18 @@ pub fn folders(
     let data = model.read(cx);
     let draw = |entry: Entry| entry.draw(model, cx);
     let outbox = outbox(data).map(draw);
+    let snoozed = draw(Entry::new(View::Snoozed, "Snoozed", IconName::Clock));
     let list = match data.accounts.as_slice() {
         // The name of the only account would say nothing.
         [only] => list
+            .child(snoozed)
             .children(outbox)
             .children(of_account(data, only).map(draw)),
         accounts => list
             .child(draw(
                 Entry::new(View::AllInboxes, "All inboxes", IconName::Tray).unread(data.unread()),
             ))
+            .child(snoozed)
             .children(outbox)
             .children(accounts.iter().flat_map(|account| {
                 let open = *unfolded.read(cx) == Some(account.id);
@@ -91,7 +94,8 @@ pub fn folders(
 
 /// It is normally empty, and then it is only noise.
 fn outbox(data: &Model) -> Option<Entry> {
-    let wanted = !data.failures.is_empty() || data.view == View::Outbox;
+    let waits = !data.failures.is_empty() || !data.scheduled.is_empty();
+    let wanted = waits || data.view == View::Outbox;
     let failed = u32::try_from(data.failures.len()).unwrap_or(u32::MAX);
     wanted.then(|| Entry::new(View::Outbox, "Outbox", IconName::Clock).unread(failed))
 }

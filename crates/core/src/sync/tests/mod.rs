@@ -154,6 +154,27 @@ async fn the_first_sync_shows_the_newest_first() {
 }
 
 #[tokio::test]
+async fn a_glance_asks_nothing_more_while_the_inbox_is_the_same() {
+    for condstore in [true, false] {
+        let setup = Setup::new();
+        setup.fake.lock().condstore = condstore;
+        setup.fake.deliver("INBOX", raw(1));
+        let mut mailbox = setup.mailbox();
+        mailbox.sync_all(&nothing).await.unwrap();
+        // Back in the inbox, as before each wait for new mail.
+        mailbox.sync_inbox(&nothing).await.unwrap();
+        setup.fake.lock().log.clear();
+        let changes = mailbox.glance_inbox(&nothing).await.unwrap();
+        assert_eq!(changes, Changes::default());
+        assert_eq!(setup.fake.lock().log, ["select INBOX"]);
+        setup.fake.deliver("INBOX", raw(2));
+        let changes = mailbox.glance_inbox(&nothing).await.unwrap();
+        assert_eq!(changes.new.len(), 1);
+        assert_eq!(setup.subjects(), ["mail 2", "mail 1"]);
+    }
+}
+
+#[tokio::test]
 async fn an_interrupted_sync_goes_on_where_it_stopped() {
     let setup = Setup::new();
     for n in 1..=450 {

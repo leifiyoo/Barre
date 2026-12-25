@@ -17,9 +17,14 @@ use crate::protocol::{AccountId, AccountState, ServerAddress};
 use crate::sync::changes::now;
 use crate::sync::{Backoff, Changes, Job, Mailbox, SyncError, Vault};
 
-/// The inbox is looked at this often, even if the server promised to tell about new
-/// mail. iCloud forgets it now and then, and a router can drop a connection that is
-/// silent for minutes.
+/// The working connection asks this often whether the inbox changed, so new mail
+/// shows even if the server does not tell: iCloud forgets it now and then. It
+/// stays signed in, so this is one small command.
+const GLANCE: Duration = match cfg!(test) {
+    true => Duration::from_millis(200),
+    false => Duration::from_secs(3),
+};
+/// The inbox is compared this often, with the flags that a glance can miss.
 const LOOK: Duration = match cfg!(test) {
     true => Duration::from_secs(2),
     false => Duration::from_secs(60),
@@ -194,6 +199,7 @@ impl<C: Connect> Runner<C> {
         let progress = || self.report(Report::Changed);
         let mut next_pass = Instant::now() + FULL_PASS;
         let mut next_look = Instant::now() + LOOK;
+        let mut next_glance = Instant::now() + GLANCE;
         let mut bodies = 0;
         let mut more = true;
         loop {
@@ -223,6 +229,14 @@ impl<C: Connect> Runner<C> {
                         more = true;
                     }
                     next_look = Instant::now() + LOOK;
+                }
+                () = sleep_until(next_glance) => {
+                    let changes = open.mailbox.glance_inbox(&progress).await?;
+                    if changes != Changes::default() {
+                        open.tell(&changes);
+                        more = true;
+                    }
+                    next_glance = Instant::now() + GLANCE;
                 }
                 () = sleep_until(next_pass), if !more => pass = true,
                 () = std::future::ready(()), if more => {

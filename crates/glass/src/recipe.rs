@@ -399,8 +399,8 @@ mod tests {
         let menu = Recipe::new(Material::Regular, 240.0, true, 2.0, 0.0);
         assert_eq!(menu.inner_amount, -60.0);
         assert_eq!(menu.shadow_radius, 24.0);
-        assert_eq!(menu.bleed_opacity, 0.8);
-        assert_eq!(menu.max_luma, 0.35);
+        assert_eq!(menu.bleed_opacity, 0.4);
+        assert_eq!(menu.max_luma, 0.24);
         assert_eq!(menu.softest(), 42.0);
     }
 

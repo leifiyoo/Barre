@@ -5,13 +5,14 @@ mod accounts;
 mod ai;
 mod lists;
 mod mail_app;
+mod newsletters;
 mod page;
 mod rows;
 #[cfg(test)]
 mod tests;
 mod update;
 
-use barre_core::protocol::AccountId;
+use barre_core::protocol::{AccountId, Command};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement,
@@ -41,6 +42,7 @@ pub enum Section {
     Accounts,
     Appearance,
     Mail,
+    Newsletters,
     Notifications,
     Ai,
     Privacy,
@@ -50,10 +52,11 @@ pub enum Section {
 }
 
 impl Section {
-    pub const ALL: [(Self, &str, IconName); 9] = [
+    pub const ALL: [(Self, &str, IconName); 10] = [
         (Self::Accounts, "Accounts", IconName::User),
         (Self::Appearance, "Appearance", IconName::Palette),
         (Self::Mail, "Mail", IconName::Mail),
+        (Self::Newsletters, "Newsletters", IconName::Tray),
         (Self::Notifications, "Notifications", IconName::Bell),
         (Self::Ai, "AI", IconName::Drafts),
         (Self::Privacy, "Privacy", IconName::EyeOff),
@@ -81,6 +84,7 @@ impl EventEmitter<SettingsEvent> for SettingsPane {}
 
 impl SettingsPane {
     pub fn new(model: Entity<Model>, section: Section, cx: &mut Context<Self>) -> Self {
+        ask_for_lists(&model, section, cx);
         Self {
             _model: cx.observe(&model, |this, model, cx| {
                 // The open account may be gone.
@@ -103,6 +107,7 @@ impl SettingsPane {
     pub fn show(&mut self, section: Section, cx: &mut Context<Self>) {
         self.section = section;
         self.account = None;
+        ask_for_lists(&self.model, section, cx);
         cx.notify();
     }
 
@@ -182,6 +187,7 @@ impl SettingsPane {
                 all.push(mail_app::row(model, cx));
                 parts.push(page::group(all, cx));
             }
+            Section::Newsletters => parts.push(newsletters::page(model, cx)),
             Section::Notifications => {
                 parts.push(page::group(lists::notify_accounts(model, cx), cx));
                 parts.push(div().h(px(16.0)).into_any_element());
@@ -210,6 +216,13 @@ impl SettingsPane {
             }
         }
         parts
+    }
+}
+
+/// They are looked up each time the page is opened.
+fn ask_for_lists(model: &Entity<Model>, section: Section, cx: &gpui::App) {
+    if section == Section::Newsletters {
+        model.read(cx).send(Command::ShowLists);
     }
 }
 

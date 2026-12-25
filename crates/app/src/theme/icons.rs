@@ -37,6 +37,7 @@ icons! {
     Archive => "archive",
     Back => "arrow-left",
     Bell => "bell",
+    BellOff => "bell-off",
     Bold => "text-bold",
     CaretDown => "chevron-down",
     CaretLeft => "chevron-left",

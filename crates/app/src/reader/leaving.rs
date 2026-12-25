@@ -11,19 +11,33 @@ use crate::model::Model;
 use crate::theme::IconName;
 use crate::ui::menu_item;
 
-/// The sender chose the address, so everything but the request that is made for
-/// this asks first and names it.
 pub(super) fn leave_list(
     model: &Entity<Model>,
     id: MessageId,
     list: &Unsubscribe,
 ) -> PopupMenuItem {
     let (model, list) = (model.clone(), list.clone());
-    let label = match list {
+    menu_item(leave_label(&list), Some(IconName::Close))
+        .on_click(move |_, window, cx| leave(&model, id, &list, window, cx))
+}
+
+pub fn leave_label(list: &Unsubscribe) -> &'static str {
+    match list {
         Unsubscribe::Page(_) => "Unsubscribe on the web",
         _ => "Unsubscribe",
-    };
-    menu_item(label, Some(IconName::Close)).on_click(move |_, window, cx| match &list {
+    }
+}
+
+/// The sender chose the address, so everything but the request that is made for
+/// this asks first and names it.
+pub fn leave(
+    model: &Entity<Model>,
+    id: MessageId,
+    list: &Unsubscribe,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    match list {
         Unsubscribe::OneClick(_) => model.read(cx).send(Command::Unsubscribe(id)),
         Unsubscribe::Mail { to, .. } => ask(model.clone(), id, to, window, cx),
         Unsubscribe::Page(url) => {
@@ -31,7 +45,7 @@ pub(super) fn leave_list(
                 click_link(&link, ConfirmLinks::Always, window, cx);
             }
         }
-    })
+    }
 }
 
 fn ask(model: Entity<Model>, id: MessageId, to: &str, window: &mut Window, cx: &mut App) {

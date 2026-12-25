@@ -27,6 +27,9 @@ pub struct Settings {
     /// Show sender and subject in notifications, which others may see.
     pub show_content: bool,
     pub sound: bool,
+    /// Closing the window leaves Barre by the clock, so that new mail is told.
+    pub keep_running: bool,
+    pub start_with_windows: bool,
     pub remote_images: RemoteImages,
     /// Get the pictures of companies from their sites.
     #[serde(rename = "logos")]
@@ -62,6 +65,8 @@ impl Default for Settings {
             default_account: None,
             show_content: false,
             sound: true,
+            keep_running: true,
+            start_with_windows: false,
             remote_images: RemoteImages::default(),
             sender_pictures: SenderPictures::default(),
             trusted_senders: Vec::new(),

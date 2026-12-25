@@ -14,9 +14,12 @@ mod draft;
 mod face;
 mod headers;
 mod html;
+mod ics;
 mod image;
+mod invite;
 mod mailto;
 mod name;
+mod paper;
 mod parse;
 mod plain;
 mod preview;
@@ -29,7 +32,7 @@ pub use body::{
     Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, MOST_PAGE_LETTERS, Message, Page,
     PageLetter, PageLine, PageLink, Place, Risk, Span, TableRow,
 };
-pub use build::{BuildError, build, mailbox};
+pub use build::{BuildError, build, mailbox, redate};
 pub use draft::{Draft, DraftFile};
 pub use face::{FACE, decode_face, site_icons};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
@@ -37,9 +40,11 @@ pub use html::links::{link, page as page_link};
 pub use html::page::is_pixel;
 pub use html::{HtmlOptions, to_blocks};
 pub use image::{ImageError, decode_image, picture_for_page};
+pub use invite::{Invite, When};
 pub use mailto::{Mailto, mailto};
 pub use name::{is_bidi_control, name_risk, safe_file_name};
+pub use paper::{Slice, sheets};
 pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, attachment, parse};
 pub use preview::{Preview, Sheet, preview};
 pub use rich::{FORWARDED, to_html};
-pub use text::is_invisible;
+pub use text::{is_invisible, one_line};

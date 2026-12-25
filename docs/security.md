@@ -182,7 +182,19 @@ limits on Windows. `crates/platform` is the only crate of ours with
   after a second confirmation. Barre does not open them.
 - "Unsubscribe" uses the `List-Unsubscribe` header and only runs on click. A mail
   or a page asks first and shows the address.
+- The list of newsletters offers the same, one click for each sender. Mail in
+  spam is not listed, so that nobody answers a spammer from there.
+- A calendar file is read in the sandbox. Only title, time and place are shown, as plain
+  text. Nothing in it is clickable and nothing is answered.
 - A mail from a file is shown the same way. Nothing in it proves its sender.
+
+### Printing
+
+- The sandbox draws the message for paper. The header is a picture of its own, so
+  nothing in the mail can change who it says it is from.
+- Printing loads nothing. It uses the pictures that are on screen.
+- Windows gets finished pictures, never HTML. What the printer or "Microsoft Print to
+  PDF" keeps is not encrypted by Barre.
 
 ### Writing mail
 
@@ -239,7 +251,9 @@ limits on Windows. `crates/platform` is the only crate of ours with
 - Barre downloads and starts an installer only after a click.
 - The installer needs no administrator rights. It checks each file against its
   SHA-256, unpacks beside the old files, and puts the old ones back if a step fails.
-- Uninstalling removes the entries in Windows and the sandbox. It asks whether to
+- Start with Windows is off unless the user turns it on. It is one entry for this
+  user in `CurrentVersion\Run`.
+- Uninstalling ends a running Barre and removes the entries in Windows and the sandbox. It asks whether to
   delete the mail as well. Unencrypted copies of attachments are always deleted.
 - Before a public release: an independent security review. Until then the
   README says Barre is not audited.

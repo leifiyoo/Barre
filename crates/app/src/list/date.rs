@@ -17,6 +17,19 @@ pub fn short_date(unix: i64, now: i64, zone: &TimeZone) -> String {
     date.strftime(format).to_string()
 }
 
+/// When a snoozed mail wakes: `18:00` today, else `Sat 8:00`.
+pub fn wake_date(unix: i64, now: i64, zone: &TimeZone) -> String {
+    let (Some(date), Some(now)) = (zoned(unix, zone), zoned(now, zone)) else {
+        return String::new();
+    };
+    let format = if date.date() == now.date() {
+        "%-H:%M"
+    } else {
+        "%a %-H:%M"
+    };
+    date.strftime(format).to_string()
+}
+
 /// Date and time for the head of a message: `Wed, 23 Dec 2026, 9:12`.
 pub fn long_date(unix: i64, zone: &TimeZone) -> String {
     zoned(unix, zone).map_or_else(String::new, |date| {
@@ -72,6 +85,13 @@ mod tests {
         let tokyo = TimeZone::fixed(jiff::tz::offset(9));
         assert_eq!(short_date(NOW - 3600 * 14, NOW, &tokyo), "9:00");
         assert_eq!(short_date(NOW + 3600 * 2, NOW, &tokyo), "24 Dec");
+    }
+
+    #[test]
+    fn a_wake_time_names_the_day_unless_it_is_today() {
+        let wake = |unix| wake_date(unix, NOW, &TimeZone::UTC);
+        assert_eq!(wake(NOW + 4 * 3600), "18:00");
+        assert_eq!(wake(NOW + DAY - 6 * 3600), "Thu 8:00");
     }
 
     #[test]

@@ -747,6 +747,7 @@ dependencies = [
  "getrandom 0.4.4",
  "html5ever 0.40.1",
  "image",
+ "jiff 1.1.1",
  "mail-builder",
  "mail-parser",
  "proptest",

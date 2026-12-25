@@ -18,6 +18,8 @@ mod outbox;
 mod outbox_pins;
 mod pages;
 mod passwords;
+mod planned;
+mod snooze;
 mod speed;
 mod to_fake;
 mod trouble;
@@ -323,4 +325,25 @@ fn dropping_the_engine_ends_every_connection() {
     assert_eq!(setup.to.open.load(Ordering::SeqCst), 0);
     // The database is free again.
     Store::open_with_keyring(&database(setup.dir.path()), &*setup.secrets).unwrap();
+}
+
+#[test]
+fn the_files_of_all_mail_are_listed() {
+    let setup = Setup::new(1);
+    let mail = "Message-ID: <plan@x>\r\nFrom: mia@example.com\r\nTo: me@example.com\r\n\
+        Subject: plan\r\nContent-Type: multipart/mixed; boundary=b\r\n\r\n--b\r\n\
+        Content-Type: text/plain\r\n\r\nHi\r\n--b\r\nContent-Type: application/pdf\r\n\
+        Content-Disposition: attachment; filename=\"plan.pdf\"\r\n\r\nPDF\r\n--b--\r\n";
+    setup.to.fake.deliver("INBOX", mail.as_bytes().to_vec());
+    let run = setup.start();
+    run.rows(2);
+    run.engine.send(Command::Show(View::Attachments));
+    let files = run.wait("files", |event| match event {
+        Event::Attachments(files) if !files.is_empty() => Some(files),
+        _ => None,
+    });
+    assert_eq!(
+        (files[0].name.as_str(), files[0].subject.as_str()),
+        ("plan.pdf", "plan")
+    );
 }

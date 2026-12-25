@@ -328,12 +328,58 @@ fn only_unread_mail_of_accounts_that_want_it_is_announced() {
     read.flags.seen = true;
     let mut ids = store.upsert_headers(inbox, &[new(1, "one"), read]).unwrap();
     ids.extend(store.upsert_headers(archive, &[new(3, "three")]).unwrap());
-    assert_eq!(subjects(&store.worth_announcing(&ids).unwrap()), ["one"]);
+    assert_eq!(
+        subjects(&store.worth_announcing(&ids, false).unwrap()),
+        ["one"]
+    );
     let mut changed = store.accounts().unwrap().remove(0);
     assert_eq!(changed.id, account);
     changed.notify = false;
     store.update_account(&changed).unwrap();
-    assert_eq!(store.worth_announcing(&ids).unwrap(), []);
+    assert_eq!(store.worth_announcing(&ids, false).unwrap(), []);
+}
+
+#[test]
+fn a_muted_conversation_is_not_announced() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let mut first = new(1, "one");
+    first.headers.message_id = Some("one@example.com".into());
+    let mut ids = store.upsert_headers(inbox, &[first]).unwrap();
+    store.set_muted(&ids, true).unwrap();
+    let mut answer = new(2, "Re: one");
+    answer.headers.in_reply_to = Some("one@example.com".into());
+    ids.extend(
+        store
+            .upsert_headers(inbox, &[answer, new(3, "other")])
+            .unwrap(),
+    );
+    assert_eq!(
+        subjects(&store.worth_announcing(&ids, false).unwrap()),
+        ["other"]
+    );
+    let muted = |store: &Store| store.find("one").unwrap().iter().all(|row| row.muted);
+    assert!(muted(&store));
+    // A reminder was asked for.
+    assert_eq!(store.worth_announcing(&ids, true).unwrap().len(), 3);
+    // Any of its messages turns it on again.
+    store.set_muted(&ids[1..2], false).unwrap();
+    assert!(!muted(&store));
+    assert_eq!(store.worth_announcing(&ids, false).unwrap().len(), 3);
+}
+
+#[test]
+fn a_conversation_stays_muted_when_it_joins_another() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let mut early = new(1, "one");
+    early.headers.message_id = Some("one@example.com".into());
+    let mut late = new(2, "two");
+    late.headers.message_id = Some("two@example.com".into());
+    let ids = store.upsert_headers(inbox, &[early, late]).unwrap();
+    store.set_muted(&ids[1..], true).unwrap();
+    let mut both = new(3, "both");
+    both.headers.references = vec!["one@example.com".into(), "two@example.com".into()];
+    let third = store.upsert_headers(inbox, &[both]).unwrap();
+    assert_eq!(store.worth_announcing(&third, false).unwrap(), []);
 }
 
 #[test]

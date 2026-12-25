@@ -85,7 +85,11 @@ impl Shell {
         let accounts = matches!(event, Event::Accounts(_));
         let undoable = matches!(event, Event::Undoable { .. });
         if let Event::Undoable { sent, .. } = &event {
-            if sent.is_some() && self.model.read(cx).settings.undo_send == UndoSend::Off {
+            let off = self.model.read(cx).settings.undo_send == UndoSend::Off;
+            // A scheduled mail can be taken back all the same.
+            let start = self.undo_start.as_ref();
+            let planned = start.is_some_and(|(_, start)| start.mail.at.is_some());
+            if sent.is_some() && off && !planned {
                 // Undo would now stop the mail, not the step before it.
                 self.hide_undo(cx);
                 return;
@@ -101,6 +105,7 @@ impl Shell {
                 self.not_sent(*ticket, reason, cx);
             }
             Event::Notice(Notice::TakenBack(ticket)) => self.taken_back(*ticket, window, cx),
+            Event::Notice(Notice::Unscheduled(id)) => self.unscheduled(*id, window, cx),
             Event::Notice(Notice::Saved(ticket)) => self.draft_answered(*ticket, None, cx),
             Event::Notice(Notice::NotSaved { ticket, reason }) => {
                 self.draft_answered(*ticket, Some(reason), cx);
@@ -168,6 +173,7 @@ impl Shell {
             Faces::forget(cx);
         }
         if settings_changed {
+            self.follow_settings(cx);
             self.restyle(window, cx);
             self.look_for_update(cx);
         }

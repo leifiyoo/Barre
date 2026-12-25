@@ -229,6 +229,7 @@ pub(super) fn remove(step: &Transaction<'_>, message: i64, folder: i64) -> Resul
 
 fn shift(step: &Transaction<'_>, moved: Moved) -> Result<(), StoreError> {
     let (message, from, to) = (moved.message.0, moved.from.0, moved.to.0);
+    super::snooze::forget(step, message)?;
     place_before(step, message, to, Some(from))?;
     // No server may get this one, so it moves only here.
     let kept_here = step

@@ -108,6 +108,30 @@ impl Shell {
         }
     }
 
+    /// A scheduled mail is a draft now. It opens again if it was to be changed.
+    pub(super) fn unscheduled(
+        &mut self,
+        id: barre_core::protocol::MessageId,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let edit = self.model.update(cx, |model, cx| {
+            model.scheduled.remove(&id);
+            let edit = model.editing.take() == Some(id) && model.open == Some(id);
+            if !edit {
+                model.news = Some("Not scheduled any more. The mail is in the drafts.".into());
+                model.error = None;
+            }
+            cx.notify();
+            edit
+        });
+        if edit {
+            self.answer(Kind::Edit, window, cx);
+        } else {
+            self.start_error_timer(cx);
+        }
+    }
+
     /// The AI wrote a text, or did not.
     pub(super) fn helped(
         &self,
