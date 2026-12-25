@@ -1,6 +1,6 @@
 use std::ops::Range;
 use std::rc::Rc;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use barre_core::protocol::{MessageId, Row, View};
 use gpui::prelude::FluentBuilder;
@@ -28,6 +28,8 @@ pub struct ListPane {
     pub(super) search: Option<Search>,
     pub(super) focus: FocusHandle,
     scroll: UniformListScrollHandle,
+    /// When the user asked for new mail the last time.
+    pub(crate) asked: Option<Instant>,
     pub(super) zone: TimeZone,
     /// The rows of the last frame, to see which ones left.
     pub(super) before: (View, Rc<Vec<Row>>),
@@ -61,6 +63,7 @@ impl ListPane {
             search: None,
             focus,
             scroll: UniformListScrollHandle::new(),
+            asked: None,
             zone: TimeZone::system(),
         }
     }
@@ -91,6 +94,16 @@ impl ListPane {
             self.mark(id, true, cx);
             self.scroll.scroll_to_item(place, ScrollStrategy::Nearest);
         }
+    }
+
+    /// Looks for new mail in all accounts.
+    pub fn refresh(&mut self, cx: &mut Context<Self>) {
+        self.model.update(cx, |model, cx| {
+            model.refresh();
+            cx.notify();
+        });
+        self.asked = Some(Instant::now());
+        cx.notify();
     }
 
     pub fn mark_all(&mut self, cx: &mut Context<Self>) {

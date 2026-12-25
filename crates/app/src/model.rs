@@ -69,6 +69,8 @@ pub struct Model {
     pub undoable: Option<String>,
     /// The number of the last mail that was sent.
     tickets: u64,
+    /// The user asked for new mail, and the servers have not answered yet.
+    pub refreshing: bool,
     pub offline: bool,
     /// Why messages in the outbox were not sent.
     pub failures: HashMap<MessageId, String>,
@@ -124,6 +126,7 @@ impl Model {
             settings: Settings::default(),
             undoable: None,
             tickets: 0,
+            refreshing: false,
             offline: false,
             failures: HashMap::new(),
             error: None,
@@ -226,7 +229,8 @@ impl Model {
             Event::Found(words, rows) => self.found = Some((words, rows)),
             Event::Searched { words, problem } => self.servers_answered(&words, problem),
             Event::Failures(failures) => self.failures = failures.into_iter().collect(),
-            Event::NewMail(_) | Event::Refreshed => {}
+            Event::NewMail(_) => {}
+            Event::Refreshed => self.refreshing = false,
             Event::Undoable { what, .. } => self.undoable = Some(what),
             Event::Settings(settings) => {
                 if settings.ai.is_some() {
@@ -281,6 +285,14 @@ impl Model {
                 self.news = Some(sentence);
                 self.error = None;
             }
+        }
+    }
+
+    /// Looks for new mail in all accounts.
+    pub fn refresh(&mut self) {
+        if !self.refreshing && !self.locked && !self.accounts.is_empty() {
+            self.refreshing = true;
+            self.send(Command::Refresh);
         }
     }
 

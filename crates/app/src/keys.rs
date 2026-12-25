@@ -20,6 +20,7 @@ actions!(
         SearchAll,
         Send,
         Undo,
+        Refresh,
         OpenSettings,
         ShowUpdate,
         InstallUpdate,
@@ -39,7 +40,7 @@ actions!(
 const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
-pub const SHORTCUTS: [(&str, &str); 23] = [
+pub const SHORTCUTS: [(&str, &str); 24] = [
     ("New mail", "C"),
     ("Reply", "R"),
     ("Reply all", "A"),
@@ -54,6 +55,7 @@ pub const SHORTCUTS: [(&str, &str); 23] = [
     ("Select more", "Shift J or K"),
     ("Select all", "Ctrl A"),
     ("Undo", "Z"),
+    ("Look for new mail", "F5"),
     ("Search mail", "/"),
     ("Search everything", "Ctrl K"),
     ("Send", "Ctrl Enter"),
@@ -103,6 +105,8 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("z", Undo, letters),
         KeyBinding::new("/", SearchMail, letters),
         KeyBinding::new("ctrl-k", SearchAll, Some("Barre")),
+        KeyBinding::new("f5", Refresh, Some("Barre")),
+        KeyBinding::new("ctrl-r", Refresh, Some("Barre")),
         KeyBinding::new("ctrl-,", OpenSettings, Some("Barre")),
         KeyBinding::new("ctrl-l", Lock, Some("Barre")),
         KeyBinding::new("ctrl-b", ShowFolders, Some("Mail")),

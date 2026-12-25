@@ -1,8 +1,11 @@
+use std::time::Duration;
+
 use barre_core::protocol::View;
 use gpui::{
-    AppContext, Context, InteractiveElement, IntoElement, ParentElement, Role,
-    StatefulInteractiveElement, Styled, Window, div, px, rems,
+    Animation, AnimationExt, AppContext, Context, InteractiveElement, IntoElement, ParentElement,
+    Role, StatefulInteractiveElement, Styled, Transformation, Window, div, percentage, px, rems,
 };
+use gpui_component::button::{Button, ButtonCustomVariant, ButtonVariants};
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::{Icon, Sizable, h_flex};
 
@@ -14,6 +17,8 @@ use crate::ui::{by_keyboard, floating, floating_bar, glass_button, icon_button};
 
 /// Of what floats over the list.
 const HEIGHT: f32 = 40.0;
+/// The arrow of the refresh, once around.
+const ROUND: Duration = Duration::from_millis(800);
 
 /// The search field, while it stands in for the title.
 pub struct Search {
@@ -101,9 +106,54 @@ impl ListPane {
             .child(
                 h_flex()
                     .flex_none()
+                    .gap_1p5()
                     .children(offline)
+                    .child(self.refresh_button(cx))
                     .child(write_button(cx)),
             )
+    }
+
+    /// Turns while the servers are asked, and at least once around: a flicker would look
+    /// like nothing happened.
+    fn refresh_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let look = *cx.look();
+        let once = self.asked.is_some_and(|asked| asked.elapsed() < ROUND);
+        let turns = once || self.model.read(cx).refreshing;
+        let icon = Icon::new(IconName::Refresh).size(look.size(16.0));
+        let icon = match turns {
+            false => icon.into_any_element(),
+            true => icon
+                .with_animation(
+                    "refresh-turns",
+                    Animation::new(ROUND).repeat(),
+                    |icon, time| icon.transform(Transformation::rotate(percentage(time))),
+                )
+                .into_any_element(),
+        };
+        let clear = look.canvas.opacity(0.0);
+        let bare = ButtonCustomVariant::new(cx)
+            .color(clear)
+            .hover(clear)
+            .active(clear)
+            .foreground(look.ink);
+        let name = match turns {
+            true => "Looking for new mail",
+            false => "Look for new mail",
+        };
+        div().debug_selector(|| "refresh".into()).child(
+            floating("refresh-glass").child(
+                Button::new("refresh")
+                    .custom(bare)
+                    .size(rems(HEIGHT / 16.0))
+                    .rounded(px(999.0))
+                    .accessibility_label(name)
+                    .tooltip(name)
+                    .child(icon)
+                    .on_click(|_, window, cx| {
+                        window.dispatch_action(Box::new(keys::Refresh), cx);
+                    }),
+            ),
+        )
     }
 
     pub fn start_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {

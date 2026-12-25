@@ -62,6 +62,10 @@ impl Shell {
         }
     }
 
+    pub(super) fn on_refresh(&mut self, _: &keys::Refresh, _: &mut Window, cx: &mut Context<Self>) {
+        self.list.update(cx, ListPane::refresh);
+    }
+
     /// Marks rows only while the list is on screen. Nobody would see it otherwise,
     /// and the next key would act on all of them.
     pub(super) fn mark(

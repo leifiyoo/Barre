@@ -243,3 +243,19 @@ fn good_news_is_shown_until_an_error_comes() {
     model.apply(Event::Notice(Notice::Error("The disk is full.".into())));
     assert_eq!((model.news, model.error.is_some()), (None, true));
 }
+
+#[test]
+fn looking_for_mail_ends_with_the_answer_or_the_lock() {
+    let engine = DemoEngine::new(DemoState::Normal, 0, None);
+    let mut empty = Model::new(Arc::new(engine), false);
+    empty.refresh();
+    assert!(!empty.refreshing, "without an account nobody would answer");
+    let mut model = model(DemoState::Normal);
+    model.refresh();
+    assert!(model.refreshing);
+    model.apply(Event::Refreshed);
+    assert!(!model.refreshing);
+    model.refresh();
+    model.apply(Event::Locked);
+    assert!(!model.refreshing);
+}

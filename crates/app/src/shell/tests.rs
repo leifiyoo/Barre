@@ -358,3 +358,18 @@ fn the_sidebar_shows_every_kind_of_mail(cx: &mut TestAppContext) {
         assert_eq!(model(&shell, cx, |model| model.view.clone()), view);
     }
 }
+
+#[gpui::test]
+fn the_button_and_the_key_look_for_mail(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let asked = |cx: &mut VisualTestContext| {
+        shell.update(cx, |shell, cx| {
+            shell.list.update(cx, |list, _| list.asked.take().is_some())
+        })
+    };
+    let button = cx.debug_bounds("refresh").unwrap().center();
+    cx.simulate_click(button, gpui::Modifiers::default());
+    assert!(asked(cx));
+    cx.simulate_keystrokes("f5");
+    assert!(asked(cx));
+}

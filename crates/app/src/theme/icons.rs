@@ -72,6 +72,7 @@ icons! {
     Palette => "palette",
     Paperclip => "paperclip",
     Plus => "plus",
+    Refresh => "refresh",
     Reply => "reply",
     ReplyAll => "reply-all",
     Search => "magnifier",
