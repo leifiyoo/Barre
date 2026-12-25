@@ -24,7 +24,7 @@ use crate::theme::{ActiveLook, IconName};
 use crate::ui::glide;
 pub use item::folder_icon;
 use item::{Entry, line};
-pub use manage::ask_empty;
+pub use manage::{Emptied, ask_empty};
 pub use rail::{SPACE, pill, place, rail};
 
 const WIDTH: f32 = 240.0;

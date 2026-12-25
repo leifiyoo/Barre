@@ -410,6 +410,16 @@ impl Model {
         shown.map(|folder| folder.id).collect()
     }
 
+    /// The spam folder that the list shows.
+    pub fn spam_in_view(&self) -> Option<FolderId> {
+        let mut all = self.folders.values().flatten();
+        let View::Folder(id) = self.view else {
+            return None;
+        };
+        let spam = all.find(|folder| folder.id == id && folder.role == Some(Role::Spam));
+        spam.map(|folder| folder.id)
+    }
+
     /// The name above the list.
     pub fn title(&self) -> String {
         match &self.view {

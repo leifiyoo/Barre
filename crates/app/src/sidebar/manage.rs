@@ -36,7 +36,7 @@ impl Offers {
             folder.role,
             None | Some(Role::Inbox | Role::Archive | Role::Spam)
         );
-        let change = matches!(folder.role, None | Some(Role::Trash));
+        let change = matches!(folder.role, None | Some(Role::Trash | Role::Spam));
         (read || change).then(|| Self {
             read: read.then_some(folder.id).into_iter().collect(),
             unread: folder.unread,
@@ -76,10 +76,15 @@ pub(super) fn folder_menu(
         let Some((id, role)) = offers.folder else {
             return menu;
         };
-        if role == Some(Role::Trash) {
+        let empty = match role {
+            Some(Role::Trash) => Some(("Empty trash", Emptied::Trash)),
+            Some(Role::Spam) => Some(("Empty spam", Emptied::Spam)),
+            _ => None,
+        };
+        if let Some((label, what)) = empty {
             return menu.item(
-                menu_item("Empty trash", Some(IconName::Trash))
-                    .on_click(move |_, window, cx| ask_empty(&model, vec![id], window, cx)),
+                menu_item(label, Some(IconName::Trash))
+                    .on_click(move |_, window, cx| ask_empty(&model, vec![id], what, window, cx)),
             );
         }
         let (renaming, old) = (model.clone(), name.clone());
@@ -219,22 +224,48 @@ fn ask_delete(model: &Entity<Model>, id: FolderId, name: &str, window: &mut Wind
     });
 }
 
-pub fn ask_empty(model: &Entity<Model>, trashes: Vec<FolderId>, window: &mut Window, cx: &mut App) {
+/// What "Empty" deletes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Emptied {
+    Trash,
+    Spam,
+}
+
+impl Emptied {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Trash => "Empty trash",
+            Self::Spam => "Empty spam",
+        }
+    }
+}
+
+pub fn ask_empty(
+    model: &Entity<Model>,
+    folders: Vec<FolderId>,
+    what: Emptied,
+    window: &mut Window,
+    cx: &mut App,
+) {
     let model = model.clone();
+    let title = match what {
+        Emptied::Trash => "Empty the trash?",
+        Emptied::Spam => "Empty the spam folder?",
+    };
     window.open_alert_dialog(cx, move |dialog, _, _| {
-        let (model, trashes) = (model.clone(), trashes.clone());
+        let (model, folders) = (model.clone(), folders.clone());
         dialog
             .confirm()
-            .title("Empty the trash?")
+            .title(title)
             .description(
                 "All mail in it is deleted for good, also at your mail provider. \
                  There is no undo.",
             )
-            .ok_text("Empty trash")
+            .ok_text(what.label())
             .ok_variant(ButtonVariant::Danger)
             .on_ok(move |_, _, cx| {
-                for trash in &trashes {
-                    model.read(cx).send(Command::EmptyTrash(*trash));
+                for folder in &folders {
+                    model.read(cx).send(Command::EmptyTrash(*folder));
                 }
                 true
             })

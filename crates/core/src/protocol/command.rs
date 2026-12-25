@@ -45,7 +45,7 @@ pub enum Command {
     Trash(Vec<MessageId>),
     /// Creates, renames or deletes a folder on the server.
     ChangeFolder(AccountId, FolderChange),
-    /// Deletes all mail in this trash folder for good.
+    /// Deletes all mail in this trash or spam folder for good.
     EmptyTrash(FolderId),
     Spam(Vec<MessageId>),
     /// Puts inbox mail away until the time, in seconds since 1970.
