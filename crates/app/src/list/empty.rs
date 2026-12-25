@@ -35,6 +35,12 @@ impl ListPane {
             View::Snoozed => (Scene::Done, "No reminders"),
             _ => (Scene::Done, "No mail here"),
         };
+        let ways = matches!(model.view, View::Search(_)).then(|| {
+            div()
+                .text_size(look.text_small())
+                .text_color(look.ink_secondary)
+                .child("You can also type from: subject: is:unread larger:10mb")
+        });
         let servers = match &model.view {
             View::Search(_) => self.servers(cx),
             _ => None,
@@ -52,6 +58,7 @@ impl ListPane {
                     .text_color(look.ink_secondary)
                     .child(words),
             )
+            .children(ways)
             .children(servers)
             .into_any_element()
     }

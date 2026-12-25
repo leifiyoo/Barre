@@ -4,7 +4,7 @@ use rusqlite::{OptionalExtension, ToSql, params, params_from_iter};
 
 use super::accounts::to_json;
 use super::followup::REMINDED;
-use super::search::{match_of, start_of};
+use super::search::{match_of, start_of, subject_of};
 use super::{Store, StoreError};
 use crate::protocol::{AccountId, FolderId, MessageId, Role, Row, View};
 use crate::search::{Query, parse_query};
@@ -364,6 +364,30 @@ fn matching(query: &Query, elsewhere: &[MessageId]) -> (String, Vec<Box<dyn ToSq
         only.push_str(&format!(
             " AND (message IN (SELECT rowid FROM message_search WHERE message_search MATCH ?3)
                 OR message IN ({ids}))"
+        ));
+    }
+    if let Some(subject) = subject_of(query) {
+        // After `?1` and `?2`, the limit and the offset.
+        let place = values.len() + 3;
+        values.push(Box::new(subject));
+        only.push_str(&format!(
+            " AND message IN (SELECT rowid FROM message_search WHERE message_search MATCH ?{place})"
+        ));
+    }
+    if query.unread {
+        only.push_str(
+            " AND message IN (SELECT message FROM placement WHERE deleted = 0 AND seen = 0)",
+        );
+    }
+    if query.pinned {
+        only.push_str(
+            " AND message IN (SELECT message FROM placement WHERE deleted = 0 AND flagged = 1)",
+        );
+    }
+    if let Some(larger) = query.larger {
+        let larger = i64::try_from(larger).unwrap_or(i64::MAX);
+        only.push_str(&format!(
+            " AND message IN (SELECT id FROM message WHERE size > {larger})"
         ));
     }
     if query.attachment {

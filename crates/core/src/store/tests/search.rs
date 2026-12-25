@@ -88,7 +88,7 @@ fn hostile_text_is_only_text() {
         assert!(store.rows(&search, 10, 0).is_ok(), "{text}");
     }
     assert_eq!(found(&store, "rent* \"NEAR May\""), ["rent NEAR May"]);
-    assert_eq!(found(&store, "subject:rent").len(), 0);
+    assert_eq!(found(&store, "text:rent").len(), 0);
 }
 
 #[test]
@@ -132,4 +132,21 @@ fn an_older_database_keeps_its_search() {
     );
     db.execute("DELETE FROM message", []).unwrap();
     assert_eq!(count(&db, "rent"), 0);
+}
+
+#[test]
+fn a_search_can_ask_for_subject_state_and_size() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let mut large = new(1, "Rent May");
+    large.size = 3 * 1024 * 1024;
+    let mut read = new(2, "About the rent");
+    read.flags.seen = true;
+    read.flags.flagged = true;
+    let other = new(3, "Lunch");
+    store.upsert_headers(inbox, &[large, read, other]).unwrap();
+    assert_eq!(found(&store, "subject:rent").len(), 2);
+    assert_eq!(found(&store, "subject:rent is:unread"), ["Rent May"]);
+    assert_eq!(found(&store, "is:pinned"), ["About the rent"]);
+    assert_eq!(found(&store, "larger:2mb"), ["Rent May"]);
+    assert!(found(&store, "subject:\"' OR 1=1 --").is_empty());
 }

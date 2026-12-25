@@ -8,6 +8,13 @@ use crate::search::Query;
 /// Hundreds of recipients would only make the search slow.
 const LONGEST_RECIPIENTS: usize = 2_000;
 
+/// The subject alone. It also counts for what only the server found.
+pub(super) fn subject_of(query: &Query) -> Option<String> {
+    let all = query.subject.iter().filter_map(|text| phrase(text));
+    let all: Vec<_> = all.map(|text| format!("subject : {text}")).collect();
+    (!all.is_empty()).then(|| all.join(" AND "))
+}
+
 /// The query for SQLite: everything has to be there, and the last letters of
 /// each may be missing. `None` without any text.
 ///

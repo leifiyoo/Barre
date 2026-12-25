@@ -109,7 +109,8 @@ impl<C: Connect> Core<C> {
 /// Servers cannot look for attachments.
 fn wanted(query: Query) -> SearchFor {
     SearchFor {
-        text: query.words,
+        // Servers take these as any text, which finds no less.
+        text: query.words.into_iter().chain(query.subject).collect(),
         from: query.from,
         to: query.to,
         before: query.before,

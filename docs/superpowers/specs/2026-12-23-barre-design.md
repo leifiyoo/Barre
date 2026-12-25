@@ -403,6 +403,8 @@ Decided in milestone 8:
 
 - `before:` means before that day starts, `after:` from that day on, both in the
   time zone of the computer.
+- `subject:`, `is:unread`, `is:pinned` and `larger:10mb` narrow a search too.
+  The server is asked for the subject words as any text.
 - "Search the server" also stands below results. It looks through all folders
   except trash and spam, at Gmail only through "All mail", and takes the newest
   500 hits of each folder. All servers together get 90 seconds. An account that

@@ -10,6 +10,13 @@ pub struct Query {
     pub words: Vec<String>,
     pub from: Vec<String>,
     pub to: Vec<String>,
+    pub subject: Vec<String>,
+    /// Only messages that nobody has read.
+    pub unread: bool,
+    /// Only pinned messages.
+    pub pinned: bool,
+    /// Only messages of more bytes.
+    pub larger: Option<u64>,
     /// Only messages with attachments.
     pub attachment: bool,
     /// Not on this day any more.
@@ -24,7 +31,12 @@ impl Query {
     }
 }
 
-/// Reads `from:`, `to:`, `has:attachment`, `before:` and `after:`. Anything else
+const NAMES: [&str; 8] = [
+    "from", "to", "subject", "is", "larger", "has", "before", "after",
+];
+
+/// Reads `from:`, `to:`, `subject:`, `is:unread`, `is:pinned`, `larger:10mb`,
+/// `has:attachment`, `before:` and `after:`. Anything else
 /// is text to look for, also what only looks like one of them.
 pub fn parse_query(text: &str) -> Query {
     let mut query = Query::default();
@@ -35,7 +47,7 @@ pub fn parse_query(text: &str) -> Query {
             continue;
         };
         let name = name.to_lowercase();
-        if !["from", "to", "has", "before", "after"].contains(&name.as_str()) {
+        if !NAMES.contains(&name.as_str()) {
             add(&mut query.words, &part);
             continue;
         }
@@ -51,6 +63,10 @@ pub fn parse_query(text: &str) -> Query {
             _ if value.is_empty() => {}
             ("from", _) => add(&mut query.from, value),
             ("to", _) => add(&mut query.to, value),
+            ("subject", _) => add(&mut query.subject, value),
+            ("is", _) if value.eq_ignore_ascii_case("unread") => query.unread = true,
+            ("is", _) if value.eq_ignore_ascii_case("pinned") => query.pinned = true,
+            ("larger", _) if bytes(value).is_some() => query.larger = bytes(value),
             ("before", Some(day)) => query.before = Some(day),
             ("after", Some(day)) => query.after = Some(day),
             ("has", _) if is_attachment(value) => query.attachment = true,
@@ -61,6 +77,18 @@ pub fn parse_query(text: &str) -> Query {
         }
     }
     query
+}
+
+/// `10mb`, `500kb`, or a number that means megabytes.
+fn bytes(value: &str) -> Option<u64> {
+    let value = value.to_ascii_lowercase();
+    let value = value.strip_suffix('b').unwrap_or(&value);
+    let (number, unit) = match (value.strip_suffix('k'), value.strip_suffix('m')) {
+        (Some(number), _) => (number, 1024),
+        (_, Some(number)) => (number, 1024 * 1024),
+        _ => (value, 1024 * 1024),
+    };
+    number.parse::<u64>().ok()?.checked_mul(unit)
 }
 
 fn is_attachment(value: &str) -> bool {
@@ -117,6 +145,19 @@ mod tests {
     }
 
     #[test]
+    fn subject_state_and_size_are_read() {
+        let query = parse_query("subject:rent is:unread is:pinned larger:2mb");
+        assert_eq!(query.subject, ["rent"]);
+        assert!(query.unread && query.pinned && query.words.is_empty());
+        assert_eq!(query.larger, Some(2 * 1024 * 1024));
+        assert_eq!(parse_query("larger:500k").larger, Some(500 * 1024));
+        assert_eq!(parse_query("larger:3").larger, Some(3 * 1024 * 1024));
+        for odd in ["larger:x", "is:odd", "larger:99999999999999999999mb"] {
+            assert!(!parse_query(odd).words.is_empty(), "{odd}");
+        }
+    }
+
+    #[test]
     fn each_operator_is_read() {
         let query = parse_query(
             "rent FROM:mia@example.com to:\"Jon Doe\" has:attachment after:2026-03 before:2026-12-24",
@@ -130,6 +171,7 @@ mod tests {
                 attachment: true,
                 before: Some(date(2026, 12, 24)),
                 after: Some(date(2026, 3, 1)),
+                ..Query::default()
             }
         );
         assert_eq!(parse_query("after:2026").after, Some(date(2026, 1, 1)));
