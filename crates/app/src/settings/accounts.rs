@@ -1,4 +1,5 @@
 use barre_core::protocol::{Account, AccountId, Command, KeepOffline};
+use barre_core::providers::Provider;
 use gpui::{
     AppContext, Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
     Subscription, Window, div, px,
@@ -13,9 +14,12 @@ use crate::model::Model;
 use crate::theme::ActiveLook;
 use crate::ui::plain_button;
 
+/// Apple makes the addresses of Hide My Email, and only on its page.
+const HIDE_MY_EMAIL: &str = "https://www.icloud.com/icloudplus";
+
 const KEEP: [(&str, KeepOffline); 3] = [
-    ("1 month", KeepOffline::Month),
-    ("1 year", KeepOffline::Year),
+    ("Last month", KeepOffline::Month),
+    ("Last year", KeepOffline::Year),
     ("Everything", KeepOffline::Everything),
 ];
 
@@ -140,6 +144,7 @@ impl Render for AccountForm {
         let address: SharedString = account.map_or_else(SharedString::default, |account| {
             account.address.clone().into()
         });
+        let at_apple = Provider::of(&address) == Provider::ICloud;
         let field = |state: &Entity<InputState>, name: &'static str| {
             div()
                 .w(look.size(260.0))
@@ -148,7 +153,7 @@ impl Render for AccountForm {
         let this = cx.entity().downgrade();
         let kept = KEEP.iter().position(|(_, keep)| *keep == self.keep_offline);
         let keep = picker(
-            "Keep offline",
+            "Mail on this computer",
             KEEP.iter().map(|(name, _)| (*name).into()).collect(),
             kept.unwrap_or(0),
             move |place, cx| {
@@ -176,7 +181,12 @@ impl Render for AccountForm {
                 cx,
             ))
             .children(error.map(|error| div().text_color(look.negative).child(error)))
-            .child(row("Keep offline", keep, cx))
+            .child(row("Mail on this computer", keep, cx))
+            .children(at_apple.then(|| {
+                let open = plain_button("hide-my-email", "Open iCloud")
+                    .on_click(|_, _, cx| cx.open_url(HIDE_MY_EMAIL));
+                row("Hide My Email", open, cx)
+            }))
             .child(div().pt_3().pb_2().child("Signature"))
             .child(
                 Textarea::new(&self.signature)
@@ -185,22 +195,14 @@ impl Render for AccountForm {
                     .bg(look.fill()),
             )
             .child(
-                h_flex()
-                    .pt_8()
-                    .gap_2()
-                    .child(plain_button("sign-out", "Sign out").on_click(cx.listener(
-                        |this, _, _, cx| {
-                            this.model.read(cx).send(Command::SignOut(this.id));
-                        },
-                    )))
-                    .child(
-                        plain_button("remove-account", "Remove account")
-                            .text_color(look.negative)
-                            .rounded(px(999.0))
-                            .on_click(cx.listener(move |this, _, window, cx| {
-                                this.remove(address.clone(), window, cx);
-                            })),
-                    ),
+                h_flex().pt_8().child(
+                    plain_button("remove-account", "Remove account")
+                        .text_color(look.negative)
+                        .rounded(px(999.0))
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.remove(address.clone(), window, cx);
+                        })),
+                ),
             )
             .child(div().h_4())
             .children((!self.is_signed_in(cx)).then(|| quiet("Signed out", cx)))

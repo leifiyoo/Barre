@@ -7,7 +7,7 @@ use gpui::{
 use gpui_component::{Icon, h_flex, v_flex};
 
 use super::{SettingsEvent, SettingsPane, page};
-use crate::theme::{ActiveLook, IconName};
+use crate::theme::{ActiveLook, IconName, concentric};
 use crate::ui::{avatar, by_keyboard, plain_button};
 
 impl SettingsPane {
@@ -25,8 +25,8 @@ impl SettingsPane {
                     .mx(px(-12.0))
                     .px_3()
                     .gap_3()
-                    .rounded(px(12.0))
-                    .hover(|row| row.bg(look.hover))
+                    .rounded(concentric(page::ROUND, 4.0))
+                    .hover(|row| row.bg(look.ink.opacity(0.08)))
                     .child(avatar(&account.address, false, look.size(40.0), cx))
                     .child(
                         v_flex()
