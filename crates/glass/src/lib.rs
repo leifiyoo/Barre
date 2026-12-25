@@ -6,9 +6,15 @@
 //! [`Recipe`] for its shader.
 
 mod color;
+mod flex;
+mod lens;
 mod mark;
 mod recipe;
+mod spring;
 
 pub use color::{Matrix, tint_matrix, tone_matrix};
+pub use flex::{Bend, Flex, MOUSE};
+pub use lens::{Lens, Shape};
 pub use mark::{Fill, Material, Pane};
 pub use recipe::{FIELDS, Recipe};
+pub use spring::{Spring, band};
