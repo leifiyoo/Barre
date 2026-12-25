@@ -268,6 +268,10 @@ impl Shell {
         window.focus(&self.focus, cx);
         match target.clone() {
             Target::Action(action) => window.dispatch_action(action(), cx),
+            Target::MoveTo(folder) => self.model.update(cx, |model, cx| {
+                model.move_to(folder);
+                cx.notify();
+            }),
             Target::Show(view) => self.model.update(cx, |model, cx| {
                 model.show(view);
                 cx.notify();

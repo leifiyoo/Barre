@@ -6,7 +6,7 @@ mod rank;
 mod tests;
 
 use barre_core::mime::Link;
-use barre_core::protocol::{Command, MessageId, Row, View};
+use barre_core::protocol::{Command, FolderId, MessageId, Row, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Action, AppContext, Context, Entity, EventEmitter, FontWeight, IntoElement, ParentElement,
@@ -30,6 +30,8 @@ pub enum Target {
     Action(fn() -> Box<dyn Action>),
     Show(View),
     Open(MessageId),
+    /// Puts the open or marked mail there.
+    MoveTo(FolderId),
     /// Asks first where a click would.
     Link(Link),
 }
@@ -191,6 +193,8 @@ impl CommandSearch {
             });
             groups.push(("People", people.into_iter().map(person).collect()));
             groups.push(("Folders", best(words, folders(model), 4, texts)));
+            let places = model.destinations().into_iter().map(move_to);
+            groups.push(("Move", best(words, places, 4, texts)));
         }
         let links = model.opened.iter();
         let links = links.flat_map(|opened| links::links(&opened.message.body));
@@ -262,6 +266,15 @@ fn person((name, address): (&str, &str)) -> Found {
         text: one_line(name).into(),
         more: one_line(address).into(),
         target: Target::Show(View::Search(address.to_owned())),
+    }
+}
+
+fn move_to((id, name): (FolderId, String)) -> Found {
+    Found {
+        icon: IconName::Folder,
+        text: format!("Move to {name}").into(),
+        more: SharedString::default(),
+        target: Target::MoveTo(id),
     }
 }
 

@@ -111,3 +111,20 @@ fn the_links_of_the_open_message_can_be_opened_by_keyboard(cx: &mut TestAppConte
     assert_eq!(cx.opened_url().as_deref(), Some("https://example.com/plan"));
     assert!(cx.update(|window, cx| window.has_active_dialog(cx)));
 }
+
+#[gpui::test]
+fn the_open_mail_moves_to_a_folder_by_its_name(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let id = model.read_with(cx, |model, _| model.rows[0].id);
+    model.update(cx, |model, _| model.open(id));
+    cx.run_until_parked();
+    cx.simulate_keystrokes("ctrl-k");
+    cx.simulate_input("move to archive");
+    cx.run_until_parked();
+    cx.simulate_keystrokes("down enter");
+    cx.run_until_parked();
+    model.read_with(cx, |model, _| {
+        assert!(model.rows.iter().all(|row| row.id != id));
+    });
+}

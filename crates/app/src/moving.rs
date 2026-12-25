@@ -42,7 +42,7 @@ impl Model {
 
     /// The folders that take all targets. None if these are of two accounts: a
     /// mail cannot go from one to the other.
-    fn destinations(&self) -> Vec<(FolderId, String)> {
+    pub fn destinations(&self) -> Vec<(FolderId, String)> {
         let targets = self.targets();
         let mut accounts = targets.iter().filter_map(|id| self.row(*id));
         let Some(account) = accounts.next().map(|row| row.account) else {
