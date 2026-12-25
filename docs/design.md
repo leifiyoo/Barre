@@ -17,7 +17,7 @@ boxes and lines.
 ```
  Barre                                                             _ [] x
  [in]  All inboxes v [New mail]+-------------------------------------------+
-                              |                     [archive] [trash] [..] |
+                              |             [reply] [archive] [trash] [..] |
  [fl]  (o) Mia Berger   14:24 |                                           |
  [se]      Studio visit     . |     Studio visit on Thursday              |
                               |                                           |
@@ -27,7 +27,7 @@ boxes and lines.
        (o) Field Notes  12:36 |                                           |
            Five gardens       |     (picture, or first page of a file)    |
  [/]                          |                                           |
- [=]                          |     ( Reply to Mia Berger              )  |
+ [=]                          |                                           |
                               +-------------------------------------------+
  60 or 208   360                rest, text max 680
 ```
@@ -38,7 +38,8 @@ boxes and lines.
   bottom search and settings. From 1100 px on it shows names and is 208 wide, below
   that only icons. A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name.
-- All other folders open from the title of the list, all accounts at once.
+- All other folders open from the title of the list. With several accounts each one is
+  a line that unfolds, one at a time.
   `Ctrl B` does the same.
 - Below 760 px list and mail take turns. With larger text this happens earlier.
 - A mail in the list has the picture of the sender and two lines: sender and
@@ -46,12 +47,8 @@ boxes and lines.
   preview beside an open mail. Compact is one line without the picture.
 - With an AI connected, "Summarize" is above the mail. The summary is a card between
   the sender and the text, with a button to close it.
-- Above the mail: archive, delete and the menu. Everything else is in the menu,
-  also reply all and forward. A flag shows there only if it is set.
-- One line below the mail starts the answer: "Reply to Mia Berger". If the
-  answer goes to another address than the one beside the sender, it shows that
-  address. For a draft it says "Continue writing". A newsletter has no
-  line, the menu can answer it.
+- Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
+  reply. Everything else is in the menu, also reply all and forward. A flag shows there only if it is set.
 - A newsletter is drawn the way its sender made it, on a light card. Its
   text can be marked by dragging, a word with two clicks and a paragraph with three,
   and copied. A drag over a link does not open it. "Show as text" in the menu turns
@@ -75,7 +72,7 @@ boxes and lines.
 
 ## Composer
 
-An answer is a card at the foot of the mail, where the line to answer was. The mail
+An answer is a card at the foot of the mail. The mail
 stays readable above it. The card grows from 3 to 9 lines and has To, Cc, the text
 and "Send". A button gives it the whole sheet. In a window less than 600 high it
 has the sheet from the start.
@@ -111,13 +108,6 @@ a message.
 With an AI connected, "Write with AI" is beside the marks. It opens a field for what
 to write or change. The answer shows below it with "Use this text". `Ctrl Z` brings
 the old text back.
-
-## Hide My Email
-
-A section of the settings with one field: "Which shop is it for?". "Create" makes an
-address like `me+shop-x7k2@example.com` and copies it, only for providers that take
-tags. "Open iCloud" leads to Apple's own addresses. Below are all addresses with copy,
-show mail and remove.
 
 ## AI
 
@@ -170,11 +160,10 @@ Defaults are the safe choice.
 
 | Section | Rows (default) |
 | --- | --- |
-| Accounts | add; per account: name, sender name, signature, aliases, keep offline (1 year), sign out, remove |
+| Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
 | Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
 | Notifications | per account (on), show sender and subject (off), sound (on) |
-| Hide My Email | new address, addresses |
 | AI | one AI (none), its model |
 | Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
 | Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
@@ -243,11 +232,14 @@ outline too.
 - Lists, folders and buttons 14, small text 13, body and fields 15, body with 1.6
   line height. Subject and page titles 28, the title of the list 20, headings 16.
 - Space: 4, 8, 12, 16, 24, 32.
-- Rows in the list 60 high with a picture of 36, places in the sidebar 36, folders 34, settings 52, the line
-  for an answer 48, bars 56. The
+- Rows in the list 60 high with a picture of 36, places in the sidebar 36, folders 34, settings 52, bars 56. The
   sheet is 8 away from the edge of the window.
-- Radius: buttons full, folders 10, fields, mails in the list, cards and the sheet
-  12, dialogs 16.
+- Radius: buttons full, places in the sidebar 10, fields, mails in the list and the
+  sheet 12, dialogs and cards 16, the panel with the folders 20.
+- Corners inside of corners are concentric: inner radius = outer radius - the space
+  between the two edges. A row 6 inside of a panel with 20 has 14. In code this is
+  `theme::concentric(outer, padding)`. Never pick the inner number by eye. A shape that
+  touches no corner of the outer one is free, and so is a pill.
 - Buttons are 32 high. Fields and the button below them are 44 high. The main
   button is filled with ink, the others with gray. Icon buttons have nothing until the
   pointer is over them.
@@ -269,13 +261,18 @@ outline too.
 ## Icons and avatars
 
 The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
-drawn on its grid: reply, reply all, forward, send, offline, at, spinner, expand. The mark is
+drawn on its grid: reply, reply all, forward, send, offline, spinner, expand. The mark is
 our own. A company whose address the provider checked shows the logo of its site,
 with a faint ring so that white ones keep an edge. Everyone else gets a soft
 gradient made from the address. Its two colors are close, so that a full list
 stays calm. No initials. A logo fades in over the gradient.
 
 ## Motion
+
+What lies on glass is one piece with it: words and icons move, lean and grow with the
+pane. On a bar with several buttons the pressed icon grows, not the bar. A menu grows
+out of its button on a spring and shrinks back into it. The thumb of a choice grows,
+slides and shrinks, also under a held pointer.
 
 From `poise`: a pressed control gets darker, open about 320 ms, close 180 ms,
 content swap 200 ms in. The pill in the sidebar follows the choice on a spring of
