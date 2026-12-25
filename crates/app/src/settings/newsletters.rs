@@ -31,7 +31,13 @@ pub fn page(model: &Entity<Model>, cx: &App) -> AnyElement {
         };
         let value = match list.left {
             true => quiet("Unsubscribed", cx).into_any_element(),
-            false => button(model, place, list, one_line(name)),
+            false => button(
+                model,
+                place,
+                list,
+                one_line(name),
+                data.leaving.contains(&list.id),
+            ),
         };
         row_with_note(one_line(name), note(list, account), value, cx)
     });
@@ -44,11 +50,21 @@ pub fn page(model: &Entity<Model>, cx: &App) -> AnyElement {
     shown.into_any_element()
 }
 
-fn button(model: &Entity<Model>, place: usize, list: &MailingList, name: String) -> AnyElement {
+fn button(
+    model: &Entity<Model>,
+    place: usize,
+    list: &MailingList,
+    name: String,
+    busy: bool,
+) -> AnyElement {
     let (model, id, way) = (model.clone(), list.id, list.way.clone());
-    let label = leave_label(&way);
+    let label = match busy {
+        true => "Unsubscribing…",
+        false => leave_label(&way),
+    };
     plain_button(("leave", place), label)
         .accessibility_label(format!("{label}: {name}"))
+        .loading(busy)
         .on_click(move |_, window, cx| leave(&model, id, &way, window, cx))
         .into_any_element()
 }

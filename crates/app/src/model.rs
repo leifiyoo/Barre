@@ -1,6 +1,6 @@
 //! What the engine reported last, as plain data for the views.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -69,6 +69,8 @@ pub struct Model {
     pub settings: Settings,
     /// Senders of newsletters. `None` until they were asked for.
     pub lists: Option<Vec<MailingList>>,
+    /// Mails whose list is being left right now.
+    pub leaving: HashSet<MessageId>,
     /// What the last command did, while it can be taken back.
     pub undoable: Option<String>,
     /// The number of the last mail that was sent.
@@ -106,6 +108,8 @@ pub struct UnlockFailed {
     pub wait: u64,
 }
 
+const LEAVING: &str = "Unsubscribing…";
+
 impl Model {
     pub fn new(engine: Arc<dyn Engine>, real: bool) -> Self {
         Self {
@@ -134,6 +138,7 @@ impl Model {
             unused: Vec::new(),
             settings: Settings::default(),
             lists: None,
+            leaving: HashSet::new(),
             undoable: None,
             tickets: 0,
             refreshing: false,
@@ -150,6 +155,16 @@ impl Model {
             connecting: None,
             updates: false,
             update: Update::None,
+        }
+    }
+
+    /// Says at once that it runs: a list can take a long time to answer. A
+    /// second click meanwhile does nothing.
+    pub fn leave_list(&mut self, id: MessageId) {
+        if self.leaving.insert(id) {
+            self.news = Some(LEAVING.into());
+            self.error = None;
+            self.send(Command::Unsubscribe(id));
         }
     }
 
@@ -260,6 +275,12 @@ impl Model {
             Event::Refreshed => self.refreshing = false,
             Event::Undoable { what, .. } => self.undoable = Some(what),
             Event::Lists(lists) => self.lists = Some(lists),
+            Event::Left(id) => {
+                self.leaving.remove(&id);
+                if self.news.as_deref() == Some(LEAVING) {
+                    self.news = None;
+                }
+            }
             Event::Settings(settings) => {
                 if settings.ai.is_some() {
                     self.connecting = None;

@@ -72,6 +72,8 @@ pub enum Event {
     Settings(Box<Settings>),
     /// The senders that can be unsubscribed from, the latest mail first.
     Lists(Vec<MailingList>),
+    /// `Command::Unsubscribe` is done, whether it worked or not.
+    Left(MessageId),
     /// The sign-in page of a service. The user continues there.
     OpenBrowser(String),
     /// An attachment that the user wants to see. It is no program.
