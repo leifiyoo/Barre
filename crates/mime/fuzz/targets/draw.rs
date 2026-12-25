@@ -23,6 +23,15 @@ fuzz_target!(|html: &str| {
     if let Ok(drawn) = draw(&page, HashMap::new(), look) {
         let pixels = drawn.bitmap.width as usize * drawn.bitmap.height as usize;
         assert_eq!(drawn.bitmap.rgba.len(), pixels * 4);
+        // The window cuts the text of a line where its letters say.
+        for line in &drawn.lines {
+            let mut end = 0;
+            for letter in &line.letters {
+                end += usize::from(letter.bytes);
+                assert!(line.text.is_char_boundary(end));
+            }
+            assert_eq!(end, line.text.len());
+        }
         let places: Vec<_> = drawn.links.iter().flat_map(|link| &link.places).collect();
         assert!(places.len() <= 2_000);
         for place in places {
