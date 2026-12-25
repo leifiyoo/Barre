@@ -19,6 +19,7 @@ mod lock;
 mod look;
 mod messages;
 mod migrate;
+mod muted;
 mod outgoing;
 mod people;
 mod rescue;

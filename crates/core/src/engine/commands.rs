@@ -35,6 +35,7 @@ impl<C: Connect> Core<C> {
             Command::LoadImages(id) => self.load_images(id),
             Command::PageSize(size) => self.set_page_size(size),
             Command::Set { ids, flag, on } => self.set_flag(ids, flag, on).await,
+            Command::Mute { ids, on } => self.mute(ids, on).await,
             Command::Move { ids, to } => self.relocate(ids, Target::Folder(to), "Moved").await,
             Command::Archive(ids) => {
                 let archive = Target::Role(Role::Archive);

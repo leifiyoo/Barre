@@ -157,6 +157,7 @@ mod tests {
                 flagged: false,
                 attachments: false,
                 proven: false,
+                muted: false,
                 count: 1,
                 others: Vec::new(),
                 opens: MessageId(*id),

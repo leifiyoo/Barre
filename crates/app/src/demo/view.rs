@@ -219,6 +219,7 @@ pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
         flagged: mail.flagged,
         attachments: !mail.message.attachments.is_empty(),
         proven,
+        muted: mail.muted,
         count: 1,
         others: Vec::new(),
         opens: id,

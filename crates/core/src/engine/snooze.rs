@@ -61,7 +61,7 @@ impl<C: Connect> Core<C> {
             Ok(woken) => {
                 self.push();
                 self.refresh().await;
-                self.announce(woken).await;
+                self.announce(woken, true).await;
             }
             Err(error) => self.fail(&error),
         }

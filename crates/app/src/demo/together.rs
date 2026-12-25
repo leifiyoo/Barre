@@ -40,6 +40,22 @@ impl World {
         all
     }
 
+    /// Mutes all mail that belongs to the conversations of `ids`.
+    pub(super) fn mute(&mut self, ids: &[MessageId], on: bool) {
+        let meant = ids.iter().filter_map(|id| self.find(*id));
+        let topics: Vec<_> = meant
+            .map(|mail| topic(&mail.message.headers.subject).to_owned())
+            .collect();
+        for (_, mail) in &mut self.mails {
+            if topics
+                .iter()
+                .any(|one| one == topic(&mail.message.headers.subject))
+            {
+                mail.muted = on;
+            }
+        }
+    }
+
     pub(super) fn conversation(&self, id: MessageId) -> Vec<Row> {
         let Some(open) = self.find(id).filter(|_| self.settings.conversations) else {
             return Vec::new();

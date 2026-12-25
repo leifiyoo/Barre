@@ -10,6 +10,7 @@ use jiff::tz::TimeZone;
 
 use super::ReaderPane;
 use super::leaving::leave_list;
+use super::muting::mute_item;
 use crate::keys;
 use crate::layout::{BAR, Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
@@ -55,6 +56,8 @@ impl ReaderPane {
             .read(cx)
             .open_line()
             .is_some_and(|row| row.flagged);
+        let muted = self.model.read(cx).open_line().is_some_and(|row| row.muted);
+        let model = self.model.clone();
         let summarize = self.summarize_button(cx);
         let more = pressable("more-press", self.more(opened, cx));
         let cx = &*cx;
@@ -81,6 +84,17 @@ impl ReaderPane {
                 bar.child(press("flag", IconName::FlagFill, "Remove flag", || {
                     Box::new(keys::ToggleFlag)
                 }))
+            })
+            // The same goes for a muted conversation.
+            .when(kept && muted, |bar| {
+                let button = bar_button("unmute", IconName::BellOff, "Unmute conversation", cx)
+                    .on_click(move |_, _, cx| {
+                        model.update(cx, |model, cx| {
+                            model.mute(false);
+                            cx.notify();
+                        });
+                    });
+                bar.child(pressable(("unmute", 0_usize), button))
             })
             .when(kept, |bar| {
                 bar.child(press("archive", IconName::Archive, "Archive", || {
@@ -110,6 +124,7 @@ impl ReaderPane {
         let row = model.open_line();
         let unread = row.is_some_and(|row| row.unread);
         let flagged = row.is_some_and(|row| row.flagged);
+        let muted = row.is_some_and(|row| row.muted);
         let list = opened.message.headers.unsubscribe.clone();
         let sender = opened
             .message
@@ -196,6 +211,7 @@ impl ReaderPane {
                                 .action(Box::new(keys::ToggleFlag)),
                         )
                     })
+                    .item(mute_item(&model, muted))
                     .item(menu_item("Spam", Some(IconName::Spam)).action(Box::new(keys::Spam)));
                 menu = snooze::menu_items(menu, &model, window, cx).separator();
                 if let (Some(id), Some(list)) = (open, &list) {
