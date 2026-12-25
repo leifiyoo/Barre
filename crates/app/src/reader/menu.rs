@@ -22,6 +22,8 @@ use crate::ui::menu_item;
 pub enum Thing {
     Link(Link),
     File(Attachment),
+    /// The address of the sender.
+    Sender(String),
 }
 
 /// What is under the pointer. One menu covers the whole message, so it has to know.
@@ -55,6 +57,11 @@ fn copy(text: String) -> impl Fn(&gpui::ClickEvent, &mut Window, &mut App) + 'st
 
 fn item(name: &'static str, icon: IconName) -> PopupMenuItem {
     menu_item(name, Some(icon))
+}
+
+/// All mail of one person, as a search.
+pub(super) fn mail_from(address: String) -> PopupMenuItem {
+    item("All mail from sender", IconName::Search).action(Box::new(keys::MailFrom { address }))
 }
 
 fn link_items(menu: PopupMenu, link: Link, confirm: ConfirmLinks) -> PopupMenu {
@@ -112,6 +119,11 @@ impl ReaderPane {
                                 });
                             },
                         ));
+                }
+                (Some(Thing::Sender(address)), _) => {
+                    return menu
+                        .item(mail_from(address.clone()))
+                        .item(item("Copy address", IconName::Copy).on_click(copy(address)));
                 }
                 _ => menu,
             };

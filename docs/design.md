@@ -100,6 +100,8 @@ boxes and lines.
   forward. On a link also open and copy, on a file open and save. In the list it
   offers what can be done with the mail. Fields have the same kind of menu with cut, copy
   and paste.
+- "All mail from sender", in the menu and on a right click on the sender, opens the
+  search with their address.
 - An invitation has a quiet card above the body: title, time in the zone of the reader,
   place, and "Cancelled" or "Repeats" where it is so. It is only to read. Barre has no
   calendar, and the file stays below to be saved.
