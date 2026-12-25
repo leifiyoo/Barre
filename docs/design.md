@@ -192,6 +192,7 @@ Defaults are the safe choice.
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
 | Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
+| Filters | the filters, each with a button to remove it; a new one: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, flag |
 | Notifications | per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
 | AI | one AI (none), its model |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". Spam is left out |
