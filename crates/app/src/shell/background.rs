@@ -58,7 +58,7 @@ impl Background {
     }
 }
 
-fn handle(window: &Window) -> Option<isize> {
+pub(super) fn handle(window: &Window) -> Option<isize> {
     let handle = HasWindowHandle::window_handle(window).map(|handle| handle.as_raw());
     match handle {
         Ok(RawWindowHandle::Win32(handle)) => Some(handle.hwnd.get()),

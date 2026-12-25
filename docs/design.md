@@ -10,6 +10,10 @@ Someone at their desk clearing mail. First thing they see: what is unread.
 
 ## Main window
 
+The window opens with the size and place it had last, also maximized. If that
+screen is gone, it opens in the middle of the main one. The first time it is
+1280 by 800.
+
 The normal Windows title bar on top. Below it a gray window. The open mail is the
 only white sheet on it. The rail and the list lie on the window itself, without
 boxes and lines.

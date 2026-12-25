@@ -13,6 +13,7 @@ mod mark_tests;
 mod notices;
 mod overlay;
 mod pages;
+mod placed;
 #[cfg(test)]
 pub mod tests;
 mod undo;
@@ -88,6 +89,8 @@ pub struct Shell {
     undo_timer: Option<Task<()>>,
     notices: Notices,
     background: Background,
+    /// `None` for invented mail and in tests.
+    placed: Option<placed::Placed>,
     updates: Updates,
     /// What Windows wants opened, until mail is on screen.
     asked: Option<Ask>,
@@ -145,6 +148,7 @@ impl Shell {
             undo_timer: None,
             notices,
             background,
+            placed: None,
             updates,
             asked: None,
             _asks: Self::wait_for_asks(asks, window, cx),
@@ -192,6 +196,7 @@ impl Shell {
     /// The window is about to close.
     fn leave(&mut self, cx: &mut Context<Self>) {
         self.keep_writing(cx);
+        self.save_place();
         self.notices.end();
         self.background.end();
     }
