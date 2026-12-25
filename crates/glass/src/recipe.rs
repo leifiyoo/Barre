@@ -226,9 +226,11 @@ impl Recipe {
             outer_opacity: 0.6,
             blur: lerp(5.0, 14.0, large),
             blur_depth: -side / 2.0,
-            blur_at0: 0.8 * large,
-            blur_at1: 0.4 * large,
-            blur_at2: 0.5,
+            // The original leaves what a button bends sharp. Words below it then show
+            // as jagged copies, so it is blurred too. A menu has the measured shares.
+            blur_at0: lerp(0.6, 0.8, large),
+            blur_at1: lerp(0.6, 0.4, large),
+            blur_at2: lerp(0.6, 0.5, large),
             blur_at3: 1.0,
             fill_blur: 8.0,
             fill_darken: by(0.0, 0.9),
@@ -402,6 +404,14 @@ mod tests {
         assert_eq!(menu.bleed_opacity, 0.4);
         assert_eq!(menu.max_luma, 0.24);
         assert_eq!(menu.softest(), 42.0);
+    }
+
+    /// Sharp and bent, the words of a list would show as jagged copies in a button.
+    #[test]
+    fn words_behind_a_button_are_never_sharp() {
+        let button = Recipe::new(Material::Regular, 40.0, false, 1.25, 0.0);
+        let shares = [button.blur_at0, button.blur_at1, button.blur_at2];
+        assert!(shares.iter().all(|share| button.blur * share >= 3.0));
     }
 
     #[test]
