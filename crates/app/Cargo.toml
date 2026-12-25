@@ -18,7 +18,7 @@ gpui = "0.3.0"
 gpui-base = "1.1.0"
 gpui-component = "1.1.0"
 gpui_platform = "0.3.0"
-image = { version = "0.25.10", default-features = false }
+image = { version = "0.25.10", default-features = false, features = ["bmp", "png"] }
 jiff = "1.1.1"
 raw-window-handle = "0.6.2"
 

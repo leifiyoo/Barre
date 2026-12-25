@@ -12,6 +12,7 @@ mod language;
 mod later;
 mod marks;
 mod original;
+mod paste;
 mod recipients;
 mod remind;
 mod save;
@@ -109,6 +110,8 @@ pub struct Composer {
     /// How many choices of files are still being read.
     reading: usize,
     reads: Option<Task<()>>,
+    /// Pictures pasted so far, to number them.
+    pasted: u32,
     /// The file dialog is open.
     choosing: Option<Task<()>>,
     /// What the fields held at first, to notice changes.
@@ -228,6 +231,7 @@ impl Composer {
             reading: 0,
             reads: None,
             choosing: None,
+            pasted: 0,
             window: window.window_handle(),
             start,
             before: Vec::new(),

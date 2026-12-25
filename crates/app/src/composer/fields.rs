@@ -4,7 +4,7 @@ use gpui::{
     Render, Role, StatefulInteractiveElement, Styled, Window, div, px, relative,
 };
 use gpui_component::button::{Button, ButtonVariants};
-use gpui_component::input::{Input, InputState, Textarea};
+use gpui_component::input::{Input, InputState, Paste, Textarea};
 use gpui_component::{Disableable, Icon, Sizable, h_flex, v_flex};
 
 use super::marks::Mark;
@@ -291,6 +291,7 @@ impl Render for Composer {
         div()
             .key_context("Composer")
             .on_action(cx.listener(|this, _: &keys::Send, _, cx| this.send(cx)))
+            .capture_action(cx.listener(|this, _: &Paste, _, cx| this.paste_image(cx)))
             .on_action(cx.listener(|this, _: &keys::Close, _, cx| {
                 if !this.close_help(cx) {
                     this.close(cx);
