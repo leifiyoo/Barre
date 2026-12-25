@@ -177,7 +177,8 @@ morning, or a day and time of the user's own. The mail waits in the Outbox. It c
 be changed or taken back there until it goes. It goes only while Barre runs and is
 unlocked, else at the next chance, and is dated when it goes.
 
-Below To, Cc and Bcc: up to 5 people the user wrote to, name and address. Arrows
+Below To, Cc and Bcc: up to 5 people, name and address. First those the user wrote to,
+then those who wrote to them, without spam, trash and addresses that take no answer. Arrows
 choose, `Enter` or `Tab` takes one, `Esc` closes the list. Bold, italic, list and
 link put plain marks around the selection. The text is saved by itself, without
 a message.

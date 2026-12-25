@@ -55,8 +55,8 @@ impl Store {
         Ok(found)
     }
 
-    /// People the user wrote to whose address, or a word of whose name, starts
-    /// like this. Those written to most often come first.
+    /// People whose address, or a word of whose name, starts like this. Those
+    /// the user wrote to come first, most often first, then those who wrote.
     pub fn people_like(&self, words: &str) -> Result<Vec<Address>, StoreError> {
         let words = words.trim().to_lowercase();
         if words.is_empty() {
@@ -73,19 +73,54 @@ impl Store {
             && let Some(row) = rows.next()?
         {
             let (address, name): (String, String) = (row.get(0)?, row.get(1)?);
-            let lower = name.to_lowercase();
-            let mut parts = lower.split_whitespace();
-            if address.starts_with(&words)
-                || lower.starts_with(&words)
-                || parts.any(|part| part.starts_with(&words))
-            {
+            if starts_like(&address, &name, &words) {
                 found.push(Address {
                     name: (!name.is_empty()).then_some(name),
                     email: address,
                 });
             }
         }
+        if found.len() < MOST_SUGGESTED {
+            self.add_senders(&words, &mut found)?;
+        }
         Ok(found)
+    }
+
+    /// Fills up with people who wrote to the user. Not from spam or trash, no
+    /// address that takes no answer, and nobody who looks like somebody else.
+    fn add_senders(&self, words: &str, found: &mut Vec<Address>) -> Result<(), StoreError> {
+        let mut all = self.db.prepare_cached(
+            "SELECT from_address, from_name, count(*), max(date) FROM message
+            GROUP BY from_address ORDER BY 3 DESC, 4 DESC",
+        )?;
+        let mut kept = self.db.prepare_cached(
+            "SELECT 1 FROM message m JOIN placement p ON p.message = m.id
+                JOIN folder f ON f.id = p.folder
+            WHERE m.from_address = ?1 AND p.deleted = 0
+                AND (f.role IS NULL OR f.role IN ('\"Inbox\"', '\"Archive\"', '\"All\"'))",
+        )?;
+        let mut rows = all.query([])?;
+        while found.len() < MOST_SUGGESTED
+            && let Some(row) = rows.next()?
+        {
+            let (sender, name): (String, String) = (row.get(0)?, row.get(1)?);
+            let address = address_key(&sender);
+            let silent = ["noreply", "no-reply", "donotreply"];
+            if address.is_empty()
+                || !starts_like(&address, &name, words)
+                || silent.iter().any(|part| address.contains(part))
+                || found.iter().any(|one| one.email == address)
+                || !kept.exists([&sender])?
+                || self.is_borrowed(&name, &sender)?
+            {
+                continue;
+            }
+            found.push(Address {
+                name: (!name.is_empty()).then_some(name),
+                email: address,
+            });
+        }
+        Ok(())
     }
 
     /// Whether a sender looks like somebody else. Asked only for addresses that
@@ -99,6 +134,14 @@ impl Store {
                 .prepare_cached(known)?
                 .exists([look(name), look(address)])?)
     }
+}
+
+/// Whether the address, or a word of the name, starts like this.
+fn starts_like(address: &str, name: &str, words: &str) -> bool {
+    let name = name.to_lowercase();
+    address.starts_with(words)
+        || name.starts_with(words)
+        || name.split_whitespace().any(|part| part.starts_with(words))
 }
 
 pub(super) fn has_contacts(step: &Transaction<'_>, id: i64) -> Result<bool, StoreError> {

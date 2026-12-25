@@ -176,3 +176,27 @@ fn people_are_suggested_by_how_often_they_were_written_to() {
         Some("Mia")
     );
 }
+
+#[test]
+fn people_who_wrote_are_suggested_after_those_written_to() {
+    let (_dir, mut store, _, [inbox, _, sent, spam, _]) = mailbox();
+    let from = |uid: u32, email: &str| {
+        let mut mail = new(uid, "Hello");
+        mail.headers.from = vec![address(email)];
+        mail
+    };
+    let mails = [
+        from(1, "nora@example.com"),
+        from(2, "noreply@nora.example.com"),
+    ];
+    store.upsert_headers(inbox, &mails).unwrap();
+    store
+        .upsert_headers(spam, &[from(3, "norbert@spam.example.com")])
+        .unwrap();
+    let mut mine = new(4, "Hello");
+    mine.headers.to = vec![address("norman@example.com")];
+    store.upsert_headers(sent, &[mine]).unwrap();
+    let people = store.people_like("no").unwrap();
+    let emails: Vec<_> = people.iter().map(|one| one.email.as_str()).collect();
+    assert_eq!(emails, ["norman@example.com", "nora@example.com"]);
+}
