@@ -155,7 +155,7 @@ impl Setup {
     }
 
     fn new_password_field(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let name = self.password_name();
+        let name = self.provider.password_name();
         self.password = cx.new(|cx| InputState::new(window, cx).masked(true).placeholder(name));
         self._password =
             Some(
@@ -165,13 +165,6 @@ impl Setup {
                     }
                 }),
             );
-    }
-
-    fn password_name(&self) -> &'static str {
-        match self.provider.app_password_page() {
-            Some(_) => "App password",
-            None => "Password",
-        }
     }
 
     fn know(&mut self, theirs: Option<Service>) {

@@ -62,7 +62,7 @@ ways to open a socket outside of `barre-net`.
   dropped before the handshake.
 - No "ignore certificate errors" switch. A self-signed server (Proton Bridge,
   self-hosting) gets its certificate pinned for host and port, confirmed by the
-  user. Servers from Barre's own list are never pinned.
+  user. Servers on the internet from Barre's own list are never pinned.
   A changed certificate stops the account and says so.
 
 ### Login

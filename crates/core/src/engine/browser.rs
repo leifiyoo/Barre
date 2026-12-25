@@ -10,6 +10,7 @@ use super::run::Core;
 use super::tokens::Proof;
 use crate::log;
 use crate::protocol::{AccountId, Event, NewLogin};
+use crate::providers::Provider;
 use crate::store::StoredLogin;
 
 /// Who signed in with the browser.
@@ -41,9 +42,9 @@ impl<C: Connect> Check<C> {
     ) -> Result<(StoredLogin, Proof), Refusal> {
         let service = match login {
             NewLogin::Password(password) => {
-                let password = match self.provider.app_password_page() {
-                    Some(_) => without_spaces(&password),
-                    None => password,
+                let password = match self.provider.password_name() {
+                    "App password" => without_spaces(&password),
+                    _ => password,
                 };
                 let proof = Proof::Password(password.clone());
                 return Ok((StoredLogin::Password { user, password }, proof));
@@ -85,6 +86,12 @@ impl<C: Connect> Check<C> {
         match email {
             Some(email) if !email.eq_ignore_ascii_case(user) => {
                 format!("You signed in as {email}. Try again and choose {user} in the browser.")
+            }
+            // Outlook.com has IMAP switched off until the user turns it on.
+            _ if Provider::of(user) == Provider::Microsoft => {
+                "Microsoft let you in, but its mail server did not. On outlook.com, open \
+                 Settings, Mail, Forwarding and IMAP, and switch on IMAP."
+                    .into()
             }
             _ => format!(
                 "{} let you in, but its mail server did not. IMAP or SMTP may be switched off \

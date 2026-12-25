@@ -212,7 +212,10 @@ Each step has the mark, a title and, where it helps, one gray line.
      for Microsoft it says that it cannot sign in there.
    - iCloud, Yahoo, AOL, Fastmail: password field, quiet link "Create app
      password" that opens the provider's page.
-   - GMX, WEB.DE: password field and "Server settings".
+   - GMX, WEB.DE: password field, a line on what to switch on, and "Switch on
+     IMAP" that opens the provider's help.
+   - T-Online, Proton, Zoho: the same, with what that provider needs.
+   - freenet, Posteo, mailbox.org, mail.de, Vodafone, 1&1: password field only.
    - Other: password field. "Server settings" opens host, port, security and
      user name. It also opens by itself if Barre finds no servers. Below it, who
      is asked for them. "Sign in with Google" and "Sign in with Microsoft" are

@@ -70,17 +70,18 @@ impl Setup {
             .loading(self.waiting)
             .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)))
             .into_any_element();
-        let page = self.provider.app_password_page();
-        let name = self.password_name();
+        let name = self.provider.password_name();
         let field = field(&self.password, name, cx).into_any_element();
         let mut parts = vec![field];
+        let before = self.provider.before_sign_in();
+        parts.extend(before.map(|text| quiet(text, cx).text_center().into_any_element()));
         parts.extend(self.servers.clone().map(IntoElement::into_any_element));
         parts.push(main);
-        if let Some(page) = page {
-            let create = Self::quiet_button("create-password", "Create app password")
+        if let Some((label, page)) = self.provider.password_page() {
+            let open = Self::quiet_button("password-page", label)
                 .icon(Icon::new(IconName::External))
                 .on_click(move |_, _, cx| open_link(page, cx));
-            parts.push(create.into_any_element());
+            parts.push(open.into_any_element());
         } else if self.servers.is_none() && self.again.is_none() {
             let open = Self::quiet_button("servers", "Server settings").on_click(cx.listener(
                 |this, _, window, cx| {

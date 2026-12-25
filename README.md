@@ -1,6 +1,7 @@
 # Barre
 
-A secure desktop mail client for iCloud, Gmail, Outlook and any IMAP server,
+A secure desktop mail client for iCloud, Gmail, Outlook, Yahoo, GMX, WEB.DE,
+T-Online and other providers, or your own IMAP server,
 written in Rust with [GPUI](https://crates.io/crates/gpui).
 
 **Status:** early. Barre works with real iCloud and Gmail accounts, but has seen
