@@ -81,7 +81,7 @@ impl ReaderPane {
             .children(self.reply_button(opened, cx))
             // Only a flag that is set is worth a place.
             .when(kept && flagged, |bar| {
-                bar.child(press("flag", IconName::FlagFill, "Remove flag", || {
+                bar.child(press("flag", IconName::FlagFill, "Unpin", || {
                     Box::new(keys::ToggleFlag)
                 }))
             })
@@ -207,7 +207,7 @@ impl ReaderPane {
                     )
                     .when(!flagged, |menu| {
                         menu.item(
-                            menu_item("Flag", Some(IconName::Flag))
+                            menu_item("Pin", Some(IconName::Flag))
                                 .action(Box::new(keys::ToggleFlag)),
                         )
                     })

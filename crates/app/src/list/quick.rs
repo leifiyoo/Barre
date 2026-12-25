@@ -33,8 +33,8 @@ pub(super) fn quick(
             .child(button)
     };
     let flag = match row.flagged {
-        true => button("Remove flag", IconName::FlagFill, Model::flag_line),
-        false => button("Flag", IconName::Flag, Model::flag_line),
+        true => button("Unpin", IconName::FlagFill, Model::flag_line),
+        false => button("Pin", IconName::Flag, Model::flag_line),
     };
     let buttons = h_flex()
         .gap_0p5()

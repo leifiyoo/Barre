@@ -76,7 +76,7 @@ fn describe(filter: &Filter, destinations: &[(Destination, String)]) -> String {
         does.push("Mark as read");
     }
     if filter.flag {
-        does.push("Flag");
+        does.push("Pin");
     }
     format!("{}: {}", looks.join(", "), does.join(", "))
 }
@@ -191,7 +191,7 @@ impl FiltersForm {
             });
         });
         let this = cx.entity().downgrade();
-        let flag = switch("Flag", self.flag, move |on, _, cx| {
+        let flag = switch("Pin", self.flag, move |on, _, cx| {
             // Fails only when the page is gone.
             let _ = this.update(cx, |this, cx| {
                 this.flag = on;
@@ -213,7 +213,7 @@ impl FiltersForm {
             fields.into_any_element(),
             row("Then", choose, cx).into_any_element(),
             row("Mark as read", read, cx).into_any_element(),
-            row("Flag", flag, cx).into_any_element(),
+            row("Pin", flag, cx).into_any_element(),
             h_flex().py_3().justify_end().child(add).into_any_element(),
         ];
         group(all, cx)

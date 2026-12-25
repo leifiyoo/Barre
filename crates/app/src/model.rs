@@ -370,13 +370,13 @@ impl Model {
     pub fn title(&self) -> String {
         match &self.view {
             View::AllInboxes => "All inboxes".into(),
-            View::Flagged => "Flagged".into(),
+            View::Flagged => "Pinned".into(),
             View::AllDrafts => "Drafts".into(),
             View::AllSent => "Sent".into(),
             View::AllArchived => "Archive".into(),
             View::Outbox => "Outbox".into(),
             View::Attachments => "Attachments".into(),
-            View::Snoozed => "Snoozed".into(),
+            View::Snoozed => "Reminders".into(),
             View::Search(words) => one_line(words),
             View::Folder(id) => self
                 .folder(*id)

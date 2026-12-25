@@ -34,7 +34,7 @@ boxes and lines.
 
 - Hero: the open message. While none is open, the list lies on the sheet and has the
   whole window: sender, subject with the beginning of the mail, and date in one line.
-- The sidebar has inbox, flagged, drafts, sent, archive and attachments, at the
+- The sidebar has inbox, pinned, drafts, sent, archive and attachments, at the
   bottom search and settings. From 1100 px on it shows names and is 208 wide, below
   that only icons. A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name. The round button
@@ -43,7 +43,7 @@ boxes and lines.
 - All other folders open from the title of the list. With several accounts each one is
   a line that unfolds, one at a time.
   `Ctrl B` does the same.
-- Flagging pins: in inboxes and folders, flagged mail stays above all other, newest
+- "Pin" sets the flag of the server: in inboxes and folders, pinned mail stays above all other, newest
   first. The flag is the one of the server, so other mail apps see it too.
 - "New folder" is the last line of the folders of an account. A right click renames or
   deletes a folder that the user made, and empties the trash. The trash has "Empty
@@ -59,7 +59,7 @@ boxes and lines.
   the mail. A field at the foot of the card asks more about the mail, and the answers
   follow below each other. The card has corners of 20, because the field has 12.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
-  reply. Everything else is in the menu, also reply all and forward. A flag shows there only if it is set.
+  reply. Everything else is in the menu, also reply all and forward. A pin shows there only if it is set.
   A struck bell shows there only for a muted conversation and turns it on again.
 - "Mute conversation", in the menu and on a right click, stops notifications of new mail in
   that conversation. The mail still arrives unread. Only this computer knows of it.
@@ -83,19 +83,19 @@ boxes and lines.
   is a question first.
 - A right click on the mail offers: copy, copy all text, reply, reply all,
   forward. On a link also open and copy, on a file open and save. In the list it
-  offers what can be done with the mail. Fields have the menu of Windows with cut,
-  copy and paste.
+  offers what can be done with the mail. Fields have the same kind of menu with cut, copy
+  and paste.
 - An invitation has a quiet card above the body: title, time in the zone of the reader,
   place, and "Cancelled" or "Repeats" where it is so. It is only to read. Barre has no
   calendar, and the file stays below to be saved.
 - A mail from a file says so above the body. It has no archive or delete button.
 
-## Snooze
+## Remind me
 
-"Snooze" is in the menu of a mail in an inbox and in the menu at the open one, with
+"Remind me" is in the menu of a mail in an inbox and in the menu at the open one, with
 "Today, 18:00", "Tomorrow, 8:00", "Saturday, 8:00" and "Monday, 8:00". Only choices
-that are still ahead show. "Snoozed" is with the folders. Its lines show when each
-mail comes back, and their menu has "Unsnooze". Command search can do both.
+that are still ahead show. "Reminders" is with the folders. Its lines show when each
+mail comes back, and their menu has "Back to inbox". Command search can do both.
 
 ## Attachments
 
@@ -209,7 +209,7 @@ Defaults are the safe choice.
 | Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
 | Snippets | name and text of each (none), add, edit, remove |
-| Filters | the filters, each with a button to remove it; a new one: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, flag |
+| Filters | the filters, each with a button to remove it; a new one: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, pin |
 | Notifications | per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
 | AI | one AI (none), its model |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". Spam is left out |
@@ -302,14 +302,19 @@ outline too.
   button is filled with ink, the others with gray. Icon buttons have nothing until the
   pointer is over them.
 - Fields are filled and have no outline until they have the focus.
-- What just happened is a small dark pill at the bottom with "Undo".
+- What just happened is a small dark pill at the bottom right with "Undo". Errors and
+  news are above it: news for 4 seconds, errors for 7.
 - Space separates before a line does. Lines are only in tables, in dialogs and
   around floating menus, and one above the text of a new mail.
 - The frame is Mica on Windows 11, which the window manager blurs once from the
   wallpaper, so it costs nothing for each frame. The gray of the frame lies over it at
   50 %. Without Mica, with a contrast theme or with another theme than the one of
   Windows, the frame is plain gray.
-- What floats is liquid glass: menus, the folders, the search, the bars at a mail, the
+- What pops up to be read is plain and raised, with a clear edge and a shadow: menus,
+  the folders, the search, lists of suggestions and notices. In dark it is lighter than
+  the page. A right click, also in a text field, opens the same menu, which grows out of
+  the pointer. A submenu stays open while the pointer moves towards it.
+- What floats over mail to be pressed is liquid glass: the bars at a mail, the
   knob of a switch and of a choice. It blurs and bends what lies below and has a bright
   edge. `crates/glass` computes it, the renderer in `vendor` draws it. Dialogs with
   text to read are plain. Without a real graphics card, with a contrast theme or with

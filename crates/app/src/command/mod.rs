@@ -93,7 +93,7 @@ const ACTIONS: [Entry; 18] = [
     ("Move to spam", "!", IconName::Spam, true, || {
         Box::new(keys::Spam)
     }),
-    ("Flag", "S", IconName::Flag, true, || {
+    ("Pin", "S", IconName::Flag, true, || {
         Box::new(keys::ToggleFlag)
     }),
     ("Mark as read or unread", "U", IconName::Mail, true, || {
@@ -111,28 +111,22 @@ const ACTIONS: [Entry; 18] = [
     ("Lock", "Ctrl L", IconName::Lock, false, || {
         Box::new(keys::Lock)
     }),
-    (
-        "Snooze until today, 18:00",
-        "",
-        IconName::Clock,
-        true,
-        || {
-            Box::new(keys::Snooze {
-                choice: Choice::LaterToday,
-            })
-        },
-    ),
-    ("Snooze until tomorrow", "", IconName::Clock, true, || {
+    ("Remind me today, 18:00", "", IconName::Clock, true, || {
+        Box::new(keys::Snooze {
+            choice: Choice::LaterToday,
+        })
+    }),
+    ("Remind me tomorrow", "", IconName::Clock, true, || {
         Box::new(keys::Snooze {
             choice: Choice::Tomorrow,
         })
     }),
-    ("Snooze until Saturday", "", IconName::Clock, true, || {
+    ("Remind me Saturday", "", IconName::Clock, true, || {
         Box::new(keys::Snooze {
             choice: Choice::Saturday,
         })
     }),
-    ("Snooze until Monday", "", IconName::Clock, true, || {
+    ("Remind me Monday", "", IconName::Clock, true, || {
         Box::new(keys::Snooze {
             choice: Choice::Monday,
         })
@@ -275,7 +269,7 @@ fn folders(model: &Model) -> Vec<Found> {
     };
     let mut all = vec![
         place(IconName::Tray, "All inboxes".into(), "", View::AllInboxes),
-        place(IconName::Flag, "Flagged".into(), "", View::Flagged),
+        place(IconName::Flag, "Pinned".into(), "", View::Flagged),
         place(IconName::Drafts, "Drafts".into(), "", View::AllDrafts),
         place(IconName::Sent, "Sent".into(), "", View::AllSent),
         place(IconName::Archive, "Archive".into(), "", View::AllArchived),
@@ -285,7 +279,7 @@ fn folders(model: &Model) -> Vec<Found> {
             "",
             View::Attachments,
         ),
-        place(IconName::Clock, "Snoozed".into(), "", View::Snoozed),
+        place(IconName::Clock, "Reminders".into(), "", View::Snoozed),
     ];
     for account in &model.accounts {
         for folder in model.folders.get(&account.id).into_iter().flatten() {
