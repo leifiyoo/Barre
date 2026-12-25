@@ -159,12 +159,9 @@ impl Render for ReaderPane {
             .w_full()
             .max_w(cx.look().size(width))
             .px_6()
-            // The bar and the line for an answer float over it.
+            // The bar floats over it.
             .pt(cx.look().size(BAR) + px(8.0))
-            .pb(cx.look().size(match self.answering {
-                true => 32.0,
-                false => 96.0,
-            }))
+            .pb_8()
             .gap_5()
             .child(self.subject(&opened, cx))
             .children(self.older(cx))
@@ -201,7 +198,6 @@ impl Render for ReaderPane {
                     )
                     .vertical_scrollbar(&self.scroll),
             )
-            .children(self.reply_line(&opened, width, cx))
             .child(self.toolbar(&opened, window, cx))
             .into_any_element()
     }

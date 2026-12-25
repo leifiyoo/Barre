@@ -75,6 +75,7 @@ impl ReaderPane {
             .h(look.size(40.0))
             .child(room())
             .children(summarize)
+            .children(self.reply_button(opened, cx))
             // Only a flag that is set is worth a place.
             .when(kept && flagged, |bar| {
                 bar.child(press("flag", IconName::FlagFill, "Remove flag", || {

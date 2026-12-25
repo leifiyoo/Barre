@@ -270,11 +270,18 @@ fn a_click_on_a_bar_does_not_reach_a_link_below_it(cx: &mut TestAppContext) {
     }
     show(&shell, cx, body);
     let reply = cx.debug_bounds("reply").unwrap();
-    let above = gpui::point(reply.center().x, reply.top() - gpui::px(60.0));
+    let below = gpui::point(reply.center().x, reply.bottom() + gpui::px(100.0));
+    // Until the text runs below the bar.
+    cx.simulate_event(gpui::ScrollEvent {
+        position: below,
+        delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.0), gpui::px(-600.0))),
+        ..Default::default()
+    });
+    cx.run_until_parked();
     click("reply", cx);
     assert_eq!(cx.opened_url(), None);
     // The link is there, only not where the bar is.
     cx.simulate_keystrokes("escape");
-    cx.simulate_click(above, gpui::Modifiers::default());
+    cx.simulate_click(below, gpui::Modifiers::default());
     assert_eq!(cx.opened_url().as_deref(), Some("https://example.com/"));
 }
