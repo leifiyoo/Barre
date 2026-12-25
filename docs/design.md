@@ -81,6 +81,8 @@ boxes and lines.
 - "Replies go to …, not to the sender." shows above the body if an answer would go to
   another domain. Lists and newsletters are left out.
 - "Save as file…" in the menu writes the mail as an `.eml` file.
+- The envelope above the list, or Shift U, shows only unread mail. It then reads
+  "Unread" with a cross, and the open mail stays.
 - "Edit as new mail" in the menu of a sent mail starts a copy with the same
   recipients, text and files.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of

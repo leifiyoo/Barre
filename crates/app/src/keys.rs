@@ -31,6 +31,7 @@ actions!(
         Close,
         ToggleFlag,
         ToggleRead,
+        UnreadOnly,
         Spam,
         ShowFolders,
         Unsnooze,
@@ -48,7 +49,7 @@ actions!(
 const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
-pub const SHORTCUTS: [(&str, &str); 29] = [
+pub const SHORTCUTS: [(&str, &str); 30] = [
     ("New mail", "C, Ctrl N"),
     ("Reply", "R"),
     ("Reply all", "A"),
@@ -59,6 +60,7 @@ pub const SHORTCUTS: [(&str, &str); 29] = [
     ("Spam", "!"),
     ("Pin", "S"),
     ("Mark as read or unread", "U"),
+    ("Show only unread", "Shift U"),
     ("Next message", "J"),
     ("Previous message", "K"),
     ("Select more", "Shift J or K"),
@@ -117,6 +119,7 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("ctrl-n", Write, Some("Mail")),
         KeyBinding::new("space", PageDown, letters),
         KeyBinding::new("shift-space", PageUp, letters),
+        KeyBinding::new("shift-u", UnreadOnly, letters),
         KeyBinding::new("r", Reply, letters),
         KeyBinding::new("a", ReplyAll, letters),
         KeyBinding::new("f", Forward, letters),

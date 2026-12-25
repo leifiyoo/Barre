@@ -81,3 +81,25 @@ fn many_mails_at_once_ask_before_they_go_to_the_trash(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(shown(cx), 0);
 }
+
+#[gpui::test]
+fn only_unread_mail_can_be_shown(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let count = |cx: &mut gpui::VisualTestContext| model.read_with(cx, |model, _| model.rows.len());
+    let all = count(cx);
+    cx.simulate_keystrokes("shift-u");
+    cx.run_until_parked();
+    let unread = count(cx);
+    assert!(unread > 0 && unread < all);
+    // Opening reads it, and it stays under the eyes.
+    let first = model.read_with(cx, |model, _| model.rows[0].id);
+    model.update(cx, |model, _| model.open(first));
+    cx.run_until_parked();
+    model.read_with(cx, |model, _| {
+        assert!(model.rows.iter().any(|row| row.id == first))
+    });
+    cx.simulate_keystrokes("shift-u");
+    cx.run_until_parked();
+    assert_eq!(count(cx), all);
+}

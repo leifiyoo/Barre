@@ -22,6 +22,7 @@ mod aim;
 mod forget;
 mod reading;
 mod servers;
+mod unread;
 
 pub use ai::{AiWay, Connecting, Said, Summary};
 pub use reading::{Design, Document, Sheet};
@@ -41,6 +42,9 @@ pub struct Model {
     pub folders: HashMap<AccountId, Vec<Folder>>,
     pub view: View,
     pub rows: Rc<Vec<Row>>,
+    /// All of the view, also what `unread_only` hides.
+    every: Rc<Vec<Row>>,
+    pub unread_only: bool,
     /// The attached files, while their list is on screen.
     pub files: Rc<Vec<AttachmentRow>>,
     /// False until the engine answered for the current view.
@@ -127,6 +131,8 @@ impl Model {
             folders: HashMap::new(),
             view: View::AllInboxes,
             rows: Rc::default(),
+            every: Rc::default(),
+            unread_only: false,
             files: Rc::default(),
             loaded: false,
             selection: Selection::default(),
@@ -240,11 +246,7 @@ impl Model {
                     self.show(View::AllInboxes);
                 }
             }
-            Event::Rows(view, rows) if view == self.view => {
-                self.selection.retain(&rows);
-                self.rows = Rc::new(rows);
-                self.loaded = true;
-            }
+            Event::Rows(view, rows) if view == self.view => self.rows_arrived(rows),
             Event::Attachments(files) if self.view == View::Attachments => {
                 self.files = Rc::new(files);
                 self.loaded = true;
@@ -367,6 +369,8 @@ impl Model {
             self.close();
             self.selection = Selection::default();
             self.rows = Rc::default();
+            self.every = Rc::default();
+            self.unread_only = false;
             self.files = Rc::default();
             self.loaded = false;
             self.view = view;

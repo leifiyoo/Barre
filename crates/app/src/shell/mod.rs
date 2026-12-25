@@ -375,6 +375,7 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_unsnooze))
             .on_action(cx.listener(Self::on_flag))
             .on_action(cx.listener(Self::on_read))
+            .on_action(cx.listener(Self::on_unread_only))
             .on_action(cx.listener(Self::on_undo))
             .on_action(cx.listener(Self::on_refresh))
             .on_action(cx.listener(Self::on_close))

@@ -123,6 +123,7 @@ impl ListPane {
                     .gap_1p5()
                     .children(offline)
                     .children(empty)
+                    .children(self.unread_button(cx))
                     .child(self.refresh_button(cx))
                     .child(write_button(narrow, cx)),
             )
@@ -148,6 +149,31 @@ impl ListPane {
             });
         let place = div().debug_selector(|| "empty-trash".into());
         Some(place.child(floating("empty-trash-glass").child(button)))
+    }
+
+    /// Where there is unread mail to pick out. While it is on, it says so.
+    fn unread_button(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
+        let model = self.model.read(cx);
+        let on = model.unread_only;
+        let here = !matches!(
+            model.view,
+            View::Attachments | View::Outbox | View::AllDrafts | View::AllSent | View::Search(_)
+        );
+        if !here {
+            return None;
+        }
+        let button = match on {
+            true => glass_button("unread-only", "Unread", cx)
+                .icon(Icon::new(IconName::Close))
+                .h(rems(HEIGHT / 16.0))
+                .tooltip("Show all mail"),
+            false => bar_button("unread-only", IconName::Mail, "Show only unread", cx)
+                .size(rems(HEIGHT / 16.0)),
+        };
+        let button =
+            button.on_click(|_, window, cx| window.dispatch_action(Box::new(keys::UnreadOnly), cx));
+        let place = div().debug_selector(|| "unread-only".into());
+        Some(place.child(floating("unread-glass").child(button)))
     }
 
     /// Turns while the servers are asked, and at least once around: a flicker would look

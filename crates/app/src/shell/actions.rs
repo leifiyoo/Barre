@@ -122,6 +122,18 @@ impl Shell {
         self.toggle(Flag::Seen, |row| !row.unread, cx);
     }
 
+    pub(super) fn on_unread_only(
+        &mut self,
+        _: &keys::UnreadOnly,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.model.update(cx, |model, cx| {
+            model.set_unread_only(!model.unread_only);
+            cx.notify();
+        });
+    }
+
     fn toggle(&mut self, flag: Flag, has: fn(&Row) -> bool, cx: &mut Context<Self>) {
         self.model.update(cx, |model, cx| {
             model.toggle(flag, has);

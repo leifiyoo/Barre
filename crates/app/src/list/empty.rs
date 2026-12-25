@@ -24,6 +24,7 @@ impl ListPane {
             return self.placeholders(cx);
         }
         let (picture, words) = match &model.view {
+            _ if model.unread_only => (Scene::Done, "No unread mail"),
             View::Search(_) => (Scene::Nothing, "Nothing found"),
             View::AllInboxes => (Scene::Done, "Your inbox is empty"),
             View::Flagged => (Scene::Flag, "Nothing pinned"),
