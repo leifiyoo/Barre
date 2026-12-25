@@ -26,6 +26,7 @@ mod preview_tests;
 mod previews;
 mod print;
 mod reply;
+mod save_all;
 mod spans;
 mod summary;
 #[cfg(test)]

@@ -94,6 +94,8 @@ boxes and lines.
   others, 20 at most. A click opens the large view with "Save".
 - Other files are a line with name, size and a button to save. For a program there
   is a question first.
+- With several files, "Save all" puts them into one folder that the user picks. A file
+  that is there stays: the new one gets a number. Programs among them ask first.
 - A right click on the mail offers: copy, copy all text, reply, reply all,
   forward. On a link also open and copy, on a file open and save. In the list it
   offers what can be done with the mail. Fields have the same kind of menu with cut, copy
