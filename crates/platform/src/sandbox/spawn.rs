@@ -11,7 +11,7 @@ use windows::Win32::System::Threading::{
     PROC_THREAD_ATTRIBUTE_CHILD_PROCESS_POLICY, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
     PROC_THREAD_ATTRIBUTE_JOB_LIST, PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY,
     PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES, PROCESS_INFORMATION, ResumeThread,
-    STARTF_USESTDHANDLES, STARTUPINFOEXW, UpdateProcThreadAttribute,
+    STARTF_FORCEOFFFEEDBACK, STARTF_USESTDHANDLES, STARTUPINFOEXW, UpdateProcThreadAttribute,
 };
 use windows::core::{Error, HSTRING, PWSTR, Result};
 
@@ -105,7 +105,9 @@ pub fn suspended(
         ..Default::default()
     };
     start.StartupInfo.cb = size_of::<STARTUPINFOEXW>() as u32;
-    start.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+    // Without the second, Windows shows the busy pointer for a moment at each
+    // start, and a mailbox takes one start per message.
+    start.StartupInfo.dwFlags = STARTF_USESTDHANDLES | STARTF_FORCEOFFFEEDBACK;
     start.StartupInfo.hStdInput = raw(input);
     start.StartupInfo.hStdOutput = raw(output);
     let program = HSTRING::from(program);
