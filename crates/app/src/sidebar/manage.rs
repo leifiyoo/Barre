@@ -67,8 +67,10 @@ pub(super) fn ask_new(
 ) {
     let model = model.clone();
     ask_name("New folder", "Create", "", window, cx, move |name, cx| {
-        let change = FolderChange::Create(name);
-        model.read(cx).send(Command::ChangeFolder(account, change));
+        model.update(cx, |model, cx| {
+            model.make_folder(account, name);
+            cx.notify();
+        });
     });
 }
 

@@ -78,6 +78,8 @@ pub struct Model {
     /// The user asked for new mail, and the servers have not answered yet.
     pub refreshing: bool,
     pub offline: bool,
+    /// Folders that the server is still making, by account and name.
+    making: Vec<(AccountId, String)>,
     /// Why messages in the outbox were not sent.
     pub failures: HashMap<MessageId, String>,
     /// When messages in the outbox are to be sent.
@@ -143,6 +145,7 @@ impl Model {
             tickets: 0,
             refreshing: false,
             offline: false,
+            making: Vec::new(),
             failures: HashMap::new(),
             scheduled: HashMap::new(),
             editing: None,
@@ -224,6 +227,7 @@ impl Model {
                     View::Folder(id) if had(self, id) => Some(id),
                     _ => None,
                 };
+                self.folders_arrived(account, &folders);
                 self.folders.insert(account, folders);
                 if open.is_some_and(|id| !had(self, id)) {
                     self.show(View::AllInboxes);
@@ -304,7 +308,11 @@ impl Model {
 
     fn notice(&mut self, notice: Notice) {
         match notice {
-            Notice::Offline => self.offline = true,
+            Notice::Offline => {
+                self.offline = true;
+                // What was asked for is lost with the connection.
+                self.making.clear();
+            }
             Notice::Online => self.offline = false,
             // The window has the mail and deals with it.
             Notice::Sent(_)
@@ -328,6 +336,8 @@ impl Model {
                 self.unlock_failed = Some(UnlockFailed { reason, wait: 0 });
             }
             Notice::Error(sentence) => {
+                // Perhaps a folder was refused. It must not wait for ever.
+                self.making.clear();
                 self.error = Some(sentence);
                 self.news = None;
             }
@@ -408,3 +418,4 @@ impl Model {
 
 #[cfg(test)]
 mod tests;
+mod making;
