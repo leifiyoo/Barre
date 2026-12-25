@@ -173,6 +173,7 @@ mod tests {
 
     use super::ERROR_STAYS;
     use crate::demo::DemoState;
+    use crate::reader::tests::click;
     use crate::shell::tests::open;
 
     #[gpui::test]
@@ -194,6 +195,19 @@ mod tests {
         });
         cx.run_until_parked();
         assert!(shell.read_with(cx, |shell, _| !shell.folders_open));
+    }
+
+    #[gpui::test]
+    fn choosing_a_folder_leaves_new_mail_working(cx: &mut TestAppContext) {
+        let (shell, cx) = open(DemoState::Normal, cx);
+        cx.update(|_, cx| cx.set_reduce_motion(true));
+        cx.dispatch_action(crate::keys::ShowFolders);
+        cx.run_until_parked();
+        click("account-1", cx);
+        click("folder-16", cx);
+        assert!(shell.read_with(cx, |shell, _| !shell.folders_open));
+        click("write", cx);
+        assert!(shell.read_with(cx, |shell, _| shell.composer().is_some()));
     }
 
     #[gpui::test]
