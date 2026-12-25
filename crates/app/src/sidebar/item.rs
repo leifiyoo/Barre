@@ -8,6 +8,7 @@ use gpui_component::menu::ContextMenuExt;
 use gpui_component::{Icon, h_flex};
 
 use super::{manage, unread_label};
+use crate::drag::{self, Goal};
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName, concentric};
 use crate::ui::by_keyboard;
@@ -57,7 +58,11 @@ impl Entry {
         let menu = self
             .menu
             .map(|(id, role)| manage::folder_menu(model.clone(), id, self.name.clone(), role));
-        let folder = self.menu.map_or(0, |(id, _)| id.0);
+        let (folder, goal) = match self.view {
+            View::Folder(id) => (id.0, Some(Goal::Folder(id))),
+            _ => (0, None),
+        };
+        let target = model.clone();
         let (model, view) = (model.clone(), self.view);
         let row = line(id, self.icon, self.name.into(), cx)
             .role(gpui::Role::ListItem)
@@ -80,11 +85,14 @@ impl Entry {
                     cx.notify();
                 });
             });
+        let row = match goal {
+            Some(goal) => drag::target(row, &target, goal, cx)
+                .debug_selector(move || format!("folder-{folder}")),
+            // Not a place that mail can go to.
+            None => row.when(target.read(cx).carrying(cx), |row| row.opacity(0.4)),
+        };
         match menu {
-            Some(menu) => row
-                .debug_selector(move || format!("folder-{folder}"))
-                .context_menu(menu)
-                .into_any_element(),
+            Some(menu) => row.context_menu(menu).into_any_element(),
             None => row.into_any_element(),
         }
     }

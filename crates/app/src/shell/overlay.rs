@@ -41,8 +41,11 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<impl IntoElement + use<>> {
-        let part = motion::surface("folders-open", self.folders_open, window, cx);
-        if part <= 0.0 && !self.folders_open {
+        // They open by themselves while mails are carried.
+        let carried = self.model.read(cx).carrying(cx);
+        let open = self.folders_open || carried;
+        let part = motion::surface("folders-open", open, window, cx);
+        if part <= 0.0 && !open {
             return None;
         }
         let look = *cx.look();
@@ -54,7 +57,7 @@ impl Shell {
             .absolute()
             .inset_0()
             // On its way out it is in nobody's way.
-            .when(self.folders_open, |around| {
+            .when(self.folders_open && !carried, |around| {
                 around.occlude().on_mouse_down(MouseButton::Left, close)
             });
         let panel = div()

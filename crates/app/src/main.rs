@@ -9,6 +9,7 @@ mod capture;
 mod command;
 mod composer;
 mod demo;
+mod drag;
 mod keys;
 mod layout;
 mod list;

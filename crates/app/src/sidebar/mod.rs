@@ -10,12 +10,13 @@ mod rail;
 use barre_core::protocol::{Account, AccountId, AccountState, Role, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement, ScrollHandle,
-    StatefulInteractiveElement, Styled, Window, div,
+    App, Div, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement, ScrollHandle,
+    Stateful, StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::spinner::Spinner;
 use gpui_component::{Icon, Sizable, v_flex};
 
+use crate::drag::Carried;
 use crate::list::one_line;
 use crate::model::Model;
 use crate::motion;
@@ -47,6 +48,12 @@ pub fn folders(
 ) -> impl IntoElement + use<> {
     let shown = model.read(cx).shown_account();
     let unfolded = window.use_keyed_state("unfolded", cx, |_, _| shown);
+    // Accounts that carried mails passed over stay open until they are let go.
+    // Nothing above the pointer folds up, so no line runs away from it.
+    let passed = window.use_keyed_state("passed", cx, |_, _| Vec::<AccountId>::new());
+    if !model.read(cx).carrying(cx) && !passed.read(cx).is_empty() {
+        passed.update(cx, |passed, _| passed.clear());
+    }
     let scroll = window.use_keyed_state("folders-scroll", cx, |_, _| ScrollHandle::new());
     let scroll = scroll.read(cx).clone();
     let look = *cx.look();
@@ -79,8 +86,10 @@ pub fn folders(
             .child(snoozed)
             .children(outbox)
             .children(accounts.iter().flat_map(|account| {
-                let open = *unfolded.read(cx) == Some(account.id);
-                let name = name_of(account, data, &unfolded, cx).into_any_element();
+                let open =
+                    *unfolded.read(cx) == Some(account.id) || passed.read(cx).contains(&account.id);
+                let name = name_of(account, data, open, &unfolded, cx);
+                let name = unfolds_under(name, account.id, &passed).into_any_element();
                 let folders = open
                     .then(|| of_account(data, account))
                     .into_iter()
@@ -162,14 +171,14 @@ fn of_account(data: &Model, account: &Account) -> impl Iterator<Item = Entry> {
 fn name_of(
     account: &Account,
     data: &Model,
+    open: bool,
     unfolded: &Entity<Option<AccountId>>,
     cx: &App,
-) -> impl IntoElement + use<> {
+) -> Stateful<Div> {
     let look = cx.look();
     let trouble = !matches!(account.state, AccountState::Ready | AccountState::FirstSync);
     let name = one_line(&account.name);
     let (id, unfolded) = (account.id, unfolded.clone());
-    let open = *unfolded.read(cx) == Some(id);
     let folders = data.folders.get(&id).into_iter().flatten();
     let inbox = folders.filter(|folder| folder.role == Some(Role::Inbox));
     // Unfolded, the inbox says it itself.
@@ -219,6 +228,23 @@ fn name_of(
             *unfolded = (*unfolded != Some(id)).then_some(id);
             cx.notify();
         });
+    })
+}
+
+/// The folders of an account show up under carried mails.
+fn unfolds_under(
+    line: Stateful<Div>,
+    account: AccountId,
+    passed: &Entity<Vec<AccountId>>,
+) -> Stateful<Div> {
+    let passed = passed.clone();
+    line.on_drag_move::<Carried>(move |drag, _, cx| {
+        if drag.bounds.contains(&drag.event.position) && !passed.read(cx).contains(&account) {
+            passed.update(cx, |passed, cx| {
+                passed.push(account);
+                cx.notify();
+            });
+        }
     })
 }
 

@@ -109,6 +109,11 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // Carried mails go back first.
+        if cx.stop_active_drag(window) {
+            cx.notify();
+            return;
+        }
         if std::mem::take(&mut self.folders_open) {
             cx.notify();
             return;

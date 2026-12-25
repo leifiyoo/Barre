@@ -19,6 +19,7 @@ use super::head::Search;
 use super::menu::row_menu;
 use super::quick::quick;
 use super::{row, short_date, wake_date};
+use crate::drag;
 use crate::layout::BAR;
 use crate::model::Model;
 use crate::states;
@@ -194,9 +195,10 @@ impl ListPane {
                 .on_click(cx.listener(move |this, event, window, cx| {
                     this.click(id, event, window, cx);
                 }))
-                .debug_selector(|| format!("row-{place}"))
-                .context_menu(row_menu(self.model.clone(), message))
-                .into_any_element();
+                .debug_selector(|| format!("row-{place}"));
+                let row = drag::carry(row, &self.model, id, cx)
+                    .context_menu(row_menu(self.model.clone(), message))
+                    .into_any_element();
                 self.moved(place, row, window, cx)
             })
             .collect()

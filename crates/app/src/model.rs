@@ -12,6 +12,7 @@ use barre_core::protocol::{
 use gpui::RenderImage;
 
 use crate::composer::Unsaved;
+use crate::drag::Ghost;
 use crate::list::{Selection, one_line};
 use crate::updates::Update;
 
@@ -45,6 +46,8 @@ pub struct Model {
     /// False until the engine answered for the current view.
     pub loaded: bool,
     pub selection: Selection,
+    /// Alive while mails are dragged.
+    pub carried: gpui::WeakEntity<Ghost>,
     /// The message in the reader. The content follows a moment later.
     pub open: Option<MessageId>,
     pub opened: Option<Rc<Opened>>,
@@ -127,6 +130,7 @@ impl Model {
             files: Rc::default(),
             loaded: false,
             selection: Selection::default(),
+            carried: gpui::WeakEntity::new_invalid(),
             open: None,
             opened: None,
             conversation: Rc::default(),

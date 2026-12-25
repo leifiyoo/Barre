@@ -67,7 +67,7 @@ impl Model {
     }
 
     /// One message of each line: the open one, or else the newest.
-    fn single(&self, lines: &[MessageId]) -> Vec<MessageId> {
+    pub(crate) fn single(&self, lines: &[MessageId]) -> Vec<MessageId> {
         // The open one can lie in another folder, and then no line knows it.
         let shown = |id| self.conversation.iter().any(|row| row.id == id);
         let one = |id: &MessageId| {
@@ -132,7 +132,11 @@ impl Model {
         self.leave_with(ids, Command::Spam);
     }
 
-    fn leave_with(&mut self, ids: Vec<MessageId>, command: impl FnOnce(Vec<MessageId>) -> Command) {
+    pub(crate) fn leave_with(
+        &mut self,
+        ids: Vec<MessageId>,
+        command: impl FnOnce(Vec<MessageId>) -> Command,
+    ) {
         if ids.is_empty() {
             return;
         }
