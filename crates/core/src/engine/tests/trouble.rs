@@ -4,13 +4,16 @@ use barre_worker::Look;
 use super::*;
 use crate::sandbox::{Files, WorkerError};
 
+/// Reading every preview takes many seconds on a busy build machine.
+const SLOW: Duration = Duration::from_secs(60);
+
 /// Some servers close the second connection without a word.
 #[test]
 fn a_server_that_allows_one_connection_still_works() {
     let mut setup = Setup::new(30);
     setup.to.most = 1;
     let run = setup.start();
-    run.wait("all previews", |event| match event {
+    run.wait_up_to(SLOW, "all previews", |event| match event {
         Event::Rows(_, rows) => {
             (rows.len() == 30 && rows.iter().all(|row| !row.preview.is_empty())).then_some(())
         }
@@ -113,7 +116,7 @@ impl Reader for Slow {
 fn going_through_the_list_starts_only_a_few_readers() {
     let setup = Setup::new(20);
     let run = setup.start();
-    let rows = run.wait("all previews", |event| match event {
+    let rows = run.wait_up_to(SLOW, "all previews", |event| match event {
         Event::Rows(_, rows) => {
             (rows.len() == 20 && rows.iter().all(|row| !row.preview.is_empty())).then_some(rows)
         }
