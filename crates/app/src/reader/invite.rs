@@ -1,8 +1,8 @@
-//! The appointment of an invitation, above the mail. Only to read: Barre has no
-//! calendar.
+//! The appointment of an invitation, above the mail, with an answer for who
+//! invited. Barre has no calendar.
 
-use barre_core::mime::{Invite, When};
-use barre_core::protocol::Opened;
+use barre_core::mime::{Answer, Invite, When};
+use barre_core::protocol::{Command, MessageId, Opened};
 use gpui::{
     AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Styled, div,
     px,
@@ -13,10 +13,16 @@ use jiff::{Timestamp, ZonedDateTime};
 
 use super::ReaderPane;
 use crate::theme::{ActiveLook, IconName};
+use crate::ui::plain_button;
 
 const UNTITLED: &str = "Event without a title";
 const CANCELLED: &str = "Cancelled";
 const REPEATS: &str = "Repeats. This is the first date.";
+const ANSWERS: [(Answer, &str, &str); 3] = [
+    (Answer::Accept, "Accept", "You accepted."),
+    (Answer::Maybe, "Maybe", "You answered maybe."),
+    (Answer::Decline, "Decline", "You declined."),
+];
 
 /// `Thu, 31 Dec 2026, 14:00 – 15:30`, or the days of one that takes them whole.
 /// `None` if the numbers are no dates.
@@ -58,6 +64,7 @@ impl ReaderPane {
             "" => UNTITLED,
             title => title,
         };
+        let answer = self.answers(invite, cx);
         let quiet = |text: String| div().text_color(look.ink_secondary).child(text);
         let lines = v_flex()
             .flex_1()
@@ -75,7 +82,8 @@ impl ReaderPane {
                 invite
                     .cancelled
                     .then(|| div().text_color(look.negative).child(CANCELLED)),
-            );
+            )
+            .children(answer);
         Some(
             h_flex()
                 .debug_selector(|| "invite".into())
@@ -99,6 +107,58 @@ impl ReaderPane {
     }
 }
 
+impl ReaderPane {
+    /// Three buttons, and after a click what was answered.
+    fn answers(&self, invite: &Invite, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let rsvp = invite.rsvp.as_ref()?;
+        let model = self.model.read(cx);
+        let id = model.open.filter(|id| !id.is_file())?;
+        // Nobody answers their own invitation.
+        let own = model.own_addresses();
+        let mine = own
+            .iter()
+            .any(|one| one.email.eq_ignore_ascii_case(&rsvp.organizer));
+        if mine {
+            return None;
+        }
+        if let Some((_, told)) = self.answered.filter(|(answered, _)| *answered == id) {
+            let color = cx.look().ink_secondary;
+            return Some(
+                div()
+                    .pt_1()
+                    .text_color(color)
+                    .child(told)
+                    .into_any_element(),
+            );
+        }
+        let buttons = ANSWERS.iter().map(|(answer, name, told)| {
+            let (answer, told) = (*answer, *told);
+            let button = plain_button(*name, *name).on_click(
+                cx.listener(move |this, _, _, cx| this.answer_invite(id, answer, told, cx)),
+            );
+            let name = *name;
+            div()
+                .debug_selector(move || format!("invite-{name}"))
+                .child(button)
+        });
+        Some(h_flex().pt_1().gap_2().children(buttons).into_any_element())
+    }
+
+    pub(super) fn answer_invite(
+        &mut self,
+        id: MessageId,
+        answer: Answer,
+        told: &'static str,
+        cx: &mut Context<Self>,
+    ) {
+        self.model
+            .read(cx)
+            .send(Command::AnswerInvite { id, answer });
+        self.answered = Some((id, told));
+        cx.notify();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -115,6 +175,7 @@ mod tests {
             zone: zone.into(),
             cancelled: false,
             repeats: false,
+            rsvp: None,
         };
         time_of(&invite, &TimeZone::fixed(jiff::tz::offset(1))).unwrap_or_default()
     }
@@ -144,5 +205,28 @@ mod tests {
             "Thu, 31 Dec 2026 – Fri, 1 Jan 2027"
         );
         assert_eq!(told(When::At(i64::MAX), None, ""), "");
+    }
+
+    #[gpui::test]
+    fn an_invitation_is_answered_with_one_click(cx: &mut gpui::TestAppContext) {
+        let (shell, cx) = crate::shell::tests::open(crate::demo::DemoState::Normal, cx);
+        let model = shell.read_with(cx, |shell, _| shell.model().clone());
+        let rows = model.read_with(cx, |model, _| model.rows.clone());
+        let found = rows.iter().any(|row| {
+            model.update(cx, |model, cx| {
+                model.open(row.id);
+                cx.notify();
+            });
+            cx.run_until_parked();
+            model.read_with(cx, |model, _| {
+                let opened = model.opened.as_ref();
+                opened.is_some_and(|opened| opened.message.invite.is_some())
+            })
+        });
+        assert!(found, "the demo has an invitation");
+        let accept = cx.debug_bounds("invite-Accept").expect("a button");
+        cx.simulate_click(accept.center(), gpui::Modifiers::default());
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("invite-Accept").is_none());
     }
 }

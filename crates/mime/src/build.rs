@@ -7,6 +7,7 @@ use mail_builder::mime::MimePart;
 use thiserror::Error;
 use url::Host;
 
+use crate::rsvp::REPLY_KIND;
 use crate::signature::LOGO_ID;
 use crate::text::one_line;
 use crate::{Address, Draft, DraftFile, safe_file_name};
@@ -155,6 +156,9 @@ fn is_message_id(id: &str) -> bool {
 /// Without this a name for the whole mail, or a line break, could end up in the
 /// headers of a part.
 fn kind(mime: &str) -> &str {
+    if mime == REPLY_KIND {
+        return mime;
+    }
     let fits = |c: char| c.is_ascii_alphanumeric() || "/.+-_".contains(c);
     let whole = mime.split('/').filter(|part| !part.is_empty()).count() == 2;
     let container = mime.starts_with("multipart/") || mime.starts_with("message/");

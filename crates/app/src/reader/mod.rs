@@ -96,6 +96,8 @@ pub struct ReaderPane {
     copied: bool,
     /// The dialog that asks where to save a file.
     saving: Option<Task<()>>,
+    /// The invitation that was answered last, and what was said.
+    answered: Option<(MessageId, &'static str)>,
     /// Waits for the pictures of the message and then for the print dialog.
     printing: Option<Task<()>>,
     /// The link or file under the pointer.
@@ -133,6 +135,7 @@ impl ReaderPane {
             mark_read: None,
             copied: false,
             saving: None,
+            answered: None,
             printing: None,
             pointed: Pointed::default(),
             question: None,

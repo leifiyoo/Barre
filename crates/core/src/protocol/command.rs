@@ -1,7 +1,7 @@
 use barre_net::Service;
 use std::path::PathBuf;
 
-use barre_mime::{Bitmap, Draft};
+use barre_mime::{Answer, Bitmap, Draft};
 use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
@@ -104,6 +104,11 @@ pub enum Command {
     /// Draws the open message on paper. Answered through `Printing::done`.
     Print(Printing),
     Unsubscribe(MessageId),
+    /// Tells who invited whether the user comes.
+    AnswerInvite {
+        id: MessageId,
+        answer: Answer,
+    },
     /// Answered by `Event::Lists`, again whenever more old mail was looked at.
     ShowLists,
     /// Answered by the new account, or by `Notice::NotAdded`.

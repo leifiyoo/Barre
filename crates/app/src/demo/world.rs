@@ -286,7 +286,7 @@ impl World {
                 self.emit(Event::Left(id));
             }
             Command::ShowLists => self.show_lists(),
-            Command::StopAdding => {}
+            Command::StopAdding | Command::AnswerInvite { .. } => {}
             Command::Refresh => self.emit(Event::Refreshed),
             Command::OpenMail(_) => {
                 let none = "The demo opens no files.";

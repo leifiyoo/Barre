@@ -135,7 +135,8 @@ boxes and lines.
 - "All mail from sender", in the menu and on a right click on the sender, opens the
   search with their address.
 - An invitation has a quiet card above the body: title, time in the zone of the reader,
-  place, and "Cancelled" or "Repeats" where it is so. It is only to read. Barre has no
+  place, and "Cancelled" or "Repeats" where it is so. If it asks for an answer, it has
+  "Accept", "Maybe" and "Decline", which mail the answer to who invited. Barre has no
   calendar, and the file stays below to be saved.
 - A mail from a file says so above the body. It has no archive or delete button.
 

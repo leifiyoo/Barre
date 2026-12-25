@@ -1,6 +1,6 @@
 use barre_core::mime::{
     Address, Attachment, AuthResults, Block, Headers, Invite, Link, LinkWarning, Message, Risk,
-    Span, Verdict, When,
+    Rsvp, Span, Verdict, When,
 };
 use barre_core::protocol::{
     Account, AccountId, AccountState, Folder, FolderId, KeepOffline, Role, Service,
@@ -146,6 +146,7 @@ impl Mail {
             end: Some(When::At(start + 90 * 60)),
             zone: String::new(),
             cancelled: false,
+            rsvp: Rsvp::new("mailto:lena@example.com", "choir", "0"),
             repeats: true,
         });
         self

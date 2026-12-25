@@ -95,7 +95,10 @@ impl<C: Connect> Core<C> {
 
 /// The address that is on the list, if the mail names it. Otherwise the list
 /// would not know who leaves.
-fn sender<'a>(account: &Account, mut everybody: impl Iterator<Item = &'a Address>) -> Address {
+pub(super) fn sender<'a>(
+    account: &Account,
+    mut everybody: impl Iterator<Item = &'a Address>,
+) -> Address {
     let mut from = account.as_sender();
     let mine = |one: &&Address| {
         let same = |alias: &String| alias.eq_ignore_ascii_case(&one.email);

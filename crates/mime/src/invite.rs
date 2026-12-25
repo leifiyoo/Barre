@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::charset;
 use crate::ics::{Calendar, Event};
+use crate::rsvp::Rsvp;
 use crate::text::one_line;
 
 /// An honest invitation has a few kilobytes.
@@ -23,6 +24,9 @@ pub struct Invite {
     pub cancelled: bool,
     /// Only the first date is known.
     pub repeats: bool,
+    /// Set if the sender asks for an answer.
+    #[serde(default)]
+    pub rsvp: Option<Rsvp>,
 }
 
 /// Seconds since 1970.
@@ -85,10 +89,22 @@ fn read(calendar: &Calendar) -> Option<Invite> {
         end: end.filter(|end| end.seconds() > start.seconds()),
         zone,
         cancelled: is("CANCEL", calendar.method.as_deref()) || is("CANCELLED", value("STATUS")),
+        rsvp: rsvp(calendar, event),
         repeats: ["RRULE", "RDATE", "RECURRENCE-ID"]
             .iter()
             .any(|name| event.get(name).is_some()),
     })
+}
+
+fn rsvp(calendar: &Calendar, event: &Event) -> Option<Rsvp> {
+    let value = |name| event.get(name).map(|one| one.value.as_str());
+    let asked = calendar.method.as_deref()?.eq_ignore_ascii_case("REQUEST");
+    let cancelled = value("STATUS").is_some_and(|one| one.eq_ignore_ascii_case("CANCELLED"));
+    if !asked || cancelled || value("RECURRENCE-ID").is_some() {
+        return None;
+    }
+    let sequence = value("SEQUENCE").unwrap_or("0");
+    Rsvp::new(value("ORGANIZER")?, value("UID")?, sequence)
 }
 
 impl When {

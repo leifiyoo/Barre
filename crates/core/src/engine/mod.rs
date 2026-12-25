@@ -34,6 +34,7 @@ mod refresh;
 mod report;
 mod restart;
 mod room;
+mod rsvp;
 mod run;
 mod senders;
 mod snooze;

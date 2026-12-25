@@ -31,6 +31,7 @@ impl<C: Connect> Core<C> {
             Command::TrustCertificate(id, sha256) => self.trust_certificate(id, sha256).await,
             Command::Block(address) => self.block(address).await,
             Command::Unsubscribe(id) => self.unsubscribe(id).await,
+            Command::AnswerInvite { id, answer } => self.answer_invite(id, answer).await,
             Command::ShowLists => self.show_lists(),
             Command::Face(site) => self.show_face(site),
             Command::LoadImages(id) => self.load_images(id),
