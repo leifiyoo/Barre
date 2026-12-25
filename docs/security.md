@@ -40,8 +40,11 @@ Barre connects only to:
   never for spam or a person at a mail provider. A site is asked about once a month,
   or once a week if it has no logo. It learns the IP address and that some mail app
   asks, not which mail or address. It may name an icon on another server.
-- `api.anthropic.com`, only with a key that the user entered: to try that key, and
-  for a click on "Summarize" or "Write with AI"
+- the AI that the user connected: to connect it, and for a click on "Summarize" or
+  "Write with AI". One of `api.anthropic.com`, `api.openai.com` with
+  `auth.openai.com` for the sign-in, `openrouter.ai`,
+  `generativelanguage.googleapis.com`, or Ollama at `127.0.0.1:11434`. Only this last
+  one is without encryption, and it does not leave the computer.
 - what you click: a link, "Load images", "Unsubscribe"
 - servers with images, for senders you trust or if you always load images
 
@@ -82,8 +85,8 @@ ways to open a socket outside of `barre-net`.
   server.
 - An opened attachment is written, not encrypted, to `open` in the folder of
   Barre. It is emptied on start, lock and exit.
-- The key for Claude is in the encrypted database. The window only learns that there
-  is one.
+- What opens the AI is in the encrypted database: a key, or both tokens of ChatGPT.
+  The window only learns the name of the AI, the account and the models.
 - Secrets are wiped from memory after use (`zeroize`, `secrecy`).
 - Logs contain no mail content, addresses or secrets. If Barre cannot read an
   answer of a server, the log shows its shape: words of the protocol stay, all
@@ -126,7 +129,8 @@ or keyring.
 - If it crashes, that message shows an error and the app keeps running.
 
 `crates/worker/tests/sandbox.rs` and `crates/platform/tests/attack.rs` prove the
-limits on Windows. `crates/platform` is the only crate with `unsafe` code.
+limits on Windows. `crates/platform` is the only crate of ours with
+`unsafe` code. The renderer of GPUI in `vendor`, which draws the glass, has some too.
 
 ### Process
 
@@ -189,11 +193,22 @@ limits on Windows. `crates/platform` is the only crate with `unsafe` code.
 - Barre does not send a mail again if the server may already have it. It notes
   that before the server gets the text, so a crash changes nothing.
 
-### Claude
+### AI
 
+- A key goes only to the service whose keys start like that. An unknown one goes
+  nowhere.
+- ChatGPT and OpenRouter sign in with the browser, as in "Login". The signature of the
+  ID token is not checked, because it comes straight from the service over TLS. Its
+  issuer, receiver, end and `nonce` are. Only the address to show is read from it.
+- A renewal of the sign-in works once, so there is one at a time and its answer is kept
+  even if the question is taken back.
+- Anthropic lets no other app sign in with a Claude subscription. Barre starts the
+  unchanged `claude.exe` from the folder of its installer or from `PATH`, without tools
+  and without the user's own setup. The mail goes in through its input: other programs
+  can read arguments. Barre never touches its sign-in.
 - One request for each click. It has no tools, so an answer cannot do anything. No
   redirect is followed, and size and time are limited.
-- Claude is told that the mail comes from somebody else, between marks that the mail
+- The AI is told that the mail comes from somebody else, between marks that the mail
   cannot guess. A mail can still try to talk it into a wrong summary.
 - An answer is plain text without invisible characters. No link in it can be clicked.
 - A text for a mail is only shown. The user takes it and sends it.

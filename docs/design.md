@@ -34,7 +34,7 @@ boxes and lines.
 
 - Hero: the open message. While none is open, the list lies on the sheet and has the
   whole window: sender, subject with the beginning of the mail, and date in one line.
-- The sidebar has inbox, flagged, drafts, sent, archive and Hide My Email, at the
+- The sidebar has inbox, flagged, drafts, sent and archive, at the
   bottom search and settings. From 1100 px on it shows names and is 208 wide, below
   that only icons. A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name.
@@ -44,7 +44,7 @@ boxes and lines.
 - A mail in the list has the picture of the sender and two lines: sender and
   date, then the subject. Unread is a dot below the date and dark text. No
   preview beside an open mail. Compact is one line without the picture.
-- With a key for Claude, "Summarize" is above the mail. The summary is a card between
+- With an AI connected, "Summarize" is above the mail. The summary is a card between
   the sender and the text, with a button to close it.
 - Above the mail: archive, delete and the menu. Everything else is in the menu,
   also reply all and forward. A flag shows there only if it is set.
@@ -108,15 +108,27 @@ choose, `Enter` or `Tab` takes one, `Esc` closes the list. Bold, italic, list an
 link put plain marks around the selection. The text is saved by itself, without
 a message.
 
-With a key for Claude, "Write with AI" is beside the marks. It opens a field for what
+With an AI connected, "Write with AI" is beside the marks. It opens a field for what
 to write or change. The answer shows below it with "Use this text". `Ctrl Z` brings
 the old text back.
 
 ## Hide My Email
 
-A page beside the sidebar. "From Apple" opens iCloud and takes the address that the
-user made there. "With a tag" makes one like `me+shop-x7k2@example.com`, only for
-providers that take tags. Below are all addresses with copy, show mail and remove.
+A section of the settings with one field: "Which shop is it for?". "Create" makes an
+address like `me+shop-x7k2@example.com` and copies it, only for providers that take
+tags. "Open iCloud" leads to Apple's own addresses. Below are all addresses with copy,
+show mail and remove.
+
+## AI
+
+Nothing on this page explains what the AI does. The buttons at a mail do.
+
+- Not connected: ChatGPT, Claude, OpenRouter and Ollama, each with one button, and one
+  field for a key. The key says itself whether it is from Claude, OpenAI, Gemini or
+  OpenRouter. While the browser is open there is "Cancel". An error is below its row.
+- Connected: the name and the account with "Disconnect", the model, and for ChatGPT
+  "Manage usage", which OpenAI asks for. OpenAI also sets the words "Continue with
+  ChatGPT".
 
 ## Add account
 
@@ -152,8 +164,8 @@ Each step has the mark, a title and, where it helps, one gray line.
 Replaces list and mail. "Back to mail" is at the top of the sections. Rows that belong
 together share a gray card. Sections on the window, the chosen one on the sheet. The
 value of a row is on the right, without lines between the rows. Two or three short
-choices lie side by side, longer ones open a menu. A gray line below the title says
-what the title cannot, for example what loading images tells the sender. Changes apply at once. Danger sits at the bottom, alone.
+choices lie side by side, longer ones open a menu. A gray line below the title is
+rare: only for what nobody could guess, such as what loading images tells the sender. Changes apply at once. Danger sits at the bottom, alone.
 Defaults are the safe choice.
 
 | Section | Rows (default) |
@@ -162,7 +174,8 @@ Defaults are the safe choice.
 | Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
 | Notifications | per account (on), show sender and subject (off), sound (on) |
-| AI | key for Claude (none), what is sent |
+| Hide My Email | new address, addresses |
+| AI | one AI (none), its model |
 | Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
 | Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
 | Shortcuts | list of all shortcuts |
@@ -242,10 +255,15 @@ outline too.
 - What just happened is a small dark pill at the bottom with "Undo".
 - Space separates before a line does. Lines are only in tables, in dialogs and
   around floating menus, and one above the text of a new mail.
-- The frame is glass on Windows 11: Mica, which the window manager blurs once from
-  the wallpaper, so it costs nothing for each frame. The gray of the frame lies over it at 50 %. The
-  sheets and menus on it are never see-through. Without Mica, with a contrast theme or with another
-  theme than the one of Windows, the frame is plain gray.
+- The frame is Mica on Windows 11, which the window manager blurs once from the
+  wallpaper, so it costs nothing for each frame. The gray of the frame lies over it at
+  50 %. Without Mica, with a contrast theme or with another theme than the one of
+  Windows, the frame is plain gray.
+- What floats is liquid glass: menus, the folders, the search, the bars at a mail, the
+  knob of a switch and of a choice. It blurs and bends what lies below and has a bright
+  edge. `crates/glass` computes it, the renderer in `vendor` draws it. Dialogs with
+  text to read are plain. Without a real graphics card, with a contrast theme or with
+  glass turned off, everything is plain.
 - Gradients are only in the pictures of senders, shadows only on what floats.
 
 ## Icons and avatars

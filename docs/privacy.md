@@ -16,13 +16,22 @@ passwords, no usage data.
   month each, and only for senders that your provider
   checked. The website sees your IP address, as with any visit, but not that you got
   or opened a mail. You can turn this off under Privacy.
-- Help from Claude is off until you enter a key from Anthropic under "AI" in the
-  settings. Then nothing is sent until you click. "Summarize" sends the text of that
-  mail, its subject and the name of the sender to Anthropic. "Write with AI" sends
-  what you ask for, your text and the mail you answer. Anthropic usually keeps this
-  for 30 days and bills your account with them. The key stays on your computer.
-- Hide My Email sends nothing. Barre opens iCloud in your browser for Apple's
-  addresses, and only keeps those you enter.
+- AI is off until you connect one under "AI" in the settings. Then nothing is sent
+  until you click. "Summarize" sends the text of that mail, its subject and the name of
+  the sender to the AI you connected. "Write with AI" sends what you ask for, your text
+  and the mail you answer.
+  - With Ollama all of this stays on your computer.
+  - ChatGPT and OpenAI are told not to store the answer. OpenRouter is told to use only
+    companies that do not collect what they get. For everything else the rules of the
+    service and the settings of your account there count.
+  - For your Claude subscription, Barre starts the Claude Code on your computer. It
+    gets the text and nothing else from Barre, and may not use any tools. It tells
+    Anthropic some things about your computer by itself, such as the version of Windows
+    and the name of the folder it runs in.
+  - Keys and sign-ins stay in the encrypted database on your computer. "Disconnect"
+    deletes them and tells ChatGPT that its sign-in no longer counts. ChatGPT knows
+    Barre on this computer by a random number, which stays until you delete all data.
+- Hide My Email sends nothing. The addresses are made and kept on your computer.
 - With Google or Microsoft sign-in, the tokens stay on your computer and are
   used only to read, send and organize your mail. Signing out deletes them.
   Google is told that they no longer count, which also signs out Barre on your
