@@ -1,7 +1,10 @@
-// Changed for Barre: draws panes of glass, see `glass.rs` and `CHANGES.md`.
+// Changed for Barre: draws panes of glass and moves parts of the window as one, see
+// `glass.rs`, `moved.rs` and `CHANGES.md`.
 
 #[path = "glass.rs"]
 mod glass;
+#[path = "moved.rs"]
+mod moved;
 #[path = "panes.rs"]
 mod panes;
 
@@ -436,7 +439,8 @@ impl D3D11Renderer {
             },
             depth_scale,
         )?;
-        self.upload_scene_buffers(scene)?;
+        let drawn = moved::Drawn::of(scene);
+        self.upload_scene_buffers(scene, &drawn)?;
 
         let annotation = self
             .devices
@@ -446,7 +450,7 @@ impl D3D11Renderer {
 
         // What is above a pane must not be on the target yet when the pane is drawn, so
         // only the quads below the first one can go ahead.
-        let stops = panes::find(&scene.quads);
+        let stops = panes::find(&drawn.quads);
 
         if !scene.quads.is_empty() {
             let _annotation = annotation.as_ref().map(|annotation| {
@@ -475,7 +479,9 @@ impl D3D11Renderer {
             }
 
             match batch {
-                PrimitiveBatch::Shadows(range) => self.draw_shadows_of_solids(scene, range, &stops),
+                PrimitiveBatch::Shadows(range) => {
+                    self.draw_shadows_of_solids(&drawn.shadows, range, &stops)
+                },
                 PrimitiveBatch::Quads(range) => {
                     quad_cursor += range.len() as u32;
                     self.draw_quads_and_glass(scene, range, &stops)
@@ -684,14 +690,14 @@ impl D3D11Renderer {
         Ok(())
     }
 
-    fn upload_scene_buffers(&mut self, scene: &Scene) -> Result<()> {
+    fn upload_scene_buffers(&mut self, scene: &Scene, drawn: &moved::Drawn) -> Result<()> {
         let devices = self.devices.as_ref().context("devices missing")?;
 
         if !scene.shadows.is_empty() {
             self.pipelines.shadow_pipeline.update_buffer(
                 &devices.device,
                 &devices.device_context,
-                &scene.shadows,
+                &drawn.shadows,
             )?;
         }
 
@@ -699,7 +705,7 @@ impl D3D11Renderer {
             self.pipelines.quad_pipeline.update_buffer(
                 &devices.device,
                 &devices.device_context,
-                &scene.quads,
+                &drawn.quads,
             )?;
         }
 
@@ -740,7 +746,7 @@ impl D3D11Renderer {
             self.pipelines.underline_pipeline.update_buffer(
                 &devices.device,
                 &devices.device_context,
-                &scene.underlines,
+                &drawn.underlines,
             )?;
         }
 
@@ -748,7 +754,7 @@ impl D3D11Renderer {
             self.pipelines.mono_sprites.update_buffer(
                 &devices.device,
                 &devices.device_context,
-                &scene.monochrome_sprites,
+                &drawn.monochrome_sprites,
             )?;
         }
 
@@ -756,7 +762,7 @@ impl D3D11Renderer {
             self.pipelines.subpixel_sprites.update_buffer(
                 &devices.device,
                 &devices.device_context,
-                &scene.subpixel_sprites,
+                &drawn.subpixel_sprites,
             )?;
         }
 
@@ -764,7 +770,7 @@ impl D3D11Renderer {
             self.pipelines.poly_sprites.update_buffer(
                 &devices.device,
                 &devices.device_context,
-                &scene.polychrome_sprites,
+                &drawn.polychrome_sprites,
             )?;
         }
 
@@ -773,7 +779,7 @@ impl D3D11Renderer {
 
     fn draw_shadows_of_solids(
         &mut self,
-        scene: &Scene,
+        shadows: &[Shadow],
         range: Range<usize>,
         stops: &[panes::Stop],
     ) -> Result<()> {
@@ -782,7 +788,7 @@ impl D3D11Renderer {
         }
         let mut start = range.start;
         for at in range.clone() {
-            if panes::has_own(stops, &scene.shadows[at]) {
+            if panes::has_own(stops, &shadows[at]) {
                 self.draw_shadows(start, at - start)?;
                 start = at + 1;
             }

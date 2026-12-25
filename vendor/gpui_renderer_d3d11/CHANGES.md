@@ -9,6 +9,9 @@ What is different:
 - `src/panes.rs` is new. It finds the glass: a quad whose color has a hue that does not
   exist, see `Fill` in `crates/glass`.
 - `src/glass.rs` and `src/glass.hlsl` are new. They draw a pane of glass.
+- `src/moved.rs` is new. GPUI cannot scale an element with what is on it. The app paints a
+  mark before and after such a part, see `Moved` in `crates/glass`, and everything
+  between the two is scaled and shifted before it goes to the graphics card.
 - `src/directx_renderer.rs` draws each pane at its place among the quads. The opaque
   quads above a pane wait until it is drawn, and a shadow of GPUI around it is left out,
   because glass has its own.

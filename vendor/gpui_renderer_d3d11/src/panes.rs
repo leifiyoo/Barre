@@ -3,6 +3,8 @@
 use barre_glass::{Fill, Pane};
 use gpui::{Quad, Shadow};
 
+use super::moved;
+
 /// A pane of glass.
 pub(super) struct Glass {
     pub(super) pane: Pane,
@@ -28,6 +30,11 @@ pub(super) fn find(quads: &[Quad]) -> Vec<Stop> {
     // Each pane, and the stop of its inside.
     let mut found: Vec<(Glass, usize)> = Vec::new();
     for (at, quad) in quads.iter().enumerate() {
+        // A mark has done its work and is not to be seen.
+        if moved::mark(quad).is_some() {
+            stops.push(Stop { at, glass: None });
+            continue;
+        }
         let Some(glass) = Glass::read(quad) else {
             continue;
         };
