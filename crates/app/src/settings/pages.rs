@@ -1,14 +1,14 @@
 //! What each section shows. A page starts with its first group, without a
 //! heading, so that all of them begin at the same height.
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div};
+use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, Window, div};
 use gpui_component::v_flex;
 
 use super::{Section, SettingsPane, lists, mail_app, newsletters, page, rows, senders, update};
 use crate::theme::ActiveLook;
 
 impl SettingsPane {
-    pub(super) fn content(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    pub(super) fn content(&self, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let model = &self.model.clone();
         let mut parts = Vec::new();
         match self.section {
@@ -35,7 +35,7 @@ impl SettingsPane {
                     parts.push(titled("Snippets", snippets, cx));
                 }
             }
-            Section::Newsletters => parts.push(newsletters::page(model, cx)),
+            Section::Newsletters => parts.push(newsletters::page(model, window, cx)),
             Section::Ai => parts.extend(self.ai.clone().map(IntoElement::into_any_element)),
             Section::Privacy => {
                 parts.push(page::rows(rows::PRIVACY, model, cx));
@@ -44,7 +44,6 @@ impl SettingsPane {
                 all.extend(page::lines(rows::SECURITY, model, cx));
                 parts.push(titled("Security", page::group(all, cx), cx));
                 parts.extend(lists::certificates(model, cx));
-                parts.push(lists::delete_everything(model, cx));
             }
             Section::About => {
                 let mut all = update::part(model, cx);
@@ -53,6 +52,8 @@ impl SettingsPane {
                 all.extend(lists::log_folder(cx));
                 parts.push(page::group(all, cx));
                 parts.push(titled("Shortcuts", lists::shortcuts(cx), cx));
+                let reset = page::group([lists::reset(model, cx)], cx);
+                parts.push(titled("Start over", reset, cx));
             }
         }
         parts

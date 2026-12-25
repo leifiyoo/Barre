@@ -1,46 +1,58 @@
 //! All senders of newsletters, each with a way to unsubscribe.
 
 use barre_core::protocol::MailingList;
-use gpui::{AnyElement, App, Entity, IntoElement, ParentElement, Styled, div};
+use gpui::{AnyElement, App, Entity, IntoElement, ParentElement, Styled, Window, div};
 use gpui_component::v_flex;
 use jiff::tz::TimeZone;
 
 use super::page::{group, quiet, row_with_note};
 use crate::list::{now, one_line, short_date};
 use crate::model::Model;
+use crate::motion;
 use crate::reader::{leave, leave_label};
 use crate::theme::ActiveLook;
 use crate::ui::plain_button;
 
-pub fn page(model: &Entity<Model>, cx: &App) -> AnyElement {
+/// About the height of a row, which it gives up as it goes.
+const ROW: f32 = 72.0;
+
+/// One that was clicked leaves the list at once, and comes back only if the
+/// sender could not be told.
+pub fn page(model: &Entity<Model>, window: &mut Window, cx: &mut App) -> AnyElement {
     let data = model.read(cx);
-    let Some(lists) = &data.lists else {
+    let Some(lists) = data.lists.clone() else {
         return quiet("Looking through your mail…", cx).into_any_element();
     };
-    if lists.is_empty() {
-        let none = "No newsletters found. Mail that offers to unsubscribe shows up here.";
-        return quiet(none, cx).into_any_element();
-    }
     let several = data.accounts.len() > 1;
-    let rows = lists.iter().enumerate().map(|(place, list)| {
+    let mut rows = Vec::new();
+    for list in &lists {
+        let data = model.read(cx);
+        let gone = list.left || data.leaving.contains(&list.id);
         let account = data.accounts.iter().find(|one| one.id == list.account);
-        let account = account.filter(|_| several).map(|one| one.name.as_str());
+        let account = account.filter(|_| several).map(|one| one.name.clone());
+        let part = motion::surface(("newsletter", list.id.0 as u64), !gone, window, cx);
+        if part <= 0.0 {
+            continue;
+        }
         let name = match list.name.trim().is_empty() {
             true => &list.address,
             false => &list.name,
         };
-        let value = match list.left {
-            true => quiet("Unsubscribed", cx).into_any_element(),
-            false => button(
-                model,
-                place,
-                list,
-                one_line(name),
-                data.leaving.contains(&list.id),
-            ),
-        };
-        row_with_note(one_line(name), note(list, account), value, cx)
-    });
+        let value = button(model, list, one_line(name));
+        let row = row_with_note(one_line(name), note(list, account.as_deref()), value, cx);
+        rows.push(match part < 1.0 {
+            true => row
+                .min_h_0()
+                .max_h(cx.look().size(ROW) * part)
+                .overflow_hidden()
+                .opacity(part),
+            false => row,
+        });
+    }
+    if rows.is_empty() {
+        let none = "No newsletters. Mail that offers to unsubscribe shows up here.";
+        return quiet(none, cx).into_any_element();
+    }
     let shown = v_flex().w_full().child(group(rows, cx)).child(
         div().pt_3().text_size(cx.look().text_small()).child(quiet(
             "Nothing is sent until you click. Senders can take some days to stop.",
@@ -50,21 +62,11 @@ pub fn page(model: &Entity<Model>, cx: &App) -> AnyElement {
     shown.into_any_element()
 }
 
-fn button(
-    model: &Entity<Model>,
-    place: usize,
-    list: &MailingList,
-    name: String,
-    busy: bool,
-) -> AnyElement {
+fn button(model: &Entity<Model>, list: &MailingList, name: String) -> AnyElement {
     let (model, id, way) = (model.clone(), list.id, list.way.clone());
-    let label = match busy {
-        true => "Unsubscribing…",
-        false => leave_label(&way),
-    };
-    plain_button(("leave", place), label)
+    let label = leave_label(&way);
+    plain_button(("leave", id.0 as u64), label)
         .accessibility_label(format!("{label}: {name}"))
-        .loading(busy)
         .on_click(move |_, window, cx| leave(&model, id, &way, window, cx))
         .into_any_element()
 }

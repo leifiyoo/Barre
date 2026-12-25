@@ -151,7 +151,11 @@ fn one_click_leaves_a_list() {
     let id = run.rows(1)[0].id;
     run.opened(id);
     run.engine.send(Command::Unsubscribe(id));
-    assert_eq!(run.done(), "Unsubscribed.");
+    run.wait("the end of it", |event| match event {
+        Event::Left(_) => Some(()),
+        Event::Notice(Notice::Error(error)) => panic!("{error}"),
+        _ => None,
+    });
     assert_eq!(
         setup.to.web.lock().unwrap().left,
         ["https://news.example/u"]

@@ -218,7 +218,7 @@ impl Render for SettingsPane {
             let model = self.model.clone();
             self.filters = Some(cx.new(|cx| FiltersForm::new(model, window, cx)));
         }
-        let content = self.content(cx);
+        let content = self.content(window, cx);
         // Each page rises once when it is chosen.
         let shown = SharedString::from(format!("settings-{title}"));
         let scroll = window.use_keyed_state(shown.clone(), cx, |_, _| ScrollHandle::new());

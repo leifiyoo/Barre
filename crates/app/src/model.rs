@@ -115,8 +115,6 @@ pub struct UnlockFailed {
     pub wait: u64,
 }
 
-const LEAVING: &str = "Unsubscribing…";
-
 impl Model {
     pub fn new(engine: Arc<dyn Engine>, real: bool) -> Self {
         Self {
@@ -168,12 +166,10 @@ impl Model {
         }
     }
 
-    /// Says at once that it runs: a list can take a long time to answer. A
-    /// second click meanwhile does nothing.
+    /// The list can take a long time to answer, so nobody waits for it. A second
+    /// click meanwhile does nothing.
     pub fn leave_list(&mut self, id: MessageId) {
         if self.leaving.insert(id) {
-            self.news = Some(LEAVING.into());
-            self.error = None;
             self.send(Command::Unsubscribe(id));
         }
     }
@@ -289,9 +285,6 @@ impl Model {
             Event::Lists(lists) => self.lists = Some(lists),
             Event::Left(id) => {
                 self.leaving.remove(&id);
-                if self.news.as_deref() == Some(LEAVING) {
-                    self.news = None;
-                }
             }
             Event::Settings(settings) => {
                 if settings.ai.is_some() {

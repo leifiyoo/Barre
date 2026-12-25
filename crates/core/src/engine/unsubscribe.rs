@@ -8,7 +8,7 @@ use super::run::Core;
 use crate::protocol::{Account, AccountId, Event, MessageId, Notice, Outgoing, Ticket};
 
 /// Lists that are being left at the same time.
-const MOST: usize = 8;
+const MOST: usize = 32;
 /// No composer has it, so the window does not look for one.
 pub(super) const TICKET: Ticket = Ticket(u64::MAX);
 
@@ -55,7 +55,6 @@ impl<C: Connect> Core<C> {
                 if self.send_mail(TICKET, letter(from, to, subject)).await {
                     note_left(&self.views, &self.events, list).await;
                     read_lists(&self.views, &self.events).await;
-                    self.emit(Event::Notice(Notice::Done("Unsubscribe mail sent.".into())));
                 } else {
                     self.say("You are still subscribed. The mail could not be sent.");
                 }
@@ -82,12 +81,12 @@ impl<C: Connect> Core<C> {
                 note_left(&views, &events, list).await;
                 read_lists(&views, &events).await;
             }
-            let notice = match done {
-                Ok(()) => Notice::Done("Unsubscribed.".into()),
-                Err(error) => Notice::Error(format!("You are still subscribed. {error}")),
-            };
-            // Fails only when the window is gone.
-            let _ = events.try_send(Event::Notice(notice));
+            // Success needs no word: the sender is gone from the list. Both
+            // fail only when the window is gone.
+            if let Err(error) = done {
+                let text = format!("You are still subscribed. {error}");
+                let _ = events.try_send(Event::Notice(Notice::Error(text)));
+            }
             let _ = events.try_send(Event::Left(id));
         });
         true

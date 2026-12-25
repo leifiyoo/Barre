@@ -50,6 +50,7 @@ use crate::sidebar;
 use crate::theme::ActiveLook;
 use crate::ui::Faces;
 use crate::ui::pointer_menu;
+pub(crate) use actions::{MANY, ask_delete};
 use background::Background;
 use compose::Writing;
 pub use notices::APP_ID;
@@ -163,7 +164,9 @@ impl Shell {
                 cx.observe_in(&model, window, |this, _, window, cx| {
                     this.follow_unread(false, window, cx);
                     this.leave_composer(cx);
-                    if this.model.read(cx).error.is_some() && this.error_timer.is_none() {
+                    let model = this.model.read(cx);
+                    let says = model.error.is_some() || model.news.is_some();
+                    if says && this.error_timer.is_none() {
                         this.start_error_timer(cx);
                     }
                     let view = &this.model.read(cx).view;

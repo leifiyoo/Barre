@@ -17,8 +17,17 @@ pub(super) fn leave_list(
     list: &Unsubscribe,
 ) -> PopupMenuItem {
     let (model, list) = (model.clone(), list.clone());
-    menu_item(leave_label(&list), Some(IconName::Close))
-        .on_click(move |_, window, cx| leave(&model, id, &list, window, cx))
+    menu_item(leave_label(&list), Some(IconName::Close)).on_click(move |_, window, cx| {
+        // Here nothing on screen goes away, so say that the click counted.
+        if matches!(list, Unsubscribe::OneClick(_)) {
+            model.update(cx, |model, cx| {
+                model.news = Some("Unsubscribing in the background.".into());
+                model.error = None;
+                cx.notify();
+            });
+        }
+        leave(&model, id, &list, window, cx);
+    })
 }
 
 pub fn leave_label(list: &Unsubscribe) -> &'static str {

@@ -126,7 +126,7 @@ impl World {
         self.emit(Event::Settings(Box::new(self.settings.clone())));
         if self.state == DemoState::CannotOpen {
             let reason = "The mail database cannot be read. It is damaged or belongs to another \
-                          key. Delete all data, and Barre gets your mail from the server again.";
+                          key. Reset Barre, and it gets your mail from the server again.";
             return self.emit(Event::CannotOpen(reason.into()));
         }
         self.refresh();
@@ -281,7 +281,6 @@ impl World {
             // Nothing to talk to and nothing to write in the demo.
             Command::Unsubscribe(id) => {
                 self.leave(id);
-                self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
                 self.emit(Event::Left(id));
             }
             Command::ShowLists => self.show_lists(),
