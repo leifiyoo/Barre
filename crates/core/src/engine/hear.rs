@@ -10,6 +10,7 @@ impl<C: Connect> Core<C> {
         match report {
             Report::Changed => self.refresh_soon(),
             Report::New(new) => {
+                self.wake_answered(&new).await;
                 let new = self.sort_out(new).await;
                 self.announce(new).await;
             }

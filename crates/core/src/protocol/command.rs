@@ -35,6 +35,13 @@ pub enum Command {
     Archive(Vec<MessageId>),
     Delete(Vec<MessageId>),
     Spam(Vec<MessageId>),
+    /// Puts inbox mail away until the time, in seconds since 1970.
+    Snooze {
+        ids: Vec<MessageId>,
+        until: i64,
+    },
+    /// Brings snoozed mail back now.
+    Unsnooze(Vec<MessageId>),
     /// Takes back the last move, archive, delete, spam or send.
     Undo,
     /// Answered by `Notice::Sent` or `Notice::NotSent` with the same ticket.

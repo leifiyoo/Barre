@@ -13,6 +13,7 @@ pub(super) enum Undo {
     /// A sender was blocked, and their mail moved.
     Block(String, Vec<Moved>),
     Send(MessageId, Ticket),
+    Snooze(Vec<MessageId>),
 }
 
 impl<C: Connect> Core<C> {
@@ -92,6 +93,13 @@ impl<C: Connect> Core<C> {
                 self.unblock(&sender).await;
                 self.write(move |views| Ok(views.store().shift_back(&moved)?))
                     .await
+            }
+            Some(Undo::Snooze(ids)) => {
+                let done = self
+                    .write(move |views| Ok(views.store().unsnooze(&ids)?))
+                    .await;
+                self.plan_wake().await;
+                done
             }
             Some(Undo::Send(id, ticket)) => {
                 let taken = self

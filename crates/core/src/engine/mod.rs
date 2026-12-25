@@ -30,6 +30,7 @@ mod restart;
 mod room;
 mod run;
 mod senders;
+mod snooze;
 mod start;
 mod taken_out;
 #[cfg(test)]

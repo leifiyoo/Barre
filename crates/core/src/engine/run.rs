@@ -126,6 +126,8 @@ pub(super) struct Core<C> {
     refresh_at: Option<Instant>,
     /// How long showing them took the last time.
     effort: Duration,
+    /// When to look for snoozed mail that is due, if there is any.
+    pub wake_at: Option<Instant>,
 }
 
 impl<C: Connect> Core<C> {
@@ -187,6 +189,7 @@ impl<C: Connect> Core<C> {
             taking_out: JoinSet::new(),
             refresh_at: None,
             effort: Duration::ZERO,
+            wake_at: None,
         }
     }
 
@@ -196,9 +199,11 @@ impl<C: Connect> Core<C> {
         self.start_all().await;
         // Some may not have started.
         self.show_accounts().await;
+        // What fell due while Barre was closed or locked.
+        self.wake_due().await;
         self.clean_up();
         loop {
-            let refresh_at = self.refresh_at;
+            let (refresh_at, wake_at) = (self.refresh_at, self.wake_at);
             tokio::select! {
                 biased;
                 order = orders.recv() => match order {
@@ -215,6 +220,8 @@ impl<C: Connect> Core<C> {
                 },
                 () = sleep_until(refresh_at.unwrap_or_else(Instant::now)),
                     if refresh_at.is_some() => self.refresh().await,
+                () = sleep_until(wake_at.unwrap_or_else(Instant::now)),
+                    if wake_at.is_some() => self.wake_due().await,
                 Ok(report) = self.heard.recv() => self.hear(report).await,
             }
         }
