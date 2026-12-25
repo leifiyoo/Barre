@@ -1,6 +1,6 @@
 use gpui::{
-    App, Div, ElementId, Entity, FontWeight, ParentElement, Pixels, Rems, SharedString, Styled,
-    div, px, relative, rems,
+    App, Div, ElementId, Entity, FontWeight, IntoElement, ParentElement, Pixels, Rems,
+    SharedString, Styled, div, px, relative, rems,
 };
 use gpui_component::button::{Button, ButtonCustomVariant, ButtonVariants};
 use gpui_component::input::{Input, InputState};
@@ -102,13 +102,13 @@ pub fn field(state: &Entity<InputState>, name: impl Into<SharedString>, cx: &App
 }
 
 /// The title of a page, in the cut of the font for large text.
-pub fn title(text: impl Into<SharedString>, size: Pixels) -> Div {
+pub fn title(text: impl IntoElement, size: Pixels) -> Div {
     div()
         .font_family(fonts::DISPLAY)
         .font_weight(FontWeight::SEMIBOLD)
         .text_size(size)
         .line_height(relative(1.2))
-        .child(text.into())
+        .child(text)
 }
 
 /// Every other action with a word on it. Filled, never outlined.

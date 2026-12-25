@@ -410,7 +410,14 @@ impl Render for Shell {
                 this.mark(window, cx, |list, cx| list.extend(false, cx));
             }))
             .on_action(cx.listener(|this, _: &keys::MarkAll, window, cx| {
-                this.mark(window, cx, |list, cx| list.mark_all(cx));
+                // With a mail open, its text is meant, and never the whole list.
+                let open = this.model.read(cx).open.is_some();
+                if open && (this.writing.is_none() || this.writes_below(window, cx)) {
+                    this.reader
+                        .update(cx, |reader, cx| reader.select_all(window, cx));
+                } else {
+                    this.mark(window, cx, |list, cx| list.mark_all(cx));
+                }
             }))
             .on_action(cx.listener(|this, _: &keys::SearchMail, window, cx| {
                 this.list

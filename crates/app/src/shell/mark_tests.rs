@@ -18,7 +18,10 @@ fn several_messages_are_marked_by_keyboard(cx: &mut TestAppContext) {
     assert_eq!(model(&shell, cx, |model| model.rows.len()), all - 2);
     cx.simulate_keystrokes("z");
     cx.run_until_parked();
+    // With a mail open, `Ctrl A` means its text.
     cx.simulate_keystrokes("ctrl-a");
+    assert_eq!(marked(cx), 1);
+    cx.simulate_keystrokes("escape ctrl-a");
     assert_eq!(marked(cx), all);
 }
 

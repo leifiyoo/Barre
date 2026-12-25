@@ -46,7 +46,9 @@ impl ReaderPane {
         let confirm = model.settings.confirm_links;
         let known = self.page_text.clone();
         let marks = known.filter(|text| text.is_of(&sheet.lines));
-        let marks = marks.unwrap_or_else(|| PageText::new(sheet.lines.clone(), window, cx));
+        let marks = marks.unwrap_or_else(|| {
+            PageText::new(sheet.lines.clone(), self.all.marked.clone(), window, cx)
+        });
         self.page_text = Some(marks.clone());
         let (width, height) = (sheet.width.max(1.0), sheet.height.max(1.0));
         let text = opened.message.text.clone();

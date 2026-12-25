@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use barre_core::mime::Address;
 use barre_core::protocol::{Command, Opened};
 use gpui::prelude::FluentBuilder;
@@ -9,6 +11,7 @@ use gpui_component::{h_flex, v_flex};
 use jiff::tz::TimeZone;
 
 use super::ReaderPane;
+use super::head_text::{WHOLE, details, everyone, selectable};
 use super::leaving::leave_list;
 use super::menu::{Thing, mail_from};
 use super::muting::mute_item;
@@ -243,7 +246,8 @@ impl ReaderPane {
             "" => "(No subject)".into(),
             subject => one_line(subject),
         };
-        title(subject.clone(), look.text_title())
+        let shown = selectable("subject-text", subject.clone(), self.all.tint(look));
+        title(shown, look.text_title())
             .id("subject")
             .role(Role::Heading)
             .aria_level(1)
@@ -283,6 +287,11 @@ impl ReaderPane {
             Some((before, domain)) => (before, format!("@{}", short_host(domain))),
             None => (from.email.as_str(), String::new()),
         };
+        let tint = self.all.tint(&look);
+        // Short enough to show in full.
+        let whole = from.email.len() <= WHOLE && domain.len() > 1;
+        let details: Rc<[(&'static str, String)]> = details(headers).into();
+        let over_sender = details.clone();
         // A right click on who wrote offers what is about them.
         let (pointed, thing) = (self.pointed.clone(), Thing::Sender(from.email.clone()));
         // Always with the address: the name alone can say anything.
@@ -290,6 +299,7 @@ impl ReaderPane {
             .id("sender")
             .debug_selector(|| "sender".into())
             .on_hover(move |over, _, _| pointed.hover(&thing, *over))
+            .tooltip(move |window, cx| everyone(over_sender.clone(), window, cx))
             .w_full()
             .min_w_0()
             // The address gets a line of its own if both do not fit.
@@ -302,7 +312,7 @@ impl ReaderPane {
                         .max_w_full()
                         .truncate()
                         .font_weight(FontWeight::SEMIBOLD)
-                        .child(one_line(from.label())),
+                        .child(selectable("from-name", one_line(from.label()), tint)),
                 )
             })
             .child(
@@ -310,8 +320,18 @@ impl ReaderPane {
                 h_flex()
                     .min_w_0()
                     .text_color(look.ink_secondary)
-                    .child(div().min_w_0().truncate().child(one_line(before)))
-                    .child(div().flex_none().child(domain)),
+                    .child(div().min_w_0().truncate().map(|cut| match whole {
+                        // In one piece, so that it is marked and copied in one.
+                        true => cut.child(selectable("from-address", one_line(&from.email), tint)),
+                        false => cut.child(selectable("from-local", one_line(before), tint)),
+                    }))
+                    .when(!whole, |address| {
+                        address.child(div().flex_none().child(selectable(
+                            "from-host",
+                            domain,
+                            tint,
+                        )))
+                    }),
             );
         // The list knows whether it is in spam, too.
         let model = self.model.read(cx);
@@ -330,9 +350,15 @@ impl ReaderPane {
                     .min_w_0()
                     .text_size(look.text_body())
                     .child(who)
-                    .child(quiet().child(format!("To {to}"))),
+                    .child(
+                        quiet()
+                            .id("recipients")
+                            .debug_selector(|| "recipients".into())
+                            .tooltip(move |window, cx| everyone(details.clone(), window, cx))
+                            .child(selectable("to", format!("To {to}"), tint)),
+                    ),
             )
-            .child(quiet().flex_none().child(date))
+            .child(quiet().flex_none().child(selectable("date", date, tint)))
     }
 }
 

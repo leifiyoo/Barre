@@ -6,7 +6,7 @@ use barre_core::mime::{Block, ImageRef, TableRow};
 use barre_core::protocol::{Command, ConfirmLinks, Opened};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, Context, FontWeight, HighlightStyle, InteractiveElement, IntoElement,
+    AnyElement, Context, FontWeight, HighlightStyle, Hsla, InteractiveElement, IntoElement,
     ParentElement, Role, ScrollHandle, StatefulInteractiveElement, Styled, Window, div, img, px,
     relative,
 };
@@ -14,7 +14,7 @@ use gpui_base::SelectableText;
 use gpui_component::{ActiveTheme, Icon, h_flex, v_flex};
 
 use super::menu::Pointed;
-use super::{ReaderPane, find, matches, spans};
+use super::{ReaderPane, all, find, matches, spans};
 use crate::theme::{ActiveLook, IconName, Look};
 
 /// Numbers the texts of a message, so that a selection runs through them in
@@ -27,6 +27,8 @@ struct Drawing {
     finder: Option<Finder>,
     /// The zoom of the mail.
     zoom: f32,
+    /// Behind all text, while the whole mail is marked.
+    all: Option<Hsla>,
 }
 
 /// Counts the places of the word that is looked for, block by block.
@@ -44,6 +46,7 @@ impl Drawing {
     fn mark(&self, text: &str) -> Marks {
         let mut marks = Marks::default();
         let Some(finder) = &self.finder else {
+            marks.highlights = all::whole(text, self.all);
             return marks;
         };
         for range in matches::in_text(text, &finder.needle) {
@@ -61,6 +64,9 @@ impl Drawing {
                 ..Default::default()
             };
             marks.highlights.push((range, style));
+        }
+        if self.all.is_some() {
+            marks.highlights = all::whole(text, self.all);
         }
         marks
     }
@@ -125,6 +131,7 @@ impl ReaderPane {
             look,
             finder,
             zoom,
+            all: self.all.tint(&look),
             confirm: self.model.read(cx).settings.confirm_links,
             next: 0,
             pointed: self.pointed.clone(),

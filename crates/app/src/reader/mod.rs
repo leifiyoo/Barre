@@ -1,5 +1,8 @@
 //! The open message in the right pane.
 
+mod all;
+#[cfg(test)]
+mod all_tests;
 mod attachments;
 mod banner;
 mod blocks;
@@ -7,6 +10,7 @@ mod conversation;
 mod find;
 #[cfg(test)]
 mod find_tests;
+mod head_text;
 mod header;
 mod invite;
 mod leaving;
@@ -92,6 +96,8 @@ pub struct ReaderPane {
     sideways: ScrollHandle,
     /// Looks for a word in the open message.
     find: Option<find::Find>,
+    /// The whole message is marked.
+    all: all::All,
     _model: Subscription,
 }
 
@@ -119,6 +125,7 @@ impl ReaderPane {
             zoom: zoom::Zoom::default(),
             sideways: ScrollHandle::new(),
             find: None,
+            all: all::All::default(),
         }
     }
 
@@ -134,6 +141,7 @@ impl ReaderPane {
             self.page_text = None;
             self.question = None;
             self.find = None;
+            self.all.clear();
             self.copied = false;
             self.pointed.point(None);
             return;
@@ -147,6 +155,7 @@ impl ReaderPane {
         self.page_text = None;
         self.question = None;
         self.find = None;
+        self.all.clear();
         self.sideways = ScrollHandle::new();
         self.copied = false;
         self.pointed.point(None);
@@ -253,6 +262,7 @@ impl Render for ReaderPane {
             )
             .child(self.toolbar(&opened, window, cx))
             .children(self.find_bar(cx))
+            .children(self.all_marked())
             .into_any_element()
     }
 }
