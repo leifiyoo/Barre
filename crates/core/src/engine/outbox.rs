@@ -163,13 +163,12 @@ impl<C: Connect> Outbox<C> {
         let due = now() + pause(envelope.offline);
         let later = move |vault: &Vault| Ok(vault.store().send_later(id, due, Delay::Network)?);
         self.vault.run(later).await?;
-        if *error == NetError::SignInExpired {
-            self.report(Report::Stopped(
-                self.id,
-                self.run,
-                AccountState::SignInExpired,
-            ));
-        }
+        let state = match error {
+            NetError::SignInExpired => AccountState::SignInExpired,
+            NetError::NotOffered => AccountState::NotOffered,
+            _ => return Ok(()),
+        };
+        self.report(Report::Stopped(self.id, self.run, state));
         Ok(())
     }
 

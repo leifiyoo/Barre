@@ -52,6 +52,7 @@ impl World {
         let problem = match state {
             DemoState::FirstSync => AccountState::FirstSync,
             DemoState::SignInExpired | DemoState::BrowserOpen => AccountState::SignInExpired,
+            DemoState::NotOffered => AccountState::NotOffered,
             DemoState::MailboxFull => {
                 AccountState::MailboxFull("5 GB of 5 GB used. New mail is refused.".into())
             }

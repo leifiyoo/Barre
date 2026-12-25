@@ -212,9 +212,7 @@ impl AccountForm {
     fn is_signed_in(&self, cx: &Context<Self>) -> bool {
         let accounts = &self.model.read(cx).accounts;
         let account = accounts.iter().find(|one| one.id == self.id);
-        account.is_none_or(|account| {
-            account.state != barre_core::protocol::AccountState::SignInExpired
-        })
+        account.is_none_or(|account| !account.state.needs_sign_in())
     }
 }
 

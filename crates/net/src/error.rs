@@ -29,6 +29,8 @@ pub enum NetError {
     /// helps once somebody changed something there or in Barre.
     #[error("{0}")]
     NoToken(String),
+    #[error("This version of Barre cannot sign in to this service.")]
+    NotOffered,
     #[error("The mail server sent something that Barre does not understand.")]
     Protocol,
     /// The same to the user. The text is for the log: the step and the shape of the

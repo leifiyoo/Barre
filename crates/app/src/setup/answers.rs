@@ -1,6 +1,6 @@
 //! What the engine answers to a sign-in.
 
-use barre_core::protocol::{AccountState, NotAdded, PinnedCertificate};
+use barre_core::protocol::{NotAdded, PinnedCertificate};
 use gpui::{AppContext, Context, Window};
 
 use super::servers::ServerForm;
@@ -13,7 +13,7 @@ impl Setup {
         let address = self.address.read(cx).value();
         let model = self.model.read(cx);
         let account = model.account_of(address.trim());
-        let ready = account.is_some_and(|account| account.state != AccountState::SignInExpired);
+        let ready = account.is_some_and(|account| !account.state.needs_sign_in());
         if !self.waiting || !ready {
             return;
         }

@@ -1,6 +1,6 @@
 //! What is wrong with an account or a message, and what to do about it.
 
-use barre_core::protocol::{Account, AccountState, Command, View};
+use barre_core::protocol::{Account, AccountState, Command, Service, View};
 use gpui::{
     AnyElement, App, Div, Entity, InteractiveElement, IntoElement, ParentElement, Role,
     SharedString, StatefulInteractiveElement, Styled, Window, div, px,
@@ -21,6 +21,9 @@ fn trouble(account: &Account) -> Option<String> {
     match &account.state {
         AccountState::Ready | AccountState::FirstSync => None,
         AccountState::SignInExpired => Some(format!("{name} needs you to sign in again.")),
+        AccountState::NotOffered => Some(format!(
+            "{name} gets no mail. This version of Barre cannot sign in there with the browser."
+        )),
         AccountState::MailboxFull(reason) => Some(format!("{name} is full. {}", one_line(reason))),
         AccountState::CertificateChanged { .. } => Some(format!(
             "{name} is paused. Its server shows another certificate."
@@ -69,13 +72,19 @@ pub fn banners(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
             continue;
         };
         let button = match &account.state {
-            AccountState::SignInExpired => {
+            // Microsoft takes no passwords from mail programs, so there is nothing to do.
+            AccountState::NotOffered if account.service == Some(Service::Microsoft) => None,
+            AccountState::SignInExpired | AccountState::NotOffered => {
                 let id = account.id;
-                Some(plain_button("sign-in-again", "Sign in again").on_click(
-                    move |_, window, cx| {
+                let label = match account.state {
+                    AccountState::NotOffered => "Use a password",
+                    _ => "Sign in again",
+                };
+                Some(
+                    plain_button("sign-in-again", label).on_click(move |_, window, cx| {
                         window.dispatch_action(Box::new(SignInAgain { account: id.0 }), cx);
-                    },
-                ))
+                    }),
+                )
             }
             AccountState::CertificateChanged { host, old, new, .. } => {
                 let (model, account) = (model.clone(), account.clone());
@@ -165,6 +174,7 @@ mod tests {
     fn every_trouble_says_whose_it_is(cx: &mut TestAppContext) {
         let states = [
             (DemoState::SignInExpired, "sign in again"),
+            (DemoState::NotOffered, "gets no mail"),
             (DemoState::MailboxFull, "5 GB"),
             (DemoState::CertificateChanged, "certificate"),
         ];

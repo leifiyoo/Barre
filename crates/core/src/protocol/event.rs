@@ -185,6 +185,9 @@ pub enum AccountState {
     Ready,
     FirstSync,
     SignInExpired,
+    /// It was signed in through the browser, and this build of Barre has no client for
+    /// its service.
+    NotOffered,
     /// With the reason the server gave.
     MailboxFull(String),
     /// Paused until the user decides. SHA-256 of both certificates, and the
@@ -195,6 +198,13 @@ pub enum AccountState {
         old: [u8; 32],
         new: [u8; 32],
     },
+}
+
+impl AccountState {
+    /// Nothing goes on until the user signs in.
+    pub fn needs_sign_in(&self) -> bool {
+        matches!(self, Self::SignInExpired | Self::NotOffered)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

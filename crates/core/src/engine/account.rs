@@ -91,6 +91,7 @@ impl<C: Connect> Runner<C> {
             SyncError::Net(NetError::SignInRejected | NetError::SignInExpired) => {
                 Some(AccountState::SignInExpired)
             }
+            SyncError::Net(NetError::NotOffered) => Some(AccountState::NotOffered),
             SyncError::Net(NetError::CertificateChanged { fingerprint }) => {
                 Some(changed_certificate(&self.server, *fingerprint))
             }

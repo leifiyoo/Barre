@@ -324,14 +324,24 @@ fn a_mail_waits_for_a_sign_in_that_ended() {
 
 #[test]
 fn a_service_that_does_not_know_barre_is_named_once() {
-    for refusal in [OAuthError::NotOffered, OAuthError::Refused] {
-        let setup = Setup::signed_in(1);
-        setup.to.page.lock().unwrap().refuse = Some(refusal);
-        let run = setup.start();
-        assert_eq!(run.error(), refusal.to_string());
-        drop(run);
-        assert!(setup.kept().is_some());
-    }
+    let setup = Setup::signed_in(1);
+    setup.to.page.lock().unwrap().refuse = Some(OAuthError::Refused);
+    let run = setup.start();
+    assert_eq!(run.error(), OAuthError::Refused.to_string());
+    drop(run);
+    assert!(setup.kept().is_some());
+}
+
+/// Trying again changes nothing, so the account says it until something else is
+/// done. A later build may have the sign-in, so it is kept.
+#[test]
+fn a_build_without_the_service_stops_the_account_and_keeps_the_sign_in() {
+    let setup = Setup::signed_in(1);
+    setup.to.page.lock().unwrap().refuse = Some(OAuthError::NotOffered);
+    let run = setup.start();
+    run.state(|state| *state == AccountState::NotOffered);
+    drop(run);
+    assert!(setup.kept().is_some());
 }
 
 #[tokio::test]
