@@ -154,9 +154,7 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if matches!(self.page, Page::Mail | Page::Addresses(..)) {
-            self.on_settings(&keys::OpenSettings, window, cx);
-        }
+        self.go_to_settings(Section::About, window, cx);
         if let Page::Settings(page, _) = &self.page {
             page.update(cx, |page, cx| page.show(Section::About, cx));
         }

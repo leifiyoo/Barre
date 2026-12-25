@@ -20,8 +20,6 @@ pub enum Scene {
     Flag,
     /// A search without results.
     Nothing,
-    /// A letter whose address is covered.
-    Hidden,
 }
 
 pub fn scene(scene: Scene, cx: &App) -> impl IntoElement + use<> {
@@ -63,43 +61,6 @@ pub fn scene(scene: Scene, cx: &App) -> impl IntoElement + use<> {
                     .rounded_full()
                     .bg(tint(&look, 0.45)),
             ),
-        Scene::Hidden => place
-            .child(
-                div()
-                    .absolute()
-                    .left(px(8.0))
-                    .top(px(16.0))
-                    .w(px(104.0))
-                    .h(px(70.0))
-                    .p(px(12.0))
-                    .rounded(px(8.0))
-                    .border_1()
-                    .border_color(tint(&look, 0.14))
-                    .bg(look.canvas)
-                    .child(
-                        // The stamp.
-                        div()
-                            .absolute()
-                            .right(px(10.0))
-                            .top(px(10.0))
-                            .w(px(14.0))
-                            .h(px(18.0))
-                            .rounded(px(3.0))
-                            .bg(tint(&look, 0.2)),
-                    ),
-            )
-            .child(rises(
-                div()
-                    .absolute()
-                    .left(px(24.0))
-                    .w(px(64.0))
-                    .h(px(14.0))
-                    .rounded_full()
-                    .bg(tint(&look, 0.55)),
-                id,
-                30.0,
-                52.0,
-            )),
         Scene::Nothing => place
             .child(sheet(64.0, 4, &look).left(px(20.0)).top(px(6.0)))
             .child(rises(

@@ -3,6 +3,7 @@
 mod account_list;
 mod accounts;
 mod ai;
+mod hidden;
 mod lists;
 mod mail_app;
 mod page;
@@ -21,7 +22,7 @@ use gpui::{
 use gpui_component::{Sizable, h_flex, v_flex};
 
 pub use lists::{ask_delete_all, ask_passphrase, fingerprint};
-pub use page::{change, group, heading, picker, quiet, row_with_note};
+pub use page::{change, picker, quiet};
 
 use crate::layout::{GAP, has_names, sidebar_width};
 use crate::model::Model;
@@ -32,6 +33,7 @@ use crate::theme::{ActiveLook, IconName};
 use crate::ui::icon_button;
 use accounts::AccountForm;
 use ai::AiPane;
+use hidden::{HiddenPane, MailTo};
 
 /// Rows wider than this are hard to follow from title to value.
 pub const PAGE_WIDTH: f32 = 640.0;
@@ -42,6 +44,7 @@ pub enum Section {
     Appearance,
     Mail,
     Notifications,
+    HideMyEmail,
     Ai,
     Privacy,
     Security,
@@ -50,11 +53,12 @@ pub enum Section {
 }
 
 impl Section {
-    pub const ALL: [(Self, &str, IconName); 9] = [
+    pub const ALL: [(Self, &str, IconName); 10] = [
         (Self::Accounts, "Accounts", IconName::User),
         (Self::Appearance, "Appearance", IconName::Palette),
         (Self::Mail, "Mail", IconName::Mail),
         (Self::Notifications, "Notifications", IconName::Bell),
+        (Self::HideMyEmail, "Hide My Email", IconName::At),
         (Self::Ai, "AI", IconName::Drafts),
         (Self::Privacy, "Privacy", IconName::EyeOff),
         (Self::Security, "Security", IconName::Shield),
@@ -66,6 +70,8 @@ impl Section {
 pub enum SettingsEvent {
     AddAccount,
     Close,
+    /// Show the mail that came to this address.
+    MailTo(String),
 }
 
 pub struct SettingsPane {
@@ -74,6 +80,7 @@ pub struct SettingsPane {
     account: Option<Entity<AccountForm>>,
     /// Built when its page is shown for the first time.
     ai: Option<Entity<AiPane>>,
+    hidden: Option<(Entity<HiddenPane>, Subscription)>,
     _model: Subscription,
 }
 
@@ -97,6 +104,7 @@ impl SettingsPane {
             section,
             account: None,
             ai: None,
+            hidden: None,
         }
     }
 
@@ -187,6 +195,10 @@ impl SettingsPane {
                 parts.push(div().h(px(16.0)).into_any_element());
                 parts.push(page::rows(rows::NOTIFICATIONS, model, cx));
             }
+            Section::HideMyEmail => {
+                let page = self.hidden.as_ref();
+                parts.extend(page.map(|(page, _)| page.clone().into_any_element()));
+            }
             Section::Ai => parts.extend(self.ai.clone().map(IntoElement::into_any_element)),
             Section::Privacy => {
                 parts.push(page::rows(rows::PRIVACY, model, cx));
@@ -237,6 +249,14 @@ impl Render for SettingsPane {
         if self.section == Section::Ai && self.ai.is_none() {
             let model = self.model.clone();
             self.ai = Some(cx.new(|cx| AiPane::new(model, window, cx)));
+        }
+        if self.section == Section::HideMyEmail && self.hidden.is_none() {
+            let model = self.model.clone();
+            let page = cx.new(|cx| HiddenPane::new(model, window, cx));
+            let mail = cx.subscribe(&page, |_, _, MailTo(address), cx| {
+                cx.emit(SettingsEvent::MailTo(address.clone()));
+            });
+            self.hidden = Some((page, mail));
         }
         let content = self.content(cx);
         // Each page rises once when it is chosen.

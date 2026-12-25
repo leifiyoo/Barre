@@ -7,7 +7,6 @@ use gpui::{EntityInputHandler, TestAppContext, VisualTestContext, px, size};
 use gpui_component::Root;
 
 use super::*;
-use crate::addresses::AddressesPane;
 use crate::demo::{DemoEngine, DemoState};
 use crate::theme::{self, Mode};
 
@@ -109,13 +108,6 @@ impl Shell {
     pub fn settings(&self) -> Option<&Entity<crate::settings::SettingsPane>> {
         match &self.page {
             Page::Settings(pane, _) => Some(pane),
-            _ => None,
-        }
-    }
-
-    pub fn addresses(&self) -> Option<&Entity<AddressesPane>> {
-        match &self.page {
-            Page::Addresses(pane, _) => Some(pane),
             _ => None,
         }
     }

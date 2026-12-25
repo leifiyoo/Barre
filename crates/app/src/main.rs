@@ -3,7 +3,6 @@
 // While Barre is being built, messages go to the console.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod addresses;
 mod args;
 mod ask;
 mod capture;
