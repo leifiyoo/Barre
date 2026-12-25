@@ -179,6 +179,8 @@ limits on Windows. `crates/platform` is the only crate of ours with
   after a second confirmation. Barre does not open them.
 - "Unsubscribe" uses the `List-Unsubscribe` header and only runs on click. A mail
   or a page asks first and shows the address.
+- The list of newsletters offers the same, one click for each sender. Mail in
+  spam is not listed, so that nobody answers a spammer from there.
 - A mail from a file is shown the same way. Nothing in it proves its sender.
 
 ### Writing mail

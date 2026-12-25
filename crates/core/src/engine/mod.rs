@@ -17,6 +17,7 @@ mod find;
 mod hear;
 mod letter;
 mod listen;
+mod lists;
 mod live;
 mod open;
 mod open_file;

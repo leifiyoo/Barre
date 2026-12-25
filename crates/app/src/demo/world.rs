@@ -39,6 +39,8 @@ pub struct World {
     pub(super) writing: Option<(Ticket, MessageId)>,
     /// The mail that undo would stop.
     pub(super) undo_sent: Option<Ticket>,
+    /// Senders that the user unsubscribed from.
+    pub(super) left: Vec<String>,
 }
 
 impl World {
@@ -88,6 +90,7 @@ impl World {
             events,
             accounts,
             mails: (1..).map(MessageId).zip(list).collect(),
+            left: Vec::new(),
             view: View::AllInboxes,
             open: None,
             painter,
@@ -244,9 +247,11 @@ impl World {
                 self.relocate_to(&from, "Sender blocked", Role::Spam);
             }
             // Nothing to talk to and nothing to write in the demo.
-            Command::Unsubscribe(_) => {
+            Command::Unsubscribe(id) => {
+                self.leave(id);
                 self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
             }
+            Command::ShowLists => self.show_lists(),
             Command::StopAdding => {}
             Command::Refresh => self.emit(Event::Refreshed),
             Command::OpenMail(_) => {

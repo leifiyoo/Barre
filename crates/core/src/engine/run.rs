@@ -118,6 +118,8 @@ pub(super) struct Core<C> {
     pub asking: Asking,
     /// Mailing lists that are being left.
     pub leaving: JoinSet<()>,
+    /// Looks for senders of newsletters.
+    pub listing: Option<JoinHandle<()>>,
     /// Attachments that are open in other programs.
     pub taken_out: Arc<TakenOut>,
     /// Attachments that are being saved or opened.
@@ -183,6 +185,7 @@ impl<C: Connect> Core<C> {
             faces: Faces::default(),
             asking: Asking::default(),
             leaving: JoinSet::new(),
+            listing: None,
             taken_out,
             taking_out: JoinSet::new(),
             refresh_at: None,

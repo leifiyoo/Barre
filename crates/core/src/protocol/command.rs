@@ -58,6 +58,8 @@ pub enum Command {
         part: u32,
     },
     Unsubscribe(MessageId),
+    /// Answered by `Event::Lists`, again whenever more old mail was looked at.
+    ShowLists,
     /// Answered by the new account, or by `Notice::NotAdded`.
     AddAccount(NewAccount),
     /// Ends what `AddAccount` or `SignIn` started, if it still runs.

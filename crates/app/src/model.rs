@@ -6,8 +6,8 @@ use std::sync::Arc;
 
 use barre_core::mime::Address;
 use barre_core::protocol::{
-    Account, AccountId, Command, Engine, Event, Folder, FolderId, MessageId, Notice, Opened, Role,
-    Row, Service, Settings, Ticket, View,
+    Account, AccountId, Command, Engine, Event, Folder, FolderId, MailingList, MessageId, Notice,
+    Opened, Role, Row, Service, Settings, Ticket, View,
 };
 use gpui::RenderImage;
 
@@ -65,6 +65,8 @@ pub struct Model {
     /// Pictures of closed messages. The window still has to free them.
     unused: Vec<Arc<RenderImage>>,
     pub settings: Settings,
+    /// Senders of newsletters. `None` until they were asked for.
+    pub lists: Option<Vec<MailingList>>,
     /// What the last command did, while it can be taken back.
     pub undoable: Option<String>,
     /// The number of the last mail that was sent.
@@ -124,6 +126,7 @@ impl Model {
             real,
             unused: Vec::new(),
             settings: Settings::default(),
+            lists: None,
             undoable: None,
             tickets: 0,
             refreshing: false,
@@ -232,6 +235,7 @@ impl Model {
             Event::NewMail(_) => {}
             Event::Refreshed => self.refreshing = false,
             Event::Undoable { what, .. } => self.undoable = Some(what),
+            Event::Lists(lists) => self.lists = Some(lists),
             Event::Settings(settings) => {
                 if settings.ai.is_some() {
                     self.connecting = None;
