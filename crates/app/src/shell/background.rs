@@ -107,7 +107,12 @@ impl Shell {
             while let Ok(chosen) = choices.recv().await {
                 let done = this.update_in(cx, |this, window, cx| match chosen {
                     TrayEvent::Open => this.bring_up(window, cx),
-                    TrayEvent::Quit => this.quit(window, cx),
+                    TrayEvent::Quit => {
+                        this.bring_up(window, cx);
+                        if !this.asks_before_quitting(window, cx) {
+                            this.quit(window, cx);
+                        }
+                    }
                 });
                 if done.is_err() {
                     break;
@@ -143,6 +148,9 @@ impl Shell {
     pub(super) fn closing(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let stays = self.background.tray.is_some() && self.model.read(cx).settings.keep_running;
         let Some(handle) = handle(window).filter(|_| stays) else {
+            if self.asks_before_quitting(window, cx) {
+                return false;
+            }
             self.leave(cx);
             return true;
         };

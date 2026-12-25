@@ -14,6 +14,7 @@ mod notices;
 mod overlay;
 mod pages;
 mod placed;
+mod quit;
 #[cfg(test)]
 pub mod tests;
 mod undo;
