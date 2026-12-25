@@ -11,5 +11,6 @@ pub mod notify;
 pub mod process;
 pub mod sandbox;
 pub mod session;
+pub mod spelling;
 pub mod tray;
 pub mod window;
