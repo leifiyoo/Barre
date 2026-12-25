@@ -31,6 +31,19 @@ fn a_new_folder_gets_the_typed_name(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn the_button_below_the_name_creates_the_folder(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.update(|_, cx| cx.set_reduce_motion(true));
+    cx.dispatch_action(crate::keys::ShowFolders);
+    cx.run_until_parked();
+    click("account-1", cx);
+    click("new-folder-1", cx);
+    cx.simulate_input("Taxes");
+    click("folder-name-ok", cx);
+    assert_eq!(names(&shell, cx).last().map(String::as_str), Some("Taxes"));
+}
+
+#[gpui::test]
 fn the_trash_is_emptied_only_after_a_yes(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     cx.update(|_, cx| cx.set_reduce_motion(true));

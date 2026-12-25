@@ -10,7 +10,7 @@ mod rail;
 use barre_core::protocol::{Account, AccountId, AccountState, Role, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Entity, InteractiveElement, IntoElement, ParentElement, ScrollHandle,
+    App, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement, ScrollHandle,
     StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::{Icon, v_flex};
@@ -108,7 +108,7 @@ fn new_folder(model: &Entity<Model>, account: AccountId, cx: &App) -> gpui::AnyE
     line(id, IconName::Plus, "New folder".into(), cx)
         .debug_selector(move || format!("new-folder-{}", account.0))
         .role(gpui::Role::ListItem)
-        .text_color(cx.look().ink_secondary)
+        .font_weight(FontWeight::MEDIUM)
         .on_click(move |_, window, cx| manage::ask_new(&model, account, window, cx))
         .into_any_element()
 }
