@@ -41,6 +41,8 @@ pub struct World {
     pub(super) undo_sent: Option<Ticket>,
     /// The mails that wait for a time of the user's choice.
     pub(super) planned: Vec<(MessageId, i64)>,
+    /// Senders that the user unsubscribed from.
+    pub(super) left: Vec<String>,
 }
 
 impl World {
@@ -90,6 +92,7 @@ impl World {
             events,
             accounts,
             mails: (1..).map(MessageId).zip(list).collect(),
+            left: Vec::new(),
             view: View::AllInboxes,
             open: None,
             painter,
@@ -248,9 +251,11 @@ impl World {
                 self.relocate_to(&from, "Sender blocked", Role::Spam);
             }
             // Nothing to talk to and nothing to write in the demo.
-            Command::Unsubscribe(_) => {
+            Command::Unsubscribe(id) => {
+                self.leave(id);
                 self.emit(Event::Notice(Notice::Done("Unsubscribed.".into())));
             }
+            Command::ShowLists => self.show_lists(),
             Command::StopAdding => {}
             Command::Refresh => self.emit(Event::Refreshed),
             Command::OpenMail(_) => {
@@ -262,6 +267,10 @@ impl World {
                 self.emit(Event::Notice(Notice::Error(none.into())));
             }
             Command::ShowPages { id, part } => self.send_pages(id, part),
+            Command::Print(order) => {
+                // Fails only when nobody waits any more.
+                let _ = order.done.try_send(Err("The demo does not print.".into()));
+            }
             Command::StopConnectingAi => {}
             Command::ConnectAi(login) => {
                 self.settings.ai = Some(super::ai::connected(&login));

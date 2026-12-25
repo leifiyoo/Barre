@@ -9,6 +9,7 @@ actions!(
         Reply,
         ReplyAll,
         Forward,
+        Print,
         Archive,
         Delete,
         Next,
@@ -22,6 +23,7 @@ actions!(
         Undo,
         Refresh,
         OpenSettings,
+        OpenNewsletters,
         ShowUpdate,
         InstallUpdate,
         Lock,
@@ -40,11 +42,12 @@ actions!(
 const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
-pub const SHORTCUTS: [(&str, &str); 24] = [
+pub const SHORTCUTS: [(&str, &str); 25] = [
     ("New mail", "C"),
     ("Reply", "R"),
     ("Reply all", "A"),
     ("Forward", "F"),
+    ("Print or save as PDF", "Ctrl P"),
     ("Archive", "E"),
     ("Delete", "Del"),
     ("Spam", "!"),
@@ -88,6 +91,7 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("r", Reply, letters),
         KeyBinding::new("a", ReplyAll, letters),
         KeyBinding::new("f", Forward, letters),
+        KeyBinding::new("ctrl-p", Print, Some("Mail")),
         KeyBinding::new("e", Archive, letters),
         KeyBinding::new("delete", Delete, letters),
         KeyBinding::new("!", Spam, letters),

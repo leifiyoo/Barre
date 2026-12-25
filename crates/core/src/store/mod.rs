@@ -12,6 +12,7 @@ mod folders;
 mod gone;
 mod key;
 mod line;
+mod lists;
 mod lock;
 mod look;
 mod messages;

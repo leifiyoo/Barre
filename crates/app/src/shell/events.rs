@@ -173,6 +173,7 @@ impl Shell {
             Faces::forget(cx);
         }
         if settings_changed {
+            self.follow_settings(cx);
             self.restyle(window, cx);
             self.look_for_update(cx);
         }

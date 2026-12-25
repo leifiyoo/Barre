@@ -66,7 +66,7 @@ impl Shell {
         cx.spawn_in(window, async move |this, cx| {
             while let Ok(open) = clicks.recv().await {
                 let done = this.update_in(cx, |this, window, cx| {
-                    window.activate_window();
+                    this.bring_up(window, cx);
                     this.open_announced(open, window, cx);
                 });
                 if done.is_err() {
@@ -78,7 +78,7 @@ impl Shell {
 
     pub(super) fn tell_of(&self, new: Vec<Announcement>, window: &Window, cx: &mut Context<Self>) {
         // Whoever looks at Barre sees the new line.
-        if self.lock.is_none() && !window.is_window_active() {
+        if self.lock.is_none() && (self.background.away || !window.is_window_active()) {
             self.notices.show(new, self.model.read(cx).settings.sound);
         }
     }

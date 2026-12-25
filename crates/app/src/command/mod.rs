@@ -63,7 +63,7 @@ type Entry = (
     fn() -> Box<dyn Action>,
 );
 
-const ACTIONS: [Entry; 12] = [
+const ACTIONS: [Entry; 14] = [
     ("New mail", "C", IconName::Write, false, || {
         Box::new(keys::Write)
     }),
@@ -76,6 +76,13 @@ const ACTIONS: [Entry; 12] = [
     ("Forward", "F", IconName::Forward, true, || {
         Box::new(keys::Forward)
     }),
+    (
+        "Print or save as PDF",
+        "Ctrl P",
+        IconName::File,
+        true,
+        || Box::new(keys::Print),
+    ),
     ("Archive", "E", IconName::Archive, true, || {
         Box::new(keys::Archive)
     }),
@@ -96,6 +103,9 @@ const ACTIONS: [Entry; 12] = [
     }),
     ("Settings", "Ctrl ,", IconName::Settings, false, || {
         Box::new(keys::OpenSettings)
+    }),
+    ("Newsletters", "", IconName::Tray, false, || {
+        Box::new(keys::OpenNewsletters)
     }),
     ("Lock", "Ctrl L", IconName::Lock, false, || {
         Box::new(keys::Lock)
@@ -174,7 +184,7 @@ impl CommandSearch {
             more: (*shortcut).into(),
             target: Target::Action(*action),
         });
-        groups.push(("Actions", best(words, actions, 11, texts)));
+        groups.push(("Actions", best(words, actions, ACTIONS.len(), texts)));
         groups.retain(|(_, found)| !found.is_empty());
         self.groups = groups;
     }

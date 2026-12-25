@@ -4,10 +4,15 @@ use std::path::{Path, PathBuf};
 
 use barre_core::mime::{Mailto, mailto};
 
+/// Only a second start of Barre itself hands this over.
+pub const QUIT: &str = "--quit";
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Ask {
     /// Barre was started again without anything to open.
     Show,
+    /// The uninstaller needs the program to end.
+    Quit,
     Write(Mailto),
     Open(PathBuf),
 }
@@ -16,6 +21,9 @@ impl Ask {
     /// Reads what stands behind `--open`, or what a second start handed over.
     /// Other programs can send that too, so anything odd only shows the window.
     pub fn read(text: &str) -> Self {
+        if text == QUIT {
+            return Self::Quit;
+        }
         if let Some(mail) = mailto(text) {
             return Self::Write(mail);
         }
@@ -56,6 +64,12 @@ mod tests {
         ] {
             assert_eq!(Ask::read(odd), Ask::Show, "{odd}");
         }
+    }
+
+    #[test]
+    fn only_the_exact_word_quits() {
+        assert_eq!(Ask::read(QUIT), Ask::Quit);
+        assert_eq!(Ask::read(&whole(QUIT.into())), Ask::Show);
     }
 
     #[test]

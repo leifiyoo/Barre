@@ -18,6 +18,7 @@ mod page_text;
 #[cfg(test)]
 mod preview_tests;
 mod previews;
+mod print;
 mod reply;
 mod spans;
 mod summary;
@@ -48,6 +49,7 @@ use page_text::PageText;
 pub const TEXT_WIDTH: f32 = 680.0;
 
 pub use attachments::size_label;
+pub use leaving::{leave, leave_label};
 pub use links::{click as click_link, open_link};
 
 pub struct ReaderPane {
@@ -65,6 +67,8 @@ pub struct ReaderPane {
     mark_read: Option<Task<()>>,
     /// The dialog that asks where to save a file.
     saving: Option<Task<()>>,
+    /// Waits for the pictures of the message and then for the print dialog.
+    printing: Option<Task<()>>,
     /// The link or file under the pointer.
     pointed: Pointed,
     /// Where the user asks about the summary.
@@ -89,6 +93,7 @@ impl ReaderPane {
             all_older: false,
             mark_read: None,
             saving: None,
+            printing: None,
             pointed: Pointed::default(),
             question: None,
             answering: false,
@@ -101,6 +106,8 @@ impl ReaderPane {
         if model.opened.is_none() {
             self.shown = None;
             self.mark_read = None;
+            // Nothing of the mail may stay while the app is locked.
+            self.printing = None;
             // They hold parts of the mail.
             self.page_text = None;
             self.question = None;

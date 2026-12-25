@@ -7,6 +7,8 @@ passwords, no usage data.
 - It is stored encrypted on your computer. "Delete all data" removes it.
 - An attachment that you open is copied unencrypted into Barre's folder for the
   other program. Barre deletes the copy when it locks or ends.
+- Spelling is checked by Windows on your computer. A word that you add with
+  "Learn Spelling" goes into the dictionary of Windows, which is not encrypted.
 - Images in a mail lie on the sender's server. Loading them shows the sender your
   IP address and that you opened the mail, and from a newsletter also how large
   your window is. Barre asks first, unless you trust the sender or chose to always

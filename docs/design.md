@@ -54,6 +54,9 @@ boxes and lines.
   follow below each other. The card has corners of 20, because the field has 12.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
   reply. Everything else is in the menu, also reply all and forward. A flag shows there only if it is set.
+- "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens the print
+  dialog of Windows. On paper the mail has subject, sender, recipients and date above it,
+  and looks as in the reader.
 - A newsletter is drawn the way its sender made it, on a light card. Its
   text can be marked by dragging, a word with two clicks and a paragraph with three,
   and copied. A drag over a link does not open it. "Show as text" in the menu turns
@@ -115,6 +118,9 @@ choose, `Enter` or `Tab` takes one, `Esc` closes the list. Bold, italic, list an
 link put plain marks around the selection. The text is saved by itself, without
 a message.
 
+Misspelled words in the subject and the text have a wavy line, German and English
+also in one mail. A right click on one offers corrections and "Learn Spelling".
+
 With an AI connected, "Write with AI" is beside the marks. It opens a field for what
 to write or change. The answer shows below it with "Use this text". `Ctrl Z` brings
 the old text back.
@@ -173,17 +179,25 @@ Defaults are the safe choice.
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
 | Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
-| Notifications | per account (on), show sender and subject (off), sound (on) |
+| Notifications | per account (on), show sender and subject (off), sound (on), keep running when closed (on), start with Windows (off) |
 | AI | one AI (none), its model |
+| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". Spam is left out |
 | Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
 | Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
 | Shortcuts | list of all shortcuts |
 | About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder |
 
+## In the background
+
+Closing the window hides it. An icon by the clock stays: a click opens Barre, a
+right click offers "Open Barre" and "Quit". New mail is told as before. With the
+app lock on, closing also locks, and a locked Barre gets no mail. "Start with
+Windows" starts it without a window.
+
 ## Command search
 
 `Ctrl K`. One field, results below: mail, people, folders, links of the open
-message, actions. 560 wide, centered, no tabs. Folders show once something is
+message, actions such as "Newsletters". 560 wide, centered, no tabs. Folders show once something is
 typed.
 
 ## Lock screen

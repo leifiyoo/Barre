@@ -1,5 +1,5 @@
 use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use async_channel::{Receiver, Sender, unbounded};
@@ -15,6 +15,7 @@ use super::connect::Connect;
 use super::faces::Faces;
 use super::find::Elsewhere;
 use super::open::MOST_READERS;
+use super::pages::Canvas;
 use super::pictures::MOST_FETCHED;
 use super::report::Report;
 use super::room::Room;
@@ -92,6 +93,8 @@ pub(super) struct Core<C> {
     pub opening: Option<JoinHandle<()>>,
     /// For the pictures of the open message.
     pub room: Arc<Room>,
+    /// The page of the open message, if it is designed.
+    pub canvas: Arc<Mutex<Option<Arc<Canvas>>>>,
     /// Draws more pages of the documents in the open message.
     pub paging: JoinSet<()>,
     /// The search that waits for the servers.
@@ -120,6 +123,8 @@ pub(super) struct Core<C> {
     pub asking: Asking,
     /// Mailing lists that are being left.
     pub leaving: JoinSet<()>,
+    /// Looks for senders of newsletters.
+    pub listing: Option<JoinHandle<()>>,
     /// Attachments that are open in other programs.
     pub taken_out: Arc<TakenOut>,
     /// Attachments that are being saved or opened.
@@ -169,6 +174,7 @@ impl<C: Connect> Core<C> {
             mail_files: 0,
             opening: None,
             room: Arc::new(Room::new()),
+            canvas: Arc::default(),
             paging: JoinSet::new(),
             looking: None,
             refreshing: None,
@@ -186,6 +192,7 @@ impl<C: Connect> Core<C> {
             faces: Faces::default(),
             asking: Asking::default(),
             leaving: JoinSet::new(),
+            listing: None,
             taken_out,
             taking_out: JoinSet::new(),
             refresh_at: None,

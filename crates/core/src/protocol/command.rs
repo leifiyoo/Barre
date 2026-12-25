@@ -1,7 +1,7 @@
 use barre_net::Service;
 use std::path::PathBuf;
 
-use barre_mime::Draft;
+use barre_mime::{Bitmap, Draft};
 use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
@@ -60,7 +60,11 @@ pub enum Command {
         id: MessageId,
         part: u32,
     },
+    /// Draws the open message on paper. Answered through `Printing::done`.
+    Print(Printing),
     Unsubscribe(MessageId),
+    /// Answered by `Event::Lists`, again whenever more old mail was looked at.
+    ShowLists,
     /// Answered by the new account, or by `Notice::NotAdded`.
     AddAccount(NewAccount),
     /// Ends what `AddAccount` or `SignIn` started, if it still runs.
@@ -102,6 +106,21 @@ pub enum Command {
     Ask(Question),
     /// The answer is not wanted any more.
     StopAsking(Asked),
+}
+
+/// What goes on paper.
+#[derive(Clone)]
+pub struct Printing {
+    pub id: MessageId,
+    /// Above the mail, a name and a value each. The one without a name is the
+    /// title.
+    pub head: Vec<(String, String)>,
+    /// Printed if the mail has no design, or the reader shows its text.
+    pub text: String,
+    /// The reader shows the design.
+    pub designed: bool,
+    /// Gets the pictures from top to bottom, or a sentence about why not.
+    pub done: async_channel::Sender<Result<Vec<Bitmap>, String>>,
 }
 
 /// How the user gets to an AI.
