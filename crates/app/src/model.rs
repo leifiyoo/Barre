@@ -397,6 +397,18 @@ impl Model {
         self.send(Command::Unschedule(id));
     }
 
+    /// The trash folders whose mail the list shows.
+    pub fn trashes_in_view(&self) -> Vec<FolderId> {
+        let all = self.folders.values().flatten();
+        let trashes = all.filter(|folder| folder.role == Some(Role::Trash));
+        let shown = trashes.filter(|folder| match self.view {
+            View::AllTrash => true,
+            View::Folder(id) => folder.id == id,
+            _ => false,
+        });
+        shown.map(|folder| folder.id).collect()
+    }
+
     /// The name above the list.
     pub fn title(&self) -> String {
         match &self.view {
@@ -405,6 +417,7 @@ impl Model {
             View::AllDrafts => "Drafts".into(),
             View::AllSent => "Sent".into(),
             View::AllArchived => "Archive".into(),
+            View::AllTrash => "Trash".into(),
             View::Outbox => "Outbox".into(),
             View::Attachments => "Attachments".into(),
             View::Snoozed => "Snoozed".into(),
@@ -416,6 +429,6 @@ impl Model {
     }
 }
 
+mod making;
 #[cfg(test)]
 mod tests;
-mod making;

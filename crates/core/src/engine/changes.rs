@@ -69,7 +69,7 @@ impl<C: Connect> Core<C> {
             Ok(store.shift(&others, shown, target)?)
         });
         match moves.await {
-            Ok(moves) => self.relocated(moves, target, "Deleted").await,
+            Ok(moves) => self.relocated(moves, target, "Moved to trash").await,
             Err(error) => self.fail(&error),
         }
     }

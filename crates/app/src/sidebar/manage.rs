@@ -36,7 +36,7 @@ pub(super) fn folder_menu(
         if role == Some(Role::Trash) {
             return menu.item(
                 menu_item("Empty trash", Some(IconName::Trash))
-                    .on_click(move |_, window, cx| ask_empty(&model, id, window, cx)),
+                    .on_click(move |_, window, cx| ask_empty(&model, vec![id], window, cx)),
             );
         }
         let (renaming, old) = (model.clone(), name.clone());
@@ -176,10 +176,10 @@ fn ask_delete(model: &Entity<Model>, id: FolderId, name: &str, window: &mut Wind
     });
 }
 
-pub fn ask_empty(model: &Entity<Model>, trash: FolderId, window: &mut Window, cx: &mut App) {
+pub fn ask_empty(model: &Entity<Model>, trashes: Vec<FolderId>, window: &mut Window, cx: &mut App) {
     let model = model.clone();
     window.open_alert_dialog(cx, move |dialog, _, _| {
-        let model = model.clone();
+        let (model, trashes) = (model.clone(), trashes.clone());
         dialog
             .confirm()
             .title("Empty the trash?")
@@ -190,7 +190,9 @@ pub fn ask_empty(model: &Entity<Model>, trash: FolderId, window: &mut Window, cx
             .ok_text("Empty trash")
             .ok_variant(ButtonVariant::Danger)
             .on_ok(move |_, _, cx| {
-                model.read(cx).send(Command::EmptyTrash(trash));
+                for trash in &trashes {
+                    model.read(cx).send(Command::EmptyTrash(*trash));
+                }
                 true
             })
     });

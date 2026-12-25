@@ -119,6 +119,7 @@ pub enum View {
     AllDrafts,
     AllSent,
     AllArchived,
+    AllTrash,
     Outbox,
     /// Not messages but their files. Answered by `Event::Attachments`.
     Attachments,
