@@ -29,6 +29,7 @@ mod page_text;
 mod preview_tests;
 mod previews;
 mod print;
+mod print_preview;
 mod reply;
 mod save_all;
 mod spans;

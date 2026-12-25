@@ -1,0 +1,226 @@
+//! What the mail will look like on paper. The print dialog of Windows shows no
+//! preview for an app like this one, so Barre shows its own before it asks for the
+//! printer.
+
+use std::sync::Arc;
+
+use barre_core::mime::{Bitmap, Slice, sheets};
+use gpui::{
+    AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement, Pixels, Render,
+    RenderImage, ScrollHandle, StatefulInteractiveElement, Styled, WeakEntity, Window, div, img,
+    px, white,
+};
+use gpui_component::scroll::ScrollableElement;
+use gpui_component::{WindowExt, h_flex, v_flex};
+use image::{Frame, RgbaImage};
+
+use super::ReaderPane;
+use crate::theme::ActiveLook;
+use crate::ui::{primary_button, quiet_button};
+
+/// A sheet of A4 in millimeters, and the margin that printing leaves.
+const PAPER: (f32, f32) = (210.0, 297.0);
+const MARGIN: f32 = 15.0;
+/// More sheets are printed but not drawn, they would only take memory.
+const SHOWN: usize = 12;
+/// Pictures are made smaller until they are about this wide.
+const SHARP: u32 = 880;
+/// How wide a sheet is shown.
+const WIDE: f32 = 420.0;
+
+/// Some rows of the mail, and where they stand on their sheet in parts of its
+/// printed height.
+struct Strip {
+    picture: Arc<RenderImage>,
+    top: f32,
+    height: f32,
+}
+
+/// Ready to be shown. Made off the thread of the window.
+pub struct Drawn {
+    sheets: Vec<Vec<Strip>>,
+    count: usize,
+    pictures: Arc<Vec<Bitmap>>,
+}
+
+fn strip(pictures: &[Bitmap], slice: Slice) -> Option<Arc<RenderImage>> {
+    let picture = pictures.get(slice.picture)?;
+    let line = picture.width as usize * 4;
+    let from = slice.from as usize * line;
+    let rows = picture
+        .rgba
+        .get(from..from.checked_add(slice.rows as usize * line)?)?;
+    let cut = RgbaImage::from_raw(picture.width, slice.rows, rows.to_vec())?;
+    let smaller = (picture.width / SHARP).max(1);
+    let mut cut = match smaller {
+        1 => cut,
+        by => image::imageops::thumbnail(&cut, picture.width / by, (slice.rows / by).max(1)),
+    };
+    // The window wants blue first.
+    for pixel in cut.pixels_mut() {
+        pixel.0.swap(0, 2);
+    }
+    Some(Arc::new(RenderImage::new(vec![Frame::new(cut)])))
+}
+
+pub fn draw(pictures: Vec<Bitmap>) -> Drawn {
+    let width = pictures.first().map_or(1, |one| one.width.max(1));
+    let room = (PAPER.0 - 2.0 * MARGIN, PAPER.1 - 2.0 * MARGIN);
+    let height = (width as f32 * room.1 / room.0) as u32;
+    let all = sheets(&pictures, width, height);
+    let count = all.len();
+    let tall = height.max(1) as f32;
+    let shown = all
+        .into_iter()
+        .take(SHOWN)
+        .map(|sheet| {
+            let strips = sheet.into_iter().filter_map(|slice| {
+                Some(Strip {
+                    picture: strip(&pictures, slice)?,
+                    top: slice.top as f32 / tall,
+                    height: slice.height as f32 / tall,
+                })
+            });
+            strips.collect()
+        })
+        .collect();
+    Drawn {
+        sheets: shown,
+        count,
+        pictures: Arc::new(pictures),
+    }
+}
+
+struct Preview {
+    drawn: Drawn,
+    name: String,
+    reader: WeakEntity<ReaderPane>,
+    scroll: ScrollHandle,
+}
+
+impl Preview {
+    fn sheet(&self, strips: &[Strip], wide: Pixels) -> impl IntoElement + use<> {
+        let dot = wide / PAPER.0;
+        let (left, across) = (dot * MARGIN, dot * (PAPER.0 - 2.0 * MARGIN));
+        let printed = dot * (PAPER.1 - 2.0 * MARGIN);
+        let strips = strips.iter().map(|strip| {
+            img(strip.picture.clone())
+                .absolute()
+                .left(left)
+                .top(left + printed * strip.top)
+                .w(across)
+                .h(printed * strip.height)
+        });
+        div()
+            .relative()
+            .flex_none()
+            .w(wide)
+            .h(dot * PAPER.1)
+            .bg(white())
+            .rounded(px(4.0))
+            .border_1()
+            .border_color(gpui::black().opacity(0.12))
+            .children(strips)
+    }
+}
+
+impl Render for Preview {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let look = *cx.look();
+        let wide = look.size(WIDE);
+        let high = (window.viewport_size().height - look.size(220.0)).max(look.size(200.0));
+        let sheets = self.drawn.sheets.iter();
+        let sheets: Vec<_> = sheets.map(|strips| self.sheet(strips, wide)).collect();
+        let count = match self.drawn.count {
+            1 => "1 page".to_owned(),
+            count => format!("{count} pages"),
+        };
+        let print = primary_button("print-now", "Print…")
+            .debug_selector(|| "print-now".into())
+            .on_click(cx.listener(|this, _, window, cx| {
+                let (pictures, name) = (this.drawn.pictures.clone(), this.name.clone());
+                window.close_dialog(cx);
+                // Fails only when the window is gone.
+                let _ = this.reader.update(cx, |reader, cx| {
+                    reader.send_to_printer(name, pictures, window, cx);
+                });
+            }));
+        let cancel =
+            quiet_button("print-not", "Cancel").on_click(|_, window, cx| window.close_dialog(cx));
+        v_flex()
+            .w_full()
+            .gap_3()
+            .child(
+                div()
+                    .relative()
+                    .h(high)
+                    .child(
+                        v_flex()
+                            .id("sheets")
+                            .debug_selector(|| "sheets".into())
+                            .size_full()
+                            .items_center()
+                            .gap_3()
+                            .overflow_y_scroll()
+                            .track_scroll(&self.scroll)
+                            .children(sheets),
+                    )
+                    .vertical_scrollbar(&self.scroll),
+            )
+            .child(
+                h_flex()
+                    .gap_2()
+                    .child(div().flex_1().text_color(look.ink_secondary).child(count))
+                    .child(cancel)
+                    .child(print),
+            )
+    }
+}
+
+/// Opens the preview over the window. Its pictures go when it closes.
+pub fn show(
+    drawn: Drawn,
+    name: String,
+    reader: WeakEntity<ReaderPane>,
+    window: &mut Window,
+    cx: &mut gpui::App,
+) {
+    let preview: Entity<Preview> = cx.new(|cx| {
+        cx.on_release(|this: &mut Preview, cx| {
+            for strip in this.drawn.sheets.drain(..).flatten() {
+                cx.drop_image(strip.picture, None);
+            }
+        })
+        .detach();
+        Preview {
+            drawn,
+            name,
+            reader,
+            scroll: ScrollHandle::new(),
+        }
+    });
+    window.open_dialog(cx, move |dialog, _, cx| {
+        dialog
+            .title("Print preview")
+            .w(cx.look().size(WIDE + 64.0))
+            .child(preview.clone())
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_long_mail_is_cut_into_sheets() {
+        let tall = Bitmap {
+            width: 100,
+            height: 400,
+            rgba: vec![255; 100 * 400 * 4],
+        };
+        let drawn = draw(vec![tall]);
+        assert!(drawn.count >= 3);
+        assert_eq!(drawn.sheets.len(), drawn.count);
+        assert_eq!(draw(Vec::new()).count, 0);
+    }
+}
