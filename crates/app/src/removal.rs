@@ -84,6 +84,10 @@ fn delete_data(data: &Path, secrets: &dyn SecretStore) -> Result<(), String> {
     delete_all_data(data, secrets)?;
     // The engine deletes only a log that it writes itself.
     update::clear(&data.join("log")).map_err(failed)?;
+    match fs::remove_file(data.join("window")) {
+        Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(failed(error)),
+        _ => {}
+    }
     match fs::remove_dir(data) {
         // Files of somebody else stay.
         Err(error) if error.kind() == io::ErrorKind::DirectoryNotEmpty => Ok(()),
@@ -108,6 +112,7 @@ mod tests {
                 fs::create_dir_all(data.join(name)).unwrap();
             }
             fs::write(data.join("mail.db"), "x").unwrap();
+            fs::write(data.join("window"), "x").unwrap();
             fs::write(data.join("update/a.exe"), "x").unwrap();
             secrets.set("database-key", &[1; 32]).unwrap();
             if with_other {

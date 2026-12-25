@@ -13,6 +13,7 @@ mod mark_tests;
 mod notices;
 mod overlay;
 mod pages;
+mod placed;
 #[cfg(test)]
 pub mod tests;
 mod undo;
@@ -88,6 +89,8 @@ pub struct Shell {
     undo_timer: Option<Task<()>>,
     notices: Notices,
     background: Background,
+    /// `None` for invented mail and in tests.
+    placed: Option<placed::Placed>,
     updates: Updates,
     /// What Windows wants opened, until mail is on screen.
     asked: Option<Ask>,
@@ -96,7 +99,7 @@ pub struct Shell {
     _tray: Task<()>,
     _auto_lock: AutoLock,
     _events: Task<()>,
-    _subscriptions: [Subscription; 3],
+    _subscriptions: [Subscription; 4],
 }
 
 /// How long nobody touched the computer.
@@ -145,6 +148,7 @@ impl Shell {
             undo_timer: None,
             notices,
             background,
+            placed: None,
             updates,
             asked: None,
             _asks: Self::wait_for_asks(asks, window, cx),
@@ -155,7 +159,8 @@ impl Shell {
             _subscriptions: [
                 cx.observe_window_appearance(window, |this, window, cx| this.restyle(window, cx)),
                 cx.on_focus_lost(window, Self::regain_focus),
-                cx.observe(&model, |this, _, cx| {
+                cx.observe_in(&model, window, |this, _, window, cx| {
+                    this.follow_unread(false, window, cx);
                     this.leave_composer(cx);
                     if this.model.read(cx).error.is_some() && this.error_timer.is_none() {
                         this.start_error_timer(cx);
@@ -166,6 +171,11 @@ impl Shell {
                         this.folders_open = false;
                     }
                     cx.notify();
+                }),
+                cx.observe_window_activation(window, |this, window, cx| {
+                    if window.is_window_active() {
+                        this.follow_unread(true, window, cx);
+                    }
                 }),
             ],
             model,
@@ -192,6 +202,7 @@ impl Shell {
     /// The window is about to close.
     fn leave(&mut self, cx: &mut Context<Self>) {
         self.keep_writing(cx);
+        self.save_place();
         self.notices.end();
         self.background.end();
     }

@@ -1,4 +1,4 @@
-//! Bold, italic, list and link. The marks stay visible in the text, and
+//! Bold, italic, list and link. The marks stay in the text, faint, and
 //! `barre_mime::to_html` turns them into formatting.
 
 use std::ops::Range;
@@ -10,6 +10,9 @@ use super::Composer;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::icon_button;
 
+/// Stands before an item of a list.
+pub(super) const BULLET: &str = "• ";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mark {
     Bold,
@@ -20,10 +23,10 @@ pub enum Mark {
 
 /// What replaces `range`, and what is selected afterwards.
 #[derive(Debug, PartialEq, Eq)]
-struct Change {
-    range: Range<usize>,
-    text: String,
-    select: Range<usize>,
+pub(super) struct Change {
+    pub range: Range<usize>,
+    pub text: String,
+    pub select: Range<usize>,
 }
 
 impl Composer {
@@ -100,6 +103,13 @@ fn around(mark: &str, text: &str, selected: Range<usize>) -> Option<Change> {
     })
 }
 
+/// A line without its list mark.
+fn bare(line: &str) -> &str {
+    line.strip_prefix(BULLET)
+        .or_else(|| line.strip_prefix("- "))
+        .unwrap_or(line)
+}
+
 /// Makes the selected lines items, or lines again if they all are.
 fn list(text: &str, selected: Range<usize>) -> Option<Change> {
     let start = text
@@ -109,12 +119,12 @@ fn list(text: &str, selected: Range<usize>) -> Option<Change> {
     let rest = text.get(selected.end..)?;
     let end = selected.end + rest.find('\n').unwrap_or(rest.len());
     let lines = text.get(start..end)?;
-    let is_list = lines.lines().count() > 0 && lines.lines().all(|line| line.starts_with("- "));
+    let is_list = lines.lines().count() > 0 && lines.lines().all(|line| bare(line) != line);
     let new: Vec<_> = lines
         .split('\n')
         .map(|line| match is_list {
-            true => line.strip_prefix("- ").unwrap_or(line).to_owned(),
-            false => format!("- {}", line.strip_prefix("- ").unwrap_or(line)),
+            true => bare(line).to_owned(),
+            false => format!("{BULLET}{}", bare(line)),
         })
         .collect();
     let new = new.join("\n");
@@ -213,9 +223,9 @@ mod tests {
 
     #[test]
     fn whole_lines_become_a_list() {
-        assert_eq!(after(Mark::List, "a\nb<\nc>c\nd"), "a\n<- b\n- cc>\nd");
+        assert_eq!(after(Mark::List, "a\nb<\nc>c\nd"), "a\n<• b\n• cc>\nd");
         assert_eq!(after(Mark::List, "<- b\n- c>"), "<b\nc>");
-        assert_eq!(after(Mark::List, "a<>b"), "- ab<>");
+        assert_eq!(after(Mark::List, "a<>b"), "• ab<>");
     }
 
     #[test]

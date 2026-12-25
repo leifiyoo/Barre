@@ -10,6 +10,10 @@ Someone at their desk clearing mail. First thing they see: what is unread.
 
 ## Main window
 
+The window opens with the size and place it had last, also maximized. If that
+screen is gone, it opens in the middle of the main one. The first time it is
+1280 by 800.
+
 The normal Windows title bar on top. Below it a gray window. The open mail is the
 only white sheet on it. The rail and the list lie on the window itself, without
 boxes and lines.
@@ -133,12 +137,16 @@ The subject is as large as in the finished mail. The message that is answered is
 not in the text field until "Show original message", but it is always sent. Only
 text that Barre put there itself is left out like this. The text of a designed mail
 is shown at once, because it can hold more than its picture does.
-A bell beside "Send" reminds after 1 day, 3 days or 1 week if nobody answers. The
-mail then shows at the top of the inbox with "No answer".
+
+What is marked looks like it while it is written: bold is bold, italic is italic, a
+link's text is underlined. The marks stay, faint. "- " at the start of a line turns
+into a bullet, Enter goes on with the list, and Enter on an empty item ends it.
+"Remind me" beside "Send" reminds after 1 day, 3 days or 1 week if nobody
+replies. The mail then shows at the top of the inbox with "No answer".
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
 "From" shows only with more than one address, and not in the card.
 
-The arrow beside "Send" offers times: in an hour, this evening, tomorrow or Monday
+"Send later" beside "Send" offers times: in an hour, this evening, tomorrow or Monday
 morning, or a day and time of the user's own. The mail waits in the Outbox. It can
 be changed or taken back there until it goes. It goes only while Barre runs and is
 unlocked, else at the next chance, and is dated when it goes.
@@ -222,7 +230,9 @@ snippet show only after "Add".
 
 Closing the window hides it, and the first time Windows says so, without a sound.
 An icon by the clock stays: a click opens Barre, a
-right click offers "Open Barre" and "Quit". New mail is told as before. With the
+right click offers "Open Barre" and "Quit". New mail is told as before. While an
+inbox has unread mail, this icon and the button in the taskbar carry a blue dot.
+A locked Barre shows none. With the
 app lock on, closing also locks, and a locked Barre gets no mail. "Start with
 Windows" starts it without a window.
 
