@@ -3,17 +3,29 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
-    StatefulInteractiveElement, Styled, div, point, px, relative,
+    AnyElement, AppContext, Context, Entity, FontWeight, InteractiveElement, IntoElement,
+    ParentElement, Role, StatefulInteractiveElement, Styled, Subscription, Window, div, point, px,
+    relative,
 };
 use gpui_base::SelectableText;
+use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::{Sizable, h_flex, v_flex};
 
 use super::ReaderPane;
-use crate::model::Summary;
+use crate::model::{Said, Summary};
 use crate::motion;
-use crate::theme::{ActiveLook, IconName};
-use crate::ui::{glass_button, icon_button, plain_button, pressable};
+use crate::theme::{ActiveLook, IconName, concentric};
+use crate::ui::{glass_button, icon_button, plain_button, pressable, shine};
+
+/// The corners of the card.
+const ROUND: f32 = 20.0;
+/// Between the card and the field in it.
+const EDGE: f32 = 8.0;
+
+pub(super) struct Field {
+    input: Entity<InputState>,
+    _enter: Subscription,
+}
 
 impl ReaderPane {
     /// `None` once there is a summary: its card takes over.
@@ -25,59 +37,48 @@ impl ReaderPane {
         }
         let button = glass_button("summarize", "Summarize", cx)
             .debug_selector(|| "summarize".into())
-            .on_click(cx.listener(|this, _, _, cx| this.summarize(cx)));
+            .on_click(cx.listener(|this, _, window, cx| this.summarize(window, cx)));
         Some(pressable("summarize-press", button).into_any_element())
     }
 
-    fn summarize(&mut self, cx: &mut Context<Self>) {
+    fn summarize(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // The card stands above the text.
         self.scroll.set_offset(point(px(0.0), px(0.0)));
+        let input = cx.new(|cx| InputState::new(window, cx).placeholder("Ask about this mail"));
+        self.question = Some(Field {
+            _enter: cx.subscribe_in(&input, window, |this, _, event, window, cx| {
+                match event {
+                    InputEvent::PressEnter { .. } => this.ask_more(window, cx),
+                    // The button wakes up.
+                    InputEvent::Change => cx.notify(),
+                    _ => {}
+                }
+            }),
+            input,
+        });
         self.model.update(cx, |model, cx| {
             model.summarize();
             cx.notify();
         });
     }
 
+    fn ask_more(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(Field { input, .. }) = &self.question else {
+            return;
+        };
+        let words = input.read(cx).value().to_string();
+        let asked = self.model.update(cx, |model, cx| {
+            cx.notify();
+            model.ask_more(&words)
+        });
+        if asked {
+            input.update(cx, |input, cx| input.set_value("", window, cx));
+        }
+    }
+
     pub(super) fn summary(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let look = *cx.look();
         let summary = self.model.read(cx).summary.clone()?;
-        let (state, content) = match summary {
-            Summary::Coming => (
-                "summary-coming",
-                div()
-                    .text_color(look.ink_secondary)
-                    .child("Reading the mail")
-                    .into_any_element(),
-            ),
-            // As plain text. A link in it would be one that nobody checked.
-            Summary::Here(text) => (
-                "summary-here",
-                SelectableText::new("summary-text", text)
-                    .document_order(0)
-                    .into_any_element(),
-            ),
-            Summary::Failed(reason) => (
-                "summary-failed",
-                h_flex()
-                    .w_full()
-                    .flex_wrap()
-                    .gap_2()
-                    .justify_between()
-                    .child(
-                        div()
-                            .id("summary-error")
-                            .role(Role::Alert)
-                            .aria_label(reason.clone())
-                            .text_color(look.negative)
-                            .child(reason),
-                    )
-                    .child(
-                        plain_button("summary-again", "Try again")
-                            .on_click(cx.listener(|this, _, _, cx| this.summarize(cx))),
-                    )
-                    .into_any_element(),
-            ),
-        };
         let close = icon_button("close-summary", IconName::Close, "Close the summary")
             .small()
             .text_color(look.ink_secondary)
@@ -87,69 +88,143 @@ impl ReaderPane {
                     cx.notify();
                 });
             }));
+        let here = matches!(summary.said, Said::Here(_));
+        let field = here.then(|| self.question_field(&summary, cx)).flatten();
+        let first = self.said(0, &summary.said, cx);
+        let mut more = Vec::new();
+        for (place, (asked, said)) in summary.more.iter().enumerate() {
+            let asked = div()
+                .text_size(look.text())
+                .text_color(look.ink_secondary)
+                .child(asked.clone());
+            let answer = self.said(place + 1, said, cx);
+            more.push(v_flex().w_full().pt_3().gap_1().child(asked).child(answer));
+        }
         let card = v_flex()
             .debug_selector(|| "summary".into())
             .w_full()
-            .pl_4()
-            .pr_2()
-            .pt_2()
-            .pb_4()
-            .gap_1()
-            .rounded(px(16.0))
+            .p(px(EDGE))
+            .gap_3()
+            .rounded(px(ROUND))
             .bg(look.frame)
             .child(
-                h_flex()
+                v_flex()
                     .w_full()
-                    .justify_between()
-                    .text_size(look.text())
-                    .child(div().font_weight(FontWeight::SEMIBOLD).child("Summary"))
-                    .child(close),
+                    .pl_2()
+                    .gap_1()
+                    .when(field.is_none(), |words| words.pb_2())
+                    .child(
+                        h_flex()
+                            .w_full()
+                            .justify_between()
+                            .text_size(look.text())
+                            .child(div().font_weight(FontWeight::SEMIBOLD).child("Summary"))
+                            .child(close),
+                    )
+                    .child(first)
+                    .children(more),
             )
-            .child(motion::swap(
-                div()
-                    .w_full()
-                    .pr_2()
-                    .text_size(look.text_body())
-                    .line_height(relative(1.55))
-                    .map(|text| text.child(content)),
-                state,
-            ));
+            .children(field);
         let shown = ("summary", self.shown.map_or(0, |id| id.0 as u64));
         Some(motion::open(card, shown).into_any_element())
     }
+
+    /// One answer. The summary itself has the place 0.
+    fn said(&self, place: usize, said: &Said, cx: &mut Context<Self>) -> AnyElement {
+        let look = *cx.look();
+        let (state, content) = match said {
+            Said::Coming => {
+                let words = match place {
+                    0 => "Reading the mail",
+                    _ => "Looking for the answer",
+                };
+                ("said-coming", shine("shine", words, cx).into_any_element())
+            }
+            // As plain text. A link in it would be one that nobody checked.
+            Said::Here(text) => (
+                "said-here",
+                SelectableText::new(("said-text", place), with_dots(text))
+                    .document_order(0)
+                    .into_any_element(),
+            ),
+            Said::Failed(reason) => {
+                let again = plain_button(("said-again", place), "Try again").on_click(cx.listener(
+                    move |this, _, window, cx| match place {
+                        0 => this.summarize(window, cx),
+                        _ => this.model.update(cx, |model, cx| {
+                            model.ask_again();
+                            cx.notify();
+                        }),
+                    },
+                ));
+                let words = div()
+                    .id(("summary-error", place))
+                    .role(Role::Alert)
+                    .aria_label(reason.clone())
+                    .text_color(look.negative)
+                    .child(reason.clone());
+                let row = h_flex().w_full().flex_wrap().gap_2().justify_between();
+                (
+                    "said-failed",
+                    row.child(words).child(again).into_any_element(),
+                )
+            }
+        };
+        motion::arrive(
+            div()
+                .w_full()
+                .pr_2()
+                .text_size(look.text_body())
+                .line_height(relative(1.55))
+                .child(content),
+            (state, place),
+        )
+        .into_any_element()
+    }
+
+    fn question_field(&self, summary: &Summary, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let look = *cx.look();
+        let Field { input, .. } = self.question.as_ref()?;
+        let empty = input.read(cx).value().trim().is_empty();
+        let send = icon_button("ask-more", IconName::Sent, "Ask")
+            .debug_selector(|| "ask-more".into())
+            .small()
+            .text_color(match empty || summary.waits() {
+                true => look.ink_secondary,
+                false => look.ink,
+            })
+            .on_click(cx.listener(|this, _, window, cx| this.ask_more(window, cx)));
+        let field = h_flex()
+            .w_full()
+            .h(look.size(40.0))
+            .pl_2()
+            .pr_1()
+            .gap_1()
+            .rounded(concentric(ROUND, EDGE))
+            // Lighter than the card, like the sheet around it.
+            .bg(look.canvas)
+            .child(
+                div()
+                    .debug_selector(|| "question".into())
+                    .flex_1()
+                    .min_w_0()
+                    .child(
+                        Input::new(input)
+                            .appearance(false)
+                            .aria_label("Ask about this mail")
+                            .px_0(),
+                    ),
+            )
+            .child(send);
+        Some(motion::swap(field, "question-field").into_any_element())
+    }
 }
 
-#[cfg(test)]
-mod tests {
-    use barre_core::protocol::Command;
-    use gpui::TestAppContext;
-
-    use crate::demo::DemoState;
-    use crate::model::Summary;
-    use crate::reader::tests::{change, click, open_row};
-    use crate::shell::tests::open;
-
-    #[gpui::test]
-    fn a_summary_belongs_to_one_message(cx: &mut TestAppContext) {
-        let (shell, cx) = open(DemoState::Normal, cx);
-        open_row(&shell, cx, |row| row.subject == "Train tickets");
-        let model = shell.read_with(cx, |shell, _| shell.model().clone());
-        assert!(cx.debug_bounds("summary").is_none());
-        click("summarize", cx);
-        assert!(cx.debug_bounds("summary").is_some());
-        assert!(cx.debug_bounds("summarize").is_none());
-        let here = model.read_with(cx, |model, _| model.summary.clone());
-        assert!(matches!(here, Some(Summary::Here(_))), "{here:?}");
-        open_row(&shell, cx, |row| row.subject != "Train tickets");
-        assert!(cx.debug_bounds("summary").is_none());
-    }
-
-    #[gpui::test]
-    fn without_an_ai_there_is_no_button(cx: &mut TestAppContext) {
-        let (shell, cx) = open(DemoState::Normal, cx);
-        open_row(&shell, cx, |_| true);
-        assert!(cx.debug_bounds("summarize").is_some());
-        change(&shell, cx, |model| model.send(Command::DisconnectAi));
-        assert!(cx.debug_bounds("summarize").is_none());
-    }
+/// The AI starts what is to do with a dash.
+fn with_dots(text: &str) -> String {
+    let lines = text.lines().map(|line| match line.strip_prefix("- ") {
+        Some(rest) => format!("\u{2022} {rest}"),
+        None => line.to_owned(),
+    });
+    lines.collect::<Vec<_>>().join("\n")
 }

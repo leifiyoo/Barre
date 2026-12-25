@@ -125,6 +125,17 @@ pub enum Question {
         subject: String,
         text: String,
     },
+    /// Something else about a mail that has a summary.
+    More {
+        id: MessageId,
+        from: String,
+        subject: String,
+        text: String,
+        summary: String,
+        /// What was asked before, with the answers.
+        before: Vec<(String, String)>,
+        question: String,
+    },
     Text {
         /// The number of the question.
         ticket: Ticket,
@@ -141,6 +152,7 @@ pub enum Question {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Asked {
     Summary(MessageId),
+    More(MessageId),
     Text(Ticket),
 }
 
@@ -148,6 +160,7 @@ impl Question {
     pub const fn asked(&self) -> Asked {
         match self {
             Self::Summary { id, .. } => Asked::Summary(*id),
+            Self::More { id, .. } => Asked::More(*id),
             Self::Text { ticket, .. } => Asked::Text(*ticket),
         }
     }

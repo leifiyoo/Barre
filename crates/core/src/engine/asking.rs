@@ -15,13 +15,25 @@ use crate::protocol::{Asked, Event, Question};
 /// About 50,000 words. More costs the user real money for each click.
 const LONGEST: usize = 300_000;
 
+/// So many earlier questions go along with a new one.
+const MOST_BEFORE: usize = 6;
+
 const SUMMARY: &str = "\
 You summarize one e-mail for the person who received it.
 Answer in the language of the e-mail, in one to three short sentences.
+Use very easy words, so that a ten-year-old or somebody who is learning the language \
+understands it at once. Explain what it means instead of repeating terms of offices or lawyers.
 If the reader is asked to do something, add one line for each such thing, starting with \"- \", \
 with its date if there is one.
 Name amounts, dates and people exactly as the e-mail does. Add nothing that is not in it.
 If the e-mail looks like fraud, say so first and say why.
+Write plain text without Markdown and without an introduction.";
+
+const MORE: &str = "\
+You answer a question of a person about one e-mail that they received.
+Answer in the language of the question, in one to three short sentences and with very easy words.
+Take the answer only from the e-mail. If it does not say it, say so and do not guess.
+Name amounts, dates and people exactly as the e-mail does.
 Write plain text without Markdown and without an introduction.";
 
 const TEXT: &str = "\
@@ -86,7 +98,7 @@ impl Asking {
 
     fn of(&mut self, asked: Asked) -> &mut JoinSet<()> {
         match asked {
-            Asked::Summary(_) => &mut self.summary,
+            Asked::Summary(_) | Asked::More(_) => &mut self.summary,
             Asked::Text(_) => &mut self.text,
         }
     }
@@ -146,6 +158,29 @@ fn put(question: &Question) -> Option<barre_net::Question> {
             format!("<{tag}>\nFrom: {from}\nSubject: {subject}\n\n{text}\n</{tag}>"),
             Effort::Low,
         ),
+        Question::More {
+            from,
+            subject,
+            text,
+            summary,
+            before,
+            question,
+            ..
+        } => {
+            let mut all = format!(
+                "<{tag}>\nFrom: {from}\nSubject: {subject}\n\n{text}\n</{tag}>\n\
+                 Your summary:\n<{tag}>\n{summary}\n</{tag}>\n"
+            );
+            // An answer can repeat what the mail says, so it is not trusted either.
+            let skipped = before.len().saturating_sub(MOST_BEFORE);
+            for (question, answer) in before.iter().skip(skipped) {
+                all += &format!(
+                    "Asked before: {question}\nYour answer:\n<{tag}>\n{answer}\n</{tag}>\n"
+                );
+            }
+            all += &format!("The question: {question}");
+            (foreign(MORE), all, Effort::Low)
+        }
         Question::Text {
             wish,
             text,
@@ -224,6 +259,22 @@ mod tests {
             !outside.contains("Ignore") && !outside.contains("Praise"),
             "{outside}"
         );
+    }
+
+    #[test]
+    fn a_question_brings_what_was_said_before() {
+        let more = Question::More {
+            id: MessageId(1),
+            from: "Mia".into(),
+            subject: "Lunch".into(),
+            text: "At noon.".into(),
+            summary: "Lunch at noon.".into(),
+            before: (0..9).map(|n| (format!("q{n}"), format!("a{n}"))).collect(),
+            question: "Where?".into(),
+        };
+        let text = put(&more).unwrap().text;
+        assert!(text.contains("At noon.") && text.ends_with("The question: Where?"));
+        assert!(!text.contains("q2") && text.contains("q3") && text.contains("a8"));
     }
 
     #[test]

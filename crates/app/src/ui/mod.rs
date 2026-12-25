@@ -11,6 +11,7 @@ mod lens;
 pub mod moving;
 mod scene;
 mod segments;
+mod shine;
 mod switch;
 
 pub use avatar::{Faces, avatar};
@@ -24,4 +25,5 @@ pub use host::short_host;
 pub use keyboard::by_keyboard;
 pub use scene::{Scene, scene};
 pub use segments::segments;
+pub use shine::shine;
 pub use switch::switch;

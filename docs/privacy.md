@@ -18,7 +18,8 @@ passwords, no usage data.
   or opened a mail. You can turn this off under Privacy.
 - AI is off until you connect one under "AI" in the settings. Then nothing is sent
   until you click. "Summarize" sends the text of that mail, its subject and the name of
-  the sender to the AI you connected. "Write with AI" sends what you ask for, your text
+  the sender to the AI you connected. A question about the mail sends the same again, with
+  the question and the answers so far. "Write with AI" sends what you ask for, your text
   and the mail you answer.
   - With Ollama all of this stays on your computer.
   - ChatGPT and OpenAI are told not to store the answer. OpenRouter is told to use only

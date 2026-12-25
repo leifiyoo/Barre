@@ -22,6 +22,8 @@ mod reply;
 mod spans;
 mod summary;
 #[cfg(test)]
+mod summary_tests;
+#[cfg(test)]
 pub(crate) mod tests;
 
 use barre_core::protocol::{Flag, MessageId, PageSize};
@@ -64,6 +66,8 @@ pub struct ReaderPane {
     saving: Option<Task<()>>,
     /// The link or file under the pointer.
     pointed: Pointed,
+    /// Where the user asks about the summary.
+    question: Option<summary::Field>,
     /// The answer is being written below the message.
     pub answering: bool,
     _model: Subscription,
@@ -85,6 +89,7 @@ impl ReaderPane {
             mark_read: None,
             saving: None,
             pointed: Pointed::default(),
+            question: None,
             answering: false,
         }
     }
@@ -95,8 +100,9 @@ impl ReaderPane {
         if model.opened.is_none() {
             self.shown = None;
             self.mark_read = None;
-            // Both hold parts of the mail.
+            // They hold parts of the mail.
             self.page_text = None;
+            self.question = None;
             self.pointed.point(None);
             return;
         }
@@ -107,6 +113,7 @@ impl ReaderPane {
         self.scroll = ScrollHandle::new();
         self.all_older = false;
         self.page_text = None;
+        self.question = None;
         self.pointed.point(None);
         let unread = model
             .open

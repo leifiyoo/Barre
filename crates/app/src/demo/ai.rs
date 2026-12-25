@@ -57,11 +57,33 @@ pub fn answer(question: &Question) -> String {
             .iter()
             .find(|(words, _)| text.contains(words))
             .map_or_else(|| beginning(text), |(_, summary)| (*summary).into()),
+        Question::More { text, question, .. } => about(text, question),
         Question::Text { wish, text, .. } => match text.trim() {
             "" => format!("Hi,\n\n{}", wish.trim()),
             text => format!("Hi,\n\n{}\n\n{text}", wish.trim()),
         },
     }
+}
+
+/// The sentence that has the most words of the question.
+fn about(text: &str, question: &str) -> String {
+    let question = question.to_lowercase();
+    let asked: Vec<_> = question
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| word.chars().count() > 3)
+        .collect();
+    let hits = |sentence: &str| {
+        let sentence = sentence.to_lowercase();
+        asked
+            .iter()
+            .filter(|word| sentence.contains(**word))
+            .count()
+    };
+    text.split_inclusive(['.', '?', '\n'])
+        .map(str::trim)
+        .filter(|sentence| hits(sentence) > 0)
+        .max_by_key(|sentence| hits(sentence))
+        .map_or_else(|| "The mail does not say that.".into(), str::to_owned)
 }
 
 /// The first two sentences.

@@ -46,7 +46,10 @@ boxes and lines.
   date, then the subject. Unread is a dot below the date and dark text. No
   preview beside an open mail. Compact is one line without the picture.
 - With an AI connected, "Summarize" is above the mail. The summary is a card between
-  the sender and the text, with a button to close it.
+  the sender and the text, with a button to close it. While it is made, a light wanders
+  over the words "Reading the mail". It is written in very easy words, in the language of
+  the mail. A field at the foot of the card asks more about the mail, and the answers
+  follow below each other. The card has corners of 20, because the field has 12.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
   reply. Everything else is in the menu, also reply all and forward. A flag shows there only if it is set.
 - A newsletter is drawn the way its sender made it, on a light card. Its

@@ -22,7 +22,7 @@ mod forget;
 mod reading;
 mod servers;
 
-pub use ai::{AiWay, Connecting, Summary};
+pub use ai::{AiWay, Connecting, Said, Summary};
 pub use reading::{Design, Document, Sheet};
 pub use servers::Servers;
 

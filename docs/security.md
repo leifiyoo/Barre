@@ -41,7 +41,7 @@ Barre connects only to:
   or once a week if it has no logo. It learns the IP address and that some mail app
   asks, not which mail or address. It may name an icon on another server.
 - the AI that the user connected: to connect it, and for a click on "Summarize" or
-  "Write with AI". One of `api.anthropic.com`, `api.openai.com` with
+  "Write with AI" or a question about a summary. One of `api.anthropic.com`, `api.openai.com` with
   `auth.openai.com` for the sign-in, `openrouter.ai`,
   `generativelanguage.googleapis.com`, or Ollama at `127.0.0.1:11434`. Only this last
   one is without encryption, and it does not leave the computer.

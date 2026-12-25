@@ -273,7 +273,18 @@ impl World {
             }
             Command::Ask(question) => {
                 let asked = question.asked();
-                self.emit(Event::Answer(asked, Ok(super::ai::answer(&question))));
+                let answer = Event::Answer(asked, Ok(super::ai::answer(&question)));
+                if cfg!(test) {
+                    self.emit(answer);
+                    return;
+                }
+                let events = self.events.clone();
+                // As long as a real one takes, so that the wait can be seen.
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(2400));
+                    // Fails only when the window is gone.
+                    let _ = events.try_send(answer);
+                });
             }
             Command::StopAsking(_) => {}
         }

@@ -4,12 +4,35 @@ use barre_core::protocol::{AiLogin, Asked, Command, Question};
 
 use super::Model;
 
-/// About the open message, so there is one at most.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Summary {
+pub enum Said {
     Coming,
     Here(String),
     Failed(String),
+}
+
+impl From<Result<String, String>> for Said {
+    fn from(answer: Result<String, String>) -> Self {
+        match answer {
+            Ok(text) => Self::Here(text),
+            Err(reason) => Self::Failed(reason),
+        }
+    }
+}
+
+/// About the open message, so there is one at most.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Summary {
+    pub said: Said,
+    /// What the user asked after it.
+    pub more: Vec<(String, Said)>,
+}
+
+impl Summary {
+    pub fn waits(&self) -> bool {
+        let last = self.more.last().map_or(&self.said, |(_, said)| said);
+        *last == Said::Coming
+    }
 }
 
 /// One of the ways to an AI, as the settings list them.
@@ -61,11 +84,59 @@ impl Model {
             subject: message.headers.subject.clone(),
             text: message.text.clone(),
         }));
-        self.summary = Some(Summary::Coming);
+        self.summary = Some(Summary {
+            said: Said::Coming,
+            more: Vec::new(),
+        });
+    }
+
+    /// Asks something else about the open message. False if there is nothing to
+    /// ask, or an answer is still on its way.
+    pub fn ask_more(&mut self, question: &str) -> bool {
+        let question = question.trim();
+        let (Some(id), Some(opened), Some(summary)) = (self.open, &self.opened, &mut self.summary)
+        else {
+            return false;
+        };
+        let Said::Here(said) = &summary.said else {
+            return false;
+        };
+        if question.is_empty() || summary.waits() {
+            return false;
+        }
+        let message = &opened.message;
+        let from = message.headers.from.first();
+        let before = summary.more.iter().filter_map(|(question, said)| {
+            let Said::Here(answer) = said else {
+                return None;
+            };
+            Some((question.clone(), answer.clone()))
+        });
+        let asked = Question::More {
+            id,
+            from: from.and_then(|from| from.name.clone()).unwrap_or_default(),
+            subject: message.headers.subject.clone(),
+            text: message.text.clone(),
+            summary: said.clone(),
+            before: before.collect(),
+            question: question.to_owned(),
+        };
+        summary.more.push((question.to_owned(), Said::Coming));
+        self.send(Command::Ask(asked));
+        true
+    }
+
+    /// Asks the last question once more if it failed.
+    pub fn ask_again(&mut self) {
+        let more = self.summary.as_mut().map(|summary| &mut summary.more);
+        let failed = more.and_then(|more| more.pop_if(|(_, said)| matches!(said, Said::Failed(_))));
+        if let Some((question, _)) = failed {
+            self.ask_more(&question);
+        }
     }
 
     pub fn close_summary(&mut self) {
-        let waits = self.summary.take() == Some(Summary::Coming);
+        let waits = self.summary.take().is_some_and(|summary| summary.waits());
         if let (true, Some(id)) = (waits, self.open) {
             self.send(Command::StopAsking(Asked::Summary(id)));
         }
@@ -74,11 +145,15 @@ impl Model {
     pub(super) fn answered(&mut self, asked: Asked, answer: Result<String, String>) {
         // The composer takes its own. Without a summary on screen, the user
         // closed it already.
-        if self.open.map(Asked::Summary) == Some(asked) && self.summary.is_some() {
-            self.summary = Some(match answer {
-                Ok(text) => Summary::Here(text),
-                Err(reason) => Summary::Failed(reason),
-            });
+        let (Some(id), Some(summary)) = (self.open, &mut self.summary) else {
+            return;
+        };
+        if asked == Asked::Summary(id) {
+            summary.said = answer.into();
+        } else if asked == Asked::More(id)
+            && let Some((_, said)) = summary.more.last_mut()
+        {
+            *said = answer.into();
         }
     }
 
