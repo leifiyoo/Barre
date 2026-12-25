@@ -132,12 +132,16 @@ The subject is as large as in the finished mail. The message that is answered is
 not in the text field until "Show original message", but it is always sent. Only
 text that Barre put there itself is left out like this. The text of a designed mail
 is shown at once, because it can hold more than its picture does.
-A bell beside "Send" reminds after 1 day, 3 days or 1 week if nobody answers. The
-mail then shows at the top of the inbox with "No answer".
+
+What is marked looks like it while it is written: bold is bold, italic is italic, a
+link's text is underlined. The marks stay, faint. "- " at the start of a line turns
+into a bullet, Enter goes on with the list, and Enter on an empty item ends it.
+"Remind me" beside "Send" reminds after 1 day, 3 days or 1 week if nobody
+replies. The mail then shows at the top of the inbox with "No answer".
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
 "From" shows only with more than one address, and not in the card.
 
-The arrow beside "Send" offers times: in an hour, this evening, tomorrow or Monday
+"Send later" beside "Send" offers times: in an hour, this evening, tomorrow or Monday
 morning, or a day and time of the user's own. The mail waits in the Outbox. It can
 be changed or taken back there until it goes. It goes only while Barre runs and is
 unlocked, else at the next chance, and is dated when it goes.
