@@ -260,7 +260,7 @@ snippet show only after "Add".
 
 | Section | Rows (default) |
 | --- | --- |
-| Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
+| Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature (text with marks, or HTML code) with a logo (PNG, JPEG or GIF up to 200 KB), remove |
 | General | theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links. Senders: blocked and trusted in one list, each with a button to remove it. Filters: "If a new mail has" sender, recipient, subject, "Then" move to inbox, archive, trash or a folder, mark as read, pin. Snippets: ";name" and its text. Both forms unfold |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once, and the rest happens unseen. It comes back, with a short error, only if the sender could not be told. A mail that unsubscribes leaves without the time to undo. Spam is left out |

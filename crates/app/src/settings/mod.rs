@@ -5,6 +5,7 @@ mod accounts;
 mod ai;
 mod filters;
 mod lists;
+mod logo;
 mod mail_app;
 mod newsletters;
 mod page;
