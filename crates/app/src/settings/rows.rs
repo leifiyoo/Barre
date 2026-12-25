@@ -86,11 +86,7 @@ pub const APPEARANCE: &[Row] = &[
         "Reduced" => MotionChoice::Reduced,
         "Full" => MotionChoice::Full,
     ]),
-    switch!(
-        "Glass",
-        glass,
-        "The desktop shines softly through the sidebar."
-    ),
+    switch!("Glass", glass),
 ];
 
 pub const MAIL: &[Row] = &[
@@ -110,11 +106,7 @@ pub const MAIL: &[Row] = &[
 ];
 
 pub const NOTIFICATIONS: &[Row] = &[
-    switch!(
-        "Show sender and subject",
-        show_content,
-        "Anyone who sees your screen can read them."
-    ),
+    switch!("Show sender and subject", show_content),
     switch!("Sound", sound),
 ];
 
@@ -124,16 +116,12 @@ pub const PRIVACY: &[Row] = &[
         "Always load" => RemoteImages::Always,
         "Never load" => RemoteImages::Never,
     ]),
-    pick!("Logos of companies", sender_pictures, "Come from the site of a checked sender, which sees your IP address.", [
+    pick!("Logos of companies", sender_pictures, [
         "Well-known" => SenderPictures::WellKnown,
         "All" => SenderPictures::All,
         "Never" => SenderPictures::Never,
     ]),
-    switch!(
-        "Remove tracking from links",
-        strip_tracking,
-        "Takes out the parts of a link that only follow you."
-    ),
+    switch!("Remove tracking from links", strip_tracking),
     pick!("Ask before opening links", confirm_links, [
         "Always" => ConfirmLinks::Always,
         "If suspicious" => ConfirmLinks::Suspicious,
@@ -149,11 +137,7 @@ pub const SECURITY: &[Row] = &[
         "15 minutes" => LockAfter::FifteenMinutes,
         "1 hour" => LockAfter::OneHour,
     ]),
-    switch!(
-        "Hide from screen capture",
-        hide_from_capture,
-        "Screenshots and shared screens do not show Barre."
-    ),
+    switch!("Hide from screen capture", hide_from_capture),
 ];
 
 pub const ABOUT: &[Row] = &[Row {
