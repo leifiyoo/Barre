@@ -43,6 +43,11 @@ boxes and lines.
 - All other folders open from the title of the list. With several accounts each one is
   a line that unfolds, one at a time.
   `Ctrl B` does the same.
+- Mails are dragged from the list onto a folder, all marked ones together. While they
+  are carried, the folders open, an account unfolds under the pointer, and "Archive" and
+  "Trash" in the sidebar take them too. The folder under the pointer is tinted, and those
+  that cannot take them are faded. `Esc` puts them back. "Undo" works as after "Archive".
+  Dragging never deletes for good.
 - Flagging pins: in inboxes and folders, flagged mail stays above all other, newest
   first. The flag is the one of the server, so other mail apps see it too.
 - "New folder" is the last line of the folders of an account. A right click renames or
