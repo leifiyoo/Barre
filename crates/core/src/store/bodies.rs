@@ -72,7 +72,8 @@ impl Store {
                 AND (f.role IS NULL OR f.role NOT IN ('\"Trash\"', '\"Spam\"'))
                 AND NOT EXISTS (SELECT 1 FROM body WHERE message = p.message)
             GROUP BY p.message
-            ORDER BY m.tries, f.role IS NOT '\"Inbox\"', p.date DESC LIMIT ?4"
+            ORDER BY m.tries, f.role IS NOT '\"Inbox\"', f.role IS NOT '\"Sent\"',
+                p.date DESC LIMIT ?4"
         ))?;
         let edges = params![account.0, since, largest, limit];
         let all = all.query_map(edges, |row| Ok(MessageId(row.get(0)?)))?;

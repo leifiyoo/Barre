@@ -148,10 +148,26 @@ async fn the_first_sync_shows_the_newest_first() {
     steps.dedup();
     assert_eq!(steps, [0, 200, 400, 450]);
     let log = setup.fake.lock().log.clone();
+    let headers = log.iter().filter(|line| line.starts_with("headers"));
     assert_eq!(
-        log[2..5],
+        headers.collect::<Vec<_>>(),
         ["headers 251..450", "headers 51..250", "headers 1..50"]
     );
+}
+
+#[tokio::test]
+async fn sent_mail_does_not_wait_for_the_old_mail_of_the_inbox() {
+    let setup = Setup::new();
+    for n in 1..=450 {
+        setup.fake.deliver("INBOX", raw(n));
+    }
+    setup.fake.deliver("Sent", raw(451));
+    setup.mailbox().sync_all(&nothing).await.unwrap();
+    let log = setup.fake.lock().log.clone();
+    let at = |start: &str| log.iter().position(|line| line.starts_with(start));
+    assert!(at("select Sent") < at("headers 51..250"), "{log:?}");
+    // Nothing is read twice.
+    assert_eq!(setup.reader.asked.load(Ordering::Relaxed), 451);
 }
 
 #[tokio::test]
@@ -231,14 +247,16 @@ async fn condstore_asks_only_for_changes() {
     }
     let mut mailbox = setup.mailbox();
     mailbox.sync_all(&nothing).await.unwrap();
+    let asked = |start| setup.fake.asked(start);
+    let (flags, uids) = (asked("flags"), asked("uids"));
     mailbox.sync_all(&nothing).await.unwrap();
-    assert_eq!(setup.fake.asked("flags"), 0);
+    assert_eq!(asked("flags"), flags);
     setup.fake.flag("INBOX", 1, Flags::default());
     mailbox.sync_all(&nothing).await.unwrap();
     assert_eq!(setup.fake.asked("flags 1:* since Some(5)"), 1);
     assert_eq!(setup.fake.asked("headers"), 1);
-    // Once for each folder.
-    assert_eq!(setup.fake.asked("uids"), 6);
+    // Only the first time.
+    assert_eq!(setup.fake.asked("uids"), uids);
 }
 
 #[tokio::test]

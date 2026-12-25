@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use barre_net::{MailSession, NetError, UidRange};
+use barre_net::{FolderState, MailSession, NetError, UidRange};
 
 use super::{Mailbox, Progress, SyncError};
 use crate::protocol::Role;
@@ -16,26 +16,8 @@ impl<S: MailSession> Mailbox<S> {
         place: &FolderPlace,
         progress: Progress<'_>,
     ) -> Result<(), SyncError> {
-        let now = self.select(&place.path).await?;
         let folder = place.id;
-        let (before, here) = self
-            .vault
-            .run(move |vault| {
-                let store = vault.store();
-                let mut before = store.sync_state(folder)?;
-                if before.uid_validity != now.uid_validity {
-                    store.clear_folder(folder)?;
-                    // Saved right away. If the connection drops, the next try
-                    // goes on where this one stopped.
-                    before = SyncState {
-                        uid_validity: now.uid_validity,
-                        ..SyncState::default()
-                    };
-                    store.set_sync_state(folder, before)?;
-                }
-                Ok((before, store.uids(folder)?))
-            })
-            .await?;
+        let (now, before, here) = self.look_at(place).await?;
         let mut changed = false;
         if !here.is_empty() {
             changed |= self.sync_flags(place, before, now, &here).await?;
@@ -82,6 +64,63 @@ impl<S: MailSession> Mailbox<S> {
             self.background.start_over();
             progress();
         }
+        Ok(())
+    }
+
+    /// Opens a folder, and forgets what is here if the server numbered it anew.
+    async fn look_at(
+        &mut self,
+        place: &FolderPlace,
+    ) -> Result<(FolderState, SyncState, Vec<u32>), SyncError> {
+        let now = self.select(&place.path).await?;
+        let folder = place.id;
+        self.vault
+            .run(move |vault| {
+                let store = vault.store();
+                let mut before = store.sync_state(folder)?;
+                if before.uid_validity != now.uid_validity {
+                    store.clear_folder(folder)?;
+                    // Saved right away. If the connection drops, the next try
+                    // goes on where this one stopped.
+                    before = SyncState {
+                        uid_validity: now.uid_validity,
+                        ..SyncState::default()
+                    };
+                    store.set_sync_state(folder, before)?;
+                }
+                Ok((now, before, store.uids(folder)?))
+            })
+            .await
+    }
+
+    /// The newest messages of a folder that was never read whole, so that it
+    /// has something to show while the older mail of other folders still comes.
+    pub(super) async fn first_look(
+        &mut self,
+        place: &FolderPlace,
+        progress: Progress<'_>,
+    ) -> Result<(), SyncError> {
+        let folder = place.id;
+        let known = self
+            .vault
+            .run(move |vault| Ok(vault.store().sync_state(folder)?))
+            .await?;
+        if known.uid_next > 0 {
+            return Ok(());
+        }
+        let (_, _, here) = self.look_at(place).await?;
+        let mut newest = self.session.uids().await?;
+        newest.sort_unstable();
+        newest.drain(..newest.len().saturating_sub(BATCH));
+        newest.retain(|uid| !here.contains(uid));
+        if newest.is_empty() {
+            return Ok(());
+        }
+        let news = self.session.headers(UidRange::List(newest)).await?;
+        let mut changed = false;
+        self.store_headers(place, news, &mut changed).await?;
+        self.found.any = true;
+        progress();
         Ok(())
     }
 

@@ -195,6 +195,15 @@ impl<S: MailSession> Mailbox<S> {
             .iter()
             .find(|place| place.role == Some(Role::Inbox))
             .cloned();
+        // What the user switches to has its newest mail before all the older mail
+        // of the folders before it.
+        for place in places.iter().filter(|place| is_often_opened(place.role)) {
+            self.serve_jobs(progress).await?;
+            match self.first_look(place, progress).await {
+                Ok(()) | Err(SyncError::Net(NetError::Refused(_))) => {}
+                Err(error) => return Err(error),
+            }
+        }
         for place in places {
             self.serve_jobs(progress).await?;
             // The user asked while the other folders were compared.
@@ -295,6 +304,13 @@ impl<S: MailSession> Mailbox<S> {
         self.open = Some(path.to_owned());
         Ok(state)
     }
+}
+
+fn is_often_opened(role: Option<Role>) -> bool {
+    matches!(
+        role,
+        Some(Role::Inbox | Role::Sent | Role::Drafts | Role::Archive)
+    )
 }
 
 /// The inbox is what the user waits for. The sent folder tells who is known.
