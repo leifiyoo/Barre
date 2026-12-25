@@ -3,9 +3,9 @@ use secrecy::SecretString;
 use super::connect::Connect;
 use super::run::Core;
 use crate::lock::{self, Cost};
-use crate::protocol::{AccountId, Command, Event, Role, SenderPictures, Settings};
+use crate::protocol::{Command, Event, Role, SenderPictures, Settings};
 use crate::store::{StoreError, Target};
-use crate::sync::{Job, SyncError, Vault};
+use crate::sync::{SyncError, Vault};
 
 impl<C: Connect> Core<C> {
     pub async fn handle(&mut self, command: Command) {
@@ -18,7 +18,7 @@ impl<C: Connect> Core<C> {
             }
             Command::Find(words) => self.find(words).await,
             Command::SearchServer(words) => self.search_server(words),
-            Command::Sync(id) => self.sync_now(id).await,
+            Command::Refresh => self.look_for_mail(),
             Command::AddAccount(new) => self.add_account(new).await,
             Command::StopAdding => self.stop_adding(),
             Command::UpdateAccount(account) => self.update_account(account).await,
@@ -74,18 +74,6 @@ impl<C: Connect> Core<C> {
             self.fail(error);
         }
         done.is_ok()
-    }
-
-    async fn sync_now(&mut self, id: AccountId) {
-        // It waits for the user. The same password again could lock the account.
-        if self.problems.contains_key(&id) {
-            return;
-        }
-        let running = self.running.get(&id);
-        if !running.is_some_and(|one| one.jobs.try_send(Job::SyncNow).is_ok()) {
-            self.start(id).await;
-            self.refresh_soon();
-        }
     }
 
     /// Stores the settings, and reports them only if that worked.

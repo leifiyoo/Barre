@@ -51,6 +51,8 @@ pub enum Event {
     Page(MessageId, Option<Arc<Page>>),
     /// Unread mail that just arrived, of accounts that announce it.
     NewMail(Vec<Announcement>),
+    /// The answer to `Refresh`. The list has the new messages.
+    Refreshed,
     /// All mails in the outbox that were not sent, with the reasons. Reported
     /// when that changes.
     Failures(Vec<(MessageId, String)>),

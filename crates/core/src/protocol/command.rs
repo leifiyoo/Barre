@@ -69,7 +69,8 @@ pub enum Command {
     SignIn(AccountId, NewLogin),
     /// Revokes and deletes the sign-in but keeps the account and its mail.
     SignOut(AccountId),
-    Sync(AccountId),
+    /// Looks for new mail in all accounts. Answered by `Event::Refreshed`.
+    Refresh,
     SetSettings(Box<Settings>),
     /// Turns the app lock on, or off with `None`.
     SetPassphrase(Option<SecretString>),

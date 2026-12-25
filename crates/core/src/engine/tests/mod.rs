@@ -246,6 +246,37 @@ fn new_mail_is_found_even_if_the_server_does_not_tell() {
 }
 
 #[test]
+fn a_refresh_shows_new_mail_and_says_when_it_is_done() {
+    let setup = Setup::new(1);
+    setup.to.fake.lock().mute = true;
+    let run = setup.start();
+    run.state(|state| *state == AccountState::Ready);
+    run.rows(1);
+    setup.to.fake.deliver("INBOX", raw(2));
+    run.engine.send(Command::Refresh);
+    let mut shown = 0;
+    run.wait("the end", |event| {
+        if let Event::Rows(_, rows) = &event {
+            shown = rows.len();
+        }
+        matches!(event, Event::Refreshed).then_some(())
+    });
+    assert_eq!(shown, 2);
+}
+
+#[test]
+fn a_refresh_without_a_connection_ends_and_names_the_account() {
+    let setup = Setup::new(1);
+    setup.refuse(Some(NetError::Unreachable));
+    let run = setup.start();
+    run.engine.send(Command::Refresh);
+    assert_eq!(run.error(), "No connection to me@example.com.");
+    run.wait("the end", |event| {
+        matches!(event, Event::Refreshed).then_some(())
+    });
+}
+
+#[test]
 fn the_first_mail_of_a_sender_is_marked() {
     let setup = Setup::new(2);
     let run = setup.start();

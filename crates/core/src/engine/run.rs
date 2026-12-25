@@ -96,6 +96,8 @@ pub(super) struct Core<C> {
     pub paging: JoinSet<()>,
     /// The search that waits for the servers.
     pub looking: Option<JoinHandle<()>>,
+    /// The look for new mail that the user asked for.
+    pub refreshing: Option<JoinHandle<()>>,
     /// What they found the last time.
     pub elsewhere: Option<Elsewhere>,
     pub undo: Option<Undo>,
@@ -167,6 +169,7 @@ impl<C: Connect> Core<C> {
             room: Arc::new(Room::new()),
             paging: JoinSet::new(),
             looking: None,
+            refreshing: None,
             elsewhere: None,
             undo: None,
             writing: Writing::default(),
@@ -235,7 +238,11 @@ impl<C: Connect> Core<C> {
     /// Ends every task and closes the database. A mail that is being sent gets
     /// this long. After that, Barre looks for it in the sent folder the next time.
     pub async fn close(mut self, patience: Duration) {
-        for task in [self.opening.take(), self.looking.take()] {
+        for task in [
+            self.opening.take(),
+            self.looking.take(),
+            self.refreshing.take(),
+        ] {
             task.inspect(JoinHandle::abort);
         }
         let sending = std::mem::take(&mut self.sending);

@@ -104,8 +104,8 @@ fn looking_for_mail_does_not_try_a_rejected_password_again() {
     let setup = Setup::new(1);
     setup.refuse(Some(NetError::SignInRejected));
     let run = setup.start();
-    let account = run.state(|state| *state == AccountState::SignInExpired);
-    run.engine.send(Command::Sync(account.id));
+    run.state(|state| *state == AccountState::SignInExpired);
+    run.engine.send(Command::Refresh);
     std::thread::sleep(Duration::from_millis(500));
     assert_eq!(setup.to.pins.lock().unwrap().len(), 1);
 }

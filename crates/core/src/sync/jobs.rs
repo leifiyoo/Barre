@@ -18,6 +18,8 @@ pub enum Job {
     Search(SearchFor, oneshot::Sender<Option<Vec<MessageId>>>),
     /// Look for changes in all folders now.
     SyncNow,
+    /// The same for the user. Answered after the inbox, which is what they wait for.
+    Refresh(oneshot::Sender<()>),
     /// The user changed something, and the server should know.
     Push,
 }
@@ -42,6 +44,10 @@ impl<S: MailSession> Mailbox<S> {
     pub async fn serve(&mut self, job: Job) -> Result<bool, SyncError> {
         match job {
             Job::SyncNow => Ok(true),
+            Job::Refresh(done) => {
+                self.waiting.push(done);
+                Ok(true)
+            }
             Job::Push => {
                 self.push_at = Some(Instant::now());
                 Ok(false)

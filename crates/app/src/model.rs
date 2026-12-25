@@ -226,7 +226,7 @@ impl Model {
             Event::Found(words, rows) => self.found = Some((words, rows)),
             Event::Searched { words, problem } => self.servers_answered(&words, problem),
             Event::Failures(failures) => self.failures = failures.into_iter().collect(),
-            Event::NewMail(_) => {}
+            Event::NewMail(_) | Event::Refreshed => {}
             Event::Undoable { what, .. } => self.undoable = Some(what),
             Event::Settings(settings) => {
                 if settings.ai.is_some() {

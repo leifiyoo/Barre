@@ -97,8 +97,7 @@ impl Running {
 
     fn drafts(&self, count: usize) -> Vec<Row> {
         let mut folder = None;
-        self.engine
-            .send(Command::Sync(crate::protocol::AccountId(1)));
+        self.engine.send(Command::Refresh);
         self.wait("drafts", |event| {
             if let Event::Folders(_, folders) = event {
                 let drafts =

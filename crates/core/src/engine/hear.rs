@@ -16,6 +16,7 @@ impl<C: Connect> Core<C> {
             Report::Refused(reason) => self.say(reason),
             Report::Checked(number, found) => self.checked(number, *found).await,
             Report::Searched(answer) => self.searched(answer).await,
+            Report::Refreshed(silent) => self.refreshed(silent).await,
             Report::AiNamed(app) => self.keep_ai_name(app).await,
             Report::AiConnected(number, ai) => self.ai_connected(number, *ai).await,
             Report::Online(id) => {

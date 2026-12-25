@@ -16,6 +16,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use async_channel::Receiver;
 use barre_net::{FolderState, MailSession, NetError};
 use thiserror::Error;
+use tokio::sync::oneshot;
 use tokio::time::Instant;
 
 use crate::protocol::{AccountId, MessageId, Role};
@@ -137,6 +138,8 @@ pub struct Mailbox<S> {
     /// What nobody was told yet. The mail is stored by then, so if the
     /// connection ends, the next one would not call it new.
     found: Changes,
+    /// Whoever waits for the next look at the inbox.
+    waiting: Vec<oneshot::Sender<()>>,
 }
 
 impl<S: MailSession> Mailbox<S> {
@@ -152,6 +155,7 @@ impl<S: MailSession> Mailbox<S> {
             // Something can wait from the last time.
             push_at: Some(Instant::now()),
             found: Changes::default(),
+            waiting: Vec::new(),
         }
     }
 
@@ -182,13 +186,27 @@ impl<S: MailSession> Mailbox<S> {
             .await?;
         progress();
         let mut whole = true;
-        for place in in_order(places) {
+        let places = in_order(places);
+        let inbox = places
+            .iter()
+            .find(|place| place.role == Some(Role::Inbox))
+            .cloned();
+        for place in places {
             self.serve_jobs().await?;
+            // The user asked while the other folders were compared.
+            if place.role != Some(Role::Inbox)
+                && !self.waiting.is_empty()
+                && let Some(inbox) = &inbox
+            {
+                self.sync_folder(inbox, progress).await?;
+                self.answer_waiting();
+            }
             // New mail first. A change can break the connection.
             if place.role != Some(Role::Inbox) {
                 self.push_due(progress).await?;
             }
             match self.sync_folder(&place, progress).await {
+                Ok(()) if place.role == Some(Role::Inbox) => self.answer_waiting(),
                 Ok(()) => {}
                 // A folder that the server does not let us read is no reason
                 // to miss the others.
@@ -216,6 +234,13 @@ impl<S: MailSession> Mailbox<S> {
         Ok(self.take_found())
     }
 
+    fn answer_waiting(&mut self) {
+        for one in self.waiting.drain(..) {
+            // Fails if nobody waits any more.
+            let _ = one.send(());
+        }
+    }
+
     /// Finds out what became of mails that may have been sent.
     async fn settle(&mut self, mails: Vec<MessageId>) -> Result<(), SyncError> {
         let settle = move |vault: &Vault| {
@@ -240,6 +265,7 @@ impl<S: MailSession> Mailbox<S> {
             .find(|place| place.role == Some(Role::Inbox));
         if let Some(inbox) = inbox {
             self.sync_folder(&inbox, progress).await?;
+            self.answer_waiting();
         }
         Ok(self.take_found())
     }

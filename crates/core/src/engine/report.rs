@@ -23,6 +23,8 @@ pub(super) enum Report {
     Checked(u64, Box<Checked>),
     /// The servers were searched.
     Searched(Elsewhere),
+    /// The user asked for new mail. With the accounts that gave no answer.
+    Refreshed(Vec<AccountId>),
     /// ChatGPT gave Barre a name on this computer.
     AiNamed(ChatGptApp),
     /// An AI works. With the number of the try.
