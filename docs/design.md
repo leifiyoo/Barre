@@ -37,7 +37,9 @@ boxes and lines.
 - The sidebar has inbox, flagged, drafts, sent and archive, at the
   bottom search and settings. From 1100 px on it shows names and is 208 wide, below
   that only icons. A version that is ready to install shows up there too.
-- "New mail" is a button above the list, with a pencil and its name.
+- "New mail" is a button above the list, with a pencil and its name. The round button
+  beside it looks for new mail in all accounts. Its arrow turns until the servers have
+  answered, once around at least. Barre looks by itself every minute.
 - All other folders open from the title of the list. With several accounts each one is
   a line that unfolds, one at a time.
   `Ctrl B` does the same.
@@ -194,6 +196,7 @@ seconds until the next try. Nothing about the mail is visible.
 | no results | "Nothing found", "Search the server" |
 | offline | "Offline" beside the title of the list, actions queue |
 | sign-in expired | banner on the account, "Sign in again" |
+| no sign-in in this build | banner on the account, "Use a password", for Microsoft without a button |
 | certificate changed | account paused, old and new fingerprint |
 | send failed | message stays in Outbox with the reason and "Retry" |
 | mailbox full | banner with the server's reason |
@@ -203,7 +206,7 @@ seconds until the next try. Nothing about the mail is visible.
 
 `C` new mail, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
 `J` `K` next and previous, `Shift J` `Shift K` select more, `Ctrl A` select all,
-`/` search, `Ctrl K` command search, `Ctrl B` folders, `Ctrl Enter` send, `Ctrl B` bold and
+`F5` or `Ctrl R` look for new mail, `/` search, `Ctrl K` command search, `Ctrl B` folders, `Ctrl Enter` send, `Ctrl B` bold and
 `Ctrl I` italic while writing, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
 
 ## Tokens
@@ -283,6 +286,11 @@ content swap 200 ms in. The pill in the sidebar follows the choice on a spring o
 rises 10 into place, rows come in 16 ms apart. Archived rows fade, neighbours glide
 up. The pictures of empty places move once. Nothing moves without a reason or without
 an end. Reduced motion keeps the change and drops the travel.
+
+Pages glide: the notches of a mouse wheel run into each other, within about half a
+second. A touchpad is smooth by itself. A press on the wheel puts a small mark there,
+and the page follows the pointer, faster the farther it is. The next click ends it, and
+so does letting go after a drag. With reduced motion the page jumps by notches.
 
 ## Accessibility
 
