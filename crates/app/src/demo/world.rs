@@ -188,6 +188,8 @@ impl World {
             Command::Archive(ids) => self.relocate_to(&ids, "Archived", Role::Archive),
             Command::Spam(ids) => self.relocate_to(&ids, "Moved to spam", Role::Spam),
             Command::Delete(ids) => self.delete(&ids),
+            // The demo has no reminders.
+            Command::DismissReminder(_) => {}
             Command::Undo => self.undo(),
             Command::Snooze { ids, until } => {
                 self.snoozed.extend(ids.into_iter().map(|id| (id, until)));

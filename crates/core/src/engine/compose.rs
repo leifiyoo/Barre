@@ -102,6 +102,9 @@ impl<C: Connect> Core<C> {
             if at.is_some() {
                 store.plan(id)?;
             }
+            if let Some(days) = mail.remind {
+                store.remind_after(id, days)?;
+            }
             Ok(Ok(id))
         });
         let reason = match queued.await {

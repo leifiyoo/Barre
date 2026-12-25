@@ -47,6 +47,8 @@ pub enum Command {
     },
     /// Brings snoozed mail back now.
     Unsnooze(Vec<MessageId>),
+    /// No more reminding that nobody answered these.
+    DismissReminder(Vec<MessageId>),
     /// Takes back the last move, archive, delete, spam or send.
     Undo,
     /// Answered by `Notice::Sent` or `Notice::NotSent` with the same ticket.
@@ -233,6 +235,8 @@ pub struct Outgoing {
     pub writing: Option<Ticket>,
     /// When to send it, in seconds since 1970. `None` sends it now.
     pub at: Option<i64>,
+    /// Reminds after so many days if nobody answered.
+    pub remind: Option<u16>,
 }
 
 #[derive(Clone)]

@@ -128,7 +128,6 @@ impl World {
             View::AllArchived => has_role(Role::Archive),
             View::Outbox => mail.folder == OUTBOX,
             View::Attachments => false,
-            View::Snoozed => false,
             View::Folder(folder) => mail.folder == *folder,
             View::Search(words) => has_words(mail, words),
         }

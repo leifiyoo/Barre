@@ -9,6 +9,7 @@ mod damage;
 mod drafts;
 mod faces;
 mod find;
+mod followup;
 mod leaks;
 mod live;
 mod mail_file;

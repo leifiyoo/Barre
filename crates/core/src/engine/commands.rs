@@ -46,6 +46,7 @@ impl<C: Connect> Core<C> {
                 self.relocate(ids, spam, "Moved to spam").await;
             }
             Command::Delete(ids) => self.delete(ids).await,
+            Command::DismissReminder(ids) => self.dismiss_reminders(ids).await,
             Command::Snooze { ids, until } => self.snooze(ids, until).await,
             Command::Unsnooze(ids) => self.unsnooze(ids).await,
             Command::Undo => self.undo().await,

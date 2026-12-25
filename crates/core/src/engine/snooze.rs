@@ -65,6 +65,7 @@ impl<C: Connect> Core<C> {
             }
             Err(error) => self.fail(&error),
         }
+        self.remind_due().await;
         self.plan_wake().await;
     }
 
@@ -80,7 +81,11 @@ impl<C: Connect> Core<C> {
 
     /// Sets the timer for the next snoozed mail.
     pub async fn plan_wake(&mut self) {
-        let next = self.views.run(|views| Ok(views.store().next_wake()?));
+        let next = self.views.run(|views| {
+            let store = views.store();
+            let both = [store.next_wake()?, store.next_reminder()?];
+            Ok(both.into_iter().flatten().min())
+        });
         self.wake_at = match next.await {
             Ok(next) => next.map(|due| {
                 let wait = Duration::from_secs(u64::try_from(due - now()).unwrap_or(0));

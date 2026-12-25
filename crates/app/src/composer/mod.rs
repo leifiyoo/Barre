@@ -12,6 +12,7 @@ mod later;
 mod marks;
 mod original;
 mod recipients;
+mod remind;
 mod save;
 #[cfg(test)]
 mod save_tests;
@@ -276,6 +277,7 @@ impl Composer {
             replaces: old.replaces,
             writing: old.writing,
             at: None,
+            remind: old.remind,
         };
         (mail, error)
     }

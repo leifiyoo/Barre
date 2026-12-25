@@ -2,7 +2,7 @@ use super::*;
 use crate::sync::now;
 
 impl Running {
-    fn new_mail(&self) -> Vec<crate::notify::Announcement> {
+    pub(super) fn new_mail(&self) -> Vec<crate::notify::Announcement> {
         self.wait("a notification", |event| match event {
             Event::NewMail(new) => Some(new),
             _ => None,

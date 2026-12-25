@@ -36,10 +36,12 @@ impl<C: Connect> Core<C> {
     }
 
     pub async fn relocate(&mut self, ids: Vec<MessageId>, target: Target, what: &str) {
-        let shown = self.shown();
-        let moves = self
-            .views
-            .run(move |views| Ok(views.store().shift(&ids, shown, target)?));
+        let (shown, view) = (self.shown(), self.view.clone());
+        let moves = self.views.run(move |views| {
+            let mut store = views.store();
+            let ids = store.put_away(&ids, &view)?;
+            Ok(store.shift(&ids, shown, target)?)
+        });
         match moves.await {
             Ok(moves) => self.relocated(moves, target, what).await,
             Err(error) => self.fail(&error),
@@ -48,10 +50,11 @@ impl<C: Connect> Core<C> {
 
     /// Into the trash. What is there already is deleted for good.
     pub async fn delete(&mut self, ids: Vec<MessageId>) {
-        let shown = self.shown();
+        let (shown, view) = (self.shown(), self.view.clone());
         let target = Target::Role(Role::Trash);
         let moves = self.views.run(move |views| {
             let mut store = views.store();
+            let ids = store.put_away(&ids, &view)?;
             let ids = store.trash_outgoing(&ids)?;
             let trashed = store.in_trash(&ids, shown)?;
             for (id, folder) in &trashed {
