@@ -53,6 +53,7 @@ boxes and lines.
   "Trash" in the sidebar take them too. The folder under the pointer is tinted, and those
   that cannot take them are faded. `Esc` puts them back. "Undo" works as after "Archive".
   Dragging never deletes for good.
+- "Empty spam" on a right click on a spam folder and above its list works like "Empty trash".
 - In the trash, "Delete" asks first and says how many mails go. Nowhere else does it
   delete for good. Anywhere, more than 10 mails at once ask "Move 42 mails to the trash?" first.
 - "Move to" in the menu at a mail and on a right click lists the folders of its account.
@@ -74,6 +75,9 @@ boxes and lines.
   over the words "Reading the mail". It is written in very easy words, in the language of
   the mail. A field at the foot of the card asks more about the mail, and the answers
   follow below each other. The card has corners of 20, because the field has 12.
+- "Replies go to …, not to the sender." shows above the body if an answer would go to
+  another domain. Lists and newsletters are left out.
+- "Save as file…" in the menu writes the mail as an `.eml` file.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
   reply. Everything else is in the menu, also reply all and forward. A pin shows there only if it is set.
   A struck bell shows there only for a muted conversation and turns it on again.
@@ -181,7 +185,10 @@ replies. The mail then shows at the top of the inbox with "No answer".
 
 Barre asks before a mail goes out without a subject, or with no file although the
 text speaks of one in English or German. Quoted and forwarded text does not count.
-`Ctrl V` attaches a picture from the clipboard, such as a screenshot.
+It asks too when more than 10 addresses are in To and Cc.
+`Ctrl V` attaches copied files, or a picture such as a screenshot.
+"Discard draft" beside "Close" asks and then deletes the draft, also at the provider.
+Quitting while scheduled mail waits asks first.
 
 "Send later" beside "Send" offers times: in an hour, this evening, tomorrow or Monday
 morning, or a day and time of the user's own. The mail waits in the Outbox. It can
@@ -312,11 +319,11 @@ seconds until the next try. Nothing about the mail is visible.
 
 ## Keyboard
 
-`C` new mail, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
+`C` or `Ctrl N` new mail, `Space` and `Shift Space` scroll the open mail, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
 `J` `K` next and previous, `Shift J` `Shift K` select more, `Ctrl A` select all,
 `F5` or `Ctrl R` look for new mail, `/` search, `Ctrl K` command search, `Ctrl B` folders, `Ctrl Enter` send, `Ctrl B` bold and
 `Ctrl I` italic while writing, `Ctrl F` find in the mail, `Ctrl 0` normal size, `;` and a name
-inserts a snippet, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
+inserts a snippet, `Z` or `Ctrl Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
 
 ## Tokens
 
