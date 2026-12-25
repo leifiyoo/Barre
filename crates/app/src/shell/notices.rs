@@ -34,6 +34,7 @@ impl Notices {
             windows.show(Notice {
                 title: new.title,
                 text: new.text,
+                detail: new.detail,
                 // Several at once are heard once.
                 sound: sound && at == 0,
                 clicked: Box::new(move || {

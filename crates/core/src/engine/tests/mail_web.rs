@@ -235,7 +235,7 @@ fn mail_of_a_blocked_sender_goes_to_spam() {
         Event::NewMail(new) => Some(new),
         _ => None,
     });
-    assert_eq!(new[0].text, "1 new message");
+    assert_eq!(new[0].text, "mail 2");
     let rows = run.rows(2);
     assert_eq!(new[0].open, Some(rows[0].id));
     assert_eq!(rows[0].subject, "mail 2");

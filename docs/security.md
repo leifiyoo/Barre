@@ -241,7 +241,9 @@ limits on Windows. `crates/platform` is the only crate of ours with
   checked address never gets one, because a logo makes a forged mail look real.
 - Autoconfig sends only the domain of the address, over HTTPS, to the domain
   itself and then to the Mozilla database. The setup screen says so.
-- Notifications can hide sender and subject.
+- Notifications show sender, subject and the start of a mail, as plain text. They
+  can be limited to the number of new mails. There are none while Barre is locked,
+  and locking takes them back.
 
 ### Build and release
 
