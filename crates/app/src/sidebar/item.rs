@@ -51,7 +51,8 @@ impl Entry {
             .aria_label(spoken)
             .aria_selected(active)
             .when(active, |row| {
-                row.bg(look.selected).font_weight(FontWeight::MEDIUM)
+                row.bg(look.ink.opacity(0.1))
+                    .font_weight(FontWeight::MEDIUM)
             })
             .children(count.map(|count| {
                 div()
@@ -71,22 +72,29 @@ impl Entry {
 }
 
 /// An icon and a name.
-fn line(id: impl Into<ElementId>, icon: IconName, name: SharedString, cx: &App) -> Stateful<Div> {
+pub fn line(
+    id: impl Into<ElementId>,
+    icon: IconName,
+    name: SharedString,
+    cx: &App,
+) -> Stateful<Div> {
     let look = *cx.look();
     by_keyboard(h_flex().id(id), &look)
-        .h(look.size(34.0))
+        .h(look.size(36.0))
         .w_full()
         .flex_none()
-        .px_2p5()
-        .gap_2p5()
-        .rounded(px(10.0))
+        .px_3()
+        .gap_3()
+        // The panel is 20 round and leaves 6 around its rows.
+        .rounded(px(14.0))
         .text_size(look.text())
-        .hover(|row| row.bg(look.hover))
+        // A tint, because glass has no color of its own.
+        .hover(|row| row.bg(look.ink.opacity(0.06)))
         .child(
             Icon::new(icon)
                 .size(look.size(16.0))
                 .flex_none()
-                .text_color(look.ink_secondary),
+                .text_color(look.ink.opacity(0.75)),
         )
         .child(div().flex_1().min_w_0().truncate().child(name))
 }

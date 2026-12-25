@@ -4,22 +4,23 @@
 mod item;
 mod rail;
 
-use barre_core::protocol::{Account, AccountState, Role, View};
+use barre_core::protocol::{Account, AccountId, AccountState, Role, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     App, Entity, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement,
-    Styled, div,
+    Styled, Window, div,
 };
-use gpui_component::{Icon, h_flex, v_flex};
+use gpui_component::{Icon, v_flex};
 
 use crate::list::one_line;
 use crate::model::Model;
+use crate::motion;
 use crate::theme::{ActiveLook, IconName};
-use item::Entry;
 pub use item::folder_icon;
+use item::{Entry, line};
 pub use rail::{SPACE, pill, place, rail};
 
-const WIDTH: f32 = 256.0;
+const WIDTH: f32 = 240.0;
 
 /// The number behind a folder. Nobody reads the exact count of thousands.
 pub fn unread_label(count: u32) -> Option<String> {
@@ -30,11 +31,15 @@ pub fn unread_label(count: u32) -> Option<String> {
     }
 }
 
-/// All folders of all accounts, one click away. What the rail has is not
-/// repeated here.
-pub fn folders(model: &Entity<Model>, cx: &App) -> impl IntoElement + use<> {
+/// All folders. Those of one account at a time, because they are the same again for each.
+pub fn folders(
+    model: &Entity<Model>,
+    window: &mut Window,
+    cx: &mut App,
+) -> impl IntoElement + use<> {
+    let shown = model.read(cx).shown_account();
+    let unfolded = window.use_keyed_state("unfolded", cx, |_, _| shown);
     let look = *cx.look();
-    let data = model.read(cx);
     let list = v_flex()
         .id("folders")
         .role(gpui::Role::List)
@@ -43,6 +48,7 @@ pub fn folders(model: &Entity<Model>, cx: &App) -> impl IntoElement + use<> {
         .p_1p5()
         .gap_0p5()
         .overflow_y_scroll();
+    let data = model.read(cx);
     let draw = |entry: Entry| entry.draw(model, cx);
     let outbox = outbox(data).map(draw);
     match data.accounts.as_slice() {
@@ -56,8 +62,18 @@ pub fn folders(model: &Entity<Model>, cx: &App) -> impl IntoElement + use<> {
             ))
             .children(outbox)
             .children(accounts.iter().flat_map(|account| {
-                let name = name_of(account, cx).into_any_element();
-                std::iter::once(name).chain(of_account(data, account).map(draw))
+                let open = *unfolded.read(cx) == Some(account.id);
+                let name = name_of(account, data, &unfolded, cx).into_any_element();
+                let folders = open
+                    .then(|| of_account(data, account))
+                    .into_iter()
+                    .flatten();
+                let folders = folders.enumerate().map(|(place, entry)| {
+                    let row = div().pl_4().child(entry.draw(model, cx));
+                    let id = ("unfolds", (account.id.0 as u64) << 16 | place as u64);
+                    motion::in_turn(row, id, place).into_any_element()
+                });
+                std::iter::once(name).chain(folders).collect::<Vec<_>>()
             })),
     }
 }
@@ -82,34 +98,68 @@ fn of_account(data: &Model, account: &Account) -> impl Iterator<Item = Entry> {
     })
 }
 
-/// Stands above the folders of an account.
-fn name_of(account: &Account, cx: &App) -> impl IntoElement + use<> {
+/// Shows and hides the folders of an account.
+fn name_of(
+    account: &Account,
+    data: &Model,
+    unfolded: &Entity<Option<AccountId>>,
+    cx: &App,
+) -> impl IntoElement + use<> {
     let look = cx.look();
     let trouble = !matches!(account.state, AccountState::Ready | AccountState::FirstSync);
     let name = one_line(&account.name);
-    h_flex()
-        .id(("account", account.id.0 as u64))
-        .role(gpui::Role::Label)
-        .aria_label(match trouble {
-            true => format!("{name}, needs attention"),
-            false => name.clone(),
+    let (id, unfolded) = (account.id, unfolded.clone());
+    let open = *unfolded.read(cx) == Some(id);
+    let folders = data.folders.get(&id).into_iter().flatten();
+    let inbox = folders.filter(|folder| folder.role == Some(Role::Inbox));
+    // Unfolded, the inbox says it itself.
+    let count = match open {
+        true => None,
+        false => unread_label(inbox.map(|folder| folder.unread).sum()),
+    };
+    line(
+        ("account", id.0 as u64),
+        IconName::User,
+        name.clone().into(),
+        cx,
+    )
+    .debug_selector(move || format!("account-{}", id.0))
+    .role(gpui::Role::ListItem)
+    .aria_label(match trouble {
+        true => format!("{name}, needs attention"),
+        false => name,
+    })
+    .aria_expanded(open)
+    .when(trouble, |line| {
+        line.child(
+            Icon::new(IconName::Warning)
+                .size(look.size(14.0))
+                .flex_none()
+                .text_color(look.negative),
+        )
+    })
+    .children(count.map(|count| {
+        div()
+            .flex_none()
+            .text_size(look.text_small())
+            .text_color(look.ink_secondary)
+            .child(count)
+    }))
+    .child(
+        Icon::new(match open {
+            true => IconName::CaretDown,
+            false => IconName::CaretRight,
         })
+        .size(look.size(12.0))
         .flex_none()
-        .px_2()
-        .pt_3()
-        .pb_1()
-        .gap_1p5()
-        .text_size(look.text_small())
-        .text_color(look.ink_secondary)
-        .child(div().min_w_0().truncate().child(name))
-        .when(trouble, |line| {
-            line.child(
-                Icon::new(IconName::Warning)
-                    .size(look.size(14.0))
-                    .flex_none()
-                    .text_color(look.negative),
-            )
-        })
+        .text_color(look.ink_secondary),
+    )
+    .on_click(move |_, _, cx| {
+        unfolded.update(cx, |unfolded, cx| {
+            *unfolded = (*unfolded != Some(id)).then_some(id);
+            cx.notify();
+        });
+    })
 }
 
 #[cfg(test)]

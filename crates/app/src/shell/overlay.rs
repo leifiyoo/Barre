@@ -2,10 +2,11 @@
 
 use std::time::Duration;
 
+use barre_glass::Bend;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Context, InteractiveElement, IntoElement, MouseButton, ParentElement, Role,
-    StatefulInteractiveElement, Styled, Window, div, px,
+    StatefulInteractiveElement, Styled, Window, div, point, px,
 };
 use gpui_component::{Sizable, h_flex};
 
@@ -15,6 +16,7 @@ use crate::list::one_line;
 use crate::motion;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::icon_button;
+use crate::ui::moving::{self, Still};
 use crate::{keys, sidebar};
 
 /// Long enough to read two sentences.
@@ -66,24 +68,31 @@ impl Shell {
             .border_1()
             .border_color(look.pane_edge())
             .bg(look.pane())
-            .child(sidebar::folders(&self.model, cx));
+            .child(sidebar::folders(&self.model, window, cx));
+        // Grows out of the title and goes back into it.
+        let size = 0.4 + 0.6 * part;
+        let bend = Bend {
+            scale: [size; 2],
+            shift: [0.0; 2],
+        };
+        let title = point(sidebar_width(window, cx) + px(GAP + 48.0), px(0.0));
+        let [first, last] = moving::ends(bend, Still::Near(title));
+        let panel = div()
+            .relative()
+            .max_h_full()
+            .flex()
+            .children(first)
+            .child(panel.opacity((1.9 * part - 0.2).clamp(0.0, 1.0)))
+            .children(last);
         let place = div()
             .absolute()
             .left(sidebar_width(window, cx) + px(GAP))
-            // Comes out from below the title.
-            .top(look.size(BAR - 4.0) + px(GAP) - px(10.0 * (1.0 - part)))
+            .top(look.size(BAR) + px(GAP))
             .bottom(px(GAP))
             .flex()
             .items_start()
             .child(panel);
-        Some(
-            div()
-                .absolute()
-                .inset_0()
-                .opacity(part)
-                .child(around)
-                .child(place),
-        )
+        Some(div().absolute().inset_0().child(around).child(place))
     }
 
     pub(super) fn start_error_timer(&mut self, cx: &mut Context<Self>) {
