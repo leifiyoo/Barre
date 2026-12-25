@@ -102,6 +102,8 @@ ways to open a socket outside of `barre-net`.
   and short ones without letters are refused. An older, shorter one still opens.
 - Wrong passphrases make the next try wait, up to 5 minutes. Data is never
   destroyed by them.
+- Turning the lock off takes the passphrase, and so does choosing another one:
+  it is turned off first. Wrong ones wait the same way.
 - Locked means the database is closed and the key is wiped. Sync and
   notifications stop. The window is covered at once. Work under way ends first:
   a mail being sent gets up to a minute.

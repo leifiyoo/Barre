@@ -11,8 +11,9 @@ use crate::command::{Chosen, CommandSearch, Target};
 use crate::keys;
 use crate::layout::GAP;
 use crate::lock::LockScreen;
+use crate::lock::ask_passphrase;
 use crate::reader::click_link;
-use crate::settings::{Section, SettingsEvent, SettingsPane, ask_passphrase};
+use crate::settings::{Section, SettingsEvent, SettingsPane};
 use crate::setup::{Setup, SetupDone};
 use crate::theme::ActiveLook;
 
