@@ -14,6 +14,9 @@ use crate::model::Model;
 use crate::theme::ActiveLook;
 use crate::ui::{dropdown, menu_item, plain_button, segments, switch};
 
+/// The corners of a group.
+pub const ROUND: f32 = 16.0;
+
 /// Changes the settings at once. The engine stores them and reports them back.
 pub fn change(model: &Entity<Model>, cx: &mut App, change: impl FnOnce(&mut Settings)) {
     model.update(cx, |model, cx| {
@@ -117,7 +120,7 @@ pub fn group(rows: impl IntoIterator<Item = impl IntoElement>, cx: &App) -> AnyE
         .w_full()
         .px_4()
         .py_1()
-        .rounded(px(16.0))
+        .rounded(px(ROUND))
         .border_1()
         .border_color(look.edge())
         .bg(look.ink.opacity(0.035))

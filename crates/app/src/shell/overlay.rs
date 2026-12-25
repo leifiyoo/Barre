@@ -64,7 +64,7 @@ impl Shell {
             .flex()
             .flex_col()
             .max_h_full()
-            .rounded(px(20.0))
+            .rounded(px(sidebar::ROUND))
             .border_1()
             .border_color(look.pane_edge())
             .bg(look.pane())

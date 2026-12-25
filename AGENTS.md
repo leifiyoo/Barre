@@ -67,6 +67,8 @@ feature is a series of commits, often ten or more. Details in `barre-commits`.
 - Every task, timer and subscription has an owner that drops it. Caches are
   bounded.
 - Colors, sizes and motion come from theme tokens.
+- Corners inside of corners: inner radius = outer radius - padding. Use
+  `theme::concentric`.
 - Mail data never passes through a server of ours.
 
 ## GPUI pitfalls

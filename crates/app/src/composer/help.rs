@@ -194,7 +194,7 @@ impl Composer {
             .pr_2()
             .py_2()
             .gap_2()
-            .rounded(px(12.0))
+            .rounded(px(8.0))
             .bg(look.fill())
             .text_size(look.text())
             .child(wish)

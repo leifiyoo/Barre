@@ -21,6 +21,8 @@ use item::{Entry, line};
 pub use rail::{SPACE, pill, place, rail};
 
 const WIDTH: f32 = 240.0;
+/// The corners of the panel.
+pub const ROUND: f32 = 20.0;
 
 /// The number behind a folder. Nobody reads the exact count of thousands.
 pub fn unread_label(count: u32) -> Option<String> {

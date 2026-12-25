@@ -2,13 +2,13 @@ use barre_core::protocol::{Role, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, App, Div, ElementId, Entity, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, SharedString, Stateful, StatefulInteractiveElement, Styled, div, px,
+    ParentElement, SharedString, Stateful, StatefulInteractiveElement, Styled, div,
 };
 use gpui_component::{Icon, h_flex};
 
 use super::unread_label;
 use crate::model::Model;
-use crate::theme::{ActiveLook, IconName};
+use crate::theme::{ActiveLook, IconName, concentric};
 use crate::ui::by_keyboard;
 
 /// A row that shows a view.
@@ -85,8 +85,7 @@ pub fn line(
         .flex_none()
         .px_3()
         .gap_3()
-        // The panel is 20 round and leaves 6 around its rows.
-        .rounded(px(14.0))
+        .rounded(concentric(super::ROUND, 6.0))
         .text_size(look.text())
         // A tint, because glass has no color of its own.
         .hover(|row| row.bg(look.ink.opacity(0.06)))

@@ -13,6 +13,13 @@ pub use glass::has_glass;
 pub use icons::{Assets, IconName};
 pub use text_scale::system_text_scale;
 
+/// The corners of something that lies `padding` inside of a shape with the corners
+/// `outer`. Only then is the space between the two edges the same all around.
+pub fn concentric(outer: f32, padding: f32) -> gpui::Pixels {
+    // Far inside, the corners have nothing to do with each other any more.
+    gpui::px((outer - padding).max(6.0))
+}
+
 /// Light or dark, after the system setting has been resolved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {

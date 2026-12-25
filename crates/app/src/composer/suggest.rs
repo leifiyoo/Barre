@@ -15,7 +15,10 @@ use gpui_component::{h_flex, v_flex};
 use super::recipients::last_entry;
 use super::{Composer, format_recipients, is_address};
 use crate::list::one_line;
-use crate::theme::ActiveLook;
+use crate::theme::{ActiveLook, concentric};
+
+/// The corners of the list.
+const ROUND: f32 = 12.0;
 
 /// What the user is typing as the last recipient of a field.
 pub(super) struct Typing {
@@ -174,7 +177,7 @@ impl Composer {
                 .flex_none()
                 .px_3()
                 .gap_3()
-                .rounded(px(8.0))
+                .rounded(concentric(ROUND, 4.0))
                 .when(chosen == Some(at), |row| row.bg(look.selected))
                 .hover(|row| row.bg(look.selected))
                 // The field keeps the focus. Losing it would close the list
@@ -219,7 +222,7 @@ impl Composer {
             .left(look.size(super::fields::LABEL))
             .right_0()
             .p_1()
-            .rounded(px(12.0))
+            .rounded(px(ROUND))
             .border_1()
             .border_color(look.pane_edge())
             .bg(look.pane())
