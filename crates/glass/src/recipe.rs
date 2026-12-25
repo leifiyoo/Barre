@@ -224,7 +224,7 @@ impl Recipe {
             outer_amount: (side / 4.0).max(16.0),
             outer_height: (side / 5.0).max(16.0),
             outer_opacity: 0.6,
-            blur: 5.0,
+            blur: lerp(5.0, 14.0, large),
             blur_depth: -side / 2.0,
             blur_at0: 0.8 * large,
             blur_at1: 0.4 * large,
@@ -236,16 +236,18 @@ impl Recipe {
             fill_normal: 0.5,
             face_white: by(1.03, 1.125),
             face_black: by(0.4, 0.125),
-            face_saturation: by(1.2, 1.3),
-            face_veil: by(0.2, 0.0),
-            max_luma: by(0.94, (0.6 * (1.0 - large)).max(0.35)),
+            // Pictures below a menu must not color its words.
+            face_saturation: lerp(by(1.2, 1.3), 0.5, large),
+            // More on a menu than in the original: its lines are read, not only seen.
+            face_veil: by(lerp(0.2, 0.72, large), 0.0),
+            max_luma: by(0.94, (0.6 * (1.0 - large)).max(0.24)),
             bleed: 0.35 * side,
             bleed_blur: if large > 0.0 {
                 (0.35 * side).min(160.0)
             } else {
                 0.0
             },
-            bleed_opacity: by(0.5, 0.8) * large,
+            bleed_opacity: by(0.15, 0.4) * large,
             bleed_white: by(1.0, 0.5),
             bleed_black: by(0.9, 0.125),
             bleed_saturation: by(1.2, 1.0),
@@ -261,7 +263,8 @@ impl Recipe {
             shadow_alpha: 0.3,
             rim_height,
             rim_offset: -rim_height,
-            rim_bias,
+            // A light pane needs less of an edge.
+            rim_bias: by(0.5, 1.0) * rim_bias,
             rim_spread: by(106.0 * PI / 180.0, 5.0 * PI / 12.0),
             highlight: 1.0,
             highlight_spread: highlight_spread(side),
