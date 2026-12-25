@@ -307,6 +307,14 @@ pub fn sheet(cx: &App) -> gpui::Div {
 
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // The window came to a screen with another scale.
+        if cx
+            .look()
+            .glass
+            .is_some_and(|scale| scale != window.scale_factor())
+        {
+            self.restyle(window, cx);
+        }
         let look = *cx.look();
         let content = self.content(window, cx);
         div()
@@ -324,7 +332,7 @@ impl Render for Shell {
             .size_full()
             .flex()
             .flex_col()
-            .bg(look.ground())
+            .bg(look.frame)
             .text_color(look.ink)
             .on_action(cx.listener(Self::on_archive))
             .on_action(cx.listener(Self::on_delete))

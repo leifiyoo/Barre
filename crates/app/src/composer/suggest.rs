@@ -221,9 +221,8 @@ impl Composer {
             .p_1()
             .rounded(px(12.0))
             .border_1()
-            .border_color(look.hairline)
-            .bg(look.canvas)
-            .shadow_md()
+            .border_color(look.pane_edge())
+            .bg(look.pane())
             .text_size(look.text())
             .children(rows)
     }

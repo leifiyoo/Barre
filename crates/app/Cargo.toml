@@ -12,6 +12,7 @@ workspace = true
 [dependencies]
 async-channel = "2.5.0"
 barre-core.workspace = true
+barre-glass.workspace = true
 barre-platform.workspace = true
 gpui = "0.3.0"
 gpui-base = "1.1.0"

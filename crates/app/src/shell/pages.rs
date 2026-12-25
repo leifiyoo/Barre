@@ -310,6 +310,7 @@ impl Shell {
             dialog
                 .close_button(false)
                 .w(cx.look().size(560.0))
+                .bg(cx.look().pane())
                 .p_0()
                 .child(search.clone())
         });

@@ -40,6 +40,8 @@ pub struct Palette {
     /// Fills only. As text it is `negative`.
     pub danger: u32,
     pub negative: u32,
+    /// The track of a switch that is on.
+    pub on: u32,
 }
 
 impl Palette {
@@ -74,6 +76,7 @@ pub const fn palette(mode: Mode) -> Palette {
             link: 0x0067B8,
             danger: 0xDC1F2E,
             negative: 0xCD0021,
+            on: 0x34C759,
         },
         Mode::Dark => Palette {
             canvas: 0x171717,
@@ -88,6 +91,7 @@ pub const fn palette(mode: Mode) -> Palette {
             link: 0x3DA5F5,
             danger: 0xDC1F2E,
             negative: 0xFC5A5D,
+            on: 0x30D158,
         },
     }
 }
@@ -109,6 +113,7 @@ pub fn contrast_palette(colors: ContrastColors) -> Palette {
         link,
         danger: text,
         negative: text,
+        on: link,
     }
 }
 

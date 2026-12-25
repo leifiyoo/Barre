@@ -1,9 +1,10 @@
 use barre_core::protocol::{Density, MotionChoice, Settings, TextSize, ThemeChoice};
+use barre_glass::{Fill, Material};
 use barre_platform::contrast::contrast_colors;
 use gpui::{App, Global, Hsla, Pixels, WindowAppearance, px, rgb};
 use gpui_component::{Theme, ThemeMode};
 
-use super::{Mode, Palette, contrast_palette, fonts, palette};
+use super::{Mode, Palette, contrast_palette, fonts, glass, palette};
 
 /// The look of our own views: colors, text sizes and row heights.
 #[derive(Debug, Clone, Copy)]
@@ -20,9 +21,10 @@ pub struct Look {
     pub link: Hsla,
     pub danger: Hsla,
     pub negative: Hsla,
+    pub on: Hsla,
     pub density: Density,
-    /// Windows draws its material behind the window, and the frame lets it through.
-    pub glass: bool,
+    /// Pixels of the screen to one of ours, if what floats is glass.
+    pub glass: Option<f32>,
     /// The user's text size times that of Windows.
     scale: f32,
 }
@@ -51,8 +53,9 @@ impl Look {
             link: hsla(colors.link),
             danger: hsla(colors.danger),
             negative: hsla(colors.negative),
+            on: hsla(colors.on),
             density: settings.density,
-            glass: false,
+            glass: None,
             // Beyond this the smallest window has no room for the list.
             scale: (own * system_scale).clamp(0.8, 1.6),
         }
@@ -88,18 +91,51 @@ impl Look {
         self.size(28.0)
     }
 
-    /// Behind everything. The sheets on it are never see-through: text stays on
-    /// plain color.
-    pub fn ground(&self) -> Hsla {
+    pub fn is_dark(&self) -> bool {
+        self.ink.l > self.canvas.l
+    }
+
+    /// What floats over a page: a menu, a bar, a notice.
+    pub fn pane(&self) -> Hsla {
+        self.lit_pane(0.0)
+    }
+
+    /// The same while it is pressed. `glow` goes from 0 to 1.
+    pub fn lit_pane(&self, glow: f32) -> Hsla {
+        self.glass(Material::Regular, 0.0, glow)
+            .unwrap_or(self.canvas)
+    }
+
+    /// `None` where glass is off.
+    pub fn glass(&self, material: Material, lift: f32, glow: f32) -> Option<Hsla> {
+        let fill = Fill {
+            material,
+            dark: self.is_dark(),
+            scale: self.glass?,
+            lift,
+            glow,
+            tint: [0.0; 4],
+        };
+        Some(glass::paint(&fill))
+    }
+
+    /// The line around what floats. Glass has its own.
+    pub fn pane_edge(&self) -> Hsla {
         match self.glass {
-            true => self.frame.opacity(0.5),
-            false => self.frame,
+            Some(_) => self.hairline.opacity(0.0),
+            None => self.hairline,
         }
     }
 
     /// Behind fields and tracks. A tint, so that it works on the window and a sheet.
     pub fn fill(&self) -> Hsla {
         self.ink.opacity(0.06)
+    }
+
+    /// Below the thumb of a switch or a choice.
+    pub fn track(&self) -> Hsla {
+        let gray = Hsla::from(rgb(0x767680));
+        gray.opacity(if self.is_dark() { 0.28 } else { 0.14 })
     }
 
     /// Around a field or a chosen part. Nothing, except in the contrast themes of
@@ -113,7 +149,7 @@ impl Look {
 
     /// What lies on a fill.
     pub fn raised(&self) -> Hsla {
-        match self.ink.l > self.canvas.l {
+        match self.is_dark() {
             true => self.ink.opacity(0.14),
             false => self.canvas,
         }
@@ -143,7 +179,7 @@ pub fn resolve(choice: ThemeChoice, appearance: WindowAppearance) -> Mode {
 }
 
 /// Puts our tokens into every component and makes them the current `Look`.
-pub fn apply(mode: Mode, settings: &Settings, system_scale: f32, glass: bool, cx: &mut App) {
+pub fn apply(mode: Mode, settings: &Settings, system_scale: f32, glass: Option<f32>, cx: &mut App) {
     // Whoever chose a contrast theme in Windows needs it here too, whatever the
     // setting of Barre says.
     let (mode, colors) = match contrast_colors().map(contrast_palette) {
@@ -169,10 +205,6 @@ pub fn apply(mode: Mode, settings: &Settings, system_scale: f32, glass: bool, cx
         };
     });
     Theme::update(cx, |theme| paint(theme, &look));
-    // Only the root of the window has this color, and it lies on the glass. A step of
-    // its own: where a color and its token change together, the color wins.
-    let root = look.canvas.opacity(if glass { 0.0 } else { 1.0 });
-    Theme::update(cx, |theme| theme.tokens.background = root.into());
 }
 
 fn paint(theme: &mut Theme, look: &Look) {
@@ -199,7 +231,7 @@ fn paint(theme: &mut Theme, look: &Look) {
     colors.muted_foreground = look.ink_secondary;
     colors.accent = look.selected;
     colors.accent_foreground = look.ink;
-    colors.popover = look.canvas;
+    colors.popover = look.pane();
     colors.popover_foreground = look.ink;
     colors.group_box = look.hover;
     colors.group_box_foreground = look.ink;
@@ -249,22 +281,13 @@ fn paint(theme: &mut Theme, look: &Look) {
     }
     colors.secondary_foreground = look.ink;
     colors.button_secondary_foreground = look.ink;
-    for (rest, hover, active) in [
-        (
-            &mut colors.danger,
-            &mut colors.danger_hover,
-            &mut colors.danger_active,
-        ),
-        (
-            &mut colors.button_danger,
-            &mut colors.button_danger_hover,
-            &mut colors.button_danger_active,
-        ),
-    ] {
-        *rest = look.danger;
-        *hover = look.danger.opacity(0.9);
-        *active = look.danger.opacity(0.8);
-    }
+    // The words of what deletes something in a menu. Red buttons have their own.
+    colors.danger = look.negative;
+    colors.danger_hover = look.negative.opacity(0.9);
+    colors.danger_active = look.negative.opacity(0.8);
+    colors.button_danger = look.danger;
+    colors.button_danger_hover = look.danger.opacity(0.9);
+    colors.button_danger_active = look.danger.opacity(0.8);
     colors.danger_foreground = look.on_accent;
     colors.button_danger_foreground = look.on_accent;
 
@@ -309,7 +332,7 @@ mod tests {
         cx.update(|cx| {
             gpui_component::init(cx);
             for mode in [Mode::Dark, Mode::Light, Mode::Dark] {
-                apply(mode, &Settings::default(), 1.0, false, cx);
+                apply(mode, &Settings::default(), 1.0, None, cx);
                 let colors = palette(mode);
                 assert_eq!(cx.theme().background, rgb(colors.canvas).into());
                 assert_eq!(cx.theme().foreground, rgb(colors.ink).into());
@@ -361,21 +384,22 @@ mod tests {
                     reduce_motion: choice,
                     ..Settings::default()
                 };
-                apply(Mode::Light, &settings, 1.0, false, cx);
+                apply(Mode::Light, &settings, 1.0, None, cx);
                 assert_eq!(cx.reduce_motion(), reduced);
             }
         });
     }
 
     #[gpui::test]
-    fn the_root_is_see_through_on_glass_and_only_there(cx: &mut gpui::TestAppContext) {
+    fn menus_are_glass_and_the_window_is_not(cx: &mut TestAppContext) {
         cx.update(|cx| {
             gpui_component::init(cx);
             let settings = Settings::default();
-            for (mode, glass) in [(Mode::Dark, true), (Mode::Dark, false), (Mode::Light, true)] {
-                apply(mode, &settings, 1.0, glass, cx);
-                let alpha = Theme::global(cx).tokens.background.color.a;
-                assert_eq!(alpha, if glass { 0.0 } else { 1.0 }, "{mode:?} {glass}");
+            for glass in [Some(1.5), None] {
+                apply(Mode::Dark, &settings, 1.0, glass, cx);
+                let read = |color: Hsla| Fill::read([color.h, color.s, color.l]);
+                assert_eq!(read(cx.theme().popover).map(|fill| fill.scale), glass);
+                assert_eq!(read(cx.theme().background), None);
             }
         });
     }

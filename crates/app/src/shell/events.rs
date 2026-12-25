@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use barre_core::mime::{Bitmap, Page as Drawn, PageLink, Place};
 use barre_core::protocol::{Asked, Command, Engine, Event, Notice, UndoSend};
-use gpui::{AppContext, Context, RenderImage, Task, Window, WindowBackgroundAppearance};
+use gpui::{AppContext, Context, RenderImage, Task, Window};
 use image::{Frame, RgbaImage};
 
 use super::Shell;
@@ -217,12 +217,8 @@ impl Shell {
         let settings = self.model.read(cx).settings.clone();
         let choice = self.theme.unwrap_or(settings.theme);
         let mode = theme::resolve(choice, window.appearance());
-        let glass = theme::has_glass(&settings, mode, window.appearance());
+        let glass = theme::has_glass(&settings, window).then(|| window.scale_factor());
         theme::apply(mode, &settings, self.system_scale, glass, cx);
-        window.set_background_appearance(match glass {
-            true => WindowBackgroundAppearance::MicaAltBackdrop,
-            false => WindowBackgroundAppearance::Opaque,
-        });
         capture::hide(window, settings.hide_from_capture);
     }
 }
