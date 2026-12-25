@@ -43,6 +43,10 @@ boxes and lines.
 - All other folders open from the title of the list. With several accounts each one is
   a line that unfolds, one at a time.
   `Ctrl B` does the same.
+- "New folder" is the last line of the folders of an account. A right click renames or
+  deletes a folder that the user made, and empties the trash. The trash has "Empty
+  trash" above its list too. Deleting a folder and emptying the trash ask first, and
+  name the mail server. Folders change only while connected.
 - Below 760 px list and mail take turns. With larger text this happens earlier.
 - A mail in the list has the picture of the sender and two lines: sender and
   date, then the subject. Unread is a dot below the date and dark text. No

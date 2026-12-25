@@ -204,7 +204,15 @@ impl Model {
                 self.greeted = true;
             }
             Event::Folders(account, folders) => {
+                let had = |all: &Self, id| all.folder(id).is_some();
+                let open = match self.view {
+                    View::Folder(id) if had(self, id) => Some(id),
+                    _ => None,
+                };
                 self.folders.insert(account, folders);
+                if open.is_some_and(|id| !had(self, id)) {
+                    self.show(View::AllInboxes);
+                }
             }
             Event::Rows(view, rows) if view == self.view => {
                 self.selection.retain(&rows);

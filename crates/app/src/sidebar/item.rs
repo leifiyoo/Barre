@@ -1,12 +1,13 @@
-use barre_core::protocol::{Role, View};
+use barre_core::protocol::{Folder, FolderId, Role, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, App, Div, ElementId, Entity, FontWeight, InteractiveElement, IntoElement,
     ParentElement, SharedString, Stateful, StatefulInteractiveElement, Styled, div,
 };
+use gpui_component::menu::ContextMenuExt;
 use gpui_component::{Icon, h_flex};
 
-use super::unread_label;
+use super::{manage, unread_label};
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName, concentric};
 use crate::ui::by_keyboard;
@@ -17,6 +18,8 @@ pub struct Entry {
     name: String,
     icon: IconName,
     unread: u32,
+    /// For the folders that a right click changes.
+    menu: Option<(FolderId, Option<Role>)>,
 }
 
 impl Entry {
@@ -26,11 +29,17 @@ impl Entry {
             name: name.to_owned(),
             icon,
             unread: 0,
+            menu: None,
         }
     }
 
     pub fn unread(self, unread: u32) -> Self {
         Self { unread, ..self }
+    }
+
+    pub fn with_menu(self, folder: &Folder) -> Self {
+        let menu = manage::offers(folder).then_some((folder.id, folder.role));
+        Self { menu, ..self }
     }
 
     pub fn draw(self, model: &Entity<Model>, cx: &App) -> AnyElement {
@@ -45,8 +54,12 @@ impl Entry {
             View::Folder(id) => ("folder", id.0 as u64).into(),
             _ => SharedString::from(self.name.clone()).into(),
         };
+        let menu = self
+            .menu
+            .map(|(id, role)| manage::folder_menu(model.clone(), id, self.name.clone(), role));
+        let folder = self.menu.map_or(0, |(id, _)| id.0);
         let (model, view) = (model.clone(), self.view);
-        line(id, self.icon, self.name.into(), cx)
+        let row = line(id, self.icon, self.name.into(), cx)
             .role(gpui::Role::ListItem)
             .aria_label(spoken)
             .aria_selected(active)
@@ -66,8 +79,14 @@ impl Entry {
                     model.show(view.clone());
                     cx.notify();
                 });
-            })
-            .into_any_element()
+            });
+        match menu {
+            Some(menu) => row
+                .debug_selector(move || format!("folder-{folder}"))
+                .context_menu(menu)
+                .into_any_element(),
+            None => row.into_any_element(),
+        }
     }
 }
 
