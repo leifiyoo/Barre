@@ -153,7 +153,7 @@ impl Provider {
             Self::Gmail => create("https://myaccount.google.com/apppasswords"),
             Self::ICloud => create("https://account.apple.com/account/manage"),
             Self::Yahoo => create("https://login.yahoo.com/account/security"),
-            Self::Aol => create("https://login.aol.com/account/security"),
+            Self::Aol => create("https://login.aol.com/myaccount/security"),
             Self::Fastmail => create("https://app.fastmail.com/settings/security"),
             Self::Gmx => switch_on("https://hilfe.gmx.net/pop-imap/einschalten.html"),
             Self::WebDe => switch_on("https://hilfe.web.de/pop-imap/einschalten.html"),
@@ -170,9 +170,8 @@ impl Provider {
                 "On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste \
                  the new one here.",
             ),
-            Self::Yahoo | Self::Aol => {
-                Some("On the account page, choose Create app password. Paste it here.")
-            }
+            Self::Yahoo => Some("On the account page, choose Create app password. Paste it here."),
+            Self::Aol => Some("On the account page, choose Generate app password. Paste it here."),
             Self::Fastmail => Some("On Fastmail's page, choose New app password. Paste it here."),
             Self::Gmx | Self::WebDe => Some("Switch on IMAP on its website first."),
             Self::Listed(entry) => entry.before,

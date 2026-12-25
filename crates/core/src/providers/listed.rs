@@ -40,7 +40,7 @@ static LISTED: [Listed; 10] = [
         password: "E-mail password",
         page: Some((
             "Create e-mail password",
-            "https://www.telekom.de/hilfe/apps-dienste/e-mail/programme/passwort-verwalten",
+            "https://www.telekom.de/hilfe/apps-dienste/e-mail/programm-passwort-verwalten",
         )),
         before: Some("It needs its own e-mail password, not your Telekom password."),
     },
