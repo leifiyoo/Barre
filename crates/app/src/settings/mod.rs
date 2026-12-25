@@ -7,6 +7,7 @@ mod lists;
 mod mail_app;
 mod page;
 mod rows;
+mod snippets;
 #[cfg(test)]
 mod tests;
 mod update;
@@ -32,6 +33,7 @@ use crate::theme::{ActiveLook, IconName};
 use crate::ui::{glide, icon_button};
 use accounts::AccountForm;
 use ai::AiPane;
+use snippets::SnippetsPane;
 
 /// Rows wider than this are hard to follow from title to value.
 pub const PAGE_WIDTH: f32 = 640.0;
@@ -41,6 +43,7 @@ pub enum Section {
     Accounts,
     Appearance,
     Mail,
+    Snippets,
     Notifications,
     Ai,
     Privacy,
@@ -50,10 +53,11 @@ pub enum Section {
 }
 
 impl Section {
-    pub const ALL: [(Self, &str, IconName); 9] = [
+    pub const ALL: [(Self, &str, IconName); 10] = [
         (Self::Accounts, "Accounts", IconName::User),
         (Self::Appearance, "Appearance", IconName::Palette),
         (Self::Mail, "Mail", IconName::Mail),
+        (Self::Snippets, "Snippets", IconName::List),
         (Self::Notifications, "Notifications", IconName::Bell),
         (Self::Ai, "AI", IconName::Drafts),
         (Self::Privacy, "Privacy", IconName::EyeOff),
@@ -74,6 +78,8 @@ pub struct SettingsPane {
     account: Option<Entity<AccountForm>>,
     /// Built when its page is shown for the first time.
     ai: Option<Entity<AiPane>>,
+    /// Built like `ai`.
+    snippets: Option<Entity<SnippetsPane>>,
     _model: Subscription,
 }
 
@@ -97,6 +103,7 @@ impl SettingsPane {
             section,
             account: None,
             ai: None,
+            snippets: None,
         }
     }
 
@@ -182,6 +189,9 @@ impl SettingsPane {
                 all.push(mail_app::row(model, cx));
                 parts.push(page::group(all, cx));
             }
+            Section::Snippets => {
+                parts.extend(self.snippets.clone().map(IntoElement::into_any_element))
+            }
             Section::Notifications => {
                 parts.push(page::group(lists::notify_accounts(model, cx), cx));
                 parts.push(div().h(px(16.0)).into_any_element());
@@ -237,6 +247,10 @@ impl Render for SettingsPane {
         if self.section == Section::Ai && self.ai.is_none() {
             let model = self.model.clone();
             self.ai = Some(cx.new(|cx| AiPane::new(model, window, cx)));
+        }
+        if self.section == Section::Snippets && self.snippets.is_none() {
+            let model = self.model.clone();
+            self.snippets = Some(cx.new(|cx| SnippetsPane::new(model, window, cx)));
         }
         let content = self.content(cx);
         // Each page rises once when it is chosen.
