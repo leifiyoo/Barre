@@ -84,6 +84,8 @@ boxes and lines.
 - Remote images blocked: one quiet row above the body with "Load images". It says
   that the sender learns of the reading. That they also see the IP address is the
   tooltip of the button, and is read out.
+- A mail with a code to sign in shows it above the body with a "Copy" button. The
+  code is found on this computer and written to no log.
 - A conversation is one line in the list. In the reader the other messages are
   single rows above and below the open one. A screen reader says their number.
 - Attached pictures and documents are shown below the text, nobody has to save
