@@ -35,6 +35,7 @@ icons! {
     Mark => "mark",
     Sidebar => "sidebar-left",
     Archive => "archive",
+    ArchiveFill => "archive-fill",
     Back => "arrow-left",
     Bell => "bell",
     BellOff => "bell-off",
@@ -46,10 +47,12 @@ icons! {
     Check => "check",
     CheckCircle => "circle-check",
     Clock => "clock",
+    ClockFill => "clock-fill",
     Close => "xmark",
     Copy => "copy",
     Download => "download",
     Drafts => "note-edit",
+    DraftsFill => "note-edit-fill",
     Expand => "expand",
     External => "external-link",
     Eye => "eye",
@@ -58,19 +61,23 @@ icons! {
     Flag => "flag",
     FlagFill => "flag-fill",
     Folder => "folder",
+    FolderFill => "folder-fill",
     Forward => "forward",
     Image => "image",
     Info => "circle-info",
+    InfoFill => "circle-info-fill",
     Italic => "text-italic",
     Keyboard => "keyboard",
     Link => "link-2",
     List => "bullet-list",
     Lock => "lock",
     Mail => "envelope",
+    MailFill => "envelope-fill",
     Minus => "minus",
     More => "dots",
     Offline => "offline",
     Palette => "palette",
+    PaletteFill => "palette-fill",
     Paperclip => "paperclip",
     Plus => "plus",
     Refresh => "refresh",
@@ -78,15 +85,21 @@ icons! {
     ReplyAll => "reply-all",
     Search => "magnifier",
     Sent => "send",
+    SentFill => "send-fill",
     Sparkles => "sparkles",
     Settings => "sliders",
     Shield => "shield-check",
+    ShieldFill => "shield-check-fill",
     Spam => "ban",
+    SpamFill => "ban-fill",
     Spinner => "spinner",
     Trash => "trash",
+    TrashFill => "trash-fill",
     Tray => "inbox",
+    TrayFill => "inbox-fill",
     Undo => "undo",
     User => "user",
+    UserFill => "user-fill",
     Warning => "triangle-warning",
     WindowClose => "window-close",
     WindowMaximize => "window-maximize",
@@ -94,6 +107,30 @@ icons! {
     WindowRestore => "window-restore",
     Write => "pencil",
     XCircle => "circle-xmark",
+}
+
+impl IconName {
+    /// The solid one of the same shape, for the place that is chosen. An icon
+    /// without one stays as it is.
+    pub const fn filled(self) -> Self {
+        match self {
+            Self::Archive => Self::ArchiveFill,
+            Self::Clock => Self::ClockFill,
+            Self::Drafts => Self::DraftsFill,
+            Self::Flag => Self::FlagFill,
+            Self::Folder => Self::FolderFill,
+            Self::Info => Self::InfoFill,
+            Self::Mail => Self::MailFill,
+            Self::Palette => Self::PaletteFill,
+            Self::Sent => Self::SentFill,
+            Self::Shield => Self::ShieldFill,
+            Self::Spam => Self::SpamFill,
+            Self::Trash => Self::TrashFill,
+            Self::Tray => Self::TrayFill,
+            Self::User => Self::UserFill,
+            other => other,
+        }
+    }
 }
 
 const FOLDER: &str = "barre/";
@@ -193,6 +230,20 @@ mod tests {
                 text.contains("<svg") && text.contains("viewBox"),
                 "{icon:?}"
             );
+        }
+    }
+
+    #[test]
+    fn every_place_has_a_filled_icon() {
+        use crate::settings::Section;
+
+        use IconName::{Archive, Clock, Drafts, Flag, Folder, Sent, Spam, Trash, Tray};
+        let sections = Section::ALL.iter().map(|(.., icon)| *icon);
+        let views = [
+            Tray, Flag, Drafts, Sent, Archive, Trash, Spam, Folder, Clock,
+        ];
+        for icon in sections.chain(views) {
+            assert_ne!(icon.filled(), icon, "{icon:?}");
         }
     }
 

@@ -10,8 +10,8 @@ mod rail;
 use barre_core::protocol::{Account, AccountId, AccountState, Role, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Div, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement, ScrollHandle,
-    Stateful, StatefulInteractiveElement, Styled, Window, div,
+    App, Corners, Div, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement,
+    ScrollHandle, Stateful, StatefulInteractiveElement, Styled, Window, div, px,
 };
 use gpui_component::spinner::Spinner;
 use gpui_component::{Icon, Sizable, v_flex};
@@ -21,7 +21,7 @@ use crate::list::one_line;
 use crate::model::Model;
 use crate::motion;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::glide;
+use crate::ui::{Fade, glide};
 pub use item::folder_icon;
 use item::{Entry, line};
 pub use manage::{Emptied, ask_empty};
@@ -112,7 +112,10 @@ pub fn folders(
         .relative()
         .min_h_0()
         .child(list.min_h_0())
-        .child(glide("folders-glide", &scroll))
+        .child(glide("folders-glide", &scroll).fade(
+            // Inside the line around the panel.
+            Fade::into_color(look.pane()).corners(Corners::all(px(ROUND - 1.0))),
+        ))
 }
 
 /// Folders that the server is still making.

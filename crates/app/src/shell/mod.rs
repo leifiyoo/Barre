@@ -247,7 +247,13 @@ impl Shell {
         };
         let room = room.as_f32() / cx.look().scale();
         // One column covers the other, so only the list beside a mail gets narrow.
+        // Beside a mail the list lies on the frame of the window, alone on a sheet.
+        let under = match alone {
+            true => look.canvas,
+            false => look.frame.blend(look.canvas.opacity(1.0 - part)),
+        };
         self.list.update(cx, |list, _| {
+            list.under = under;
             list.narrow = if alone { 1.0 } else { part };
             list.width = room;
         });

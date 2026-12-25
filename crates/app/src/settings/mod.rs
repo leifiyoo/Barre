@@ -21,9 +21,9 @@ mod update;
 use barre_core::protocol::{AccountId, Command};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, Render, Role, ScrollHandle, SharedString, StatefulInteractiveElement, Styled,
-    Subscription, Task, Window, div, px,
+    AppContext, Context, Corners, Entity, EventEmitter, FontWeight, InteractiveElement,
+    IntoElement, ParentElement, Render, Role, ScrollHandle, SharedString,
+    StatefulInteractiveElement, Styled, Subscription, Task, Window, div, px,
 };
 use gpui_component::{Sizable, h_flex, v_flex};
 
@@ -31,13 +31,13 @@ pub use lists::{ask_delete_all, fingerprint};
 pub use mail_app::choose as choose_mail_app;
 pub use page::{change, picker, quiet};
 
-use crate::layout::{GAP, has_names, sidebar_width};
+use crate::layout::{GAP, has_names, sheet_round, sidebar_width};
 use crate::model::Model;
 use crate::motion;
 use crate::shell::sheet;
 use crate::sidebar::{SPACE, pill, place};
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{glide, icon_button};
+use crate::ui::{Fade, glide, icon_button};
 use accounts::AccountForm;
 use ai::AiPane;
 use filters::FiltersForm;
@@ -150,6 +150,10 @@ impl SettingsPane {
         let chosen = Section::ALL.iter().position(|one| one.0 == self.section);
         let entries = Section::ALL.map(|(section, name, icon)| {
             let active = section == self.section;
+            let icon = match active {
+                true => icon.filled(),
+                false => icon,
+            };
             place(name, icon, name, named, cx)
                 .role(Role::Tab)
                 .aria_selected(active)
@@ -284,7 +288,9 @@ impl Render for SettingsPane {
                                         )),
                                 ),
                         )
-                        .child(glide("settings-glide", &scroll)),
+                        .child(glide("settings-glide", &scroll).fade(
+                            Fade::into_color(look.canvas).corners(Corners::all(sheet_round())),
+                        )),
                 ),
             )
     }

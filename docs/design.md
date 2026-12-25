@@ -413,7 +413,14 @@ outline too.
 
 The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
 drawn on its grid: reply, reply all, forward, send, offline, spinner, expand. The mark is
-our own. A company whose address the provider checked shows its logo: one that comes
+our own. The place that is chosen in the sidebar or the settings shows its icon
+filled.
+
+What scrolls has soft edges: below, and above once it has moved, it runs out into
+the color behind it, over 32 and under the bar of the list over 70. An edge comes
+over the first 24 of scrolling.
+
+A company whose address the provider checked shows its logo: one that comes
 with Barre, as a white or black sign on the brand color, or else the one of its site,
 with a faint ring so that white ones keep an edge. Everyone else gets a soft
 gradient made from the address. Its two colors are close, so that a full list

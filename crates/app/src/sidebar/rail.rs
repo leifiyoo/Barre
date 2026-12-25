@@ -59,6 +59,10 @@ pub fn rail(
         };
         let go = go.clone();
         let pop = motion::pop((name, 3_usize), active, window, cx);
+        let icon = match active {
+            true => icon.filled(),
+            false => icon,
+        };
         let item = place_with(name, icon, name, named, pop, cx);
         let item = match goal {
             View::AllInboxes => {

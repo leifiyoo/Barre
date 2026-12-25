@@ -5,9 +5,9 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use barre_core::protocol::{MessageId, Row, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, ClickEvent, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
-    ParentElement, Render, Role, ScrollStrategy, StatefulInteractiveElement, Styled, Subscription,
-    UniformListScrollHandle, Window, div, px, uniform_list,
+    AnyElement, ClickEvent, Context, Corners, Entity, FocusHandle, Hsla, InteractiveElement,
+    IntoElement, ParentElement, Render, Role, ScrollStrategy, StatefulInteractiveElement, Styled,
+    Subscription, UniformListScrollHandle, Window, div, px, uniform_list,
 };
 use gpui_component::{h_flex, v_flex};
 use jiff::tz::TimeZone;
@@ -19,12 +19,12 @@ use super::menu::row_menu;
 use super::quick::quick;
 use super::{row, short_date, wake_date};
 use crate::drag;
-use crate::layout::BAR;
+use crate::layout::{BAR, sheet_round};
 use crate::model::Model;
 use crate::states;
 use crate::theme::ActiveLook;
 use crate::ui::RightClick;
-use crate::ui::glide;
+use crate::ui::{Fade, glide};
 
 pub struct ListPane {
     pub(crate) model: Entity<Model>,
@@ -43,6 +43,8 @@ pub struct ListPane {
     pub narrow: f32,
     /// Of the list, for text of the normal size. The line above it gives way to it.
     pub width: f32,
+    /// What is behind the list, for its soft edges.
+    pub under: Hsla,
     /// The field and the choice above the list of files.
     pub(super) files: Option<Files>,
     _model: Subscription,
@@ -68,6 +70,7 @@ impl ListPane {
             pointed: None,
             narrow: 0.0,
             width: f32::MAX,
+            under: cx.look().canvas,
             files: None,
             model,
             search: None,
@@ -254,7 +257,15 @@ impl Render for ListPane {
                                     .when(floats, |rows| rows.pt(bar))
                                     .pb(px(12.0)),
                             )
-                            .child(glide("list-glide", &scroll))
+                            .child(glide("list-glide", &scroll).fade({
+                                let fade = Fade::into_color(self.under)
+                                    .corners(Corners::all(sheet_round()));
+                                // Below the floating bar the rows end.
+                                match floats {
+                                    true => fade.top(bar * 1.25),
+                                    false => fade,
+                                }
+                            }))
                     }),
             )
             .when(count > 0, |pane| {

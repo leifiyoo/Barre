@@ -12,6 +12,7 @@ use gpui::{
 };
 use gpui_component::{Icon, v_flex};
 
+use super::Fade;
 use crate::theme::{ActiveLook, IconName};
 
 /// After this many seconds, about a third of the way is left.
@@ -29,12 +30,24 @@ const MARK: f32 = 32.0;
 pub struct Glide {
     id: ElementId,
     handle: ScrollHandle,
+    fade: Option<Fade>,
+}
+
+impl Glide {
+    /// Gives what scrolls soft edges.
+    pub fn fade(self, fade: Fade) -> Self {
+        Self {
+            fade: Some(fade),
+            ..self
+        }
+    }
 }
 
 pub fn glide(id: impl Into<ElementId>, handle: &ScrollHandle) -> Glide {
     Glide {
         id: id.into(),
         handle: handle.clone(),
+        fade: None,
     }
 }
 
@@ -144,13 +157,16 @@ impl Way {
 impl RenderOnce for Glide {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let look = *cx.look();
-        let Self { id, handle } = self;
+        let Self { id, handle, fade } = self;
         let way = window.use_keyed_state(id, cx, |_, _| Way::default());
         way.update(cx, |way, _| way.step(&handle, window));
         let pull = way.read(cx).pull;
         let listen = canvas(
             |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
-            move |_, hitbox, window, _| {
+            move |bounds, hitbox, window, cx| {
+                if let Some(fade) = fade {
+                    fade.paint(bounds, &handle, window, cx);
+                }
                 if pull.is_some() {
                     window.set_cursor_style(CursorStyle::ResizeUpDown, &hitbox);
                 }

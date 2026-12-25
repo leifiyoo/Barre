@@ -6,7 +6,7 @@ use std::rc::Rc;
 use barre_core::protocol::{AttachmentRow, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, AppContext, Context, Entity, FontWeight, InteractiveElement, IntoElement,
+    AnyElement, AppContext, Context, Corners, Entity, FontWeight, InteractiveElement, IntoElement,
     ParentElement, Role, ScrollStrategy, SharedString, StatefulInteractiveElement, Styled,
     Subscription, UniformListScrollHandle, Window, div, px, uniform_list,
 };
@@ -15,11 +15,11 @@ use gpui_component::{Icon, h_flex, v_flex};
 
 use super::file_filter::{KINDS, Kind, kind_of, matching};
 use super::{ListPane, long_date, now, one_line, row, short_date};
-use crate::layout::BAR;
+use crate::layout::{BAR, sheet_round};
 use crate::reader::size_label;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::field_menu;
-use crate::ui::{Scene, by_keyboard, glide, scene, segments};
+use crate::ui::{Fade, Scene, by_keyboard, glide, scene, segments};
 
 /// What the list of files keeps while it is on screen.
 pub(super) struct Files {
@@ -134,30 +134,33 @@ impl ListPane {
             )
             .child(h_flex().child(segments(&"Kind".into(), &names, place, &choose, cx)));
 
-        let list = div()
-            .id("files")
-            .role(Role::List)
-            .aria_label("Attachments")
-            .relative()
-            .flex_1()
-            .min_h_0()
-            .px_2()
-            .map(|place| {
-                if !loaded {
-                    return place.child(self.placeholders(cx));
-                }
-                if count == 0 {
-                    return place.child(no_files(all.is_empty(), cx));
-                }
-                place
-                    .child(
-                        uniform_list("file-rows", count, cx.processor(Self::file_rows))
-                            .track_scroll(&scroll)
-                            .size_full()
-                            .pb(px(12.0)),
-                    )
-                    .child(glide("files-glide", &handle))
-            });
+        let list =
+            div()
+                .id("files")
+                .role(Role::List)
+                .aria_label("Attachments")
+                .relative()
+                .flex_1()
+                .min_h_0()
+                .px_2()
+                .map(|place| {
+                    if !loaded {
+                        return place.child(self.placeholders(cx));
+                    }
+                    if count == 0 {
+                        return place.child(no_files(all.is_empty(), cx));
+                    }
+                    place
+                        .child(
+                            uniform_list("file-rows", count, cx.processor(Self::file_rows))
+                                .track_scroll(&scroll)
+                                .size_full()
+                                .pb(px(12.0)),
+                        )
+                        .child(glide("files-glide", &handle).fade(
+                            Fade::into_color(self.under).corners(Corners::all(sheet_round())),
+                        ))
+                });
         v_flex()
             .size_full()
             .relative()

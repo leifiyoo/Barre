@@ -4,6 +4,7 @@ mod aim;
 mod avatar;
 mod bits;
 mod dropdown;
+mod fade;
 mod field_menu;
 mod floating;
 mod glide;
@@ -27,6 +28,7 @@ pub use bits::{
     quiet_button, title, wide_button,
 };
 pub use dropdown::{dropdown, menu_item, submenu_item};
+pub use fade::Fade;
 pub use field_menu::{area_menu, field_menu};
 pub use floating::{floating, floating_bar, pressable};
 pub use glide::{glide, gliding};

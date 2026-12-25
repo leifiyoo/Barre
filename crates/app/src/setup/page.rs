@@ -2,15 +2,15 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Context, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Role,
+    Context, Corners, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Role,
     ScrollHandle, StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::{Icon, h_flex, v_flex};
 
 use super::{Setup, Step};
-use crate::layout::BAR;
+use crate::layout::{BAR, sheet_round};
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{glide, icon_button, title};
+use crate::ui::{Fade, glide, icon_button, title};
 
 impl Render for Setup {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -95,10 +95,9 @@ impl Render for Setup {
                             .children(error),
                     ),
             );
-        div()
-            .size_full()
-            .relative()
-            .child(page)
-            .child(glide("setup-glide", &scroll))
+        div().size_full().relative().child(page).child(
+            glide("setup-glide", &scroll)
+                .fade(Fade::into_color(look.canvas).corners(Corners::all(sheet_round()))),
+        )
     }
 }

@@ -51,18 +51,18 @@ mod zoom;
 use barre_core::protocol::{Flag, MessageId, PageSize};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
-    ScrollHandle, StatefulInteractiveElement, Styled, Subscription, Task, Window, div, px,
+    AnyElement, Context, Corners, Entity, InteractiveElement, IntoElement, ParentElement, Render,
+    Role, ScrollHandle, StatefulInteractiveElement, Styled, Subscription, Task, Window, div, px,
 };
 use gpui_component::scroll::ScrollableElement;
 use gpui_component::{h_flex, v_flex};
 
-use crate::layout::BAR;
+use crate::layout::{BAR, sheet_round};
 use crate::model::Model;
 use crate::motion;
 use crate::theme::ActiveLook;
 use crate::ui::RightClick;
-use crate::ui::glide;
+use crate::ui::{Fade, glide};
 use menu::Pointed;
 use page_text::PageText;
 
@@ -305,7 +305,14 @@ impl Render for ReaderPane {
                             .right_click(self.message_menu(&opened, cx)),
                     )
                     .relative()
-                    .child(glide("mail-glide", &self.scroll))
+                    .child(glide("mail-glide", &self.scroll).fade({
+                        let round = sheet_round();
+                        Fade::into_color(cx.look().canvas).corners(Corners {
+                            top_left: round,
+                            top_right: round,
+                            ..Corners::default()
+                        })
+                    }))
                     .vertical_scrollbar(&self.scroll),
             )
             .child(self.toolbar(&opened, window, cx))

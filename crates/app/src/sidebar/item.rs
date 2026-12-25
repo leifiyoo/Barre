@@ -63,7 +63,11 @@ impl Entry {
         };
         let target = model.clone();
         let (model, view) = (model.clone(), self.view);
-        let row = line(id, self.icon, self.name.into(), cx)
+        let icon = match active {
+            true => self.icon.filled(),
+            false => self.icon,
+        };
+        let row = line(id, icon, self.name.into(), cx)
             .role(gpui::Role::ListItem)
             .aria_label(spoken)
             .aria_selected(active)
