@@ -114,12 +114,13 @@ fn closing_keeps_a_draft_only_if_something_was_written(cx: &mut TestAppContext) 
 fn opening_another_message_saves_the_mail(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     // The answer waits for the message, which is still on its way.
-    cx.simulate_keystrokes("j r");
+    // The first row is the pinned one.
+    cx.simulate_keystrokes("j j r");
     cx.run_until_parked();
     cx.simulate_input("Yes");
     let list = shell.read_with(cx, |shell, _| shell.model().clone());
     list.update(cx, |model, cx| {
-        let id = model.rows[2].id;
+        let id = model.rows[3].id;
         model.open(id);
         cx.notify();
     });
@@ -131,7 +132,7 @@ fn opening_another_message_saves_the_mail(cx: &mut TestAppContext) {
 #[gpui::test]
 fn forwarding_takes_the_files_and_each_can_be_removed(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
-    cx.simulate_keystrokes("j f");
+    cx.simulate_keystrokes("j j f");
     cx.run_until_parked();
     let composing = composer(&shell, cx).unwrap();
     composing.update(cx, |composer, cx| {

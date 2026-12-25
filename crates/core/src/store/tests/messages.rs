@@ -410,3 +410,26 @@ fn the_archive_of_gmail_is_all_mail_without_the_other_folders() {
     let rows = store.rows(&View::AllArchived, 10, 0).unwrap();
     assert_eq!(subjects(&rows), ["archived"]);
 }
+
+#[test]
+fn flagged_mail_stays_on_top_of_its_folder() {
+    let (_dir, mut store, _, [inbox, archive, ..]) = mailbox();
+    let mut old = new(1, "old");
+    old.flags.flagged = true;
+    old.gmail_thread = Some(8);
+    let mut reply = new(2, "reply");
+    reply.gmail_thread = Some(8);
+    store
+        .upsert_headers(inbox, &[old, reply, new(3, "newer")])
+        .unwrap();
+    store.upsert_headers(archive, &[new(4, "four")]).unwrap();
+    // A short part has it too, so a long list shows it at once.
+    let part = store.rows(&View::AllInboxes, 1, 0).unwrap();
+    assert_eq!(subjects(&part), ["old"]);
+    let rows = store.rows(&View::Folder(inbox), 10, 0).unwrap();
+    assert_eq!(subjects(&rows), ["old", "newer", "reply"]);
+    // The whole conversation, shown by its newest mail.
+    let rows = store.conversations(&View::AllInboxes, 10).unwrap();
+    assert_eq!(subjects(&rows), ["reply", "newer"]);
+    assert!(rows[0].flagged);
+}

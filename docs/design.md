@@ -43,6 +43,8 @@ boxes and lines.
 - All other folders open from the title of the list. With several accounts each one is
   a line that unfolds, one at a time.
   `Ctrl B` does the same.
+- Flagging pins: in inboxes and folders, flagged mail stays above all other, newest
+  first. The flag is the one of the server, so other mail apps see it too.
 - "New folder" is the last line of the folders of an account. A right click renames or
   deletes a folder that the user made, and empties the trash. The trash has "Empty
   trash" above its list too. Deleting a folder and emptying the trash ask first, and
