@@ -4,6 +4,7 @@ use barre_core::mime::DraftFile;
 
 /// Most servers refuse mail over 25 MB, and sending turns 3 bytes into 4.
 pub const MOST_BYTES: u64 = 18 * 1024 * 1024;
+pub const TOO_LARGE: &str = "Attachments can have 18 MB together. Most servers refuse more.";
 
 /// Reads files to attach. `used` is the size of those already there. Runs off
 /// the UI thread.
@@ -21,7 +22,7 @@ pub fn read_files(paths: &[PathBuf], mut used: u64) -> Result<Vec<DraftFile>, St
         // Before reading, so that a huge file never gets into memory.
         used = used.saturating_add(about.len());
         if used > MOST_BYTES {
-            return Err("Attachments can have 18 MB together. Most servers refuse more.".into());
+            return Err(TOO_LARGE.into());
         }
         let bytes = std::fs::read(path).map_err(|_| unreadable(&name))?;
         files.push(DraftFile {

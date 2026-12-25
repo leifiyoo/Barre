@@ -146,6 +146,10 @@ replies. The mail then shows at the top of the inbox with "No answer".
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
 "From" shows only with more than one address, and not in the card.
 
+Barre asks before a mail goes out without a subject, or with no file although the
+text speaks of one in English or German. Quoted and forwarded text does not count.
+`Ctrl V` attaches a picture from the clipboard, such as a screenshot.
+
 "Send later" beside "Send" offers times: in an hour, this evening, tomorrow or Monday
 morning, or a day and time of the user's own. The mail waits in the Outbox. It can
 be changed or taken back there until it goes. It goes only while Barre runs and is

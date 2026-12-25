@@ -4,8 +4,10 @@ use std::time::Duration;
 
 use barre_core::protocol::{Command, Ticket};
 use gpui::Context;
+use gpui::prelude::FluentBuilder;
+use gpui_component::WindowExt;
 
-use super::{Composer, ComposerEvent, Phase};
+use super::{Composer, ComposerEvent, Phase, doubt};
 
 /// How long the check stays before the composer closes.
 const CHECK_STAYS: Duration = Duration::from_millis(600);
@@ -23,6 +25,11 @@ impl Composer {
     }
 
     pub(super) fn send_at(&mut self, at: Option<i64>, cx: &mut Context<Self>) {
+        self.check_and_send(at, true, cx);
+    }
+
+    /// `ask` is off once the user said to send it as it is.
+    fn check_and_send(&mut self, at: Option<i64>, ask: bool, cx: &mut Context<Self>) {
         if self.phase != Phase::Writing {
             return;
         }
@@ -32,7 +39,12 @@ impl Composer {
             0 => error,
             _ => Some("The files are still being attached. Send again in a moment.".into()),
         };
-        if self.error.is_none() {
+        let has_files = !self.files.is_empty() || !self.start.kept.is_empty();
+        let text = self.text.read(cx).value();
+        let question = doubt::question(&mail.draft.subject, &text, has_files);
+        if let Some(question) = question.filter(|_| ask && self.error.is_none()) {
+            self.ask_first(question, at, cx);
+        } else if self.error.is_none() {
             let ticket = self.model.update(cx, |model, _| model.next_ticket());
             self.phase = Phase::Sending(ticket);
             // Undo opens it again, and closing it then has to keep it.
@@ -42,6 +54,39 @@ impl Composer {
             self.hand_over(Command::Send(ticket, mail), cx);
         }
         cx.notify();
+    }
+
+    /// Asks in a dialog. A second click on "Send" opens no second one.
+    fn ask_first(
+        &self,
+        (title, detail): (&'static str, &'static str),
+        at: Option<i64>,
+        cx: &mut Context<Self>,
+    ) {
+        let (this, window) = (cx.entity().downgrade(), self.window);
+        cx.defer(move |cx| {
+            // Fails only when the window is gone.
+            let _ = window.update(cx, |_, window, cx| {
+                if window.has_active_dialog(cx) {
+                    return;
+                }
+                window.open_alert_dialog(cx, move |dialog, _, _| {
+                    let this = this.clone();
+                    dialog
+                        .confirm()
+                        .title(title)
+                        .when(!detail.is_empty(), |dialog| dialog.description(detail))
+                        .ok_text("Send anyway")
+                        .on_ok(move |_, _, cx| {
+                            // Fails only when the composer is gone.
+                            let _ = this.update(cx, |this, cx| {
+                                this.check_and_send(at, false, cx);
+                            });
+                            true
+                        })
+                });
+            });
+        });
     }
 
     /// The draft this mail replaces is about to go, so the reader lets go of
