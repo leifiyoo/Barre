@@ -40,3 +40,21 @@ fn a_hundred_thousand_messages_stay_fast() {
     assert!(first.as_millis() < 500, "{first:?}");
     assert!(found.as_millis() < 1_000, "{found:?}");
 }
+
+/// A newsletter or a robot writes thousands of times. Looking through that once
+/// for each of their mails takes minutes, and the list waits meanwhile.
+#[test]
+fn a_sender_of_thousands_does_not_hold_up_the_list() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let all: Vec<_> = (1..=30_000).map(|n| new(n, "News")).collect();
+    for batch in all.chunks(2_000) {
+        store.upsert_headers(inbox, batch).unwrap();
+    }
+    // The newest are on this computer, and nothing has noted their list yet.
+    let bodies = "INSERT INTO body(message) SELECT id FROM message ORDER BY id DESC LIMIT 3000";
+    store.db.execute_batch(bodies).unwrap();
+    let start = Instant::now();
+    assert_eq!(store.unlisted().unwrap().len(), 1);
+    let took = start.elapsed();
+    assert!(took.as_millis() < 1_000, "{took:?}");
+}
