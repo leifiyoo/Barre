@@ -135,7 +135,7 @@ impl World {
         match command {
             Command::Show(view) => {
                 self.view = view;
-                self.emit(Event::Rows(self.view.clone(), self.rows()));
+                self.emit(self.list());
             }
             Command::Open(id) => {
                 self.open = Some(id);
@@ -318,7 +318,7 @@ impl World {
         for account in &self.accounts {
             self.emit(Event::Folders(account.id, self.folders(account.id)));
         }
-        self.emit(Event::Rows(self.view.clone(), self.rows()));
+        self.emit(self.list());
         if let Some(id) = self.open {
             self.emit(Event::Conversation(id, self.conversation(id)));
         }

@@ -13,6 +13,7 @@ mod commands;
 mod compose;
 mod connect;
 mod faces;
+mod file_list;
 mod find;
 mod hear;
 mod letter;

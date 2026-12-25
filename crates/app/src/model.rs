@@ -6,8 +6,8 @@ use std::sync::Arc;
 
 use barre_core::mime::Address;
 use barre_core::protocol::{
-    Account, AccountId, Command, Engine, Event, Folder, FolderId, MailingList, MessageId, Notice,
-    Opened, Role, Row, Service, Settings, Ticket, View,
+    Account, AccountId, AttachmentRow, Command, Engine, Event, Folder, FolderId, MailingList,
+    MessageId, Notice, Opened, Role, Row, Service, Settings, Ticket, View,
 };
 use gpui::RenderImage;
 
@@ -40,6 +40,8 @@ pub struct Model {
     pub folders: HashMap<AccountId, Vec<Folder>>,
     pub view: View,
     pub rows: Rc<Vec<Row>>,
+    /// The attached files, while their list is on screen.
+    pub files: Rc<Vec<AttachmentRow>>,
     /// False until the engine answered for the current view.
     pub loaded: bool,
     pub selection: Selection,
@@ -112,6 +114,7 @@ impl Model {
             folders: HashMap::new(),
             view: View::AllInboxes,
             rows: Rc::default(),
+            files: Rc::default(),
             loaded: false,
             selection: Selection::default(),
             open: None,
@@ -201,6 +204,10 @@ impl Model {
                 self.rows = Rc::new(rows);
                 self.loaded = true;
             }
+            Event::Attachments(files) if self.view == View::Attachments => {
+                self.files = Rc::new(files);
+                self.loaded = true;
+            }
             Event::Opened(id, opened) if self.open == Some(id) || id.is_file() => {
                 if self.open != Some(id) {
                     // It is in no list.
@@ -222,6 +229,7 @@ impl Model {
             // Answers to a question that nobody asks any more. Pictures go
             // through `add_picture` and `add_page`.
             Event::Rows(..)
+            | Event::Attachments(..)
             | Event::Conversation(..)
             | Event::Opened(..)
             | Event::Image(..)
@@ -305,6 +313,7 @@ impl Model {
             self.close();
             self.selection = Selection::default();
             self.rows = Rc::default();
+            self.files = Rc::default();
             self.loaded = false;
             self.view = view;
         }
@@ -343,6 +352,7 @@ impl Model {
             View::AllSent => "Sent".into(),
             View::AllArchived => "Archive".into(),
             View::Outbox => "Outbox".into(),
+            View::Attachments => "Attachments".into(),
             View::Search(words) => one_line(words),
             View::Folder(id) => self
                 .folder(*id)

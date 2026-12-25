@@ -20,6 +20,9 @@ pub enum Event {
     Folders(AccountId, Vec<Folder>),
     /// The whole content of a view, newest first.
     Rows(View, Vec<Row>),
+    /// The answer to `Show(View::Attachments)`, newest first. Comes again while
+    /// older messages are read.
+    Attachments(Vec<AttachmentRow>),
     /// The answer to `Find`, best first.
     Found(String, Vec<Row>),
     /// The answer to `SearchServer`. The list has the new messages.
@@ -112,6 +115,8 @@ pub enum View {
     AllSent,
     AllArchived,
     Outbox,
+    /// Not messages but their files. Answered by `Event::Attachments`.
+    Attachments,
     Folder(FolderId),
     Search(String),
 }

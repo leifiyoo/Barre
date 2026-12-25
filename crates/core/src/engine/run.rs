@@ -127,6 +127,8 @@ pub(super) struct Core<C> {
     pub taken_out: Arc<TakenOut>,
     /// Attachments that are being saved or opened.
     pub taking_out: JoinSet<()>,
+    /// Reads older messages for the list of files.
+    pub filing: JoinSet<()>,
     /// When to show changes, if there are any.
     refresh_at: Option<Instant>,
     /// How long showing them took the last time.
@@ -192,6 +194,7 @@ impl<C: Connect> Core<C> {
             listing: None,
             taken_out,
             taking_out: JoinSet::new(),
+            filing: JoinSet::new(),
             refresh_at: None,
             effort: Duration::ZERO,
         }

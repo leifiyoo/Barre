@@ -2,7 +2,9 @@ use std::sync::Arc;
 
 use barre_core::faces::site_of;
 use barre_core::mime::{Address, Bitmap, Block, ImageRef, Message};
-use barre_core::protocol::{AccountId, Event, Folder, MessageId, Opened, Role, Row, View};
+use barre_core::protocol::{
+    AccountId, AttachmentRow, Event, Folder, MessageId, Opened, Role, Row, View,
+};
 
 use super::designs;
 use super::fixtures::{Mail, folder, folders, plain_text};
@@ -30,6 +32,47 @@ impl World {
             .collect();
         rows.sort_by_key(|row| (-row.date, row.id));
         self.together(rows)
+    }
+
+    /// What the list shows now.
+    pub(super) fn list(&self) -> Event {
+        if self.view == View::Attachments {
+            return Event::Attachments(self.attachments());
+        }
+        Event::Rows(self.view.clone(), self.rows())
+    }
+
+    fn attachments(&self) -> Vec<AttachmentRow> {
+        let gone = |mail: &Mail| {
+            let account = owner(mail.folder);
+            [Role::Trash, Role::Spam]
+                .iter()
+                .any(|role| folder(account, *role) == mail.folder)
+        };
+        let mut all: Vec<_> = self
+            .mails
+            .iter()
+            .filter(|(_, mail)| !gone(mail))
+            .flat_map(|(id, mail)| {
+                let line = row(*id, mail);
+                mail.message
+                    .attachments
+                    .iter()
+                    .map(move |file| AttachmentRow {
+                        message: *id,
+                        part: file.part,
+                        name: file.name.clone(),
+                        mime: file.mime.clone(),
+                        size: file.size,
+                        from: line.from.clone(),
+                        address: line.address.clone(),
+                        subject: line.subject.clone(),
+                        date: line.date,
+                    })
+            })
+            .collect();
+        all.sort_by_key(|file| (-file.date, file.message, file.part));
+        all
     }
 
     pub(super) fn suggest(&self, words: String) {
@@ -75,6 +118,7 @@ impl World {
             View::AllSent => has_role(Role::Sent),
             View::AllArchived => has_role(Role::Archive),
             View::Outbox => mail.folder == OUTBOX,
+            View::Attachments => false,
             View::Folder(folder) => mail.folder == *folder,
             View::Search(words) => has_words(mail, words),
         }
