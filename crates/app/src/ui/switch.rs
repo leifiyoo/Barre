@@ -161,8 +161,10 @@ impl RenderOnce for Switch {
                 }
             })
             .child(track)
-            .child(pill)
+            // The pill over the glass: below it, its fading white would be blurred into
+            // the track and look gray until the glass is gone.
             .when_some(glass, |switch, glass| switch.child(glass))
+            .child(pill)
             .child(follow_pointer(&thumb, move |wanted, window, cx| {
                 let pulled = is_on(wanted, on, at(on), zoom);
                 if pulled != on {
