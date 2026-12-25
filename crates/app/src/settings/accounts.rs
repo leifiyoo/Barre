@@ -8,7 +8,7 @@ use gpui_component::button::ButtonVariant;
 use gpui_component::input::{InputEvent, InputState, Textarea, TextareaState};
 use gpui_component::{WindowExt, h_flex, v_flex};
 
-use super::page::{picker, quiet, row};
+use super::page::{group, heading, picker, quiet, row};
 use crate::composer::{not_an_address, parse_recipients};
 use crate::model::Model;
 use crate::theme::ActiveLook;
@@ -166,34 +166,33 @@ impl Render for AccountForm {
                 });
             },
         );
-        let error = self.error.clone();
+        let error = self.error.clone().map(|error| {
+            let error = div().pb_2().text_color(look.negative).child(error);
+            error.into_any_element()
+        });
+        let icloud = at_apple.then(|| {
+            let open = plain_button("hide-my-email", "Open iCloud")
+                .on_click(|_, _, cx| cx.open_url(HIDE_MY_EMAIL));
+            row("Hide My Email", open, cx).into_any_element()
+        });
+        let named = |name: &'static str, state| row(name, field(state, name), cx);
+        let mut rows = vec![
+            named("Name", &self.name).into_any_element(),
+            named("Your name in mail", &self.sender_name).into_any_element(),
+            named("Other addresses", &self.aliases).into_any_element(),
+        ];
+        rows.extend(error);
+        rows.push(row("Mail on this computer", keep, cx).into_any_element());
+        rows.extend(icloud);
+        let signature = Textarea::new(&self.signature)
+            .aria_label("Signature")
+            .border_color(look.edge())
+            .bg(look.fill());
         v_flex()
             .w_full()
-            .child(row("Name", field(&self.name, "Name"), cx))
-            .child(row(
-                "Your name in mail",
-                field(&self.sender_name, "Your name in mail"),
-                cx,
-            ))
-            .child(row(
-                "Other addresses",
-                field(&self.aliases, "Other addresses"),
-                cx,
-            ))
-            .children(error.map(|error| div().text_color(look.negative).child(error)))
-            .child(row("Mail on this computer", keep, cx))
-            .children(at_apple.then(|| {
-                let open = plain_button("hide-my-email", "Open iCloud")
-                    .on_click(|_, _, cx| cx.open_url(HIDE_MY_EMAIL));
-                row("Hide My Email", open, cx)
-            }))
-            .child(div().pt_3().pb_2().child("Signature"))
-            .child(
-                Textarea::new(&self.signature)
-                    .aria_label("Signature")
-                    .border_color(look.edge())
-                    .bg(look.fill()),
-            )
+            .child(group(rows, cx))
+            .child(heading("Signature", cx))
+            .child(signature)
             .child(
                 h_flex().pt_8().child(
                     plain_button("remove-account", "Remove account")
