@@ -8,13 +8,30 @@ use gpui_component::{h_flex, v_flex};
 use jiff::tz::TimeZone;
 
 use super::ReaderPane;
+use crate::layout::BAR;
 use crate::list::{now, one_line, short_date};
+use crate::motion;
 use crate::theme::ActiveLook;
 use crate::ui::by_keyboard;
 
 /// Lines above the open message. With more, it would start further down than
 /// the eye does.
 const FEW: usize = 3;
+
+/// A subject without what answering put before it.
+pub(super) fn topic(subject: &str) -> &str {
+    let mut rest = subject.trim();
+    while let Some((start, after)) = rest.split_once(':') {
+        if !["re", "aw"]
+            .iter()
+            .any(|one| start.eq_ignore_ascii_case(one))
+        {
+            break;
+        }
+        rest = after.trim_start();
+    }
+    rest
+}
 
 /// The messages before and after the open one.
 fn around(rows: &[Row], open: Option<MessageId>) -> (&[Row], &[Row]) {
@@ -33,10 +50,18 @@ impl ReaderPane {
         let rows = model.conversation.clone();
         let (older, _) = around(&rows, model.open);
         // One line that says "1 older message" would only cost a click.
-        let hidden = match older.len().saturating_sub(FEW) {
+        let fitting = match older.len().saturating_sub(FEW) {
             1 => 0,
-            _ if self.all_older => 0,
             hidden => hidden,
+        };
+        // Kept for the visit, or lines would come and go with each turn.
+        let kept = self.turn.folded.get().unwrap_or(fitting);
+        if !rows.is_empty() {
+            self.turn.folded.set(Some(kept));
+        }
+        let hidden = match self.all_older {
+            true => 0,
+            false => kept.min(older.len()),
         };
         let look = *cx.look();
         let more = (hidden > 0).then(|| {
@@ -118,8 +143,10 @@ impl ReaderPane {
             .rounded(px(8.0))
             .text_size(look.text())
             .hover(|line| line.bg(look.hover));
-        by_keyboard(line, &look)
+        by_keyboard(line.relative(), &look)
+            .child(self.turn.note(id))
             .on_click(cx.listener(move |this, _, _, cx| {
+                this.turn.click(id);
                 this.model.update(cx, |model, cx| {
                     model.turn_to(id);
                     cx.notify();
@@ -156,6 +183,64 @@ impl ReaderPane {
                     .text_size(look.text_small())
                     .text_color(look.ink_secondary)
                     .child(date),
+            )
+            .into_any_element()
+    }
+
+    /// What stands there until the message that was turned to has arrived: its
+    /// head in the place of its line, between the others.
+    pub(super) fn turning(&self, cx: &mut Context<Self>) -> AnyElement {
+        let model = self.model.read(cx);
+        let row = model.open.and_then(|open| model.row(open));
+        let Some(row) = row.cloned() else {
+            return div().into_any_element();
+        };
+        let look = *cx.look();
+        let head = v_flex()
+            .relative()
+            .w_full()
+            // As high as a page, so that nothing below pulls the place away.
+            .min_h(px(800.0))
+            .gap_1()
+            .child(
+                div()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(one_line(&row.from)),
+            )
+            .child(
+                div()
+                    .absolute()
+                    .size_full()
+                    .child(self.turn.hold(&self.scroll)),
+            );
+        let text = v_flex()
+            .w_full()
+            .max_w(look.size(super::page::PAGE_WIDTH * self.zoom.factor.max(1.0)))
+            .px_6()
+            .pt(look.size(BAR) + px(8.0))
+            .pb_8()
+            .gap_5()
+            .child(crate::ui::title(
+                one_line(topic(&row.subject)),
+                look.text_title(),
+            ))
+            .children(self.older(cx))
+            .child(head)
+            .children(self.newer(cx));
+        v_flex()
+            .size_full()
+            .child(self.room(cx))
+            .child(
+                div()
+                    .id("turning")
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .track_scroll(&self.scroll)
+                    .child(motion::arrive(
+                        h_flex().w_full().justify_center().child(text),
+                        ("message", self.turn.arrived),
+                    )),
             )
             .into_any_element()
     }

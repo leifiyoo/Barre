@@ -11,6 +11,7 @@ use gpui_component::{h_flex, v_flex};
 use jiff::tz::TimeZone;
 
 use super::ReaderPane;
+use super::conversation::topic;
 use super::head_text::{WHOLE, details, everyone, selectable};
 use super::leaving::leave_list;
 use super::menu::{Thing, mail_from};
@@ -251,8 +252,11 @@ impl ReaderPane {
 
     pub(super) fn subject(&self, opened: &Opened, cx: &Context<Self>) -> impl IntoElement + use<> {
         let look = cx.look();
+        let together = self.model.read(cx).conversation.len() > 1;
         let subject = match opened.message.headers.subject.trim() {
             "" => "(No subject)".into(),
+            // The title of a conversation stays the same from mail to mail.
+            subject if together => one_line(topic(subject)),
             subject => one_line(subject),
         };
         let shown = selectable("subject-text", subject.clone(), self.all.tint(look));

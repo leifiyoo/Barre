@@ -30,6 +30,7 @@ mod preview_tests;
 mod previews;
 mod print;
 mod print_preview;
+mod quoted;
 mod reply;
 mod save_all;
 mod spans;
@@ -38,6 +39,9 @@ mod summary;
 mod summary_tests;
 #[cfg(test)]
 pub(crate) mod tests;
+mod turn;
+#[cfg(test)]
+mod turn_tests;
 mod zoom;
 
 use barre_core::protocol::{Flag, MessageId, PageSize};
@@ -78,6 +82,10 @@ pub struct ReaderPane {
     page_text: Option<PageText>,
     /// All older messages of the conversation are listed.
     all_older: bool,
+    /// The quoted mail below the open one is shown.
+    quote_open: bool,
+    /// Where the conversation stands.
+    turn: turn::Turn,
     /// Runs while an unread message is open. Another message replaces it.
     mark_read: Option<Task<()>>,
     /// The login code of the open message was copied.
@@ -116,6 +124,8 @@ impl ReaderPane {
             drawn_size: None,
             page_text: None,
             all_older: false,
+            quote_open: false,
+            turn: turn::Turn::default(),
             mark_read: None,
             copied: false,
             saving: None,
@@ -151,8 +161,13 @@ impl ReaderPane {
             return;
         }
         self.shown = model.open;
-        self.scroll = ScrollHandle::new();
-        self.all_older = false;
+        // Turning within the conversation leaves everything in its place.
+        if !self.turn.to(model.open) {
+            self.turn.start_over(model.open);
+            self.scroll = ScrollHandle::new();
+            self.all_older = false;
+        }
+        self.quote_open = false;
         self.page_text = None;
         self.question = None;
         self.find = None;
@@ -200,16 +215,21 @@ impl ReaderPane {
 impl Render for ReaderPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let Some(opened) = self.model.read(cx).opened.clone() else {
-            return self.nothing_open(cx);
+            // Between two messages of a conversation the others stay.
+            return match self.turn.to(self.model.read(cx).open) {
+                true => self.turning(cx),
+                false => self.nothing_open(cx),
+            };
         };
         // The mail below counts anew.
         if let Some(find) = &self.find {
             find.total.set(0);
         }
         let page = self.page(&opened, window, cx);
+        // In a conversation the width stays, whatever each message looks like.
         let width = match page {
-            Some(_) => page::PAGE_WIDTH,
-            None => TEXT_WIDTH,
+            None if self.model.read(cx).conversation.len() < 2 => TEXT_WIDTH,
+            _ => page::PAGE_WIDTH,
         };
         // A larger mail takes more of a wide window.
         let width = width * self.zoom.factor.max(1.0);
@@ -223,7 +243,14 @@ impl Render for ReaderPane {
             .gap_5()
             .child(self.subject(&opened, cx))
             .children(self.older(cx))
-            .child(self.header(&opened, window, cx))
+            .child(
+                div()
+                    .debug_selector(|| "open-head".into())
+                    .relative()
+                    .w_full()
+                    .child(self.header(&opened, window, cx))
+                    .child(self.turn.hold(&self.scroll)),
+            )
             .children(self.summary(cx))
             .children(self.banners(&opened, cx))
             .children(self.invite(&opened, cx))
@@ -253,7 +280,7 @@ impl Render for ReaderPane {
                             .track_scroll(&self.scroll)
                             .child(motion::arrive(
                                 h_flex().w_full().justify_center().child(text),
-                                ("message", self.shown.map_or(0, |id| id.0 as u64)),
+                                ("message", self.turn.arrived),
                             ))
                             .right_click(self.message_menu(&opened, cx)),
                     )

@@ -14,8 +14,9 @@ use gpui_base::SelectableText;
 use gpui_component::{ActiveTheme, Icon, h_flex, v_flex};
 
 use super::menu::Pointed;
-use super::{ReaderPane, all, find, matches, spans};
+use super::{ReaderPane, all, find, matches, quoted, spans};
 use crate::theme::{ActiveLook, IconName, Look};
+use crate::ui::quiet_button;
 
 /// Numbers the texts of a message, so that a selection runs through them in
 /// reading order.
@@ -136,10 +137,48 @@ impl ReaderPane {
             next: 0,
             pointed: self.pointed.clone(),
         };
-        let blocks = self.blocks(&opened.message.body, &mut drawing, cx);
+        let body = &opened.message.body;
+        let quoted = self.folds_quote(opened, cx);
+        let end = quoted.filter(|_| !self.quote_open).unwrap_or(body.len());
+        let blocks = self.blocks(body.get(..end).unwrap_or(body), &mut drawing, cx);
+        let toggle = quoted.map(|_| {
+            let label = match self.quote_open {
+                true => "Hide quoted text",
+                false => "Show quoted text",
+            };
+            let button = quiet_button("quoted", label)
+                .debug_selector(|| "quoted".into())
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.quote_open = !this.quote_open;
+                    cx.notify();
+                }));
+            // Its word stands below the words of the mail.
+            h_flex().ml_neg_3().child(button)
+        });
         blocks
+            .children(toggle)
             .text_size(look.text_body())
             .line_height(relative(1.55))
+    }
+
+    /// Where the quote starts that the conversation holds as mail of its own.
+    fn folds_quote(&self, opened: &Opened, cx: &Context<Self>) -> Option<usize> {
+        // Looked for, it has to be there.
+        if self.find.is_some() {
+            return None;
+        }
+        let model = self.model.read(cx);
+        let first = model.conversation.first()?;
+        if model.open == Some(first.id) {
+            return None;
+        }
+        // What was passed on may be nowhere else.
+        let subject = opened.message.headers.subject.to_lowercase();
+        let passed_on = ["fw:", "fwd:", "wg:"];
+        if passed_on.iter().any(|start| subject.starts_with(start)) {
+            return None;
+        }
+        quoted::quoted_from(&opened.message.body)
     }
 
     fn blocks(&self, blocks: &[Block], drawing: &mut Drawing, cx: &mut Context<Self>) -> gpui::Div {
