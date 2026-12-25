@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use barre_core::protocol::View;
+use barre_core::protocol::{Role as Kind, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Action, App, Div, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
@@ -48,7 +48,7 @@ pub fn rail(
         (View::AllArchived, "Archive", IconName::Archive, 0),
         (View::AllTrash, "Trash", IconName::Trash, 0),
     ];
-    let now = data.view.clone();
+    let now = place_of(data);
     let chosen = places.iter().position(|(goal, ..)| now == *goal);
     let views = places.map(|(goal, name, icon, unread)| {
         let active = now == goal;
@@ -125,6 +125,23 @@ pub fn rail(
         .child(div().flex_1())
         .children(update)
         .children(tools)
+}
+
+/// The place that is marked. The folder of one account counts as the place for
+/// all of its kind, so the mark goes along when it is chosen elsewhere.
+fn place_of(data: &Model) -> View {
+    let View::Folder(id) = data.view else {
+        return data.view.clone();
+    };
+    match data.folder(id).and_then(|folder| folder.role) {
+        Some(Kind::Inbox) => View::AllInboxes,
+        Some(Kind::Flagged) => View::Flagged,
+        Some(Kind::Drafts) => View::AllDrafts,
+        Some(Kind::Sent) => View::AllSent,
+        Some(Kind::Archive) => View::AllArchived,
+        Some(Kind::Trash) => View::AllTrash,
+        Some(Kind::All | Kind::Spam) | None => data.view.clone(),
+    }
 }
 
 /// Lies behind the chosen place and slides to the next one.
@@ -223,4 +240,30 @@ fn dot(cx: &App) -> impl IntoElement + use<> {
         .size(px(6.0))
         .rounded_full()
         .bg(look.accent)
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::TestAppContext;
+
+    use super::*;
+    use crate::demo::DemoState;
+    use crate::shell::tests::open;
+
+    #[gpui::test]
+    fn the_mark_goes_along_to_the_folder_of_one_account(cx: &mut TestAppContext) {
+        let (shell, cx) = open(DemoState::Normal, cx);
+        let model = shell.read_with(cx, |shell, _| shell.model().clone());
+        let sent = model.read_with(cx, |model, _| {
+            let mut all = model.folders.values().flatten();
+            all.find(|folder| folder.role == Some(Kind::Sent))
+                .map(|folder| folder.id)
+        });
+        let sent = sent.unwrap();
+        model.update(cx, |model, _| model.show(View::Folder(sent)));
+        assert_eq!(
+            model.read_with(cx, |model, _| place_of(model)),
+            View::AllSent
+        );
+    }
 }

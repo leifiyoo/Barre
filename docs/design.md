@@ -39,7 +39,8 @@ boxes and lines.
 - Hero: the open message. While none is open, the list lies on the sheet and has the
   whole window: sender, subject with the beginning of the mail, and date in one line.
 - The sidebar has inbox, pinned, drafts, sent, archive and trash, at the
-  bottom search and settings. Deleted mail goes to the trash and the pill says so. From 1100 px on it shows names and is 208 wide, below
+  bottom search and settings. The folder of one account that is chosen from the title marks the
+  place of its kind. Deleted mail goes to the trash and the pill says so. From 1100 px on it shows names and is 208 wide, below
   that only icons. A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name. The round button
   beside it looks for new mail in all accounts. Its arrow turns until the servers have
@@ -263,6 +264,10 @@ snippet show only after "Add".
 | About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder. Shortcuts: list of all shortcuts. "Reset Barre" at the very end |
 
 ## In the background
+
+After signing in, the newest 200 mails of inbox, sent, drafts and archive come first, then the
+older ones. Whole mails of the last month follow, inbox and sent first, so that switching there
+does not wait.
 
 Closing the window hides it, and the first time Windows says so, without a sound.
 An icon by the clock stays: a click opens Barre, a
