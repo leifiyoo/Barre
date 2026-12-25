@@ -13,6 +13,7 @@ use rusqlite::{OptionalExtension, Transaction, params};
 
 use super::accounts::from_json;
 use super::actions::{flag, place_before};
+use super::followup::start_waiting;
 use super::people::add_contacts;
 use super::written::{People, drop_written, folder_of, upload};
 use super::{Store, StoreError};
@@ -211,6 +212,7 @@ impl Store {
 
 /// What else changes once a mail was sent.
 pub(super) fn finish(step: &Transaction<'_>, message: i64) -> Result<(), StoreError> {
+    start_waiting(step, message)?;
     let known: Option<(Option<i64>, Option<i64>, People)> = step
         .prepare_cached(
             "SELECT o.replaces, o.answers, w.people FROM outgoing o

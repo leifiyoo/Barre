@@ -44,6 +44,19 @@ pub fn announcements(new: &[Row], show_content: bool) -> Vec<Announcement> {
     }]
 }
 
+/// For sent mail that nobody answered. As above, the subject only if allowed.
+pub fn unanswered(id: MessageId, subject: &str, show_content: bool) -> Announcement {
+    let subject = short(subject);
+    Announcement {
+        title: "No answer yet".into(),
+        text: match show_content && !subject.is_empty() {
+            true => subject,
+            false => "A mail that you sent has no answer.".into(),
+        },
+        open: Some(id),
+    }
+}
+
 /// One line, with nothing that turns it around.
 fn short(text: &str) -> String {
     let text = text.chars().filter(|c| !is_bidi_control(*c));
@@ -76,6 +89,7 @@ mod tests {
                 others: Vec::new(),
                 opens: MessageId(id),
                 wakes: None,
+                unanswered: false,
             })
             .collect()
     }

@@ -10,6 +10,7 @@ mod error;
 mod faces;
 mod files;
 mod folders;
+mod followup;
 mod gone;
 mod key;
 mod line;
