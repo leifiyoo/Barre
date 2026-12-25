@@ -31,6 +31,8 @@ enum Step {
     Passphrase(Entity<PassphraseForm>),
     /// Asked once, because it is a connection the user did not start.
     Updates,
+    /// The last one: whether mail links of Windows open in Barre.
+    MailApp,
 }
 
 pub struct SetupDone;
@@ -164,7 +166,7 @@ impl Setup {
                 Some(service) => self.sign_in_with(service, cx),
                 None => self.with_password(cx),
             },
-            Step::Passphrase(_) | Step::Updates => {}
+            Step::Passphrase(_) | Step::Updates | Step::MailApp => {}
         }
         cx.notify();
     }
@@ -224,8 +226,7 @@ impl Setup {
     fn after_passphrase(&mut self, cx: &mut Context<Self>) {
         let model = self.model.read(cx);
         if !model.updates || model.settings.check_updates.is_some() {
-            cx.emit(SetupDone);
-            return;
+            return self.offer_mail_app(cx);
         }
         self.step = Step::Updates;
         cx.notify();
@@ -235,7 +236,17 @@ impl Setup {
         change(&self.model, cx, |settings| {
             settings.check_updates = Some(on)
         });
-        cx.emit(SetupDone);
+        self.offer_mail_app(cx);
+    }
+
+    /// Not in the demo, which must leave nothing behind.
+    fn offer_mail_app(&mut self, cx: &mut Context<Self>) {
+        if !self.model.read(cx).real {
+            cx.emit(SetupDone);
+            return;
+        }
+        self.step = Step::MailApp;
+        cx.notify();
     }
 
     /// One step back. Leaves on the first one, if there is mail to go back to.
@@ -255,7 +266,7 @@ impl Setup {
                 self.error = None;
             }
             Step::Address if self.can_leave => cx.emit(SetupDone),
-            Step::Address | Step::Passphrase(_) | Step::Updates => {}
+            Step::Address | Step::Passphrase(_) | Step::Updates | Step::MailApp => {}
         }
         cx.notify();
     }

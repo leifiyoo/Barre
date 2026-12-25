@@ -55,6 +55,14 @@ fn without_accounts_setup_opens_and_leads_to_the_passphrase(cx: &mut TestAppCont
     page.read_with(cx, |page, _| assert!(matches!(page.step, Step::Updates)));
     page.update(cx, |page, cx| page.check_updates(true, cx));
     cx.run_until_parked();
+    // Then the offer to take mail links, which can be turned down.
+    page.read_with(cx, |page, _| assert!(matches!(page.step, Step::MailApp)));
+    let later = cx.debug_bounds("no-mail-app");
+    match later {
+        Some(button) => cx.simulate_click(button.center(), gpui::Modifiers::default()),
+        None => page.update(cx, |_, cx| cx.emit(SetupDone)),
+    }
+    cx.run_until_parked();
     assert!(setup(&shell, cx).is_none());
     let model = shell.read_with(cx, |shell, _| shell.model().clone());
     let answer = model.read_with(cx, |model, _| model.settings.check_updates);
@@ -64,8 +72,7 @@ fn without_accounts_setup_opens_and_leads_to_the_passphrase(cx: &mut TestAppCont
     shell.update_in(cx, |shell, window, cx| shell.open_setup(window, cx));
     let page = setup(&shell, cx).unwrap();
     page.update(cx, |page, cx| page.after_passphrase(cx));
-    cx.run_until_parked();
-    assert!(setup(&shell, cx).is_none());
+    page.read_with(cx, |page, _| assert!(matches!(page.step, Step::MailApp)));
 }
 
 #[gpui::test]

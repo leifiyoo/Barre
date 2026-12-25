@@ -5,9 +5,9 @@ use gpui::{AnyElement, Context, IntoElement, Styled};
 use gpui_component::Icon;
 use gpui_component::button::Button;
 
-use super::{Setup, Step};
+use super::{Setup, SetupDone, Step};
 use crate::reader::open_link;
-use crate::settings::quiet;
+use crate::settings::{choose_mail_app, quiet};
 use crate::theme::IconName;
 use crate::ui::{field, quiet_button, wide_button};
 
@@ -42,6 +42,22 @@ impl Setup {
                 (
                     "Keep Barre up to date?".to_owned(),
                     Some("Barre can look for new versions. You decide when to install one."),
+                    parts,
+                )
+            }
+            Step::MailApp => {
+                let yes = wide_button("use-barre", "Choose in Windows").on_click(cx.listener(
+                    |this, _, _, cx| {
+                        choose_mail_app(&this.model, cx);
+                        cx.emit(SetupDone);
+                    },
+                ));
+                let no = Self::quiet_button("no-mail-app", "Not now")
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(SetupDone)));
+                let parts = vec![yes.into_any_element(), no.into_any_element()];
+                (
+                    "Open mail links with Barre?".to_owned(),
+                    Some("A click on an email address then writes a mail here."),
                     parts,
                 )
             }
