@@ -75,6 +75,7 @@ impl<C: Connect> Core<C> {
             }
             Command::OpenAttachment { id, part } => self.open_attachment(id, part),
             Command::ShowPages { id, part } => self.show_pages(id, part),
+            Command::Thumbnail(ticket, file) => self.show_thumbnail(ticket, file),
             Command::Print(order) => self.print(order),
             Command::ConnectAi(login) => self.connect_ai(login),
             Command::StopConnectingAi => self.asking.stop_connecting(),

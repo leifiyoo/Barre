@@ -2,8 +2,8 @@ use std::path::PathBuf;
 
 use barre_core::mime::{DraftFile, safe_file_name};
 use gpui::{
-    AppContext, Context, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    PathPromptOptions, Role, StatefulInteractiveElement, Styled, div,
+    AppContext, Context, FontWeight, InteractiveElement, IntoElement, ObjectFit, ParentElement,
+    PathPromptOptions, Role, StatefulInteractiveElement, Styled, StyledImage, div, img, px,
 };
 use gpui_component::{Icon, Sizable, h_flex, v_flex};
 
@@ -65,6 +65,7 @@ impl Composer {
                     Ok(files) => {
                         this.files_changed = true;
                         this.files.extend(files);
+                        this.ask_thumbs(cx);
                         this.save_soon(cx);
                         this.error = None;
                     }
@@ -95,18 +96,37 @@ impl Composer {
             .enumerate()
             .map(|(place, (name, size))| {
                 let name = safe_file_name(name);
+                let picture = match place.checked_sub(self.start.kept.len()) {
+                    Some(new) => self.thumbs.get(new).and_then(|one| one.picture.clone()),
+                    None => self.kept_pictures.get(place).cloned().flatten(),
+                };
+                let front = match picture {
+                    Some(picture) => img(picture)
+                        .size(look.size(40.0))
+                        .flex_none()
+                        .rounded(px(8.0))
+                        .object_fit(ObjectFit::Cover)
+                        .into_any_element(),
+                    None => Icon::new(IconName::File)
+                        .size(look.size(16.0))
+                        .flex_none()
+                        .text_color(look.ink_secondary)
+                        .into_any_element(),
+                };
+                let high = match self.thumbs.iter().any(|one| one.picture.is_some())
+                    || self.kept_pictures.iter().any(Option::is_some)
+                {
+                    true => 48.0,
+                    false => 32.0,
+                };
                 h_flex()
                     .id(("file", place))
                     .role(Role::ListItem)
                     .aria_label(format!("{name}, {}", size_label(size)))
-                    .h(look.size(32.0))
+                    .h(look.size(high))
+                    .flex_none()
                     .gap_2()
-                    .child(
-                        Icon::new(IconName::File)
-                            .size(look.size(16.0))
-                            .flex_none()
-                            .text_color(look.ink_secondary),
-                    )
+                    .child(front)
                     .child(
                         div()
                             .min_w_0()
@@ -135,7 +155,7 @@ impl Composer {
         (!rows.is_empty()).then(|| {
             let files = v_flex()
                 .id("files")
-                .max_h(look.size(120.0))
+                .max_h(look.size(152.0))
                 .gap_1()
                 .text_size(look.text())
                 .children(rows);
@@ -148,9 +168,15 @@ impl Composer {
         let kept = self.start.kept.len();
         if place < kept {
             self.start.kept.remove(place);
+            if place < self.kept_pictures.len() {
+                self.kept_pictures.remove(place);
+            }
             self.start.mail.parts.remove(place);
         } else if place - kept < self.files.len() {
             self.files.remove(place - kept);
+            if place - kept < self.thumbs.len() {
+                self.thumbs.remove(place - kept);
+            }
         }
     }
 }

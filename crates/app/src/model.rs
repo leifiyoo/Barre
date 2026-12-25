@@ -270,6 +270,7 @@ impl Model {
             | Event::Conversation(..)
             | Event::Opened(..)
             | Event::Image(..)
+            | Event::Thumbnail(..)
             | Event::Face(..)
             | Event::Sheet { .. }
             | Event::Page(..) => {}

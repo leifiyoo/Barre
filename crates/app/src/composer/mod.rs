@@ -11,6 +11,7 @@ mod help;
 mod language;
 mod later;
 mod marks;
+mod options;
 mod original;
 mod paste;
 mod recipients;
@@ -25,6 +26,7 @@ mod start;
 mod suggest;
 #[cfg(test)]
 pub mod tests;
+mod thumbs;
 mod typing;
 #[cfg(test)]
 mod undo_tests;
@@ -106,6 +108,10 @@ pub struct Composer {
     /// Attachments of stored messages.
     start: Start,
     files: Vec<DraftFile>,
+    /// One for each of `files`, in their order.
+    thumbs: Vec<thumbs::Thumb>,
+    /// One for each of the files that `start` kept.
+    kept_pictures: Vec<Option<std::sync::Arc<gpui::RenderImage>>>,
     files_changed: bool,
     /// How many choices of files are still being read.
     reading: usize,
@@ -227,6 +233,8 @@ impl Composer {
             typing: None,
             snippet: None,
             files: draft.files.clone(),
+            thumbs: Vec::new(),
+            kept_pictures: thumbs::kept(&start.kept, model.read(cx)),
             files_changed: false,
             reading: 0,
             reads: None,
@@ -246,6 +254,16 @@ impl Composer {
         };
         composer.before = composer.values(cx);
         composer.show_marks(cx);
+        composer.ask_thumbs(cx);
+        // The window keeps a copy of every picture that it drew.
+        cx.on_release(|this, cx| {
+            let new = this.thumbs.iter().filter_map(|one| one.picture.clone());
+            let all = this.kept_pictures.iter().flatten().cloned().chain(new);
+            for picture in all.collect::<Vec<_>>() {
+                cx.drop_image(picture, None);
+            }
+        })
+        .detach();
         composer
     }
 

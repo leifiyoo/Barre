@@ -35,6 +35,11 @@ impl Shell {
                         let image = cx.background_spawn(async move { to_image(&bitmap) });
                         image.await.map(Ready::Picture)
                     }
+                    Event::Thumbnail(_, Some(bitmap)) => {
+                        let bitmap = bitmap.clone();
+                        let image = cx.background_spawn(async move { to_image(&bitmap) });
+                        image.await.map(Ready::Picture)
+                    }
                     Event::Face(_, face) => {
                         let face = face.clone();
                         let image = cx.background_spawn(async move { to_image(&face) });
@@ -76,6 +81,15 @@ impl Shell {
                 Faces::add(site.clone(), picture.clone(), cx);
             }
             return cx.refresh_windows();
+        }
+        if let (Event::Thumbnail(ticket, _), Some(Ready::Picture(picture))) = (&event, &ready) {
+            if let Some(writing) = &self.writing {
+                let composer = writing.composer.clone();
+                composer.update(cx, |composer, cx| {
+                    composer.thumbnail(*ticket, picture.clone(), cx);
+                });
+            }
+            return;
         }
         let logos = self.model.read(cx).settings.sender_pictures;
         let settings_changed = matches!(event, Event::Settings(_));

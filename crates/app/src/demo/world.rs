@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_channel::Sender;
+use barre_core::mime::decode_image;
 use barre_core::protocol::{
     Account, AccountId, AccountState, AiLogin, Command, Event, Flag, Folder, FolderId, MessageId,
     Notice, PageSize, Role, Settings, Ticket, View,
@@ -297,6 +298,10 @@ impl World {
                 self.emit(Event::Notice(Notice::Error(none.into())));
             }
             Command::ShowPages { id, part } => self.send_pages(id, part),
+            Command::Thumbnail(ticket, file) => {
+                let picture = decode_image(&file).ok().map(Arc::new);
+                self.emit(Event::Thumbnail(ticket, picture));
+            }
             Command::Print(order) => {
                 // Fails only when nobody waits any more.
                 let _ = order.done.try_send(Err("The demo does not print.".into()));

@@ -88,6 +88,9 @@ pub enum Command {
         id: MessageId,
         part: u32,
     },
+    /// A small view of a picture that is being attached to a mail. Answered by
+    /// `Event::Thumbnail` with the same ticket.
+    Thumbnail(Ticket, Vec<u8>),
     /// Draws the open message on paper. Answered through `Printing::done`.
     Print(Printing),
     Unsubscribe(MessageId),

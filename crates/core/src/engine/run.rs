@@ -97,6 +97,8 @@ pub(super) struct Core<C> {
     pub canvas: Arc<Mutex<Option<Arc<Canvas>>>>,
     /// Draws more pages of the documents in the open message.
     pub paging: JoinSet<()>,
+    /// Pictures that are being attached are read here.
+    pub thumbnails: JoinSet<()>,
     /// The search that waits for the servers.
     pub looking: Option<JoinHandle<()>>,
     /// The look for new mail that the user asked for.
@@ -180,6 +182,7 @@ impl<C: Connect> Core<C> {
             room: Arc::new(Room::new()),
             canvas: Arc::default(),
             paging: JoinSet::new(),
+            thumbnails: JoinSet::new(),
             looking: None,
             refreshing: None,
             elsewhere: None,
