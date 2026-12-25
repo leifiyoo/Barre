@@ -16,7 +16,9 @@ use crate::layout::{BAR, Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
 use crate::model::Design;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{avatar, floating, icon_button, menu_icon, short_host, title};
+use crate::ui::{
+    avatar, bar_button, floating, floating_bar, menu_icon, pressable, short_host, title,
+};
 
 /// The names of `people`, at most five of them.
 fn names(people: &[Address]) -> String {
@@ -37,8 +39,8 @@ impl ReaderPane {
         self.model.read(cx).open.is_some_and(|id| id.is_file())
     }
 
-    /// The three things people do with a mail they do not answer. The rest is in
-    /// the menu. The line stays while the message scrolls.
+    /// What people do with most mail. The rest is in the menu. The line stays while the
+    /// message scrolls.
     pub(super) fn toolbar(
         &self,
         opened: &Opened,
@@ -53,11 +55,15 @@ impl ReaderPane {
             .read(cx)
             .open_line()
             .is_some_and(|row| row.flagged);
+        let summarize = self.summarize_button(cx);
+        let more = pressable("more-press", self.more(opened, cx));
+        let cx = &*cx;
         let button = |id, icon, name, action: fn() -> Box<dyn gpui::Action>| {
-            icon_button(id, icon, name)
-                .text_color(look.ink_secondary)
+            bar_button(id, icon, name, cx)
                 .on_click(move |_, window, cx| window.dispatch_action(action(), cx))
         };
+        let press =
+            |id, icon, name, action| pressable((id, 0_usize), button(id, icon, name, action));
         let room = || div().w(px(4.0));
         let back = alone.then(|| {
             let back = button("back", IconName::Back, "Back to the list", || {
@@ -65,25 +71,25 @@ impl ReaderPane {
             });
             floating("back-glass").child(back.size(rems(2.5)))
         });
-        let actions = floating("actions")
+        let actions = floating_bar("actions")
             .h(look.size(40.0))
             .child(room())
-            .children(self.summarize_button(cx))
+            .children(summarize)
             // Only a flag that is set is worth a place.
             .when(kept && flagged, |bar| {
-                bar.child(button("flag", IconName::FlagFill, "Remove flag", || {
+                bar.child(press("flag", IconName::FlagFill, "Remove flag", || {
                     Box::new(keys::ToggleFlag)
                 }))
             })
             .when(kept, |bar| {
-                bar.child(button("archive", IconName::Archive, "Archive", || {
+                bar.child(press("archive", IconName::Archive, "Archive", || {
                     Box::new(keys::Archive)
                 }))
-                .child(button("delete", IconName::Trash, "Delete", || {
+                .child(press("delete", IconName::Trash, "Delete", || {
                     Box::new(keys::Delete)
                 }))
             })
-            .child(self.more(opened, cx))
+            .child(more)
             .child(room());
         h_flex()
             .absolute()
@@ -119,9 +125,9 @@ impl ReaderPane {
         let as_text = model.as_text;
         let designed = !matches!(model.design, Design::None);
         let model = self.model.clone();
-        icon_button("more", IconName::More, "More")
-            .text_color(cx.look().ink_secondary)
-            .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, _| {
+        bar_button("more", IconName::More, "More", cx).dropdown_menu_with_anchor(
+            Anchor::TopRight,
+            move |menu, _, _| {
                 let send = |command: Command| {
                     let model = model.clone();
                     move |_: &gpui::ClickEvent, _: &mut Window, cx: &mut gpui::App| {
@@ -204,7 +210,8 @@ impl ReaderPane {
                     );
                 }
                 menu
-            })
+            },
+        )
     }
 
     pub(super) fn subject(&self, opened: &Opened, cx: &Context<Self>) -> impl IntoElement + use<> {

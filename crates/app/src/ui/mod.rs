@@ -7,15 +7,17 @@ mod gradient;
 mod host;
 mod keyboard;
 mod lens;
+pub mod moving;
 mod scene;
 mod segments;
 mod switch;
 
 pub use avatar::{Faces, avatar};
 pub use bits::{
-    field, icon_button, menu_icon, plain_button, primary_button, quiet_button, title, wide_button,
+    bar_button, field, glass_button, icon_button, menu_icon, plain_button, primary_button,
+    quiet_button, title, wide_button,
 };
-pub use floating::floating;
+pub use floating::{floating, floating_bar, pressable};
 pub use host::short_host;
 pub use keyboard::by_keyboard;
 pub use scene::{Scene, scene};

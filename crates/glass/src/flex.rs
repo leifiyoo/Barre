@@ -4,7 +4,7 @@ use crate::spring::{Spring, Timing, mix, soft};
 
 /// How much of the give of iOS a mouse gets. It goes further than a finger, and hides
 /// nothing of what it presses.
-pub const MOUSE: f32 = 0.5;
+pub const MOUSE: f32 = 0.7;
 
 /// A size and a shift around where something rests.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -68,6 +68,7 @@ pub struct Flex {
     glow: Spring,
     size: [f32; 2],
     from: Option<[f32; 2]>,
+    swells: bool,
 }
 
 impl Default for Flex {
@@ -77,11 +78,20 @@ impl Default for Flex {
             glow: Spring::new(0.0, (0.1, 1.0)),
             size: [44.0; 2],
             from: None,
+            swells: true,
         }
     }
 }
 
 impl Flex {
+    /// Leans and lights up, but does not grow. For a bar whose buttons grow themselves.
+    pub fn of_a_bar() -> Self {
+        Self {
+            swells: false,
+            ..Self::default()
+        }
+    }
+
     /// `at` counts from the corner of the glass.
     pub fn press(&mut self, at: [f32; 2], size: [f32; 2]) {
         self.size = size;
@@ -103,7 +113,8 @@ impl Flex {
             mix(6_000.0, 24_000.0, large)
         };
         // iOS lets glass of 44 grow. What is smaller for a mouse grows less in step.
-        let grown = 1.0 + lift * MOUSE * (short / 44.0).min(1.0) / long;
+        let swell = if self.swells { lift * MOUSE } else { 0.0 };
+        let grown = 1.0 + swell * (short / 44.0).min(1.0) / long;
         // Moving within it counts a quarter of pulling past its edge.
         let pull = |axis: usize| {
             let total = at[axis] - from[axis];
@@ -244,6 +255,17 @@ mod tests {
         (0..300).for_each(|_| _ = flex.step(1.0 / 60.0));
         assert_eq!(flex.bend(), Bend::NONE);
         assert_eq!(flex.glow(), 0.0);
+    }
+
+    #[test]
+    fn a_bar_leans_and_keeps_its_size() {
+        let mut flex = Flex::of_a_bar();
+        flex.press([20.0, 16.0], [200.0, 40.0]);
+        (0..120).for_each(|_| _ = flex.step(1.0 / 60.0));
+        assert_eq!(flex.bend(), Bend::NONE);
+        flex.pull([260.0, 16.0]);
+        (0..120).for_each(|_| _ = flex.step(1.0 / 60.0));
+        assert!(flex.bend().shift[0] > 0.5);
     }
 
     #[test]

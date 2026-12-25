@@ -13,7 +13,7 @@ use super::ReaderPane;
 use crate::model::Summary;
 use crate::motion;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{icon_button, plain_button, quiet_button};
+use crate::ui::{glass_button, icon_button, plain_button, pressable};
 
 impl ReaderPane {
     /// `None` once there is a summary: its card takes over.
@@ -23,11 +23,10 @@ impl ReaderPane {
         if model.settings.ai.is_none() || model.summary.is_some() || draft {
             return None;
         }
-        let button = quiet_button("summarize", "Summarize")
+        let button = glass_button("summarize", "Summarize", cx)
             .debug_selector(|| "summarize".into())
-            .text_color(cx.look().ink_secondary)
             .on_click(cx.listener(|this, _, _, cx| this.summarize(cx)));
-        Some(button.into_any_element())
+        Some(pressable("summarize-press", button).into_any_element())
     }
 
     fn summarize(&mut self, cx: &mut Context<Self>) {

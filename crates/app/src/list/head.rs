@@ -10,7 +10,7 @@ use super::ListPane;
 use crate::keys;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{by_keyboard, floating, icon_button, quiet_button};
+use crate::ui::{by_keyboard, floating, floating_bar, glass_button, icon_button};
 
 /// Of what floats over the list.
 const HEIGHT: f32 = 40.0;
@@ -36,7 +36,7 @@ impl ListPane {
             .px_2()
             .gap_2();
         if let Some(search) = &self.search {
-            let field = floating("search-bar")
+            let field = floating_bar("search-bar")
                 .size_full()
                 .child(div().w(px(12.0)))
                 .child(
@@ -70,7 +70,6 @@ impl ListPane {
             .px_4()
             .gap_1p5()
             .rounded_full()
-            .hover(|button| button.bg(look.hover))
             .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::ShowFolders), cx))
             .child(
                 crate::ui::title(title, look.size(20.0))
@@ -99,7 +98,12 @@ impl ListPane {
                     .min_w_0()
                     .child(floating("title-bar").max_w_full().child(button.min_w_0())),
             )
-            .child(h_flex().flex_none().children(offline).child(write_button()))
+            .child(
+                h_flex()
+                    .flex_none()
+                    .children(offline)
+                    .child(write_button(cx)),
+            )
     }
 
     pub fn start_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -167,10 +171,10 @@ impl ListPane {
 
 /// Above the list, because that is where a new mail starts. It has a word on it:
 /// a pencil alone could also mean "edit".
-fn write_button() -> impl IntoElement + use<> {
+fn write_button(cx: &gpui::App) -> impl IntoElement + use<> {
     div().debug_selector(|| "write".into()).child(
         floating("write-glass").child(
-            quiet_button("write", "New mail")
+            glass_button("write", "New mail", cx)
                 .icon(Icon::new(IconName::Write))
                 .h(rems(HEIGHT / 16.0))
                 .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Write), cx)),

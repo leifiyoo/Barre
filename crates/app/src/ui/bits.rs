@@ -2,7 +2,7 @@ use gpui::{
     App, Div, ElementId, Entity, FontWeight, ParentElement, Pixels, Rems, SharedString, Styled,
     div, px, relative, rems,
 };
-use gpui_component::button::{Button, ButtonVariants};
+use gpui_component::button::{Button, ButtonCustomVariant, ButtonVariants};
 use gpui_component::input::{Input, InputState};
 use gpui_component::{Icon, Sizable};
 
@@ -54,6 +54,36 @@ pub fn wide_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> 
 /// An action that steps back behind the others: only its words.
 pub fn quiet_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Button {
     plain_button(id, label).ghost()
+}
+
+/// An icon on a bar of glass. Pressed, it grows, so its background steps back.
+pub fn bar_button(
+    id: impl Into<ElementId>,
+    icon: IconName,
+    name: impl Into<SharedString>,
+    cx: &App,
+) -> Button {
+    let look = cx.look();
+    let clear = look.canvas.opacity(0.0);
+    let bare = ButtonCustomVariant::new(cx)
+        .color(clear)
+        .hover(look.ink.opacity(0.06))
+        .active(clear)
+        .foreground(look.ink);
+    icon_button(id, icon, name).custom(bare)
+}
+
+/// Only its words, on a pane of glass that lights up itself. Another background on it
+/// would look like a second button.
+pub fn glass_button(id: impl Into<ElementId>, label: impl Into<SharedString>, cx: &App) -> Button {
+    let look = cx.look();
+    let clear = look.canvas.opacity(0.0);
+    let bare = ButtonCustomVariant::new(cx)
+        .color(clear)
+        .hover(clear)
+        .active(clear)
+        .foreground(look.ink);
+    plain_button(id, label).custom(bare)
 }
 
 /// Filled, without an outline until it has the focus.
