@@ -168,6 +168,7 @@ Defaults are the safe choice.
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
 | Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
+| Snippets | name and text of each (none), add, edit, remove |
 | Notifications | per account (on), show sender and subject (off), sound (on) |
 | AI | one AI (none), its model |
 | Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
@@ -207,7 +208,8 @@ seconds until the next try. Nothing about the mail is visible.
 `C` new mail, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
 `J` `K` next and previous, `Shift J` `Shift K` select more, `Ctrl A` select all,
 `F5` or `Ctrl R` look for new mail, `/` search, `Ctrl K` command search, `Ctrl B` folders, `Ctrl Enter` send, `Ctrl B` bold and
-`Ctrl I` italic while writing, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
+`Ctrl I` italic while writing, `;` and a name
+inserts a snippet, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
 
 ## Tokens
 

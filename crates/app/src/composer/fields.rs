@@ -164,7 +164,7 @@ impl Composer {
     /// with the labels.
     pub(super) fn text_field(&self, cx: &mut Context<Self>) -> gpui::Div {
         let look = *cx.look();
-        div()
+        self.with_snippets(div(), cx)
             .debug_selector(|| "composer-text".into())
             .key_context("MailText")
             .on_action(cx.listener(|this, _: &keys::Bold, window, cx| {
@@ -245,6 +245,10 @@ impl Composer {
                             .children(self.original_button(cx))
                             .children(self.file_rows(cx))
                             .children(self.error_line(cx)),
+                    )
+                    .children(
+                        self.snippet_list(cx)
+                            .map(|list| div().w_full().flex_none().px_6().child(list)),
                     )
                     .children(
                         self.help_panel(cx)
