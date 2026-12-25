@@ -62,6 +62,8 @@ impl Composer {
             field.set_value(text, window, cx);
             field.focus(window, cx);
         });
+        self.last = self.text.read(cx).value();
+        self.show_marks(cx);
         cx.notify();
     }
 }
