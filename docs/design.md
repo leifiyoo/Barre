@@ -173,16 +173,19 @@ is shown at once, because it can hold more than its picture does.
 What is marked looks like it while it is written: bold is bold, italic is italic, a
 link's text is underlined. The marks stay, faint. "- " at the start of a line turns
 into a bullet, Enter goes on with the list, and Enter on an empty item ends it.
-"If no answer" beside "Send" reminds after 1 day, 3 days or 1 week if nobody
-replies. The mail then shows at the top of the inbox with "No answer".
+The dots beside "Send" hold "Send later" and "Remind me if no reply". A reminder
+comes after 1 day, 3 days or 1 week, and a line below the text then says so. The mail
+shows at the top of the inbox with "No answer".
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
-"From" shows only with more than one address, and not in the card.
+"From" shows in the card, and on the sheet only with more than one address. While an
+answer is written, its draft is not listed with the conversation. An attached picture
+shows small beside its name.
 
 Barre asks before a mail goes out without a subject, or with no file although the
 text speaks of one in English or German. Quoted and forwarded text does not count.
 `Ctrl V` attaches a picture from the clipboard, such as a screenshot.
 
-"Send later" beside "Send" offers times: in an hour, this evening, tomorrow or Monday
+"Send later" offers times: in an hour, this evening, tomorrow or Monday
 morning, or a day and time of the user's own. The mail waits in the Outbox. It can
 be changed or taken back there until it goes. It goes only while Barre runs and is
 unlocked, else at the next chance, and is dated when it goes.
@@ -196,7 +199,8 @@ a message.
 Misspelled words in the subject and the text have a wavy line, German and English
 also in one mail. A right click on one offers corrections and "Learn Spelling".
 
-With an AI connected, "Write with AI" is beside the marks. It opens a field for what
+With an AI connected, a small glowing spot of color beside the marks, "Write with AI",
+opens a field for what
 to write or change. The answer shows below it with "Use this text". `Ctrl Z` brings
 the old text back.
 

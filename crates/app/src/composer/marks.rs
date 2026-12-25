@@ -4,7 +4,7 @@
 use std::ops::Range;
 
 use gpui::{Context, IntoElement, ParentElement, Styled, Window};
-use gpui_component::{Sizable, h_flex};
+use gpui_component::h_flex;
 
 use super::Composer;
 use crate::theme::{ActiveLook, IconName};
@@ -49,9 +49,8 @@ impl Composer {
             (Mark::List, "list", IconName::List, "List"),
             (Mark::Link, "link", IconName::Link, "Link"),
         ];
-        h_flex().children(all.map(|(mark, id, icon, name)| {
+        h_flex().gap_1().children(all.map(|(mark, id, icon, name)| {
             icon_button(id, icon, name)
-                .small()
                 .text_color(cx.look().ink_secondary)
                 .on_click(cx.listener(move |this, _, window, cx| this.mark(mark, window, cx)))
         }))

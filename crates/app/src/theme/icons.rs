@@ -78,6 +78,7 @@ icons! {
     ReplyAll => "reply-all",
     Search => "magnifier",
     Sent => "send",
+    Sparkles => "sparkles",
     Settings => "sliders",
     Shield => "shield-check",
     Spam => "ban",

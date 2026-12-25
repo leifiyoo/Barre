@@ -63,6 +63,7 @@ impl Composer {
                         .children(self.file_rows(cx))
                         .children(self.error_line(cx))
                         .children(self.plan_row(cx))
+                        .children(self.remind_row(cx))
                         .children(self.help_panel(cx))
                         .child(self.actions(cx)),
                 ),

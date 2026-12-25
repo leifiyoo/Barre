@@ -43,12 +43,16 @@ impl Composer {
         )
     }
 
-    /// Shown only if there is a choice. An answer goes out from the address that got
-    /// the mail, so the card leaves it out.
+    /// Shown if there is a choice, and always on an answer, which goes out from
+    /// the address that got the mail.
     fn sender_row(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
-        let choice = self.own.len() > 1 && !self.small;
+        let choice = self.own.len() > 1;
         if !choice && !self.from.email.is_empty() {
-            return None;
+            let address = div().flex_1().min_w_0().truncate();
+            let row = self.row("From", cx);
+            return self
+                .small
+                .then(|| row.child(address.child(self.from.email.clone())));
         }
         let this = cx.entity().downgrade();
         let own = self.own.clone();
@@ -158,7 +162,7 @@ impl Composer {
             .child(
                 h_flex()
                     .ml(px(-6.0))
-                    .gap_2()
+                    .gap_1()
                     .child(
                         icon_button("attach", IconName::Plus, "Attach files")
                             .text_color(look.ink_secondary)
@@ -173,8 +177,7 @@ impl Composer {
                     // Stays at the right when it has a line of its own.
                     .ml_auto()
                     .gap_1()
-                    .child(self.remind_button(cx))
-                    .child(self.later_button(cx))
+                    .child(self.options_button(cx))
                     .child(self.send_button(cx)),
             )
     }
@@ -267,7 +270,8 @@ impl Composer {
                             .child(self.text_field(cx).flex_1().min_h(look.size(TEXT_HEIGHT)))
                             .children(self.original_button(cx))
                             .children(self.file_rows(cx))
-                            .children(self.error_line(cx)),
+                            .children(self.error_line(cx))
+                            .children(self.remind_row(cx)),
                     )
                     .children(
                         self.snippet_list(cx)

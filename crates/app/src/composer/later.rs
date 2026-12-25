@@ -1,19 +1,18 @@
 //! Choosing when a mail goes out.
 
 use gpui::{
-    Anchor, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription, Window,
-    div,
+    AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription, WeakEntity,
+    Window, div,
 };
-use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::input::{InputEvent, InputState};
-use gpui_component::menu::PopupMenuItem;
-use gpui_component::{Sizable, h_flex, v_flex};
+use gpui_component::menu::{PopupMenu, PopupMenuItem};
+use gpui_component::{h_flex, v_flex};
 use jiff::ZonedDateTime;
 use jiff::civil::{Date, Time, Weekday};
 
 use super::Composer;
 use crate::theme::ActiveLook;
-use crate::ui::{dropdown, field, menu_item, quiet_button};
+use crate::ui::{field, quiet_button, submenu_item};
 
 const PAST: &str = "Choose a time that is still to come.";
 const MORNING: i8 = 8;
@@ -76,6 +75,25 @@ fn chosen(day: &str, time: &str, now: &ZonedDateTime) -> Result<i64, &'static st
     }
 }
 
+/// The times to choose from.
+pub(super) fn menu(menu: PopupMenu, this: WeakEntity<Composer>) -> PopupMenu {
+    let all = presets(&ZonedDateTime::now()).into_iter();
+    let menu = all.fold(menu, |menu, (name, at)| {
+        let this = this.clone();
+        menu.item(submenu_item(name).on_click(move |_, _, cx| {
+            // Fails only when the composer is gone.
+            let _ = this.update(cx, |this, cx| this.send_at(Some(at), cx));
+        }))
+    });
+    menu.item(
+        submenu_item("Choose a time…").on_click(move |_, window, cx| {
+            let _ = this.update(cx, |this, cx| this.choose_time(window, cx));
+        }),
+    )
+    .separator()
+    .item(PopupMenuItem::label("Barre must be running then"))
+}
+
 impl Composer {
     /// The time in the fields, or `None` if the mail goes out now.
     pub(super) fn planned_time(&self, cx: &Context<Self>) -> Result<Option<i64>, &'static str> {
@@ -107,39 +125,6 @@ impl Composer {
             time,
         });
         cx.notify();
-    }
-
-    /// The button beside "Send".
-    pub(super) fn later_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let this = cx.entity().downgrade();
-        let button = Button::new("send-later-button")
-            .ghost()
-            .small()
-            .label("Send later")
-            .text_color(cx.look().ink_secondary);
-        dropdown(
-            "send-later",
-            button,
-            Anchor::BottomRight,
-            move |menu, _, _| {
-                let all = presets(&ZonedDateTime::now()).into_iter();
-                let menu = all.fold(menu, |menu, (name, at)| {
-                    let this = this.clone();
-                    menu.item(menu_item(name, None).on_click(move |_, _, cx| {
-                        // Fails only when the composer is gone.
-                        let _ = this.update(cx, |this, cx| this.send_at(Some(at), cx));
-                    }))
-                });
-                let this = this.clone();
-                menu.item(
-                    menu_item("Choose a time…", None).on_click(move |_, window, cx| {
-                        let _ = this.update(cx, |this, cx| this.choose_time(window, cx));
-                    }),
-                )
-                .separator()
-                .item(PopupMenuItem::label("Barre must be running then"))
-            },
-        )
     }
 
     /// Day and time, once the user wants their own.

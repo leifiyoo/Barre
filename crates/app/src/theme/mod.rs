@@ -107,6 +107,9 @@ pub const fn palette(mode: Mode) -> Palette {
     }
 }
 
+/// What the AI does is marked by these, from one corner to the other.
+pub const AI: [u32; 2] = [0x7356F5, 0xD9468F];
+
 /// The colors of a contrast theme of Windows in our roles. Such a theme has few
 /// colors, so gray text gets the full one, and lines can be seen.
 pub fn contrast_palette(colors: ContrastColors) -> Palette {

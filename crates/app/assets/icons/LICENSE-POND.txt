@@ -1,6 +1,6 @@
 The icons in this folder are from Pond (https://github.com/raphaelsalaja/pond),
 except mark, reply, reply-all, forward, send, offline, at, spinner, chevron-up and
-flag-fill and window-*.
+flag-fill, sparkles and window-*.
 
 MIT License
 
