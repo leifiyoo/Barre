@@ -40,6 +40,10 @@ doctest = false
 [target.'cfg(target_os = "windows")'.dependencies.anyhow]
 version = "1.0.86"
 
+# Changed for Barre: where glass is and how it looks.
+[target.'cfg(target_os = "windows")'.dependencies.barre-glass]
+path = "../../crates/glass"
+
 [target.'cfg(target_os = "windows")'.dependencies.etagere]
 version = "0.2"
 

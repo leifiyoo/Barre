@@ -1,3 +1,10 @@
+// Changed for Barre: draws panes of glass, see `glass.rs` and `CHANGES.md`.
+
+#[path = "glass.rs"]
+mod glass;
+#[path = "panes.rs"]
+mod panes;
+
 use std::{
     ops::Range,
     slice,
@@ -128,6 +135,7 @@ struct DirectXRenderPipelines {
     mono_sprites: PipelineState<MonochromeSprite>,
     subpixel_sprites: PipelineState<SubpixelSprite>,
     poly_sprites: PipelineState<PolychromeSprite>,
+    glass: glass::GlassPipeline,
 }
 
 struct DirectXGlobalElements {
@@ -436,6 +444,10 @@ impl D3D11Renderer {
             .and_then(|devices| devices.annotation.clone())
             .filter(|annotation| unsafe { annotation.GetStatus().as_bool() });
 
+        // What is above a pane must not be on the target yet when the pane is drawn, so
+        // only the quads below the first one can go ahead.
+        let stops = panes::find(&scene.quads);
+
         if !scene.quads.is_empty() {
             let _annotation = annotation.as_ref().map(|annotation| {
                 Annotation::new(
@@ -443,7 +455,7 @@ impl D3D11Renderer {
                     HSTRING::from(format!("opaque quads ({})", scene.quads.len())),
                 )
             });
-            self.draw_opaque_quads(scene.quads.len())?;
+            self.draw_opaque_quads(0..stops.first().map_or(scene.quads.len(), |stop| stop.at))?;
         }
 
         let mut quad_cursor: u32 = 0;
@@ -463,10 +475,10 @@ impl D3D11Renderer {
             }
 
             match batch {
-                PrimitiveBatch::Shadows(range) => self.draw_shadows(range.start, range.len()),
+                PrimitiveBatch::Shadows(range) => self.draw_shadows_of_solids(scene, range, &stops),
                 PrimitiveBatch::Quads(range) => {
                     quad_cursor += range.len() as u32;
-                    self.draw_quads(range.start, range.len())
+                    self.draw_quads_and_glass(scene, range, &stops)
                 }
                 PrimitiveBatch::Paths(range) => {
                     let tiles_start = path_tile_cursor;
@@ -604,7 +616,7 @@ impl D3D11Renderer {
         Ok(())
     }
 
-    fn draw_opaque_quads(&self, quad_count: usize) -> Result<()> {
+    fn draw_opaque_quads(&self, range: Range<usize>) -> Result<()> {
         let devices = self.devices.as_ref().context("devices missing")?;
         self.pipelines.opaque_quad_pipeline.draw(
             &devices.device_context,
@@ -613,7 +625,8 @@ impl D3D11Renderer {
                 .batch_params_buffer
                 .as_ref()
                 .context("batch params buffer missing")?,
-            quad_count as u32,
+            range.start as u32,
+            range.end as u32,
         )
     }
 
@@ -758,6 +771,25 @@ impl D3D11Renderer {
         Ok(())
     }
 
+    fn draw_shadows_of_solids(
+        &mut self,
+        scene: &Scene,
+        range: Range<usize>,
+        stops: &[panes::Stop],
+    ) -> Result<()> {
+        if stops.is_empty() {
+            return self.draw_shadows(range.start, range.len());
+        }
+        let mut start = range.start;
+        for at in range.clone() {
+            if panes::has_own(stops, &scene.shadows[at]) {
+                self.draw_shadows(start, at - start)?;
+                start = at + 1;
+            }
+        }
+        self.draw_shadows(start, range.end - start)
+    }
+
     fn draw_shadows(&mut self, start: usize, len: usize) -> Result<()> {
         if len == 0 {
             return Ok(());
@@ -788,6 +820,39 @@ impl D3D11Renderer {
             start as u32,
             len as u32,
         )
+    }
+
+    fn draw_quads_and_glass(
+        &mut self,
+        scene: &Scene,
+        range: Range<usize>,
+        stops: &[panes::Stop],
+    ) -> Result<()> {
+        let mut start = range.start;
+        let first = stops.partition_point(|stop| stop.at < range.start);
+        for (index, stop) in stops.iter().enumerate().skip(first) {
+            if stop.at >= range.end {
+                break;
+            }
+            self.draw_quads(start, stop.at - start)?;
+            if let Some(glass) = &stop.glass {
+                let devices = self.devices.as_ref().context("devices missing")?;
+                self.pipelines.glass.draw(
+                    &devices.device,
+                    &devices.device_context,
+                    self.resources.as_ref().context("resources missing")?,
+                    &self.globals.sampler,
+                    glass,
+                )?;
+            }
+            // Now the opaque ones up to the next.
+            start = stop.at + 1;
+            let end = stops
+                .get(index + 1)
+                .map_or(scene.quads.len(), |next| next.at);
+            self.draw_opaque_quads(start..end)?;
+        }
+        self.draw_quads(start, range.end - start)
     }
 
     fn draw_paths(&mut self, tile_range: Range<usize>) -> Result<()> {
@@ -1075,6 +1140,7 @@ impl DirectXRenderPipelines {
             mono_sprites,
             subpixel_sprites,
             poly_sprites,
+            glass: glass::GlassPipeline::new(device)?,
         })
     }
 }
@@ -1343,22 +1409,24 @@ impl OpaqueQuadPipeline {
         })
     }
 
-    /// Draws every quad, last first. The vertex shader drops all but opaque
+    /// Draws the quads from `first` to `end`, last first. The vertex shader drops all but opaque
     /// rectangles.
     fn draw(
         &self,
         device_context: &ID3D11DeviceContext,
         quad_pipeline: &PipelineState<Quad>,
         batch_params_buffer: &ID3D11Buffer,
-        quad_count: u32,
+        first: u32,
+        end: u32,
     ) -> Result<()> {
+        let quad_count = end.saturating_sub(first);
         if quad_count == 0 {
             return Ok(());
         }
-        quad_pipeline.ensure_range(0, quad_count)?;
+        quad_pipeline.ensure_range(first, quad_count)?;
         // Drawing front to back lets the depth test skip pixels that a later
         // quad already covers.
-        update_batch_start(device_context, batch_params_buffer, quad_count - 1)?;
+        update_batch_start(device_context, batch_params_buffer, end - 1)?;
         set_pipeline_state(
             device_context,
             slice::from_ref(&quad_pipeline.instances.view),
@@ -1780,6 +1848,8 @@ pub(crate) mod shader_resources {
         MonochromeSprite,
         SubpixelSprite,
         PolychromeSprite,
+        Glass,
+        GlassBlur,
     }
 
     #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -1824,6 +1894,10 @@ pub(crate) mod shader_resources {
             (ShaderModule::PolychromeSprite, ShaderStage::Fragment) => {
                 compiled_shader!("polychrome_sprite_ps")
             }
+            (ShaderModule::Glass, ShaderStage::Vertex) => compiled_shader!("glass_vs"),
+            (ShaderModule::Glass, ShaderStage::Fragment) => compiled_shader!("glass_ps"),
+            (ShaderModule::GlassBlur, ShaderStage::Vertex) => compiled_shader!("glass_blur_vs"),
+            (ShaderModule::GlassBlur, ShaderStage::Fragment) => compiled_shader!("glass_blur_ps"),
         };
         // The build script emits empty placeholders when it cannot run fxc.exe.
         anyhow::ensure!(

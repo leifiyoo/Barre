@@ -5,7 +5,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const SHADER_MODULES: [&str; 8] = [
+// Changed for Barre: the two glass modules are in a file of their own.
+const SHADER_MODULES: [&str; 10] = [
     "quad",
     "opaque_quad",
     "shadow",
@@ -14,6 +15,8 @@ const SHADER_MODULES: [&str; 8] = [
     "monochrome_sprite",
     "subpixel_sprite",
     "polychrome_sprite",
+    "glass",
+    "glass_blur",
 ];
 
 /// Pairs of (entry point suffix, compiled file suffix).
@@ -32,6 +35,7 @@ fn shader_object_name(module: &str, file_suffix: &str) -> String {
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=src/shaders.hlsl");
+    println!("cargo:rerun-if-changed=src/glass.hlsl");
     println!("cargo:rerun-if-env-changed=GPUI_FXC_PATH");
     println!("cargo:rerun-if-env-changed=GPUI_SHADERS_DIR");
 
@@ -98,8 +102,7 @@ mod shader_compilation {
     };
 
     pub fn compile_shaders(out_dir: &Path, debug_assertions: bool) {
-        let shader_path =
-            PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("src/shaders.hlsl");
+        let sources = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("src");
         let fxc_path = find_fxc_compiler();
 
         let optimization_flags: &[&str] = if debug_assertions {
@@ -109,6 +112,8 @@ mod shader_compilation {
         };
 
         for module in super::SHADER_MODULES {
+            let is_glass = module.starts_with("glass");
+            let shader_path = sources.join(if is_glass { "glass.hlsl" } else { "shaders.hlsl" });
             for (entry_point_suffix, file_suffix) in super::SHADER_STAGES {
                 let entry_point = format!("{module}_{entry_point_suffix}");
                 let profile = format!("{file_suffix}_4_1");
@@ -116,7 +121,8 @@ mod shader_compilation {
                 let output = Command::new(&fxc_path)
                     .args(["/nologo", "/T", &profile, "/E", &entry_point, "/Fo"])
                     .arg(&output_path)
-                    .args(optimization_flags)
+                    // Its shader is long, and slow without this also in a debug build.
+                    .args(if is_glass { &["/O3"] } else { optimization_flags })
                     .arg(&shader_path)
                     .output();
 
