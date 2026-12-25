@@ -54,6 +54,9 @@ boxes and lines.
   follow below each other. The card has corners of 20, because the field has 12.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
   reply. Everything else is in the menu, also reply all and forward. A flag shows there only if it is set.
+- "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens the print
+  dialog of Windows. On paper the mail has subject, sender, recipients and date above it,
+  and looks as in the reader.
 - A newsletter is drawn the way its sender made it, on a light card. Its
   text can be marked by dragging, a word with two clicks and a paragraph with three,
   and copied. A drag over a link does not open it. "Show as text" in the menu turns

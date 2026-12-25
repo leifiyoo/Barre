@@ -141,6 +141,10 @@ impl ReaderPane {
             .item(menu_item("Reply", Some(IconName::Reply)).action(Box::new(keys::Reply)))
             .item(menu_item("Reply all", Some(IconName::ReplyAll)).action(Box::new(keys::ReplyAll)))
             .item(menu_item("Forward", Some(IconName::Forward)).action(Box::new(keys::Forward)))
+            .item(
+                menu_item("Print or save as PDF…", Some(IconName::File))
+                    .action(Box::new(keys::Print)),
+            )
         }
     }
 
