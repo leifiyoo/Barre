@@ -8,6 +8,7 @@ use gpui_component::{Icon, h_flex};
 use jiff::tz::TimeZone;
 
 use super::ReaderPane;
+use super::elsewhere::replies_elsewhere;
 use crate::list::long_date;
 use crate::model::Design;
 use crate::states::notice;
@@ -91,6 +92,13 @@ impl ReaderPane {
                     .child(div().flex_1().min_w_0().child(warning))
                     .into_any_element(),
             );
+        }
+        let elsewhere = (!opened.draft)
+            .then(|| replies_elsewhere(&opened.message.headers))
+            .flatten();
+        if let Some(address) = elsewhere {
+            let text = format!("Replies go to {address}, not to the sender.");
+            rows.push(notice(text, cx).into_any_element());
         }
         let code = (!opened.draft)
             .then(|| login_code(&opened.message.headers.subject, &opened.message.text))
