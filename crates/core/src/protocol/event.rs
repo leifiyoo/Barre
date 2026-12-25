@@ -123,6 +123,21 @@ pub enum Flag {
     Answered,
 }
 
+/// One attached file, with the message it came in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AttachmentRow {
+    pub message: MessageId,
+    pub part: u32,
+    pub name: String,
+    pub mime: String,
+    pub size: u64,
+    pub from: String,
+    pub address: String,
+    pub subject: String,
+    /// Seconds since 1970.
+    pub date: i64,
+}
+
 /// One line of the list.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {

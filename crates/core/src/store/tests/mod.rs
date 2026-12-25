@@ -1,5 +1,6 @@
 mod accounts;
 mod actions;
+mod attachments;
 pub(crate) mod messages;
 mod outgoing;
 mod people;
