@@ -7,7 +7,7 @@ use super::accounts::to_json;
 use super::line::{date_of, line_of};
 use super::people::{add_contacts, has_contacts};
 use super::search::recipients_of;
-use super::threads::thread_of;
+use super::threads::{join_gmail, thread_of};
 use super::waiting::apply_waiting;
 use super::{Store, StoreError};
 use crate::protocol::{FolderId, MessageId, Role};
@@ -56,6 +56,9 @@ impl Store {
                         message.content,
                         message.size
                     ])?;
+                    if let Some(gmail) = message.gmail_thread {
+                        join_gmail(&step, account, id, gmail)?;
+                    }
                     id
                 }
                 None => {

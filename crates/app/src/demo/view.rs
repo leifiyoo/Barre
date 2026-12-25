@@ -224,6 +224,7 @@ pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
         others: Vec::new(),
         opens: id,
         wakes: None,
+        unanswered: false,
     }
 }
 

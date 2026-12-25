@@ -94,7 +94,8 @@ pub fn folders(
 
 /// It is normally empty, and then it is only noise.
 fn outbox(data: &Model) -> Option<Entry> {
-    let wanted = !data.failures.is_empty() || data.view == View::Outbox;
+    let waits = !data.failures.is_empty() || !data.scheduled.is_empty();
+    let wanted = waits || data.view == View::Outbox;
     let failed = u32::try_from(data.failures.len()).unwrap_or(u32::MAX);
     wanted.then(|| Entry::new(View::Outbox, "Outbox", IconName::Clock).unread(failed))
 }

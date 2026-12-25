@@ -39,6 +39,8 @@ pub struct World {
     pub(super) writing: Option<(Ticket, MessageId)>,
     /// The mail that undo would stop.
     pub(super) undo_sent: Option<Ticket>,
+    /// The mails that wait for a time of the user's choice.
+    pub(super) planned: Vec<(MessageId, i64)>,
     /// Senders that the user unsubscribed from.
     pub(super) left: Vec<String>,
     /// Snoozed mail and when it wakes.
@@ -109,6 +111,7 @@ impl World {
             undo: Vec::new(),
             writing: None,
             undo_sent: None,
+            planned: Vec::new(),
             snoozed: Vec::new(),
         }
     }
@@ -185,6 +188,8 @@ impl World {
             Command::Archive(ids) => self.relocate_to(&ids, "Archived", Role::Archive),
             Command::Spam(ids) => self.relocate_to(&ids, "Moved to spam", Role::Spam),
             Command::Delete(ids) => self.delete(&ids),
+            // The demo has no reminders.
+            Command::DismissReminder(_) => {}
             Command::Undo => self.undo(),
             Command::Snooze { ids, until } => {
                 self.snoozed.extend(ids.into_iter().map(|id| (id, until)));
@@ -196,6 +201,7 @@ impl World {
             }
             Command::Send(ticket, mail) => self.send(mail, Some(ticket)),
             Command::SaveDraft(mail) => self.send(mail, None),
+            Command::Unschedule(id) => self.unschedule(id),
             Command::Retry(id) => {
                 self.change(&[id], |mail| mail.folder = folder(ICLOUD, Role::Sent));
                 self.emit(Event::Notice(Notice::Sent(None)));
@@ -330,6 +336,9 @@ impl World {
             account.only_here = waits.into();
         }
         self.emit(Event::Accounts(accounts));
+        let waits = |id| self.find(id).is_some_and(|mail| mail.folder == OUTBOX);
+        let planned = self.planned.iter().filter(|(id, _)| waits(*id));
+        self.emit(Event::Scheduled(planned.copied().collect()));
         for account in &self.accounts {
             self.emit(Event::Folders(account.id, self.folders(account.id)));
         }

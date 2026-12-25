@@ -126,8 +126,15 @@ The subject is as large as in the finished mail. The message that is answered is
 not in the text field until "Show original message", but it is always sent. Only
 text that Barre put there itself is left out like this. The text of a designed mail
 is shown at once, because it can hold more than its picture does.
+A bell beside "Send" reminds after 1 day, 3 days or 1 week if nobody answers. The
+mail then shows at the top of the inbox with "No answer".
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
 "From" shows only with more than one address, and not in the card.
+
+The arrow beside "Send" offers times: in an hour, this evening, tomorrow or Monday
+morning, or a day and time of the user's own. The mail waits in the Outbox. It can
+be changed or taken back there until it goes. It goes only while Barre runs and is
+unlocked, else at the next chance, and is dated when it goes.
 
 Below To, Cc and Bcc: up to 5 people the user wrote to, name and address. Arrows
 choose, `Enter` or `Tab` takes one, `Esc` closes the list. Bold, italic, list and
@@ -234,6 +241,7 @@ seconds until the next try. Nothing about the mail is visible.
 | sign-in expired | banner on the account, "Sign in again" |
 | no sign-in in this build | banner on the account, "Use a password", for Microsoft without a button |
 | certificate changed | account paused, old and new fingerprint |
+| send later | message waits in Outbox with its time, "Edit" and "Cancel sending" |
 | send failed | message stays in Outbox with the reason and "Retry" |
 | mailbox full | banner with the server's reason |
 | mail cannot be opened | fills the window: the reason, "Try again", "Delete all data" |

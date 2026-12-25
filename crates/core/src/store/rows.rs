@@ -3,6 +3,7 @@ use std::collections::{HashMap, HashSet};
 use rusqlite::{OptionalExtension, ToSql, params, params_from_iter};
 
 use super::accounts::to_json;
+use super::followup::REMINDED;
 use super::search::{match_of, start_of};
 use super::{Store, StoreError};
 use crate::protocol::{FolderId, MessageId, Role, Row, View};
@@ -55,6 +56,7 @@ impl Store {
                 Some(newest) => {
                     newest.others.push(row.id);
                     newest.flagged |= row.flagged;
+                    newest.unanswered |= row.unanswered;
                     newest.attachments |= row.attachments;
                     if row.unread {
                         // They come newest first, so the last one is the oldest.
@@ -85,6 +87,7 @@ impl Store {
         let rows = all.query_map(params![id.0, MOST_TOGETHER], line)?;
         let mut rows = rows.collect::<Result<Vec<_>, _>>()?;
         rows.reverse();
+        self.set_unanswered(rows.iter_mut())?;
         Ok(rows)
     }
 
@@ -101,7 +104,7 @@ impl Store {
         Ok(lines.into_iter().map(|(row, _)| row).collect())
     }
 
-    fn is_inbox(&self, folder: FolderId) -> Result<bool, StoreError> {
+    pub(super) fn is_inbox(&self, folder: FolderId) -> Result<bool, StoreError> {
         let mut one = self
             .db
             .prepare_cached("SELECT 1 FROM folder WHERE id = ?1 AND role = ?2")?;
@@ -141,8 +144,12 @@ impl Store {
             };
             (format!("{from} {AWAKE}"), values)
         };
+        // Sent mail that nobody answered comes back to the inbox.
+        let reminded = |(from, values): Part, only: &str| -> Part {
+            (format!("{from} UNION ALL {REMINDED} {only}"), values)
+        };
         let (from, values): Part = match view {
-            View::AllInboxes => inbox(by_role(Role::Inbox)?),
+            View::AllInboxes => reminded(inbox(by_role(Role::Inbox)?), ""),
             View::Snoozed => {
                 let (from, values) = by_role(Role::Inbox)?;
                 // The one that wakes first comes first.
@@ -174,7 +181,10 @@ impl Store {
             View::Folder(id) => {
                 let part: Part = (format!("{HERE} AND folder = ?3"), vec![Box::new(id.0)]);
                 match self.is_inbox(*id)? {
-                    true => inbox(part),
+                    true => reminded(
+                        inbox(part),
+                        "AND d.account = (SELECT account FROM folder WHERE id = ?3)",
+                    ),
                     false => part,
                 }
             }
@@ -189,7 +199,8 @@ impl Store {
             // Its lines are files, see `attachments`.
             View::Attachments => return Ok(Vec::new()),
             View::Outbox => (
-                "SELECT o.message, m.date, 1 AS seen, 0 AS flagged, m.date AS sort
+                "SELECT o.message, iif(o.planned > 0, o.planned, m.date) AS date, 1 AS seen,
+                    0 AS flagged, iif(o.planned > 0, o.planned, m.date) AS sort
                 FROM outgoing o JOIN message m ON m.id = o.message"
                     .into(),
                 Vec::new(),
@@ -213,6 +224,7 @@ impl Store {
         let mut rows: Vec<(Row, i64)> = rows.collect::<Result<_, _>>()?;
         let mut seen = HashSet::new();
         rows.retain(|(row, _)| seen.insert(row.id));
+        self.set_unanswered(rows.iter_mut().map(|(row, _)| row))?;
         if *view == View::Snoozed {
             self.set_wake_times(rows.iter_mut().map(|(row, _)| row))?;
         }
@@ -270,6 +282,7 @@ fn line(row: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
         others: Vec::new(),
         opens: id,
         wakes: None,
+        unanswered: false,
     })
 }
 

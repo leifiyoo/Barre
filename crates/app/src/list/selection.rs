@@ -162,6 +162,7 @@ mod tests {
                 others: Vec::new(),
                 opens: MessageId(*id),
                 wakes: None,
+                unanswered: false,
             })
             .collect()
     }

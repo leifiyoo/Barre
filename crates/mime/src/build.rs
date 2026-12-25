@@ -2,6 +2,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use mail_builder::MessageBuilder;
 use mail_builder::headers::address::{Address as Written, EmailAddress};
+use mail_builder::headers::date::Date;
 use thiserror::Error;
 use url::Host;
 
@@ -51,6 +52,30 @@ pub fn build(draft: &Draft) -> Result<Vec<u8>, BuildError> {
         mail = mail.attachment(kind(&file.mime), name, file.bytes.as_slice());
     }
     mail.write_to_vec().map_err(|_| BuildError::Failed)
+}
+
+/// Gives a built mail the date `unix`. A mail that waited for its time would
+/// otherwise arrive as old as the day it was written.
+pub fn redate(raw: &[u8], unix: i64) -> Vec<u8> {
+    let date = format!("Date: {}", Date::new(unix).to_rfc822());
+    let mut out = Vec::with_capacity(raw.len() + date.len());
+    let mut lines = raw.split_inclusive(|byte| *byte == b'\n');
+    for line in &mut lines {
+        if line == b"\r\n" {
+            out.extend_from_slice(line);
+            break;
+        }
+        match line.starts_with(b"Date:") {
+            true => {
+                out.extend_from_slice(date.as_bytes());
+                out.extend_from_slice(b"\r\n");
+            }
+            false => out.extend_from_slice(line),
+        }
+    }
+    // The text stays as it is, also a line in it that looks like a header.
+    lines.for_each(|line| out.extend_from_slice(line));
+    out
 }
 
 /// An address as mail servers know it, or an error if it is not complete.
