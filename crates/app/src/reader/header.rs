@@ -145,6 +145,10 @@ impl ReaderPane {
                     .item(
                         menu_item("Forward", Some(IconName::Forward))
                             .action(Box::new(keys::Forward)),
+                    )
+                    .item(
+                        menu_item("Print or save as PDF…", Some(IconName::File))
+                            .action(Box::new(keys::Print)),
                     );
                 if designed {
                     let model = model.clone();

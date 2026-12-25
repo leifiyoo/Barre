@@ -46,7 +46,7 @@ pub(super) struct Rest {
 
 /// A page and the pictures that arrived for it.
 pub(super) struct Canvas {
-    html: String,
+    pub html: String,
     files: Mutex<Files>,
     changed: Notify,
 }
@@ -69,7 +69,7 @@ impl Canvas {
         }
     }
 
-    fn files(&self) -> Files {
+    pub fn files(&self) -> Files {
         let files = self.files.lock().unwrap_or_else(PoisonError::into_inner);
         files.clone()
     }
@@ -90,6 +90,7 @@ impl<C: Connect> Opening<C> {
             self.show_far_pictures(far, None).await;
             return Ok(());
         };
+        *self.canvas.lock().unwrap_or_else(PoisonError::into_inner) = Some(canvas.clone());
         let mut size = self.page_size.clone();
         let missing = self.draw(&canvas, &mut size).await?;
         if missing.is_none() {

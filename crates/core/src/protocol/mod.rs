@@ -9,8 +9,8 @@ mod settings;
 
 pub use barre_net::{AiModel, AiProvider, Service};
 pub use command::{
-    AiLogin, Asked, Command, NewAccount, NewLogin, Outgoing, PageSize, Question, ServerAddress,
-    Servers,
+    AiLogin, Asked, Command, NewAccount, NewLogin, Outgoing, PageSize, Printing, Question,
+    ServerAddress, Servers,
 };
 pub use event::{
     Account, AccountState, Event, Flag, Folder, MOST_PAGES, NotAdded, Notice, Opened, Role, Row,

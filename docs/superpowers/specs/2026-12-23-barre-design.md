@@ -271,9 +271,11 @@ Decided in milestone 4:
   whose folders were deleted.
 - Spam and trash are fetched only when opened. Search and Flagged leave them out.
 - Each account has two connections, one that works and one that waits for new
-  mail. If the server allows only one, or has no `IDLE`, Barre asks every 60
-  seconds and tries the second one again after 1, 3, 7 and then every 15
-  minutes. All folders are checked every 10 minutes.
+  mail. Every 3 seconds the working one opens the inbox again, one command, and
+  compares only if the server describes it differently. So new mail shows even
+  if the server does not tell. Every 60 seconds it compares the inbox anyway, for
+  flags. If the second connection fails, it is tried again after 1, 3, 7 and then
+  every 15 minutes. All folders are checked every 10 minutes.
 - During a long first sync, new mail shows up only at its end.
 - A server without `UIDPLUS` keeps deleted messages marked as deleted. Barre
   hides them.

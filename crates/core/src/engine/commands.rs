@@ -57,6 +57,7 @@ impl<C: Connect> Core<C> {
             Command::SaveAttachment { id, part, to } => self.save_attachment(id, part, to),
             Command::OpenAttachment { id, part } => self.open_attachment(id, part),
             Command::ShowPages { id, part } => self.show_pages(id, part),
+            Command::Print(order) => self.print(order),
             Command::ConnectAi(login) => self.connect_ai(login),
             Command::StopConnectingAi => self.asking.stop_connecting(),
             Command::DisconnectAi => self.disconnect_ai().await,

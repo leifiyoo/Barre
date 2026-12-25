@@ -4,6 +4,7 @@ mod actions;
 #[cfg(test)]
 mod ask_tests;
 mod asks;
+mod background;
 mod broken;
 mod compose;
 mod events;
@@ -46,6 +47,7 @@ use crate::settings::Section;
 use crate::sidebar;
 use crate::theme::ActiveLook;
 use crate::ui::Faces;
+use background::Background;
 use compose::Writing;
 pub use notices::APP_ID;
 use notices::Notices;
@@ -84,11 +86,13 @@ pub struct Shell {
     /// Hides the undo pill after a while.
     undo_timer: Option<Task<()>>,
     notices: Notices,
+    background: Background,
     updates: Updates,
     /// What Windows wants opened, until mail is on screen.
     asked: Option<Ask>,
     _asks: Task<()>,
     _clicks: Task<()>,
+    _tray: Task<()>,
     _auto_lock: AutoLock,
     _events: Task<()>,
     _subscriptions: [Subscription; 2],
@@ -118,6 +122,8 @@ impl Shell {
         let updates = Updates::new(&args, cx);
         model.update(cx, |model, _| model.updates = updates.possible());
         let (notices, clicks) = Notices::start(!args.demo && !cfg!(test));
+        let real = !args.demo && !cfg!(test);
+        let (background, choices) = Background::start(real, args.background);
         let shell = Self {
             list: cx.new(|cx| ListPane::new(model.clone(), focus.clone(), cx)),
             reader: cx.new(|cx| ReaderPane::new(model.clone(), cx)),
@@ -137,10 +143,12 @@ impl Shell {
             search: None,
             undo_timer: None,
             notices,
+            background,
             updates,
             asked: None,
             _asks: Self::wait_for_asks(asks, window, cx),
             _clicks: Self::wait_for_clicks(clicks, window, cx),
+            _tray: Self::wait_for_tray(choices, window, cx),
             _auto_lock: AutoLock::start(IDLE, window, cx),
             _events: Self::listen(&engine, window, cx),
             _subscriptions: [
@@ -162,10 +170,10 @@ impl Shell {
         };
         shell.restyle(window, cx);
         let this = cx.entity().downgrade();
-        window.on_window_should_close(cx, move |_, cx| {
+        window.on_window_should_close(cx, move |window, cx| {
+            let closes = this.update(cx, |this, cx| this.closing(window, cx));
             // Fails only when the window is gone already.
-            let _ = this.update(cx, |this, cx| this.leave(cx));
-            true
+            closes.unwrap_or(true)
         });
         shell
     }
@@ -174,6 +182,7 @@ impl Shell {
     fn leave(&mut self, cx: &mut Context<Self>) {
         self.keep_writing(cx);
         self.notices.end();
+        self.background.end();
     }
 
     fn reading(&self, cx: &Context<Self>) -> bool {
@@ -356,6 +365,10 @@ impl Render for Shell {
             }))
             .on_action(cx.listener(|this, _: &keys::Forward, window, cx| {
                 this.answer(Kind::Forward, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &keys::Print, window, cx| {
+                this.reader
+                    .update(cx, |reader, cx| reader.print(window, cx));
             }))
             .on_action(cx.listener(|this, _: &keys::Next, _, cx| this.step(true, cx)))
             .on_action(cx.listener(|this, _: &keys::Previous, _, cx| this.step(false, cx)))
