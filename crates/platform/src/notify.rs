@@ -7,8 +7,10 @@ use std::thread::{self, JoinHandle};
 
 use windows::Data::Xml::Dom::XmlDocument;
 use windows::Foundation::TypedEventHandler;
-use windows::UI::Notifications::{ToastNotification, ToastNotificationManager, ToastNotifier};
-use windows::core::{HSTRING, h};
+use windows::UI::Notifications::{
+    ToastActivatedEventArgs, ToastNotification, ToastNotificationManager, ToastNotifier,
+};
+use windows::core::{HSTRING, IInspectable, Interface, Ref, h};
 use windows_registry::CURRENT_USER;
 
 use crate::mail_app::unless_missing;
@@ -25,7 +27,8 @@ pub fn forget(id: &str) -> io::Result<()> {
     unless_missing(removed).map_err(|error| io::Error::other(error.message()))
 }
 
-type Clicked = Box<dyn Fn() + Send>;
+/// Gets the argument of the button, or an empty one for the notification.
+type Clicked = Box<dyn Fn(&str) + Send>;
 
 pub struct Notice {
     pub title: String,
@@ -33,6 +36,8 @@ pub struct Notice {
     /// A third line, or empty.
     pub detail: String,
     pub sound: bool,
+    /// What each button says, and what it hands to `clicked`.
+    pub buttons: &'static [(&'static str, &'static str)],
     /// Runs on a thread of Windows. It must return quickly and must not panic.
     pub clicked: Clicked,
 }
@@ -141,10 +146,19 @@ impl Desk {
 fn toast(notice: Notice) -> windows::core::Result<ToastNotification> {
     let toast = ToastNotification::CreateToastNotification(&content(&notice)?)?;
     let clicked = notice.clicked;
-    toast.Activated(&TypedEventHandler::new(move |_, _| {
-        clicked();
-        Ok(())
-    }))?;
+    toast.Activated(&TypedEventHandler::new(
+        move |_, args: Ref<'_, IInspectable>| {
+            let args = args.as_ref();
+            let button = args.and_then(|args| args.cast::<ToastActivatedEventArgs>().ok());
+            let button = button.and_then(|args| args.Arguments().ok());
+            clicked(
+                &button
+                    .map(|button| button.to_string_lossy())
+                    .unwrap_or_default(),
+            );
+            Ok(())
+        },
+    ))?;
     Ok(toast)
 }
 
@@ -161,6 +175,16 @@ fn content(notice: &Notice) -> windows::core::Result<XmlDocument> {
         let line = xml.CreateElement(h!("text"))?;
         line.AppendChild(&xml.CreateTextNode(&HSTRING::from(text.as_str()))?)?;
         binding.AppendChild(&line)?;
+    }
+    if !notice.buttons.is_empty() {
+        let actions = xml.CreateElement(h!("actions"))?;
+        for (label, argument) in notice.buttons {
+            let button = xml.CreateElement(h!("action"))?;
+            button.SetAttribute(h!("content"), &HSTRING::from(*label))?;
+            button.SetAttribute(h!("arguments"), &HSTRING::from(*argument))?;
+            actions.AppendChild(&button)?;
+        }
+        xml.DocumentElement()?.AppendChild(&actions)?;
     }
     if !notice.sound {
         let audio = xml.CreateElement(h!("audio"))?;
@@ -180,7 +204,8 @@ mod tests {
             text: text.into(),
             detail: String::new(),
             sound,
-            clicked: Box::new(|| {}),
+            buttons: &[],
+            clicked: Box::new(|_| {}),
         }
     }
 

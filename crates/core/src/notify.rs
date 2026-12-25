@@ -19,6 +19,8 @@ pub struct Announcement {
     pub detail: String,
     /// The message that a click opens.
     pub open: Option<MessageId>,
+    /// It is one new mail, which can be marked read or archived right there.
+    pub quick: bool,
 }
 
 /// Others can see the screen, so without `details` only the number is said.
@@ -39,6 +41,7 @@ pub fn announcements(new: &[Row], details: bool) -> Vec<Announcement> {
             },
             detail: cut(&row.preview, LONGEST_DETAIL),
             open: Some(row.id),
+            quick: true,
         };
         return new.iter().map(one).collect();
     }
@@ -51,6 +54,7 @@ pub fn announcements(new: &[Row], details: bool) -> Vec<Announcement> {
         text,
         detail: String::new(),
         open,
+        quick: open.is_some(),
     }]
 }
 
@@ -65,6 +69,7 @@ pub fn unanswered(id: MessageId, subject: &str, details: bool) -> Announcement {
         },
         detail: String::new(),
         open: Some(id),
+        quick: false,
     }
 }
 

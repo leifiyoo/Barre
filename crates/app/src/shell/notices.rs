@@ -2,12 +2,33 @@
 
 use async_channel::{Receiver, Sender};
 use barre_core::notify::Announcement;
-use barre_core::protocol::MessageId;
+use barre_core::protocol::{Command, Flag, MessageId};
 use barre_platform::notify::{Notice, Notifier};
 use gpui::{Context, Task, Window};
 
 use super::Shell;
 use super::pages::Page;
+
+const READ: &str = "read";
+const ARCHIVE: &str = "archive";
+const BUTTONS: [(&str, &str); 2] = [("Mark as read", READ), ("Archive", ARCHIVE)];
+
+/// What was clicked in a notification.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Click {
+    /// The notification itself.
+    Open(Option<MessageId>),
+    Read(MessageId),
+    Archive(MessageId),
+}
+
+fn click_of(open: Option<MessageId>, button: &str) -> Click {
+    match (open, button) {
+        (Some(id), READ) => Click::Read(id),
+        (Some(id), ARCHIVE) => Click::Archive(id),
+        _ => Click::Open(open),
+    }
+}
 
 /// Never change it: Windows keeps the choices of the user under this name.
 pub const APP_ID: &str = "Barre.Mail";
@@ -15,11 +36,11 @@ pub const APP_ID: &str = "Barre.Mail";
 pub struct Notices {
     /// `None` for invented mail and once the window closes.
     windows: Option<Notifier>,
-    clicked: Sender<Option<MessageId>>,
+    clicked: Sender<Click>,
 }
 
 impl Notices {
-    pub fn start(real: bool) -> (Self, Receiver<Option<MessageId>>) {
+    pub fn start(real: bool) -> (Self, Receiver<Click>) {
         let (clicked, clicks) = async_channel::unbounded();
         let windows = real.then(|| Notifier::new(APP_ID, "Barre")).flatten();
         (Self { windows, clicked }, clicks)
@@ -37,9 +58,13 @@ impl Notices {
                 detail: new.detail,
                 // Several at once are heard once.
                 sound: sound && at == 0,
-                clicked: Box::new(move || {
+                buttons: match new.quick {
+                    true => &BUTTONS,
+                    false => &[],
+                },
+                clicked: Box::new(move |button| {
                     // Fails when the window is gone.
-                    let _ = clicked.try_send(new.open);
+                    let _ = clicked.try_send(click_of(new.open, button));
                 }),
             });
         }
@@ -56,6 +81,7 @@ impl Notices {
             text: text.into(),
             detail: String::new(),
             open: None,
+            quick: false,
         };
         // It is no news, so it makes no sound.
         self.show(vec![new], false);
@@ -76,21 +102,36 @@ impl Notices {
 
 impl Shell {
     pub(super) fn wait_for_clicks(
-        clicks: Receiver<Option<MessageId>>,
+        clicks: Receiver<Click>,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> Task<()> {
         cx.spawn_in(window, async move |this, cx| {
-            while let Ok(open) = clicks.recv().await {
-                let done = this.update_in(cx, |this, window, cx| {
-                    this.bring_up(window, cx);
-                    this.open_announced(open, window, cx);
-                });
+            while let Ok(click) = clicks.recv().await {
+                let done = this.update_in(cx, |this, window, cx| this.clicked(click, window, cx));
                 if done.is_err() {
                     break;
                 }
             }
         })
+    }
+
+    fn clicked(&mut self, click: Click, window: &mut Window, cx: &mut Context<Self>) {
+        let command = match click {
+            Click::Open(open) => {
+                self.bring_up(window, cx);
+                return self.open_announced(open, window, cx);
+            }
+            // The window stays where it is. A locked Barre changes nothing.
+            _ if self.lock.is_some() => return,
+            Click::Read(id) => Command::Set {
+                ids: vec![id],
+                flag: Flag::Seen,
+                on: true,
+            },
+            Click::Archive(id) => Command::Archive(vec![id]),
+        };
+        self.model.read(cx).send(command);
     }
 
     pub(super) fn tell_of(&self, new: Vec<Announcement>, window: &Window, cx: &mut Context<Self>) {
@@ -117,5 +158,19 @@ impl Shell {
                 cx.notify();
             });
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_button_acts_on_its_mail() {
+        let id = MessageId(4);
+        assert_eq!(click_of(Some(id), READ), Click::Read(id));
+        assert_eq!(click_of(Some(id), ARCHIVE), Click::Archive(id));
+        assert_eq!(click_of(Some(id), ""), Click::Open(Some(id)));
+        assert_eq!(click_of(None, ARCHIVE), Click::Open(None));
     }
 }

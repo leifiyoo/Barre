@@ -90,6 +90,8 @@ boxes and lines.
   A struck bell shows there only for a muted conversation and turns it on again.
 - "Mute conversation", in the menu and on a right click, stops notifications of new mail in
   that conversation. The mail still arrives unread. Only this computer knows of it.
+- A notification of one new mail has "Mark as read" and "Archive". They act without
+  bringing up the window. A locked Barre does nothing.
 - "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens a preview
   of the sheets. Its button "Print…" opens the print dialog of Windows, which cannot
   show one itself. On paper the mail has subject, sender, recipients and date above it,
