@@ -111,26 +111,26 @@ pub const NOTIFICATIONS: &[Row] = &[
     switch!(
         "Keep running when closed",
         keep_running,
-        "Barre stays next to the clock. Quit it there."
+        "Stays next to the clock."
     ),
     switch!("Start with Windows", start_with_windows),
 ];
 
 pub const PRIVACY: &[Row] = &[
-    pick!("Remote images", remote_images, "Loading them tells the sender that you read the mail.", [
+    pick!("Remote images", remote_images, "The sender then knows you read it.", [
         "Ask" => RemoteImages::Ask,
         "Always load" => RemoteImages::Always,
         "Never load" => RemoteImages::Never,
     ]),
-    pick!("Logos of companies", sender_pictures, [
+    pick!("Company logos", sender_pictures, "Only for mail your provider has checked.", [
         "Well-known" => SenderPictures::WellKnown,
         "All" => SenderPictures::All,
         "Never" => SenderPictures::Never,
     ]),
     switch!("Remove tracking from links", strip_tracking),
-    pick!("Ask before opening links", confirm_links, [
+    pick!("Ask before opening links", confirm_links, "Risky: the text names another address.", [
         "Always" => ConfirmLinks::Always,
-        "If suspicious" => ConfirmLinks::Suspicious,
+        "Risky only" => ConfirmLinks::Suspicious,
         "Never" => ConfirmLinks::Never,
     ]),
 ];
@@ -220,7 +220,7 @@ mod tests {
             }
         };
         assert_eq!(shown("Remote images"), "Ask");
-        assert_eq!(shown("Ask before opening links"), "If suspicious");
+        assert_eq!(shown("Ask before opening links"), "Risky only");
         assert_eq!(shown("Undo send"), "10 seconds");
         assert_eq!(shown("Lock after"), "5 minutes");
         assert_eq!(shown("Show sender, subject and text"), "On");

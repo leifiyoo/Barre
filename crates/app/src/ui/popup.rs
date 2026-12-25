@@ -1,0 +1,159 @@
+//! A menu that grows out of a point and shrinks back into it. That of the component
+//! library is there at once and gone at once.
+
+use std::rc::Rc;
+use std::time::Instant;
+
+use barre_glass::{Bend, Spring};
+use gpui::prelude::FluentBuilder;
+use gpui::{
+    Anchor, AnyElement, App, Context, DismissEvent, Entity, Focusable, InteractiveElement,
+    IntoElement, ParentElement, Pixels, Point, Styled, Subscription, Window, anchored, deferred,
+    div, px,
+};
+use gpui_component::menu::PopupMenu;
+
+use super::aim::aim;
+use super::moving::{self, Still};
+use crate::theme::ActiveLook;
+
+/// The size that it grows from.
+const SMALL: f32 = 0.4;
+/// Between the menu and the edges of the window.
+const MARGIN: f32 = 8.0;
+
+pub type Build = dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu;
+
+pub struct Popup {
+    /// Stays until it has shrunk.
+    menu: Option<(Entity<PopupMenu>, Subscription)>,
+    pub open: bool,
+    grown: Spring,
+    last: Option<Instant>,
+}
+
+impl Default for Popup {
+    fn default() -> Self {
+        Self {
+            menu: None,
+            open: false,
+            grown: Spring::new(0.0, (0.36, 0.78)),
+            last: None,
+        }
+    }
+}
+
+impl Popup {
+    /// `before` has the focus of what the menu acts on: its actions go there.
+    pub fn show<T: 'static>(
+        popup: &mut Popup,
+        build: &Rc<Build>,
+        closed: fn(&mut T) -> &mut Popup,
+        window: &mut Window,
+        cx: &mut Context<T>,
+    ) {
+        let before = window.focused(cx);
+        let build = build.clone();
+        let menu = PopupMenu::build(window, cx, move |menu, window, cx| {
+            // Where the letters are shortcuts, and where the focus goes back to.
+            let menu = match before {
+                Some(before) => menu.action_context(before),
+                None => menu,
+            };
+            build(menu, window, cx)
+        });
+        if menu.read(cx).is_empty() {
+            return;
+        }
+        let subscription = cx.subscribe(&menu, move |this, _, _: &DismissEvent, cx| {
+            let popup = closed(this);
+            popup.open = false;
+            popup.grown.to_in(0.0, (0.2, 1.0));
+            cx.notify();
+        });
+        window.focus(&menu.focus_handle(cx), cx);
+        popup.menu = Some((menu, subscription));
+        popup.open = true;
+        popup.last = None;
+        popup.grown.jump(0.0);
+        popup.grown.to_in(1.0, (0.36, 0.78));
+        cx.notify();
+    }
+
+    /// Gone at once, without shrinking.
+    pub fn drop_menu(&mut self) {
+        self.menu = None;
+        self.open = false;
+    }
+
+    pub fn step(&mut self, window: &mut Window, cx: &App) {
+        if cx.reduce_motion() {
+            self.grown.jump(self.grown.target());
+        } else {
+            let now = Instant::now();
+            let seconds = self
+                .last
+                .map_or(1.0 / 60.0, |last| (now - last).as_secs_f32())
+                .min(0.05);
+            let moving = self.grown.step(seconds, 0.002);
+            self.last = moving.then_some(now);
+            if moving {
+                window.request_animation_frame();
+            }
+        }
+        if !self.open && self.grown.value <= 0.01 {
+            self.menu = None;
+        }
+    }
+
+    /// The menu at `corner`, grown out of `from`. `name` is for tests.
+    pub fn layer(
+        &self,
+        name: String,
+        corner: Point<Pixels>,
+        side: Anchor,
+        from: Point<Pixels>,
+        cx: &App,
+    ) -> Option<AnyElement> {
+        let (menu, _) = self.menu.as_ref()?;
+        let look = *cx.look();
+        let part = self.grown.value;
+        let size = SMALL + (1.0 - SMALL) * part;
+        let bend = Bend {
+            scale: [size; 2],
+            shift: [0.0; 2],
+        };
+        let [first, last] = moving::ends(bend, Still::Near(from));
+        let open = self.open;
+        let grown = div().relative().children(first).child(
+            div()
+                .opacity((1.9 * part - 0.2).clamp(0.0, 1.0))
+                // What the library draws has too faint an edge to tell it from the page.
+                .rounded(px(12.0))
+                .shadow(look.lift())
+                .child(menu.clone())
+                // A second click must not choose again on its way out.
+                .when(!open, |menu| {
+                    menu.child(div().absolute().inset_0().occlude())
+                }),
+        );
+        let menu = deferred(
+            anchored()
+                .position(corner)
+                .anchor(side)
+                .snap_to_window_with_margin(px(MARGIN))
+                .child(
+                    div()
+                        .debug_selector(move || name)
+                        .child(grown.children(last)),
+                ),
+        )
+        .with_priority(gpui_base::layer_priority(gpui_base::POPUP_PRIORITY));
+        Some(
+            div()
+                .child(menu)
+                .when(open, |all| all.child(aim()))
+                .into_any_element(),
+        )
+    }
+}

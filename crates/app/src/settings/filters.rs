@@ -3,20 +3,20 @@
 use barre_core::protocol::{Destination, Filter, Role};
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Window, div, px,
+    Render, SharedString, Styled, Subscription, Window, div,
 };
 use gpui_component::input::{InputEvent, InputState};
 use gpui_component::{Disableable, Sizable, h_flex, v_flex};
 
-use super::page::{change, group, heading, picker, quiet, row};
+use super::page::{change, group, picker, quiet, row};
 use crate::list::{now, one_line};
 use crate::model::Model;
-use crate::theme::{ActiveLook, IconName};
-use crate::ui::{field, icon_button, plain_button, switch};
+use crate::theme::IconName;
+use crate::ui::{field, icon_button, plain_button, quiet_button, switch};
 
-const FROM: &str = "From contains";
-const TO: &str = "To or Cc contains";
-const SUBJECT: &str = "Subject contains";
+const FROM: &str = "From";
+const TO: &str = "To or Cc";
+const SUBJECT: &str = "Subject";
 
 /// The list of filters, and the fields for one more.
 pub struct FiltersForm {
@@ -27,6 +27,8 @@ pub struct FiltersForm {
     move_to: Destination,
     mark_read: bool,
     flag: bool,
+    /// The fields show only while a filter is being made.
+    open: bool,
     _model: Subscription,
     _typing: [Subscription; 3],
 }
@@ -34,9 +36,9 @@ pub struct FiltersForm {
 /// Where mail can go, with the names that the user knows.
 fn destinations(model: &Model) -> Vec<(Destination, String)> {
     let mut all = vec![
-        (Destination::Stay, "Keep in the inbox".to_owned()),
+        (Destination::Stay, "Stay in inbox".to_owned()),
         (Destination::Archive, "Archive".to_owned()),
-        (Destination::Trash, "Move to trash".to_owned()),
+        (Destination::Trash, "Trash".to_owned()),
     ];
     let several = model.accounts.len() > 1;
     for account in &model.accounts {
@@ -76,9 +78,9 @@ fn describe(filter: &Filter, destinations: &[(Destination, String)]) -> String {
         does.push("Mark as read");
     }
     if filter.flag {
-        does.push("Flag");
+        does.push("Pin");
     }
-    format!("{}: {}", looks.join(", "), does.join(", "))
+    format!("{} \u{2192} {}", looks.join(", "), does.join(", "))
 }
 
 impl FiltersForm {
@@ -103,6 +105,7 @@ impl FiltersForm {
             move_to: Destination::default(),
             mark_read: false,
             flag: false,
+            open: false,
         }
     }
 
@@ -136,6 +139,7 @@ impl FiltersForm {
             field.update(cx, |field, cx| field.set_value("", window, cx));
         }
         (self.move_to, self.mark_read, self.flag) = (Destination::Stay, false, false);
+        self.open = false;
         cx.notify();
     }
 
@@ -191,7 +195,7 @@ impl FiltersForm {
             });
         });
         let this = cx.entity().downgrade();
-        let flag = switch("Flag", self.flag, move |on, _, cx| {
+        let flag = switch("Pin", self.flag, move |on, _, cx| {
             // Fails only when the page is gone.
             let _ = this.update(cx, |this, cx| {
                 this.flag = on;
@@ -201,11 +205,17 @@ impl FiltersForm {
         let fields = v_flex()
             .py_3()
             .gap_2()
+            .child(quiet("Mail that contains", cx))
             .child(field(&self.from, FROM, cx))
             .child(field(&self.to, TO, cx))
             .child(field(&self.subject, SUBJECT, cx));
         let complete = Self::complete(&self.filter(cx));
-        let add = plain_button("add-filter", "Add filter")
+        let cancel =
+            quiet_button("cancel-filter", "Cancel").on_click(cx.listener(|this, _, _, cx| {
+                this.open = false;
+                cx.notify();
+            }));
+        let add = plain_button("add-filter", "Add")
             .debug_selector(|| "add-filter".into())
             .disabled(!complete)
             .on_click(cx.listener(|this, _, window, cx| this.add(window, cx)));
@@ -213,8 +223,14 @@ impl FiltersForm {
             fields.into_any_element(),
             row("Then", choose, cx).into_any_element(),
             row("Mark as read", read, cx).into_any_element(),
-            row("Flag", flag, cx).into_any_element(),
-            h_flex().py_3().justify_end().child(add).into_any_element(),
+            row("Pin", flag, cx).into_any_element(),
+            h_flex()
+                .py_3()
+                .justify_end()
+                .gap_2()
+                .child(cancel)
+                .child(add)
+                .into_any_element(),
         ];
         group(all, cx)
     }
@@ -222,17 +238,24 @@ impl FiltersForm {
 
 impl Render for FiltersForm {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let note = "For mail that arrives from now on, while Barre runs.";
+        let last = match self.open {
+            true => self.form(cx),
+            false => h_flex()
+                .child(
+                    plain_button("new-filter", "Add filter")
+                        .debug_selector(|| "new-filter".into())
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.open = true;
+                            cx.notify();
+                        })),
+                )
+                .into_any_element(),
+        };
         v_flex()
             .w_full()
+            .gap_3()
             .children(self.list(cx))
-            .child(heading("New filter", cx))
-            .child(
-                quiet(note, cx)
-                    .text_size(cx.look().text_small())
-                    .pb(px(12.0)),
-            )
-            .child(self.form(cx))
+            .child(last)
     }
 }
 
@@ -250,7 +273,7 @@ mod tests {
         let (shell, cx) = open(DemoState::Normal, cx);
         cx.simulate_keystrokes("ctrl-,");
         let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
-        pane.update(cx, |pane, cx| pane.show(Section::Filters, cx));
+        pane.update(cx, |pane, cx| pane.show(Section::Mail, cx));
         cx.run_until_parked();
         let model = shell.read_with(cx, |shell, _| shell.model().clone());
         let count = |cx: &mut gpui::VisualTestContext| {
@@ -285,11 +308,11 @@ mod tests {
         let names = [(Destination::Archive, "Archive".to_owned())];
         assert_eq!(
             describe(&filter, &names),
-            "From \u{201c}shop\u{201d}: Archive, Mark as read"
+            "From \u{201c}shop\u{201d} \u{2192} Archive, Mark as read"
         );
         assert_eq!(
             describe(&filter, &[]),
-            "From \u{201c}shop\u{201d}: Folder that is gone, Mark as read"
+            "From \u{201c}shop\u{201d} \u{2192} Folder that is gone, Mark as read"
         );
     }
 }

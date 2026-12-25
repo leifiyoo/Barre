@@ -10,6 +10,10 @@ Someone at their desk clearing mail. First thing they see: what is unread.
 
 ## Main window
 
+The window opens with the size and place it had last, also maximized. If that
+screen is gone, it opens in the middle of the main one. The first time it is
+1280 by 800.
+
 The normal Windows title bar on top. Below it a gray window. The open mail is the
 only white sheet on it. The rail and the list lie on the window itself, without
 boxes and lines.
@@ -34,7 +38,7 @@ boxes and lines.
 
 - Hero: the open message. While none is open, the list lies on the sheet and has the
   whole window: sender, subject with the beginning of the mail, and date in one line.
-- The sidebar has inbox, flagged, drafts, sent, archive and trash, at the
+- The sidebar has inbox, pinned, drafts, sent, archive and trash, at the
   bottom search and settings. Deleted mail goes to the trash and the pill says so. From 1100 px on it shows names and is 208 wide, below
   that only icons. A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name. The round button
@@ -48,7 +52,7 @@ boxes and lines.
   "Trash" in the sidebar take them too. The folder under the pointer is tinted, and those
   that cannot take them are faded. `Esc` puts them back. "Undo" works as after "Archive".
   Dragging never deletes for good.
-- Flagging pins: in inboxes and folders, flagged mail stays above all other, newest
+- "Pin" sets the flag of the server: in inboxes and folders, pinned mail stays above all other, newest
   first. The flag is the one of the server, so other mail apps see it too.
 - "New folder" is the last line of the folders of an account. A right click renames or
   deletes a folder that the user made, and empties the trash. The trash has "Empty
@@ -65,7 +69,7 @@ boxes and lines.
   the mail. A field at the foot of the card asks more about the mail, and the answers
   follow below each other. The card has corners of 20, because the field has 12.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
-  reply. Everything else is in the menu, also reply all and forward. A flag shows there only if it is set.
+  reply. Everything else is in the menu, also reply all and forward. A pin shows there only if it is set.
   A struck bell shows there only for a muted conversation and turns it on again.
 - "Mute conversation", in the menu and on a right click, stops notifications of new mail in
   that conversation. The mail still arrives unread. Only this computer knows of it.
@@ -89,19 +93,19 @@ boxes and lines.
   is a question first.
 - A right click on the mail offers: copy, copy all text, reply, reply all,
   forward. On a link also open and copy, on a file open and save. In the list it
-  offers what can be done with the mail. Fields have the menu of Windows with cut,
-  copy and paste.
+  offers what can be done with the mail. Fields have the same kind of menu with cut, copy
+  and paste.
 - An invitation has a quiet card above the body: title, time in the zone of the reader,
   place, and "Cancelled" or "Repeats" where it is so. It is only to read. Barre has no
   calendar, and the file stays below to be saved.
 - A mail from a file says so above the body. It has no archive or delete button.
 
-## Snooze
+## Remind me
 
-"Snooze" is in the menu of a mail in an inbox and in the menu at the open one, with
+"Remind me" is in the menu of a mail in an inbox and in the menu at the open one, with
 "Today, 18:00", "Tomorrow, 8:00", "Saturday, 8:00" and "Monday, 8:00". Only choices
-that are still ahead show. "Snoozed" is with the folders. Its lines show when each
-mail comes back, and their menu has "Unsnooze". Command search can do both.
+that are still ahead show. "Reminders" is with the folders. Its lines show when each
+mail comes back, and their menu has "Back to inbox". Command search can do both.
 
 ## Attachments
 
@@ -138,12 +142,20 @@ The subject is as large as in the finished mail. The message that is answered is
 not in the text field until "Show original message", but it is always sent. Only
 text that Barre put there itself is left out like this. The text of a designed mail
 is shown at once, because it can hold more than its picture does.
-A bell beside "Send" reminds after 1 day, 3 days or 1 week if nobody answers. The
-mail then shows at the top of the inbox with "No answer".
+
+What is marked looks like it while it is written: bold is bold, italic is italic, a
+link's text is underlined. The marks stay, faint. "- " at the start of a line turns
+into a bullet, Enter goes on with the list, and Enter on an empty item ends it.
+"If no answer" beside "Send" reminds after 1 day, 3 days or 1 week if nobody
+replies. The mail then shows at the top of the inbox with "No answer".
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
 "From" shows only with more than one address, and not in the card.
 
-The arrow beside "Send" offers times: in an hour, this evening, tomorrow or Monday
+Barre asks before a mail goes out without a subject, or with no file although the
+text speaks of one in English or German. Quoted and forwarded text does not count.
+`Ctrl V` attaches a picture from the clipboard, such as a screenshot.
+
+"Send later" beside "Send" offers times: in an hour, this evening, tomorrow or Monday
 morning, or a day and time of the user's own. The mail waits in the Outbox. It can
 be changed or taken back there until it goes. It goes only while Barre runs and is
 unlocked, else at the next chance, and is dated when it goes.
@@ -209,26 +221,27 @@ choices lie side by side, longer ones open a menu. A gray line below the title i
 rare: only for what nobody could guess, such as what loading images tells the sender. Changes apply at once. Danger sits at the bottom, alone.
 Defaults are the safe choice.
 
+A page with more than one group names the further ones with a heading. The first
+group has none, so all pages start at the same height. The forms for a filter and a
+snippet show only after "Add".
+
 | Section | Rows (default) |
 | --- | --- |
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
-| Appearance | theme (System), text size, density (Comfortable), reduce motion (System), glass (on) |
-| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links |
-| Snippets | name and text of each (none), add, edit, remove |
-| Filters | the filters, each with a button to remove it; a new one: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, flag |
-| Notifications | per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
-| AI | one AI (none), its model |
+| General | theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
+| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links. Senders: blocked and trusted in one list, each with a button to remove it. Filters: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, pin. Snippets: name and text of each |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". From the click until the answer the button turns and says "Unsubscribing…". A mail that unsubscribes leaves without the time to undo. Spam is left out |
-| Privacy | remote images (Ask), logos of companies (Well-known), trusted senders, blocked senders, strip tracking from links (on), confirm links (Suspicious) |
-| Security | app lock (off), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
-| Shortcuts | list of all shortcuts |
-| About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder |
+| AI | one AI (none), its model |
+| Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
+| About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder. Shortcuts: list of all shortcuts |
 
 ## In the background
 
 Closing the window hides it, and the first time Windows says so, without a sound.
 An icon by the clock stays: a click opens Barre, a
-right click offers "Open Barre" and "Quit". New mail is told as before. With the
+right click offers "Open Barre" and "Quit". New mail is told as before. While an
+inbox has unread mail, this icon and the button in the taskbar carry a blue dot.
+A locked Barre shows none. With the
 app lock on, closing also locks, and a locked Barre gets no mail. "Start with
 Windows" starts it without a window.
 
@@ -299,8 +312,10 @@ outline too.
 - Space: 4, 8, 12, 16, 24, 32.
 - Rows in the list 60 high with a picture of 36, places in the sidebar 36, folders 34, settings 52, bars 56. The
   sheet is 8 away from the edge of the window.
-- Radius: buttons full, places in the sidebar 10, fields, mails in the list and the
-  sheet 12, dialogs and cards 16, the panel with the folders 20.
+- Radius: buttons full, places in the sidebar 10, fields and mails in the list 12, dialogs and cards 16, the panel with the folders 20.
+- The sheet follows the corners of the window, which are 8 on Windows 11. At 8 away
+  that gives 6, the smallest rounded corner. A maximized window has square corners,
+  the sheet keeps its own.
 - Corners inside of corners are concentric: inner radius = outer radius - the space
   between the two edges. A row 6 inside of a panel with 20 has 14. In code this is
   `theme::concentric(outer, padding)`. Never pick the inner number by eye. A shape that
@@ -309,14 +324,19 @@ outline too.
   button is filled with ink, the others with gray. Icon buttons have nothing until the
   pointer is over them.
 - Fields are filled and have no outline until they have the focus.
-- What just happened is a small dark pill at the bottom with "Undo".
+- What just happened is a small dark pill at the bottom right with "Undo". Errors and
+  news are above it: news for 4 seconds, errors for 7.
 - Space separates before a line does. Lines are only in tables, in dialogs and
   around floating menus, and one above the text of a new mail.
 - The frame is Mica on Windows 11, which the window manager blurs once from the
   wallpaper, so it costs nothing for each frame. The gray of the frame lies over it at
   50 %. Without Mica, with a contrast theme or with another theme than the one of
   Windows, the frame is plain gray.
-- What floats is liquid glass: menus, the folders, the search, the bars at a mail, the
+- What pops up to be read is plain and raised, with a clear edge and a shadow: menus,
+  the folders, the search, lists of suggestions and notices. In dark it is lighter than
+  the page. A right click, also in a text field, opens the same menu, which grows out of
+  the pointer. A submenu stays open while the pointer moves towards it.
+- What floats over mail to be pressed is liquid glass: the bars at a mail, the
   knob of a switch and of a choice. It blurs and bends what lies below and has a bright
   edge. `crates/glass` computes it, the renderer in `vendor` draws it. Dialogs with
   text to read are plain. Without a real graphics card, with a contrast theme or with
@@ -327,7 +347,8 @@ outline too.
 
 The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
 drawn on its grid: reply, reply all, forward, send, offline, spinner, expand. The mark is
-our own. A company whose address the provider checked shows the logo of its site,
+our own. A company whose address the provider checked shows its logo: one that comes
+with Barre, as a white or black sign on the brand color, or else the one of its site,
 with a faint ring so that white ones keep an edge. Everyone else gets a soft
 gradient made from the address. Its two colors are close, so that a full list
 stays calm. No initials. A logo fades in over the gradient.

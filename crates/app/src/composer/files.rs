@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use barre_core::mime::safe_file_name;
+use barre_core::mime::{DraftFile, safe_file_name};
 use gpui::{
     AppContext, Context, FontWeight, InteractiveElement, IntoElement, ParentElement,
     PathPromptOptions, Role, StatefulInteractiveElement, Styled, div,
@@ -36,9 +36,17 @@ impl Composer {
         }));
     }
 
+    pub(super) fn attach(&mut self, paths: Vec<PathBuf>, cx: &mut Context<Self>) {
+        self.attach_from(move |used| attach::read_files(&paths, used), cx);
+    }
+
     /// Reads files, one choice after the other, so that none stops another and
     /// each knows how much room is left.
-    pub(super) fn attach(&mut self, paths: Vec<PathBuf>, cx: &mut Context<Self>) {
+    pub(super) fn attach_from(
+        &mut self,
+        files: impl FnOnce(u64) -> Result<Vec<DraftFile>, String> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) {
         self.reading += 1;
         let before = self.reads.take();
         self.reads = Some(cx.spawn(async move |this, cx| {
@@ -49,9 +57,7 @@ impl Composer {
             let Ok(used) = this.read_with(cx, |this, _| this.used()) else {
                 return;
             };
-            let read = cx
-                .background_spawn(async move { attach::read_files(&paths, used) })
-                .await;
+            let read = cx.background_spawn(async move { files(used) }).await;
             // Fails only when the composer is gone.
             let _ = this.update(cx, |this, cx| {
                 this.reading -= 1;

@@ -1,16 +1,16 @@
 //! The parts of settings pages that are not a plain row.
 
-use barre_core::protocol::{Command, PinnedCertificate, Settings};
+use barre_core::protocol::{Command, PinnedCertificate};
 use gpui::{
-    AnyElement, App, AppContext, Entity, InteractiveElement, IntoElement, ParentElement, Styled,
-    Window, div, px,
+    AnyElement, App, Entity, InteractiveElement, IntoElement, ParentElement, Styled, Window, div,
+    px,
 };
 use gpui_component::button::ButtonVariant;
 use gpui_component::{Sizable, WindowExt, h_flex, v_flex};
 
 use super::page::{change, group, heading, picker, quiet, row};
 use crate::keys::SHORTCUTS;
-use crate::lock::PassphraseForm;
+use crate::lock::{ask_passphrase, ask_to_remove};
 use crate::model::Model;
 use crate::places;
 use crate::theme::{ActiveLook, IconName};
@@ -62,41 +62,14 @@ pub fn notify_accounts(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
     all.collect()
 }
 
-/// Addresses that the user can take off a list again.
-fn senders(
-    title: &'static str,
-    list: fn(&mut Settings) -> &mut Vec<String>,
-    model: &Entity<Model>,
-    cx: &App,
-) -> AnyElement {
-    let addresses = list(&mut model.read(cx).settings.clone()).clone();
-    if addresses.is_empty() {
-        let none = row(title, quiet("None", cx), cx);
-        return div().pt_4().child(group([none], cx)).into_any_element();
-    }
-    let all = addresses.into_iter().enumerate().map(|(place, address)| {
-        let (model, gone) = (model.clone(), address.clone());
-        let remove = icon_button((title, place), IconName::Close, "Remove")
-            .small()
-            .on_click(move |_, _, cx| {
-                change(&model, cx, |settings| {
-                    list(settings).retain(|one| *one != gone);
-                });
-            });
-        row(address, remove, cx)
-    });
-    v_flex()
-        .child(heading(title, cx))
-        .child(group(all, cx))
-        .into_any_element()
-}
-
-pub fn trusted_senders(model: &Entity<Model>, cx: &App) -> AnyElement {
-    senders("Trusted senders", |all| &mut all.trusted_senders, model, cx)
-}
-
-pub fn blocked_senders(model: &Entity<Model>, cx: &App) -> AnyElement {
-    senders("Blocked senders", |all| &mut all.blocked_senders, model, cx)
+/// Says that logos are still on their way, as long as they are.
+pub fn logos_loading(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
+    let text = match model.read(cx).logos_loading {
+        0 => return None,
+        1 => "Loading 1 logo…".to_owned(),
+        left => format!("Loading {left} logos…"),
+    };
+    Some(quiet(text, cx).pt_2().px_4().into_any_element())
 }
 
 pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
@@ -160,32 +133,10 @@ pub fn app_lock(model: &Entity<Model>, cx: &App) -> AnyElement {
         if on {
             ask_passphrase(&model, window, cx);
         } else {
-            model.read(cx).send(Command::SetPassphrase(None));
+            ask_to_remove(&model, window, cx);
         }
     });
     row("Lock with a passphrase", value, cx).into_any_element()
-}
-
-/// Opens the form for a new passphrase.
-pub fn ask_passphrase(model: &Entity<Model>, window: &mut Window, cx: &mut App) {
-    let form = cx.new(|cx| PassphraseForm::new(model.clone(), window, cx));
-    window
-        .subscribe(
-            &form,
-            cx,
-            |_, _: &crate::lock::PassphraseSet, window, cx| {
-                window.close_all_dialogs(cx);
-            },
-        )
-        .detach();
-    window.open_dialog(cx, move |dialog, _, cx| {
-        dialog
-            .title("Set a passphrase")
-            .w(cx.look().size(360.0))
-            // `Enter` belongs to the fields. The dialog would close on it.
-            .on_ok(|_, _, _| false)
-            .child(form.clone())
-    });
 }
 
 /// Alone at the end of the page.

@@ -41,7 +41,7 @@ pub fn rail(
     let update = data.update.version();
     let places = [
         (View::AllInboxes, "Inbox", IconName::Tray, unread),
-        (View::Flagged, "Flagged", IconName::Flag, 0),
+        (View::Flagged, "Pinned", IconName::Flag, 0),
         (View::AllDrafts, "Drafts", IconName::Drafts, 0),
         (View::AllSent, "Sent", IconName::Sent, 0),
         (View::AllArchived, "Archive", IconName::Archive, 0),

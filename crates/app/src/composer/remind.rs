@@ -1,8 +1,10 @@
-//! The choice to be reminded if nobody answers the mail.
+//! What happens if nobody answers the mail. Not called "Remind me": that puts an open
+//! mail away for later.
 
 use gpui::{Context, IntoElement, Styled};
+use gpui_component::Sizable;
 use gpui_component::button::{Button, ButtonVariants};
-use gpui_component::{Icon, Sizable};
+use gpui_component::menu::PopupMenuItem;
 
 use super::Composer;
 use crate::theme::{ActiveLook, IconName};
@@ -10,39 +12,32 @@ use crate::ui::{dropdown, menu_item};
 
 /// Days, with what the menu and the button say.
 const CHOICES: [(Option<u16>, &str, &str); 4] = [
-    (None, "Don't remind me", ""),
-    (Some(1), "If no answer in 1 day", "1 day"),
-    (Some(3), "If no answer in 3 days", "3 days"),
-    (Some(7), "If no answer in 1 week", "1 week"),
+    (None, "Do nothing", "If no answer"),
+    (Some(1), "After 1 day", "No answer: 1 day"),
+    (Some(3), "After 3 days", "No answer: 3 days"),
+    (Some(7), "After 1 week", "No answer: 1 week"),
 ];
 
 impl Composer {
     pub(super) fn remind_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let look = *cx.look();
         let chosen = self.start.mail.remind;
-        let short = CHOICES
+        let says = CHOICES
             .iter()
             .find(|(days, ..)| *days == chosen)
-            .map_or("", |(.., short)| short);
+            .map_or("If no answer", |(.., says)| says);
         let button = Button::new("remind")
             .ghost()
             .small()
-            .icon(Icon::new(IconName::Bell))
-            .text_color(look.ink_secondary)
-            .accessibility_label(match chosen {
-                Some(_) => format!("Reminder if no answer in {short}"),
-                None => "Remind me if nobody answers".into(),
-            });
-        let button = match chosen {
-            Some(_) => button.label(short),
-            None => button,
-        };
+            .label(says)
+            .text_color(look.ink_secondary);
         let this = cx.entity().downgrade();
         dropdown(
             "remind",
             button,
             gpui::Anchor::TopRight,
             move |menu, _, _| {
+                let menu = menu.item(PopupMenuItem::label("No answer? Show it again"));
                 CHOICES.iter().fold(menu, |menu, &(days, name, _)| {
                     let this = this.clone();
                     let icon = (days == chosen).then_some(IconName::Check);

@@ -4,15 +4,16 @@ use gpui::{
     Anchor, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription, Window,
     div,
 };
+use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::input::{InputEvent, InputState};
 use gpui_component::menu::PopupMenuItem;
-use gpui_component::{h_flex, v_flex};
+use gpui_component::{Sizable, h_flex, v_flex};
 use jiff::ZonedDateTime;
 use jiff::civil::{Date, Time, Weekday};
 
 use super::Composer;
-use crate::theme::{ActiveLook, IconName};
-use crate::ui::{dropdown, field, icon_button, menu_item, quiet_button};
+use crate::theme::ActiveLook;
+use crate::ui::{dropdown, field, menu_item, quiet_button};
 
 const PAST: &str = "Choose a time that is still to come.";
 const MORNING: i8 = 8;
@@ -34,19 +35,22 @@ fn presets(now: &ZonedDateTime) -> Vec<(&'static str, i64)> {
         time.ok().map(|time| time.timestamp().as_second())
     };
     let today = now.date();
-    let mut all = vec![("In 1 hour", Some(now.timestamp().as_second() + 3600))];
+    let mut all = vec![("Send in 1 hour", Some(now.timestamp().as_second() + 3600))];
     // Not if the hour above is about as late.
     if now.hour() < EVENING - 1 {
-        all.push(("Today at 18:00", at(today, EVENING)));
+        all.push(("Send today at 18:00", at(today, EVENING)));
     }
     let tomorrow = today.tomorrow().ok();
     all.push((
-        "Tomorrow at 8:00",
+        "Send tomorrow at 8:00",
         tomorrow.and_then(|day| at(day, MORNING)),
     ));
     let monday = today.nth_weekday(1, Weekday::Monday).ok();
     if monday != tomorrow {
-        all.push(("Monday at 8:00", monday.and_then(|day| at(day, MORNING))));
+        all.push((
+            "Send Monday at 8:00",
+            monday.and_then(|day| at(day, MORNING)),
+        ));
     }
     all.into_iter()
         .filter_map(|(name, time)| Some((name, time?)))
@@ -108,7 +112,10 @@ impl Composer {
     /// The button beside "Send".
     pub(super) fn later_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let this = cx.entity().downgrade();
-        let button = icon_button("send-later-button", IconName::CaretDown, "Send later")
+        let button = Button::new("send-later-button")
+            .ghost()
+            .small()
+            .label("Send later")
             .text_color(cx.look().ink_secondary);
         dropdown(
             "send-later",
@@ -130,7 +137,7 @@ impl Composer {
                     }),
                 )
                 .separator()
-                .item(PopupMenuItem::label("Barre has to be running then"))
+                .item(PopupMenuItem::label("Barre must be running then"))
             },
         )
     }
@@ -166,7 +173,7 @@ impl Composer {
                 .child(
                     div()
                         .text_color(look.ink_secondary)
-                        .child("Barre has to be running then. If not, the mail goes out later."),
+                        .child("Barre must be running then."),
                 ),
         )
     }
@@ -192,10 +199,10 @@ mod tests {
         assert_eq!(
             names,
             [
-                "In 1 hour",
-                "Today at 18:00",
-                "Tomorrow at 8:00",
-                "Monday at 8:00"
+                "Send in 1 hour",
+                "Send today at 18:00",
+                "Send tomorrow at 8:00",
+                "Send Monday at 8:00"
             ]
         );
         let start = now.timestamp().as_second();

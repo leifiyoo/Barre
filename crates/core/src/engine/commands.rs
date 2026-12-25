@@ -2,9 +2,10 @@ use secrecy::SecretString;
 
 use super::connect::Connect;
 use super::run::Core;
-use crate::lock::{self, Cost};
-use crate::protocol::{Command, Event, Role, SenderPictures, Settings};
+use crate::lock::{self, Cost, UnlockError};
+use crate::protocol::{Command, Event, Notice, Role, SenderPictures, Settings};
 use crate::store::{StoreError, Target};
+use crate::sync::changes::now;
 use crate::sync::{SyncError, Vault};
 
 impl<C: Connect> Core<C> {
@@ -64,6 +65,7 @@ impl<C: Connect> Core<C> {
             Command::Unschedule(id) => self.unschedule(id).await,
             Command::SaveDraft(mail) => self.save_draft(mail).await,
             Command::SetPassphrase(new) => self.set_passphrase(new).await,
+            Command::RemovePassphrase(current) => self.remove_passphrase(current).await,
             // They end `Core::run`, or there is nothing to do.
             Command::Lock | Command::Unlock(_) | Command::OpenAgain | Command::DeleteAllData => {}
             Command::SaveAttachment { id, part, to } => self.save_attachment(id, part, to),
@@ -91,14 +93,14 @@ impl<C: Connect> Core<C> {
         done.is_ok()
     }
 
-    /// Stores the settings, and reports them only if that worked.
-    /// `None` removes it.
-    async fn set_passphrase(&mut self, new: Option<SecretString>) {
+    /// Another passphrase needs the lock turned off first, which takes the old
+    /// one.
+    async fn set_passphrase(&mut self, new: SecretString) {
         let (secrets, key) = (self.secrets.clone(), self.key.clone());
         let work = move || {
-            let done = match &new {
-                Some(new) => lock::set_passphrase(&*secrets, &key, new, Cost::default()),
-                None => lock::remove_passphrase(&*secrets, &key),
+            let done = match lock::is_locked(&*secrets) {
+                Ok(false) => lock::set_passphrase(&*secrets, &key, &new, Cost::default()),
+                checked => checked.map(drop),
             };
             // It can also be half done, so the keyring says what is true now.
             (done, lock::is_locked(&*secrets))
@@ -110,8 +112,27 @@ impl<C: Connect> Core<C> {
             self.fail(&StoreError::from(error).into());
         }
         if let Ok(locked) = locked {
-            self.settings.app_lock = locked;
+            self.app_lock_is(locked);
         }
+    }
+
+    async fn remove_passphrase(&mut self, current: SecretString) {
+        let (secrets, key) = (self.secrets.clone(), self.key.clone());
+        let work = move || lock::remove_passphrase(&*secrets, &key, &current, now());
+        let (wait, checked) = match tokio::task::spawn_blocking(work).await {
+            Ok(Ok(())) => return self.app_lock_is(false),
+            Ok(Err(UnlockError::Wrong(wait))) => (wait, true),
+            Ok(Err(UnlockError::TooSoon(wait))) => (wait, false),
+            Ok(Err(UnlockError::Secret(error))) => {
+                return self.fail(&StoreError::from(error).into());
+            }
+            Err(_) => return self.fail(&SyncError::Stopped),
+        };
+        self.emit(Event::Notice(Notice::UnlockFailed { wait, checked }));
+    }
+
+    fn app_lock_is(&mut self, on: bool) {
+        self.settings.app_lock = on;
         self.emit(Event::Settings(Box::new(self.settings.clone())));
     }
 
@@ -131,11 +152,16 @@ impl<C: Connect> Core<C> {
         // With "All" everything that is there may stay.
         let forget = self.settings.sender_pictures != settings.sender_pictures
             && settings.sender_pictures != SenderPictures::All;
+        let load = self.settings.sender_pictures != settings.sender_pictures
+            && settings.sender_pictures == SenderPictures::All;
         self.settings = settings;
         if forget {
             self.forget_faces().await;
         }
         self.emit(Event::Settings(Box::new(self.settings.clone())));
+        if load {
+            self.load_faces().await;
+        }
         if regroup {
             self.show_rows().await;
             self.show_conversation().await;

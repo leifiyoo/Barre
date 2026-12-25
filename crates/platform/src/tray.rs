@@ -5,24 +5,27 @@ use std::sync::mpsc;
 use std::thread::{self, JoinHandle};
 
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
-use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::{
-    NIF_ICON, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_SETVERSION, NIN_SELECT,
-    NOTIFYICON_VERSION_4, NOTIFYICONDATAW, Shell_NotifyIconW,
+    NIF_ICON, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NIM_SETVERSION,
+    NIN_SELECT, NOTIFYICON_VERSION_4, NOTIFYICONDATAW, Shell_NotifyIconW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow,
-    DispatchMessageW, GetMessageW, IDI_APPLICATION, LoadIconW, MF_STRING, MSG, PostMessageW,
+    DispatchMessageW, GetMessageW, HICON, IDI_APPLICATION, LoadIconW, MF_STRING, MSG, PostMessageW,
     PostQuitMessage, RegisterClassW, RegisterWindowMessageW, SetForegroundWindow,
     SetMenuDefaultItem, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenu, WM_APP,
     WM_CLOSE, WM_CONTEXTMENU, WM_DESTROY, WM_NULL, WNDCLASSW, WS_EX_TOOLWINDOW, WS_OVERLAPPED,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
+use crate::badge::{Picture, picture};
+
 /// What Windows sends about our icon.
 const ICON: u32 = WM_APP + 1;
 /// The keyboard chose the icon. It is `NIN_SELECT` with the key flag.
 const KEY_SELECT: u32 = NIN_SELECT + 1;
+/// Says whether the icon has the dot.
+const UNREAD: u32 = WM_APP + 2;
 const OPEN: usize = 1;
 const QUIT: usize = 2;
 
@@ -39,6 +42,7 @@ struct Shown {
     /// What Windows sends after the taskbar was made anew.
     again: u32,
     name: String,
+    unread: bool,
 }
 
 thread_local! {
@@ -69,6 +73,7 @@ impl Tray {
                     chosen: Box::new(chosen),
                     again,
                     name,
+                    unread: false,
                 }));
                 add(window);
                 // Fails only if `new` is gone.
@@ -83,6 +88,14 @@ impl Tray {
             window: started.recv().ok()?,
             thread: Some(thread),
         })
+    }
+
+    /// Puts a dot on the icon, or takes it away.
+    pub fn set_unread(&self, unread: bool) {
+        let window = HWND(self.window as _);
+        let wide = WPARAM(unread.into());
+        // SAFETY: it only leaves a message for the thread of the icon.
+        let _ = unsafe { PostMessageW(Some(window), UNREAD, wide, LPARAM(0)) };
     }
 }
 
@@ -145,17 +158,7 @@ fn add(window: HWND) {
     let mut data = entry(window);
     data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
     data.uCallbackMessage = ICON;
-    // The icon with the number 1 is the one of the program.
-    // SAFETY: it asks for this program.
-    let ours = unsafe { GetModuleHandleW(None) }.ok().and_then(|program| {
-        let number = PCWSTR(std::ptr::without_provenance(1));
-        // SAFETY: a number in place of a name is what Windows expects.
-        unsafe { LoadIconW(Some(program.into()), number) }.ok()
-    });
-    // A test has none.
-    // SAFETY: this icon is part of Windows.
-    let any = || unsafe { LoadIconW(None, IDI_APPLICATION) }.ok();
-    data.hIcon = ours.or_else(any).unwrap_or_default();
+    data.hIcon = face();
     SHOWN.with_borrow(|shown| {
         let name = shown
             .as_ref()
@@ -174,6 +177,30 @@ fn add(window: HWND) {
         // SAFETY: as above.
         let _ = unsafe { Shell_NotifyIconW(NIM_SETVERSION, &data) };
     }
+}
+
+/// The picture of the icon, with the dot while there is unread mail.
+fn face() -> HICON {
+    let unread = SHOWN.with_borrow(|shown| shown.as_ref().is_some_and(|one| one.unread));
+    let which = if unread {
+        Picture::Unread
+    } else {
+        Picture::Plain
+    };
+    // A test has no icon of its own.
+    // SAFETY: this icon is part of Windows.
+    let any = || unsafe { LoadIconW(None, IDI_APPLICATION) }.ok();
+    picture(which).or_else(any).unwrap_or_default()
+}
+
+/// Draws the icon anew.
+fn change(window: HWND) {
+    let mut data = entry(window);
+    data.uFlags = NIF_ICON;
+    data.hIcon = face();
+    // Fails while there is no icon, and `add` will draw it right.
+    // SAFETY: `data` is filled and lives until the call is over.
+    let _ = unsafe { Shell_NotifyIconW(NIM_MODIFY, &data) };
 }
 
 fn remove(window: HWND) {
@@ -253,6 +280,15 @@ extern "system" fn on_message(window: HWND, message: u32, wide: WPARAM, long: LP
             }
             return LRESULT(0);
         }
+        UNREAD => {
+            SHOWN.with_borrow_mut(|shown| {
+                if let Some(shown) = shown {
+                    shown.unread = wide.0 != 0;
+                }
+            });
+            change(window);
+            return LRESULT(0);
+        }
         WM_CLOSE => {
             // SAFETY: it only leaves a message for this thread.
             unsafe { PostQuitMessage(0) };
@@ -269,25 +305,4 @@ extern "system" fn on_message(window: HWND, message: u32, wide: WPARAM, long: LP
 }
 
 #[cfg(test)]
-mod tests {
-    use std::time::Duration;
-
-    use super::*;
-
-    #[test]
-    fn a_click_on_the_icon_opens_and_other_mouse_news_do_nothing() {
-        let (told, events) = mpsc::channel();
-        let tray = Tray::new("Barre test", move |event| told.send(event).unwrap()).unwrap();
-        let window = HWND(tray.window as _);
-        // A mouse that only moves over it, then a click.
-        for what in [0x0200, NIN_SELECT] {
-            let long = LPARAM(what as isize);
-            // SAFETY: the tray keeps the window.
-            unsafe { PostMessageW(Some(window), ICON, WPARAM(0), long) }.unwrap();
-        }
-        let first = events.recv_timeout(Duration::from_secs(5)).unwrap();
-        assert_eq!(first, TrayEvent::Open);
-        drop(tray);
-        assert!(events.try_recv().is_err());
-    }
-}
+mod tests;

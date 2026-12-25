@@ -99,8 +99,11 @@ pub enum Command {
     /// Looks for new mail in all accounts. Answered by `Event::Refreshed`.
     Refresh,
     SetSettings(Box<Settings>),
-    /// Turns the app lock on, or off with `None`.
-    SetPassphrase(Option<SecretString>),
+    /// Turns the app lock on.
+    SetPassphrase(SecretString),
+    /// Turns it off, with the passphrase. A wrong one is answered by
+    /// `Notice::UnlockFailed`.
+    RemovePassphrase(SecretString),
     Lock,
     Unlock(SecretString),
     /// Tries once more after `CannotOpen`.

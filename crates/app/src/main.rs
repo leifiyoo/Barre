@@ -29,13 +29,14 @@ mod states;
 mod theme;
 mod ui;
 mod updates;
+mod window_place;
 
 use std::io;
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
-use gpui::{App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, px, size};
+use gpui::{App, AppContext, TitlebarOptions, WindowOptions, px, size};
 use gpui_component::Root;
 
 use args::Args;
@@ -169,15 +170,29 @@ fn start(
 
     // Invented mail has no icon by the clock to bring the window back.
     let shown = args.demo || !args.background;
+    // Invented mail leaves nothing on the computer.
+    let remembered = places::window().filter(|_| !args.demo);
+    let saved = remembered.as_deref().and_then(window_place::read);
+    let mut displays = cx.displays();
+    // The first one is where a window goes that has no place any more.
+    let primary = cx.primary_display().map(|display| display.id());
+    displays.sort_by_key(|display| Some(display.id()) != primary);
+    let screens: Vec<_> = displays
+        .iter()
+        .map(|display| window_place::Screen {
+            all: display.bounds(),
+            free: display.visible_bounds(),
+        })
+        .collect();
+    let (bounds, screen) = window_place::opening(saved, &screens);
     let options = WindowOptions {
         show: shown,
         focus: shown,
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-            None,
-            size(px(1280.0), px(800.0)),
-            cx,
-        ))),
-        window_min_size: Some(size(px(480.0), px(480.0))),
+        window_bounds: Some(bounds),
+        display_id: screen
+            .and_then(|at| displays.get(at))
+            .map(|display| display.id()),
+        window_min_size: Some(size(px(window_place::SMALLEST), px(window_place::SMALLEST))),
         titlebar: Some(TitlebarOptions {
             title: Some("Barre".into()),
             ..Default::default()
@@ -185,8 +200,13 @@ fn start(
         ..Default::default()
     };
     let window = cx.open_window(options, move |window, cx| {
-        let shell =
-            cx.new(|cx| Shell::new(engine, args, asks, theme::system_text_scale(), window, cx));
+        let shell = cx.new(|cx| {
+            let mut shell = Shell::new(engine, args, asks, theme::system_text_scale(), window, cx);
+            if let Some(file) = remembered {
+                shell.remember_place(file, window, cx);
+            }
+            shell
+        });
         cx.new(|cx| Root::new(shell, window, cx))
     });
     cx.spawn(async move |cx| {

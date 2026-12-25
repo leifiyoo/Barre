@@ -209,7 +209,7 @@ fn spoken(row: &Row, date: &str) -> String {
         words.push("Unread");
     }
     if row.flagged {
-        words.push("Flagged");
+        words.push("Pinned");
     }
     if row.unanswered {
         words.push("No answer yet");

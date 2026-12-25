@@ -68,8 +68,8 @@ pub(super) fn row_menu(
             false => "Mark as unread",
         };
         let flag = match flagged {
-            true => "Remove flag",
-            false => "Flag",
+            true => "Unpin",
+            false => "Pin",
         };
         let mute = {
             let model = model.clone();

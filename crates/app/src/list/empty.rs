@@ -26,12 +26,12 @@ impl ListPane {
         let (picture, words) = match &model.view {
             View::Search(_) => (Scene::Nothing, "Nothing found"),
             View::AllInboxes => (Scene::Done, "Your inbox is empty"),
-            View::Flagged => (Scene::Flag, "No flagged mail"),
+            View::Flagged => (Scene::Flag, "Nothing pinned"),
             View::AllDrafts => (Scene::Letter, "No drafts"),
             View::AllSent => (Scene::Letter, "Nothing sent yet"),
             View::AllArchived => (Scene::Done, "Nothing archived"),
             View::AllTrash => (Scene::Done, "The trash is empty"),
-            View::Snoozed => (Scene::Done, "Nothing snoozed"),
+            View::Snoozed => (Scene::Done, "No reminders"),
             _ => (Scene::Done, "No mail here"),
         };
         let servers = match &model.view {

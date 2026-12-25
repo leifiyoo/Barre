@@ -16,6 +16,7 @@ use crate::reader::open_link;
 use crate::settings::Section;
 use crate::theme;
 use crate::ui::Faces;
+use crate::ui::close_menu;
 
 impl Shell {
     /// Takes the answers of the engine until the window closes.
@@ -80,6 +81,9 @@ impl Shell {
         let settings_changed = matches!(event, Event::Settings(_));
         let rows = matches!(event, Event::Rows(..));
         let locks = matches!(event, Event::Locked);
+        if locks {
+            close_menu(cx);
+        }
         let unlocks = matches!(event, Event::Unlocked);
         let starts_over = matches!(event, Event::StartedOver);
         let accounts = matches!(event, Event::Accounts(_));
@@ -211,7 +215,7 @@ impl Shell {
                 }
             }),
             Screen::Composer => self.on_write(&keys::Write, window, cx),
-            Screen::Appearance => self.open_settings(Section::Appearance, window, cx),
+            Screen::Appearance => self.open_settings(Section::General, window, cx),
             Screen::Settings => self.open_settings(Section::Accounts, window, cx),
             Screen::Ai => self.open_settings(Section::Ai, window, cx),
             Screen::Setup => self.open_setup(window, cx),

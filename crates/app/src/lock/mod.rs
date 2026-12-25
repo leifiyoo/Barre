@@ -1,7 +1,9 @@
-//! The app lock: the screen while locked, and setting a passphrase.
+//! The app lock: the screen while locked, setting a passphrase and removing it.
 
 mod auto;
+mod dialogs;
 mod passphrase;
+mod remove;
 mod strength;
 #[cfg(test)]
 mod tests;
@@ -18,6 +20,7 @@ use gpui_component::input::{InputEvent, InputState};
 use gpui_component::{Disableable, Icon, v_flex};
 
 pub use auto::AutoLock;
+pub use dialogs::{ask_passphrase, ask_to_remove};
 pub use passphrase::{PassphraseForm, PassphraseSet};
 
 use crate::model::Model;

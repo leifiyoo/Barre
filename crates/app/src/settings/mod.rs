@@ -8,7 +8,9 @@ mod lists;
 mod mail_app;
 mod newsletters;
 mod page;
+mod pages;
 mod rows;
+mod senders;
 mod snippets;
 #[cfg(test)]
 mod tests;
@@ -17,13 +19,13 @@ mod update;
 use barre_core::protocol::{AccountId, Command};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, Render, Role, ScrollHandle, SharedString,
-    StatefulInteractiveElement, Styled, Subscription, Window, div, px,
+    AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement, IntoElement,
+    ParentElement, Render, Role, ScrollHandle, SharedString, StatefulInteractiveElement, Styled,
+    Subscription, Window, div, px,
 };
 use gpui_component::{Sizable, h_flex, v_flex};
 
-pub use lists::{ask_delete_all, ask_passphrase, fingerprint};
+pub use lists::{ask_delete_all, fingerprint};
 pub use page::{change, picker, quiet};
 
 use crate::layout::{GAP, has_names, sidebar_width};
@@ -44,32 +46,22 @@ pub const PAGE_WIDTH: f32 = 640.0;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
     Accounts,
-    Appearance,
+    General,
     Mail,
-    Snippets,
     Newsletters,
-    Filters,
-    Notifications,
     Ai,
     Privacy,
-    Security,
-    Shortcuts,
     About,
 }
 
 impl Section {
-    pub const ALL: [(Self, &str, IconName); 12] = [
+    pub const ALL: [(Self, &str, IconName); 7] = [
         (Self::Accounts, "Accounts", IconName::User),
-        (Self::Appearance, "Appearance", IconName::Palette),
+        (Self::General, "General", IconName::Palette),
         (Self::Mail, "Mail", IconName::Mail),
-        (Self::Snippets, "Snippets", IconName::List),
         (Self::Newsletters, "Newsletters", IconName::Tray),
-        (Self::Filters, "Filters", IconName::List),
-        (Self::Notifications, "Notifications", IconName::Bell),
         (Self::Ai, "AI", IconName::Drafts),
-        (Self::Privacy, "Privacy", IconName::EyeOff),
-        (Self::Security, "Security", IconName::Shield),
-        (Self::Shortcuts, "Shortcuts", IconName::Keyboard),
+        (Self::Privacy, "Privacy", IconName::Shield),
         (Self::About, "About", IconName::Info),
     ];
 }
@@ -184,58 +176,6 @@ impl SettingsPane {
                     .children(entries),
             )
     }
-
-    fn content(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let model = &self.model.clone();
-        let mut parts = Vec::new();
-        match self.section {
-            Section::Accounts => match &self.account {
-                Some(form) => parts.push(form.clone().into_any_element()),
-                None => parts = self.accounts(cx),
-            },
-            Section::Appearance => parts.push(page::rows(rows::APPEARANCE, model, cx)),
-            Section::Mail => {
-                let mut all = page::lines(rows::MAIL, model, cx);
-                all.extend(lists::default_account(model, cx));
-                all.push(mail_app::row(model, cx));
-                parts.push(page::group(all, cx));
-            }
-            Section::Snippets => {
-                parts.extend(self.snippets.clone().map(IntoElement::into_any_element))
-            }
-            Section::Filters => {
-                parts.extend(self.filters.clone().map(IntoElement::into_any_element));
-            }
-            Section::Newsletters => parts.push(newsletters::page(model, cx)),
-            Section::Notifications => {
-                parts.push(page::group(lists::notify_accounts(model, cx), cx));
-                parts.push(div().h(px(16.0)).into_any_element());
-                parts.push(page::rows(rows::NOTIFICATIONS, model, cx));
-            }
-            Section::Ai => parts.extend(self.ai.clone().map(IntoElement::into_any_element)),
-            Section::Privacy => {
-                parts.push(page::rows(rows::PRIVACY, model, cx));
-                parts.push(lists::trusted_senders(model, cx));
-                parts.push(lists::blocked_senders(model, cx));
-            }
-            Section::Security => {
-                let mut all = vec![lists::app_lock(model, cx)];
-                all.extend(page::lines(rows::SECURITY, model, cx));
-                parts.push(page::group(all, cx));
-                parts.extend(lists::certificates(model, cx));
-                parts.push(lists::delete_everything(model, cx));
-            }
-            Section::Shortcuts => parts.push(lists::shortcuts(cx)),
-            Section::About => {
-                let mut all = update::part(model, cx);
-                all.push(lists::licenses(cx));
-                all.extend(lists::libraries(cx));
-                all.extend(lists::log_folder(cx));
-                parts.push(page::group(all, cx));
-            }
-        }
-        parts
-    }
 }
 
 /// They are looked up each time the page is opened.
@@ -270,11 +210,11 @@ impl Render for SettingsPane {
             let model = self.model.clone();
             self.ai = Some(cx.new(|cx| AiPane::new(model, window, cx)));
         }
-        if self.section == Section::Snippets && self.snippets.is_none() {
+        if self.section == Section::Mail && self.snippets.is_none() {
             let model = self.model.clone();
             self.snippets = Some(cx.new(|cx| SnippetsPane::new(model, window, cx)));
         }
-        if self.section == Section::Filters && self.filters.is_none() {
+        if self.section == Section::Mail && self.filters.is_none() {
             let model = self.model.clone();
             self.filters = Some(cx.new(|cx| FiltersForm::new(model, window, cx)));
         }

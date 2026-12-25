@@ -9,7 +9,7 @@ use jiff::{ToSpan, ZonedDateTime};
 use crate::keys;
 use crate::model::Model;
 use crate::theme::IconName;
-use crate::ui::menu_item;
+use crate::ui::{menu_icon, menu_item, submenu_item};
 
 /// What the user can choose. The time is worked out when they do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,7 +87,7 @@ impl Model {
     }
 }
 
-/// Adds "Snooze" to a menu of mail in an inbox, and "Unsnooze" to one of
+/// Adds "Remind me" to a menu of mail in an inbox, and "Back to inbox" to one of
 /// snoozed mail.
 pub fn menu_items(
     menu: PopupMenu,
@@ -98,20 +98,21 @@ pub fn menu_items(
     let model = model.read(cx);
     let (asleep, awake) = (model.view == View::Snoozed, model.can_snooze());
     if asleep {
-        return menu
-            .item(menu_item("Unsnooze", Some(IconName::Clock)).action(Box::new(keys::Unsnooze)));
+        return menu.item(
+            menu_item("Back to inbox", Some(IconName::Clock)).action(Box::new(keys::Unsnooze)),
+        );
     }
     if !awake {
         return menu;
     }
     menu.submenu_with_icon(
-        Some(IconName::Clock.into()),
-        "Snooze",
+        Some(menu_icon(IconName::Clock)),
+        "Remind me",
         window,
         cx,
         |menu, _, _| {
             Choice::offered().fold(menu, |menu, choice| {
-                menu.item(menu_item(choice.name(), None).action(Box::new(keys::Snooze { choice })))
+                menu.item(submenu_item(choice.name()).action(Box::new(keys::Snooze { choice })))
             })
         },
     )

@@ -70,6 +70,8 @@ pub struct Model {
     /// Pictures of closed messages. The window still has to free them.
     unused: Vec<Arc<RenderImage>>,
     pub settings: Settings,
+    /// Sites that have not answered about their logo yet.
+    pub logos_loading: usize,
     /// Senders of newsletters. `None` until they were asked for.
     pub lists: Option<Vec<MailingList>>,
     /// Mails whose list is being left right now.
@@ -143,6 +145,7 @@ impl Model {
             real,
             unused: Vec::new(),
             settings: Settings::default(),
+            logos_loading: 0,
             lists: None,
             leaving: HashSet::new(),
             undoable: None,
@@ -280,6 +283,7 @@ impl Model {
             Event::Failures(failures) => self.failures = failures.into_iter().collect(),
             Event::Scheduled(all) => self.scheduled = all.into_iter().collect(),
             Event::NewMail(_) => {}
+            Event::LogosLoading(left) => self.logos_loading = left,
             Event::Refreshed => self.refreshing = false,
             Event::Undoable { what, .. } => self.undoable = Some(what),
             Event::Lists(lists) => self.lists = Some(lists),
@@ -417,14 +421,14 @@ impl Model {
     pub fn title(&self) -> String {
         match &self.view {
             View::AllInboxes => "All inboxes".into(),
-            View::Flagged => "Flagged".into(),
+            View::Flagged => "Pinned".into(),
             View::AllDrafts => "Drafts".into(),
             View::AllSent => "Sent".into(),
             View::AllArchived => "Archive".into(),
             View::AllTrash => "Trash".into(),
             View::Outbox => "Outbox".into(),
             View::Attachments => "Attachments".into(),
-            View::Snoozed => "Snoozed".into(),
+            View::Snoozed => "Reminders".into(),
             View::Search(words) => one_line(words),
             View::Folder(id) => self
                 .folder(*id)

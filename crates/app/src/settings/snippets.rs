@@ -12,6 +12,7 @@ use super::page::{change, group, quiet};
 use crate::list::one_line;
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
+use crate::ui::area_menu;
 use crate::ui::{field, icon_button, plain_button, quiet_button};
 
 /// What is wrong with a name, as a sentence. `old` is the one being edited.
@@ -39,6 +40,8 @@ pub struct SnippetsPane {
     /// The name of the snippet in the form. `None` for a new one.
     editing: Option<String>,
     error: Option<String>,
+    /// The fields show only while a snippet is made or changed.
+    open: bool,
     _model: Subscription,
     _enter: Subscription,
 }
@@ -63,10 +66,12 @@ impl SnippetsPane {
             text,
             editing: None,
             error: None,
+            open: false,
         }
     }
 
     fn fill(&mut self, snippet: Option<Snippet>, window: &mut Window, cx: &mut Context<Self>) {
+        self.open = snippet.is_some();
         self.editing = snippet.as_ref().map(|one| one.name.clone());
         self.error = None;
         let (name, text) = snippet.map_or_else(Default::default, |one| (one.name, one.text));
@@ -165,10 +170,8 @@ impl Render for SnippetsPane {
                 .text_color(look.negative)
                 .child(error)
         });
-        let cancel = self.editing.is_some().then(|| {
-            quiet_button("cancel-snippet", "Cancel")
-                .on_click(cx.listener(|this, _, window, cx| this.fill(None, window, cx)))
-        });
+        let cancel = quiet_button("cancel-snippet", "Cancel")
+            .on_click(cx.listener(|this, _, window, cx| this.fill(None, window, cx)));
         let save = plain_button(
             "save-snippet",
             match self.editing {
@@ -191,18 +194,33 @@ impl Render for SnippetsPane {
                     .bg(look.fill())
                     .child(
                         Textarea::new(&self.text)
+                            .context_menu(area_menu(&self.text))
                             .appearance(false)
                             .aria_label("Text"),
                     ),
             )
             .children(error)
-            .child(h_flex().justify_end().gap_2().children(cancel).child(save));
+            .child(h_flex().justify_end().gap_2().child(cancel).child(save));
+        let last = match self.open {
+            true => group([form], cx),
+            false => h_flex()
+                .child(
+                    plain_button("new-snippet", "Add snippet")
+                        .debug_selector(|| "new-snippet".into())
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.fill(None, window, cx);
+                            this.open = true;
+                        })),
+                )
+                .into_any_element(),
+        };
+        let hint = quiet("Type ; and the name while writing.", cx).text_size(look.text_small());
         v_flex()
             .w_full()
-            .gap_6()
-            .child(quiet("While writing a mail, type ; and the name.", cx))
+            .gap_3()
+            .child(hint)
             .children(self.list(cx))
-            .child(group([form], cx))
+            .child(last)
     }
 }
 
@@ -232,9 +250,11 @@ mod tests {
     #[gpui::test]
     fn a_snippet_is_added_changed_and_removed(cx: &mut TestAppContext) {
         let (shell, cx) = open(DemoState::Normal, cx);
+        // Snippets are at the foot of their page.
+        cx.simulate_resize(gpui::size(gpui::px(1600.0), gpui::px(2000.0)));
         cx.simulate_keystrokes("ctrl-,");
         let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
-        pane.update(cx, |pane, cx| pane.show(Section::Snippets, cx));
+        pane.update(cx, |pane, cx| pane.show(Section::Mail, cx));
         cx.run_until_parked();
         let form = pane.read_with(cx, |pane, _| pane.snippets.clone().unwrap());
         let model = shell.read_with(cx, |shell, _| shell.model().clone());
@@ -250,7 +270,9 @@ mod tests {
             });
             click("save-snippet", cx);
         };
+        click("new-snippet", cx);
         write("thanks", "Thank you!", cx);
+        click("new-snippet", cx);
         write("thanks", "Again", cx);
         assert!(cx.debug_bounds("snippet-error").is_some());
         assert_eq!(kept(cx).len(), 1);

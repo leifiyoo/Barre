@@ -2,6 +2,7 @@
 
 mod attach;
 mod card;
+mod doubt;
 #[cfg(test)]
 mod draft_tests;
 mod fields;
@@ -11,6 +12,7 @@ mod language;
 mod later;
 mod marks;
 mod original;
+mod paste;
 mod recipients;
 mod remind;
 mod save;
@@ -23,6 +25,7 @@ mod start;
 mod suggest;
 #[cfg(test)]
 pub mod tests;
+mod typing;
 #[cfg(test)]
 mod undo_tests;
 mod unsaved;
@@ -31,7 +34,10 @@ mod unsaved_tests;
 
 use barre_core::mime::{Address, Attachment, Draft, DraftFile, to_html};
 use barre_core::protocol::{Outgoing, Ticket};
-use gpui::{AppContext, Context, Entity, EventEmitter, SharedString, Subscription, Task, Window};
+use gpui::{
+    AnyWindowHandle, AppContext, Context, Entity, EventEmitter, SharedString, Subscription, Task,
+    Window,
+};
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 
 pub use recipients::{format_recipients, is_address, not_an_address, parse_recipients};
@@ -77,6 +83,8 @@ pub struct Start {
 
 pub struct Composer {
     model: Entity<Model>,
+    /// To ask a question from where no window is at hand.
+    window: AnyWindowHandle,
     /// The user's own addresses.
     own: Vec<Address>,
     from: Address,
@@ -85,6 +93,8 @@ pub struct Composer {
     bcc: Entity<InputState>,
     subject: Entity<InputState>,
     text: Entity<TextareaState>,
+    /// The text after the last change, to tell what was typed.
+    last: SharedString,
     /// Shown as a card below the message that is answered.
     small: bool,
     /// Shows Cc and Bcc.
@@ -100,6 +110,8 @@ pub struct Composer {
     /// How many choices of files are still being read.
     reading: usize,
     reads: Option<Task<()>>,
+    /// Pictures pasted so far, to number them.
+    pasted: u32,
     /// The file dialog is open.
     choosing: Option<Task<()>>,
     /// What the fields held at first, to notice changes.
@@ -190,7 +202,10 @@ impl Composer {
                 cx.subscribe(&subject, move |this, _, event, cx| {
                     on_input(this, event, cx)
                 }),
-                cx.subscribe(&text, move |this, _, event, cx| {
+                cx.subscribe_in(&text, window, move |this, _, event, window, cx| {
+                    if matches!(event, InputEvent::Change) {
+                        this.on_typed(window, cx);
+                    }
                     on_input(this, event, cx);
                     this.on_snippet(event, cx);
                 }),
@@ -205,6 +220,7 @@ impl Composer {
             cc,
             bcc,
             subject,
+            last: text.read(cx).value(),
             text,
             small: false,
             copies: !draft.cc.is_empty() || !draft.bcc.is_empty(),
@@ -215,6 +231,8 @@ impl Composer {
             reading: 0,
             reads: None,
             choosing: None,
+            pasted: 0,
+            window: window.window_handle(),
             start,
             before: Vec::new(),
             error: None,
@@ -227,6 +245,7 @@ impl Composer {
             model,
         };
         composer.before = composer.values(cx);
+        composer.show_marks(cx);
         composer
     }
 

@@ -44,7 +44,7 @@ impl Ai {
             let request = ai.web.post(ai.at(HOST, "/api/v1/auth/keys"));
             let request = request.content_type("application/json");
             let body = read(request.send(body.to_string())).map_err(|error| match error {
-                AiError::Unreachable | AiError::Busy | AiError::TooMany => error,
+                AiError::Unreachable | AiError::Busy | AiError::TooMany | AiError::Plan(_) => error,
                 _ => OAuthError::Refused.into(),
             })?;
             let key = key(&body)?;

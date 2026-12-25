@@ -15,7 +15,9 @@ use crate::shell::tests::open;
 fn write_and_send(cx: &mut VisualTestContext) {
     cx.simulate_keystrokes("c");
     cx.simulate_input("mia@example.com");
-    cx.simulate_keystrokes("tab tab tab");
+    cx.simulate_keystrokes("tab tab");
+    cx.simulate_input("News");
+    cx.simulate_keystrokes("tab");
     cx.simulate_input("Long letter");
     cx.simulate_keystrokes("ctrl-enter");
 }
@@ -69,6 +71,8 @@ pub fn answer(shell: &Entity<Shell>, cx: &mut VisualTestContext, notice: Notice)
 fn send_unanswered(shell: &Entity<Shell>, cx: &mut VisualTestContext) -> Entity<Composer> {
     cx.simulate_keystrokes("c");
     cx.simulate_input("mia@example.com");
+    cx.simulate_keystrokes("tab tab");
+    cx.simulate_input("News");
     let composer = composer(shell, cx).unwrap();
     composer.update(cx, |composer, cx| composer.send(cx));
     composer
@@ -149,7 +153,9 @@ fn a_mail_is_scheduled_changed_and_cancelled(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     cx.simulate_keystrokes("c");
     cx.simulate_input("mia@example.com");
-    cx.simulate_keystrokes("tab tab tab");
+    cx.simulate_keystrokes("tab tab");
+    cx.simulate_input("News");
+    cx.simulate_keystrokes("tab");
     cx.simulate_input("Long letter");
     cx.run_until_parked();
     let composing = composer(&shell, cx).expect("a new mail");

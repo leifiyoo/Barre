@@ -69,7 +69,7 @@ pub fn folders(
     let data = model.read(cx);
     let draw = |entry: Entry| entry.draw(model, cx);
     let outbox = outbox(data).map(draw);
-    let snoozed = draw(Entry::new(View::Snoozed, "Snoozed", IconName::Clock));
+    let snoozed = draw(Entry::new(View::Snoozed, "Reminders", IconName::Clock));
     let new_folder = |id: AccountId| new_folder(model, id, cx);
     let list = match data.accounts.as_slice() {
         // The name of the only account would say nothing.

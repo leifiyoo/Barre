@@ -4,18 +4,23 @@ use std::error::Error;
 use std::{env, fmt::Write, fs, path::Path};
 
 fn main() -> Result<(), Box<dyn Error>> {
-    println!("cargo:rerun-if-changed=assets/barre.ico");
-    let icon = Path::new(&env::var("CARGO_MANIFEST_DIR")?).join("assets/barre.ico");
-    let icon = icon.to_string_lossy().replace('\\', "/");
+    let assets = Path::new(&env::var("CARGO_MANIFEST_DIR")?).join("assets");
+    let [icon, unread, dot] = ["barre.ico", "barre-unread.ico", "unread-dot.ico"].map(|name| {
+        println!("cargo:rerun-if-changed=assets/{name}");
+        assets.join(name).to_string_lossy().replace('\\', "/")
+    });
     let version = env::var("CARGO_PKG_VERSION")?;
     let mut parts = String::new();
     for part in ["MAJOR", "MINOR", "PATCH"] {
         write!(parts, "{},", env::var(format!("CARGO_PKG_VERSION_{part}"))?)?;
     }
-    // GPUI takes the icon with the number 1 for its windows. 040904b0 is English
+    // GPUI takes the icon with the number 1 for its windows. 2 and 3 carry the dot
+    // for unread mail. 040904b0 is English
     // text in Unicode.
     let resource = format!(
         r#"1 ICON "{icon}"
+2 ICON "{unread}"
+3 ICON "{dot}"
 1 VERSIONINFO
 FILEVERSION {parts}0
 PRODUCTVERSION {parts}0

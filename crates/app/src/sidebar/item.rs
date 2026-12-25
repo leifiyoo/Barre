@@ -4,13 +4,13 @@ use gpui::{
     AnyElement, App, Div, ElementId, Entity, FontWeight, InteractiveElement, IntoElement,
     ParentElement, SharedString, Stateful, StatefulInteractiveElement, Styled, div,
 };
-use gpui_component::menu::ContextMenuExt;
 use gpui_component::{Icon, h_flex};
 
 use super::{manage, unread_label};
 use crate::drag::{self, Goal};
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName, concentric};
+use crate::ui::RightClick;
 use crate::ui::by_keyboard;
 
 /// A row that shows a view.
@@ -92,7 +92,7 @@ impl Entry {
             None => row.when(target.read(cx).carrying(cx), |row| row.opacity(0.4)),
         };
         match menu {
-            Some(menu) => row.context_menu(menu).into_any_element(),
+            Some(menu) => row.right_click(menu).into_any_element(),
             None => row.into_any_element(),
         }
     }
