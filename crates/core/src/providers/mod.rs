@@ -22,6 +22,11 @@ pub enum Provider {
     Other,
 }
 
+/// Why there is no field for a password of Outlook or Microsoft 365. An app
+/// password does not help: Microsoft takes OAuth only.
+pub const NO_PASSWORDS_AT_MICROSOFT: &str = "Outlook does not work with Barre yet. Microsoft \
+    takes no passwords from mail apps, not even app passwords.";
+
 /// Port 993 or 465, or 587 where the provider has no other.
 const IMAP: u16 = 993;
 const SMTP: u16 = 465;
@@ -150,6 +155,18 @@ impl Provider {
     /// What has to be done at the provider, or a sign-in fails.
     pub fn before_sign_in(self) -> Option<&'static str> {
         match self {
+            Self::Gmail => Some(
+                "Turn on 2-Step Verification at Google first. Create a password there and paste \
+                 it here.",
+            ),
+            Self::ICloud => Some(
+                "On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste \
+                 the new one here.",
+            ),
+            Self::Yahoo | Self::Aol => {
+                Some("On the account page, choose Create app password. Paste it here.")
+            }
+            Self::Fastmail => Some("On Fastmail's page, choose New app password. Paste it here."),
             Self::Gmx | Self::WebDe => Some(
                 "Switch on IMAP on its website first. With two-step sign-in, use an app password.",
             ),
@@ -165,7 +182,10 @@ impl Provider {
                     want an app password here."
                 .into();
         };
-        if let Some(before) = self.before_sign_in() {
+        // For an app password, the steps to create one are on screen already.
+        if self.password_name() != "App password"
+            && let Some(before) = self.before_sign_in()
+        {
             return format!("{name} did not accept this password. {before}");
         }
         let hint = match self {

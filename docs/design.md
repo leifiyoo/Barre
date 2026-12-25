@@ -209,9 +209,10 @@ Each step has the mark, a title and, where it helps, one gray line.
    - While the browser is open: the button turns, "Continue in your browser.",
      "Open the page again" and "Cancel".
    - A build without a client for Google asks for the app password. Without one
-     for Microsoft it says that it cannot sign in there.
-   - iCloud, Yahoo, AOL, Fastmail: password field, quiet link "Create app
-     password" that opens the provider's page.
+     for Microsoft it says that Outlook does not work yet, and asks for nothing.
+   - Gmail, iCloud, Yahoo, AOL, Fastmail: password field, a line on how to
+     create an app password, and "Create app password" that opens the
+     provider's page.
    - GMX, WEB.DE: password field, a line on what to switch on, and "Switch on
      IMAP" that opens the provider's help.
    - T-Online, Proton, Zoho: the same, with what that provider needs.

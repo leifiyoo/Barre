@@ -9,9 +9,12 @@ use super::connect::{Connect, changed_certificate, login_at, server};
 use super::tokens::Proof;
 use crate::log;
 use crate::protocol::{
-    AccountState, Event, NewLogin, NotAdded, PinnedCertificate, ServerAddress, Servers, Settings,
+    AccountState, Event, NewLogin, NotAdded, PinnedCertificate, ServerAddress, Servers, Service,
+    Settings,
 };
-use crate::providers::{Provider, domain_of, is_theirs, servers_of};
+use crate::providers::{
+    NO_PASSWORDS_AT_MICROSOFT, Provider, domain_of, is_theirs, servers_of, service_of,
+};
 use crate::store::NewStoredAccount;
 
 pub(super) const CHANGED: &str = "The certificate of the mail server has changed.";
@@ -61,6 +64,12 @@ impl<C: Connect> Check<C> {
             Some(servers) => servers,
             None => self.look_up(&address).await?,
         };
+        // Company domains get here with servers that the user typed.
+        if matches!(login, NewLogin::Password(_))
+            && service_of(&servers) == Some(Service::Microsoft)
+        {
+            return Err(NotAdded::Reason(NO_PASSWORDS_AT_MICROSOFT.into()));
+        }
         let (login, proof) = self.prove(address.clone(), login).await?;
         let mut received = self.receive(&servers.imap, &address, &proof).await;
         // Apple says to try the name first and then the whole address.
