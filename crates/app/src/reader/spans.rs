@@ -7,7 +7,7 @@ use gpui::prelude::FluentBuilder;
 use gpui::{
     Div, FontStyle, FontWeight, HighlightStyle, InteractiveElement, InteractiveText, ParentElement,
     Role, SharedString, Stateful, StatefulInteractiveElement, StrikethroughStyle, Styled,
-    StyledText, UnderlineStyle, div, px, transparent_black,
+    StyledText, UnderlineStyle, combine_highlights, div, px, transparent_black,
 };
 use gpui_base::SelectableText;
 use gpui_component::tooltip::Tooltip;
@@ -77,6 +77,7 @@ pub fn text(
     confirm: ConfirmLinks,
     pointed: &Pointed,
     look: &Look,
+    found: Vec<(Range<usize>, HighlightStyle)>,
 ) -> Stateful<Div> {
     let Line {
         text,
@@ -85,7 +86,7 @@ pub fn text(
     } = line(spans, look);
     let text = SharedString::from(text);
     let shown = SelectableText::new(("text", order), text.clone())
-        .highlights(highlights.clone())
+        .highlights(combine_highlights(highlights.clone(), found).collect::<Vec<_>>())
         .document_order(order);
     div()
         .id(("paragraph", order))

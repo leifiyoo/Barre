@@ -80,6 +80,12 @@ boxes and lines.
   text can be marked by dragging, a word with two clicks and a paragraph with three,
   and copied. A drag over a link does not open it. "Show as text" in the menu turns
   the mail into plain text. Letters between people are always text.
+- `Ctrl F` finds a word in the open mail. A field appears under the actions, with the
+  number of the place and a button to close it. Every place is tinted, the current one
+  stronger. `Enter` goes to the next, `Shift Enter` back, `Esc` closes.
+- `Ctrl` and the wheel make the mail larger or smaller, `Ctrl 0` sets it back. The size
+  stays for the next mail until Barre closes. Text breaks anew. A designed mail grows
+  as a whole, is drawn again to stay sharp and moves to the side if it is too wide.
 - Remote images blocked: one quiet row above the body with "Load images". It says
   that the sender learns of the reading. That they also see the IP address is the
   tooltip of the button, and is read out.
@@ -278,7 +284,7 @@ seconds until the next try. Nothing about the mail is visible.
 `C` new mail, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
 `J` `K` next and previous, `Shift J` `Shift K` select more, `Ctrl A` select all,
 `F5` or `Ctrl R` look for new mail, `/` search, `Ctrl K` command search, `Ctrl B` folders, `Ctrl Enter` send, `Ctrl B` bold and
-`Ctrl I` italic while writing, `;` and a name
+`Ctrl I` italic while writing, `Ctrl F` find in the mail, `Ctrl 0` normal size, `;` and a name
 inserts a snippet, `Z` undo, `Ctrl ,` settings, `Ctrl L` lock.
 
 ## Tokens

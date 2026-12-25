@@ -1,15 +1,20 @@
+use std::cell::Cell;
+use std::ops::Range;
+use std::rc::Rc;
+
 use barre_core::mime::{Block, ImageRef, TableRow};
 use barre_core::protocol::{Command, ConfirmLinks, Opened};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
-    StatefulInteractiveElement, Styled, Window, div, img, px, relative,
+    AnyElement, Context, FontWeight, HighlightStyle, InteractiveElement, IntoElement,
+    ParentElement, Role, ScrollHandle, StatefulInteractiveElement, Styled, Window, div, img, px,
+    relative,
 };
 use gpui_base::SelectableText;
 use gpui_component::{ActiveTheme, Icon, h_flex, v_flex};
 
 use super::menu::Pointed;
-use super::{ReaderPane, spans};
+use super::{ReaderPane, find, matches, spans};
 use crate::theme::{ActiveLook, IconName, Look};
 
 /// Numbers the texts of a message, so that a selection runs through them in
@@ -19,6 +24,59 @@ struct Drawing {
     confirm: ConfirmLinks,
     next: u64,
     pointed: Pointed,
+    finder: Option<Finder>,
+    /// The zoom of the mail.
+    zoom: f32,
+}
+
+/// Counts the places of the word that is looked for, block by block.
+struct Finder {
+    needle: String,
+    current: usize,
+    total: Rc<Cell<usize>>,
+    jump: Rc<Cell<bool>>,
+    scroll: (ScrollHandle, ScrollHandle),
+}
+
+impl Drawing {
+    /// The places in the next text of the mail, and how far down in it the current
+    /// one stands.
+    fn mark(&self, text: &str) -> Marks {
+        let mut marks = Marks::default();
+        let Some(finder) = &self.finder else {
+            return marks;
+        };
+        for range in matches::in_text(text, &finder.needle) {
+            let number = finder.total.get();
+            finder.total.set(number + 1);
+            let tint = match number == finder.current {
+                true => find::TINT_HERE,
+                false => find::TINT,
+            };
+            if number == finder.current {
+                marks.here = Some(range.start as f32 / text.len().max(1) as f32);
+            }
+            let style = HighlightStyle {
+                background_color: Some(self.look.accent.opacity(tint)),
+                ..Default::default()
+            };
+            marks.highlights.push((range, style));
+        }
+        marks
+    }
+
+    /// Lets the mail scroll to `element` if the current place is in it.
+    fn found(&self, element: AnyElement, here: Option<f32>) -> AnyElement {
+        match (&self.finder, here) {
+            (Some(finder), Some(part)) => div()
+                .relative()
+                .w_full()
+                .child(element)
+                .child(find::spot(finder.jump.clone(), finder.scroll.clone(), part))
+                .into_any_element(),
+            _ => element,
+        }
+    }
 }
 
 impl Drawing {
@@ -26,6 +84,12 @@ impl Drawing {
         self.next += 1;
         self.next
     }
+}
+
+#[derive(Default)]
+struct Marks {
+    highlights: Vec<(Range<usize>, HighlightStyle)>,
+    here: Option<f32>,
 }
 
 /// A picture is never higher than this.
@@ -47,8 +111,20 @@ impl ReaderPane {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let look = *cx.look();
+        // Only the mail grows, not what stands around it.
+        let zoom = self.zoom.factor;
+        let look = look.zoomed(zoom);
+        let finder = self.find.as_ref().map(|find| Finder {
+            needle: find.needle(cx),
+            current: find.current,
+            total: find.total.clone(),
+            jump: find.jump.clone(),
+            scroll: (self.scroll.clone(), self.sideways.clone()),
+        });
         let mut drawing = Drawing {
             look,
+            finder,
+            zoom,
             confirm: self.model.read(cx).settings.confirm_links,
             next: 0,
             pointed: self.pointed.clone(),
@@ -72,8 +148,10 @@ impl ReaderPane {
         match block {
             Block::Paragraph(spans) => {
                 let order = drawing.number();
-                spans::text(spans, order, drawing.confirm, &drawing.pointed, &look)
-                    .into_any_element()
+                let marks = drawing.mark(&spans::line(spans, &look).text);
+                let (confirm, pointed) = (drawing.confirm, &drawing.pointed);
+                let text = spans::text(spans, order, confirm, pointed, &look, marks.highlights);
+                drawing.found(text.into_any_element(), marks.here)
             }
             Block::Heading(level, spans) => {
                 let size = match level {
@@ -82,14 +160,16 @@ impl ReaderPane {
                     _ => 15.0,
                 };
                 let order = drawing.number();
-                spans::text(spans, order, drawing.confirm, &drawing.pointed, &look)
+                let marks = drawing.mark(&spans::line(spans, &look).text);
+                let (confirm, pointed) = (drawing.confirm, &drawing.pointed);
+                let text = spans::text(spans, order, confirm, pointed, &look, marks.highlights)
                     .role(Role::Heading)
                     .aria_level(usize::from(*level))
                     .pt_1()
                     .text_size(look.size(size))
                     .line_height(relative(1.3))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .into_any_element()
+                    .font_weight(FontWeight::SEMIBOLD);
+                drawing.found(text.into_any_element(), marks.here)
             }
             Block::List { ordered, items } => {
                 let items = items.iter().enumerate().map(|(place, item)| {
@@ -124,7 +204,11 @@ impl ReaderPane {
                 .into_any_element(),
             Block::Code(text) => {
                 let order = drawing.number();
-                div()
+                let marks = drawing.mark(text);
+                let shown = SelectableText::new(("text", order), text.clone())
+                    .highlights(marks.highlights)
+                    .document_order(order);
+                let code = div()
                     .id(("code", order))
                     .role(Role::Code)
                     .aria_label(text.clone())
@@ -134,8 +218,8 @@ impl ReaderPane {
                     .bg(look.hover)
                     .font_family(cx.theme().mono_font_family.clone())
                     .text_size(look.text())
-                    .child(SelectableText::new(("text", order), text.clone()).document_order(order))
-                    .into_any_element()
+                    .child(shown);
+                drawing.found(code.into_any_element(), marks.here)
             }
             Block::Image(image) => self.image(image, drawing, cx),
             Block::Table(rows) => self.table(rows, drawing, cx),
@@ -206,7 +290,7 @@ impl ReaderPane {
                     div()
                         .debug_selector(|| "picture".into())
                         .w_full()
-                        .max_w(px(width))
+                        .max_w(px(width * drawing.zoom))
                         .aspect_ratio(ratio)
                         .child(img(picture.clone()).size_full().rounded(px(8.0))),
                 )

@@ -13,6 +13,17 @@ pub struct Spot {
     letter: usize,
 }
 
+impl Spot {
+    pub fn new(line: usize, letter: usize) -> Self {
+        Self { line, letter }
+    }
+
+    /// Behind this letter.
+    pub fn after(self) -> Self {
+        Self::new(self.line, self.letter + 1)
+    }
+}
+
 pub type Marked = Range<Spot>;
 
 fn spot(line: usize, letter: usize) -> Spot {
@@ -114,7 +125,7 @@ pub fn paragraph(lines: &[PageLine], x: f32, y: f32) -> Option<Marked> {
 }
 
 /// The letters of a line with their text.
-fn pieces(line: &PageLine) -> impl Iterator<Item = (&str, &PageLetter)> {
+pub fn pieces(line: &PageLine) -> impl Iterator<Item = (&str, &PageLetter)> {
     let mut rest = line.text.as_str();
     line.letters.iter().map(move |letter| {
         let cut = rest.split_at_checked(usize::from(letter.bytes));
@@ -175,7 +186,7 @@ pub fn places(lines: &[PageLine], marked: &Marked) -> Vec<Place> {
 
 /// A mail must not put something on the clipboard that nobody saw. In a terminal a
 /// line break would even run what stands before it.
-fn plain(letter: char) -> Option<char> {
+pub fn plain(letter: char) -> Option<char> {
     match letter {
         _ if is_invisible(letter) || is_bidi_control(letter) => None,
         // Without a shape of their own. Whole sentences can be written in the last ones.
