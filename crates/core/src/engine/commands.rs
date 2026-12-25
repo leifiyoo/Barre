@@ -65,6 +65,9 @@ impl<C: Connect> Core<C> {
             // They end `Core::run`, or there is nothing to do.
             Command::Lock | Command::Unlock(_) | Command::OpenAgain | Command::DeleteAllData => {}
             Command::SaveAttachment { id, part, to } => self.save_attachment(id, part, to),
+            Command::SaveAttachments { id, parts, folder } => {
+                self.save_attachments(id, parts, folder);
+            }
             Command::OpenAttachment { id, part } => self.open_attachment(id, part),
             Command::ShowPages { id, part } => self.show_pages(id, part),
             Command::Print(order) => self.print(order),

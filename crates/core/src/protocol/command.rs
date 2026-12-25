@@ -68,6 +68,12 @@ pub enum Command {
         part: u32,
         to: PathBuf,
     },
+    /// Several files into one folder. A file that is there stays.
+    SaveAttachments {
+        id: MessageId,
+        parts: Vec<u32>,
+        folder: PathBuf,
+    },
     /// Answered by `Event::OpenFile`.
     OpenAttachment {
         id: MessageId,
