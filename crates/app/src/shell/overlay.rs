@@ -46,7 +46,7 @@ impl Shell {
         // They open by themselves while mails are carried.
         let carried = self.model.read(cx).carrying(cx);
         let open = self.folders_open || carried;
-        let part = motion::surface("folders-open", open, window, cx);
+        let part = motion::panel("folders-open", open, window, cx);
         if part <= 0.0 && !open {
             return None;
         }

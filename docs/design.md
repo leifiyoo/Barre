@@ -78,9 +78,14 @@ boxes and lines.
   A struck bell shows there only for a muted conversation and turns it on again.
 - "Mute conversation", in the menu and on a right click, stops notifications of new mail in
   that conversation. The mail still arrives unread. Only this computer knows of it.
-- "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens the print
-  dialog of Windows. On paper the mail has subject, sender, recipients and date above it,
+- "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens a preview
+  of the sheets. Its button "Print…" opens the print dialog of Windows, which cannot
+  show one itself. On paper the mail has subject, sender, recipients and date above it,
   and looks as in the reader.
+- Subject, sender, recipients and date can be marked and copied. The pointer on the
+  sender or the recipients shows every name with its address.
+- `Ctrl A` with a mail open marks that whole mail, never the list. In the list alone it
+  marks all rows.
 - A newsletter is drawn the way its sender made it, on a light card. Its
   text can be marked by dragging, a word with two clicks and a paragraph with three,
   and copied. A drag over a link does not open it. "Show as text" in the menu turns
@@ -215,10 +220,14 @@ Each step has the mark, a title and, where it helps, one gray line.
    - While the browser is open: the button turns, "Continue in your browser.",
      "Open the page again" and "Cancel".
    - A build without a client for Google asks for the app password. Without one
-     for Microsoft it says that it cannot sign in there.
-   - iCloud, Yahoo, AOL, Fastmail: password field, quiet link "Create app
-     password" that opens the provider's page.
-   - GMX, WEB.DE: password field and "Server settings".
+     for Microsoft it says that Outlook does not work yet, and asks for nothing.
+   - Gmail, iCloud, Yahoo, AOL, Fastmail: password field, a line on how to
+     create an app password, and "Create app password" that opens the
+     provider's page.
+   - GMX, WEB.DE: password field, a line on what to switch on, and "Switch on
+     IMAP" that opens the provider's help.
+   - T-Online, Proton, Zoho: the same, with what that provider needs.
+   - freenet, Posteo, mailbox.org, mail.de, Vodafone, 1&1: password field only.
    - Other: password field. "Server settings" opens host, port, security and
      user name. It also opens by itself if Barre finds no servers. Below it, who
      is asked for them. "Sign in with Google" and "Sign in with Microsoft" are
@@ -247,7 +256,7 @@ snippet show only after "Add".
 | --- | --- |
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature, remove |
 | General | theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
-| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links. Senders: blocked and trusted in one list, each with a button to remove it. Filters: From, To or Cc and Subject contain, then keep, archive, trash or a folder, mark as read, pin. Snippets: name and text of each |
+| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links. Senders: blocked and trusted in one list, each with a button to remove it. Filters: "If a new mail has" sender, recipient, subject, "Then" move to inbox, archive, trash or a folder, mark as read, pin. Snippets: ";name" and its text. Both forms unfold |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe", "Unsubscribe on the web" or "Unsubscribed". From the click until the answer the button turns and says "Unsubscribing…". A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | AI | one AI (none), its model |
 | Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates, delete all data |
@@ -378,10 +387,10 @@ pane. On a bar with several buttons the pressed icon grows, not the bar. A menu 
 out of its button on a spring and shrinks back into it. The thumb of a choice grows,
 slides and shrinks, also under a held pointer.
 
-From `poise`: a pressed control gets darker, open about 320 ms, close 180 ms,
-content swap 200 ms in. The pill in the sidebar follows the choice on a spring of
-280 ms and can turn around at any time. Large surfaces move without a swing. A mail
-rises 10 into place, rows come in 16 ms apart. Archived rows fade, neighbours glide
+From `poise`: a pressed control gets darker, open about 200 ms, close 100 ms (menus about 140 and 100 ms),
+content swap 120 ms in. The pill in the sidebar follows the choice on a spring of
+220 ms and can turn around at any time. Large surfaces move without a swing. A mail
+rises 10 into place, rows come in 6 ms apart. Archived rows fade, neighbours glide
 up. The pictures of empty places move once. Nothing moves without a reason or without
 an end. Reduced motion keeps the change and drops the travel.
 

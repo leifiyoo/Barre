@@ -18,7 +18,10 @@ use super::moving::{self, Still};
 use crate::theme::ActiveLook;
 
 /// The size that it grows from.
-const SMALL: f32 = 0.4;
+const SMALL: f32 = 0.85;
+/// Response and damping. A menu is waited on, so it is there almost at once.
+const IN: (f32, f32) = (0.14, 0.9);
+const OUT: (f32, f32) = (0.1, 1.0);
 /// Between the menu and the edges of the window.
 const MARGIN: f32 = 8.0;
 
@@ -37,7 +40,7 @@ impl Default for Popup {
         Self {
             menu: None,
             open: false,
-            grown: Spring::new(0.0, (0.36, 0.78)),
+            grown: Spring::new(0.0, IN),
             last: None,
         }
     }
@@ -68,7 +71,7 @@ impl Popup {
         let subscription = cx.subscribe(&menu, move |this, _, _: &DismissEvent, cx| {
             let popup = closed(this);
             popup.open = false;
-            popup.grown.to_in(0.0, (0.2, 1.0));
+            popup.grown.to_in(0.0, OUT);
             cx.notify();
         });
         window.focus(&menu.focus_handle(cx), cx);
@@ -76,7 +79,7 @@ impl Popup {
         popup.open = true;
         popup.last = None;
         popup.grown.jump(0.0);
-        popup.grown.to_in(1.0, (0.36, 0.78));
+        popup.grown.to_in(1.0, IN);
         cx.notify();
     }
 
@@ -127,7 +130,7 @@ impl Popup {
         let open = self.open;
         let grown = div().relative().children(first).child(
             div()
-                .opacity((1.9 * part - 0.2).clamp(0.0, 1.0))
+                .opacity((2.0 * part).clamp(0.0, 1.0))
                 // What the library draws has too faint an edge to tell it from the page.
                 .rounded(px(12.0))
                 .shadow(look.lift())

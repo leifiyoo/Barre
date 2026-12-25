@@ -11,15 +11,17 @@ use gpui_base::animation::cubic_bezier;
 use gpui_base::motion::{Spring, spring};
 
 /// Something new comes in: a pill, the composer.
-pub const OPEN: Duration = Duration::from_millis(320);
-pub const CLOSE: Duration = Duration::from_millis(180);
+pub const OPEN: Duration = Duration::from_millis(200);
+pub const CLOSE: Duration = Duration::from_millis(100);
 /// Other content in the same place.
-pub const SWAP: Duration = Duration::from_millis(200);
+pub const SWAP: Duration = Duration::from_millis(120);
 
 /// A mark that follows a choice, such as the pill in the sidebar.
-const FOLLOW: Spring = Spring::new(Duration::from_millis(280)).with_damping(0.86);
+const FOLLOW: Spring = Spring::new(Duration::from_millis(220)).with_damping(0.86);
 /// Large surfaces do not swing. They only slow down.
-const SURFACE: Spring = Spring::new(Duration::from_millis(340)).with_epsilon(0.0005);
+const SURFACE: Spring = Spring::new(Duration::from_millis(240)).with_epsilon(0.0005);
+/// What a press asks for and is waited on, such as the folders.
+const QUICK: Spring = Spring::new(Duration::from_millis(150)).with_epsilon(0.001);
 
 /// The place of a mark on its way to `target`. It can turn around at any time.
 pub fn follow(id: impl Into<ElementId>, target: f32, window: &mut Window, cx: &mut App) -> f32 {
@@ -30,6 +32,12 @@ pub fn follow(id: impl Into<ElementId>, target: f32, window: &mut Window, cx: &m
 pub fn surface(id: impl Into<ElementId>, here: bool, window: &mut Window, cx: &mut App) -> f32 {
     let target = if here { 1.0 } else { 0.0 };
     spring(id.into(), target, SURFACE, window, cx).clamp(0.0, 1.0)
+}
+
+/// Like [`surface`], for a panel that a press opens.
+pub fn panel(id: impl Into<ElementId>, here: bool, window: &mut Window, cx: &mut App) -> f32 {
+    let target = if here { 1.0 } else { 0.0 };
+    spring(id.into(), target, QUICK, window, cx).clamp(0.0, 1.0)
 }
 
 /// The size of an icon that was just chosen: it swells for a moment.
@@ -58,6 +66,18 @@ pub fn fade_in() -> Animation {
 /// A picture may take its time, nobody waits for it.
 pub fn scene_in() -> Animation {
     curve(OPEN * 2)
+}
+
+/// Unfolds downwards to `full` high at most, then takes the height it needs.
+pub fn unfold<E: Styled + IntoElement + 'static>(
+    element: E,
+    id: impl Into<ElementId>,
+    full: Pixels,
+) -> AnimationElement<E> {
+    element.with_animation(id, curve(OPEN), move |element, part| match part < 1.0 {
+        true => element.max_h(full * part).overflow_hidden().opacity(part),
+        false => element,
+    })
 }
 
 /// Fades in and rises a little. `id` has to change for it to run again.
@@ -111,7 +131,7 @@ pub fn glide<E: Styled + IntoElement + 'static>(
 }
 
 /// Between one row and the next.
-const STEP: Duration = Duration::from_millis(16);
+const STEP: Duration = Duration::from_millis(6);
 
 /// How long it takes until `count` rows are there.
 pub fn in_turn_for(count: usize) -> Duration {

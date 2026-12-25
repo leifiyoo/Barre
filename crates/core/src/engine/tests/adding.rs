@@ -1,7 +1,8 @@
 use barre_net::{Found, Security, UserName};
 
 use super::*;
-use crate::protocol::{NewAccount, NotAdded, PinnedCertificate};
+use crate::protocol::{NewAccount, NotAdded, PinnedCertificate, Service};
+use crate::providers::NO_PASSWORDS_AT_MICROSOFT;
 
 const PASSWORD: &str = "invented-Pa55word";
 
@@ -21,6 +22,19 @@ pub(super) fn new(address: &str) -> NewAccount {
         servers: None,
         pins: Vec::new(),
     }
+}
+
+#[test]
+fn a_password_is_not_sent_to_microsoft() {
+    let setup = Setup::empty(0);
+    let run = setup.start();
+    let mut typed = crate::providers::servers_of(Service::Microsoft, "me@work.example");
+    typed.imap.user = None;
+    run.engine.send(Command::AddAccount(NewAccount {
+        servers: Some(typed),
+        ..new("me@work.example")
+    }));
+    assert_eq!(run.reason(), NO_PASSWORDS_AT_MICROSOFT);
 }
 
 /// With servers that the user typed.

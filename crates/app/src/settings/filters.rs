@@ -2,8 +2,8 @@
 
 use barre_core::protocol::{Destination, Filter, Role};
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Window, div,
+    AnyElement, App, AppContext, Context, Entity, FontWeight, InteractiveElement, IntoElement,
+    ParentElement, Render, SharedString, Styled, Subscription, Window, div,
 };
 use gpui_component::input::{InputEvent, InputState};
 use gpui_component::{Disableable, Sizable, h_flex, v_flex};
@@ -11,12 +11,19 @@ use gpui_component::{Disableable, Sizable, h_flex, v_flex};
 use super::page::{change, group, picker, quiet, row};
 use crate::list::{now, one_line};
 use crate::model::Model;
-use crate::theme::IconName;
+use crate::motion;
+use crate::theme::{ActiveLook, IconName};
 use crate::ui::{field, icon_button, plain_button, quiet_button, switch};
 
-const FROM: &str = "From";
-const TO: &str = "To or Cc";
+const FROM: &str = "Sender";
+const TO: &str = "Recipient";
 const SUBJECT: &str = "Subject";
+/// Each field says what to type by example.
+const EXAMPLES: [&str; 3] = [
+    "shop@example.com",
+    "team@example.com",
+    "Words such as invoice",
+];
 
 /// The list of filters, and the fields for one more.
 pub struct FiltersForm {
@@ -36,7 +43,7 @@ pub struct FiltersForm {
 /// Where mail can go, with the names that the user knows.
 fn destinations(model: &Model) -> Vec<(Destination, String)> {
     let mut all = vec![
-        (Destination::Stay, "Stay in inbox".to_owned()),
+        (Destination::Stay, "Inbox".to_owned()),
         (Destination::Archive, "Archive".to_owned()),
         (Destination::Trash, "Trash".to_owned()),
     ];
@@ -48,8 +55,8 @@ fn destinations(model: &Model) -> Vec<(Destination, String)> {
                 continue;
             }
             let name = match several {
-                true => format!("Move to {}, {}", folder.name, account.name),
-                false => format!("Move to {}", folder.name),
+                true => format!("{}, {}", folder.name, account.name),
+                false => folder.name.clone(),
             };
             all.push((Destination::Folder(folder.id), one_line(&name)));
         }
@@ -61,7 +68,7 @@ fn destinations(model: &Model) -> Vec<(Destination, String)> {
 fn describe(filter: &Filter, destinations: &[(Destination, String)]) -> String {
     let looks = [
         ("From", &filter.from),
-        ("To or Cc", &filter.to),
+        ("To", &filter.to),
         ("Subject", &filter.subject),
     ];
     let looks: Vec<_> = looks
@@ -87,7 +94,7 @@ impl FiltersForm {
     pub fn new(model: Entity<Model>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let mut input =
             |name: &'static str| cx.new(|cx| InputState::new(window, cx).placeholder(name));
-        let (from, to, subject) = (input(FROM), input(TO), input(SUBJECT));
+        let [from, to, subject] = EXAMPLES.map(&mut input);
         let mut typing = |state: &Entity<InputState>| {
             cx.subscribe(state, |_, _, event: &InputEvent, cx| {
                 if matches!(event, InputEvent::Change) {
@@ -127,6 +134,13 @@ impl FiltersForm {
     fn complete(filter: &Filter) -> bool {
         let does = filter.move_to != Destination::Stay || filter.mark_read || filter.flag;
         filter.looks_for_something() && does
+    }
+
+    /// The first field has the focus, so that typing can start at once.
+    fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open = true;
+        self.from.update(cx, |field, cx| field.focus(window, cx));
+        cx.notify();
     }
 
     fn add(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -174,7 +188,7 @@ impl FiltersForm {
             .map(|one| SharedString::from(one.1.clone()));
         let this = cx.entity().downgrade();
         let choose = picker(
-            "Then",
+            "Move to",
             names.collect(),
             chosen.unwrap_or(0),
             move |place, cx| {
@@ -202,13 +216,24 @@ impl FiltersForm {
                 cx.notify();
             });
         });
+        let named = |name: &'static str, state: &Entity<InputState>, cx: &App| {
+            v_flex()
+                .gap_1()
+                .child(quiet(name, cx))
+                .child(field(state, name, cx))
+        };
         let fields = v_flex()
             .py_3()
             .gap_2()
-            .child(quiet("Mail that contains", cx))
-            .child(field(&self.from, FROM, cx))
-            .child(field(&self.to, TO, cx))
-            .child(field(&self.subject, SUBJECT, cx));
+            .child(
+                div()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child("If a new mail has"),
+            )
+            .child(named(FROM, &self.from, cx))
+            .child(named(TO, &self.to, cx))
+            .child(named(SUBJECT, &self.subject, cx))
+            .child(div().pt_2().font_weight(FontWeight::SEMIBOLD).child("Then"));
         let complete = Self::complete(&self.filter(cx));
         let cancel =
             quiet_button("cancel-filter", "Cancel").on_click(cx.listener(|this, _, _, cx| {
@@ -221,7 +246,7 @@ impl FiltersForm {
             .on_click(cx.listener(|this, _, window, cx| this.add(window, cx)));
         let all = [
             fields.into_any_element(),
-            row("Then", choose, cx).into_any_element(),
+            row("Move to", choose, cx).into_any_element(),
             row("Mark as read", read, cx).into_any_element(),
             row("Pin", flag, cx).into_any_element(),
             h_flex()
@@ -239,15 +264,16 @@ impl FiltersForm {
 impl Render for FiltersForm {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let last = match self.open {
-            true => self.form(cx),
+            true => {
+                let full = cx.look().size(560.0);
+                motion::unfold(div().w_full().child(self.form(cx)), "filter-form", full)
+                    .into_any_element()
+            }
             false => h_flex()
                 .child(
-                    plain_button("new-filter", "Add filter")
+                    plain_button("new-filter", "New filter")
                         .debug_selector(|| "new-filter".into())
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.open = true;
-                            cx.notify();
-                        })),
+                        .on_click(cx.listener(|this, _, window, cx| this.start(window, cx))),
                 )
                 .into_any_element(),
         };

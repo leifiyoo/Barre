@@ -27,7 +27,11 @@ Do not send the app for verification until more than 100 people need it.
 
 # Set up "Sign in with Microsoft"
 
-Also done once and checked against the real pages when we build this.
+Also done once. Outlook.com and Microsoft 365 take no passwords from mail apps,
+so this is the only way in. Checked against Microsoft's pages on 25.12.2026.
+
+It needs an Azure account. A free one is enough, registering an app costs
+nothing: <https://azure.microsoft.com/free>.
 
 1. Open <https://entra.microsoft.com>, "App registrations", "New registration".
 2. Supported accounts: any organization and personal Microsoft accounts.
@@ -42,4 +46,8 @@ $env:BARRE_MICROSOFT_CLIENT_ID = "<application id>"
 ```
 
 Without it Barre does not offer the sign-in. Some companies have to allow an app
-before their people can use it.
+before their people can use it. For releases, set the same value as the
+repository variable `BARRE_MICROSOFT_CLIENT_ID` on GitHub. It is not a secret.
+
+On outlook.com, IMAP is off until the user turns it on: Settings, Mail,
+Forwarding and IMAP.

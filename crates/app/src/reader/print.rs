@@ -1,14 +1,18 @@
 //! Prints the open message, or saves it as a PDF with the printer of Windows that
 //! does that.
 
+use std::sync::Arc;
+
 use barre_core::mime::{Address, Bitmap, sheets};
 use barre_core::protocol::{Command, Opened, Printing};
 use barre_platform::print::{Part, Picture, print};
-use gpui::{Context, Window};
+use gpui::{AppContext, Context, Window};
+use gpui_component::WindowExt;
 use jiff::tz::TimeZone;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 use super::ReaderPane;
+use super::print_preview::{draw, show};
 use crate::list::{long_date, one_line};
 use crate::model::Design;
 
@@ -78,20 +82,16 @@ fn put_on_paper(window: isize, name: &str, pictures: &[Bitmap]) -> Result<(), St
 }
 
 impl ReaderPane {
+    /// Draws the mail as it will be printed and shows that first.
     pub fn print(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        // One dialog at a time.
-        if self.printing.is_some() {
+        // One preview or dialog at a time.
+        if self.printing.is_some() || window.has_active_dialog(cx) {
             return;
         }
         let model = self.model.read(cx);
         let (Some(id), Some(opened)) = (model.open, model.opened.clone()) else {
             return;
         };
-        let handle = HasWindowHandle::window_handle(window).map(|handle| handle.as_raw());
-        let Ok(RawWindowHandle::Win32(handle)) = handle else {
-            return;
-        };
-        let owner = handle.hwnd.get();
         let head = head(&opened);
         let name = head.first().map(|(_, subject)| subject.clone());
         let (done, answer) = async_channel::bounded(1);
@@ -102,39 +102,82 @@ impl ReaderPane {
             designed: !matches!(model.design, Design::None) && !model.as_text,
             done,
         }));
-        self.printing = Some(cx.spawn(async move |this, cx| {
+        self.printing = Some(cx.spawn_in(window, async move |this, cx| {
             // Closed without an answer if another message was opened.
-            let drawn = answer.recv().await.ok();
-            let printed = match drawn {
+            let drawn = match answer.recv().await.ok() {
                 Some(Ok(pictures)) => {
-                    let (done, printed) = async_channel::bounded(1);
-                    let name = name.unwrap_or_default();
-                    // The dialog runs a loop of its own, which needs its own thread.
-                    let thread = std::thread::Builder::new().name("print".into());
-                    let started = thread.spawn(move || {
-                        // Fails only when nobody waits any more.
-                        let _ = done.try_send(put_on_paper(owner, &name, &pictures));
-                    });
-                    match started {
-                        Ok(_) => printed.recv().await.unwrap_or(Ok(())),
-                        Err(_) => Err("Printing could not start.".into()),
-                    }
+                    let sheets = cx.background_spawn(async move { draw(pictures) });
+                    Ok(sheets.await)
                 }
                 Some(Err(sentence)) => Err(sentence),
-                None => Ok(()),
+                None => return,
             };
+            // Fails only when the window is gone.
+            let _ = this.update_in(cx, |this, window, cx| {
+                this.printing = None;
+                match drawn {
+                    // Not over a lock screen or another question.
+                    Ok(drawn) => {
+                        if this.model.read(cx).open == Some(id) && !window.has_active_dialog(cx) {
+                            show(
+                                drawn,
+                                name.unwrap_or_default(),
+                                cx.weak_entity(),
+                                window,
+                                cx,
+                            );
+                        }
+                    }
+                    Err(sentence) => this.print_failed(sentence, cx),
+                }
+            });
+        }));
+    }
+
+    /// The print dialog of Windows, for what the preview showed.
+    pub(super) fn send_to_printer(
+        &mut self,
+        name: String,
+        pictures: Arc<Vec<Bitmap>>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.printing.is_some() {
+            return;
+        }
+        let handle = HasWindowHandle::window_handle(window).map(|handle| handle.as_raw());
+        let Ok(RawWindowHandle::Win32(handle)) = handle else {
+            return;
+        };
+        let owner = handle.hwnd.get();
+        let (done, printed) = async_channel::bounded(1);
+        // The dialog runs a loop of its own, which needs its own thread.
+        let thread = std::thread::Builder::new().name("print".into());
+        let started = thread.spawn(move || {
+            // Fails only when nobody waits any more.
+            let _ = done.try_send(put_on_paper(owner, &name, &pictures));
+        });
+        if started.is_err() {
+            return self.print_failed("Printing could not start.".into(), cx);
+        }
+        self.printing = Some(cx.spawn(async move |this, cx| {
+            let printed = printed.recv().await.unwrap_or(Ok(()));
             // Fails only when the window is gone.
             let _ = this.update(cx, |this, cx| {
                 this.printing = None;
                 if let Err(sentence) = printed {
-                    this.model.update(cx, |model, cx| {
-                        model.error = Some(sentence);
-                        model.news = None;
-                        cx.notify();
-                    });
+                    this.print_failed(sentence, cx);
                 }
             });
         }));
+    }
+
+    fn print_failed(&mut self, sentence: String, cx: &mut Context<Self>) {
+        self.model.update(cx, |model, cx| {
+            model.error = Some(sentence);
+            model.news = None;
+            cx.notify();
+        });
     }
 }
 

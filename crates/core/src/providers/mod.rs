@@ -1,5 +1,9 @@
 //! What Barre knows about the large mail providers without asking anybody.
 
+mod listed;
+
+pub use listed::Listed;
+
 use crate::protocol::{ServerAddress, Servers, Service};
 
 /// Whose mailbox an address is, and how it signs in.
@@ -13,8 +17,15 @@ pub enum Provider {
     Fastmail,
     Gmx,
     WebDe,
+    /// One that takes a password and needs nothing special.
+    Listed(&'static Listed),
     Other,
 }
+
+/// Why there is no field for a password of Outlook or Microsoft 365. An app
+/// password does not help: Microsoft takes OAuth only.
+pub const NO_PASSWORDS_AT_MICROSOFT: &str = "Outlook does not work with Barre yet. Microsoft \
+    takes no passwords from mail apps, not even app passwords.";
 
 /// Port 993 or 465, or 587 where the provider has no other.
 const IMAP: u16 = 993;
@@ -52,7 +63,7 @@ impl Provider {
             "fastmail" if anywhere => Self::Fastmail,
             "gmx" if anywhere || is_german(country) => Self::Gmx,
             "web" if country == "de" => Self::WebDe,
-            _ => Self::Other,
+            _ => listed::of(&domain).map_or(Self::Other, Self::Listed),
         }
     }
 
@@ -93,6 +104,7 @@ impl Provider {
                 as_user(imap("imap.web.de"), before_at()),
                 as_user(smtp("smtp.web.de"), before_at()),
             ),
+            Self::Listed(entry) => entry.servers(),
             Self::Other => return None,
         };
         Some(Servers { imap, smtp })
@@ -109,19 +121,57 @@ impl Provider {
             Self::Fastmail => "Fastmail",
             Self::Gmx => "GMX",
             Self::WebDe => "WEB.DE",
+            Self::Listed(entry) => entry.name,
             Self::Other => return None,
         })
     }
 
-    /// Where the user creates an app password.
-    pub fn app_password_page(self) -> Option<&'static str> {
+    /// What its password is called there.
+    pub fn password_name(self) -> &'static str {
         match self {
-            Self::Gmail => Some("https://myaccount.google.com/apppasswords"),
-            Self::ICloud => Some("https://account.apple.com/account/manage"),
-            Self::Yahoo => Some("https://login.yahoo.com/account/security"),
-            Self::Aol => Some("https://login.aol.com/account/security"),
-            Self::Fastmail => Some("https://app.fastmail.com/settings/security"),
-            Self::Microsoft | Self::Gmx | Self::WebDe | Self::Other => None,
+            Self::Gmail | Self::ICloud | Self::Yahoo | Self::Aol | Self::Fastmail => "App password",
+            Self::Listed(entry) => entry.password,
+            _ => "Password",
+        }
+    }
+
+    /// The page to open before the first sign-in, and what its button says.
+    pub fn password_page(self) -> Option<(&'static str, &'static str)> {
+        let create = |page| Some(("Create app password", page));
+        let switch_on = |page| Some(("Switch on IMAP", page));
+        match self {
+            Self::Gmail => create("https://myaccount.google.com/apppasswords"),
+            Self::ICloud => create("https://account.apple.com/account/manage"),
+            Self::Yahoo => create("https://login.yahoo.com/account/security"),
+            Self::Aol => create("https://login.aol.com/account/security"),
+            Self::Fastmail => create("https://app.fastmail.com/settings/security"),
+            Self::Gmx => switch_on("https://hilfe.gmx.net/pop-imap/einschalten.html"),
+            Self::WebDe => switch_on("https://hilfe.web.de/pop-imap/einschalten.html"),
+            Self::Listed(entry) => entry.page,
+            Self::Microsoft | Self::Other => None,
+        }
+    }
+
+    /// What has to be done at the provider, or a sign-in fails.
+    pub fn before_sign_in(self) -> Option<&'static str> {
+        match self {
+            Self::Gmail => Some(
+                "Turn on 2-Step Verification at Google first. Create a password there and paste \
+                 it here.",
+            ),
+            Self::ICloud => Some(
+                "On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste \
+                 the new one here.",
+            ),
+            Self::Yahoo | Self::Aol => {
+                Some("On the account page, choose Create app password. Paste it here.")
+            }
+            Self::Fastmail => Some("On Fastmail's page, choose New app password. Paste it here."),
+            Self::Gmx | Self::WebDe => Some(
+                "Switch on IMAP on its website first. With two-step sign-in, use an app password.",
+            ),
+            Self::Listed(entry) => entry.before,
+            _ => None,
         }
     }
 
@@ -132,10 +182,14 @@ impl Provider {
                     want an app password here."
                 .into();
         };
+        // For an app password, the steps to create one are on screen already.
+        if self.password_name() != "App password"
+            && let Some(before) = self.before_sign_in()
+        {
+            return format!("{name} did not accept this password. {before}");
+        }
         let hint = match self {
-            Self::Gmx | Self::WebDe => {
-                "Check it, and switch on IMAP in the mail settings on its website."
-            }
+            Self::Listed(_) => "Check it.",
             Self::Microsoft => "It takes no passwords from mail apps. Sign in with Microsoft.",
             _ => "It wants an app password, not the one for its website.",
         };
@@ -196,6 +250,7 @@ pub fn is_theirs(host: &str) -> bool {
     .filter_map(|address| Provider::of(address).servers(address))
     .flat_map(|servers| [servers.imap.host, servers.smtp.host])
     .chain([WORK_SMTP.to_owned()])
+    .chain(listed::hosts().map(str::to_owned))
     .any(|theirs| theirs.eq_ignore_ascii_case(host))
 }
 
@@ -251,101 +306,4 @@ fn as_user(server: ServerAddress, user: Option<String>) -> ServerAddress {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_domain_decides_whose_mailbox_it_is() {
-        for (address, provider) in [
-            ("robin@gmail.com", Provider::Gmail),
-            ("Robin@GoogleMail.com ", Provider::Gmail),
-            ("robin@hotmail.de", Provider::Microsoft),
-            ("robin@live.co.uk", Provider::Microsoft),
-            ("robin@icloud.com", Provider::ICloud),
-            ("robin@me.com", Provider::ICloud),
-            ("robin@mac.com", Provider::ICloud),
-            ("robin@yahoo.com.br", Provider::Yahoo),
-            ("robin@yahoo.co.jp", Provider::Other),
-            ("robin@aol.com", Provider::Aol),
-            ("robin@fastmail.fm", Provider::Fastmail),
-            ("robin@gmx.net", Provider::Gmx),
-            ("robin@gmx.co.uk", Provider::Gmx),
-            ("robin@web.de", Provider::WebDe),
-            ("robin@web.com", Provider::Other),
-            ("robin@me.de", Provider::Other),
-            ("robin@notgmail.com", Provider::Other),
-            ("robin@gmail.com.example.net", Provider::Other),
-            ("robin@outlook.mycompany.com", Provider::Other),
-            ("robin", Provider::Other),
-        ] {
-            assert_eq!(Provider::of(address), provider, "{address}");
-        }
-    }
-
-    #[test]
-    fn known_providers_need_no_lookup() {
-        for (address, imap, smtp) in [
-            (
-                "r@icloud.com",
-                "imap.mail.me.com:993",
-                "smtp.mail.me.com:587+",
-            ),
-            ("r@gmail.com", "imap.gmail.com:993", "smtp.gmail.com:465"),
-            (
-                "r@outlook.com",
-                "outlook.office365.com:993",
-                "smtp-mail.outlook.com:587+",
-            ),
-            (
-                "r@yahoo.de",
-                "imap.mail.yahoo.com:993",
-                "smtp.mail.yahoo.com:465",
-            ),
-            ("r@aol.com", "imap.aol.com:993", "smtp.aol.com:465"),
-            (
-                "r@fastmail.com",
-                "imap.fastmail.com:993",
-                "smtp.fastmail.com:465",
-            ),
-            ("r@gmx.de", "imap.gmx.net:993", "mail.gmx.net:465"),
-            ("r@gmx.com", "imap.gmx.com:993", "mail.gmx.com:465"),
-            ("r@web.de", "imap.web.de:993", "smtp.web.de:465"),
-        ] {
-            let servers = Provider::of(address).servers(address).unwrap();
-            let show = |one: &ServerAddress| {
-                let plus = if one.start_tls { "+" } else { "" };
-                format!("{}:{}{plus}", one.host, one.port)
-            };
-            assert_eq!(show(&servers.imap), imap, "{address}");
-            assert_eq!(show(&servers.smtp), smtp, "{address}");
-        }
-        assert_eq!(Provider::Other.servers("r@example.com"), None);
-    }
-
-    #[test]
-    fn some_providers_want_only_the_name_before_the_at() {
-        let users = |address: &str| {
-            let servers = Provider::of(address).servers(address).unwrap();
-            (servers.imap.user, servers.smtp.user)
-        };
-        let name = || Some("robin.h".to_owned());
-        assert_eq!(users("robin.h@me.com"), (name(), None));
-        assert_eq!(users("robin.h@web.de"), (name(), name()));
-        assert_eq!(users("robin.h@gmail.com"), (None, None));
-    }
-
-    #[test]
-    fn a_refused_password_comes_with_a_hint() {
-        assert!(Provider::ICloud.password_refused().contains("app password"));
-        assert!(Provider::Gmx.password_refused().contains("IMAP"));
-        assert!(Provider::Other.password_refused().contains("app password"));
-    }
-
-    #[test]
-    fn login_checks_count_only_at_providers_that_sign_them() {
-        assert_eq!(trusted_authserv("IMAP.gmail.com"), ["mx.google.com"]);
-        assert_eq!(trusted_authserv("imap.mail.me.com").len(), 3);
-        assert!(trusted_authserv("imap.mail.me.com.example").is_empty());
-        assert!(trusted_authserv("notgmail.com").is_empty());
-    }
-}
+mod tests;

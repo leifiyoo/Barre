@@ -11,7 +11,8 @@ is safe by default and looks and moves better than the usual mail app.
 ## Goals
 
 - iCloud, Gmail, Outlook and Microsoft 365, Yahoo, Fastmail, GMX, WEB.DE,
-  Proton (through Bridge) and any IMAP/SMTP server.
+  T-Online, freenet, Posteo, mailbox.org, mail.de, Vodafone, 1&1, Zoho, Proton
+  (through Bridge) and any IMAP/SMTP server.
 - Adding an account takes an address and one sign-in.
 - Works offline on synced mail.
 - Hostile mail cannot run code, phone home or leak secrets.
@@ -73,6 +74,8 @@ older database with this many messages. Repeat rows 1, 3 and 4 with
 | Yahoo, AOL | IMAP | SMTP | app password |
 | Fastmail | IMAP | SMTP | app password |
 | GMX, WEB.DE | IMAP, switched on in their settings | SMTP | password |
+| T-Online | `secureimap.t-online.de:993` TLS | `securesmtp.t-online.de:465` TLS | e-mail password |
+| freenet, Posteo, mailbox.org, mail.de, Vodafone, 1&1, Zoho | in `providers/listed.rs` | | password |
 | Proton | Bridge on localhost | Bridge on localhost | Bridge password, paid plan |
 | Other | autoconfig or manual | autoconfig or manual | password |
 
@@ -342,8 +345,8 @@ Decided in milestone 5:
 
 Decided in milestone 6:
 
-- Barre knows the servers of Gmail, Outlook, iCloud, Yahoo, AOL, Fastmail, GMX
-  and WEB.DE. For another domain it asks that domain and then Mozilla's list.
+- Barre knows the servers of Gmail, Outlook, iCloud, Yahoo, AOL, Fastmail, GMX,
+  WEB.DE and those in `providers/listed.rs`. For another domain it asks that domain and then Mozilla's list.
   Both get the domain, never the address. If neither knows it, the user types
   the servers.
 - iCloud wants the part before the `@` for incoming mail and the whole address

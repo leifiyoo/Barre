@@ -121,7 +121,11 @@ impl ReaderPane {
                         ));
                 }
                 (Some(Thing::Sender(address)), _) => {
+                    let selected = TextSelection::selected_text(window, cx).trim().to_owned();
                     return menu
+                        .when(!selected.is_empty(), |menu| {
+                            menu.item(item("Copy", IconName::Copy).on_click(copy(selected)))
+                        })
                         .item(mail_from(address.clone()))
                         .item(item("Copy address", IconName::Copy).on_click(copy(address)));
                 }

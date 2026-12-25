@@ -32,6 +32,8 @@ pub struct PageText {
     /// What is marked and where it stands, kept for the same reason.
     tinted: Rc<RefCell<(Option<Marked>, Vec<Place>)>>,
     _changes: Rc<Subscription>,
+    /// The whole mail is marked.
+    whole: Rc<Cell<bool>>,
 }
 
 /// The places of the word that the user looks for.
@@ -86,7 +88,12 @@ impl Frame {
 }
 
 impl PageText {
-    pub fn new(lines: Arc<[PageLine]>, window: &Window, cx: &mut App) -> Self {
+    pub fn new(
+        lines: Arc<[PageLine]>,
+        whole: Rc<Cell<bool>>,
+        window: &Window,
+        cx: &mut App,
+    ) -> Self {
         let handle = TextSelectionHandle::new("", cx);
         let marked = Rc::new(RefCell::new(None::<Marked>));
         let (copied, text) = (marked.clone(), lines.clone());
@@ -107,6 +114,7 @@ impl PageText {
             marked,
             tinted: Rc::default(),
             _changes: Rc::new(changes),
+            whole,
         }
     }
 
@@ -133,6 +141,9 @@ impl PageText {
         // Two clicks on a word mark it here, and not the window.
         if !self.handle.has_local_selection(cx) {
             *self.marked.borrow_mut() = self.dragged(frame, cx);
+        }
+        if self.whole.get() {
+            *self.marked.borrow_mut() = marked::all(&self.lines);
         }
         let marked = self.marked.borrow();
         let mut tinted = self.tinted.borrow_mut();

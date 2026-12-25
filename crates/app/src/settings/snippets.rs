@@ -11,6 +11,7 @@ use gpui_component::{Sizable, h_flex, v_flex};
 use super::page::{change, group, quiet};
 use crate::list::one_line;
 use crate::model::Model;
+use crate::motion;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::area_menu;
 use crate::ui::{field, icon_button, plain_button, quiet_button};
@@ -48,9 +49,9 @@ pub struct SnippetsPane {
 
 impl SnippetsPane {
     pub fn new(model: Entity<Model>, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let name = cx.new(|cx| InputState::new(window, cx).placeholder("Name, such as thanks"));
+        let name = cx.new(|cx| InputState::new(window, cx).placeholder("thanks"));
         let text = cx.new(|cx| {
-            let mut text = TextareaState::new(window, cx).placeholder("Text to insert");
+            let mut text = TextareaState::new(window, cx).placeholder("Thank you for your mail.");
             text.set_auto_grow(3, 10, cx);
             text
         });
@@ -122,7 +123,7 @@ impl SnippetsPane {
             let words = v_flex()
                 .flex_1()
                 .min_w_0()
-                .child(one_line(&snippet.name))
+                .child(format!(";{}", one_line(&snippet.name)))
                 .child(
                     div()
                         .truncate()
@@ -185,7 +186,14 @@ impl Render for SnippetsPane {
             .w_full()
             .py_3()
             .gap_3()
-            .child(field(&self.name, "Name", cx))
+            .child(quiet("While writing, type", cx))
+            .child(
+                h_flex()
+                    .gap_2()
+                    .child(div().text_size(look.text_body()).child(";"))
+                    .child(div().flex_1().child(field(&self.name, "Name", cx))),
+            )
+            .child(quiet("and it turns into", cx))
             .child(
                 div()
                     .rounded(px(8.0))
@@ -202,23 +210,26 @@ impl Render for SnippetsPane {
             .children(error)
             .child(h_flex().justify_end().gap_2().child(cancel).child(save));
         let last = match self.open {
-            true => group([form], cx),
+            true => {
+                let full = look.size(480.0);
+                let form = div().w_full().child(group([form], cx));
+                motion::unfold(form, "snippet-form", full).into_any_element()
+            }
             false => h_flex()
                 .child(
-                    plain_button("new-snippet", "Add snippet")
+                    plain_button("new-snippet", "New snippet")
                         .debug_selector(|| "new-snippet".into())
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.fill(None, window, cx);
                             this.open = true;
+                            this.name.update(cx, |field, cx| field.focus(window, cx));
                         })),
                 )
                 .into_any_element(),
         };
-        let hint = quiet("Type ; and the name while writing.", cx).text_size(look.text_small());
         v_flex()
             .w_full()
             .gap_3()
-            .child(hint)
             .children(self.list(cx))
             .child(last)
     }
