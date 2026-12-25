@@ -343,6 +343,8 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_archive))
             .on_action(cx.listener(Self::on_delete))
             .on_action(cx.listener(Self::on_spam))
+            .on_action(cx.listener(Self::on_snooze))
+            .on_action(cx.listener(Self::on_unsnooze))
             .on_action(cx.listener(Self::on_flag))
             .on_action(cx.listener(Self::on_read))
             .on_action(cx.listener(Self::on_undo))

@@ -43,6 +43,8 @@ pub struct World {
     pub(super) planned: Vec<(MessageId, i64)>,
     /// Senders that the user unsubscribed from.
     pub(super) left: Vec<String>,
+    /// Snoozed mail and when it wakes.
+    pub(super) snoozed: Vec<(MessageId, i64)>,
 }
 
 impl World {
@@ -110,6 +112,7 @@ impl World {
             writing: None,
             undo_sent: None,
             planned: Vec::new(),
+            snoozed: Vec::new(),
         }
     }
 
@@ -138,7 +141,7 @@ impl World {
         match command {
             Command::Show(view) => {
                 self.view = view;
-                self.emit(Event::Rows(self.view.clone(), self.rows()));
+                self.emit(self.list());
             }
             Command::Open(id) => {
                 self.open = Some(id);
@@ -182,6 +185,14 @@ impl World {
             Command::Spam(ids) => self.relocate_to(&ids, "Moved to spam", Role::Spam),
             Command::Delete(ids) => self.delete(&ids),
             Command::Undo => self.undo(),
+            Command::Snooze { ids, until } => {
+                self.snoozed.extend(ids.into_iter().map(|id| (id, until)));
+                self.refresh();
+            }
+            Command::Unsnooze(ids) => {
+                self.snoozed.retain(|(id, _)| !ids.contains(id));
+                self.refresh();
+            }
             Command::Send(ticket, mail) => self.send(mail, Some(ticket)),
             Command::SaveDraft(mail) => self.send(mail, None),
             Command::Unschedule(id) => self.unschedule(id),
@@ -325,7 +336,7 @@ impl World {
         for account in &self.accounts {
             self.emit(Event::Folders(account.id, self.folders(account.id)));
         }
-        self.emit(Event::Rows(self.view.clone(), self.rows()));
+        self.emit(self.list());
         if let Some(id) = self.open {
             self.emit(Event::Conversation(id, self.conversation(id)));
         }

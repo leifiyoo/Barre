@@ -23,6 +23,7 @@ mod settings;
 mod setup;
 mod shell;
 mod sidebar;
+mod snooze;
 mod states;
 mod theme;
 mod ui;

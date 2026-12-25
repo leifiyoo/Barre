@@ -13,6 +13,7 @@ mod commands;
 mod compose;
 mod connect;
 mod faces;
+mod file_list;
 mod find;
 mod hear;
 mod letter;
@@ -32,6 +33,7 @@ mod restart;
 mod room;
 mod run;
 mod senders;
+mod snooze;
 mod start;
 mod taken_out;
 #[cfg(test)]

@@ -20,6 +20,9 @@ pub enum Event {
     Folders(AccountId, Vec<Folder>),
     /// The whole content of a view, newest first.
     Rows(View, Vec<Row>),
+    /// The answer to `Show(View::Attachments)`, newest first. Comes again while
+    /// older messages are read.
+    Attachments(Vec<AttachmentRow>),
     /// The answer to `Find`, best first.
     Found(String, Vec<Row>),
     /// The answer to `SearchServer`. The list has the new messages.
@@ -115,6 +118,10 @@ pub enum View {
     AllSent,
     AllArchived,
     Outbox,
+    /// Not messages but their files. Answered by `Event::Attachments`.
+    Attachments,
+    /// Inbox mail that was put away until later.
+    Snoozed,
     Folder(FolderId),
     Search(String),
 }
@@ -124,6 +131,21 @@ pub enum Flag {
     Seen,
     Flagged,
     Answered,
+}
+
+/// One attached file, with the message it came in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AttachmentRow {
+    pub message: MessageId,
+    pub part: u32,
+    pub name: String,
+    pub mime: String,
+    pub size: u64,
+    pub from: String,
+    pub address: String,
+    pub subject: String,
+    /// Seconds since 1970.
+    pub date: i64,
 }
 
 /// One line of the list.
@@ -149,6 +171,8 @@ pub struct Row {
     pub others: Vec<MessageId>,
     /// What to open: the first unread message, or else the newest.
     pub opens: MessageId,
+    /// When a snoozed message comes back.
+    pub wakes: Option<i64>,
 }
 
 #[derive(Clone)]

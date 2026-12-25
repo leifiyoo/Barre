@@ -3,6 +3,7 @@
 mod accounts;
 mod actions;
 mod ai;
+mod attachments;
 mod bodies;
 mod cut_off;
 mod error;
@@ -25,6 +26,7 @@ mod rows;
 mod schema;
 mod search;
 mod settings;
+mod snooze;
 #[cfg(test)]
 pub(crate) mod tests;
 mod threads;

@@ -7,6 +7,7 @@ use gpui_component::menu::PopupMenu;
 use crate::keys;
 use crate::layout::{Panes, panes};
 use crate::model::Model;
+use crate::snooze;
 use crate::theme::IconName;
 use crate::ui::menu_item;
 
@@ -69,7 +70,8 @@ pub(super) fn row_menu(
             true => "Remove flag",
             false => "Flag",
         };
-        menu.item(answer("Reply", IconName::Reply, || Box::new(keys::Reply)))
+        let menu = menu
+            .item(answer("Reply", IconName::Reply, || Box::new(keys::Reply)))
             .item(answer("Reply all", IconName::ReplyAll, || {
                 Box::new(keys::ReplyAll)
             }))
@@ -82,6 +84,7 @@ pub(super) fn row_menu(
             .separator()
             .item(menu_item("Archive", Some(IconName::Archive)).action(Box::new(keys::Archive)))
             .item(menu_item("Spam", Some(IconName::Spam)).action(Box::new(keys::Spam)))
-            .item(menu_item("Delete", Some(IconName::Trash)).action(Box::new(keys::Delete)))
+            .item(menu_item("Delete", Some(IconName::Trash)).action(Box::new(keys::Delete)));
+        snooze::menu_items(menu, &model, window, cx)
     }
 }

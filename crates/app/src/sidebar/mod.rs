@@ -57,15 +57,18 @@ pub fn folders(
     let data = model.read(cx);
     let draw = |entry: Entry| entry.draw(model, cx);
     let outbox = outbox(data).map(draw);
+    let snoozed = draw(Entry::new(View::Snoozed, "Snoozed", IconName::Clock));
     let list = match data.accounts.as_slice() {
         // The name of the only account would say nothing.
         [only] => list
+            .child(snoozed)
             .children(outbox)
             .children(of_account(data, only).map(draw)),
         accounts => list
             .child(draw(
                 Entry::new(View::AllInboxes, "All inboxes", IconName::Tray).unread(data.unread()),
             ))
+            .child(snoozed)
             .children(outbox)
             .children(accounts.iter().flat_map(|account| {
                 let open = *unfolded.read(cx) == Some(account.id);

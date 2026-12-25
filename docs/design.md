@@ -34,7 +34,7 @@ boxes and lines.
 
 - Hero: the open message. While none is open, the list lies on the sheet and has the
   whole window: sender, subject with the beginning of the mail, and date in one line.
-- The sidebar has inbox, flagged, drafts, sent and archive, at the
+- The sidebar has inbox, flagged, drafts, sent, archive and attachments, at the
   bottom search and settings. From 1100 px on it shows names and is 208 wide, below
   that only icons. A version that is ready to install shows up there too.
 - "New mail" is a button above the list, with a pencil and its name. The round button
@@ -76,7 +76,25 @@ boxes and lines.
   forward. On a link also open and copy, on a file open and save. In the list it
   offers what can be done with the mail. Fields have the menu of Windows with cut,
   copy and paste.
+- An invitation has a quiet card above the body: title, time in the zone of the reader,
+  place, and "Cancelled" or "Repeats" where it is so. It is only to read. Barre has no
+  calendar, and the file stays below to be saved.
 - A mail from a file says so above the body. It has no archive or delete button.
+
+## Snooze
+
+"Snooze" is in the menu of a mail in an inbox and in the menu at the open one, with
+"Today, 18:00", "Tomorrow, 8:00", "Saturday, 8:00" and "Monday, 8:00". Only choices
+that are still ahead show. "Snoozed" is with the folders. Its lines show when each
+mail comes back, and their menu has "Unsnooze". Command search can do both.
+
+## Attachments
+
+All files of all mail in one list, newest first: name, sender and subject, date and
+size. Above it a field that searches names and senders, and All, Images, Docs or
+Other. A click opens the mail, where the file is opened or saved as always. Spam and
+trash are left out. Only mail that is stored on this computer is listed. Mail that
+was stored before this list existed is read when the list is first shown.
 
 ## Composer
 

@@ -44,6 +44,7 @@ pub fn rail(
         (View::AllDrafts, "Drafts", IconName::Drafts, 0),
         (View::AllSent, "Sent", IconName::Sent, 0),
         (View::AllArchived, "Archive", IconName::Archive, 0),
+        (View::Attachments, "Attachments", IconName::Paperclip, 0),
     ];
     let now = data.view.clone();
     let chosen = places.iter().position(|(goal, ..)| now == *goal);
