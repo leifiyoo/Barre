@@ -49,7 +49,7 @@ answer changes what gets built, costs money or cannot be undone.
 - `docs/superpowers/plans/`: the steps, in order.
 - `docs/security.md`: threat model and security rules.
 - `docs/design.md`: screens, settings, states, tokens.
-- `docs/google-login.md`: setting up the Google and Microsoft clients.
+- `docs/providers/`: how users set up their mail account.
 - `docs/privacy.md`: what we promise users. Keep it true.
 
 ## Commits

@@ -2,7 +2,7 @@
 #
 # From the environment, all optional:
 #   BARRE_UPDATE_ADDRESS, BARRE_UPDATE_KEY   where this build looks for updates
-#   BARRE_GOOGLE_CLIENT_ID and others        see docs\google-login.md
+#   BARRE_GOOGLE_CLIENT_ID and others        see docs\providers\
 #   BARRE_SIGN   a program that signs the file it is given with the certificate
 #   BARRE_MINISIGN_KEY   the file with the secret half of BARRE_UPDATE_KEY
 

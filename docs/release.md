@@ -12,7 +12,9 @@ A release has three files that Barre reads (`barre-<version>-setup.exe`,
    - `BARRE_UPDATE_KEY`: the second line of the public key file
    - `BARRE_UPDATE_ADDRESS`:
      `https://github.com/<owner>/<repository>/releases/latest/download`
-   - the clients from [google-login.md](google-login.md)
+   - `BARRE_GOOGLE_CLIENT_ID`, `BARRE_MICROSOFT_CLIENT_ID` and the secret
+     `BARRE_GOOGLE_CLIENT_SECRET`, if the build should bring its own clients:
+     see [Gmail](providers/gmail.md) and [Outlook](providers/outlook.md)
 3. Get a certificate for code signing. Without one, Windows warns everyone who
    starts the installer. `packaging/build.ps1` calls the program in `BARRE_SIGN`
    for each file that needs it.

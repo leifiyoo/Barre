@@ -99,7 +99,7 @@ Sources: [restricted scopes](https://developers.google.com/identity/protocols/oa
 [when verification is not needed](https://support.google.com/cloud/answer/13464323).
 
 The Google client must be published "In production". In "Testing", sign-ins
-expire after 7 days. Setup steps: `docs/google-login.md`.
+expire after 7 days. Setup steps: `docs/providers/`.
 
 **Fallback:** an app password, for people who do not want the warning or whose
 account blocks unverified apps. It needs 2-Step Verification.
@@ -391,7 +391,9 @@ Decided in milestone 7:
   then asks the user to sign in.
 - A service that cannot be reached does not sign anybody out.
 - Without a client in the build, Gmail falls back to the app password. Microsoft
-  takes no passwords, so Barre says that this build cannot sign in there.
+  takes no passwords, so Barre asks for a client ID that the user registered,
+  and keeps it in its settings. There is no such field for Google: it needs an
+  ID and a secret, and the app password is easier.
 - Signing out at Google ends the sign-in for all copies of Barre of this person.
   Google offers nothing smaller.
 - At Gmail, "Archive" moves a mail to "All mail", which takes the inbox label

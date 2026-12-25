@@ -240,8 +240,10 @@ Each step has the mark, a title and, where it helps, one gray line.
    - Outlook: "Sign in with Microsoft".
    - While the browser is open: the button turns, "Continue in your browser.",
      "Open the page again" and "Cancel".
-   - A build without a client for Google asks for the app password. Without one
-     for Microsoft it says that Outlook does not work yet, and asks for nothing.
+   - A build without a client for Google asks for the app password.
+   - Outlook without a client: one line on why, "Application (client) ID",
+     "Sign in with Microsoft" and "How to get the ID", which opens the guide. Once
+     an ID is kept, "Change client ID" is below the button.
    - Gmail, iCloud, Yahoo, AOL, Fastmail: password field, a line on how to
      create an app password, and "Create app password" that opens the
      provider's page.
@@ -318,7 +320,7 @@ seconds until the next try. Nothing about the mail is visible.
 | no results | "Nothing found", "Search the server" |
 | offline | "Offline" beside the title of the list, actions queue |
 | sign-in expired | banner on the account, "Sign in again" |
-| no sign-in in this build | banner on the account, "Use a password", for Microsoft without a button |
+| no sign-in in this build | banner on the account, "Use a password", for Microsoft "Set up sign-in" |
 | certificate changed | account paused, old and new fingerprint |
 | send later | message waits in Outbox with its time, "Edit" and "Cancel sending" |
 | send failed | message stays in Outbox with the reason and "Retry" |
