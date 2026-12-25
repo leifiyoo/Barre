@@ -3,6 +3,7 @@
 mod account_list;
 mod accounts;
 mod ai;
+mod backup;
 mod filters;
 mod lists;
 mod logo;
@@ -22,7 +23,7 @@ use gpui::prelude::FluentBuilder;
 use gpui::{
     AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement, IntoElement,
     ParentElement, Render, Role, ScrollHandle, SharedString, StatefulInteractiveElement, Styled,
-    Subscription, Window, div, px,
+    Subscription, Task, Window, div, px,
 };
 use gpui_component::{Sizable, h_flex, v_flex};
 
@@ -81,6 +82,10 @@ pub struct SettingsPane {
     /// Built like `ai`.
     snippets: Option<Entity<SnippetsPane>>,
     filters: Option<Entity<FiltersForm>>,
+    /// The dialog and the file, while they run.
+    backup: Option<Task<()>>,
+    /// What saving or loading the settings file did.
+    backup_note: Option<String>,
     _model: Subscription,
 }
 
@@ -107,6 +112,8 @@ impl SettingsPane {
             ai: None,
             snippets: None,
             filters: None,
+            backup: None,
+            backup_note: None,
         }
     }
 
