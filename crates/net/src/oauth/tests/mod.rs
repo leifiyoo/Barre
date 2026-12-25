@@ -1,4 +1,4 @@
-mod service;
+pub(crate) mod service;
 
 use std::time::{Duration, SystemTime};
 

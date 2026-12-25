@@ -1,0 +1,137 @@
+//! The API of OpenAI, with a key or with the ChatGPT plan of the user. The answer
+//! comes in pieces, because a plan allows nothing else.
+
+use secrecy::SecretString;
+use serde::Deserialize;
+use serde_json::json;
+
+use super::error::named;
+use super::{Ai, AiError, AiProvider, Question, bearer, read, said};
+
+pub(super) const HOST: &str = "https://api.openai.com";
+
+impl Ai {
+    pub(super) fn check_openai(&self, key: &SecretString) -> Result<(), AiError> {
+        let request = self.web.get(self.at(HOST, "/v1/models"));
+        read(request.header("authorization", bearer(key)?).call()).map(|_| ())
+    }
+
+    pub(super) fn ask_responses(
+        &self,
+        provider: AiProvider,
+        key: &SecretString,
+        model: &str,
+        question: &Question,
+    ) -> Result<String, AiError> {
+        let mut body = json!({
+            "model": model,
+            "instructions": question.task,
+            "input": [{
+                "role": "user",
+                "content": [{ "type": "input_text", "text": question.text }],
+            }],
+            // OpenAI keeps answers for 30 days otherwise.
+            "store": false,
+            "stream": true,
+        });
+        // The models of a plan differ, and not all take this.
+        if provider == AiProvider::OpenAi {
+            body["reasoning"] = json!({ "effort": question.effort.word() });
+        }
+        let request = self
+            .web
+            .post(self.at(HOST, "/v1/responses"))
+            .header("authorization", bearer(key)?)
+            .header("accept", "text/event-stream")
+            .content_type("application/json");
+        answer(&read(request.send(body.to_string()))?)
+    }
+}
+
+#[derive(Deserialize)]
+struct Piece {
+    #[serde(rename = "type")]
+    kind: String,
+    #[serde(default)]
+    delta: serde_json::Value,
+    response: Option<End>,
+}
+
+#[derive(Deserialize)]
+struct End {
+    error: Option<Failure>,
+    incomplete_details: Option<Incomplete>,
+}
+
+#[derive(Deserialize)]
+struct Failure {
+    code: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Incomplete {
+    reason: Option<String>,
+}
+
+fn answer(body: &[u8]) -> Result<String, AiError> {
+    let body = std::str::from_utf8(body).map_err(|_| AiError::Unclear)?;
+    let mut text = String::new();
+    let pieces = body.lines().filter_map(|line| line.strip_prefix("data:"));
+    for piece in pieces {
+        // New kinds of pieces can come at any time.
+        let Ok(piece) = serde_json::from_str::<Piece>(piece.trim()) else {
+            continue;
+        };
+        match piece.kind.as_str() {
+            "response.output_text.delta" => text += piece.delta.as_str().unwrap_or_default(),
+            "response.refusal.delta" => return Err(AiError::Declined),
+            "response.completed" => return said(&text),
+            "response.incomplete" => {
+                let details = piece.response.and_then(|end| end.incomplete_details);
+                let reason = details.and_then(|details| details.reason);
+                return Err(match reason.as_deref() {
+                    Some("content_filter") => AiError::Declined,
+                    _ => AiError::TooLong,
+                });
+            }
+            "response.failed" | "error" => {
+                let error = piece.response.and_then(|end| end.error);
+                let code = error.and_then(|error| error.code).unwrap_or_default();
+                return Err(named(&code).unwrap_or(AiError::Busy));
+            }
+            _ => {}
+        }
+    }
+    // It was cut off. A part of a text could say the opposite of it.
+    Err(AiError::Unreachable)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn read(pieces: &[&str]) -> Result<String, AiError> {
+        let body: String = pieces
+            .iter()
+            .map(|piece| format!("event: x\r\ndata: {piece}\r\n\r\n"))
+            .collect();
+        answer(body.as_bytes())
+    }
+
+    const HI: &str = r#"{"type":"response.output_text.delta","delta":" Hi "}"#;
+    const YOU: &str = r#"{"type":"response.output_text.delta","delta":"you\n"}"#;
+    const DONE: &str = r#"{"type":"response.completed","response":{"error":null}}"#;
+
+    #[test]
+    fn only_a_finished_answer_counts() {
+        let new = r#"{"type":"response.new","delta":{"x":1}}"#;
+        assert_eq!(read(&[new, HI, YOU, DONE]).as_deref(), Ok("Hi you"));
+        assert_eq!(read(&[HI, YOU]), Err(AiError::Unreachable));
+        assert_eq!(read(&[DONE]), Err(AiError::Unclear));
+        let long = r#"{"type":"response.incomplete","response":{"incomplete_details":{"reason":"max_output_tokens"}}}"#;
+        assert_eq!(read(&[HI, long]), Err(AiError::TooLong));
+        let failed =
+            r#"{"type":"response.failed","response":{"error":{"code":"rate_limit_exceeded"}}}"#;
+        assert_eq!(read(&[HI, failed]), Err(AiError::TooMany));
+    }
+}

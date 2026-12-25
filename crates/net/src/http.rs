@@ -16,7 +16,8 @@ const REDIRECTS: u32 = 3;
 /// 50 MB at 1 Mbit/s.
 const DOWNLOAD_PATIENCE: Duration = Duration::from_secs(10 * 60);
 const SIGN_IN_PATIENCE: Duration = Duration::from_secs(20);
-const CLAUDE_PATIENCE: Duration = Duration::from_secs(180);
+const AI_PATIENCE: Duration = Duration::from_secs(180);
+const LOCAL_PATIENCE: Duration = Duration::from_secs(10 * 60);
 
 /// Gets a file from the web. Tests answer from memory.
 pub trait Http: Send + Sync {
@@ -51,14 +52,33 @@ pub(crate) fn agent_for_sign_in(roots: RootCerts) -> Agent {
     agent(roots, 0, SIGN_IN_PATIENCE, false)
 }
 
-/// The same for Claude, which thinks before it answers.
+/// The same for an AI, which thinks before it answers.
+pub(crate) fn agent_for_ai(roots: RootCerts) -> Agent {
+    agent(roots, 0, AI_PATIENCE, false)
+}
+
+/// The same for Claude.
 pub(crate) fn agent_for_claude(roots: RootCerts) -> Agent {
-    agent(roots, 0, CLAUDE_PATIENCE, false)
+    agent(roots, 0, AI_PATIENCE, false)
+}
+
+/// For an AI on this computer, which is slower and has no certificate. Nothing
+/// else may use it: it does not encrypt.
+#[expect(clippy::disallowed_methods, reason = "asks only 127.0.0.1")]
+pub(crate) fn agent_for_this_computer() -> Agent {
+    let config = Agent::config_builder()
+        .max_redirects(0)
+        .http_status_as_error(false)
+        .proxy(None)
+        .timeout_global(Some(LOCAL_PATIENCE))
+        .user_agent("Barre")
+        .build();
+    config.new_agent()
 }
 
 #[expect(
     clippy::disallowed_methods,
-    reason = "sign-in services, lists of mail servers and Claude"
+    reason = "sign-in services, lists of mail servers and AI services"
 )]
 fn agent(roots: RootCerts, redirects: u32, patience: Duration, status_is_error: bool) -> Agent {
     let tls = TlsConfig::builder()

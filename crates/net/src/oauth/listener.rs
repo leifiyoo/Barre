@@ -18,7 +18,14 @@ const PATIENCE: Duration = Duration::from_secs(10);
 /// More at once are closed without an answer.
 const MOST: usize = 16;
 
-pub(super) struct Listener {
+/// What the browser brings along.
+pub(crate) struct Back {
+    pub code: SecretString,
+    /// The name that ChatGPT gives Barre on this computer.
+    pub client_id: Option<String>,
+}
+
+pub(crate) struct Listener {
     socket: TcpListener,
     port: u16,
 }
@@ -37,10 +44,15 @@ impl Listener {
         self.port
     }
 
-    /// The code from the first visitor who knows `state`. Any program on this
-    /// computer can call here, so the others are sent away and the wait goes
+    /// What the first visitor to `path` brings who knows `state`. Any program on
+    /// this computer can call here, so the others are sent away and the wait goes
     /// on. The port closes at the end.
-    pub async fn code(self, state: &str, longest: Duration) -> Result<SecretString, OAuthError> {
+    pub async fn back(
+        self,
+        path: &'static str,
+        state: &str,
+        longest: Duration,
+    ) -> Result<Back, OAuthError> {
         let visits = async {
             let mut open = JoinSet::new();
             loop {
@@ -49,7 +61,7 @@ impl Listener {
                         if let Ok((visitor, _)) = visitor
                             && open.len() < MOST
                         {
-                            open.spawn(answer(visitor, state.to_owned()));
+                            open.spawn(answer(visitor, path, state.to_owned()));
                         }
                     }
                     Some(Ok(Some(found))) = open.join_next() => return found,
@@ -62,12 +74,12 @@ impl Listener {
     }
 }
 
-type Found = Result<SecretString, OAuthError>;
+type Found = Result<Back, OAuthError>;
 
 /// `None` if it was somebody else.
-async fn answer(mut visitor: TcpStream, state: String) -> Option<Found> {
+async fn answer(mut visitor: TcpStream, path: &str, state: String) -> Option<Found> {
     let request = timeout(PATIENCE, read(&mut visitor)).await.ok()??;
-    let found = understand(&request, &state);
+    let found = understand(&request, path, &state);
     let (status, text) = match &found {
         Some(Ok(_)) => ("200 OK", "Go back to Barre. You can close this page."),
         Some(Err(_)) => ("200 OK", "You are not signed in. Go back to Barre."),
@@ -96,11 +108,11 @@ async fn read(visitor: &mut TcpStream) -> Option<Zeroizing<Vec<u8>>> {
     Some(request)
 }
 
-fn understand(request: &[u8], state: &str) -> Option<Found> {
+fn understand(request: &[u8], path: &str, state: &str) -> Option<Found> {
     let line = request.split(|byte| *byte == b'\r').next()?;
     let mut words = std::str::from_utf8(line).ok()?.split(' ');
     let (method, target) = (words.next()?, words.next()?);
-    let query = target.strip_prefix("/?")?;
+    let query = target.strip_prefix(path)?.strip_prefix('?')?;
     if method != "GET" {
         return None;
     }
@@ -112,7 +124,10 @@ fn understand(request: &[u8], state: &str) -> Option<Found> {
         return None;
     }
     if let Some(code) = value("code") {
-        return Some(Ok(SecretString::from(code.into_owned())));
+        return Some(Ok(Back {
+            code: SecretString::from(code.into_owned()),
+            client_id: value("client_id").map(|id| id.into_owned()),
+        }));
     }
     Some(Err(match value("error")?.as_ref() {
         "access_denied" => OAuthError::Denied,

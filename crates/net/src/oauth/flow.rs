@@ -7,7 +7,7 @@ use super::listener::Listener;
 use super::tokens::{Tokens, ask, client};
 use super::{OAuthError, OAuthProvider};
 
-const PATIENCE: Duration = Duration::from_secs(5 * 60);
+pub(crate) const PATIENCE: Duration = Duration::from_secs(5 * 60);
 
 /// Signs in on the page of the provider. `open` gets the address for the
 /// browser. Dropping the future ends the wait and closes the port.
@@ -39,8 +39,8 @@ pub(super) async fn authorize_within(
         .add_extra_param("login_hint", address)
         .url();
     open(page.into());
-    let code = listener.code(state.secret(), patience).await?;
-    let code = AuthorizationCode::new(code.expose_secret().to_owned());
+    let back = listener.back("/", state.secret(), patience).await?;
+    let code = AuthorizationCode::new(back.code.expose_secret().to_owned());
     let agent = provider.agent.clone();
     let answer = ask(move || {
         client

@@ -5,10 +5,12 @@ mod flow;
 mod listener;
 mod providers;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod tokens;
 
+pub(crate) use flow::PATIENCE;
 pub use flow::authorize;
+pub(crate) use listener::Listener;
 pub use providers::{OAuthProvider, Service};
 pub use tokens::{Tokens, refresh, revoke};
 
