@@ -63,7 +63,7 @@ type Entry = (
     fn() -> Box<dyn Action>,
 );
 
-const ACTIONS: [Entry; 13] = [
+const ACTIONS: [Entry; 14] = [
     ("New mail", "C", IconName::Write, false, || {
         Box::new(keys::Write)
     }),
@@ -184,7 +184,7 @@ impl CommandSearch {
             more: (*shortcut).into(),
             target: Target::Action(*action),
         });
-        groups.push(("Actions", best(words, actions, 11, texts)));
+        groups.push(("Actions", best(words, actions, ACTIONS.len(), texts)));
         groups.retain(|(_, found)| !found.is_empty());
         self.groups = groups;
     }
