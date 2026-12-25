@@ -97,6 +97,8 @@ ways to open a socket outside of `barre-net`.
 ### App lock
 
 - Optional passphrase. Argon2id derives a key that wraps the database key.
+- A new passphrase has at least 12 characters. Repeats, rows of keys, common words
+  and short ones without letters are refused. An older, shorter one still opens.
 - Wrong passphrases make the next try wait, up to 5 minutes. Data is never
   destroyed by them.
 - Locked means the database is closed and the key is wiped. Sync and

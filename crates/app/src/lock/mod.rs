@@ -2,6 +2,7 @@
 
 mod auto;
 mod passphrase;
+mod strength;
 #[cfg(test)]
 mod tests;
 
