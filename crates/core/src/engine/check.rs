@@ -146,7 +146,13 @@ impl<C: Connect> Check<C> {
             .map_err(|error| self.refusal(&at, user, &error.into()))?;
         self.connect.check_smtp(&at, &login).await.map_err(|error| {
             log::note("checking a sign-in: the server for sending did not let Barre in");
-            self.refusal(&at, user, &error)
+            // Receiving comes first, so the password itself is right.
+            match error {
+                SendError::Net(NetError::SignInRejected) => {
+                    Refusal::Reason(self.provider.refused_for_sending(&at.host))
+                }
+                error => self.refusal(&at, user, &error),
+            }
         })
     }
 

@@ -100,6 +100,12 @@ fn both_servers_are_checked_before_an_account_is_stored() {
         "smtp.mail.me.com: The mail server cannot be reached."
     );
     assert!(setup.store().accounts().unwrap().is_empty());
+    setup.to.outbox.lock().unwrap().refuse = Some(NetError::SignInRejected.into());
+    run.add(new("me@icloud.com"));
+    assert_eq!(
+        run.reason(),
+        "iCloud took this password for receiving, but not for sending."
+    );
     setup.to.outbox.lock().unwrap().refuse = None;
     run.add(new(" me@icloud.com "));
     let account = run.state(|state| *state == AccountState::Ready);
@@ -108,7 +114,8 @@ fn both_servers_are_checked_before_an_account_is_stored() {
         ("iCloud", "me@icloud.com")
     );
     run.rows(2);
-    assert_eq!(setup.checked().len(), 2);
+    // The two refusals and the account.
+    assert_eq!(setup.checked().len(), 3);
     let users = setup.to.users.lock().unwrap().clone();
     assert!(users.iter().all(|user| user == "me"), "{users:?}");
     run.add(new("ME@icloud.com"));

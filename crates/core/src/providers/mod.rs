@@ -155,10 +155,7 @@ impl Provider {
     /// What has to be done at the provider, or a sign-in fails.
     pub fn before_sign_in(self) -> Option<&'static str> {
         match self {
-            Self::Gmail => Some(
-                "Turn on 2-Step Verification at Google first. Create a password there and paste \
-                 it here.",
-            ),
+            Self::Gmail => Some("On Google's page, create an app password. Paste it here."),
             Self::ICloud => Some(
                 "On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste \
                  the new one here.",
@@ -167,12 +164,17 @@ impl Provider {
                 Some("On the account page, choose Create app password. Paste it here.")
             }
             Self::Fastmail => Some("On Fastmail's page, choose New app password. Paste it here."),
-            Self::Gmx | Self::WebDe => Some(
-                "Switch on IMAP on its website first. With two-step sign-in, use an app password.",
-            ),
+            Self::Gmx | Self::WebDe => Some("Switch on IMAP on its website first."),
             Self::Listed(entry) => entry.before,
             _ => None,
         }
+    }
+
+    /// When the server for receiving took the password and the one for sending
+    /// does not, so that nobody types it again and again.
+    pub fn refused_for_sending(self, host: &str) -> String {
+        let who = self.name().unwrap_or(host);
+        format!("{who} took this password for receiving, but not for sending.")
     }
 
     /// What to do after the server refused a password.
