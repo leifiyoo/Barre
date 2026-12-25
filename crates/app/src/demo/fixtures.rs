@@ -108,6 +108,7 @@ pub fn mail(from: Address, subject: &str, date: i64, body: Vec<Block>) -> Mail {
             body,
             page: None,
             attachments: Vec::new(),
+            invite: None,
         },
         unread: false,
         flagged: false,

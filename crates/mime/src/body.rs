@@ -1,7 +1,7 @@
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use crate::Headers;
 use crate::bounded::{self, few, few_lists, few_tables};
+use crate::{Headers, Invite};
 
 /// A parsed mail. The body is plain blocks.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -17,6 +17,8 @@ pub struct Message {
     pub page: Option<String>,
     #[serde(deserialize_with = "few")]
     pub attachments: Vec<Attachment>,
+    /// The appointment of an attached calendar file.
+    pub invite: Option<Invite>,
 }
 
 impl Serialize for Message {
