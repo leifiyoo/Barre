@@ -5,16 +5,15 @@ use std::rc::Rc;
 use barre_core::protocol::{Command, Settings};
 use gpui::{
     AnyElement, App, Div, Entity, FontWeight, IntoElement, ParentElement, SharedString, Styled,
-    Window, div, px,
+    div, px,
 };
 use gpui_component::menu::{DropdownMenu, PopupMenuItem};
-use gpui_component::switch::Switch;
 use gpui_component::{h_flex, v_flex};
 
 use super::rows::{Control, Row};
 use crate::model::Model;
 use crate::theme::ActiveLook;
-use crate::ui::{plain_button, segments};
+use crate::ui::{plain_button, segments, switch};
 
 /// Changes the settings at once. The engine stores them and reports them back.
 pub fn change(model: &Entity<Model>, cx: &mut App, change: impl FnOnce(&mut Settings)) {
@@ -118,19 +117,6 @@ pub fn group(rows: impl IntoIterator<Item = impl IntoElement>, cx: &App) -> AnyE
         .border_color(look.edge())
         .bg(look.ink.opacity(0.035))
         .children(rows)
-        .into_any_element()
-}
-
-pub fn switch(
-    title: impl Into<SharedString>,
-    on: bool,
-    set: impl Fn(bool, &mut Window, &mut App) + 'static,
-) -> AnyElement {
-    let title = title.into();
-    Switch::new(title.clone())
-        .checked(on)
-        .accessibility_label(title)
-        .on_change(move |on, window, cx| set(*on, window, cx))
         .into_any_element()
 }
 

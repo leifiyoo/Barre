@@ -8,13 +8,13 @@ use gpui::{
 use gpui_component::button::ButtonVariant;
 use gpui_component::{Sizable, WindowExt, h_flex, v_flex};
 
-use super::page::{change, group, heading, picker, quiet, row, switch};
+use super::page::{change, group, heading, picker, quiet, row};
 use crate::keys::SHORTCUTS;
 use crate::lock::PassphraseForm;
 use crate::model::Model;
 use crate::places;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{icon_button, plain_button};
+use crate::ui::{icon_button, plain_button, switch};
 
 /// A SHA-256 the way browsers show it, in two halves for two lines.
 pub fn fingerprint(sha256: &[u8; 32]) -> String {

@@ -1,15 +1,18 @@
 use std::rc::Rc;
 
+use barre_glass::{Material, Spring};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, App, FontWeight, InteractiveElement, IntoElement, ParentElement, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    AnyElement, App, FontWeight, InteractiveElement, IntoElement, MouseButton, ParentElement,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
 };
 use gpui_component::h_flex;
 
 use super::by_keyboard;
-use crate::motion;
+use super::lens::{Sizes, Thumb, follow_pointer, thumb};
 use crate::theme::ActiveLook;
+
+const HEIGHT: f32 = 32.0;
 
 /// A few short choices side by side, so that nobody has to open a menu to see them.
 pub fn segments(
@@ -49,26 +52,68 @@ impl RenderOnce for Segments {
         } = self;
         // All are as wide as the longest, so the thumb only has to slide.
         let longest = options.iter().map(|name| name.chars().count()).max();
-        let width = look.size(longest.unwrap_or(1) as f32 * 7.6 + 28.0);
-        let place = motion::follow(
+        let width = look.size(longest.unwrap_or(1) as f32 * 7.6 + 28.0).as_f32();
+        let height = look.size(HEIGHT).as_f32();
+        let inset = height / 16.0;
+        let zoom = height / 32.0;
+        let rest = [width - 2.0 * inset, height - 2.0 * inset];
+        let sizes = Sizes {
+            rest,
+            lifted: [rest[0] + 24.0 * zoom, rest[1] + 16.0 * zoom],
+        };
+        let center = |place: usize| (place as f32 + 0.5) * width;
+        let last = options.len().saturating_sub(1);
+        let thumb = thumb(
             SharedString::from(format!("{title}-thumb")),
-            chosen as f32,
             window,
             cx,
+            || {
+                Thumb::new(
+                    Material::Lens,
+                    Spring::new(center(chosen), (0.4, 0.85)),
+                    width,
+                )
+            },
         );
-        let thumb = div()
-            .absolute()
-            .top(px(3.0))
-            .left(px(3.0) + width * place)
-            .w(width)
-            .h(look.size(28.0))
-            .rounded_full()
-            .border_1()
-            .border_color(look.edge())
-            // Lighter than the track in both modes.
-            .bg(look.raised());
+        // Where it would land.
+        let over = thumb
+            .read(cx)
+            .wanted()
+            .map(|x| ((x / width).max(0.0) as usize).min(last));
+        thumb.update(cx, |thumb, cx| {
+            match thumb.wanted() {
+                Some(wanted) => {
+                    thumb.dragged |= over != Some(chosen);
+                    thumb.pull(wanted, center(0), center(last));
+                }
+                None => {
+                    if thumb.x.target() != center(chosen) && !thumb.dragged {
+                        thumb.hop();
+                    }
+                    thumb.x.to_in(center(chosen), (0.4, 0.85));
+                }
+            }
+            thumb.step(sizes, window, cx);
+        });
+        let (pill, glass) = {
+            let thumb = thumb.read(cx);
+            (
+                // Lighter than the track in both modes.
+                thumb
+                    .pill(height / 2.0, sizes, look.raised())
+                    .border_1()
+                    .border_color(look.edge()),
+                thumb.glass(height / 2.0, sizes, cx),
+            )
+        };
+        let (dropped, drop) = (thumb.clone(), set.clone());
+        let follow = follow_pointer(&thumb, move |_, cx| {
+            if let Some(over) = over.filter(|_| dropped.read(cx).dragged) {
+                drop(over, cx);
+            }
+        });
         let all = options.iter().enumerate().map(|(place, name)| {
-            let set = set.clone();
+            let (set, pressed) = (set.clone(), thumb.clone());
             let active = place == chosen;
             by_keyboard(
                 div().id(SharedString::from(format!("{title}-{name}"))),
@@ -81,8 +126,8 @@ impl RenderOnce for Segments {
                 move || format!("segment-{name}")
             })
             .aria_selected(active)
-            .h(look.size(28.0))
-            .w(width)
+            .h(px(height))
+            .w(px(width))
             .flex()
             .items_center()
             .justify_center()
@@ -93,7 +138,16 @@ impl RenderOnce for Segments {
                     .text_color(look.ink_secondary)
                     .hover(|item| item.text_color(look.ink)),
             })
-            .on_click(move |_, _, cx| set(place, cx))
+            .when(active, |item| {
+                item.on_mouse_down(MouseButton::Left, move |event, _, cx| {
+                    pressed.update(cx, |thumb, cx| thumb.press(event.position.x, cx));
+                })
+            })
+            .on_click(move |_, _, cx| {
+                if !active {
+                    set(place, cx);
+                }
+            })
             .child(name.clone())
         });
         h_flex()
@@ -102,10 +156,11 @@ impl RenderOnce for Segments {
             .aria_label(title.clone())
             .relative()
             .flex_none()
-            .p(px(3.0))
             .rounded_full()
-            .bg(look.fill())
-            .child(thumb)
+            .bg(look.track())
+            .child(pill)
             .children(all)
+            .children(glass)
+            .child(follow)
     }
 }
