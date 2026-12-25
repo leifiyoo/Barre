@@ -238,9 +238,18 @@ impl Shell {
             }
         };
         let look = *cx.look();
+        // What the line above the list has room for, without the growth of large text.
+        let beside = !alone && self.reading(cx);
+        let room = if beside {
+            self.list_width(window, cx)
+        } else {
+            all - side - px(GAP)
+        };
+        let room = room.as_f32() / cx.look().scale();
         // One column covers the other, so only the list beside a mail gets narrow.
         self.list.update(cx, |list, _| {
             list.narrow = if alone { 1.0 } else { part };
+            list.width = room;
         });
         let covered = alone && part >= 1.0;
         let undo = self.undo_pill(window, cx);

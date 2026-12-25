@@ -41,6 +41,8 @@ pub struct ListPane {
     pointed: Option<MessageId>,
     /// 0 if the list has the window, 1 beside a mail, and between while it moves.
     pub narrow: f32,
+    /// Of the list, for text of the normal size. The line above it gives way to it.
+    pub width: f32,
     /// The field and the choice above the list of files.
     pub(super) files: Option<Files>,
     _model: Subscription,
@@ -65,6 +67,7 @@ impl ListPane {
             moving: Moving::default(),
             pointed: None,
             narrow: 0.0,
+            width: f32::MAX,
             files: None,
             model,
             search: None,

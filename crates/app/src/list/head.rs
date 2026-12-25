@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use barre_core::protocol::View;
+use gpui::prelude::FluentBuilder;
 use gpui::{
     Animation, AnimationExt, AppContext, Context, InteractiveElement, IntoElement, ParentElement,
     Role as A11y, StatefulInteractiveElement, Styled, Transformation, Window, div, percentage, px,
@@ -11,15 +12,15 @@ use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::{Icon, Sizable, h_flex};
 
 use super::ListPane;
+use super::fit::{Head, Wanted};
 use crate::keys;
 use crate::layout::BAR;
-use crate::sidebar::Emptied;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::field_menu;
 use crate::ui::{bar_button, by_keyboard, floating, floating_bar, glass_button, icon_button};
 
 /// Of what floats over the list.
-const HEIGHT: f32 = 40.0;
+pub(super) const HEIGHT: f32 = 40.0;
 /// The longest name of a view that is surely shown whole.
 const SHORT: usize = 14;
 /// The arrow of the refresh, once around.
@@ -72,21 +73,33 @@ impl ListPane {
             true => format!("{title}, offline. Choose a folder"),
             false => format!("{title}. Choose a folder"),
         };
+        let title_chars = title.chars().count();
+        let wanted = Wanted {
+            title_chars,
+            offline: model.offline,
+            empty: self.emptied(cx).is_some(),
+            unread: self.offers_unread(cx),
+            unread_on: model.unread_only,
+        };
+        let head = Head::fit(self.width, wanted);
         let button = by_keyboard(h_flex().id("choose-folder"), &look)
             .role(A11y::Button)
             .aria_label(spoken)
             .debug_selector(|| "choose-folder".into())
             .min_w_0()
             .h(look.size(HEIGHT))
-            .px_4()
+            .map(|button| match head.small_title {
+                true => button.px_3(),
+                false => button.px_4(),
+            })
             .gap_1p5()
             .rounded_full()
             .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::ShowFolders), cx))
             .child({
                 // A short name is never cut: the first measurement can stay and
                 // leave only dots.
-                let short = title.chars().count() <= SHORT;
-                let name = crate::ui::title(title, look.size(20.0));
+                let short = title_chars <= SHORT && head.fits(self.width, wanted);
+                let name = crate::ui::title(title, look.size(head.title_size()));
                 match short {
                     true => name.flex_none().whitespace_nowrap(),
                     false => name.min_w_0().truncate(),
@@ -106,11 +119,9 @@ impl ListPane {
                 .text_size(look.text_small())
                 .text_color(look.ink_secondary)
                 .child(Icon::new(IconName::Offline).size(look.size(14.0)))
-                .child("Offline")
+                .children((!head.offline_icon).then_some("Offline"))
         });
-        let empty = self.empty_button(cx);
-        // Beside an open mail there is no room for both words.
-        let narrow = empty.is_some() && self.model.read(cx).open.is_some();
+        let refresh = (!head.no_refresh).then(|| self.refresh_button(cx));
         bar.justify_between()
             .child(
                 div()
@@ -122,58 +133,11 @@ impl ListPane {
                     .flex_none()
                     .gap_1p5()
                     .children(offline)
-                    .children(empty)
-                    .children(self.unread_button(cx))
-                    .child(self.refresh_button(cx))
-                    .child(write_button(narrow, cx)),
+                    .children(self.empty_button(head.empty_icon, cx))
+                    .children(self.unread_button(head.unread_icon, cx))
+                    .children(refresh)
+                    .child(write_button(head.write_icon, cx)),
             )
-    }
-
-    /// In the trash or spam, if there is mail.
-    fn empty_button(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
-        let model = self.model.read(cx);
-        let trashes = model.trashes_in_view();
-        let (folders, what) = match (trashes.is_empty(), model.spam_in_view()) {
-            (false, _) => (trashes, Emptied::Trash),
-            (true, Some(spam)) => (vec![spam], Emptied::Spam),
-            (true, None) => return None,
-        };
-        if model.rows.is_empty() {
-            return None;
-        }
-        let shown = self.model.clone();
-        let button = glass_button("empty-trash", what.label(), cx)
-            .h(rems(HEIGHT / 16.0))
-            .on_click(move |_, window, cx| {
-                crate::sidebar::ask_empty(&shown, folders.clone(), what, window, cx)
-            });
-        let place = div().debug_selector(|| "empty-trash".into());
-        Some(place.child(floating("empty-trash-glass").child(button)))
-    }
-
-    /// Where there is unread mail to pick out. While it is on, it says so.
-    fn unread_button(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
-        let model = self.model.read(cx);
-        let on = model.unread_only;
-        let here = !matches!(
-            model.view,
-            View::Attachments | View::Outbox | View::AllDrafts | View::AllSent | View::Search(_)
-        );
-        if !here {
-            return None;
-        }
-        let button = match on {
-            true => glass_button("unread-only", "Unread", cx)
-                .icon(Icon::new(IconName::Close))
-                .h(rems(HEIGHT / 16.0))
-                .tooltip("Show all mail"),
-            false => bar_button("unread-only", IconName::Mail, "Show only unread", cx)
-                .size(rems(HEIGHT / 16.0)),
-        };
-        let button =
-            button.on_click(|_, window, cx| window.dispatch_action(Box::new(keys::UnreadOnly), cx));
-        let place = div().debug_selector(|| "unread-only".into());
-        Some(place.child(floating("unread-glass").child(button)))
     }
 
     /// Turns while the servers are asked, and at least once around: a flicker would look
@@ -286,9 +250,9 @@ impl ListPane {
 }
 
 /// Above the list, because that is where a new mail starts. It has a word on it:
-/// a pencil alone could also mean "edit". Only where `narrow` is there no room for it.
-fn write_button(narrow: bool, cx: &gpui::App) -> impl IntoElement + use<> {
-    let button = match narrow {
+/// a pencil alone could also mean "edit". Only where `icon` is set is there no room for it.
+fn write_button(icon: bool, cx: &gpui::App) -> impl IntoElement + use<> {
+    let button = match icon {
         true => bar_button("write", IconName::Write, "New mail", cx).size(rems(HEIGHT / 16.0)),
         false => glass_button("write", "New mail", cx)
             .icon(Icon::new(IconName::Write))

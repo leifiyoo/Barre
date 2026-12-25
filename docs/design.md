@@ -85,6 +85,8 @@ boxes and lines.
 - "Save as file…" in the menu writes the mail as an `.eml` file.
 - The envelope above the list, or Shift U, shows only unread mail. It then reads
   "Unread" with a cross, and the open mail stays.
+- In a narrow list the buttons lose their words, then the refresh button goes, so
+  that nothing covers the name of the view. "Unread" is then an envelope in blue.
 - "Edit as new mail" in the menu of a sent mail starts a copy with the same
   recipients, text and files.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
