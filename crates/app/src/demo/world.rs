@@ -185,6 +185,12 @@ impl World {
                 });
                 self.refresh();
             }
+            Command::ReadAll(folders) => {
+                for (_, mail) in &mut self.mails {
+                    mail.unread &= !folders.contains(&mail.folder);
+                }
+                self.refresh();
+            }
             Command::Mute { ids, on } => {
                 self.mute(&ids, on);
                 self.refresh();

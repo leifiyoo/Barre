@@ -56,6 +56,7 @@ boxes and lines.
   delete for good.
 - "Move to" in the menu at a mail and on a right click lists the folders of its account.
   In a spam folder, "Spam" reads "Not spam" and brings the mail back to the inbox.
+- A right click on an inbox or folder offers "Mark all as read".
 - "Pin" sets the flag of the server: in inboxes and folders, pinned mail stays above all other, newest
   first. The flag is the one of the server, so other mail apps see it too.
 - "New folder" is the last line of the folders of an account. A right click renames or

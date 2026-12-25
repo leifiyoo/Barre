@@ -142,4 +142,21 @@ mod tests {
             assert!(model.rows.iter().any(|row| row.id == first));
         });
     }
+
+    #[gpui::test]
+    fn all_mail_in_the_inboxes_can_be_marked_as_read(cx: &mut TestAppContext) {
+        let (shell, cx) = open(DemoState::Normal, cx);
+        let model = shell.read_with(cx, |shell, _| shell.model().clone());
+        model.read_with(cx, |model, _| assert!(model.unread() > 0));
+        model.update(cx, |model, _| {
+            let folders = model.folders.values().flatten();
+            let inboxes = folders.filter(|folder| folder.role == Some(Role::Inbox));
+            model.send(Command::ReadAll(inboxes.map(|folder| folder.id).collect()));
+        });
+        cx.run_until_parked();
+        model.read_with(cx, |model, _| {
+            assert_eq!(model.unread(), 0);
+            assert!(model.rows.iter().all(|row| !row.unread));
+        });
+    }
 }

@@ -1,4 +1,4 @@
-use barre_core::protocol::{Folder, FolderId, Role, View};
+use barre_core::protocol::{Role, View};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, App, Div, ElementId, Entity, FontWeight, InteractiveElement, IntoElement,
@@ -19,8 +19,8 @@ pub struct Entry {
     name: String,
     icon: IconName,
     unread: u32,
-    /// For the folders that a right click changes.
-    menu: Option<(FolderId, Option<Role>)>,
+    /// What a right click offers.
+    menu: Option<manage::Offers>,
 }
 
 impl Entry {
@@ -38,8 +38,7 @@ impl Entry {
         Self { unread, ..self }
     }
 
-    pub fn with_menu(self, folder: &Folder) -> Self {
-        let menu = manage::offers(folder).then_some((folder.id, folder.role));
+    pub fn with_menu(self, menu: Option<manage::Offers>) -> Self {
         Self { menu, ..self }
     }
 
@@ -57,7 +56,7 @@ impl Entry {
         };
         let menu = self
             .menu
-            .map(|(id, role)| manage::folder_menu(model.clone(), id, self.name.clone(), role));
+            .map(|offers| manage::folder_menu(model.clone(), offers, self.name.clone()));
         let (folder, goal) = match self.view {
             View::Folder(id) => (id.0, Some(Goal::Folder(id))),
             _ => (0, None),

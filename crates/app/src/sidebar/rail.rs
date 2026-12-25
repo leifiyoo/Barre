@@ -13,12 +13,12 @@ use gpui::{
 use gpui_component::tooltip::Tooltip;
 use gpui_component::{Icon, h_flex, v_flex};
 
-use super::unread_label;
+use super::{manage, unread_label};
 use crate::drag::{self, Goal};
 use crate::layout::{BAR, GAP, has_names, sidebar_width};
 use crate::model::Model;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::by_keyboard;
+use crate::ui::{RightClick, by_keyboard};
 use crate::{keys, motion};
 
 const HEIGHT: f32 = 36.0;
@@ -39,6 +39,7 @@ pub fn rail(
     let data = model.read(cx);
     let unread = data.unread();
     let update = data.update.version();
+    let inboxes = manage::Offers::all_inboxes(data);
     let places = [
         (View::AllInboxes, "Inbox", IconName::Tray, unread),
         (View::Flagged, "Pinned", IconName::Flag, 0),
@@ -60,6 +61,10 @@ pub fn rail(
         let pop = motion::pop((name, 3_usize), active, window, cx);
         let item = place_with(name, icon, name, named, pop, cx);
         let item = match goal {
+            View::AllInboxes => {
+                let menu = manage::folder_menu(model.clone(), inboxes.clone(), name.to_owned());
+                item.right_click(menu)
+            }
             View::AllArchived => drag::target(item, model, Goal::Archive, cx),
             View::AllTrash => drag::target(item, model, Goal::Trash, cx),
             _ => item,

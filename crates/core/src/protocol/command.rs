@@ -37,6 +37,8 @@ pub enum Command {
         ids: Vec<MessageId>,
         on: bool,
     },
+    /// Marks all unread mail in these folders as read.
+    ReadAll(Vec<FolderId>),
     Archive(Vec<MessageId>),
     Delete(Vec<MessageId>),
     /// Into the trash, and never further.

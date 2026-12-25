@@ -20,19 +20,62 @@ use crate::ui::{field, menu_item, wide_button};
 /// A name that nobody could read is a slip of the keyboard.
 const LONGEST: usize = 100;
 
-/// What a right click on a folder offers. `None` for folders that stay as they are.
-pub(super) fn offers(folder: &Folder) -> bool {
-    matches!(folder.role, None | Some(Role::Trash))
+/// What a right click on a place offers.
+#[derive(Clone)]
+pub(super) struct Offers {
+    /// What "Mark all as read" covers. Empty where it makes no sense.
+    pub read: Vec<FolderId>,
+    pub unread: u32,
+    /// A folder that can be changed or emptied.
+    pub folder: Option<(FolderId, Option<Role>)>,
+}
+
+impl Offers {
+    pub fn of(folder: &Folder) -> Option<Self> {
+        let read = matches!(
+            folder.role,
+            None | Some(Role::Inbox | Role::Archive | Role::Spam)
+        );
+        let change = matches!(folder.role, None | Some(Role::Trash));
+        (read || change).then(|| Self {
+            read: read.then_some(folder.id).into_iter().collect(),
+            unread: folder.unread,
+            folder: change.then_some((folder.id, folder.role)),
+        })
+    }
+
+    /// The inboxes of all accounts.
+    pub fn all_inboxes(model: &Model) -> Self {
+        let folders = model.folders.values().flatten();
+        let inboxes = folders.filter(|folder| folder.role == Some(Role::Inbox));
+        Self {
+            read: inboxes.map(|folder| folder.id).collect(),
+            unread: model.unread(),
+            folder: None,
+        }
+    }
 }
 
 pub(super) fn folder_menu(
     model: Entity<Model>,
-    id: FolderId,
+    offers: Offers,
     name: String,
-    role: Option<Role>,
 ) -> impl Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu {
-    move |menu, _, _| {
+    move |mut menu, _, _| {
         let (model, name) = (model.clone(), name.clone());
+        if !offers.read.is_empty() {
+            let (model, read) = (model.clone(), offers.read.clone());
+            menu = menu.item(
+                menu_item("Mark all as read", Some(IconName::Mail))
+                    .disabled(offers.unread == 0)
+                    .on_click(move |_, _, cx| {
+                        model.read(cx).send(Command::ReadAll(read.clone()));
+                    }),
+            );
+        }
+        let Some((id, role)) = offers.folder else {
+            return menu;
+        };
         if role == Some(Role::Trash) {
             return menu.item(
                 menu_item("Empty trash", Some(IconName::Trash))

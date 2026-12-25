@@ -81,7 +81,9 @@ pub fn folders(
             .child(new_folder(only.id)),
         accounts => list
             .child(draw(
-                Entry::new(View::AllInboxes, "All inboxes", IconName::Tray).unread(data.unread()),
+                Entry::new(View::AllInboxes, "All inboxes", IconName::Tray)
+                    .unread(data.unread())
+                    .with_menu(Some(manage::Offers::all_inboxes(data))),
             ))
             .child(snoozed)
             .children(outbox)
@@ -163,7 +165,7 @@ fn of_account(data: &Model, account: &Account) -> impl Iterator<Item = Entry> {
         };
         let name = one_line(&folder.name);
         let entry = Entry::new(View::Folder(folder.id), &name, folder_icon(folder.role));
-        entry.unread(unread).with_menu(folder)
+        entry.unread(unread).with_menu(manage::Offers::of(folder))
     })
 }
 

@@ -94,6 +94,28 @@ fn deleting_in_the_trash_is_for_good() {
 }
 
 #[test]
+fn reading_all_reaches_the_server() {
+    let setup = Setup::new(2);
+    let run = setup.start();
+    run.state(|state| *state == AccountState::Ready);
+    let inbox = run.wait("folders", |event| match event {
+        Event::Folders(_, folders) => folders
+            .into_iter()
+            .find(|folder| folder.role == Some(Role::Inbox)),
+        _ => None,
+    });
+    run.rows(2);
+    run.engine.send(Command::ReadAll(vec![inbox.id]));
+    until(&setup, "all mail read", |setup| {
+        let server = setup.to.fake.lock();
+        server.folders["INBOX"]
+            .mails
+            .values()
+            .all(|mail| mail.flags.seen)
+    });
+}
+
+#[test]
 fn a_search_never_deletes_for_good() {
     let setup = Setup::new(1);
     let run = setup.start();

@@ -27,6 +27,14 @@ impl<C: Connect> Core<C> {
         }
     }
 
+    pub async fn read_all(&mut self, folders: Vec<FolderId>) {
+        let done = self.write(move |views| Ok(views.store().read_all(&folders)?));
+        if done.await {
+            self.push();
+            self.refresh().await;
+        }
+    }
+
     /// `what` it is called afterwards, such as "Archived".
     /// Nothing of this goes to the server.
     pub async fn mute(&mut self, ids: Vec<MessageId>, on: bool) {

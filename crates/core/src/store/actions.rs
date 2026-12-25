@@ -45,6 +45,23 @@ impl Store {
         Ok(step.commit()?)
     }
 
+    /// Marks what is unread in these folders as read.
+    pub fn read_all(&mut self, folders: &[FolderId]) -> Result<(), StoreError> {
+        let step = self.db.transaction()?;
+        for folder in folders {
+            let unread: Vec<i64> = step
+                .prepare_cached(
+                    "SELECT message FROM placement WHERE folder = ?1 AND seen = 0 AND deleted = 0",
+                )?
+                .query_map([folder.0], |row| row.get(0))?
+                .collect::<Result<_, _>>()?;
+            for message in unread {
+                flag(&step, MessageId(message), Flag::Seen, true)?;
+            }
+        }
+        Ok(step.commit()?)
+    }
+
     /// Moves messages out of the folder that the user sees them in: `shown`, or
     /// the inbox.
     pub fn shift(
