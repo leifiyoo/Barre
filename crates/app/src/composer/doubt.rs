@@ -1,5 +1,8 @@
-//! What to ask about before a mail goes out: a missing subject, or a file that
-//! the text mentions and nobody attached.
+//! What to ask about before a mail goes out: a missing subject, a file that the
+//! text mentions and nobody attached, or many addresses that everyone sees.
+
+/// More addresses than this in To and Cc are asked about.
+const MANY: usize = 10;
 
 /// The beginnings of words that speak of an attached file.
 const MENTIONS: [&str; 9] = [
@@ -15,13 +18,19 @@ const MENTIONS: [&str; 9] = [
 ];
 
 /// The question and what it says below. `None` if all looks complete.
+/// `seen` is how many addresses the other recipients see.
 pub(super) fn question(
     subject: &str,
     text: &str,
     has_files: bool,
+    seen: usize,
 ) -> Option<(&'static str, &'static str)> {
     let forgotten = !has_files && mentions_file(text);
     match (subject.is_empty(), forgotten) {
+        (false, false) if seen > MANY => Some((
+            "Send to more than 10 people?",
+            "They all see each other's addresses. Bcc hides them.",
+        )),
         (false, false) => None,
         (true, false) => Some(("Send without a subject?", "")),
         (false, true) => Some(("Send without an attachment?", "Your text mentions one.")),
@@ -105,10 +114,12 @@ mod tests {
 
     #[test]
     fn nothing_is_asked_about_a_complete_mail() {
-        assert_eq!(question("Hi", "See attached", true), None);
-        assert_eq!(question("Hi", "Hello", false), None);
-        let (title, _) = question("", "Hello", false).unwrap();
+        assert_eq!(question("Hi", "See attached", true, 1), None);
+        assert_eq!(question("Hi", "Hello", false, 10), None);
+        let (title, _) = question("", "Hello", false, 1).unwrap();
         assert_eq!(title, "Send without a subject?");
+        let (title, _) = question("Hi", "Hello", false, 11).unwrap();
+        assert_eq!(title, "Send to more than 10 people?");
     }
 
     #[gpui::test]
