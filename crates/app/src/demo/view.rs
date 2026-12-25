@@ -216,6 +216,7 @@ pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
     let words: Vec<_> = words.split_whitespace().take(40).collect();
     Row {
         id,
+        account: owner(mail.folder),
         from,
         address,
         subject: headers.subject.clone(),

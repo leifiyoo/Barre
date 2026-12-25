@@ -85,11 +85,13 @@ fn cut(text: &str, longest: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::protocol::AccountId;
 
     fn rows(count: i64) -> Vec<Row> {
         (1..=count)
             .map(|id| Row {
                 id: MessageId(id),
+                account: AccountId(1),
                 from: format!("Mia\u{202E}\n{id}"),
                 address: "mia@example.com".into(),
                 subject: "x".repeat(5000),

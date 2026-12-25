@@ -143,11 +143,13 @@ impl Selection {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use barre_core::protocol::AccountId;
 
     fn rows(ids: &[i64]) -> Vec<Row> {
         ids.iter()
             .map(|id| Row {
                 id: MessageId(*id),
+                account: AccountId(1),
                 from: String::new(),
                 address: String::new(),
                 subject: String::new(),

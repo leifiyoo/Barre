@@ -157,6 +157,8 @@ pub struct AttachmentRow {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
     pub id: MessageId,
+    /// Whose mail it is: a mail can only move within its account.
+    pub account: AccountId,
     pub from: String,
     pub address: String,
     pub subject: String,

@@ -6,7 +6,7 @@ use super::accounts::to_json;
 use super::followup::REMINDED;
 use super::search::{match_of, start_of};
 use super::{Store, StoreError};
-use crate::protocol::{FolderId, MessageId, Role, Row, View};
+use crate::protocol::{AccountId, FolderId, MessageId, Role, Row, View};
 use crate::search::{Query, parse_query};
 
 /// Best and newest for the command search.
@@ -83,7 +83,7 @@ impl Store {
     pub fn conversation(&self, id: MessageId) -> Result<Vec<Row>, StoreError> {
         let mut all = self.db.prepare_cached(&format!(
             "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, max(p.date),
-                min(p.seen), max(p.flagged), m.attachments, 1, {PROVEN}, {MUTED}
+                min(p.seen), max(p.flagged), m.attachments, 1, {PROVEN}, {MUTED}, m.account
             FROM message m JOIN placement p ON p.message = m.id
             WHERE m.thread = (SELECT thread FROM message WHERE id = ?1)
                 AND p.deleted = 0 AND (m.id = ?1 OR p.folder NOT IN ({GONE}))
@@ -228,7 +228,7 @@ impl Store {
                 max(1, (SELECT count(*) FROM message o WHERE o.thread = m.thread
                     AND EXISTS (SELECT 1 FROM placement WHERE message = o.id AND deleted = 0
                         AND folder NOT IN ({GONE})))),
-                {PROVEN}, {MUTED}, m.thread
+                {PROVEN}, {MUTED}, m.account, m.thread
             FROM (SELECT *, {pinned} AS pinned FROM ({from})
                 ORDER BY pinned DESC, sort DESC, message DESC LIMIT ?1 OFFSET ?2) p
             JOIN message m ON m.id = p.message
@@ -236,7 +236,7 @@ impl Store {
         ))?;
         let edges: [Box<dyn ToSql>; 2] = [Box::new(limit), Box::new(offset)];
         let rows = all.query_map(params_from_iter(edges.into_iter().chain(values)), |row| {
-            Ok((line(row)?, row.get(12)?))
+            Ok((line(row)?, row.get(13)?))
         })?;
         let mut rows: Vec<(Row, i64)> = rows.collect::<Result<_, _>>()?;
         let mut seen = HashSet::new();
@@ -263,7 +263,7 @@ impl Store {
     ) -> Result<Vec<Row>, StoreError> {
         let mut one = self.db.prepare_cached(
             "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, p.date, p.seen,
-                p.flagged, m.attachments, 1, 0, 0
+                p.flagged, m.attachments, 1, 0, 0, m.account
             FROM placement p JOIN message m ON m.id = p.message
                 JOIN folder f ON f.id = p.folder JOIN account a ON a.id = f.account
             WHERE p.message = ?1 AND p.deleted = 0 AND p.seen = 0 AND a.notify = 1
@@ -285,6 +285,7 @@ fn line(row: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
     let id = MessageId(row.get(0)?);
     Ok(Row {
         id,
+        account: AccountId(row.get(12)?),
         from: row.get(1)?,
         address: row.get(2)?,
         subject: row.get(3)?,

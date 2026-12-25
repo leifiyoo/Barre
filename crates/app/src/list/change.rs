@@ -159,13 +159,14 @@ fn gap(before: &[Row], now: &[Row]) -> Option<(usize, usize)> {
 
 #[cfg(test)]
 mod tests {
-    use barre_core::protocol::MessageId;
+    use barre_core::protocol::{AccountId, MessageId};
 
     use super::*;
 
     fn rows(ids: &[i64]) -> Vec<Row> {
         let row = |id: &i64| Row {
             id: MessageId(*id),
+            account: AccountId(1),
             from: String::new(),
             address: String::new(),
             subject: String::new(),
