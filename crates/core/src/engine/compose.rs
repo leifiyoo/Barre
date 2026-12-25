@@ -42,6 +42,10 @@ impl Writing {
         self.0.iter().find(|one| Some(one.ticket) == ticket)
     }
 
+    fn forget(&mut self, ticket: Option<Ticket>) {
+        self.0.retain(|one| Some(one.ticket) != ticket);
+    }
+
     fn keep(&mut self, saved: Saved) {
         self.0.retain(|one| one.ticket != saved.ticket);
         self.0.push_back(saved);
@@ -179,6 +183,20 @@ impl<C: Connect> Core<C> {
             }
             Ok(false) => {}
             Err(error) => self.fail(&error),
+        }
+    }
+
+    /// Takes the draft away, also at the provider.
+    pub async fn discard_draft(&mut self, writing: Option<Ticket>, replaces: Option<MessageId>) {
+        let saved = self.writing.of(writing).and_then(|saved| saved.draft);
+        self.writing.forget(writing);
+        let Some(draft) = saved.or(replaces) else {
+            return;
+        };
+        let done = self.write(move |views| Ok(views.store().drop_written(draft)?));
+        if done.await {
+            self.push();
+            self.refresh().await;
         }
     }
 

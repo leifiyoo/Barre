@@ -67,6 +67,11 @@ pub enum Command {
     /// drafts. Answered by `Notice::Unscheduled`.
     Unschedule(MessageId),
     SaveDraft(Outgoing),
+    /// Deletes the draft of a mail that the user gave up.
+    DiscardDraft {
+        writing: Option<Ticket>,
+        replaces: Option<MessageId>,
+    },
     /// The whole mail as an `.eml` file.
     SaveMail {
         id: MessageId,

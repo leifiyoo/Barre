@@ -3,6 +3,7 @@
 use barre_core::mime::{Address, DraftFile};
 use barre_core::protocol::{MessageId, Row, View};
 use gpui::{Entity, TestAppContext, VisualTestContext};
+use gpui_base::actions::Confirm;
 
 use super::Composer;
 use super::tests::{composer, drafts};
@@ -198,4 +199,17 @@ fn a_new_mail_starts_from_the_default_account(cx: &mut TestAppContext) {
     let new = composer(&shell, cx).unwrap();
     let from = new.read_with(cx, |composer, _| composer.from.email.clone());
     assert_eq!(from, gmail);
+}
+
+#[gpui::test]
+fn a_discarded_draft_is_gone(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    new_draft(cx, "ada@example.com");
+    let again = edit(&shell, cx, "Later");
+    again.update(cx, |composer, cx| composer.ask_discard(cx));
+    cx.run_until_parked();
+    cx.dispatch_action(Confirm { secondary: false });
+    cx.run_until_parked();
+    assert!(composer(&shell, cx).is_none());
+    assert!(!drafts(&shell, cx).contains(&"Later".to_owned()));
 }

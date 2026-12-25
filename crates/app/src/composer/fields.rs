@@ -285,10 +285,16 @@ impl Composer {
             )
     }
 
+    /// "Discard draft" and "Close", which keeps it.
     pub(super) fn close_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        icon_button("close-composer", IconName::Close, "Close")
-            .text_color(cx.look().ink_secondary)
-            .on_click(cx.listener(|this, _, _, cx| this.close(cx)))
+        let ink = cx.look().ink_secondary;
+        let discard = icon_button("discard-draft", IconName::Trash, "Discard draft")
+            .text_color(ink)
+            .on_click(cx.listener(|this, _, _, cx| this.ask_discard(cx)));
+        let close = icon_button("close-composer", IconName::Close, "Close")
+            .text_color(ink)
+            .on_click(cx.listener(|this, _, _, cx| this.close(cx)));
+        h_flex().flex_none().child(discard).child(close)
     }
 }
 
