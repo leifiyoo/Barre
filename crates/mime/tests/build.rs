@@ -211,3 +211,15 @@ fn marks_are_read_back_from_a_formatted_mail() {
     let read = barre_mime::parse(&raw, &barre_mime::ParseOptions::default()).unwrap();
     assert_eq!(read.text.trim_end(), text);
 }
+
+#[test]
+fn a_new_date_changes_the_header_and_nothing_else() {
+    let raw = b"From: a@b.de\r\nDate: Thu, 1 Jan 1970 00:00:00 +0000\r\nSubject: x\r\n\r\nDate: 5 May\r\n";
+    let dated = barre_mime::redate(raw, 86_400);
+    let dated = String::from_utf8(dated).unwrap();
+    assert!(
+        dated.contains("\r\nDate: Fri, 2 Jan 1970 00:00:00 +0000\r\nSubject"),
+        "{dated}"
+    );
+    assert!(dated.ends_with("\r\n\r\nDate: 5 May\r\n"), "{dated}");
+}

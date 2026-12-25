@@ -29,7 +29,7 @@ pub use body::{
     Attachment, Bitmap, Block, ImageRef, Link, LinkWarning, MOST_PAGE_LETTERS, Message, Page,
     PageLetter, PageLine, PageLink, Place, Risk, Span, TableRow,
 };
-pub use build::{BuildError, build, mailbox};
+pub use build::{BuildError, build, mailbox, redate};
 pub use draft::{Draft, DraftFile};
 pub use face::{FACE, decode_face, site_icons};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
