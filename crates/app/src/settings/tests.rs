@@ -139,6 +139,33 @@ fn a_click_on_a_segment_chooses_it(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn a_segment_can_be_held_and_pulled_on(cx: &mut TestAppContext) {
+    use gpui::{Modifiers, MouseButton};
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_keystrokes("ctrl-,");
+    let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
+    pane.update(cx, |pane, cx| pane.show(Section::Appearance, cx));
+    cx.run_until_parked();
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let theme =
+        |cx: &mut gpui::VisualTestContext| model.read_with(cx, |model, _| model.settings.theme);
+    let mut middle = |name| cx.debug_bounds(name).unwrap().center();
+    let (dark, light) = (middle("segment-Dark"), middle("segment-Light"));
+    let none = Modifiers::default();
+    let before = theme(cx);
+    cx.simulate_mouse_down(dark, MouseButton::Left, none);
+    assert_eq!(theme(cx), before);
+    cx.simulate_mouse_move(light, MouseButton::Left, none);
+    assert_eq!(theme(cx), before);
+    cx.simulate_mouse_up(light, MouseButton::Left, none);
+    assert_eq!(theme(cx), ThemeChoice::Light);
+    // Not held any more.
+    cx.simulate_mouse_move(dark, None, none);
+    cx.simulate_mouse_up(dark, MouseButton::Left, none);
+    assert_eq!(theme(cx), ThemeChoice::Light);
+}
+
+#[gpui::test]
 fn an_account_is_renamed_and_its_page_closes_when_it_is_gone(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     cx.simulate_keystrokes("ctrl-,");

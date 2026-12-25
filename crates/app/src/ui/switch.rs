@@ -9,15 +9,14 @@ use gpui::{
 };
 
 use super::by_keyboard;
-use super::lens::{Sizes, Thumb, follow_pointer, thumb};
+use super::lens::{Sizes, Thumb, follow_pointer, thumb, whole};
 use crate::theme::ActiveLook;
 
 /// The size that iOS draws it in. Everything below counts in it.
 const WIDTH: f32 = 63.0;
 const HIGH: f32 = 28.0;
-/// The center of the thumb.
-const OFF: f32 = 20.5;
-const ON: f32 = 42.5;
+/// Between the thumb and the edge.
+const INSET: f32 = 2.0;
 /// How far it is pulled before the switch turns.
 const TURN: f32 = 11.0;
 /// Its height here. A finger needs more than a mouse.
@@ -49,12 +48,11 @@ struct Switch {
 }
 
 /// Whether the switch is on where it is held now.
-fn is_on(thumb: &Thumb, on: bool, zoom: f32) -> bool {
-    let rest = if on { ON } else { OFF };
-    match thumb.wanted().map(|wanted| wanted / zoom - rest) {
-        Some(pulled) if on => pulled > -TURN,
-        Some(pulled) => pulled > TURN,
-        None => on,
+fn is_on(wanted: f32, on: bool, rest: f32, zoom: f32) -> bool {
+    let pulled = (wanted - rest) / zoom;
+    match on {
+        true => pulled > -TURN,
+        false => pulled > TURN,
     }
 }
 
@@ -62,22 +60,34 @@ impl RenderOnce for Switch {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let look = *cx.look();
         let Self { title, on, set } = self;
-        let height = look.size(HEIGHT).as_f32();
+        let height = whole(look.size(HEIGHT).as_f32(), window);
         let zoom = height / HIGH;
-        let at = |on: bool| if on { ON } else { OFF } * zoom;
+        let width = whole(WIDTH * zoom, window);
+        let inset = whole(INSET * zoom, window);
+        let rest = [whole(37.0 * zoom, window), height - 2.0 * inset];
+        let at = move |on: bool| match on {
+            true => width - inset - rest[0] / 2.0,
+            false => inset + rest[0] / 2.0,
+        };
         let sizes = Sizes {
-            rest: [37.0, 24.0].map(|side| side * zoom),
+            rest,
             lifted: [58.0, 38.33].map(|side| side * zoom),
         };
         let thumb = thumb(title.clone(), window, cx, || {
-            Thumb::new(Material::Knob, Spring::new(at(on), (0.3, 1.0)), 0.0)
+            Thumb::new(Material::Knob, Spring::new(at(on), (0.3, 1.0)), width)
         });
         let strip = window.use_keyed_state(SharedString::from(format!("{title}-color")), cx, {
             let far = if on { 0.0 } else { -STRIP };
             move |_, _| Spring::new(far, (0.68, 1.0))
         });
-        let shown = is_on(thumb.read(cx), on, zoom);
+        let wanted = thumb.read(cx).wanted();
+        let shown = wanted.map_or(on, |wanted| is_on(wanted, on, at(on), zoom));
         thumb.update(cx, |thumb, cx| {
+            // Another text size, which is no way to travel.
+            if thumb.width.target() != width {
+                thumb.width.jump(width);
+                thumb.x.jump(at(on));
+            }
             match thumb.wanted() {
                 Some(wanted) => {
                     thumb.dragged |= shown != on;
@@ -125,7 +135,7 @@ impl RenderOnce for Switch {
         let (pill, glass) = {
             let thumb = thumb.read(cx);
             (
-                thumb.pill(middle, sizes, white()),
+                thumb.pill(middle, sizes, white(), cx),
                 thumb.glass(middle, sizes, cx),
             )
         };
@@ -138,11 +148,11 @@ impl RenderOnce for Switch {
             .debug_selector(move || format!("switch-{title}"))
             .relative()
             .flex_none()
-            .w(px(WIDTH * zoom))
+            .w(px(width))
             .h(px(height))
             .rounded_full()
             .on_mouse_down(MouseButton::Left, move |event, _, cx| {
-                pressed.update(cx, |thumb, cx| thumb.press(event.position.x, cx));
+                pressed.update(cx, |thumb, cx| thumb.press(event.position.x, at(on), cx));
             })
             .on_click(move |event, window, cx| {
                 let by_key = matches!(event, ClickEvent::Keyboard(_));
@@ -153,9 +163,12 @@ impl RenderOnce for Switch {
             .child(track)
             .child(pill)
             .when_some(glass, |switch, glass| switch.child(glass))
-            .child(follow_pointer(&thumb, move |window, cx| {
-                if dropped.read(cx).dragged && shown != on {
-                    set_dropped(shown, window, cx);
+            .child(follow_pointer(&thumb, move |wanted, window, cx| {
+                let pulled = is_on(wanted, on, at(on), zoom);
+                if pulled != on {
+                    // The click that follows would turn it back.
+                    dropped.update(cx, |thumb, _| thumb.dragged = true);
+                    set_dropped(pulled, window, cx);
                 }
             }))
     }
