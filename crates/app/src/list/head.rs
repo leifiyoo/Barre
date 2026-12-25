@@ -1,7 +1,7 @@
 use barre_core::protocol::View;
 use gpui::{
     AppContext, Context, InteractiveElement, IntoElement, ParentElement, Role,
-    StatefulInteractiveElement, Styled, Window, div,
+    StatefulInteractiveElement, Styled, Window, div, px, rems,
 };
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::{Icon, Sizable, h_flex};
@@ -10,7 +10,10 @@ use super::ListPane;
 use crate::keys;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{by_keyboard, icon_button, plain_button};
+use crate::ui::{by_keyboard, floating, icon_button, quiet_button};
+
+/// Of what floats over the list.
+const HEIGHT: f32 = 40.0;
 
 /// The search field, while it stands in for the title.
 pub struct Search {
@@ -24,9 +27,18 @@ impl ListPane {
     /// The name of the view, or the search field, above the list.
     pub(super) fn head(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let look = *cx.look();
-        let bar = h_flex().h(look.size(BAR)).flex_none().px_2().gap_1();
+        let bar = h_flex()
+            .absolute()
+            .top_0()
+            .left_0()
+            .right_0()
+            .h(look.size(BAR))
+            .px_2()
+            .gap_2();
         if let Some(search) = &self.search {
-            return bar
+            let field = floating("search-bar")
+                .size_full()
+                .child(div().w(px(12.0)))
                 .child(
                     Input::new(&search.input)
                         .appearance(false)
@@ -39,7 +51,9 @@ impl ListPane {
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.end_search(window, cx);
                         })),
-                );
+                )
+                .child(div().w(px(6.0)));
+            return bar.child(div().w_full().h(look.size(HEIGHT)).child(field));
         }
         let model = self.model.read(cx);
         let title = model.title();
@@ -52,8 +66,8 @@ impl ListPane {
             .aria_label(spoken)
             .debug_selector(|| "choose-folder".into())
             .min_w_0()
-            .h(look.size(36.0))
-            .px_2p5()
+            .h(look.size(HEIGHT))
+            .px_4()
             .gap_1p5()
             .rounded_full()
             .hover(|button| button.bg(look.hover))
@@ -80,7 +94,11 @@ impl ListPane {
                 .child("Offline")
         });
         bar.justify_between()
-            .child(button.min_w_0())
+            .child(
+                div()
+                    .min_w_0()
+                    .child(floating("title-bar").max_w_full().child(button.min_w_0())),
+            )
             .child(h_flex().flex_none().children(offline).child(write_button()))
     }
 
@@ -151,9 +169,12 @@ impl ListPane {
 /// a pencil alone could also mean "edit".
 fn write_button() -> impl IntoElement + use<> {
     div().debug_selector(|| "write".into()).child(
-        plain_button("write", "New mail")
-            .icon(Icon::new(IconName::Write))
-            .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Write), cx)),
+        floating("write-glass").child(
+            quiet_button("write", "New mail")
+                .icon(Icon::new(IconName::Write))
+                .h(rems(HEIGHT / 16.0))
+                .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Write), cx)),
+        ),
     )
 }
 

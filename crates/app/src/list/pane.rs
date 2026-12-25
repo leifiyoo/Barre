@@ -18,8 +18,10 @@ use super::head::Search;
 use super::menu::row_menu;
 use super::quick::quick;
 use super::{row, short_date};
+use crate::layout::BAR;
 use crate::model::Model;
 use crate::states;
+use crate::theme::ActiveLook;
 
 pub struct ListPane {
     pub(crate) model: Entity<Model>,
@@ -183,11 +185,22 @@ impl Render for ListPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let count = self.model.read(cx).rows.len();
         let banners = states::banners(&self.model, cx);
-        let banners = (!banners.is_empty())
-            .then(|| v_flex().flex_none().px_2().pb_2().gap_1().children(banners));
+        let bar = cx.look().size(BAR);
+        // The rows go through below the bar. Banners stay where they are, and so does
+        // what comes after them.
+        let floats = banners.is_empty();
+        let banners = (!floats).then(|| {
+            v_flex()
+                .flex_none()
+                .px_2()
+                .pt(bar)
+                .pb_2()
+                .gap_1()
+                .children(banners)
+        });
         v_flex()
             .size_full()
-            .child(self.head(cx))
+            .relative()
             .children(banners)
             .child(
                 div()
@@ -199,12 +212,13 @@ impl Render for ListPane {
                     .px_2()
                     .map(|place| {
                         if count == 0 {
-                            return place.child(self.empty(cx));
+                            return place.pt(bar).child(self.empty(cx));
                         }
                         place.child(
                             uniform_list("rows", count, cx.processor(Self::rows))
                                 .track_scroll(&self.scroll)
                                 .size_full()
+                                .when(floats, |rows| rows.pt(bar))
                                 .pb(px(12.0)),
                         )
                     }),
@@ -219,5 +233,6 @@ impl Render for ListPane {
                         .child(servers)
                 }))
             })
+            .child(self.head(cx))
     }
 }

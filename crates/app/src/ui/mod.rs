@@ -2,6 +2,7 @@
 
 mod avatar;
 mod bits;
+mod floating;
 mod gradient;
 mod host;
 mod keyboard;
@@ -14,6 +15,7 @@ pub use avatar::{Faces, avatar};
 pub use bits::{
     field, icon_button, menu_icon, plain_button, primary_button, quiet_button, title, wide_button,
 };
+pub use floating::floating;
 pub use host::short_host;
 pub use keyboard::by_keyboard;
 pub use scene::{Scene, scene};

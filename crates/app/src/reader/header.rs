@@ -3,7 +3,7 @@ use barre_core::protocol::{Command, Opened};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Anchor, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
-    StatefulInteractiveElement, Styled, Window, div,
+    StatefulInteractiveElement, Styled, Window, div, px, rems,
 };
 use gpui_component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_component::{h_flex, v_flex};
@@ -16,7 +16,7 @@ use crate::layout::{BAR, Panes, panes, reader_is_wide};
 use crate::list::{long_date, now, one_line, short_date};
 use crate::model::Design;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{avatar, icon_button, menu_icon, short_host, title};
+use crate::ui::{avatar, floating, icon_button, menu_icon, short_host, title};
 
 /// The names of `people`, at most five of them.
 fn names(people: &[Address]) -> String {
@@ -58,17 +58,16 @@ impl ReaderPane {
                 .text_color(look.ink_secondary)
                 .on_click(move |_, window, cx| window.dispatch_action(action(), cx))
         };
-        h_flex()
-            .h(look.size(BAR))
-            .flex_none()
-            .px_3()
-            .gap_1()
-            .when(alone, |bar| {
-                bar.child(button("back", IconName::Back, "Back to the list", || {
-                    Box::new(keys::Close)
-                }))
-            })
-            .child(div().flex_1())
+        let room = || div().w(px(4.0));
+        let back = alone.then(|| {
+            let back = button("back", IconName::Back, "Back to the list", || {
+                Box::new(keys::Close)
+            });
+            floating("back-glass").child(back.size(rems(2.5)))
+        });
+        let actions = floating("actions")
+            .h(look.size(40.0))
+            .child(room())
             .children(self.summarize_button(cx))
             // Only a flag that is set is worth a place.
             .when(kept && flagged, |bar| {
@@ -85,6 +84,17 @@ impl ReaderPane {
                 }))
             })
             .child(self.more(opened, cx))
+            .child(room());
+        h_flex()
+            .absolute()
+            .top_0()
+            .left_0()
+            .right_0()
+            .h(look.size(BAR))
+            .px_3()
+            .children(back)
+            .child(div().flex_1())
+            .child(actions)
     }
 
     fn more(&self, opened: &Opened, cx: &mut Context<Self>) -> impl IntoElement + use<> {

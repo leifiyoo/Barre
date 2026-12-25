@@ -11,7 +11,7 @@ use crate::composer::{answer_to, same};
 use crate::keys;
 use crate::list::one_line;
 use crate::theme::ActiveLook;
-use crate::ui::by_keyboard;
+use crate::ui::{by_keyboard, floating};
 
 /// Who gets the answer, and how many others. `people` are the recipients the
 /// answer will really have.
@@ -72,25 +72,28 @@ impl ReaderPane {
             .px_5()
             .gap_1()
             .rounded_full()
-            .bg(look.frame)
             .text_size(look.text_body())
-            .text_color(look.ink_secondary)
+            .text_color(look.ink)
             .cursor_text()
-            .hover(|line| line.bg(look.hover))
             .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Reply), cx))
             .child(div().min_w_0().truncate().child(label))
             // Stays in sight when the name is long.
             .children(more.map(|more| div().flex_none().child(more)));
         Some(
-            h_flex().w_full().flex_none().justify_center().child(
-                div()
-                    .w_full()
-                    .max_w(look.size(width))
-                    .px_6()
-                    .pt_2()
-                    .pb_4()
-                    .child(by_keyboard(line, &look)),
-            ),
+            h_flex()
+                .absolute()
+                .bottom_0()
+                .left_0()
+                .right_0()
+                .justify_center()
+                .child(
+                    div()
+                        .w_full()
+                        .max_w(look.size(width))
+                        .px_6()
+                        .pb_4()
+                        .child(floating("reply-glass").child(by_keyboard(line, &look))),
+                ),
         )
     }
 }

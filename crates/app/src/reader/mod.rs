@@ -28,12 +28,13 @@ use barre_core::protocol::{Flag, MessageId, PageSize};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, Role,
-    ScrollHandle, StatefulInteractiveElement, Styled, Subscription, Task, Window, div,
+    ScrollHandle, StatefulInteractiveElement, Styled, Subscription, Task, Window, div, px,
 };
 use gpui_component::menu::ContextMenuExt;
 use gpui_component::scroll::ScrollableElement;
 use gpui_component::{h_flex, v_flex};
 
+use crate::layout::BAR;
 use crate::model::Model;
 use crate::motion;
 use crate::theme::ActiveLook;
@@ -158,8 +159,12 @@ impl Render for ReaderPane {
             .w_full()
             .max_w(cx.look().size(width))
             .px_6()
-            .pt_2()
-            .pb_8()
+            // The bar and the line for an answer float over it.
+            .pt(cx.look().size(BAR) + px(8.0))
+            .pb(cx.look().size(match self.answering {
+                true => 32.0,
+                false => 96.0,
+            }))
             .gap_5()
             .child(self.subject(&opened, cx))
             .children(self.older(cx))
@@ -174,8 +179,8 @@ impl Render for ReaderPane {
             .children(self.newer(cx));
         v_flex()
             .size_full()
+            .relative()
             .child(self.room(cx))
-            .child(self.toolbar(&opened, window, cx))
             .child(
                 div()
                     .flex_1()
@@ -197,6 +202,7 @@ impl Render for ReaderPane {
                     .vertical_scrollbar(&self.scroll),
             )
             .children(self.reply_line(&opened, width, cx))
+            .child(self.toolbar(&opened, window, cx))
             .into_any_element()
     }
 }
