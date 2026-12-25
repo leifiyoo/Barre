@@ -41,6 +41,8 @@ pub struct Settings {
     pub lock_after: LockAfter,
     pub hide_from_capture: bool,
     pub pinned_certificates: Vec<PinnedCertificate>,
+    /// Texts for frequent answers, sorted by name.
+    pub snippets: Vec<Snippet>,
     /// The AI that is connected. It is stored apart, with what opens it.
     #[serde(skip)]
     pub ai: Option<Ai>,
@@ -72,10 +74,19 @@ impl Default for Settings {
             lock_after: LockAfter::default(),
             hide_from_capture: false,
             pinned_certificates: Vec::new(),
+            snippets: Vec::new(),
             ai: None,
             check_updates: None,
         }
     }
+}
+
+/// A text that the user puts into a mail by typing `;` and its name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Snippet {
+    /// One word, or it could not be typed.
+    pub name: String,
+    pub text: String,
 }
 
 /// What the window may know about the AI.
