@@ -16,6 +16,8 @@ pub(super) const VERSIONS: &[&str] = &[
     FOLLOWUP,
     LOGO,
     REPROVE,
+    // Apple's relay and web.de count since then.
+    REPROVE,
 ];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are

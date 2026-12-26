@@ -143,6 +143,8 @@ mod tests {
 
     use super::*;
     use crate::store::DbKey;
+    use crate::store::migrate::migrate;
+    use crate::store::schema::VERSIONS;
 
     #[test]
     fn the_proof_counts_only_for_the_address_that_is_shown() {
@@ -188,6 +190,25 @@ mod tests {
         };
         assert!(proven(Some(&signed(Verdict::Unknown))));
         assert!(!proven(Some(&signed(Verdict::Fail))));
+    }
+
+    /// What counts as proof grew, so mail without one is looked at once more.
+    #[test]
+    fn mail_without_proof_is_checked_again_after_an_update() {
+        let mut db = Connection::open_in_memory().unwrap();
+        migrate(&mut db, &VERSIONS[..15]).unwrap();
+        db.execute_batch(
+            "INSERT INTO account(id, address, name, sender_name, signature, aliases,
+                keep_offline, notify, servers) VALUES (1, '', '', '', '', '', '', 1, '');
+            INSERT INTO message(id, account, key, thread, from_name, from_address, subject,
+                date, size, proven) VALUES (1, 1, x'00', 1, '', '', '', 0, 0, 0),
+                (2, 1, x'01', 2, '', '', '', 0, 0, 1);",
+        )
+        .unwrap();
+        migrate(&mut db, VERSIONS).unwrap();
+        let sql = "SELECT group_concat(coalesce(proven, '-')) FROM message";
+        let proven: String = db.query_row(sql, [], |row| row.get(0)).unwrap();
+        assert_eq!(proven, "-,1");
     }
 
     #[test]
