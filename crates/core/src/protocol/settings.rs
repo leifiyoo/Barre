@@ -61,8 +61,6 @@ pub struct Settings {
     pub check_updates: Option<bool>,
     /// The opening animation was shown.
     pub welcomed: bool,
-    /// The short tour was shown.
-    pub toured: bool,
     /// The app that the user registered at Microsoft, or empty. It is not a
     /// secret.
     pub microsoft_client_id: String,
@@ -101,7 +99,6 @@ impl Default for Settings {
             ai: None,
             check_updates: None,
             welcomed: false,
-            toured: false,
             microsoft_client_id: String::new(),
         }
     }

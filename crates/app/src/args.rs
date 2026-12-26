@@ -24,12 +24,10 @@ pub enum Screen {
     Ai,
     /// The opening animation.
     Welcome,
-    /// The short tour.
-    Tour,
 }
 
 impl Screen {
-    const ALL: [(&str, Self); 12] = [
+    const ALL: [(&str, Self); 11] = [
         ("mail", Self::Mail),
         ("message", Self::Message),
         ("newsletter", Self::Newsletter),
@@ -41,7 +39,6 @@ impl Screen {
         ("search", Self::Search),
         ("ai", Self::Ai),
         ("welcome", Self::Welcome),
-        ("tour", Self::Tour),
     ];
 }
 
