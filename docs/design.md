@@ -247,14 +247,14 @@ Nothing on this page explains what the AI does. The buttons at a mail do.
 A new user sees the opening once, over the whole screen. "Opening animation" under
 "About" in the settings plays it again, and so does the command search.
 
-1. The screen gets 65 % darker. What lies there stays visible. A dark card covers the
-   window of Barre.
-2. The piano strikes five times. Each stroke shoots up a bar, higher for a higher note,
-   and makes the others tremble. The bars are openings onto the colors behind the card.
-   There are no words yet. Then the bars draw together to thin slits.
-3. The strings open, and the bars spread until they are one picture. "Your mail." and
-   "Nobody else's." rise word by word. Then come "Barre" at the top left and
-   "Get started".
+1. There is only the desktop, as it is. Barre's own window is invisible so far. Softly the
+   whole screen gets 65 % darker.
+2. The piano strikes five times. Each stroke shoots up a bar over the dark desktop, higher
+   for a higher note, and makes the others tremble. The bars are openings onto colors.
+   There are no words and no card yet. Then the bars draw together to thin slits.
+3. The strings open, and the bars spread until they are one card, where the window of Barre
+   will be. "Your mail." and "Nobody else's." rise word by word. Then come "Barre" at the
+   top left and "Get started".
 4. Colors and music go on until "Get started", `Enter` or `Esc`. The card then turns into
    the window of Barre, with the sign-in in it.
 
@@ -267,6 +267,7 @@ A new user sees the opening once, over the whole screen. "Opening animation" und
   open with the colors, then a round of eight chords, 22 seconds, that repeats without a
   gap. Picture and music share the times in `crates/sound/src/score.rs`. It fades when
   the card goes, below one last chord.
+- Only Windows can make a window invisible. Elsewhere a dark card hides it from the start.
 - With reduced motion the finished card is there right away and stands still, with one
   calm chord.
 
