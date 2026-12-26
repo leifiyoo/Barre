@@ -185,6 +185,11 @@ fn start(
     // Invented mail leaves nothing on the computer.
     let remembered = places::window().filter(|_| !args.demo);
     let saved = remembered.as_deref().and_then(window_place::read);
+    // A new user sees the opening before the window.
+    let new = match args.demo {
+        true => args.screen == args::Screen::Welcome,
+        false => shown && saved.is_none(),
+    };
     let mut displays = cx.displays();
     // The first one is where a window goes that has no place any more.
     let primary = cx.primary_display().map(|display| display.id());
@@ -223,6 +228,9 @@ fn start(
             let mut shell = Shell::new(engine, args, asks, theme::system_text_scale(), window, cx);
             if let Some(file) = remembered {
                 shell.remember_place(file, window, cx);
+            }
+            if new {
+                shell.draw_curtain(window, cx);
             }
             shell
         });

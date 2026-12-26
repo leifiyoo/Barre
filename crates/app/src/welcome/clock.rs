@@ -41,6 +41,13 @@ pub fn card(home: Bounds<Pixels>, screen: Size<Pixels>) -> Bounds<Pixels> {
     card.intersect(&Bounds::new(Point::default(), screen))
 }
 
+/// Where the bars are struck: nearly the whole screen.
+pub fn stage(screen: Size<Pixels>) -> Bounds<Pixels> {
+    let stage = size(screen.width * 0.86, screen.height * 0.84);
+    let rest = size(screen.width - stage.width, screen.height - stage.height);
+    Bounds::new(point(rest.width / 2.0, rest.height / 2.0), stage)
+}
+
 /// On the way from one place to the other.
 pub fn between(from: Bounds<Pixels>, to: Bounds<Pixels>, part: f32) -> Bounds<Pixels> {
     let mix = |from: Pixels, to: Pixels| from + (to - from) * part;

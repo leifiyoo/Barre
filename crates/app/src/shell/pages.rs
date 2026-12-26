@@ -129,6 +129,9 @@ impl Shell {
     pub(super) fn accounts_changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let model = self.model.read(cx);
         let none = model.greeted && model.accounts.is_empty();
+        if model.greeted && !none {
+            self.raise_curtain(window);
+        }
         match &self.page {
             Page::Setup(setup, _) => {
                 let setup = setup.clone();
@@ -137,6 +140,7 @@ impl Shell {
             _ if none => {
                 self.open_setup(window, cx);
                 self.first_start(window, cx);
+                self.raise_curtain(window);
             }
             // It could be opened now.
             Page::Broken { .. } => self.show_mail(window, cx),

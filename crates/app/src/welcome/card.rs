@@ -7,7 +7,7 @@ use gpui::{
     Styled, StyledImage, Window, div, img, px, rgb,
 };
 
-use super::bars::{OPENED, bars};
+use super::bars::{COUNT, OPENED, bars};
 use super::clock::{BUTTON, OPEN, TURN, ease};
 use super::field::{NIGHT, Ramp, field, grain};
 use crate::theme::fonts;
@@ -35,6 +35,10 @@ pub struct Pictures {
 /// Where the card is and what time it is on it.
 pub struct Moment {
     pub card: Bounds<Pixels>,
+    /// Where the colors are. Larger than the card, until the bars draw together.
+    pub stage: Bounds<Pixels>,
+    /// The card is dark and there from the start, to hide the window of Barre.
+    pub ground: bool,
     pub round: Pixels,
     pub time: f32,
     pub lean: f32,
@@ -96,65 +100,89 @@ impl Pictures {
         window: &mut Window,
     ) -> impl IntoElement + use<Button> {
         let (wide, high) = (now.card.size.width.as_f32(), now.card.size.height.as_f32());
-        let field = field(now.time, wide / high.max(1.0), now.lean);
+        let stage = now.stage;
+        let shape = stage.size.width.as_f32() / stage.size.height.as_f32().max(1.0);
+        let field = field(now.time, shape, now.lean);
         let ramp = &self.ramp;
         let colors = self
             .colors
             .draw((200, 125), |x, y| (ramp.at(field(x, y)), 1.0), window);
-        let open =
-            (now.time >= OPENED).then(|| filled(colors.clone()).size_full().rounded(now.round));
         let scale = window.scale_factor();
         // Made once. While the card goes, the grain may stretch.
         let made = || grain((wide * scale) as u32, (high * scale) as u32);
         let grain = self.grain.get_or_insert_with(made).clone();
-        div()
-            .absolute()
-            .left(now.card.left())
-            .top(now.card.top())
-            .w(now.card.size.width)
-            .h(now.card.size.height)
-            .rounded(now.round)
-            .overflow_hidden()
-            // The outermost pixels of the colors fade out.
-            .bg(rgb(NIGHT))
-            .children(open)
-            .children((now.time < OPENED).then(|| slits(now, &colors)))
-            .child(filled(grain).size_full().rounded(now.round))
-            .child(words(now))
-            .child(button)
+        let opened = now.time >= OPENED;
+        let slits = (!opened).then(|| slits(now, &colors, &grain));
+        // The outermost pixels of the colors fade out.
+        let ground = (opened || now.ground).then(|| layer().bg(rgb(NIGHT)).rounded(now.round));
+        let picture = opened.then(|| {
+            layer()
+                .child(filled(colors).size_full().rounded(now.round))
+                .child(filled(grain).size_full().rounded(now.round))
+        });
+        let card = || {
+            div()
+                .absolute()
+                .left(now.card.left())
+                .top(now.card.top())
+                .w(now.card.size.width)
+                .h(now.card.size.height)
+        };
+        layer()
+            .child(card().children(ground).children(picture))
+            .children(slits)
+            .child(card().overflow_hidden().child(words(now)).child(button))
     }
 }
 
+fn layer() -> gpui::Div {
+    div().absolute().size_full()
+}
+
 /// The bars. Each shows its part of the one picture behind them all.
-fn slits(now: &Moment, colors: &Arc<RenderImage>) -> impl IntoElement + use<> {
-    let (wide, high) = (now.card.size.width.as_f32(), now.card.size.height.as_f32());
-    let bars = bars(now.time).map(|bar| {
-        let (left, top) = (bar.left * wide, bar.top * high);
+fn slits(
+    now: &Moment,
+    colors: &Arc<RenderImage>,
+    grain: &Arc<RenderImage>,
+) -> impl IntoElement + use<> {
+    let (stage, card, round) = (now.stage, now.card.size, now.round);
+    let bars = bars(now.time).zip(0_u8..).map(|(bar, at)| {
+        let (left, top) = (stage.size.width * bar.left, stage.size.height * bar.top);
+        // A little over the next one, or a line stays where they meet.
+        let wide = stage.size.width * bar.width + px(0.5);
+        let high = stage.size.height * bar.height;
+        // The grain moves with its bar and ends where it lies in the card. A bar that is
+        // higher than the card gets it from above and below too.
+        let column = (f32::from(at) + 0.5) / COUNT;
+        let above = (high - card.height) / 2.0;
+        let around = if above > px(0.0) { 1_i8 } else { 0 };
+        let grains = (-around..=around).map(|step| {
+            filled(grain.clone())
+                .left(wide / 2.0 - card.width * column)
+                .top(above + card.height * f32::from(step))
+                .w(card.width)
+                .h(card.height)
+                .rounded(round)
+        });
         div()
             .absolute()
-            .left(px(left))
-            .top(px(top))
-            // A little over the next one, or a line stays where they meet.
-            .w(px(bar.width * wide + 0.5))
-            .h(px(bar.height * high))
+            .left(stage.left() + left)
+            .top(stage.top() + top)
+            .w(wide)
+            .h(high)
             .overflow_hidden()
             .child(
                 filled(colors.clone())
-                    .left(px(-left))
-                    .top(px(-top))
-                    .w(px(wide))
-                    .h(px(high))
-                    .rounded(now.round),
+                    .left(-left)
+                    .top(-top)
+                    .w(stage.size.width)
+                    .h(stage.size.height)
+                    .rounded(round),
             )
-            .child(
-                div()
-                    .absolute()
-                    .size_full()
-                    .bg(rgb(PAPER))
-                    .opacity(bar.flash * 0.85),
-            )
+            .children(grains)
+            .child(layer().bg(rgb(PAPER)).opacity(bar.flash * 0.85))
     });
-    div().absolute().size_full().children(bars)
+    layer().children(bars)
 }
 
 fn words(now: &Moment) -> impl IntoElement + use<> {

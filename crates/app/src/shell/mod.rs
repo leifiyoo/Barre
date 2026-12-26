@@ -58,6 +58,7 @@ use crate::ui::Faces;
 use crate::ui::pointer_menu;
 pub(crate) use actions::{MANY, ask_delete};
 use background::Background;
+pub(crate) use background::handle as window_handle;
 use compose::Writing;
 pub use notices::APP_ID;
 use notices::Notices;
@@ -74,8 +75,10 @@ pub struct Shell {
     /// Covers everything while the app is locked.
     lock: Option<Entity<LockScreen>>,
     writing: Option<Writing>,
-    /// Opens the window of the opening animation.
+    /// Opens the window of the opening animation, or waits for its turn.
     opening: Option<Task<()>>,
+    /// The window is invisible, because the opening may come first.
+    curtain: bool,
     /// False for invented mail and in tests, which show no opening by themselves.
     welcomes: bool,
     /// Where the divider is while it is dragged.
@@ -152,6 +155,7 @@ impl Shell {
             lock: None,
             writing: None,
             opening: None,
+            curtain: false,
             welcomes: real && !args.background,
             list_drag: None,
             answer_later: None,
