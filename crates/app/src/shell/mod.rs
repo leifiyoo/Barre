@@ -251,7 +251,7 @@ impl Shell {
         let part = motion::surface("mail-comes-in", self.reading(cx), window, cx);
         let shown = self.read_or_written(window, cx);
         let side = sidebar_width(window, cx);
-        let all = window.viewport_size().width;
+        let all = crate::frame::width(window);
         let (list, reader) = match alone {
             true => (all - side - px(GAP), all),
             false => {

@@ -10,6 +10,7 @@ mod command;
 mod composer;
 mod demo;
 mod drag;
+mod frame;
 mod keys;
 mod layout;
 mod list;
@@ -108,18 +109,25 @@ fn main() -> ExitCode {
     let failed_to_start = failed.clone();
     let running = Arc::new(OnceLock::new());
     let started = running.clone();
-    gpui_platform::application()
-        .with_assets(Assets)
-        .run(move |cx| {
-            start(
-                args,
-                strict == [true; 2],
-                asks,
-                failed_to_start,
-                &started,
-                cx,
-            )
-        });
+    let application = gpui_platform::application().with_assets(Assets);
+    // macOS hands mail links over this way, not as arguments.
+    let links = asked.clone();
+    application.on_open_urls(move |urls| {
+        for url in urls {
+            // Fails only when the window is gone.
+            let _ = links.try_send(Ask::read(&url));
+        }
+    });
+    application.run(move |cx| {
+        start(
+            args,
+            strict == [true; 2],
+            asks,
+            failed_to_start,
+            &started,
+            cx,
+        )
+    });
     // The last draft was handed over while the window closed.
     if let Some(engine) = running.get() {
         engine.finish();
@@ -217,7 +225,8 @@ fn start(
             }
             shell
         });
-        cx.new(|cx| Root::new(shell, window, cx))
+        let framed = frame::Frame::around(shell, cx);
+        cx.new(|cx| Root::new(framed, window, cx))
     });
     cx.spawn(async move |cx| {
         if let Err(error) = window.await {
@@ -238,6 +247,16 @@ fn engine(args: &Args, strict: bool) -> io::Result<Arc<dyn Engine>> {
     }
     let missing = || io::Error::other("The system does not name a folder for its data.");
     let places = places::places().ok_or_else(missing)?;
+    // Other users of this computer have no business here.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+        std::fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(&places.data)?;
+        std::fs::set_permissions(&places.data, std::fs::Permissions::from_mode(0o700))?;
+    }
     // Mail works without a log.
     if let Some(folder) = places::log() {
         let _ = log::start(&folder);

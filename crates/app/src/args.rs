@@ -89,7 +89,11 @@ pub fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String
             // Windows puts in what a web page wrote, so nothing after it is read
             // as an option.
             "--open" => {
-                parsed.open = Some(args.next().ok_or("--open needs a link or a file.")?);
+                parsed.open = match args.next() {
+                    // The menu of Linux starts Barre with nothing behind it.
+                    None if !cfg!(windows) => return Ok(parsed),
+                    given => Some(given.ok_or("--open needs a link or a file.")?),
+                };
                 return match args.next() {
                     Some(_) => Err("--open takes one link or file.".into()),
                     None => Ok(parsed),

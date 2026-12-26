@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Barre
+GenericName=Mail
+Comment=Mail that stays on your computer
+Exec=barre --open %u
+Icon=barre
+Terminal=false
+Categories=Network;Email;
+MimeType=x-scheme-handler/mailto;message/rfc822;
+StartupWMClass=barre
