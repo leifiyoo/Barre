@@ -2,8 +2,8 @@
 
 use std::f32::consts::TAU;
 
-use crate::RATE;
 use crate::voices::{Felt, Line, LowPass, Noise, Section, note};
+use crate::{Piece, RATE};
 
 /// Longest tail of a piano note, in seconds.
 const RING: f32 = 5.0;
@@ -143,19 +143,55 @@ impl Stage {
         }
     }
 
-    /// Puts it into a hall, keeps it from clipping and ends it softly.
-    pub fn finish(self) -> Vec<f32> {
+    /// Both at once, into this one.
+    pub fn join(&mut self, other: &Self) {
+        let sides = [
+            (&mut self.left, &other.left),
+            (&mut self.right, &other.right),
+        ];
+        for (to, from) in sides {
+            to.iter_mut().zip(from).for_each(|(to, from)| *to += from);
+        }
+    }
+
+    /// Puts it into a hall and keeps it from clipping. It ends softly, or goes on at
+    /// `again`, in seconds, for ever.
+    pub fn finish(self, again: Option<f32>) -> Piece {
         let length = self.left.len();
         let mut hall = Hall::new();
         let tail = RATE as f32 * 0.9;
-        let mut all = Vec::with_capacity(length * 2);
+        let mut samples = Vec::with_capacity(length * 2);
         for (at, (left, right)) in self.left.iter().zip(&self.right).enumerate() {
             let (far_left, far_right) = hall.next(*left, *right);
-            let fade = ((length - at) as f32 / tail).min(1.0);
-            all.push(((left + far_left) * LOUD).tanh() * fade * 0.85);
-            all.push(((right + far_right) * LOUD).tanh() * fade * 0.85);
+            let fade = match again {
+                Some(_) => 1.0,
+                None => ((length - at) as f32 / tail).min(1.0),
+            };
+            samples.push(((left + far_left) * LOUD).tanh() * fade * 0.85);
+            samples.push(((right + far_right) * LOUD).tanh() * fade * 0.85);
         }
-        all
+        let again = again.map(|time| (time * RATE as f32) as usize);
+        if let Some(again) = again {
+            seam(&mut samples, again * 2);
+        }
+        Piece { samples, again }
+    }
+}
+
+/// Blends the end into what comes before `again`, so that the jump back is not heard.
+fn seam(samples: &mut [f32], again: usize) {
+    let long = (RATE as usize).min(again);
+    let before = samples
+        .get(again - long..again)
+        .unwrap_or_default()
+        .to_vec();
+    let end = samples.len().saturating_sub(long);
+    let count = before.len().max(1) as f32;
+    let places = samples.iter_mut().skip(end).zip(before).enumerate();
+    for (at, (sample, before)) in places {
+        let part = at as f32 / count;
+        // Strings that are not in step need more than half of each in the middle.
+        *sample = *sample * (1.0 - part).powf(0.7) + before * part.powf(0.7);
     }
 }
 
