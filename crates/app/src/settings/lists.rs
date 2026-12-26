@@ -233,8 +233,8 @@ pub fn licenses(cx: &App) -> AnyElement {
                     include_str!("../../assets/fonts/LICENSE-FUNNEL.txt"),
                 ),
                 (
-                    "Dela Gothic One",
-                    include_str!("../../assets/fonts/LICENSE-DELA.txt"),
+                    "Special Gothic",
+                    include_str!("../../assets/fonts/LICENSE-SPECIAL-GOTHIC.txt"),
                 ),
                 ("Pond", include_str!("../../assets/icons/LICENSE-POND.txt")),
                 (

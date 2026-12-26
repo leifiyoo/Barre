@@ -1,12 +1,10 @@
-//! What a new user sees first: a string of light in the dark that becomes the
-//! horizon, and a morning with the name of Barre in it.
+//! What a new user sees first: large words on colors that flow, with music, until
+//! the user goes on.
 
 mod card;
 mod clock;
+mod field;
 mod intro;
-mod land;
-mod sky;
-mod string;
 
 #[cfg(test)]
 pub(crate) use intro::GOING;

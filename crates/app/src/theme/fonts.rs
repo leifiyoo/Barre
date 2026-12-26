@@ -7,9 +7,9 @@ pub const FAMILY: &str = "Inter";
 /// The cut of Inter for large text: narrower, with finer details.
 pub const DISPLAY: &str = "Inter Display";
 
-/// The name of Barre in the opening. The file is cut down to Latin letters.
-pub const NAME: &str = "Dela Gothic One";
-/// Everything else in the opening.
+/// The large words of the opening. The file is cut down to Latin letters.
+pub const LOUD: &str = "Special Gothic Expanded One";
+/// The small ones.
 pub const OPENING: &str = "Funnel Display";
 
 /// One file per weight. GPUI 0.3 does not find the variable font on Windows:
@@ -21,7 +21,7 @@ const FILES: [&[u8]; 8] = [
     include_bytes!("../../assets/fonts/InterDisplay-SemiBold.ttf"),
     include_bytes!("../../assets/fonts/Inter-Italic.ttf"),
     include_bytes!("../../assets/fonts/Inter-SemiBoldItalic.ttf"),
-    include_bytes!("../../assets/fonts/DelaGothicOne-Latin.ttf"),
+    include_bytes!("../../assets/fonts/SpecialGothicExpandedOne-Latin.ttf"),
     include_bytes!("../../assets/fonts/FunnelDisplay-Medium.ttf"),
 ];
 
