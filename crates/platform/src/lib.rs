@@ -31,5 +31,7 @@ pub mod session;
 pub mod spelling;
 #[cfg_attr(unix, path = "unix/tray.rs")]
 pub mod tray;
+#[cfg(any(windows, target_os = "macos", test))]
+mod utf16;
 #[cfg_attr(unix, path = "unix/window.rs")]
 pub mod window;

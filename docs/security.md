@@ -229,6 +229,8 @@ so. Barre sends it a mail only after that.
 - Printing loads nothing. It uses the pictures that are on screen.
 - Windows gets finished pictures, never HTML. What the printer or "Microsoft Print to
   PDF" keeps is not encrypted by Barre.
+- Linux and macOS get a PDF of those pictures in the Downloads folder. It is not
+  encrypted and stays until you delete it.
 
 ### Writing mail
 

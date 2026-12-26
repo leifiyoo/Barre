@@ -43,6 +43,7 @@ impl Background {
         // Without the icon nobody could reach a hidden window.
         if background.away {
             background.show_icon(true);
+            background.away = cfg!(windows) || background.tray.is_some();
         }
         (background, choices)
     }
@@ -65,6 +66,19 @@ impl Background {
     /// Takes the icon away.
     pub fn end(&mut self) {
         self.tray = None;
+    }
+}
+
+/// Takes the window from the screen. The icon brings it back.
+pub(super) fn put_away(window: &mut Window, cx: &mut gpui::App) {
+    if let Some(handle) = handle(window) {
+        hide_window(handle);
+    } else if cfg!(target_os = "macos") {
+        cx.hide();
+    } else {
+        // Linux cannot hide a window. A minimized one stays in the dock, so it
+        // is never lost.
+        window.minimize_window();
     }
 }
 
@@ -138,7 +152,7 @@ impl Shell {
                 false => autostart::disable(),
             };
             if done.is_err() {
-                barre_core::log::note("Windows did not take the choice about starting Barre");
+                barre_core::log::note("The system did not take the choice about starting Barre");
             }
         })
         .detach();
@@ -147,13 +161,13 @@ impl Shell {
     /// The close button. True if the window may close.
     pub(crate) fn closing(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let stays = self.background.tray.is_some() && self.model.read(cx).settings.keep_running;
-        let Some(handle) = handle(window).filter(|_| stays) else {
+        if !stays || (cfg!(windows) && handle(window).is_none()) {
             if self.asks_before_quitting(window, cx) {
                 return false;
             }
             self.leave(cx);
             return true;
-        };
+        }
         self.keep_writing(cx);
         // Only once ever. A locked Barre cannot remember that it said it.
         let tell = self.lock.is_none() && !self.model.read(cx).settings.told_still_running;
@@ -165,7 +179,7 @@ impl Shell {
         // Closing used to end Barre, so it must not leave the mail open to others.
         self.lock_when(|settings| settings.app_lock, window, cx);
         self.background.away = true;
-        hide_window(handle);
+        put_away(window, cx);
         // After the lock, which takes all notifications back.
         if tell {
             self.notices.still_running(self.lock.is_some());
@@ -178,6 +192,8 @@ impl Shell {
             if let Some(handle) = handle(window) {
                 show_window(handle);
             }
+            // Unhides on macOS. Elsewhere the window is only minimized.
+            cx.activate(true);
             let keep = self.model.read(cx).settings.keep_running;
             self.background.show_icon(keep);
         }

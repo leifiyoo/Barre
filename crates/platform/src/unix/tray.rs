@@ -1,20 +1,14 @@
-//! There is no icon in the panel or the menu bar yet. Closing the window ends
-//! Barre.
+//! The icon that stays when the window is closed: in the panel on Linux, and
+//! the Dock on macOS, which is there anyway.
+
+#[cfg_attr(target_os = "macos", path = "tray/mac.rs")]
+#[cfg_attr(not(target_os = "macos"), path = "tray/linux.rs")]
+mod icon;
+
+pub use icon::Tray;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrayEvent {
     Open,
     Quit,
-}
-
-/// Cannot be made.
-pub struct Tray;
-
-impl Tray {
-    /// Always `None`.
-    pub fn new(_name: &str, _chosen: impl Fn(TrayEvent) + Send + 'static) -> Option<Self> {
-        None
-    }
-
-    pub fn set_unread(&self, _unread: bool) {}
 }

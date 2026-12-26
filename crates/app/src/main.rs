@@ -179,8 +179,9 @@ fn start(
     .detach();
 
     // Invented mail has no icon by the clock to bring the window back.
-    // Without the icon, which only Windows has so far, a hidden window is lost.
-    let shown = args.demo || !args.background || !cfg!(windows);
+    let quiet = args.background && !args.demo;
+    // Only Windows can open a window that is not shown.
+    let shown = !quiet || !cfg!(windows);
     // Invented mail leaves nothing on the computer.
     let remembered = places::window().filter(|_| !args.demo);
     let saved = remembered.as_deref().and_then(window_place::read);
@@ -200,7 +201,7 @@ fn start(
         // The desktop file has the same name, so that Linux shows its icon.
         app_id: Some("barre".into()),
         show: shown,
-        focus: shown,
+        focus: !quiet,
         window_bounds: Some(bounds),
         display_id: screen
             .and_then(|at| displays.get(at))
@@ -215,7 +216,7 @@ fn start(
     let window = cx.open_window(options, move |window, cx| {
         // Windows only places the window. It may stay minimized or behind others,
         // if the start took long or whoever started Barre asked for that.
-        if shown {
+        if !quiet {
             window.activate_window();
         }
         let shell = cx.new(|cx| {
@@ -236,7 +237,9 @@ fn start(
         }
     })
     .detach();
-    cx.activate(true);
+    if !quiet || cfg!(windows) {
+        cx.activate(true);
+    }
 }
 
 fn engine(args: &Args, strict: bool) -> io::Result<Arc<dyn Engine>> {

@@ -10,8 +10,10 @@ passwords, no usage data.
 - A notification of new mail shows the sender, the subject and how the mail starts.
   Windows may show it on its lock screen. You can turn this off under Notifications.
   Barre takes notifications back when it locks or ends.
-- Spelling is checked by Windows on your computer. A word that you add with
-  "Learn Spelling" goes into the dictionary of Windows, which is not encrypted.
+- Spelling is checked on your computer: by Windows, by macOS, or on Linux by Barre
+  with the word lists that are installed. A word that you add with "Learn
+  Spelling" goes into the dictionary of the system, on Linux into a file of Barre.
+  Neither is encrypted.
 - Images in a mail lie on the sender's server. Loading them shows the sender your
   IP address and that you opened the mail, and from a newsletter also how large
   your window is. Barre asks first, unless you trust the sender or chose to always

@@ -204,18 +204,25 @@ impl Render for Preview {
         if all > SHOWN {
             count.push_str(&format!(", the first {SHOWN} are shown"));
         }
-        let print = primary_button("print-now", "Print…")
-            .debug_selector(|| "print-now".into())
-            .disabled(chosen == 0)
-            .on_click(cx.listener(|this, _, window, cx| {
-                let (pictures, name) = (this.drawn.pictures.clone(), this.name.clone());
-                let left_out = this.left_out.clone();
-                window.close_dialog(cx);
-                // Fails only when the window is gone.
-                let _ = this.reader.update(cx, |reader, cx| {
-                    reader.send_to_printer(name, pictures, left_out, window, cx);
-                });
-            }));
+        let print = primary_button(
+            "print-now",
+            if cfg!(windows) {
+                "Print…"
+            } else {
+                "Save PDF"
+            },
+        )
+        .debug_selector(|| "print-now".into())
+        .disabled(chosen == 0)
+        .on_click(cx.listener(|this, _, window, cx| {
+            let (pictures, name) = (this.drawn.pictures.clone(), this.name.clone());
+            let left_out = this.left_out.clone();
+            window.close_dialog(cx);
+            // Fails only when the window is gone.
+            let _ = this.reader.update(cx, |reader, cx| {
+                reader.send_to_printer(name, pictures, left_out, window, cx);
+            });
+        }));
         let cancel =
             quiet_button("print-not", "Cancel").on_click(|_, window, cx| window.close_dialog(cx));
         v_flex()
