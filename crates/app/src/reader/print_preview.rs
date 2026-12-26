@@ -111,7 +111,8 @@ impl Preview {
         cx.notify();
     }
 
-    /// A sheet with its number. A click leaves it out or takes it again.
+    /// A sheet under its number. A click leaves it out or takes it again. The
+    /// number is on top, a sheet can be taller than what the window shows.
     fn page(&self, page: usize, strips: &[Strip], wide: Pixels, cx: &Context<Self>) -> AnyElement {
         let look = *cx.look();
         let sheet = self.sheet(strips, wide);
@@ -141,14 +142,15 @@ impl Preview {
             // The ring of the focus would fill an element without a ground.
             .bg(look.raised())
             .rounded(px(4.0))
-            .child(div().when(!printed, |one| one.opacity(0.35)).child(sheet))
             .child(
                 h_flex()
+                    .debug_selector(move || format!("page-number-{number}"))
                     .gap_2()
                     .text_size(look.text())
                     .child(mark)
                     .child(format!("Page {number}")),
-            );
+            )
+            .child(div().when(!printed, |one| one.opacity(0.35)).child(sheet));
         by_keyboard(choice, &look)
             .role(Role::CheckBox)
             .aria_label(format!("Print page {number}"))
@@ -307,6 +309,10 @@ mod tests {
         cx.run_until_parked();
         let there = |cx: &mut VisualTestContext| cx.debug_bounds("page-1").is_some();
         assert!(there(cx));
+        // The sheet is as tall as the window, so its choice has to be on top.
+        let number = cx.debug_bounds("page-number-1").unwrap();
+        let page = cx.debug_bounds("page-1").unwrap();
+        assert!(number.bottom() < page.center().y);
         click("page-1", cx);
         click("page-1", cx);
         click("print-now", cx);
