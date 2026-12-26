@@ -945,6 +945,7 @@ dependencies = [
  "core-foundation",
  "landlock",
  "libc",
+ "miniz_oxide 0.8.9",
  "rustix",
  "seccompiler",
  "thiserror 2.0.23",

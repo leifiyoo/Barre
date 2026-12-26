@@ -154,10 +154,12 @@ impl ReaderPane {
             return;
         }
         let handle = HasWindowHandle::window_handle(window).map(|handle| handle.as_raw());
-        let Ok(RawWindowHandle::Win32(handle)) = handle else {
-            return;
+        let owner = match handle {
+            Ok(RawWindowHandle::Win32(handle)) => handle.hwnd.get(),
+            // Only the dialog of Windows belongs to a window.
+            _ if !cfg!(windows) => 0,
+            _ => return,
         };
-        let owner = handle.hwnd.get();
         let (done, printed) = async_channel::bounded(1);
         // The dialog runs a loop of its own, which needs its own thread.
         let thread = std::thread::Builder::new().name("print".into());
