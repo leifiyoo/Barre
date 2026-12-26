@@ -1,10 +1,11 @@
 # Builds the installer and the signed list that a release consists of, in dist\.
 #
 # From the environment, all optional:
-#   BARRE_UPDATE_ADDRESS, BARRE_UPDATE_KEY   where this build looks for updates
+#   BARRE_UPDATE_ADDRESS, BARRE_UPDATE_KEY   where this build looks for updates,
+#                if not at the releases of Barre with the key in packaging\update.pub
 #   BARRE_GOOGLE_CLIENT_ID and others        see docs\providers\
 #   BARRE_SIGN   a program that signs the file it is given with the certificate
-#   BARRE_MINISIGN_KEY   the file with the secret half of BARRE_UPDATE_KEY
+#   BACH_FEED_KEY   signs dist\latest.json right away, see packaging\feed.sh
 
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
@@ -53,15 +54,27 @@ New-Item -ItemType Directory $files | Out-Null
 Copy-Item "$from\barre.exe", "$from\barre-worker.exe", $licenses $files
 Add-Signature "$files\barre.exe"
 Add-Signature "$files\barre-worker.exe"
-Invoke-Checked bach @('build', '--strict', '--app-version', $version, '--out', $installer, 'packaging\bach.toml')
+# With a key the installed Barre updates itself. It takes only what that key
+# signed. Without one the installer is built without updates.
+$config = 'packaging\bach.toml'
+$key = $env:BARRE_UPDATE_KEY
+if (-not $key) { $key = Get-Content packaging\update.pub | Select-Object -Last 1 }
+if ($key) {
+    # The end of a public key of minisign is the key itself.
+    $public = -join ([Convert]::FromBase64String($key.Trim())[10..41] | ForEach-Object { $_.ToString('x2') })
+    $updates = "`n[updates]`n"
+    if ($env:BARRE_UPDATE_ADDRESS) {
+        $address = $env:BARRE_UPDATE_ADDRESS.TrimEnd('/')
+        $updates += "feed = `"$address/latest.json`"`ndownload_url = `"$address/{file}`"`n"
+    } else {
+        $updates += "github = `"leifiyoo/Barre`"`n"
+    }
+    $updates += "public_key = `"$public`"`n"
+    $config = 'packaging\bach-updates.toml'
+    [IO.File]::WriteAllText((Join-Path $PWD $config), (Get-Content -Raw packaging\bach.toml) + $updates)
+}
+Invoke-Checked bach @('build', '--strict', '--app-version', $version, '--out', $installer, $config)
 Invoke-Checked bach @('verify', $installer)
 Add-Signature $installer
 
-# Barre reads exactly these three lines, see crates\core\src\update\release.rs.
-$sum = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLower()
-$list = Join-Path $dist 'release.txt'
-[IO.File]::WriteAllText($list, "version $version`nfile $name`nsha256 $sum`n")
-if ($env:BARRE_MINISIGN_KEY) {
-    Invoke-Checked minisign @('-S', '-s', $env:BARRE_MINISIGN_KEY, '-m', $list)
-}
 Get-ChildItem $dist | Select-Object Name, Length

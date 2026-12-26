@@ -12,3 +12,4 @@ node_modules/
 .claude/skills/product-design-rules/
 
 .claude/settings.local.json
+/packaging/bach-updates.toml
