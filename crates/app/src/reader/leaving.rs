@@ -21,7 +21,7 @@ pub(super) fn leave_list(
         // Here nothing on screen goes away, so say that the click counted.
         if matches!(list, Unsubscribe::OneClick(_)) {
             model.update(cx, |model, cx| {
-                model.news = Some("Unsubscribing in the background.".into());
+                model.news = Some("Unsubscribing…".into());
                 model.error = None;
                 cx.notify();
             });

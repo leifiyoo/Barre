@@ -151,11 +151,15 @@ fn one_click_leaves_a_list() {
     let id = run.rows(1)[0].id;
     run.opened(id);
     run.engine.send(Command::Unsubscribe(id));
-    run.wait("the end of it", |event| match event {
-        Event::Left(_) => Some(()),
+    let said = run.wait("what happened", |event| match event {
+        Event::Notice(Notice::Done(said)) => Some(said),
         Event::Notice(Notice::Error(error)) => panic!("{error}"),
         _ => None,
     });
+    assert_eq!(
+        said,
+        "Unsubscribed from news@example.com. It can take a few days."
+    );
     assert_eq!(
         setup.to.web.lock().unwrap().left,
         ["https://news.example/u"]
@@ -210,6 +214,11 @@ fn a_list_can_be_left_with_a_mail() {
     let (to, text) = setup.sent().remove(0);
     assert_eq!(to, ["leave@news.example"]);
     assert!(text.contains("Subject: out 7\r\n"));
+    let said = run.wait("what happened", |event| match event {
+        Event::Notice(Notice::Done(said)) => Some(said),
+        _ => None,
+    });
+    assert!(said.starts_with("A mail to leave@news.example "), "{said}");
     assert!(setup.to.web.lock().unwrap().left.is_empty());
 }
 

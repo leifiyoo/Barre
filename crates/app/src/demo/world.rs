@@ -283,6 +283,8 @@ impl World {
             // Nothing to talk to and nothing to write in the demo.
             Command::Unsubscribe(id) => {
                 self.leave(id);
+                let said = "Unsubscribed. It can take a few days.";
+                self.emit(Event::Notice(Notice::Done(said.into())));
                 self.emit(Event::Left(id));
             }
             Command::ShowLists => self.show_lists(),

@@ -99,7 +99,9 @@ boxes and lines.
 - "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens a preview
   of the sheets. With more than one, a click on a sheet leaves it out. Its button
   "Print…" opens the classic print dialog of Windows: the new one would only say
-  that it has no preview. On paper the mail has subject, sender, recipients and date above it,
+  that it has no preview.
+- The side buttons of the mouse go back like `Esc`, and forward to the mail that was
+  closed last. `Ctrl W` closes like `Esc`, never the app. On paper the mail has subject, sender, recipients and date above it,
   and looks as in the reader.
 - Subject, sender, recipients and date can be marked and copied. The pointer on the
   sender or the recipients shows every name with its address.
@@ -293,7 +295,7 @@ snippet show only after "Add".
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature (text with marks, or HTML code) with a logo (PNG, JPEG or GIF up to 200 KB), remove |
 | General | theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links. Senders: blocked and trusted in one list, each with a button to remove it. Filters: "If a new mail has" sender, recipient, subject, "Then" move to inbox, archive, trash or a folder, mark as read, pin. "Filter mail from sender…" in the menu of a mail opens that form with the address filled in. Snippets: ";name" and its text. Both forms unfold |
-| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once, and the rest happens unseen. It comes back, with a short error, only if the sender could not be told. A mail that unsubscribes leaves without the time to undo. Spam is left out |
+| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once. A short line then says that it worked, or that a mail went to the list, and the sender comes back with a short error if it could not be told. A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | AI | one AI (none), its model |
 | Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates |
 | About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder. Shortcuts: list of all shortcuts. "Move to another PC": save and load filters, snippets, signatures and settings as a file, without passwords and mail. A loaded file never changes security settings. "Reset Barre" at the very end |

@@ -52,9 +52,14 @@ impl<C: Connect> Core<C> {
             Some(Unsubscribe::Mail { to, subject }) => {
                 let everybody = message.headers.to.iter().chain(&message.headers.cc);
                 let from = sender(&account, everybody);
+                let done = format!(
+                    "A mail to {to} asks to take you off. You find it in Sent. \
+                     It can take a few days."
+                );
                 if self.send_mail(TICKET, letter(from, to, subject)).await {
                     note_left(&self.views, &self.events, list).await;
                     read_lists(&self.views, &self.events).await;
+                    self.emit(Event::Notice(Notice::Done(done)));
                 } else {
                     self.say("You are still subscribed. The mail could not be sent.");
                 }
@@ -76,17 +81,21 @@ impl<C: Connect> Core<C> {
         let (connect, events) = (self.connect.clone(), self.events.clone());
         let views = self.views.clone();
         self.leaving.spawn(async move {
+            let name = list.as_ref().map(|(_, address)| address.clone());
             let done = connect.one_click(url).await;
             if done.is_ok() {
                 note_left(&views, &events, list).await;
                 read_lists(&views, &events).await;
             }
-            // Success needs no word: the sender is gone from the list. Both
-            // fail only when the window is gone.
-            if let Err(error) = done {
-                let text = format!("You are still subscribed. {error}");
-                let _ = events.try_send(Event::Notice(Notice::Error(text)));
-            }
+            // Both fail only when the window is gone.
+            let notice = match done {
+                Ok(()) => Notice::Done(match name {
+                    Some(name) => format!("Unsubscribed from {name}. It can take a few days."),
+                    None => "Unsubscribed. It can take a few days.".into(),
+                }),
+                Err(error) => Notice::Error(format!("You are still subscribed. {error}")),
+            };
+            let _ = events.try_send(Event::Notice(notice));
             let _ = events.try_send(Event::Left(id));
         });
         true
