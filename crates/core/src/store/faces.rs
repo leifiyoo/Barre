@@ -202,13 +202,14 @@ mod tests {
                 keep_offline, notify, servers) VALUES (1, '', '', '', '', '', '', 1, '');
             INSERT INTO message(id, account, key, thread, from_name, from_address, subject,
                 date, size, proven) VALUES (1, 1, x'00', 1, '', '', '', 0, 0, 0),
-                (2, 1, x'01', 2, '', '', '', 0, 0, 1);",
+                (2, 1, x'01', 2, '', '', '', 0, 0, 1),
+                (3, 1, x'02', 3, '', 'a_at_b_example_q7rtz2m4_9f3a21bc@icloud.com', '', 0, 0, 1);",
         )
         .unwrap();
         migrate(&mut db, VERSIONS).unwrap();
         let sql = "SELECT group_concat(coalesce(proven, '-')) FROM message";
         let proven: String = db.query_row(sql, [], |row| row.get(0)).unwrap();
-        assert_eq!(proven, "-,1");
+        assert_eq!(proven, "-,1,-");
     }
 
     #[test]

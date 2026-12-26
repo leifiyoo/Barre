@@ -1,5 +1,13 @@
 /// One entry for each version of the database. Released entries never change:
 /// a later version adds a new one at the end.
+/// web.de counts since then, and mail through Apple's relay counts for who is
+/// behind it, so what was noted about it no longer holds.
+const RELAYED: &str = r"
+UPDATE message SET proven = NULL WHERE proven = 0
+    OR from_address LIKE '%\_at\_%@icloud.com' ESCAPE '\'
+    OR from_address LIKE '%@privaterelay.appleid.com';
+";
+
 pub(super) const VERSIONS: &[&str] = &[
     MAIL,
     TRIES,
@@ -16,8 +24,7 @@ pub(super) const VERSIONS: &[&str] = &[
     FOLLOWUP,
     LOGO,
     REPROVE,
-    // Apple's relay and web.de count since then.
-    REPROVE,
+    RELAYED,
 ];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are

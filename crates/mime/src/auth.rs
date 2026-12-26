@@ -6,8 +6,9 @@ use crate::{Address, AuthResults, Verdict, relayed_domain};
 /// of the names of the account's own provider. A provider puts its own on top,
 /// so of two with the same name the first one counts.
 ///
-/// A pass counts only if it was given to the domain of the shown sender, or to
-/// the one behind Apple's relay. A check that failed always counts.
+/// A pass counts only if it was given to the domain of the shown sender. Behind
+/// Apple's relay that is the sender's own, and only iCloud can tell. A check that
+/// failed always counts.
 pub fn read<'a>(
     values: impl Iterator<Item = &'a [u8]>,
     trusted: &[String],
@@ -16,13 +17,14 @@ pub fn read<'a>(
     let mut domains: Vec<_> = from.iter().map(|one| domain(&one.email)).collect();
     domains.sort();
     domains.dedup();
-    // What the shown sender can be called.
-    let senders: Vec<String> = match domains.as_slice() {
-        [one] => {
-            let relayed = from.iter().find_map(|one| relayed_domain(&one.email));
-            [one.clone()].into_iter().chain(relayed).collect()
-        }
-        _ => Vec::new(),
+    let relayed = from.iter().find_map(|one| relayed_domain(&one.email));
+    // Only iCloud saw who wrote to the relay before Apple put its own address
+    // there.
+    let apple = trusted.iter().any(|name| name.ends_with(".icloud.com"));
+    let sender = match domains.as_slice() {
+        [_] if apple && relayed.is_some() => relayed.as_deref(),
+        [one] => Some(one.as_str()),
+        _ => None,
     };
     let mut seen = Vec::new();
     let mut found = (None, None, None);
@@ -48,7 +50,7 @@ pub fn read<'a>(
         // Within one header the worst verdict counts.
         let (mut spf, mut dkim, mut dmarc) = (None, None, None);
         let only = METHODS.iter().find(|method| name.starts_with(*method));
-        for (method, verdict) in parts.filter_map(|part| check(part, &senders)) {
+        for (method, verdict) in parts.filter_map(|part| check(part, sender)) {
             match method {
                 _ if only.is_some_and(|only| *only != method) => {}
                 "spf" => spf = worse(spf, verdict),
@@ -66,6 +68,17 @@ pub fn read<'a>(
             // This one speaks for all checks. What follows is not from the
             // provider.
             break;
+        }
+    }
+    // Elsewhere a pass is about Apple, and the logo would be the sender's.
+    if relayed.is_some() && !apple {
+        let doubt = |verdict: &mut Option<Verdict>| {
+            if *verdict == Some(Verdict::Pass) {
+                *verdict = Some(Verdict::Unknown);
+            }
+        };
+        for verdict in [&mut found.0, &mut found.1, &mut found.2] {
+            doubt(verdict);
         }
     }
     if domains.len() > 1 {
@@ -103,7 +116,7 @@ fn worse(one: Option<Verdict>, other: Verdict) -> Option<Verdict> {
 }
 
 /// `dkim=pass header.i=@example.com` becomes `dkim` and `Pass`.
-fn check<'a>(part: &'a str, senders: &[String]) -> Option<(&'a str, Verdict)> {
+fn check<'a>(part: &'a str, sender: Option<&str>) -> Option<(&'a str, Verdict)> {
     let (method, rest) = part.split_once('=')?;
     let method = method.split('/').next()?.trim();
     let mut words = rest.split_whitespace();
@@ -120,10 +133,9 @@ fn check<'a>(part: &'a str, senders: &[String]) -> Option<(&'a str, Verdict)> {
     let mut values = words.filter_map(|word| word.split_once('='));
     let checked = values.find(|(key, _)| keys.contains(key));
     let checked = checked.map(|(_, value)| domain(value));
-    let fits = checked.is_some_and(|checked| {
-        let fits = |sender: &String| is_below(sender, &checked) || is_below(&checked, sender);
-        senders.iter().any(fits)
-    });
+    let fits = sender
+        .zip(checked)
+        .is_some_and(|(sender, checked)| is_below(sender, &checked) || is_below(&checked, sender));
     match verdict {
         Verdict::Pass if !fits => Some((method, Verdict::Unknown)),
         verdict => Some((method, verdict)),
@@ -289,12 +301,24 @@ mod tests {
     #[test]
     fn a_pass_counts_for_the_sender_behind_the_relay() {
         let relay = "news_at_example_com_q7rtz2m4kd_9f3a21bc@icloud.com";
-        assert_eq!(from(&[GMAIL], GOOGLE, &[relay]), PASS);
-        // What another provider checks is the address of the relay itself.
+        let icloud = ["dmarc.icloud.com"];
+        let checked = "dmarc.icloud.com; dmarc=pass header.from=example.com";
+        assert_eq!(from(&[checked], &icloud, &[relay])[2], Verdict::Pass);
+        let other = checked.replace("example.com", "icloud.com");
+        assert_eq!(from(&[&other], &icloud, &[relay])[2], Verdict::Unknown);
+    }
+
+    /// Another provider only sees that Apple sent it, and Apple's relay also
+    /// forwards mail that forges its sender.
+    #[test]
+    fn another_provider_cannot_vouch_for_who_is_behind_the_relay() {
+        let relay = "news_at_example_com_q7rtz2m4kd_9f3a21bc@icloud.com";
         let apple = GMAIL.replace("example.com", "icloud.com");
-        assert_eq!(from(&[&apple], GOOGLE, &[relay]), PASS);
-        let other = GMAIL.replace("example.com", "evil.example");
-        assert_eq!(from(&[&other], GOOGLE, &[relay]), UNKNOWN);
+        for header in [apple.as_str(), GMAIL] {
+            assert_eq!(from(&[header], GOOGLE, &[relay]), UNKNOWN);
+        }
+        let failed = "mx.google.com; dmarc=fail header.from=icloud.com";
+        assert_eq!(from(&[failed], GOOGLE, &[relay])[2], Verdict::Fail);
     }
 
     /// The server checked one of them, and the reader may look at the other.
