@@ -66,8 +66,11 @@ sudo apt install build-essential libxkbcommon-dev libxkbcommon-x11-dev \
   libfreetype-dev
 ```
 
-Both are newer than the Windows version. Not there yet: the icon next to the
-clock and running in the background, spell checking, printing and glass.
+Both are newer than the Windows version. Not there yet: glass and hiding the
+window from screen capture. Instead of printing, Barre saves a PDF in your
+Downloads folder and opens it. On Linux, spell checking needs word lists such as
+`hunspell-de-de`, and the icon in the panel needs a desktop that shows such icons,
+as Ubuntu and KDE do.
 
 macOS asks before it opens a downloaded build, because nobody signed it: open it
 once, then allow it under System Settings, Privacy and Security.

@@ -57,7 +57,7 @@ Priority: optional
 Architecture: $(dpkg --print-architecture)
 Maintainer: Leif Weber <250759920+leifiyoo@users.noreply.github.com>
 Depends: libc6, libasound2t64 | libasound2, libfontconfig1, libfreetype6, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libx11-6, libx11-xcb1, libxcb1, libvulkan1, mesa-vulkan-drivers | vulkan-icd, fonts-liberation
-Recommends: gnome-keyring | kwalletmanager, fonts-noto-color-emoji, fonts-noto-cjk, zenity
+Recommends: gnome-keyring | kwalletmanager, fonts-noto-color-emoji, fonts-noto-cjk, zenity, xdg-utils, hunspell-de-de, hunspell-en-us
 Description: Mail that stays on your computer
 CONTROL
     dpkg-deb --root-owner-group --build "$root" "$dist/barre-$version-linux-$(dpkg --print-architecture).deb"
