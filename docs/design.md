@@ -249,10 +249,12 @@ A new user sees the opening once, over the whole screen. "Opening animation" und
 
 1. The screen gets 65 % darker. What lies there stays visible. A dark card covers the
    window of Barre.
-2. The piano strikes five times, and each stroke lights up a pool of color. With the
-   first three come "No ads.", "No tracking." and "No middleman."
-3. The strings open, color floods the card, and "Your mail." and "Nobody else's." rise
-   word by word. Then come "Barre" at the top left and "Get started".
+2. The piano strikes five times. Each stroke shoots up a bar, higher for a higher note,
+   and makes the others tremble. The bars are openings onto the colors behind the card.
+   There are no words yet. Then the bars draw together to thin slits.
+3. The strings open, and the bars spread until they are one picture. "Your mail." and
+   "Nobody else's." rise word by word. Then come "Barre" at the top left and
+   "Get started".
 4. Colors and music go on until "Get started", `Enter` or `Esc`. The card then turns into
    the window of Barre, with the sign-in in it.
 
