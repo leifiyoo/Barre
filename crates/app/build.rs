@@ -4,6 +4,10 @@ use std::error::Error;
 use std::{env, fmt::Write, fs, path::Path};
 
 fn main() -> Result<(), Box<dyn Error>> {
+    // Only Windows reads resources out of the program.
+    if env::var_os("CARGO_CFG_WINDOWS").is_none() {
+        return Ok(());
+    }
     let assets = Path::new(&env::var("CARGO_MANIFEST_DIR")?).join("assets");
     let [icon, unread, dot] = ["barre.ico", "barre-unread.ico", "unread-dot.ico"].map(|name| {
         println!("cargo:rerun-if-changed=assets/{name}");

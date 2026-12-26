@@ -7,9 +7,28 @@ use barre_core::engine::Places;
 
 /// In the local part of the profile, which Windows does not copy to other
 /// computers. `None` if Windows does not name it.
+#[cfg(windows)]
 fn data() -> Option<PathBuf> {
     let local = PathBuf::from(env::var_os("LOCALAPPDATA")?);
     local.is_absolute().then(|| local.join("Barre"))
+}
+
+#[cfg(target_os = "macos")]
+fn data() -> Option<PathBuf> {
+    let home = PathBuf::from(env::var_os("HOME")?);
+    home.is_absolute()
+        .then(|| home.join("Library/Application Support/Barre"))
+}
+
+/// `$XDG_DATA_HOME/barre`, or `~/.local/share/barre`.
+#[cfg(target_os = "linux")]
+fn data() -> Option<PathBuf> {
+    let set = env::var_os("XDG_DATA_HOME").map(PathBuf::from);
+    let share = match set.filter(|path| path.is_absolute()) {
+        Some(set) => set,
+        None => PathBuf::from(env::var_os("HOME")?).join(".local/share"),
+    };
+    share.is_absolute().then(|| share.join("barre"))
 }
 
 pub fn log() -> Option<PathBuf> {
@@ -28,16 +47,28 @@ pub fn window() -> Option<PathBuf> {
 }
 
 /// The licenses of the libraries. The installer puts them beside the program.
+/// The packages for Linux and macOS have them elsewhere.
 pub fn licenses() -> Option<PathBuf> {
-    let file = env::current_exe().ok()?.with_file_name("licenses.txt");
-    file.is_file().then_some(file)
+    let program = env::current_exe().ok()?;
+    let beside = [
+        "licenses.txt",
+        "../Resources/licenses.txt",
+        "../../share/doc/barre/licenses.txt",
+    ];
+    let folder = program.parent()?;
+    beside
+        .iter()
+        .map(|name| folder.join(name))
+        .find(|file| file.is_file())
 }
 
 pub fn places() -> Option<Places> {
     Some(Places {
         data: data()?,
         // Always the one beside this program, never one from the search path.
-        worker: env::current_exe().ok()?.with_file_name("barre-worker.exe"),
+        worker: env::current_exe()
+            .ok()?
+            .with_file_name(format!("barre-worker{}", env::consts::EXE_SUFFIX)),
     })
 }
 

@@ -108,12 +108,17 @@ pub const MAIL: &[Row] = &[
 pub const NOTIFICATIONS: &[Row] = &[
     switch!("Show sender, subject and text", notification_details),
     switch!("Sound", sound),
+    // Needs the icon next to the clock, which only Windows has so far.
+    #[cfg(windows)]
     switch!(
         "Keep running when closed",
         keep_running,
         "Stays next to the clock."
     ),
+    #[cfg(windows)]
     switch!("Start with Windows", start_with_windows),
+    #[cfg(not(windows))]
+    switch!("Start at sign-in", start_with_windows),
 ];
 
 pub const PRIVACY: &[Row] = &[
@@ -143,6 +148,7 @@ pub const SECURITY: &[Row] = &[
         "15 minutes" => LockAfter::FifteenMinutes,
         "1 hour" => LockAfter::OneHour,
     ]),
+    #[cfg(windows)]
     switch!("Hide from screen capture", hide_from_capture),
 ];
 
@@ -224,7 +230,9 @@ mod tests {
         assert_eq!(shown("Undo send"), "10 seconds");
         assert_eq!(shown("Lock after"), "5 minutes");
         assert_eq!(shown("Show sender, subject and text"), "On");
+        #[cfg(windows)]
         assert_eq!(shown("Keep running when closed"), "On");
+        #[cfg(windows)]
         assert_eq!(shown("Start with Windows"), "Off");
     }
 }

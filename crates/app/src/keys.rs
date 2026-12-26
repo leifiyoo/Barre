@@ -118,20 +118,31 @@ pub struct WriteTo {
     pub link: String,
 }
 
+/// The key with Command on a Mac and with Ctrl elsewhere.
+macro_rules! secondary {
+    ($key:literal) => {
+        if cfg!(target_os = "macos") {
+            concat!("cmd-", $key)
+        } else {
+            concat!("ctrl-", $key)
+        }
+    };
+}
+
 pub fn bind(cx: &mut App) {
     let letters = Some(LETTERS);
     cx.bind_keys([
         // Bound again, so that menus name the key that people know, not Shift+Insert.
-        KeyBinding::new("ctrl-v", gpui_component::input::Paste, Some("Input")),
+        KeyBinding::new(secondary!("v"), gpui_component::input::Paste, Some("Input")),
         KeyBinding::new("c", Write, letters),
-        KeyBinding::new("ctrl-n", Write, Some("Mail")),
+        KeyBinding::new(secondary!("n"), Write, Some("Mail")),
         KeyBinding::new("space", PageDown, letters),
         KeyBinding::new("shift-space", PageUp, letters),
         KeyBinding::new("shift-u", UnreadOnly, letters),
         KeyBinding::new("r", Reply, letters),
         KeyBinding::new("a", ReplyAll, letters),
         KeyBinding::new("f", Forward, letters),
-        KeyBinding::new("ctrl-p", Print, Some("Mail")),
+        KeyBinding::new(secondary!("p"), Print, Some("Mail")),
         KeyBinding::new("e", Archive, letters),
         KeyBinding::new("delete", Delete, letters),
         KeyBinding::new("!", Spam, letters),
@@ -145,22 +156,22 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("shift-k", MarkPrevious, letters),
         KeyBinding::new("shift-down", MarkNext, letters),
         KeyBinding::new("shift-up", MarkPrevious, letters),
-        KeyBinding::new("ctrl-a", MarkAll, letters),
+        KeyBinding::new(secondary!("a"), MarkAll, letters),
         KeyBinding::new("z", Undo, letters),
-        KeyBinding::new("ctrl-z", Undo, letters),
+        KeyBinding::new(secondary!("z"), Undo, letters),
         KeyBinding::new("/", SearchMail, letters),
-        KeyBinding::new("ctrl-k", SearchAll, Some("Barre")),
-        KeyBinding::new("ctrl-f", Find, Some("Mail")),
-        KeyBinding::new("ctrl-0", ResetZoom, Some("Mail")),
+        KeyBinding::new(secondary!("k"), SearchAll, Some("Barre")),
+        KeyBinding::new(secondary!("f"), Find, Some("Mail")),
+        KeyBinding::new(secondary!("0"), ResetZoom, Some("Mail")),
         KeyBinding::new("f5", Refresh, Some("Barre")),
-        KeyBinding::new("ctrl-r", Refresh, Some("Barre")),
-        KeyBinding::new("ctrl-,", OpenSettings, Some("Barre")),
-        KeyBinding::new("ctrl-l", Lock, Some("Barre")),
-        KeyBinding::new("ctrl-b", ShowFolders, Some("Mail")),
-        KeyBinding::new("ctrl-enter", Send, Some("Composer")),
-        KeyBinding::new("ctrl-b", Bold, Some("MailText")),
-        KeyBinding::new("ctrl-i", Italic, Some("MailText")),
+        KeyBinding::new(secondary!("r"), Refresh, Some("Barre")),
+        KeyBinding::new(secondary!(","), OpenSettings, Some("Barre")),
+        KeyBinding::new(secondary!("l"), Lock, Some("Barre")),
+        KeyBinding::new(secondary!("b"), ShowFolders, Some("Mail")),
+        KeyBinding::new(secondary!("enter"), Send, Some("Composer")),
+        KeyBinding::new(secondary!("b"), Bold, Some("MailText")),
+        KeyBinding::new(secondary!("i"), Italic, Some("MailText")),
         KeyBinding::new("escape", Close, Some("Barre")),
-        KeyBinding::new("ctrl-w", Close, Some("Barre")),
+        KeyBinding::new(secondary!("w"), Close, Some("Barre")),
     ]);
 }

@@ -24,6 +24,10 @@ use crate::model::Model;
 use crate::settings::change;
 use servers::ServerForm;
 
+/// Only Windows lets the program say that it can be the mail app. The tests walk
+/// through the step on every system.
+const OFFERS_MAIL_APP: bool = cfg!(any(windows, test));
+
 enum Step {
     Address,
     SignIn,
@@ -241,7 +245,7 @@ impl Setup {
 
     /// Not in the demo, which must leave nothing behind.
     fn offer_mail_app(&mut self, cx: &mut Context<Self>) {
-        if !self.model.read(cx).real {
+        if !self.model.read(cx).real || !OFFERS_MAIL_APP {
             cx.emit(SetupDone);
             return;
         }

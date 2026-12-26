@@ -171,7 +171,8 @@ fn start(
     .detach();
 
     // Invented mail has no icon by the clock to bring the window back.
-    let shown = args.demo || !args.background;
+    // Without the icon, which only Windows has so far, a hidden window is lost.
+    let shown = args.demo || !args.background || !cfg!(windows);
     // Invented mail leaves nothing on the computer.
     let remembered = places::window().filter(|_| !args.demo);
     let saved = remembered.as_deref().and_then(window_place::read);
@@ -188,6 +189,8 @@ fn start(
         .collect();
     let (bounds, screen) = window_place::opening(saved, &screens);
     let options = WindowOptions {
+        // The desktop file has the same name, so that Linux shows its icon.
+        app_id: Some("barre".into()),
         show: shown,
         focus: shown,
         window_bounds: Some(bounds),
@@ -233,7 +236,7 @@ fn engine(args: &Args, strict: bool) -> io::Result<Arc<dyn Engine>> {
         let engine = DemoEngine::new(args.state, list::now(), worker);
         return Ok(Arc::new(engine));
     }
-    let missing = || io::Error::other("Windows does not name a folder for its data.");
+    let missing = || io::Error::other("The system does not name a folder for its data.");
     let places = places::places().ok_or_else(missing)?;
     // Mail works without a log.
     if let Some(folder) = places::log() {
@@ -241,7 +244,7 @@ fn engine(args: &Args, strict: bool) -> io::Result<Arc<dyn Engine>> {
     }
     log::note(concat!("Barre ", env!("CARGO_PKG_VERSION"), " starts"));
     if !strict {
-        log::note("Windows refused a rule for this process");
+        log::note("The system refused a rule for this process");
     }
     Ok(Arc::new(MailEngine::start(
         places,
