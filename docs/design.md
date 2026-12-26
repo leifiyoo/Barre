@@ -462,7 +462,10 @@ outline too.
 
 The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
 drawn on its grid: reply, reply all, forward, send, offline, spinner, expand. The mark is
-our own. The place that is chosen in the sidebar or the settings shows its icon
+our own: a sheet that leans to the right, with the notch of an open letter. One closed
+shape in one color. On the icon of the app it is white on evening blue with grain and takes
+half of the width. `packaging/icon/draw.py` draws it for every place.
+The place that is chosen in the sidebar or the settings shows its icon
 filled.
 
 What scrolls has soft edges: below, and above once it has moved, it runs out into

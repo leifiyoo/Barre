@@ -46,6 +46,13 @@ Without the secret the release stays a draft. Then download `release.txt`, sign 
 with `minisign -S -s <secret key> -m release.txt`, add `release.txt.minisig` and
 publish. The notes that GitHub writes are what "What's new" shows: edit them there.
 
+## The icon
+
+`python3 packaging/icon/draw.py` draws the icons of Windows and Linux, the mark in the
+app and the layers of `packaging/icon/barre.icon`. After that, run
+`packaging/icon/mac.sh` on macOS 26 with Xcode 26. It compiles the layers into
+`packaging/unix/Assets.car` and `barre.icns`. Commit all of it.
+
 ## Who can update what
 
 | Package | How |
