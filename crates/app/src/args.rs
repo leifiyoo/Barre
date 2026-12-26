@@ -50,6 +50,8 @@ pub struct Args {
     pub theme: Option<ThemeChoice>,
     pub state: DemoState,
     pub screen: Screen,
+    /// The opening animation was on the screen already.
+    pub opened: bool,
     /// Start next to the clock, without showing the window.
     pub background: bool,
     /// A mail link or a mail file.

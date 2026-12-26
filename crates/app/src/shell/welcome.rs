@@ -2,10 +2,11 @@
 
 use std::time::Duration;
 
-use barre_platform::window::cloak;
+use barre_platform::window::Curtain;
 use gpui::{Context, Window};
+use raw_window_handle::HasWindowHandle;
 
-use super::{Shell, window_handle};
+use super::Shell;
 use crate::keys;
 use crate::settings::change;
 use crate::welcome::open_intro;
@@ -17,28 +18,25 @@ impl Shell {
     /// Keeps the window invisible until it is clear whether the opening comes, which
     /// begins with nothing but the desktop.
     pub fn draw_curtain(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.curtain = window_handle(window).is_some_and(|handle| cloak(handle, true));
-        self.opening = self.curtain.then(|| {
+        let handle = HasWindowHandle::window_handle(window).ok();
+        self.curtain = handle.and_then(Curtain::draw);
+        self.opening = self.curtain.is_some().then(|| {
             cx.spawn_in(window, async move |this, cx| {
                 cx.background_executor().timer(PATIENCE).await;
                 // Fails only when the window is gone.
-                let _ = this.update_in(cx, |this, window, _| this.raise_curtain(window));
+                let _ = this.update(cx, |this, _| this.raise_curtain());
             })
         });
     }
 
     /// The opening has its own hold on the window while it runs.
-    pub(super) fn raise_curtain(&mut self, window: &Window) {
-        if std::mem::take(&mut self.curtain)
-            && let Some(handle) = window_handle(window)
-        {
-            cloak(handle, false);
-        }
+    pub(super) fn raise_curtain(&mut self) {
+        self.curtain = None;
     }
 
     fn open_curtain(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.curtain = false;
-        self.opening = Some(open_intro(window, cx));
+        let curtain = self.curtain.take();
+        self.opening = Some(open_intro(window, curtain, cx));
     }
 
     /// Setup was opened because there is no account at all.
@@ -48,7 +46,9 @@ impl Shell {
         }
         // Stored right away, so that it shows once, however Barre is closed.
         change(&self.model, cx, |settings| settings.welcomed = true);
-        self.open_curtain(window, cx);
+        if !self.opened {
+            self.open_curtain(window, cx);
+        }
     }
 
     /// Goes back to where it was asked for.

@@ -46,7 +46,7 @@ pub struct Pose {
 /// How large the envelope is for this card.
 pub fn scale(card: Size<Pixels>) -> f32 {
     let (wide, high) = (card.width.as_f32() / WIDE, card.height.as_f32() / HIGH);
-    (wide * PART).min(high * PART * 1.6).clamp(0.3, 1.25)
+    (wide * PART).min(high * PART * 1.6).clamp(0.3, 1.5)
 }
 
 pub fn pose(time: f32, card: Bounds<Pixels>, screen: Size<Pixels>) -> Pose {

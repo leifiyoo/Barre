@@ -33,19 +33,28 @@ pub fn mix(from: f32, to: f32, part: f32) -> f32 {
     from + (to - from) * part
 }
 
-/// The title bar of Windows, which GPUI leaves out of the bounds.
-const BAR: f32 = if cfg!(windows) { 32.0 } else { 0.0 };
-/// How far the card reaches over the window of Barre, to hide it with its round
-/// corners.
-const OVER: f32 = 12.0;
+/// The corners of the card.
 pub const ROUND: f32 = 20.0;
+/// How much of the screen the card takes at most.
+const PART: (f32, f32) = (0.66, 0.72);
+/// How wide it is for its height.
+const SHAPE: f32 = 1.6;
+/// Below this the words get hard to read, above it the card only gets coarse.
+const WIDE: (f32, f32) = (600.0, 1600.0);
 
-/// The card in front of the window of Barre, no larger than the screen.
-pub fn card(home: Bounds<Pixels>, screen: Size<Pixels>) -> Bounds<Pixels> {
-    let mut card = home.dilate(px(OVER));
-    card.origin.y -= px(BAR);
-    card.size.height += px(BAR);
-    card.intersect(&Bounds::new(Point::default(), screen))
+/// Where the card is until it becomes the window of Barre: in the middle, and as large as
+/// the screen asks for.
+pub fn stage(screen: Size<Pixels>) -> Bounds<Pixels> {
+    let (across, down) = (screen.width.as_f32(), screen.height.as_f32());
+    let wide = (across * PART.0).min(down * PART.1 * SHAPE);
+    // A small screen gives it all but a margin.
+    let room = (across * 0.94).min(down * 0.9 * SHAPE);
+    let wide = wide.clamp(WIDE.0, WIDE.1).min(room);
+    centered(size(px(wide), px(wide / SHAPE)), screen)
+}
+
+pub fn centered(size: Size<Pixels>, screen: Size<Pixels>) -> Bounds<Pixels> {
+    Bounds::centered_at(Bounds::new(Point::default(), screen).center(), size)
 }
 
 /// On the way from one place to the other.
@@ -65,17 +74,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_card_hides_the_window() {
+    fn curves_begin_and_end() {
         for ease in [ease, swell] {
             assert_eq!(ease(0.0, 1.0, 2.0), 0.0);
             assert_eq!(ease(9.0, 1.0, 2.0), 1.0);
         }
-        let screen = size(px(1600.0), px(900.0));
-        let home = Bounds::new(point(px(200.0), px(100.0)), size(px(1100.0), px(700.0)));
-        let over = card(home, screen);
-        assert!(over.contains(&home.origin) && over.contains(&home.bottom_right()));
-        assert_eq!(between(over, home, 1.0), home);
-        let all = Bounds::new(Point::default(), screen);
-        assert_eq!(card(all, screen), all);
+    }
+
+    #[test]
+    fn the_card_fits_every_screen() {
+        // Small windows, MacBooks, Full HD, 4K, very wide and upright ones.
+        let screens = [
+            (800.0, 600.0),
+            (1280.0, 800.0),
+            (1470.0, 956.0),
+            (1920.0, 1080.0),
+            (3840.0, 2160.0),
+            (3440.0, 1440.0),
+            (1080.0, 1920.0),
+        ];
+        for (across, down) in screens {
+            let card = stage(size(px(across), px(down)));
+            let (wide, high) = (card.size.width.as_f32(), card.size.height.as_f32());
+            assert!(wide <= across * 0.94 && high <= down * 0.9, "{across}");
+            assert!(wide >= 600.0, "{across}");
+            assert!((card.center().x.as_f32() - across / 2.0).abs() < 0.1);
+            assert!((card.center().y.as_f32() - down / 2.0).abs() < 0.1);
+        }
     }
 }

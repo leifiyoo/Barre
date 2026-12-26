@@ -9,7 +9,7 @@ use gpui::{
 
 use super::clock::{BUTTON, OPEN, TURN, ease, mix};
 use super::envelope::Pose;
-use super::field::{NIGHT, Ramp, field, grain};
+use super::field::{Ramp, field, grain};
 use super::paper::Paper;
 use super::scene::{Scene, filled, layer};
 use crate::theme::fonts;
@@ -46,8 +46,6 @@ pub struct Pictures {
 pub struct Moment {
     pub card: Bounds<Pixels>,
     pub pose: Pose,
-    /// The card is dark and there from the start, to hide the window of Barre.
-    pub ground: bool,
     pub round: Pixels,
     pub time: f32,
     pub lean: f32,
@@ -144,9 +142,6 @@ impl Pictures {
                 .child(surface(colors, round))
                 .child(filled(grain).size_full().rounded(round))
         });
-        let ground = now
-            .ground
-            .then(|| place(now.card).bg(rgb(NIGHT)).rounded(now.round));
         let (behind, before) = scene
             .map(|scene| {
                 let [behind, before] = [scene.behind(), scene.before()];
@@ -154,7 +149,6 @@ impl Pictures {
             })
             .unzip();
         layer()
-            .children(ground)
             .children(behind)
             .children(letter)
             .children(before)

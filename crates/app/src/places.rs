@@ -40,6 +40,11 @@ pub fn update() -> Option<PathBuf> {
     Some(data()?.join("update"))
 }
 
+/// Holds all mail. It is there once Barre ran.
+pub fn database() -> Option<PathBuf> {
+    Some(data()?.join("mail.db"))
+}
+
 /// Where the window was last.
 pub fn window() -> Option<PathBuf> {
     Some(data()?.join("window"))

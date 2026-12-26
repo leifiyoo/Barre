@@ -3,26 +3,28 @@
 
 use std::time::{Duration, Instant};
 
-use barre_platform::window::cloak;
 use gpui::{
-    AnyWindowHandle, App, AppContext, Bounds, Context, FocusHandle, Hsla, InteractiveElement,
-    IntoElement, KeyDownEvent, ParentElement, Pixels, Render, Role, StatefulInteractiveElement,
-    Styled, Task, Window, WindowBackgroundAppearance, WindowBounds, WindowKind, WindowOptions,
-    black, div, px, rgb,
+    App, AppContext, Context, FocusHandle, Hsla, InteractiveElement, IntoElement, KeyDownEvent,
+    ParentElement, Render, Role, StatefulInteractiveElement, Styled, Task, Window, black, div, px,
+    rgb,
 };
 
 use super::card::{Moment, PAPER, Pictures};
-use super::clock::{BUTTON, OPEN, ROUND, SETTLED, between, card, ease, mix, swell};
+use super::clock::{BUTTON, OPEN, ROUND, SETTLED, between, centered, ease, mix, stage, swell};
 use super::envelope::{self, pose};
 use super::field::NIGHT;
+use super::open::Home;
 use super::paper::Paper;
-use crate::shell::window_handle;
 use crate::theme::{ActiveLook, fonts};
 
 /// How long it takes to become the window of Barre, in seconds.
 pub const GOING: f32 = 0.85;
 /// How dark the screen gets around the card. What lies there stays visible.
-const DARK: f32 = 0.65;
+const DARK: f32 = 0.5;
+/// When the card has become the window, and that window has to be there.
+const ARRIVED: f32 = 0.5;
+/// The corners of a window.
+const CORNERS: f32 = if cfg!(target_os = "macos") { 12.0 } else { 8.0 };
 
 pub struct Intro {
     started: Instant,
@@ -30,13 +32,11 @@ pub struct Intro {
     leaving: Option<(Instant, f32)>,
     focus: FocusHandle,
     pictures: Pictures,
-    /// The window of Barre, on this screen, and the color in it.
-    home: Bounds<Pixels>,
+    home: Home,
+    /// The color in the window of Barre.
     canvas: Hsla,
-    /// It cannot be made invisible here, so the card has to hide it.
-    ground: bool,
-    /// The handle of that window while it is invisible.
-    hidden: Option<isize>,
+    /// The size the envelope is drawn for, and the drawing of it.
+    drawn: Option<(f32, Task<()>)>,
     /// Follows the pointer softly.
     lean: f32,
     /// Goes on until this window goes.
@@ -44,57 +44,17 @@ pub struct Intro {
     closing: Option<Task<()>>,
 }
 
-/// Opens over the screen that `over` is on. Without a window from the system
-/// Barre goes on without it.
-pub fn open_intro(over: &Window, cx: &mut App) -> Task<()> {
-    let Some(display) = over.display(cx) else {
-        return Task::ready(());
-    };
-    let screen = display.bounds();
-    let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(screen)),
-        display_id: Some(display.id()),
-        titlebar: None,
-        kind: WindowKind::PopUp,
-        window_background: WindowBackgroundAppearance::Transparent,
-        is_movable: false,
-        is_resizable: false,
-        is_minimizable: false,
-        focus: true,
-        show: true,
-        ..WindowOptions::default()
-    };
-    let back = over.window_handle();
-    let hidden = window_handle(over).filter(|handle| cloak(*handle, true));
-    let mut home = over.bounds();
-    home.origin -= screen.origin;
-    let opening = cx.open_window(options, move |window, cx| {
-        window.activate_window();
-        cx.new(|cx| Intro::new(back, home, hidden, window, cx))
-    });
-    cx.spawn(async move |_| {
-        // Without a window from the system, Barre has to be seen again.
-        if let (Err(_), Some(handle)) = (opening.await, hidden) {
-            cloak(handle, false);
-        }
-    })
-}
-
 impl Intro {
-    fn new(
-        back: AnyWindowHandle,
-        home: Bounds<Pixels>,
-        hidden: Option<isize>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Self {
+    pub fn new(home: Home, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         // Barre comes to the front again when this window goes.
-        cx.on_release(move |this, cx| {
+        cx.on_release(|this, cx| {
             this.reveal();
-            // Fails only if Barre was closed meanwhile.
-            let _ = back.update(cx, |_, window, _| window.activate_window());
+            if let Home::Waits(back, ..) = this.home {
+                // Fails only if Barre was closed meanwhile.
+                let _ = back.update(cx, |_, window, _| window.activate_window());
+            }
         })
         .detach();
         let music = (!cfg!(test)).then(|| {
@@ -103,35 +63,38 @@ impl Intro {
                 false => barre_sound::opening,
             })
         });
-        if !cx.reduce_motion() {
-            let size = envelope::scale(card(home, window.viewport_size()).size);
-            let scale = size * window.scale_factor();
-            let drawn = cx.background_spawn(async move { Paper::new(scale) });
-            cx.spawn(async move |this, cx| {
-                let paper = drawn.await;
-                // Fails only if the opening is gone already.
-                let _ = this.update(cx, |this, _| this.pictures.paper = Some(paper));
-            })
-            .detach();
-        }
         Self {
             started: Instant::now(),
             leaving: None,
             focus,
             pictures: Pictures::default(),
             home,
-            ground: hidden.is_none(),
-            hidden,
             canvas: cx.look().canvas,
+            drawn: None,
             lean: 0.0,
             music,
             closing: None,
         }
     }
 
+    /// Draws the envelope for this screen. Only the system knows how large the window
+    /// became, so this waits for the first picture.
+    fn prepare(&mut self, size: f32, cx: &mut Context<Self>) {
+        if self.drawn.as_ref().is_some_and(|(drawn, _)| *drawn == size) {
+            return;
+        }
+        let drawing = cx.background_spawn(async move { Paper::new(size) });
+        let task = cx.spawn(async move |this, cx| {
+            let paper = drawing.await;
+            // Fails only if the opening is gone already.
+            let _ = this.update(cx, |this, _| this.pictures.paper = Some(paper));
+        });
+        self.drawn = Some((size, task));
+    }
+
     fn reveal(&mut self) {
-        if let Some(handle) = self.hidden.take() {
-            cloak(handle, false);
+        if let Home::Waits(_, _, curtain) = &mut self.home {
+            *curtain = None;
         }
     }
 
@@ -150,16 +113,26 @@ impl Intro {
         }
         let time = self.time(cx);
         self.leaving = Some((Instant::now(), time));
-        // The card lies over it.
-        self.reveal();
         // The music fades below the last chord, which outlives this window.
         if self.music.take().is_some() && time > OPEN && !cx.reduce_motion() {
             barre_sound::play(barre_sound::away).play_out();
         }
         let handle = window.window_handle();
-        self.closing = Some(cx.spawn(async move |_, cx| {
-            let going = Duration::from_secs_f32(GOING);
-            cx.background_executor().timer(going).await;
+        let opens = match &mut self.home {
+            Home::Later(_, opens) => opens.take(),
+            Home::Waits(..) => None,
+        };
+        self.closing = Some(cx.spawn(async move |this, cx| {
+            let clock = cx.background_executor().clone();
+            let wait = |seconds| clock.timer(Duration::from_secs_f32(seconds));
+            wait(ARRIVED).await;
+            // The card lies over all of it now. Fails only if this window is gone already.
+            let _ = this.update(cx, |this, _| this.reveal());
+            if let Some(opens) = opens {
+                // Barre ends with its last window, so the next one has to be there first.
+                cx.update(opens).await;
+            }
+            wait(GOING - ARRIVED).await;
             // Fails only if it is gone already.
             let _ = handle.update(cx, |_, window, _| window.remove_window());
         }));
@@ -183,22 +156,32 @@ impl Render for Intro {
             let pointer = window.mouse_position().x / screen.width.max(px(1.0));
             self.lean += ((pointer * 2.0 - 1.0).clamp(-1.0, 1.0) - self.lean) * 0.05;
         }
-        // The card shrinks onto the window of Barre and takes on its color.
-        let part = if still { 0.0 } else { swell(gone, 0.0, 0.5) };
-        let card = between(card(self.home, screen), self.home, part);
+        let card = stage(screen);
+        if !still {
+            self.prepare(envelope::scale(card.size) * window.scale_factor(), cx);
+        }
+        let home = match self.home {
+            Home::Waits(_, place, _) => place,
+            Home::Later(size, _) => centered(size, screen),
+        };
+        // The card becomes the window of Barre and takes on its color.
+        let part = if still {
+            0.0
+        } else {
+            swell(gone, 0.0, ARRIVED)
+        };
+        let card = between(card, home, part);
         let now = Moment {
             card,
             pose: pose(time, card, screen),
-            ground: self.ground,
-            round: px(mix(ROUND, 8.0, part)),
+            round: px(mix(ROUND, CORNERS, part)),
             time,
             lean: self.lean,
             words: 1.0 - ease(gone, 0.0, 0.22),
         };
         let dark = swell(passed, 0.05, 0.95) * (1.0 - swell(gone, 0.05, 0.5));
         // Without a card there is nothing to turn into the window: the letter just fades.
-        let hides = if self.ground { 1.0 } else { now.pose.grown };
-        let cover = swell(gone, 0.05, 0.4) * hides;
+        let cover = swell(gone, 0.05, 0.4) * now.pose.grown;
         let shown = 1.0 - swell(gone, 0.55, GOING - 0.6);
         // Below its cover it is not drawn, or it would shine through as both fade.
         let picture = (cover < 1.0).then(|| {
