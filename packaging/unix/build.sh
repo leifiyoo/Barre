@@ -27,13 +27,8 @@ if [[ $(uname) == Darwin ]]; then
     app=$work/dmg/Barre.app/Contents
     mkdir -p "$app/MacOS" "$app/Resources"
     cp "$from/barre" "$from/barre-worker" "$app/MacOS/"
-    cp "$licenses" "$app/Resources/"
+    cp "$licenses" packaging/unix/Assets.car packaging/unix/barre.icns "$app/Resources/"
     sed "s/VERSION/$version/g" packaging/unix/Info.plist >"$app/Info.plist"
-    mkdir "$work/barre.iconset"
-    for size in 16 32 128 256; do
-        sips -z $size $size packaging/unix/barre.png --out "$work/barre.iconset/icon_${size}x$size.png" >/dev/null
-    done
-    iconutil -c icns "$work/barre.iconset" -o "$app/Resources/barre.icns"
     # Signed for nobody in particular: macOS on Apple chips runs nothing unsigned.
     codesign --force --sign - "$app/MacOS/barre-worker"
     codesign --force --sign - "$work/dmg/Barre.app"
@@ -47,7 +42,9 @@ else
     mkdir -p "$root/usr/bin" "$root/DEBIAN"
     ln -s ../lib/barre/barre "$root/usr/bin/barre"
     install -Dm644 packaging/unix/barre.desktop "$root/usr/share/applications/barre.desktop"
-    install -Dm644 packaging/unix/barre.png "$root/usr/share/icons/hicolor/256x256/apps/barre.png"
+    for size in 48 256 512; do
+        install -Dm644 packaging/unix/barre-$size.png "$root/usr/share/icons/hicolor/${size}x$size/apps/barre.png"
+    done
     install -Dm644 "$licenses" "$root/usr/share/doc/barre/licenses.txt"
     cat >"$root/DEBIAN/control" <<CONTROL
 Package: barre
