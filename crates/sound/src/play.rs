@@ -1,4 +1,4 @@
-//! Plays a short piece once.
+//! Plays a piece: once, or on and on.
 
 use std::sync::mpsc;
 use std::thread;
@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, SampleFormat, SizedSample};
 
-use crate::{RATE, SoundError};
+use crate::{Piece, RATE, SoundError};
 
 /// Dropping it ends the sound, with a short fade so that nothing clicks.
 pub struct Playing {
@@ -22,21 +22,27 @@ impl Playing {
     }
 }
 
-/// `piece` makes left and right in turn, at `RATE`. Returns at once. The making
-/// takes a moment, and that much of the beginning is left out, so that the sound
-/// stays with a picture that starts now.
-pub fn play(piece: fn() -> Vec<f32>) -> Playing {
+/// `piece` makes the sound. Returns at once. The making takes a moment, and that much
+/// of the beginning is left out, so that the sound stays with a picture that starts
+/// now.
+pub fn play(piece: fn() -> Piece) -> Playing {
     let (stop, stopped) = mpsc::channel::<()>();
     let started = Instant::now();
     thread::spawn(move || {
-        let samples = piece();
-        let whole = Duration::from_secs_f64(samples.len() as f64 / 2.0 / f64::from(RATE));
+        let piece = piece();
+        let whole = Duration::from_secs_f64(piece.samples.len() as f64 / 2.0 / f64::from(RATE));
+        let ends = piece.again.is_none();
         // Without a speaker there is nothing to hear and nothing to say.
-        let Ok((stream, fade)) = open(samples, started) else {
+        let Ok((stream, fade)) = open(piece, started) else {
             return;
         };
         let left = || whole.saturating_sub(started.elapsed());
-        match stopped.recv_timeout(left()) {
+        let stop = match ends {
+            true => stopped.recv_timeout(left()),
+            // Until its owner drops it.
+            false => stopped.recv().map_err(Into::into),
+        };
+        match stop {
             Ok(()) => thread::sleep(left()),
             Err(mpsc::RecvTimeoutError::Timeout) => {}
             Err(mpsc::RecvTimeoutError::Disconnected) => {
@@ -51,10 +57,7 @@ pub fn play(piece: fn() -> Vec<f32>) -> Playing {
 
 const FADE: Duration = Duration::from_millis(600);
 
-fn open(
-    samples: Vec<f32>,
-    started: Instant,
-) -> Result<(cpal::Stream, mpsc::Sender<()>), SoundError> {
+fn open(piece: Piece, started: Instant) -> Result<(cpal::Stream, mpsc::Sender<()>), SoundError> {
     let device = cpal::default_host()
         .default_output_device()
         .ok_or(SoundError::NoSpeaker)?;
@@ -63,7 +66,7 @@ fn open(
         .map_err(|_| SoundError::NoSpeaker)?;
     let (fade, fading) = mpsc::channel();
     let voice = Voice {
-        samples,
+        piece,
         step: f64::from(RATE) / f64::from(config.sample_rate().max(1)),
         at: started.elapsed().as_secs_f64() * f64::from(RATE),
         gain: 1.0,
@@ -115,7 +118,7 @@ where
 }
 
 struct Voice {
-    samples: Vec<f32>,
+    piece: Piece,
     /// Samples of the piece for one of the speaker.
     step: f64,
     at: f64,
@@ -131,11 +134,20 @@ impl Voice {
         if self.fading.try_recv().is_ok() {
             self.fall = self.fall_step;
         }
-        let place = self.at as usize * 2;
+        let length = self.piece.samples.len() / 2;
+        if let Some(again) = self.piece.again.filter(|_| self.at >= length as f64) {
+            self.at -= (length - again) as f64;
+        }
+        let place = self.at as usize;
+        let after = match self.piece.again {
+            Some(again) if place + 1 >= length => again,
+            _ => place + 1,
+        };
         let part = self.at.fract() as f32;
-        let sample = |offset: usize| {
-            let now = self.samples.get(place + offset).copied().unwrap_or(0.0);
-            let next = self.samples.get(place + offset + 2).copied().unwrap_or(0.0);
+        let samples = &self.piece.samples;
+        let sample = |side: usize| {
+            let now = samples.get(place * 2 + side).copied().unwrap_or(0.0);
+            let next = samples.get(after * 2 + side).copied().unwrap_or(0.0);
             (now + (next - now) * part) * self.gain
         };
         let out = [sample(0), sample(1)];
