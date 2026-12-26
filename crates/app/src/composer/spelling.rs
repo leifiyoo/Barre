@@ -1,5 +1,5 @@
 //! Underlines misspelled words while a mail is written. The text goes only to
-//! the spell checker of Windows, on this computer.
+//! a spell checker on this computer.
 
 use std::ops::Range;
 use std::rc::Rc;
@@ -28,9 +28,9 @@ impl Dictionary for Speller {
     }
 }
 
-struct Windows(Rc<Languages<Speller>>);
+struct System(Rc<Languages<Speller>>);
 
-impl SpellChecker for Windows {
+impl SpellChecker for System {
     fn misspelled_words(&self, text: &str, _: &App) -> Vec<Range<usize>> {
         self.0.wrong(text)
     }
@@ -47,7 +47,7 @@ impl SpellChecker for Windows {
 /// Checks the subject and the text. Names and addresses are left alone.
 pub(super) fn check(subject: &Entity<InputState>, text: &Entity<TextareaState>, cx: &mut App) {
     let languages = Rc::new(Languages::new(spellers()));
-    let checker = || -> Rc<dyn SpellChecker> { Rc::new(Windows(languages.clone())) };
+    let checker = || -> Rc<dyn SpellChecker> { Rc::new(System(languages.clone())) };
     subject.update(cx, |subject, cx| {
         subject.set_spell_checker(Some(checker()), cx)
     });

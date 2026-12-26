@@ -1,27 +1,11 @@
-//! There is no spell checker yet, so nothing is underlined.
+//! The spell checker: the word lists of Hunspell on Linux, the one of the system
+//! on macOS. Both run on this computer only.
 
-use std::ops::Range;
+#[cfg_attr(target_os = "macos", path = "spelling/mac.rs")]
+#[cfg_attr(not(target_os = "macos"), path = "spelling/linux.rs")]
+mod lists;
 
-/// The word list of one language. None exists here.
-pub struct Speller;
+pub use lists::{Speller, spellers};
 
-/// Always empty.
-pub fn spellers() -> Vec<Speller> {
-    Vec::new()
-}
-
-impl Speller {
-    pub fn language(&self) -> &str {
-        ""
-    }
-
-    pub fn check(&self, _text: &str) -> Vec<Range<usize>> {
-        Vec::new()
-    }
-
-    pub fn suggest(&self, _word: &str) -> Vec<String> {
-        Vec::new()
-    }
-
-    pub fn add(&self, _word: &str) {}
-}
+/// More would fill the menu that shows them.
+const SUGGESTIONS: usize = 5;
