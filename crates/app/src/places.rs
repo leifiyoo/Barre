@@ -16,6 +16,11 @@ pub fn log() -> Option<PathBuf> {
     Some(data()?.join("log"))
 }
 
+/// The model that turns speech into text.
+pub fn speech() -> Option<PathBuf> {
+    Some(data()?.join("speech"))
+}
+
 /// Holds the installer of a newer version and the copy of Barre that runs it, and
 /// nothing else.
 pub fn update() -> Option<PathBuf> {

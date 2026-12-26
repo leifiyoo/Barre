@@ -30,6 +30,7 @@ mod states;
 mod theme;
 mod ui;
 mod updates;
+mod voice;
 mod window_place;
 
 use std::io;

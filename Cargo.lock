@@ -726,6 +726,7 @@ dependencies = [
  "barre-core",
  "barre-glass",
  "barre-platform",
+ "barre-sound",
  "embed-resource",
  "gpui",
  "gpui-base",
