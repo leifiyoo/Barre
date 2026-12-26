@@ -2,13 +2,15 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Context, Corners, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Role,
+    Context, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Role,
     ScrollHandle, StatefulInteractiveElement, Styled, Window, div,
 };
+use gpui_component::tooltip::Tooltip;
 use gpui_component::{Icon, h_flex, v_flex};
 
 use super::{Setup, Step};
-use crate::layout::{BAR, sheet_round};
+use crate::keys::ShowWelcome;
+use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{Fade, glide, icon_button, title};
 
@@ -69,9 +71,22 @@ impl Render for Setup {
                             .gap_3()
                             .items_center()
                             .child(
-                                Icon::new(IconName::Mark)
-                                    .size(look.size(32.0))
-                                    .text_color(look.ink),
+                                // Quiet, for whoever wants to see the opening again.
+                                div()
+                                    .id("setup-mark")
+                                    .debug_selector(|| "setup-mark".into())
+                                    .cursor_pointer()
+                                    .tooltip(|window, cx| {
+                                        Tooltip::new("Play the opening animation").build(window, cx)
+                                    })
+                                    .on_click(|_, window, cx| {
+                                        window.dispatch_action(Box::new(ShowWelcome), cx);
+                                    })
+                                    .child(
+                                        Icon::new(IconName::Mark)
+                                            .size(look.size(32.0))
+                                            .text_color(look.ink),
+                                    ),
                             )
                             .child(
                                 v_flex()
@@ -95,9 +110,10 @@ impl Render for Setup {
                             .children(error),
                     ),
             );
-        div().size_full().relative().child(page).child(
-            glide("setup-glide", &scroll)
-                .fade(Fade::into_color(look.canvas).corners(Corners::all(sheet_round()))),
-        )
+        div()
+            .size_full()
+            .relative()
+            .child(page)
+            .child(glide("setup-glide", &scroll).fade(Fade::into_color(look.canvas)))
     }
 }

@@ -140,7 +140,11 @@ pub fn bind(cx: &mut App) {
         cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);
         cx.set_menus(vec![gpui::Menu {
             name: "Barre".into(),
-            items: vec![gpui::MenuItem::action("Quit Barre", Quit)],
+            items: vec![
+                gpui::MenuItem::action("Play Opening Animation", ShowWelcome),
+                gpui::MenuItem::separator(),
+                gpui::MenuItem::action("Quit Barre", Quit),
+            ],
             disabled: false,
         }]);
     }
