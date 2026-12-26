@@ -244,15 +244,27 @@ Nothing on this page explains what the AI does. The buttons at a mail do.
 
 ## Welcome
 
-A new user sees it once. The screen goes dark, a light gathers and opens into a card
-with the mark, the name and "Get started". Music made by Barre swells with it. `Esc`,
-`Enter` or "Skip" ends it at once. With reduced motion the card is there right away and
-only two bells sound.
+A new user sees the opening once, over the whole screen. "Opening animation" under
+"About" in the settings plays it again, and so does the command search.
 
-After the first account a tour of three steps lets the user press `E`, `C` and `Ctrl K`
-on pretend mail. Nothing real is touched. "Next" and "Skip" work with the mouse. It
-ends with "You're all set". "About" in the settings and the command search show both
-again.
+1. The screen goes black. A string of light is struck five times. With each stroke it
+   swings, flares and grows.
+2. The string is the horizon. A card opens from it, up and down. A red sun rises, night
+   turns to morning, and birds cross the sky.
+3. "Barre" rises from behind the hills. Then "Your mail, on your computer." and
+   "Get started" appear.
+4. "Get started", `Enter` or `Esc` turn the card into the window of Barre, with the
+   sign-in in it. "Skip" does the same from the start.
+
+- Colors are its own, the same in light and dark: petrol, vermilion and cream, with fine
+  grain. The name is set in Dela Gothic One, the rest in Funnel Display. Both are used
+  nowhere else.
+- The hills drift slowly, near ones faster, and lean a little with the pointer.
+- The music is made by Barre, 22 seconds in E flat major: felt piano for the strokes,
+  strings that open with the card and come home when the name stands. Picture and
+  music share the times in `crates/sound/src/score.rs`. It fades when the card goes, below
+  one last chord.
+- With reduced motion the finished picture is there right away, with one calm chord.
 
 ## Add account
 
