@@ -4,6 +4,7 @@ mod actions;
 #[cfg(test)]
 mod ask_tests;
 mod asks;
+mod back;
 mod background;
 mod broken;
 mod compose;
@@ -98,6 +99,8 @@ pub struct Shell {
     /// `None` for invented mail and in tests.
     placed: Option<placed::Placed>,
     updates: Updates,
+    /// The mail that was closed last, for the button that goes forward.
+    left: Option<barre_core::protocol::MessageId>,
     /// What Windows wants opened, until mail is on screen.
     asked: Option<Ask>,
     _asks: Task<()>,
@@ -144,6 +147,7 @@ impl Shell {
             list_drag: None,
             answer_later: None,
             undo_start: None,
+            left: None,
             sending: Vec::new(),
             folders_open: false,
             error_timer: None,
@@ -370,7 +374,7 @@ impl Render for Shell {
         }
         let look = *cx.look();
         let content = self.content(window, cx);
-        div()
+        let pane = div()
             // Letters are shortcuts only where mail is on screen.
             .key_context(match self.shows_mail() {
                 true => "Barre Mail",
@@ -464,6 +468,7 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
             .children(self.error_pill(window, cx))
-            .children(pointer_menu(window, cx))
+            .children(pointer_menu(window, cx));
+        self.side_buttons(pane, cx)
     }
 }

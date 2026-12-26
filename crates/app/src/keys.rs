@@ -79,7 +79,7 @@ pub const SHORTCUTS: [(&str, &str); 30] = [
     ("Folders", "Ctrl B"),
     ("Settings", "Ctrl ,"),
     ("Lock", "Ctrl L"),
-    ("Close", "Esc"),
+    ("Close", "Esc, Ctrl W, mouse back"),
 ];
 
 /// Puts the marked mail away until later.
@@ -160,5 +160,6 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("ctrl-b", Bold, Some("MailText")),
         KeyBinding::new("ctrl-i", Italic, Some("MailText")),
         KeyBinding::new("escape", Close, Some("Barre")),
+        KeyBinding::new("ctrl-w", Close, Some("Barre")),
     ]);
 }

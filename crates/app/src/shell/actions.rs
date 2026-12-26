@@ -217,6 +217,7 @@ impl Shell {
         if self.list.update(cx, |list, cx| list.end_search(window, cx)) {
             return;
         }
+        self.left = self.model.read(cx).open.or(self.left);
         self.model.update(cx, |model, cx| {
             model.close();
             cx.notify();
