@@ -4,8 +4,6 @@ name: Packages
 # Only by hand: a Mac costs ten times the minutes of Linux.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-gy6nd3]
 
 permissions:
   contents: write
@@ -48,12 +46,6 @@ jobs:
           target/release/barre --demo --screen newsletter &
           sleep 20
           screencapture -x dist/barre-macos-demo.png
-          kill $!
-          target/release/barre --demo --screen welcome &
-          sleep 4
-          screencapture -x dist/barre-macos-welcome-1.png
-          sleep 12
-          screencapture -x dist/barre-macos-welcome-2.png
           kill $!
       - name: Put them into the test release
         env:
