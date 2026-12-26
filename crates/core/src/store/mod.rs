@@ -64,6 +64,8 @@ use lock::OpenLock;
 
 /// How long a write or an open waits for another one before it fails.
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
+/// Enough for the tables that the lists go through.
+const CACHE_KIB: i64 = 32 * 1024;
 
 /// The open database. Dropping it closes the file.
 ///
@@ -125,6 +127,10 @@ impl Store {
              PRAGMA journal_mode = WAL;
              PRAGMA foreign_keys = ON;",
         )?;
+        // Every page from disk has to be decrypted. With the 2 MB that SQLite
+        // keeps, a list of senders read the same pages over and over, and
+        // everything else waited for it. A negative number is in KiB.
+        db.pragma_update(None, "cache_size", -CACHE_KIB)?;
         db.set_prepared_statement_cache_capacity(64);
         // A step that reads before it writes would fail at once while the other
         // connection writes, whatever the timeout is.
