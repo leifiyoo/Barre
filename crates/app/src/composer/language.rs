@@ -9,7 +9,8 @@ use std::collections::HashMap;
 use std::ops::Range;
 
 /// Lines that are remembered. A change to one line leaves the others as they
-/// were, and they need not be checked again.
+/// were, and they need not be checked again. A longer text keeps twice as many
+/// as it has, or each key would check all of them again.
 const REMEMBERED: usize = 500;
 
 /// Words that nearly every sentence has, and that the other language does not.
@@ -63,8 +64,9 @@ impl<D: Dictionary> Languages<D> {
     pub fn wrong(&self, text: &str) -> Vec<Range<usize>> {
         let mut start = 0;
         let mut wrong = Vec::new();
+        let room = REMEMBERED.max(2 * text.lines().count());
         for line in text.split_inclusive('\n') {
-            let found = self.line(line.trim_end_matches(['\n', '\r']));
+            let found = self.line(line.trim_end_matches(['\n', '\r']), room);
             wrong.extend((found.wrong.iter()).map(|range| start + range.start..start + range.end));
             start += line.len();
         }
@@ -73,7 +75,7 @@ impl<D: Dictionary> Languages<D> {
 
     /// The word list with the fewest unknown words wins, the preferred one if
     /// two know as many.
-    fn line(&self, text: &str) -> Line {
+    fn line(&self, text: &str, room: usize) -> Line {
         if let Some(line) = self.lines.borrow().get(text) {
             return line.clone();
         }
@@ -100,7 +102,7 @@ impl<D: Dictionary> Languages<D> {
             wrong: Vec::new(),
         });
         let mut lines = self.lines.borrow_mut();
-        if lines.len() >= REMEMBERED {
+        if lines.len() >= room {
             lines.clear();
         }
         lines.insert(text.to_owned(), line.clone());

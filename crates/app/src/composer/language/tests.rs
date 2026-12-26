@@ -119,6 +119,17 @@ fn a_language_without_a_list_is_left_alone() {
     assert_eq!(words(text, &languages.wrong(text)), ["bleibbe"]);
 }
 
+/// A long quoted mail has more lines than are kept for short ones.
+#[test]
+fn a_long_text_is_not_checked_again() {
+    let (languages, checks) = german_and_english();
+    let text: String = (0..600).map(|at| format!("see you {at}\n")).collect();
+    languages.wrong(&text);
+    let first = *checks.borrow();
+    languages.wrong(&text);
+    assert_eq!(*checks.borrow(), first);
+}
+
 #[test]
 fn without_a_word_list_nothing_is_wrong() {
     let languages = Languages::<Words>::new(Vec::new());
