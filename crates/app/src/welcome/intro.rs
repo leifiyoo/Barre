@@ -11,10 +11,11 @@ use gpui::{
     black, div, px, rgb,
 };
 
-use super::bars::gathered;
 use super::card::{Moment, PAPER, Pictures};
-use super::clock::{BUTTON, OPEN, ROUND, SETTLED, between, card, ease, mix, stage, swell};
+use super::clock::{BUTTON, OPEN, ROUND, SETTLED, between, card, ease, mix, swell};
+use super::envelope::{self, pose};
 use super::field::NIGHT;
+use super::paper::Paper;
 use crate::shell::window_handle;
 use crate::theme::{ActiveLook, fonts};
 
@@ -102,6 +103,17 @@ impl Intro {
                 false => barre_sound::opening,
             })
         });
+        if !cx.reduce_motion() {
+            let size = envelope::scale(card(home, window.viewport_size()).size);
+            let scale = size * window.scale_factor();
+            let drawn = cx.background_spawn(async move { Paper::new(scale) });
+            cx.spawn(async move |this, cx| {
+                let paper = drawn.await;
+                // Fails only if the opening is gone already.
+                let _ = this.update(cx, |this, _| this.pictures.paper = Some(paper));
+            })
+            .detach();
+        }
         Self {
             started: Instant::now(),
             leaving: None,
@@ -176,7 +188,7 @@ impl Render for Intro {
         let card = between(card(self.home, screen), self.home, part);
         let now = Moment {
             card,
-            stage: between(stage(screen), card, gathered(time)),
+            pose: pose(time, card, screen),
             ground: self.ground,
             round: px(mix(ROUND, 8.0, part)),
             time,
@@ -184,7 +196,9 @@ impl Render for Intro {
             words: 1.0 - ease(gone, 0.0, 0.22),
         };
         let dark = swell(passed, 0.05, 0.95) * (1.0 - swell(gone, 0.05, 0.5));
-        let cover = swell(gone, 0.05, 0.4);
+        // Without a card there is nothing to turn into the window: the letter just fades.
+        let hides = if self.ground { 1.0 } else { now.pose.grown };
+        let cover = swell(gone, 0.05, 0.4) * hides;
         let shown = 1.0 - swell(gone, 0.55, GOING - 0.6);
         // Below its cover it is not drawn, or it would shine through as both fade.
         let picture = (cover < 1.0).then(|| {
