@@ -1,15 +1,14 @@
 use barre_core::protocol::{AccountId, Command, Event, Settings};
 use gpui::{
     AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
-    Window, div, px,
+    Window, div,
 };
 use gpui_base::TextSelection;
 use gpui_component::WindowExt;
 
-use super::{Shell, sheet};
+use super::Shell;
 use crate::command::{Chosen, CommandSearch, Target};
 use crate::keys;
-use crate::layout::GAP;
 use crate::lock::LockScreen;
 use crate::lock::ask_passphrase;
 use crate::reader::click_link;
@@ -46,8 +45,9 @@ impl Shell {
         };
         div()
             .size_full()
-            .p(px(GAP))
-            .child(sheet(cx).child(alone))
+            .overflow_hidden()
+            .bg(cx.look().canvas)
+            .child(alone)
             .into_any_element()
     }
 
@@ -130,7 +130,7 @@ impl Shell {
         let model = self.model.read(cx);
         let none = model.greeted && model.accounts.is_empty();
         if model.greeted && !none {
-            self.raise_curtain(window);
+            self.raise_curtain();
         }
         match &self.page {
             Page::Setup(setup, _) => {
@@ -140,7 +140,7 @@ impl Shell {
             _ if none => {
                 self.open_setup(window, cx);
                 self.first_start(window, cx);
-                self.raise_curtain(window);
+                self.raise_curtain();
             }
             // It could be opened now.
             Page::Broken { .. } => self.show_mail(window, cx),
