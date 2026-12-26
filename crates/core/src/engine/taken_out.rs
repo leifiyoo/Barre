@@ -71,15 +71,37 @@ pub(super) fn save_new(folder: &Path, name: &str, bytes: &[u8]) -> io::Result<Ma
 }
 
 fn fill(mut file: File, path: &Path, bytes: &[u8]) -> io::Result<Mark> {
-    let mut stream = path.as_os_str().to_owned();
-    stream.push(":Zone.Identifier");
-    let mark = match fs::write(stream, "[ZoneTransfer]\r\nZoneId=3\r\n") {
-        Ok(()) => Mark::Set,
-        Err(_) => Mark::Missing,
-    };
+    let mark = mark(path);
     file.write_all(bytes)?;
     file.sync_all()?;
     Ok(mark)
+}
+
+#[cfg(windows)]
+fn mark(path: &Path) -> Mark {
+    let mut stream = path.as_os_str().to_owned();
+    stream.push(":Zone.Identifier");
+    match fs::write(stream, "[ZoneTransfer]\r\nZoneId=3\r\n") {
+        Ok(()) => Mark::Set,
+        Err(_) => Mark::Missing,
+    }
+}
+
+/// Gatekeeper then asks before a program from this file starts.
+#[cfg(target_os = "macos")]
+fn mark(path: &Path) -> Mark {
+    let value = b"0081;00000000;Barre;";
+    match xattr::set(path, "com.apple.quarantine", value) {
+        Ok(()) => Mark::Set,
+        Err(_) => Mark::Missing,
+    }
+}
+
+/// Linux has no such mark. The file is written without the right to run, so
+/// nothing starts from it by itself.
+#[cfg(target_os = "linux")]
+fn mark(_path: &Path) -> Mark {
+    Mark::Set
 }
 
 fn random() -> io::Result<u64> {
@@ -91,10 +113,10 @@ fn random() -> io::Result<u64> {
 /// Why a file is not there, for the user.
 pub(super) fn reason(error: &io::Error) -> &'static str {
     match error.kind() {
-        io::ErrorKind::PermissionDenied => "Windows does not allow it, or the file is in use.",
+        io::ErrorKind::PermissionDenied => "The system does not allow it, or the file is in use.",
         io::ErrorKind::StorageFull => "The disk is full.",
         io::ErrorKind::NotFound => "This folder does not exist.",
-        io::ErrorKind::Unsupported => "Windows could not mark it as a download.",
+        io::ErrorKind::Unsupported => "The system could not mark it as a download.",
         _ => "The disk did not take it.",
     }
 }

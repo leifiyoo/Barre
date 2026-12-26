@@ -1,6 +1,8 @@
 mod accounts;
 mod adding;
 mod asking;
+// They read the mark that Windows keeps beside a file.
+#[cfg(windows)]
 mod attachments;
 mod browser;
 mod changes;

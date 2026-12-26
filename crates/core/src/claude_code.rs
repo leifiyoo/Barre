@@ -14,14 +14,23 @@ use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
 use tokio::time::timeout;
 
-const PROGRAM: &str = "claude.exe";
+const PROGRAM: &str = if cfg!(windows) {
+    "claude.exe"
+} else {
+    "claude"
+};
 /// Where its installer puts it, in the folder of the user.
-const USUAL: &str = r".local\bin";
+const USUAL: &str = if cfg!(windows) {
+    r".local\bin"
+} else {
+    ".local/bin"
+};
 const CHECK_PATIENCE: Duration = Duration::from_secs(20);
 const PATIENCE: Duration = Duration::from_secs(180);
 /// Far more than an answer of an AI has.
 const LONGEST: usize = 4 * 1024 * 1024;
 /// Otherwise a black window flashes up.
+#[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// Without tools, and without anything that the user set up for their own work.
@@ -175,6 +184,7 @@ mod tests {
         assert_eq!(answer(b"Not logged in"), Err(AiError::Unclear));
     }
 
+    #[cfg(windows)]
     #[tokio::test]
     async fn a_program_reads_the_text_and_not_from_the_arguments() {
         let sort = PathBuf::from(std::env::var_os("SystemRoot").unwrap());
@@ -185,6 +195,7 @@ mod tests {
         assert_eq!(printed, text.as_bytes());
     }
 
+    #[cfg(windows)]
     #[tokio::test]
     async fn a_program_that_hangs_is_stopped() {
         let ping = PathBuf::from(std::env::var_os("SystemRoot").unwrap());

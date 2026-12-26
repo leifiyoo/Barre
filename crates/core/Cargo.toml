@@ -35,6 +35,9 @@ zeroize = { version = "1.9.2", features = ["derive"] }
 psl = "2.1.284"
 resvg = { version = "0.49.0", default-features = false }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+xattr = "1.6"
+
 [dev-dependencies]
 barre-page.workspace = true
 minisign = "0.11.0"
