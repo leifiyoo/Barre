@@ -33,20 +33,25 @@ impl Store {
 
     /// Spam is left out: asking to be taken off tells its sender who reads it.
     pub fn mailing_lists(&self) -> Result<Vec<MailingList>, StoreError> {
-        // With `max`, the other columns are those of the latest mail.
+        // With `max`, the other columns are those of the latest mail. The mails
+        // are counted only for the senders that are shown, and by their address:
+        // `+` keeps SQLite from going through the whole account for each.
         let mut all = self.db.prepare_cached(&format!(
-            "SELECT m.id, m.account, m.from_name, m.from_address,
+            "SELECT g.id, g.account, g.from_name, g.from_address,
                 (SELECT count(*) FROM message n
-                    WHERE n.account = m.account AND n.from_address = m.from_address),
-                max(m.date), m.list,
+                    WHERE n.from_address = g.from_address AND +n.account = g.account),
+                g.latest, g.list,
                 (SELECT at FROM left_list l
-                    WHERE l.account = m.account AND l.address = lower(m.from_address))
-            FROM message m
-            WHERE m.list <> '' AND EXISTS (SELECT 1 FROM placement p
-                JOIN folder f ON f.id = p.folder
-                WHERE p.message = m.id AND p.deleted = 0 AND f.role IS NOT '\"Spam\"')
-            GROUP BY m.account, lower(m.from_address)
-            ORDER BY 6 DESC LIMIT {MOST}"
+                    WHERE l.account = g.account AND l.address = lower(g.from_address))
+            FROM (SELECT m.id, m.account, m.from_name, m.from_address,
+                    max(m.date) AS latest, m.list
+                FROM message m
+                WHERE m.list <> '' AND EXISTS (SELECT 1 FROM placement p
+                    JOIN folder f ON f.id = p.folder
+                    WHERE p.message = m.id AND p.deleted = 0 AND f.role IS NOT '\"Spam\"')
+                GROUP BY m.account, lower(m.from_address)
+                ORDER BY latest DESC LIMIT {MOST}) g
+            ORDER BY g.latest DESC"
         ))?;
         let mut rows = all.query([])?;
         let mut lists = Vec::new();

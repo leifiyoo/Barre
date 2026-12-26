@@ -58,3 +58,21 @@ fn a_sender_of_thousands_does_not_hold_up_the_list() {
     let took = start.elapsed();
     assert!(took.as_millis() < 1_000, "{took:?}");
 }
+
+/// Counting the mails of each sender must not look at the whole mailbox for
+/// each of them: everything else waits meanwhile.
+#[test]
+fn newsletters_are_listed_without_holding_up_the_rest() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let all: Vec<_> = (1..=30_000).map(|n| new(n, "News")).collect();
+    for batch in all.chunks(2_000) {
+        store.upsert_headers(inbox, batch).unwrap();
+    }
+    // Hundreds of senders, as in a mailbox of some years.
+    let lists = "UPDATE message SET list = 'x', from_address = 'news' || (id % 500)";
+    store.db.execute_batch(lists).unwrap();
+    let start = Instant::now();
+    store.mailing_lists().unwrap();
+    let took = start.elapsed();
+    assert!(took.as_millis() < 1_000, "{took:?}");
+}
