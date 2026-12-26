@@ -1,6 +1,6 @@
 # Barre
 
-A desktop mail client for Windows that runs on your computer. No Barre server,
+A desktop mail client for Windows, Linux and macOS that runs on your computer. No Barre server,
 no account with us, no telemetry. Barre talks directly to your mail provider.
 
 <picture>
@@ -46,6 +46,31 @@ The first build takes a while. To look around without an account, add
 
 For an installer, run `packaging\build.ps1`. What it needs is in
 [Releasing](docs/release.md).
+
+### Linux and macOS
+
+```sh
+git clone https://github.com/leifiyoo/Barre
+cd Barre
+cargo install cargo-about --version 0.9.3 --locked --features cli
+./packaging/unix/build.sh
+```
+
+This puts a `.deb` and a `.tar.gz`, or on a Mac a `.dmg`, into `dist/`. You need
+Rust, Perl and Python 3, on a Mac also the Xcode command line tools, on Ubuntu
+also these libraries:
+
+```sh
+sudo apt install build-essential libxkbcommon-dev libxkbcommon-x11-dev \
+  libwayland-dev libx11-xcb-dev libxcb1-dev libasound2-dev libfontconfig-dev \
+  libfreetype-dev
+```
+
+Both are newer than the Windows version. Not there yet: the icon next to the
+clock and running in the background, spell checking, printing and glass.
+
+macOS asks before it opens a downloaded build, because nobody signed it: open it
+once, then allow it under System Settings, Privacy and Security.
 
 ## Add your account
 

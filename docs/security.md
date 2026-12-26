@@ -18,6 +18,14 @@ Passwords, tokens, mail content, contacts, and the fact that a mail was opened.
 Out of scope: malware already running as the signed-in user. It can read what
 you can read.
 
+## Linux and macOS
+
+These are newer than Windows. Passwords are in the Secret Service (GNOME Keyring,
+KWallet) or the Keychain. Missing there: hiding the window from screen capture,
+and on Linux a mark on saved files that says they are from the internet. Idle
+time is known on macOS and GNOME only. The screen lock and sleep lock Barre
+everywhere it can ask for them.
+
 ## Rules
 
 ### Network
@@ -136,6 +144,19 @@ or keyring.
 `crates/worker/tests/sandbox.rs` and `crates/platform/tests/attack.rs` prove the
 limits on Windows. `crates/platform` is the only crate of ours with
 `unsafe` code. The renderer of GPUI in `vendor`, which draws the glass, has some too.
+
+On Linux and macOS the worker locks itself in before it reads anything, and says
+so. Barre sends it a mail only after that.
+
+- Linux: Landlock takes away every file but the fonts, and TCP. A seccomp filter
+  allows only what reading and drawing need, so there is no socket, no other
+  program and no other process. 2 GB of address space. A kernel without Landlock
+  (before 5.13) gets no mail to read at all.
+- macOS: the Seatbelt sandbox denies all but reading the fonts of the system. It
+  has no memory limit there.
+- Both: no environment variables, no core dumps, and after 10 seconds Barre ends
+  it. `crates/platform/tests/locked_in.rs` and `crates/worker/tests/reading.rs`
+  try this.
 
 ### Process
 
