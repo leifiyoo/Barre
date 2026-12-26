@@ -172,7 +172,7 @@ mod tests {
     fn nothing_that_is_opened_becomes_an_option() {
         let args = parse(&["--open", "--demo"]).unwrap();
         assert_eq!((args.demo, args.open.as_deref()), (false, Some("--demo")));
-        assert!(parse(&["--open"]).is_err());
+        assert_eq!(parse(&["--open"]).is_err(), cfg!(windows));
         assert!(parse(&["--open", "mailto:a@b.example", "--demo"]).is_err());
     }
 
