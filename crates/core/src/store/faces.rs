@@ -212,6 +212,25 @@ mod tests {
         assert_eq!(proven, "-,1,-");
     }
 
+    /// A step that was published stays, or databases that took it miss the next.
+    #[test]
+    fn a_database_from_between_two_updates_is_checked_again_too() {
+        let mut db = Connection::open_in_memory().unwrap();
+        migrate(&mut db, &VERSIONS[..16]).unwrap();
+        db.execute_batch(
+            "INSERT INTO account(id, address, name, sender_name, signature, aliases,
+                keep_offline, notify, servers) VALUES (1, '', '', '', '', '', '', 1, '');
+            INSERT INTO message(id, account, key, thread, from_name, from_address, subject,
+                date, size, proven) VALUES (1, 1, x'00', 1, '',
+                'a_at_b_example_q7rtz2m4_9f3a21bc@icloud.com', '', 0, 0, 1);",
+        )
+        .unwrap();
+        migrate(&mut db, VERSIONS).unwrap();
+        let sql = "SELECT proven FROM message";
+        let proven: Option<bool> = db.query_row(sql, [], |row| row.get(0)).unwrap();
+        assert_eq!(proven, None);
+    }
+
     #[test]
     fn a_picture_is_kept_and_asked_for_again_after_a_while() {
         let dir = tempfile::tempdir().unwrap();

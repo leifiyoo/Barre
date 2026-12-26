@@ -24,6 +24,7 @@ pub(super) const VERSIONS: &[&str] = &[
     FOLLOWUP,
     LOGO,
     REPROVE,
+    REPROVE,
     RELAYED,
 ];
 
