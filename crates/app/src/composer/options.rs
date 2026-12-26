@@ -7,7 +7,10 @@ use gpui_component::{ActiveTheme, Disableable, Icon, h_flex};
 
 use super::{Composer, Phase};
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{dropdown, primary_button};
+use crate::ui::{arrow_button, dropdown, primary_button};
+
+/// How high the two buttons are.
+const LOW: f32 = 28.0;
 
 impl Composer {
     pub(super) fn send_buttons(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -18,7 +21,9 @@ impl Composer {
             (None, None) => ("Send", "Sent"),
         };
         let button = primary_button("send", send)
-            .min_w(look.size(80.0))
+            // Lower and narrower than other buttons: it is two in one.
+            .h(look.size(LOW))
+            .min_w(look.size(64.0))
             .rounded_tr(px(0.0))
             .rounded_br(px(0.0))
             .on_click(cx.listener(|this, _, _, cx| this.send(cx)));
@@ -33,14 +38,14 @@ impl Composer {
         // The line between the two, inside the one button that they look like.
         let colors = cx.theme();
         let line = div()
-            .h(look.size(32.0))
+            .h(look.size(LOW))
             .flex()
             .items_center()
             .bg(colors.primary)
             .child(
                 div()
                     .w(px(1.0))
-                    .h(look.size(16.0))
+                    .h(look.size(14.0))
                     .bg(colors.primary_foreground.opacity(0.35)),
             );
         h_flex()
@@ -52,11 +57,10 @@ impl Composer {
     fn options_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let this = cx.entity().downgrade();
         let chosen = self.start.mail.remind;
-        let button = primary_button("send-options", "")
-            .icon(Icon::new(IconName::CaretDown))
+        let button = arrow_button("send-options", Icon::new(IconName::CaretDown), cx)
+            .h(cx.look().size(LOW))
             .accessibility_label("More ways to send")
             .tooltip("Send later or remind me")
-            .px_2()
             .rounded_tl(px(0.0))
             .rounded_bl(px(0.0))
             .map(|button: Button| match self.phase {

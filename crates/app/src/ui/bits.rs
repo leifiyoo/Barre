@@ -47,6 +47,18 @@ pub fn primary_button(id: impl Into<ElementId>, label: impl Into<SharedString>) 
         .text_size(TEXT)
 }
 
+/// The arrow beside a main action, with what else can be done: narrow, and only the
+/// arrow. Even an empty label would push it off the middle.
+pub fn arrow_button(id: impl Into<ElementId>, arrow: Icon, cx: &App) -> Button {
+    Button::new(id)
+        .primary()
+        .icon(arrow.size(cx.look().size(12.0)))
+        .h(HEIGHT)
+        .w(cx.look().size(28.0))
+        .px_0()
+        .rounded(ROUND)
+}
+
 /// The main action below a field, as wide and as high as the field.
 pub fn wide_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Button {
     primary_button(id, label).w_full().h(FIELD).text_size(LARGE)
