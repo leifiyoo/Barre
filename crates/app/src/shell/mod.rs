@@ -21,9 +21,6 @@ mod quit;
 pub mod tests;
 mod undo;
 mod update;
-mod voice;
-#[cfg(test)]
-mod voice_tests;
 mod welcome;
 #[cfg(test)]
 mod welcome_tests;
@@ -59,7 +56,6 @@ use crate::sidebar;
 use crate::theme::ActiveLook;
 use crate::ui::Faces;
 use crate::ui::pointer_menu;
-use crate::voice::{Ears, VoicePane};
 use crate::welcome::Tour;
 pub(crate) use actions::{MANY, ask_delete};
 use background::Background;
@@ -79,9 +75,6 @@ pub struct Shell {
     /// Covers everything while the app is locked.
     lock: Option<Entity<LockScreen>>,
     writing: Option<Writing>,
-    /// The panel to speak a mail, while it is open.
-    voice: Option<(Entity<VoicePane>, Subscription)>,
-    ears: Arc<dyn Ears>,
     /// The short tour, while it is open.
     tour: Option<(Entity<Tour>, Subscription)>,
     /// Listens to the opening animation.
@@ -165,8 +158,6 @@ impl Shell {
             page: Page::Mail,
             lock: None,
             writing: None,
-            voice: None,
-            ears: voice::ears(args.demo),
             tour: None,
             intro: None,
             opening: None,
@@ -331,7 +322,6 @@ impl Shell {
             )
             .children((!alone && part >= 1.0).then(|| self.divider(side + list, cx)))
             .children(self.folder_panel(window, cx))
-            .children(self.voice_panel())
             .children(undo);
         self.follow_divider(row, cx).into_any_element()
     }
@@ -435,7 +425,6 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_close))
             .on_action(cx.listener(Self::on_write))
             .on_action(cx.listener(Self::on_write_to))
-            .on_action(cx.listener(Self::on_speak))
             .on_action(cx.listener(Self::on_show_welcome))
             .on_action(cx.listener(|this, _: &keys::OpenSettings, window, cx| {
                 this.go_to_settings(Section::Accounts, window, cx);

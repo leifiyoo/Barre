@@ -19,7 +19,7 @@ fn the_tour_takes_the_keys_and_leaves_the_mail_alone(cx: &mut TestAppContext) {
     });
     cx.run_until_parked();
     let mails = shell.update(cx, |shell, cx| shell.model.read(cx).rows.len());
-    for key in ["e", "c", "v"] {
+    for key in ["e", "c"] {
         cx.simulate_keystrokes(key);
         cx.executor().advance_clock(crate::welcome::REST);
         cx.run_until_parked();
@@ -33,7 +33,7 @@ fn the_tour_takes_the_keys_and_leaves_the_mail_alone(cx: &mut TestAppContext) {
     assert!(tour(&shell, cx).is_some_and(|tour| tour.update(cx, |tour, _| tour.is_done())));
     shell.update(cx, |shell, cx| {
         assert_eq!(shell.model.read(cx).rows.len(), mails);
-        assert!(shell.writing.is_none() && shell.voice.is_none());
+        assert!(shell.writing.is_none());
         assert!(shell.model.read(cx).settings.toured);
     });
     cx.simulate_keystrokes("enter");

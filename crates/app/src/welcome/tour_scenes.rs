@@ -1,15 +1,11 @@
 //! The pretend mail that the keys of the tour act on.
 
-use gpui::{
-    AnyElement, Context, IntoElement, ObjectFit, ParentElement, Styled, StyledImage, Window, div,
-    img, px,
-};
+use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, Window, div, px};
 use gpui_component::{Icon, h_flex, v_flex};
 
 use super::scene::ease;
 use super::tour::{Step, Tour};
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::glow::{Light, color, shine};
 
 const MAILS: [(&str, &str); 3] = [
     ("Mia", "Lunch on Friday?"),
@@ -38,7 +34,6 @@ impl Tour {
             Step::Archive => self.mails(answered, cx),
             Step::Write => self.sheet(answered, "To", "New mail", IconName::Write, cx),
             Step::Find => self.sheet(answered, "Search", "Ctrl K", IconName::Search, cx),
-            Step::Speak => self.listening(answered, window, cx),
             Step::Ready => Self::rings(seconds, still, cx),
         }
     }
@@ -111,38 +106,6 @@ impl Tour {
             .justify_center()
             .child(key)
             .child(field)
-            .into_any_element()
-    }
-
-    /// The light of the voice panel. No microphone is opened here.
-    fn listening(&mut self, here: f32, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let look = *cx.look();
-        let glow = (here > 0.0).then(|| {
-            let lights: Vec<Light> = [(0x7C5CFF, 0.2), (0x2E90FA, 0.5), (0x00C2D1, 0.8)]
-                .into_iter()
-                .map(|(hex, middle)| Light {
-                    middle: (middle, 1.05),
-                    reach: (0.22, 0.25 + 0.5 * here),
-                    color: color(hex),
-                    strength: 0.85,
-                })
-                .collect();
-            let picture = self
-                .glow
-                .draw((96, 40), |x, y| shine(&lights, x, y), window);
-            img(picture)
-                .absolute()
-                .size_full()
-                .object_fit(ObjectFit::Fill)
-                .opacity(here)
-        });
-        div()
-            .size_full()
-            .flex()
-            .items_center()
-            .justify_center()
-            .children(glow)
-            .child(Icon::new(IconName::Mic).size(px(40.0)).text_color(look.ink))
             .into_any_element()
     }
 

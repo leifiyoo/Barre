@@ -237,7 +237,6 @@ impl Shell {
             Screen::Lock => self.model.read(cx).send(Command::Lock),
             Screen::Welcome => self.on_show_welcome(&keys::ShowWelcome, window, cx),
             Screen::Tour => self.start_tour(window, cx),
-            Screen::Voice => self.on_speak(&keys::Speak, window, cx),
             Screen::Mail => {}
         }
     }

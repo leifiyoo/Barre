@@ -227,22 +227,6 @@ pub enum Question {
         /// The mail that is answered, or empty.
         original: String,
     },
-    /// A mail that was spoken. Answered with what `Spoken::read` takes.
-    Voice {
-        ticket: Ticket,
-        /// What the user said, as speech recognition wrote it down.
-        spoken: String,
-        /// The open mail, which the user may be answering.
-        open: Option<OpenMail>,
-    },
-}
-
-/// The mail on screen while the user speaks.
-#[derive(Clone)]
-pub struct OpenMail {
-    pub from: String,
-    pub subject: String,
-    pub text: String,
 }
 
 /// Which question an answer belongs to.
@@ -258,7 +242,7 @@ impl Question {
         match self {
             Self::Summary { id, .. } => Asked::Summary(*id),
             Self::More { id, .. } => Asked::More(*id),
-            Self::Text { ticket, .. } | Self::Voice { ticket, .. } => Asked::Text(*ticket),
+            Self::Text { ticket, .. } => Asked::Text(*ticket),
         }
     }
 }

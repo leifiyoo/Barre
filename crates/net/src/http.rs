@@ -13,9 +13,8 @@ const LARGEST: u64 = 256 * 1024;
 /// For everything together, redirects as well.
 const PATIENCE: Duration = Duration::from_secs(8);
 const REDIRECTS: u32 = 3;
-/// For small files. Large ones get as long as they take at 1 Mbit/s.
+/// 50 MB at 1 Mbit/s.
 const DOWNLOAD_PATIENCE: Duration = Duration::from_secs(10 * 60);
-const SLOWEST_PER_SECOND: u64 = 125_000;
 const SIGN_IN_PATIENCE: Duration = Duration::from_secs(20);
 const AI_PATIENCE: Duration = Duration::from_secs(180);
 const LOCAL_PATIENCE: Duration = Duration::from_secs(10 * 60);
@@ -110,9 +109,8 @@ impl Http for Web {
 
 impl Download for Web {
     fn save(&self, url: &str, to: &mut dyn Write, most: u64) -> bool {
-        let patience = DOWNLOAD_PATIENCE.max(Duration::from_secs(most / SLOWEST_PER_SECOND));
         let request = self.0.get(url).config();
-        let request = request.timeout_global(Some(patience)).build();
+        let request = request.timeout_global(Some(DOWNLOAD_PATIENCE)).build();
         let Ok(mut answer) = request.call() else {
             return false;
         };

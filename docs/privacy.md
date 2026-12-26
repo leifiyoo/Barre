@@ -38,10 +38,6 @@ passwords, no usage data.
   - Keys and sign-ins stay in the encrypted database on your computer. "Disconnect"
     deletes them and tells ChatGPT that its sign-in no longer counts. ChatGPT knows
     Barre on this computer by a random number, which stays until you reset Barre.
-- "Speak a mail" uses the microphone only while its panel says "Listening". Your voice
-  is turned into words on your computer and then forgotten. It never leaves the
-  computer. The words, and the open mail if you speak about it, go to the AI you
-  connected. The speech model comes once from huggingface.co, after you click.
 - With Google or Microsoft sign-in, the tokens stay on your computer and are
   used only to read, send and organize your mail. Removing the account deletes them.
   Google is told that they no longer count, which also signs out Barre on your

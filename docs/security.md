@@ -46,9 +46,6 @@ Barre connects only to:
   `auth.openai.com` for the sign-in, `openrouter.ai`,
   `generativelanguage.googleapis.com`, or Ollama at `127.0.0.1:11434`. Only this last
   one is without encryption, and it does not leave the computer.
-- `huggingface.co` and the server it sends Barre on to: once, after a click on
-  "Download" in the voice panel, for the speech model. It learns the IP address. Barre
-  takes three named files of one fixed version and checks size and SHA-256 of each.
 - what you click: a link, "Load images", "Unsubscribe"
 - servers with images, for senders you trust or if you always load images
 
@@ -244,10 +241,6 @@ limits on Windows. `crates/platform` is the only crate of ours with
 - An answer is plain text without invisible characters. No link in it can be clicked.
 - A text for a mail is only shown. The user takes it and sends it.
 - A mail that is too long is refused, never cut in silence.
-- Voice: the sound is turned into words on this computer and dropped. It is never
-  stored or sent. The words go to the AI, with the open mail when there is one, marked
-  as foreign. The answer can only name people, a subject and a text. Barre looks the
-  people up itself, and the user sends the mail.
 
 ### Privacy
 

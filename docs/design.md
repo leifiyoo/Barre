@@ -242,16 +242,6 @@ Nothing on this page explains what the AI does. The buttons at a mail do.
   "Manage usage", which OpenAI asks for. OpenAI also sets the words "Continue with
   ChatGPT".
 
-## Voice
-
-`V` or the microphone beside "New mail" opens a small panel at the foot of the window.
-A soft light there rises with the voice. `V` or `Enter` ends the recording, `Esc` drops
-it. The words are written down on this computer, then the connected AI makes a mail of
-them. Over an open mail it can be a reply. A name is only taken if it means one address
-Barre knows. Otherwise the panel asks. The mail opens to be read and is never sent by
-itself. Without an AI the words become the text. The first time, the panel asks to
-download the speech model.
-
 ## Welcome
 
 A new user sees it once. The screen goes dark, a light gathers and opens into a card
@@ -259,8 +249,8 @@ with the mark, the name and "Get started". Music made by Barre swells with it. `
 `Enter` or "Skip" ends it at once. With reduced motion the card is there right away and
 only two bells sound.
 
-After the first account a tour of four steps lets the user press `E`, `C`, `Ctrl K` and
-`V` on pretend mail. Nothing real is touched. "Next" and "Skip" work with the mouse. It
+After the first account a tour of three steps lets the user press `E`, `C` and `Ctrl K`
+on pretend mail. Nothing real is touched. "Next" and "Skip" work with the mouse. It
 ends with "You're all set". "About" in the settings and the command search show both
 again.
 
@@ -367,7 +357,7 @@ seconds until the next try. Nothing about the mail is visible.
 
 ## Keyboard
 
-`C` or `Ctrl N` new mail, `V` speak a mail, `Space` and `Shift Space` scroll the open mail, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
+`C` or `Ctrl N` new mail, `Space` and `Shift Space` scroll the open mail, `R` reply, `A` reply all, `F` forward, `E` archive, `Del` delete,
 `J` `K` next and previous, `Shift J` `Shift K` select more, `Ctrl A` select all,
 `F5` or `Ctrl R` look for new mail, `/` search, `Ctrl K` command search, `Ctrl B` folders, `Ctrl Enter` send, `Ctrl B` bold and
 `Ctrl I` italic while writing, `Ctrl F` find in the mail, `Ctrl 0` normal size, `;` and a name

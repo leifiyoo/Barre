@@ -73,7 +73,6 @@ icons! {
     Lock => "lock",
     Mail => "envelope",
     MailFill => "envelope-fill",
-    Mic => "mic",
     Minus => "minus",
     More => "dots",
     Offline => "offline",

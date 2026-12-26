@@ -37,7 +37,6 @@ impl Shell {
         if self.lock.is_some() {
             return;
         }
-        self.drop_voice(cx);
         self.tour = None;
         self.show_mail(window, cx);
         self.show_intro(true, window, cx);

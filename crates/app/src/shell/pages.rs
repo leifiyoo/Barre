@@ -91,7 +91,6 @@ impl Shell {
     ) {
         if self.shows_mail() {
             self.folders_open = false;
-            self.drop_voice(cx);
             self.tour = None;
             self.put_away_composer(cx);
             self.open_settings(section, window, cx);
@@ -208,8 +207,6 @@ impl Shell {
         self.notices.clear();
         TextSelection::clear(window, cx);
         window.close_all_dialogs(cx);
-        // Closes the microphone, and drops what was said.
-        self.drop_voice(cx);
         self.tour = None;
         self.put_away_composer(cx);
         self.sending.clear();
@@ -231,7 +228,6 @@ impl Shell {
         window.close_all_dialogs(cx);
         // Not saved, unlike anywhere else.
         self.writing = None;
-        self.drop_voice(cx);
         self.tour = None;
         self.sending.clear();
         self.answer_later = None;

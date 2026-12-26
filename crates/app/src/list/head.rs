@@ -136,7 +136,6 @@ impl ListPane {
                     .children(self.empty_button(head.empty_icon, cx))
                     .children(self.unread_button(head.unread_icon, cx))
                     .children(refresh)
-                    .children((!head.no_speak).then(|| speak_button(cx)))
                     .child(write_button(head.write_icon, cx)),
             )
     }
@@ -248,16 +247,6 @@ impl ListPane {
         cx.notify();
         true
     }
-}
-
-/// Beside "New mail": the other way to start one.
-fn speak_button(cx: &gpui::App) -> impl IntoElement + use<> {
-    let button = bar_button("speak", IconName::Mic, "Speak a mail", cx)
-        .size(rems(HEIGHT / 16.0))
-        .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::Speak), cx));
-    div()
-        .debug_selector(|| "speak".into())
-        .child(floating("speak-glass").child(button))
 }
 
 /// Above the list, because that is where a new mail starts. It has a word on it:

@@ -7,12 +7,11 @@ mod command;
 mod event;
 mod filter;
 mod settings;
-mod spoken;
 
 pub use barre_net::{AiModel, AiProvider, Service};
 pub use command::{
-    AiLogin, Asked, Command, FolderChange, NewAccount, NewLogin, OpenMail, Outgoing, PageSize,
-    Printing, Question, ServerAddress, Servers,
+    AiLogin, Asked, Command, FolderChange, NewAccount, NewLogin, Outgoing, PageSize, Printing,
+    Question, ServerAddress, Servers,
 };
 pub use event::{
     Account, AccountState, AttachmentRow, Event, Flag, Folder, MOST_PAGES, MailingList, NotAdded,
@@ -23,7 +22,6 @@ pub use settings::{
     Ai, ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, PinnedCertificate, RemoteImages,
     SenderPictures, Settings, Snippet, TextSize, ThemeChoice, UndoSend,
 };
-pub use spoken::Spoken;
 
 use async_channel::Receiver;
 use serde::{Deserialize, Serialize};

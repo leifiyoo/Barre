@@ -90,7 +90,6 @@ impl World {
             for person in &mail.message.headers.from {
                 let name = person.label().to_lowercase();
                 let fits = person.email.starts_with(&start)
-                    || name.starts_with(&start)
                     || name.split_whitespace().any(|part| part.starts_with(&start));
                 let known = people.iter().any(|known| known.email == person.email);
                 if fits && !known && people.len() < 5 {

@@ -1,4 +1,4 @@
-//! The short tour after the first account: four keys to try, on pretend mail.
+//! The short tour after the first account: three keys to try, on pretend mail.
 //! No key pressed here touches real mail.
 
 use std::time::{Duration, Instant};
@@ -11,7 +11,6 @@ use gpui_component::{h_flex, v_flex};
 
 use crate::keys;
 use crate::theme::{ActiveLook, concentric};
-use crate::ui::glow::Glow;
 use crate::ui::{plain_button, primary_button, quiet_button, title};
 
 /// How long the result of a key stays before the next step comes.
@@ -25,19 +24,17 @@ pub enum Step {
     Archive,
     Write,
     Find,
-    Speak,
     Ready,
 }
 
 impl Step {
-    pub const TRIES: [Self; 4] = [Self::Archive, Self::Write, Self::Find, Self::Speak];
+    pub const TRIES: [Self; 3] = [Self::Archive, Self::Write, Self::Find];
 
     fn after(self) -> Self {
         match self {
             Self::Archive => Self::Write,
             Self::Write => Self::Find,
-            Self::Find => Self::Speak,
-            Self::Speak | Self::Ready => Self::Ready,
+            Self::Find | Self::Ready => Self::Ready,
         }
     }
 
@@ -46,7 +43,6 @@ impl Step {
             Self::Archive => ("Press E to archive", "Done mail leaves the inbox."),
             Self::Write => ("Press C to write", "A new mail opens."),
             Self::Find => ("Press Ctrl K to find", "Mail, people and actions."),
-            Self::Speak => ("Press V to speak a mail", "Say what it is about."),
             Self::Ready => ("You're all set", "Your mail is ready."),
         }
     }
@@ -63,7 +59,6 @@ pub struct Tour {
     pub(super) focus: FocusHandle,
     /// Goes to the next step after a moment.
     resting: Option<Task<()>>,
-    pub(super) glow: Glow,
     /// Ends with the tour.
     chime: Option<barre_sound::Playing>,
 }
@@ -80,7 +75,6 @@ impl Tour {
             since: Instant::now(),
             focus,
             resting: None,
-            glow: Glow::default(),
             chime: None,
         }
     }
@@ -128,7 +122,6 @@ impl Tour {
         match pressed.key.as_str() {
             "e" => self.try_step(Step::Archive, cx),
             "c" => self.try_step(Step::Write, cx),
-            "v" => self.try_step(Step::Speak, cx),
             "enter" => self.next(cx),
             _ => return,
         }
