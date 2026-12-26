@@ -80,6 +80,31 @@ fn an_account_can_be_renamed() {
     });
 }
 
+/// The settings save with every key, and providers count sign-ins.
+#[test]
+fn writing_the_signature_does_not_sign_in_again() {
+    let setup = Setup::new(1);
+    let run = setup.start();
+    let mut account = run.state(|state| *state == AccountState::Ready);
+    // One connection works, one waits.
+    while setup.to.open.load(Ordering::SeqCst) < 2 {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    let sign_ins = || setup.to.pins.lock().unwrap().len();
+    let before = sign_ins();
+    account.signature = "Mia".into();
+    run.engine.send(Command::UpdateAccount(account.clone()));
+    run.state(|_| true);
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(sign_ins(), before);
+    // How far back mail is kept counts from the next sign-in.
+    account.keep_offline = crate::protocol::KeepOffline::Month;
+    run.engine.send(Command::UpdateAccount(account));
+    while sign_ins() == before {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
 /// At some providers the user name is not the address.
 #[test]
 fn signing_in_again_uses_the_same_user_name() {

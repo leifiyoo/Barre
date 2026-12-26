@@ -6,14 +6,23 @@ use crate::protocol::{Account, AccountId, AccountState, PinnedCertificate, Serve
 
 impl<C: Connect> Core<C> {
     pub async fn update_account(&mut self, account: Account) {
-        let id = account.id;
+        let (id, keep) = (account.id, account.keep_offline);
+        let kept = self.views.run(move |views| {
+            let all = views.store().accounts()?;
+            Ok(all
+                .into_iter()
+                .find(|one| one.id == id)
+                .map(|one| one.keep_offline))
+        });
+        let kept = kept.await.ok().flatten();
         if self
             .write(move |views| Ok(views.store().update_account(&account)?))
             .await
         {
-            // How far back mail is kept can be another now. An account that
+            // Only the sign-in reads how far back mail is kept. Signing in for
+            // every letter of a signature gets an account locked. One that
             // waits for the user stays as it is.
-            if self.running.contains_key(&id) {
+            if kept != Some(keep) && self.running.contains_key(&id) {
                 self.start(id).await;
             }
             self.show_accounts().await;
