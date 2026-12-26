@@ -26,6 +26,14 @@ pub(super) fn people_of(draft: &Draft) -> People {
     }
 }
 
+/// The file of a stored message, with the name that the user gave it.
+pub(super) fn named(key: PartKey, mut file: DraftFile, renamed: &[(PartKey, String)]) -> DraftFile {
+    if let Some((_, name)) = renamed.iter().find(|(one, _)| *one == key) {
+        file.name.clone_from(name);
+    }
+    file
+}
+
 /// The attachments of stored messages. The error is a sentence.
 pub(super) fn take_along(
     views: &Vault,

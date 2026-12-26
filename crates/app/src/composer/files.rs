@@ -2,15 +2,17 @@ use std::path::PathBuf;
 
 use barre_core::mime::{DraftFile, safe_file_name};
 use gpui::{
-    AppContext, Context, FontWeight, InteractiveElement, IntoElement, ObjectFit, ParentElement,
-    PathPromptOptions, Role, StatefulInteractiveElement, Styled, StyledImage, div, img, px,
+    AnyElement, AppContext, Context, FontWeight, InteractiveElement, IntoElement, ObjectFit,
+    ParentElement, PathPromptOptions, Role, StatefulInteractiveElement, Styled, StyledImage, div,
+    img, px,
 };
+use gpui_component::tooltip::Tooltip;
 use gpui_component::{Icon, Sizable, h_flex, v_flex};
 
 use super::{Composer, attach};
-use crate::reader::size_label;
+use crate::reader::{show_large, size_label};
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{gliding, icon_button};
+use crate::ui::{by_keyboard, field, gliding, icon_button};
 
 impl Composer {
     /// Asks which files to attach.
@@ -101,12 +103,26 @@ impl Composer {
                     None => self.kept_pictures.get(place).cloned().flatten(),
                 };
                 let front = match picture {
-                    Some(picture) => img(picture)
-                        .size(look.size(40.0))
-                        .flex_none()
-                        .rounded(px(8.0))
-                        .object_fit(ObjectFit::Cover)
-                        .into_any_element(),
+                    Some(picture) => {
+                        let (large, title) = (picture.clone(), name.clone());
+                        let small = img(picture)
+                            .size_full()
+                            .rounded(px(8.0))
+                            .object_fit(ObjectFit::Cover);
+                        let small_view = div().id(("see-file", place));
+                        by_keyboard(small_view, &look)
+                            .role(Role::Button)
+                            .aria_label(format!("Show {name} larger"))
+                            .debug_selector(move || format!("see-file-{place}"))
+                            .size(look.size(40.0))
+                            .flex_none()
+                            .cursor_pointer()
+                            .child(small)
+                            .on_click(move |_, window, cx| {
+                                show_large(title.clone(), large.clone(), None, window, cx);
+                            })
+                            .into_any_element()
+                    }
                     None => Icon::new(IconName::File)
                         .size(look.size(16.0))
                         .flex_none()
@@ -127,13 +143,7 @@ impl Composer {
                     .flex_none()
                     .gap_2()
                     .child(front)
-                    .child(
-                        div()
-                            .min_w_0()
-                            .truncate()
-                            .font_weight(FontWeight::MEDIUM)
-                            .child(name),
-                    )
+                    .child(self.file_name(place, name, cx))
                     .child(
                         div()
                             .flex_none()
@@ -163,7 +173,34 @@ impl Composer {
         })
     }
 
+    /// The name, or the field to change it.
+    fn file_name(&self, place: usize, name: String, cx: &mut Context<Self>) -> AnyElement {
+        let look = *cx.look();
+        if let Some(renaming) = self.renaming.as_ref().filter(|one| one.place == place) {
+            return div()
+                .w(look.size(280.0))
+                .child(field(&renaming.field, "Name of the file", cx))
+                .into_any_element();
+        }
+        let label = div().id(("file-name", place));
+        by_keyboard(label, &look)
+            .role(Role::Button)
+            .aria_label(format!("Rename {name}"))
+            .debug_selector(move || format!("file-name-{place}"))
+            .min_w_0()
+            .truncate()
+            .cursor_text()
+            .font_weight(FontWeight::MEDIUM)
+            .tooltip(|window, cx| Tooltip::new("Rename").build(window, cx))
+            .child(name)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.start_rename(place, window, cx);
+            }))
+            .into_any_element()
+    }
+
     pub(super) fn remove_file(&mut self, place: usize) {
+        self.renaming = None;
         self.files_changed = true;
         let kept = self.start.kept.len();
         if place < kept {

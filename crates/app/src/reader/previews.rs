@@ -1,13 +1,15 @@
 //! What is in the attached files, shown below the mail.
 
+use std::rc::Rc;
 use std::sync::Arc;
 
 use barre_core::mime::{Attachment, Preview, preview};
 use barre_core::protocol::{Command, MOST_PAGES, MessageId};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ObjectFit, ParentElement,
-    RenderImage, Role, StatefulInteractiveElement, Styled, StyledImage, Window, div, img, px,
+    AnyElement, App, Context, FontWeight, InteractiveElement, IntoElement, ObjectFit,
+    ParentElement, RenderImage, Role, StatefulInteractiveElement, Styled, StyledImage, Window, div,
+    img, px,
 };
 use gpui_component::{WindowExt, h_flex, v_flex};
 
@@ -162,6 +164,9 @@ impl ReaderPane {
     }
 }
 
+/// What the button "Save" above a large picture does.
+pub(crate) type Save = Rc<dyn Fn(&mut Window, &mut App)>;
+
 /// The picture as large as the window allows.
 fn enlarge(
     id: MessageId,
@@ -170,8 +175,29 @@ fn enlarge(
     window: &mut Window,
     cx: &mut Context<ReaderPane>,
 ) {
-    let (file, picture) = (file.clone(), picture.clone());
     let this = cx.entity().downgrade();
+    let saved = file.clone();
+    let save: Save = Rc::new(move |window, cx| {
+        // Fails only when the window is gone.
+        let _ = this.update(cx, |this, cx| this.save(id, &saved, window, cx));
+    });
+    show_large(
+        one_line(&file.name),
+        picture.clone(),
+        Some(save),
+        window,
+        cx,
+    );
+}
+
+/// A dialog with the picture, its name and, if it can be saved, a button for that.
+pub(crate) fn show_large(
+    name: String,
+    picture: Arc<RenderImage>,
+    save: Option<Save>,
+    window: &mut Window,
+    cx: &mut App,
+) {
     window.open_dialog(cx, move |dialog, window, cx| {
         let look = *cx.look();
         let room = window.viewport_size();
@@ -182,7 +208,7 @@ fn enlarge(
         let zoom = (across / wide).min(down / high).min(1.0);
         // The line above needs some room even if the picture is tiny.
         let width = (wide * zoom).max(280.0);
-        let (this, saved) = (this.clone(), file.clone());
+        let save = save.clone();
         dialog
             .close_button(false)
             .w(px(width))
@@ -207,18 +233,13 @@ fn enlarge(
                                     .truncate()
                                     .text_size(look.text())
                                     .font_weight(FontWeight::MEDIUM)
-                                    .child(one_line(&file.name)),
+                                    .child(name.clone()),
                             )
-                            .child(
+                            .children(save.map(|save| {
                                 icon_button("save-large", IconName::Download, "Save")
                                     .text_color(look.ink_secondary)
-                                    .on_click(move |_, window, cx| {
-                                        // Fails only when the window is gone.
-                                        let _ = this.update(cx, |this, cx| {
-                                            this.save(id, &saved, window, cx);
-                                        });
-                                    }),
-                            )
+                                    .on_click(move |_, window, cx| save(window, cx))
+                            }))
                             .child(
                                 icon_button("close-large", IconName::Close, "Close")
                                     .text_color(look.ink_secondary)

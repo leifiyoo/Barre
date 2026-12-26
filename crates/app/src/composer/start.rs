@@ -69,6 +69,7 @@ pub fn start(kind: Kind, id: MessageId, opened: &Opened, me: &Me, date: &str) ->
             return Outgoing {
                 draft,
                 parts,
+                renamed: Vec::new(),
                 replaces: None,
                 writing: None,
                 at: None,
@@ -94,6 +95,7 @@ pub fn start(kind: Kind, id: MessageId, opened: &Opened, me: &Me, date: &str) ->
             return Outgoing {
                 draft,
                 parts,
+                renamed: Vec::new(),
                 replaces: edit.then_some(id),
                 writing: None,
                 at: None,

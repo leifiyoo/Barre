@@ -6,7 +6,7 @@ use barre_mime::{DraftFile, logo, mailbox, signed_html};
 
 use super::changes::Undo;
 use super::connect::Connect;
-use super::letter::{PartKey, finish, people_of, store, take_along};
+use super::letter::{PartKey, finish, named, people_of, store, take_along};
 use super::run::Core;
 use super::unsubscribe::TICKET as UNSUBSCRIBE;
 use crate::protocol::{Account, Event, MessageId, Notice, Outgoing, Ticket};
@@ -95,7 +95,12 @@ impl<C: Connect> Core<C> {
                 }
             }
             match take_along(views, &mail.parts, &known)? {
-                Ok(parts) => draft.files.extend(parts.into_iter().map(|(_, file)| file)),
+                Ok(parts) => {
+                    let files = parts.into_iter();
+                    draft
+                        .files
+                        .extend(files.map(|(key, file)| named(key, file, &mail.renamed)));
+                }
                 Err(reason) => return Ok(Err(reason)),
             }
             let answers = draft.in_reply_to.clone();
@@ -228,9 +233,10 @@ impl<C: Connect> Core<C> {
                 Ok(parts) => parts,
                 Err(reason) => return Ok(Err(reason)),
             };
+            let files = parts.iter();
             draft
                 .files
-                .extend(parts.iter().map(|(_, file)| file.clone()));
+                .extend(files.map(|(key, file)| named(*key, file.clone(), &mail.renamed)));
             let finished = match finish(views, account, &draft, None, people)? {
                 Ok(finished) => finished,
                 Err(reason) => return Ok(Err(reason)),

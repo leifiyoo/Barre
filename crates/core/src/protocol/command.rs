@@ -272,6 +272,8 @@ pub struct Outgoing {
     /// Attachments of stored messages to take along, by message and part. The
     /// app never holds their content.
     pub parts: Vec<(MessageId, u32)>,
+    /// New names that the user gave to some of them.
+    pub renamed: Vec<((MessageId, u32), String)>,
     /// The saved draft this one replaces. When sending, it is deleted only once
     /// undo is over.
     pub replaces: Option<MessageId>,

@@ -28,6 +28,7 @@ impl World {
         let Outgoing {
             draft,
             parts,
+            renamed,
             replaces,
             writing,
             at,
@@ -57,7 +58,12 @@ impl World {
                 })
                 .cloned();
             new = match file {
-                Some(file) => new.file(&file.name, &file.mime, file.size, file.risk),
+                Some(mut file) => {
+                    if let Some((_, name)) = renamed.iter().find(|(one, _)| *one == (id, part)) {
+                        file.name.clone_from(name);
+                    }
+                    new.file(&file.name, &file.mime, file.size, file.risk)
+                }
                 None => new,
             };
         }

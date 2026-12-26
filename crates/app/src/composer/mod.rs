@@ -6,6 +6,7 @@ mod doubt;
 #[cfg(test)]
 mod draft_tests;
 mod fields;
+mod file_name;
 mod files;
 mod help;
 mod language;
@@ -110,6 +111,7 @@ pub struct Composer {
     files: Vec<DraftFile>,
     /// One for each of `files`, in their order.
     thumbs: Vec<thumbs::Thumb>,
+    renaming: Option<file_name::Renaming>,
     /// One for each of the files that `start` kept.
     kept_pictures: Vec<Option<std::sync::Arc<gpui::RenderImage>>>,
     files_changed: bool,
@@ -234,6 +236,7 @@ impl Composer {
             snippet: None,
             files: draft.files.clone(),
             thumbs: Vec::new(),
+            renaming: None,
             kept_pictures: thumbs::kept(&start.kept, model.read(cx)),
             files_changed: false,
             reading: 0,
@@ -318,6 +321,7 @@ impl Composer {
         let mail = Outgoing {
             draft,
             parts: old.parts.clone(),
+            renamed: old.renamed.clone(),
             replaces: old.replaces,
             writing: old.writing,
             at: None,
