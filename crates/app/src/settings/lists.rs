@@ -9,7 +9,7 @@ use gpui_component::button::ButtonVariant;
 use gpui_component::{Sizable, WindowExt, h_flex, v_flex};
 
 use super::page::{change, group, heading, picker, quiet, row, row_with_note};
-use crate::keys::SHORTCUTS;
+use crate::keys::{self, SHORTCUTS};
 use crate::lock::{ask_passphrase, ask_to_remove};
 use crate::model::Model;
 use crate::places;
@@ -188,6 +188,12 @@ pub fn shortcuts(cx: &App) -> AnyElement {
         row(*name, h_flex().gap_1().children(keys), cx).min_h(look.size(40.0))
     });
     group(all, cx)
+}
+
+pub fn welcome(cx: &App) -> AnyElement {
+    let show = plain_button("show-welcome", "Show")
+        .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::ShowWelcome), cx));
+    row("Welcome and tour", show, cx).into_any_element()
 }
 
 /// `None` if there is no log, as in the demo.

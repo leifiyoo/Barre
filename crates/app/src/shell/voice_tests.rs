@@ -29,9 +29,8 @@ fn what_is_said_opens_as_a_mail_and_is_not_sent(cx: &mut TestAppContext) {
 fn escape_closes_the_microphone_and_keys_do_not_reach_the_mail(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     open_row(&shell, cx, |row| row.subject == "Train tickets");
-    let rows = |cx: &VisualTestContext| {
-        shell.read_with(cx, |shell, cx| shell.model.read(cx).rows.len())
-    };
+    let rows =
+        |cx: &VisualTestContext| shell.read_with(cx, |shell, cx| shell.model.read(cx).rows.len());
     let before = rows(cx);
     cx.simulate_keystrokes("v");
     settle(cx);

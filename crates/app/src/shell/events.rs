@@ -235,6 +235,9 @@ impl Shell {
             Screen::Setup => self.open_setup(window, cx),
             Screen::Search => self.on_search_all(&keys::SearchAll, window, cx),
             Screen::Lock => self.model.read(cx).send(Command::Lock),
+            Screen::Welcome => self.on_show_welcome(&keys::ShowWelcome, window, cx),
+            Screen::Tour => self.start_tour(window, cx),
+            Screen::Voice => self.on_speak(&keys::Speak, window, cx),
             Screen::Mail => {}
         }
     }

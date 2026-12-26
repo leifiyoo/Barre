@@ -6,9 +6,7 @@ use std::time::Duration;
 
 use barre_core::mime::Address;
 use barre_core::protocol::{Asked, Command, OpenMail, Question, Spoken, Ticket};
-use gpui::{
-    AppContext, Context, Entity, EventEmitter, FocusHandle, Subscription, Task, Window,
-};
+use gpui::{AppContext, Context, Entity, EventEmitter, FocusHandle, Subscription, Task, Window};
 
 use super::Written;
 use super::ears::{Ear, Ears};
@@ -322,8 +320,7 @@ impl VoicePane {
         let mut draft = std::mem::take(&mut self.draft);
         if !draft.unknown.is_empty() {
             let names = draft.unknown.join("”, “");
-            draft.written.note =
-                Some(format!("Check who it goes to: Barre left out “{names}”."));
+            draft.written.note = Some(format!("Check who it goes to: Barre left out “{names}”."));
         }
         cx.emit(VoiceEvent::Write(Box::new(draft.written)));
     }

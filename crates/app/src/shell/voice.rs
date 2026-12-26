@@ -22,7 +22,12 @@ pub(super) fn ears(demo: bool) -> Arc<dyn Ears> {
 
 impl Shell {
     /// Opens the panel. Pressed again while it listens, ends the recording.
-    pub(super) fn on_speak(&mut self, _: &keys::Speak, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn on_speak(
+        &mut self,
+        _: &keys::Speak,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if let Some((pane, _)) = &self.voice {
             pane.update(cx, |pane, cx| pane.done(cx));
             return;

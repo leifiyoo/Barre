@@ -7,6 +7,7 @@ actions!(
     [
         Write,
         Speak,
+        ShowWelcome,
         Reply,
         ReplyAll,
         Forward,
@@ -47,7 +48,7 @@ actions!(
 
 /// Where single letters are shortcuts: the mail screen, unless a text field has
 /// the focus.
-const LETTERS: &str = "Mail && !Input && !Voice";
+const LETTERS: &str = "Mail && !Input && !Voice && !Tour";
 
 /// The shortcuts as the settings show them.
 pub const SHORTCUTS: [(&str, &str); 31] = [

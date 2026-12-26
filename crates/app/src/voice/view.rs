@@ -140,11 +140,7 @@ impl VoicePane {
             .pt_5()
             .pb_5()
             .text_size(look.text());
-        let head = |text: String| {
-            div()
-                .text_size(look.text_body())
-                .child(text)
-        };
+        let head = |text: String| div().text_size(look.text_body()).child(text);
         let gray = |text: String| div().text_color(look.ink_secondary).child(text);
         let cancel = quiet_button("voice-cancel", "Cancel")
             .debug_selector(|| "voice-cancel".into())

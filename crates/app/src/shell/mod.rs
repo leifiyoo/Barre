@@ -24,6 +24,9 @@ mod update;
 mod voice;
 #[cfg(test)]
 mod voice_tests;
+mod welcome;
+#[cfg(test)]
+mod welcome_tests;
 
 use std::rc::Rc;
 use std::sync::Arc;
@@ -57,6 +60,7 @@ use crate::theme::ActiveLook;
 use crate::ui::Faces;
 use crate::ui::pointer_menu;
 use crate::voice::{Ears, VoicePane};
+use crate::welcome::Tour;
 pub(crate) use actions::{MANY, ask_delete};
 use background::Background;
 use compose::Writing;
@@ -78,6 +82,16 @@ pub struct Shell {
     /// The panel to speak a mail, while it is open.
     voice: Option<(Entity<VoicePane>, Subscription)>,
     ears: Arc<dyn Ears>,
+    /// The short tour, while it is open.
+    tour: Option<(Entity<Tour>, Subscription)>,
+    /// Listens to the opening animation.
+    intro: Option<Subscription>,
+    /// Opens that window.
+    opening: Option<Task<()>>,
+    /// The setup on screen is for the first account.
+    first_setup: bool,
+    /// False for invented mail and in tests, which show no opening by themselves.
+    welcomes: bool,
     /// Where the divider is while it is dragged.
     list_drag: Option<u16>,
     /// An answer to a message whose content is still on its way.
@@ -153,6 +167,11 @@ impl Shell {
             writing: None,
             voice: None,
             ears: voice::ears(args.demo),
+            tour: None,
+            intro: None,
+            opening: None,
+            first_setup: false,
+            welcomes: real && !args.background,
             list_drag: None,
             answer_later: None,
             undo_start: None,
@@ -417,6 +436,7 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_write))
             .on_action(cx.listener(Self::on_write_to))
             .on_action(cx.listener(Self::on_speak))
+            .on_action(cx.listener(Self::on_show_welcome))
             .on_action(cx.listener(|this, _: &keys::OpenSettings, window, cx| {
                 this.go_to_settings(Section::Accounts, window, cx);
             }))
@@ -478,6 +498,7 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_install_update))
             .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
+            .children(self.tour_layer())
             .children(self.error_pill(window, cx))
             .children(pointer_menu(window, cx));
         self.side_buttons(pane, cx)

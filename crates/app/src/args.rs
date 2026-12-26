@@ -22,10 +22,16 @@ pub enum Screen {
     Lock,
     Search,
     Ai,
+    /// The opening animation.
+    Welcome,
+    /// The short tour.
+    Tour,
+    /// The panel to speak a mail.
+    Voice,
 }
 
 impl Screen {
-    const ALL: [(&str, Self); 10] = [
+    const ALL: [(&str, Self); 13] = [
         ("mail", Self::Mail),
         ("message", Self::Message),
         ("newsletter", Self::Newsletter),
@@ -36,6 +42,9 @@ impl Screen {
         ("lock", Self::Lock),
         ("search", Self::Search),
         ("ai", Self::Ai),
+        ("welcome", Self::Welcome),
+        ("tour", Self::Tour),
+        ("voice", Self::Voice),
     ];
 }
 

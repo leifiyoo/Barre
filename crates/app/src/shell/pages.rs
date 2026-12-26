@@ -92,6 +92,7 @@ impl Shell {
         if self.shows_mail() {
             self.folders_open = false;
             self.drop_voice(cx);
+            self.tour = None;
             self.put_away_composer(cx);
             self.open_settings(section, window, cx);
             window.focus(&self.focus, cx);
@@ -121,6 +122,7 @@ impl Shell {
     fn show_setup(&mut self, page: Entity<Setup>, window: &mut Window, cx: &mut Context<Self>) {
         let done = cx.subscribe_in(&page, window, |this, _, _: &SetupDone, window, cx| {
             this.show_mail(window, cx);
+            this.after_setup(window, cx);
         });
         self.page = Page::Setup(page, done);
         cx.notify();
@@ -135,7 +137,10 @@ impl Shell {
                 let setup = setup.clone();
                 setup.update(cx, |setup, cx| setup.accounts_changed(window, cx));
             }
-            _ if none => self.open_setup(window, cx),
+            _ if none => {
+                self.open_setup(window, cx);
+                self.first_start(window, cx);
+            }
             // It could be opened now.
             Page::Broken { .. } => self.show_mail(window, cx),
             _ => {}
@@ -205,6 +210,7 @@ impl Shell {
         window.close_all_dialogs(cx);
         // Closes the microphone, and drops what was said.
         self.drop_voice(cx);
+        self.tour = None;
         self.put_away_composer(cx);
         self.sending.clear();
         self.answer_later = None;
@@ -226,6 +232,7 @@ impl Shell {
         // Not saved, unlike anywhere else.
         self.writing = None;
         self.drop_voice(cx);
+        self.tour = None;
         self.sending.clear();
         self.answer_later = None;
         self.hide_undo(cx);
