@@ -13,6 +13,7 @@ pub mod providers;
 pub mod sandbox;
 pub mod search;
 pub mod secrets;
+pub mod speech;
 pub mod store;
 pub mod sync;
 pub mod update;
