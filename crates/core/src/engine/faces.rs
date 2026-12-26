@@ -23,6 +23,8 @@ use crate::sync::{SyncError, Vault, checks_of, now};
 const MOST_ASKED: usize = 8;
 /// Older mail gets its sender checked when it is opened.
 const LOOK_BACK: usize = 2_000;
+/// So many of them are checked before the list shows the news.
+const SHOW_AFTER: usize = 100;
 /// Sites that are asked at once when the user wants every logo.
 const MOST_AHEAD: usize = 200;
 
@@ -161,10 +163,13 @@ impl<C: Connect> Core<C> {
     pub fn check_older_senders(&mut self, account: AccountId) {
         let (views, reports) = (self.views.clone(), self.reports.clone());
         self.faces.tasks.spawn(async move {
-            let checked = check_older(&views, account).await;
-            if checked.is_ok_and(|any| any) {
-                // Fails only while Barre ends.
-                let _ = reports.try_send(Report::Changed);
+            // Fails only while Barre ends.
+            let changed = || drop(reports.try_send(Report::Changed));
+            if check_older(&views, account, &changed)
+                .await
+                .is_ok_and(|more| more)
+            {
+                changed();
             }
         });
     }
@@ -223,8 +228,13 @@ async fn one(
     Ok(face.await.ok().flatten())
 }
 
-/// True if any of them was sent by who it says.
-async fn check_older(views: &Arc<Vault>, account: AccountId) -> Result<bool, SyncError> {
+/// Calls `changed` now and then, so that logos show while it goes on. True if
+/// some were proven after the last call.
+async fn check_older(
+    views: &Arc<Vault>,
+    account: AccountId,
+    changed: &(impl Fn() + Sync),
+) -> Result<bool, SyncError> {
     let found = views.run(move |views| {
         let store = views.store();
         let Some(servers) = store.servers(account)? else {
@@ -240,7 +250,11 @@ async fn check_older(views: &Arc<Vault>, account: AccountId) -> Result<bool, Syn
     let (ids, options) = found.await?;
     let mut any = false;
     // One after the other, so that the mail on screen comes first.
-    for id in ids {
+    for (number, id) in ids.into_iter().enumerate() {
+        if any && number % SHOW_AFTER == 0 {
+            changed();
+            any = false;
+        }
         let options = options.clone();
         let checked = views.run(move |views| {
             let read = views.read_body(id, options)?;
