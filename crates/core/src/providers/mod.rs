@@ -278,6 +278,8 @@ pub fn trusted_authserv(imap_host: &str) -> &'static [&'static str] {
             "dkim-verifier.icloud.com",
             "spf.icloud.com",
         ]
+    } else if is_at("web.de") {
+        &["web.de"]
     } else {
         &[]
     }

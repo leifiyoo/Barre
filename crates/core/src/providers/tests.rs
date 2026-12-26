@@ -91,6 +91,8 @@ fn a_refused_password_comes_with_a_hint() {
 fn login_checks_count_only_at_providers_that_sign_them() {
     assert_eq!(trusted_authserv("IMAP.gmail.com"), ["mx.google.com"]);
     assert_eq!(trusted_authserv("imap.mail.me.com").len(), 3);
+    assert_eq!(trusted_authserv("imap.web.de"), ["web.de"]);
+    assert!(trusted_authserv("imap.web.de.example").is_empty());
     assert!(trusted_authserv("imap.mail.me.com.example").is_empty());
     assert!(trusted_authserv("notgmail.com").is_empty());
 }
