@@ -48,7 +48,7 @@ actions!(
 
 /// Where single letters are shortcuts: the mail screen, unless a text field has
 /// the focus.
-const LETTERS: &str = "Mail && !Input && !Tour";
+const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
 pub const SHORTCUTS: [(&str, &str); 30] = [

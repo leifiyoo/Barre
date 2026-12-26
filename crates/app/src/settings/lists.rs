@@ -197,9 +197,9 @@ pub fn shortcuts(cx: &App) -> AnyElement {
 }
 
 pub fn welcome(cx: &App) -> AnyElement {
-    let show = plain_button("show-welcome", "Show")
+    let show = plain_button("show-welcome", "Play")
         .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::ShowWelcome), cx));
-    row("Welcome and tour", show, cx).into_any_element()
+    row("Opening animation", show, cx).into_any_element()
 }
 
 /// `None` if there is no log, as in the demo.
@@ -233,6 +233,14 @@ pub fn licenses(cx: &App) -> AnyElement {
                 (
                     "Inter",
                     include_str!("../../assets/fonts/LICENSE-INTER.txt"),
+                ),
+                (
+                    "Funnel Display",
+                    include_str!("../../assets/fonts/LICENSE-FUNNEL.txt"),
+                ),
+                (
+                    "Dela Gothic One",
+                    include_str!("../../assets/fonts/LICENSE-DELA.txt"),
                 ),
                 ("Pond", include_str!("../../assets/icons/LICENSE-POND.txt")),
                 (

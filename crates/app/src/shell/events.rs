@@ -235,8 +235,11 @@ impl Shell {
             Screen::Setup => self.open_setup(window, cx),
             Screen::Search => self.on_search_all(&keys::SearchAll, window, cx),
             Screen::Lock => self.model.read(cx).send(Command::Lock),
-            Screen::Welcome => self.on_show_welcome(&keys::ShowWelcome, window, cx),
-            Screen::Tour => self.start_tour(window, cx),
+            // As a new user sees it.
+            Screen::Welcome => {
+                self.open_setup(window, cx);
+                self.on_show_welcome(&keys::ShowWelcome, window, cx);
+            }
             Screen::Mail => {}
         }
     }
