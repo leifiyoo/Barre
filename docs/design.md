@@ -249,10 +249,11 @@ A new user sees the opening once, over the whole screen. "Opening animation" und
 
 1. There is only the desktop, as it is. Barre's own window is invisible so far. Softly the
    whole screen gets 65 % darker.
-2. The piano strikes five times, and each stroke does one thing over the dark desktop. A blue
-   envelope rises from below the screen. Its flap comes loose. It opens, with warm light on
-   the edge of the pocket. The letter rises out of it: a small picture of the card. The
-   envelope drops away. There are no words yet.
+2. The piano strikes five times, and each stroke does one thing over the dark desktop. An
+   envelope rises from below the screen, pale blue like paper in the evening. Its flap comes
+   loose. It opens and shows a bright blue lining, with warm light on the edge of the pocket.
+   The letter rises out of it: a small picture of the card. The envelope drops away. There
+   are no words yet.
 3. The strings open, and the letter grows into the card, where the window of Barre will be.
    "Your mail." and "Nobody else's." rise word by word. Then come "Barre" at the top left and
    "Get started".

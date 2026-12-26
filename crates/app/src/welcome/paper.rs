@@ -19,11 +19,20 @@ const TIP: f32 = 46.0;
 /// How far the shadow reaches around the envelope.
 pub const SPREAD: f32 = 90.0;
 
-const DEEP: u32 = 0x1B46D8;
-const BLUE: u32 = 0x2F6BFF;
-const LOWER: u32 = 0x6397FF;
-const SKY: u32 = 0x8FB9FF;
-const PEACH: u32 = 0xFFD2BE;
+/// The sides, from the top down.
+const SIDE: u32 = 0xC9D9FF;
+const SIDE_LOW: u32 = 0xE3ECFF;
+/// The lower part, from its tip down.
+const LOWER: u32 = 0xF6F9FF;
+const LOWER_LOW: u32 = 0xDCE7FF;
+/// The flap, from the fold to its tip.
+const FLAP_TOP: u32 = 0xDDE8FF;
+const FLAP_LOW: u32 = 0xFBFCFF;
+const FLAP_TIP: u32 = 0xFFD3BF;
+/// The open flap from inside, from its tip to the fold.
+const LINING: u32 = 0x3B74FF;
+const LINING_LOW: u32 = 0x1B46D8;
+/// Deep in the envelope, and in every fold.
 const INSIDE: u32 = 0x0C1A5E;
 const WARM: u32 = 0xFFB08A;
 
@@ -161,17 +170,17 @@ fn shadow(x: f32, y: f32) -> (Color, f32) {
 }
 
 fn back(x: f32, y: f32) -> (Color, f32) {
-    let shade = blend(color(INSIDE), color(DEEP), 0.35 * soft(y, 130.0, 0.0));
+    let shade = blend(color(INSIDE), color(LINING_LOW), 0.35 * soft(y, 130.0, 0.0));
     (shade, cover(body(x, y)))
 }
 
 fn lining(x: f32, y: f32) -> (Color, f32) {
     let distance = triangle(x, FLAP - y);
-    let shade = blend(color(BLUE), color(DEEP), y / FLAP);
+    let shade = blend(color(LINING), color(LINING_LOW), y / FLAP);
     // It is a little darker in the fold.
     let shade = blend(shade, color(INSIDE), 0.5 * soft(y, FLAP - 40.0, FLAP));
     (
-        blend(shade, color(SKY), 0.6 * rim(distance)),
+        blend(shade, color(FLAP_LOW), 0.6 * rim(distance)),
         cover(distance),
     )
 }
@@ -179,9 +188,9 @@ fn lining(x: f32, y: f32) -> (Color, f32) {
 fn pocket(x: f32, y: f32) -> (Color, f32) {
     // The sides are folded in first, the lower part lies over them.
     let fold = wedge(x, HIGH - y, WIDE / 2.0 - 6.0, HIGH - NOTCH + 26.0);
-    let sides = blend(color(DEEP), color(BLUE), soft(y, 0.0, 190.0));
+    let sides = blend(color(SIDE), color(SIDE_LOW), soft(y, 0.0, 190.0));
     let sides = blend(sides, color(INSIDE), 0.3 * (-fold.max(0.0) / 13.0).exp());
-    let lower = blend(color(LOWER), color(BLUE), soft(y, NOTCH, HIGH));
+    let lower = blend(color(LOWER), color(LOWER_LOW), soft(y, NOTCH, HIGH));
     let lower = blend(lower, [255.0; 3], 0.22 * rim(fold));
     let open = notch(x, y);
     let shade = blend(sides, lower, cover(fold));
@@ -205,8 +214,8 @@ fn cast(x: f32, y: f32) -> (Color, f32) {
 
 fn flap(x: f32, y: f32) -> (Color, f32) {
     let distance = triangle(x, y);
-    let shade = blend(color(BLUE), color(SKY), soft(y, 0.0, FLAP * 0.72));
-    let shade = blend(shade, color(PEACH), soft(y, FLAP * 0.52, FLAP));
+    let shade = blend(color(FLAP_TOP), color(FLAP_LOW), soft(y, 0.0, FLAP * 0.72));
+    let shade = blend(shade, color(FLAP_TIP), soft(y, FLAP * 0.52, FLAP));
     (
         blend(shade, [255.0; 3], 0.7 * rim(distance)),
         cover(distance),
