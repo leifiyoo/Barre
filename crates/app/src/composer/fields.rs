@@ -5,15 +5,15 @@ use gpui::{
 };
 use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::input::{Input, InputState, Paste, Textarea};
-use gpui_component::{Disableable, Icon, Sizable, h_flex, v_flex};
+use gpui_component::{Sizable, h_flex, v_flex};
 
+use super::Composer;
 use super::marks::Mark;
-use super::{Composer, Phase};
 use crate::keys;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{area_menu, field_menu};
-use crate::ui::{dropdown, icon_button, menu_item, primary_button};
+use crate::ui::{dropdown, icon_button, menu_item};
 
 /// The room for the names of the fields. The people to choose from start there.
 pub(super) const LABEL: f32 = 52.0;
@@ -82,25 +82,6 @@ impl Composer {
             })
         });
         Some(self.row("From", cx).child(menu))
-    }
-
-    fn send_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let (send, sent) = match (&self.plan, self.start.mail.at) {
-            (_, Some(_)) => ("Schedule", "Scheduled"),
-            (Some(_), None) => ("Schedule", "Sent"),
-            (None, None) => ("Send", "Sent"),
-        };
-        let button = primary_button("send", send)
-            .min_w(cx.look().size(80.0))
-            .on_click(cx.listener(|this, _, _, cx| this.send(cx)));
-        match self.phase {
-            Phase::Writing => button,
-            Phase::Sending(_) => button.loading(true),
-            Phase::Sent => button
-                .icon(Icon::new(IconName::Check))
-                .label(sent)
-                .disabled(true),
-        }
     }
 
     /// Whom the mail goes to, and the way to Cc and Bcc.
@@ -176,9 +157,7 @@ impl Composer {
                 h_flex()
                     // Stays at the right when it has a line of its own.
                     .ml_auto()
-                    .gap_1()
-                    .child(self.options_button(cx))
-                    .child(self.send_button(cx)),
+                    .child(self.send_buttons(cx)),
             )
     }
 
@@ -311,7 +290,10 @@ impl Render for Composer {
             .on_action(cx.listener(|this, _: &keys::Send, _, cx| this.send(cx)))
             .capture_action(cx.listener(|this, _: &Paste, _, cx| this.paste_image(cx)))
             .on_action(cx.listener(|this, _: &keys::Close, _, cx| {
-                if !this.close_help(cx) {
+                // Escape in the field for a name leaves the name as it was.
+                if this.renaming.take().is_some() {
+                    cx.notify();
+                } else if !this.close_help(cx) {
                     this.close(cx);
                 }
             }))

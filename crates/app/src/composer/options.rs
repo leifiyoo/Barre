@@ -1,18 +1,68 @@
-//! One menu beside "Send" for what can be chosen about sending.
+//! "Send" and, in the same button, the arrow with what can be chosen about it.
 
-use gpui::{Anchor, Context, IntoElement, Styled};
-use gpui_component::Icon;
+use gpui::prelude::FluentBuilder;
+use gpui::{Anchor, Context, IntoElement, ParentElement, Styled, div, px};
+use gpui_component::button::Button;
+use gpui_component::{ActiveTheme, Disableable, Icon, h_flex};
 
-use super::Composer;
+use super::{Composer, Phase};
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{dropdown, icon_button};
+use crate::ui::{dropdown, primary_button};
 
 impl Composer {
-    pub(super) fn options_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    pub(super) fn send_buttons(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let look = *cx.look();
+        let (send, sent) = match (&self.plan, self.start.mail.at) {
+            (_, Some(_)) => ("Schedule", "Scheduled"),
+            (Some(_), None) => ("Schedule", "Sent"),
+            (None, None) => ("Send", "Sent"),
+        };
+        let button = primary_button("send", send)
+            .min_w(look.size(80.0))
+            .rounded_tr(px(0.0))
+            .rounded_br(px(0.0))
+            .on_click(cx.listener(|this, _, _, cx| this.send(cx)));
+        let button = match self.phase {
+            Phase::Writing => button,
+            Phase::Sending(_) => button.loading(true),
+            Phase::Sent => button
+                .icon(Icon::new(IconName::Check))
+                .label(sent)
+                .disabled(true),
+        };
+        // The line between the two, inside the one button that they look like.
+        let colors = cx.theme();
+        let line = div()
+            .h(look.size(32.0))
+            .flex()
+            .items_center()
+            .bg(colors.primary)
+            .child(
+                div()
+                    .w(px(1.0))
+                    .h(look.size(16.0))
+                    .bg(colors.primary_foreground.opacity(0.35)),
+            );
+        h_flex()
+            .child(button)
+            .child(line)
+            .child(self.options_button(cx))
+    }
+
+    fn options_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let this = cx.entity().downgrade();
         let chosen = self.start.mail.remind;
-        let button = icon_button("send-options", IconName::More, "More ways to send")
-            .text_color(cx.look().ink_secondary);
+        let button = primary_button("send-options", "")
+            .icon(Icon::new(IconName::CaretDown))
+            .accessibility_label("More ways to send")
+            .tooltip("Send later or remind me")
+            .px_2()
+            .rounded_tl(px(0.0))
+            .rounded_bl(px(0.0))
+            .map(|button: Button| match self.phase {
+                Phase::Writing => button,
+                _ => button.disabled(true),
+            });
         dropdown(
             "send-options",
             button,

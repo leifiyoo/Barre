@@ -3,20 +3,18 @@
 
 use barre_core::protocol::{Asked, Command, Question, Ticket};
 use gpui::{
-    AnyElement, AppContext, BoxShadow, Context, Entity, Hsla, InteractiveElement, IntoElement,
-    ParentElement, Role, StatefulInteractiveElement, Styled, Subscription, Window, div,
-    linear_color_stop, linear_gradient, point, px, relative, rems, rgb, white,
+    AnyElement, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement, Role,
+    StatefulInteractiveElement, Styled, Subscription, Window, div, px, relative,
 };
 use gpui_base::SelectableText;
 use gpui_component::input::{Input, InputEvent, InputState};
-use gpui_component::tooltip::Tooltip;
-use gpui_component::{Icon, Sizable, h_flex, v_flex};
+use gpui_component::{Sizable, h_flex, v_flex};
 
 use super::{Composer, Phase};
 use crate::motion;
-use crate::theme::{self, ActiveLook, IconName};
+use crate::theme::{ActiveLook, IconName};
 use crate::ui::field_menu;
-use crate::ui::{by_keyboard, gliding, icon_button, plain_button};
+use crate::ui::{gliding, icon_button, plain_button};
 
 /// A longer answer scrolls, so that "Send" stays in sight.
 const HIGHEST: f32 = 200.0;
@@ -30,48 +28,16 @@ pub(super) struct Help {
 }
 
 impl Composer {
-    /// Only there once an AI is connected. A small spot of color that glows.
+    /// Only there once an AI is connected. A blue symbol like the others beside it.
     pub(super) fn help_button(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         if self.model.read(cx).settings.ai.is_none() || self.help.is_some() {
             return None;
         }
-        let look = *cx.look();
-        let [from, to] = theme::AI.map(|color| Hsla::from(rgb(color)));
-        let glow = BoxShadow {
-            color: from.opacity(0.45),
-            offset: point(px(0.0), px(0.0)),
-            blur_radius: px(10.0),
-            spread_radius: px(0.0),
-            inset: false,
-        };
-        let spot = div()
-            .id("help")
+        let button = icon_button("help", IconName::Sparkles, "Write with AI")
             .debug_selector(|| "help".into())
-            .role(Role::Button)
-            .aria_label("Write with AI")
-            .size(rems(1.625))
-            .m(rems(0.1875))
-            .flex()
-            .items_center()
-            .justify_center()
-            .rounded_full()
-            .cursor_pointer()
-            .bg(linear_gradient(
-                135.0,
-                linear_color_stop(from, 0.0),
-                linear_color_stop(to, 1.0),
-            ))
-            .shadow(vec![glow])
-            .hover(|spot| spot.opacity(0.85))
-            .tooltip(|window, cx| Tooltip::new("Write with AI").build(window, cx))
-            .child(
-                Icon::new(IconName::Sparkles)
-                    .size(look.size(16.0))
-                    .text_color(white()),
-            );
-        let spot = by_keyboard(spot, &look)
+            .text_color(cx.look().accent)
             .on_click(cx.listener(|this, _, window, cx| this.open_help(window, cx)));
-        Some(spot.into_any_element())
+        Some(button.into_any_element())
     }
 
     fn open_help(&mut self, window: &mut Window, cx: &mut Context<Self>) {
