@@ -101,7 +101,8 @@ boxes and lines.
   "Print…" opens the classic print dialog of Windows: the new one would only say
   that it has no preview.
 - The side buttons of the mouse go back like `Esc`, and forward to the mail that was
-  closed last. `Ctrl W` closes like `Esc`, never the app. On paper the mail has subject, sender, recipients and date above it,
+  closed last. `Ctrl W` closes like `Esc`, never the app.
+- "Reply" with text marked in the mail quotes only that text. On paper the mail has subject, sender, recipients and date above it,
   and looks as in the reader.
 - Subject, sender, recipients and date can be marked and copied. The pointer on the
   sender or the recipients shows every name with its address.

@@ -116,6 +116,7 @@ impl Composer {
                             .debug_selector(move || format!("see-file-{place}"))
                             .size(look.size(40.0))
                             .flex_none()
+                            .rounded(px(8.0))
                             .cursor_pointer()
                             .child(small)
                             .on_click(move |_, window, cx| {
@@ -183,7 +184,10 @@ impl Composer {
                 .into_any_element();
         }
         let label = div().id(("file-name", place));
-        by_keyboard(label, &look)
+        // No ring: without a ground of its own it would fill the name.
+        label
+            .tab_index(0)
+            .focus_visible(|label| label.underline())
             .role(Role::Button)
             .aria_label(format!("Rename {name}"))
             .debug_selector(move || format!("file-name-{place}"))

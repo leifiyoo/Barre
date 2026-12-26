@@ -138,6 +138,9 @@ impl Preview {
             .items_center()
             .gap_1()
             .cursor_pointer()
+            // The ring of the focus would fill an element without a ground.
+            .bg(look.raised())
+            .rounded(px(4.0))
             .child(div().when(!printed, |one| one.opacity(0.35)).child(sheet))
             .child(
                 h_flex()

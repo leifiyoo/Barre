@@ -1,5 +1,8 @@
+use std::rc::Rc;
+
 use barre_core::protocol::{Account, Command, Ticket};
 use gpui::{AppContext, Context, Entity, Subscription, Window};
+use gpui_base::TextSelection;
 use jiff::tz::TimeZone;
 
 use super::Shell;
@@ -242,9 +245,11 @@ impl Shell {
 
     /// Starts a mail from the open message. A draft is always continued.
     pub(super) fn answer(&mut self, kind: Kind, window: &mut Window, cx: &mut Context<Self>) {
+        // As in other mail apps, an answer to marked text quotes only that.
+        let marked = TextSelection::selected_text(window, cx).trim().to_owned();
         let model = self.model.read(cx);
         let Some(id) = model.open else { return };
-        let Some(opened) = model.opened.clone() else {
+        let Some(mut opened) = model.opened.clone() else {
             self.answer_later = Some((id, kind));
             return;
         };
@@ -255,12 +260,19 @@ impl Shell {
             account: model.addresses_of(opened.account),
             all: model.own_addresses(),
         };
+        let marked = Some(marked)
+            .filter(|marked| !marked.is_empty() && matches!(kind, Kind::Reply | Kind::ReplyAll));
+        // The user saw what they marked, even on a designed mail.
+        let seen = marked.is_some();
+        if let Some(marked) = marked {
+            Rc::make_mut(&mut opened).message.text = marked;
+        }
         let mut mail = start(kind, id, &opened, &me, &date);
         let original = match kind {
             Kind::Edit | Kind::Again => String::new(),
             // Its text can hold more than its picture shows. Nobody may send that
             // without seeing it.
-            _ if !matches!(model.design, Design::None) => String::new(),
+            _ if !seen && !matches!(model.design, Design::None) => String::new(),
             _ => mail.draft.text.clone(),
         };
         let signature = model
