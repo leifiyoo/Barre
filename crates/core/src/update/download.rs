@@ -9,6 +9,10 @@ use sha2::{Digest, Sha256};
 
 use super::{Release, UpdateError, Version};
 
+/// Where the releases of Barre are.
+const HOME: &str = "https://github.com/leifiyoo/Barre/releases";
+/// The public half of the key that signs them. Empty until there is one.
+const KEY: &str = include_str!("../../../../packaging/update.pub");
 const LIST: &str = "release.txt";
 const SIGNATURE: &str = "release.txt.minisig";
 /// Ten times what the installer has today.
@@ -23,13 +27,26 @@ pub struct Source {
 }
 
 impl Source {
-    /// Set by whoever builds Barre. `None` means that this build cannot update
+    /// The releases of Barre and the key in `packaging/update.pub`, unless whoever
+    /// builds it says otherwise. `None` without a key: this build cannot update
     /// itself.
     pub fn built_in() -> Option<Self> {
+        let home = format!("{HOME}/latest/download");
         Self::new(
-            option_env!("BARRE_UPDATE_ADDRESS")?,
-            option_env!("BARRE_UPDATE_KEY")?,
+            option_env!("BARRE_UPDATE_ADDRESS")
+                .filter(|set| !set.is_empty())
+                .unwrap_or(&home),
+            option_env!("BARRE_UPDATE_KEY")
+                .filter(|set| !set.is_empty())
+                .unwrap_or_else(|| key_in(KEY)),
         )
+    }
+
+    /// The page that says what `version` brought, if the releases are on a page
+    /// like that of GitHub.
+    pub fn notes(&self, version: Version) -> Option<String> {
+        let releases = self.address.strip_suffix("/latest/download")?;
+        Some(format!("{releases}/tag/v{version}"))
     }
 
     pub(super) fn new(address: &str, key: &str) -> Option<Self> {
@@ -43,6 +60,11 @@ impl Source {
     fn url(&self, file: &str) -> String {
         format!("{}/{file}", self.address)
     }
+}
+
+/// The key is the last line of a public key file of minisign.
+fn key_in(file: &str) -> &str {
+    file.lines().next_back().unwrap_or_default().trim()
 }
 
 /// The newest release, if it is newer than `ours`. An older one is signed as
@@ -278,6 +300,22 @@ mod tests {
         let gone = download(&server, &source, ours(), dmg, folder.path());
         assert!(matches!(gone, Err(UpdateError::Gone)));
         assert!(folder.path().exists());
+    }
+
+    #[test]
+    fn the_notes_of_a_version_are_beside_its_files() {
+        let at = |address| Source::new(address, "key").unwrap().notes(ours());
+        let notes = at("https://github.com/a/b/releases/latest/download");
+        let tag = "https://github.com/a/b/releases/tag/v0.2.0";
+        assert_eq!(notes.as_deref(), Some(tag));
+        assert_eq!(at("https://updates.example/new"), None);
+    }
+
+    #[test]
+    fn the_key_is_read_from_a_public_key_file() {
+        assert_eq!(key_in("untrusted comment: x\nRWQabc\n"), "RWQabc");
+        assert_eq!(key_in("RWQabc"), "RWQabc");
+        assert_eq!(key_in(""), "");
     }
 
     #[test]
