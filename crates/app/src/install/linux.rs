@@ -53,11 +53,19 @@ impl Package {
         }
     }
 
-    /// Barre has to end then. It starts again by itself.
-    pub fn install(&self, file: &Path) -> Result<(), String> {
+    /// The `.deb` is installed by the system, which asks for a password.
+    pub fn needs_password(&self) -> bool {
+        self.folder.is_none()
+    }
+
+    /// With `relaunch`, Barre has to end then and starts again by itself.
+    pub fn install(&self, file: &Path, relaunch: bool) -> Result<(), String> {
         match &self.folder {
             Some(folder) => unpack(file, folder)?,
             None => with_password(file)?,
+        }
+        if !relaunch {
+            return Ok(());
         }
         restart::after_us(self.program.as_os_str(), &[])
             .map_err(|_| "Barre is updated. Close it and open it again.".into())

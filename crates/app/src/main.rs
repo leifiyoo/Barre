@@ -11,6 +11,7 @@ mod composer;
 mod demo;
 mod drag;
 mod frame;
+#[cfg(unix)]
 mod install;
 mod keys;
 mod layout;
@@ -23,7 +24,6 @@ mod moving;
 mod places;
 mod reader;
 mod removal;
-mod replace;
 mod settings;
 mod setup;
 mod shell;
@@ -68,11 +68,11 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    if let Some((setup, program)) = &args.install_update {
-        return match replace::run(setup, program) {
-            true => ExitCode::SUCCESS,
-            false => ExitCode::FAILURE,
-        };
+    // Left behind by a Barre that ended, see `updates::Updater::when_quitting`.
+    #[cfg(unix)]
+    if args.update_quietly {
+        updates::quietly();
+        return ExitCode::SUCCESS;
     }
     if args.uninstall {
         return match removal::uninstall(args.ask) {

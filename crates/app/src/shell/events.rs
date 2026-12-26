@@ -193,7 +193,6 @@ impl Shell {
         if settings_changed {
             self.follow_settings(cx);
             self.restyle(window, cx);
-            self.look_for_update(cx);
         }
         if locks {
             self.cover(window, cx);

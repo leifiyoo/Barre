@@ -27,7 +27,7 @@ impl Setup {
         let model = self.model.clone();
         let form = cx.new(|cx| PassphraseForm::new(model, window, cx));
         self._form = Some(cx.subscribe(&form, |this, _, _: &PassphraseSet, cx| {
-            this.after_passphrase(cx)
+            this.offer_mail_app(cx)
         }));
         self.step = Step::Passphrase(form);
         cx.notify();

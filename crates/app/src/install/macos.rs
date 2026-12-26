@@ -39,14 +39,22 @@ impl Package {
         "-macos-arm64.dmg"
     }
 
-    /// Barre has to end then. It starts again by itself.
-    pub fn install(&self, image: &Path) -> Result<(), String> {
+    /// Only the `.deb` of Linux does.
+    pub fn needs_password(&self) -> bool {
+        false
+    }
+
+    /// With `relaunch`, Barre has to end then and starts again by itself.
+    pub fn install(&self, image: &Path, relaunch: bool) -> Result<(), String> {
         // macOS runs a freshly downloaded app from a copy that cannot change.
         if self.app.to_string_lossy().contains("/AppTranslocation/") {
             return Err("Move Barre to Applications, open it again, then update.".into());
         }
         swap(image, &self.app)
             .map_err(|error| format!("Barre could not replace its app: {error}"))?;
+        if !relaunch {
+            return Ok(());
+        }
         restart::after_us(
             "/usr/bin/open".as_ref(),
             &["-n".as_ref(), self.app.as_ref()],

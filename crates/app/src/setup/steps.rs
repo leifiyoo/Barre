@@ -33,18 +33,6 @@ impl Setup {
                 let title = self.address.read(cx).value().trim().to_owned();
                 (title, None, self.sign_in_step(cx))
             }
-            Step::Updates => {
-                let yes = wide_button("check-updates", "Check for updates")
-                    .on_click(cx.listener(|this, _, _, cx| this.check_updates(true, cx)));
-                let no = Self::quiet_button("no-updates", "Not now")
-                    .on_click(cx.listener(|this, _, _, cx| this.check_updates(false, cx)));
-                let parts = vec![yes.into_any_element(), no.into_any_element()];
-                (
-                    "Keep Barre up to date?".to_owned(),
-                    Some("Barre can look for new versions. You decide when to install one."),
-                    parts,
-                )
-            }
             Step::MailApp => {
                 let yes = wide_button("use-barre", "Choose in Windows").on_click(cx.listener(
                     |this, _, _, cx| {
@@ -63,7 +51,7 @@ impl Setup {
             }
             Step::Passphrase(form) => {
                 let later = Self::quiet_button("not-now", "Not now")
-                    .on_click(cx.listener(|this, _, _, cx| this.after_passphrase(cx)));
+                    .on_click(cx.listener(|this, _, _, cx| this.offer_mail_app(cx)));
                 let parts = vec![form.clone().into_any_element(), later.into_any_element()];
                 ("Protect Barre with a passphrase".to_owned(), None, parts)
             }

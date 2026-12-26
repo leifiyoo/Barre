@@ -157,20 +157,11 @@ pub const SECURITY: &[Row] = &[
     switch!("Hide from screen capture", hide_from_capture),
 ];
 
-pub const ABOUT: &[Row] = &[Row {
-    title: "Check for updates",
-    note: "",
-    control: Control::Switch {
-        get: |settings| settings.check_updates.unwrap_or(false),
-        set: |settings, on| settings.check_updates = Some(on),
-    },
-}];
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const ALL: [&[Row]; 6] = [APPEARANCE, MAIL, NOTIFICATIONS, PRIVACY, SECURITY, ABOUT];
+    const ALL: [&[Row]; 5] = [APPEARANCE, MAIL, NOTIFICATIONS, PRIVACY, SECURITY];
 
     /// The names of the fields that differ.
     fn changed(settings: &Settings) -> Vec<String> {

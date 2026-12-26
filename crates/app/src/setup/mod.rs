@@ -21,7 +21,6 @@ use gpui_component::input::{InputEvent, InputState};
 use crate::composer::is_address;
 use crate::lock::PassphraseForm;
 use crate::model::Model;
-use crate::settings::change;
 use servers::ServerForm;
 
 /// Only Windows lets the program say that it can be the mail app. The tests walk
@@ -34,7 +33,6 @@ enum Step {
     /// Only after the first account.
     Passphrase(Entity<PassphraseForm>),
     /// Asked once, because it is a connection the user did not start.
-    Updates,
     /// The last one: whether mail links of Windows open in Barre.
     MailApp,
 }
@@ -170,7 +168,7 @@ impl Setup {
                 Some(service) => self.sign_in_with(service, cx),
                 None => self.with_password(cx),
             },
-            Step::Passphrase(_) | Step::Updates | Step::MailApp => {}
+            Step::Passphrase(_) | Step::MailApp => {}
         }
         cx.notify();
     }
@@ -227,22 +225,6 @@ impl Setup {
         }));
     }
 
-    fn after_passphrase(&mut self, cx: &mut Context<Self>) {
-        let model = self.model.read(cx);
-        if !model.updates || model.settings.check_updates.is_some() {
-            return self.offer_mail_app(cx);
-        }
-        self.step = Step::Updates;
-        cx.notify();
-    }
-
-    fn check_updates(&mut self, on: bool, cx: &mut Context<Self>) {
-        change(&self.model, cx, |settings| {
-            settings.check_updates = Some(on)
-        });
-        self.offer_mail_app(cx);
-    }
-
     /// Not in the demo, which must leave nothing behind.
     fn offer_mail_app(&mut self, cx: &mut Context<Self>) {
         if !self.model.read(cx).real || !OFFERS_MAIL_APP {
@@ -270,7 +252,7 @@ impl Setup {
                 self.error = None;
             }
             Step::Address if self.can_leave => cx.emit(SetupDone),
-            Step::Address | Step::Passphrase(_) | Step::Updates | Step::MailApp => {}
+            Step::Address | Step::Passphrase(_) | Step::MailApp => {}
         }
         cx.notify();
     }

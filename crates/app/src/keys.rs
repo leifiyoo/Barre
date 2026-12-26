@@ -29,6 +29,7 @@ actions!(
         OpenNewsletters,
         ShowUpdate,
         InstallUpdate,
+        CheckForUpdates,
         Lock,
         Close,
         ToggleFlag,
@@ -141,6 +142,7 @@ pub fn bind(cx: &mut App) {
         cx.set_menus(vec![gpui::Menu {
             name: "Barre".into(),
             items: vec![
+                gpui::MenuItem::action("Check for Updates…", CheckForUpdates),
                 gpui::MenuItem::action("Play Opening Animation", ShowWelcome),
                 gpui::MenuItem::separator(),
                 gpui::MenuItem::action("Quit Barre", Quit),

@@ -236,6 +236,7 @@ impl Shell {
     fn leave(&mut self, cx: &mut Context<Self>) {
         self.keep_writing(cx);
         self.save_place();
+        self.update_on_the_way_out(cx);
         self.notices.end();
         self.background.end();
     }
@@ -485,9 +486,11 @@ impl Render for Shell {
             }))
             .on_action(cx.listener(Self::on_show_folders))
             .on_action(cx.listener(Self::on_show_update))
+            .on_action(cx.listener(Self::on_check_for_updates))
             .on_action(cx.listener(Self::on_install_update))
             .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
+            .children(self.update_card(window, cx))
             .children(self.error_pill(window, cx))
             .children(pointer_menu(window, cx));
         self.side_buttons(pane, cx)

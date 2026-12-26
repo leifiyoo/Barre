@@ -168,7 +168,7 @@ impl Model {
             summary: None,
             connecting: None,
             updates: false,
-            update: Update::None,
+            update: Update::Unchecked,
         }
     }
 

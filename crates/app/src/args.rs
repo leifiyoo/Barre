@@ -1,7 +1,5 @@
 //! Command line flags.
 
-use std::path::PathBuf;
-
 use barre_core::protocol::ThemeChoice;
 
 use crate::demo::DemoState;
@@ -56,15 +54,16 @@ pub struct Args {
     pub background: bool,
     /// A mail link or a mail file.
     pub open: Option<String>,
-    /// The installer of an update gave up and started this Barre again.
-    pub update_failed: bool,
     /// Take Barre out of Windows and end.
     pub uninstall: bool,
     /// With `uninstall`: ask whether to delete the mail as well.
     pub ask: bool,
-    /// Run this installer as soon as this program has ended, then start it again.
-    pub install_update: Option<(PathBuf, PathBuf)>,
+    /// Install what is newer without a window and end.
+    pub update_quietly: bool,
 }
+
+/// The flag of the process that Barre leaves behind to update itself.
+pub const QUIETLY: &str = "--update-quietly";
 
 /// Reads the flags after the program name. The error is a sentence for the user.
 pub fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
@@ -76,15 +75,9 @@ pub fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String
             "--theme" => parsed.theme = Some(pick(&arg, args.next(), &THEMES)?),
             "--state" => parsed.state = pick(&arg, args.next(), &DemoState::ALL)?,
             "--screen" => parsed.screen = pick(&arg, args.next(), &Screen::ALL)?,
-            "--update-failed" => parsed.update_failed = true,
+            QUIETLY => parsed.update_quietly = true,
             "--uninstall" => parsed.uninstall = true,
             "--ask" => parsed.ask = true,
-            "--install-update" => {
-                let (Some(setup), Some(program)) = (args.next(), args.next()) else {
-                    return Err("--install-update needs an installer and a program.".into());
-                };
-                parsed.install_update = Some((setup.into(), program.into()));
-            }
             // Windows puts in what a web page wrote, so nothing after it is read
             // as an option.
             "--open" => {
@@ -185,15 +178,8 @@ mod tests {
     }
 
     #[test]
-    fn an_update_names_the_installer_and_the_program() {
-        let args = parse(&["--install-update", "a.exe", "b.exe"]).unwrap();
-        assert_eq!(args.install_update, Some(("a.exe".into(), "b.exe".into())));
-        assert!(parse(&["--install-update", "a.exe"]).is_err());
-    }
-
-    #[test]
-    fn the_installer_can_say_that_it_failed() {
-        assert!(parse(&["--update-failed"]).unwrap().update_failed);
+    fn an_update_can_be_left_behind() {
+        assert!(parse(&[QUIETLY]).unwrap().update_quietly);
     }
 
     #[test]

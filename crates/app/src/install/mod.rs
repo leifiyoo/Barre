@@ -1,10 +1,5 @@
 //! Puts a downloaded release in place of this Barre, in the way of the package it
-//! came in.
-
-#[cfg(windows)]
-mod windows;
-#[cfg(windows)]
-pub use windows::Package;
+//! came in. Windows has the updater of its installer for that.
 
 #[cfg(target_os = "macos")]
 mod macos;
@@ -16,5 +11,4 @@ mod linux;
 #[cfg(target_os = "linux")]
 pub use linux::Package;
 
-#[cfg(unix)]
 mod restart;

@@ -107,7 +107,6 @@ impl World {
             page_size: PageSize::default(),
             images: false,
             settings: Settings {
-                check_updates: (state == DemoState::Update).then_some(true),
                 trusted_senders: vec![super::designs::SHOP_ADDRESS.into()],
                 ai: Some(super::ai::connected(&AiLogin::ChatGpt)),
                 ..Settings::default()

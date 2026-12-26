@@ -70,7 +70,7 @@ fn remove_entries() -> Result<(), String> {
 /// Installers, and attachments that lie there unencrypted after a crash. No later
 /// start would delete them.
 fn delete_copies(data: &Path) -> Result<(), String> {
-    for name in ["update", "open"] {
+    for name in ["update", "update-quit", "open"] {
         update::clear(&data.join(name)).map_err(failed)?;
     }
     Ok(())

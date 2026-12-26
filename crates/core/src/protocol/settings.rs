@@ -57,8 +57,6 @@ pub struct Settings {
     /// The AI that is connected. It is stored apart, with what opens it.
     #[serde(skip)]
     pub ai: Option<Ai>,
-    /// `None` until the user was asked.
-    pub check_updates: Option<bool>,
     /// The opening animation was shown.
     pub welcomed: bool,
     /// The app that the user registered at Microsoft, or empty. It is not a
@@ -97,7 +95,6 @@ impl Default for Settings {
             pinned_certificates: Vec::new(),
             snippets: Vec::new(),
             ai: None,
-            check_updates: None,
             welcomed: false,
             microsoft_client_id: String::new(),
         }
@@ -287,7 +284,6 @@ mod tests {
         assert_eq!(settings.confirm_links, ConfirmLinks::Suspicious);
         assert!(settings.strip_tracking);
         assert!(!settings.app_lock);
-        assert_eq!(settings.check_updates, None);
     }
 
     #[test]

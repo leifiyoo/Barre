@@ -169,6 +169,7 @@ impl Shell {
             return true;
         }
         self.keep_writing(cx);
+        self.look_for_update(cx);
         // Only once ever. A locked Barre cannot remember that it said it.
         let tell = self.lock.is_none() && !self.model.read(cx).settings.told_still_running;
         if tell {
@@ -196,6 +197,7 @@ impl Shell {
             cx.activate(true);
             let keep = self.model.read(cx).settings.keep_running;
             self.background.show_icon(keep);
+            self.look_for_update(cx);
         }
         window.activate_window();
     }
