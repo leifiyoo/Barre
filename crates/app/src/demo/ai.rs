@@ -53,6 +53,7 @@ pub fn connected(login: &AiLogin) -> Ai {
 
 pub fn answer(question: &Question) -> String {
     match question {
+        Question::Voice { spoken, open, .. } => mail_from(spoken, open.is_some()),
         Question::Summary { text, .. } => SUMMARIES
             .iter()
             .find(|(words, _)| text.contains(words))
@@ -63,6 +64,24 @@ pub fn answer(question: &Question) -> String {
             text => format!("Hi,\n\n{}\n\n{text}", wish.trim()),
         },
     }
+}
+
+/// Takes the word after "to" as the person, and the rest as the text.
+fn mail_from(spoken: &str, open: bool) -> String {
+    let words: Vec<_> = spoken.split_whitespace().collect();
+    let at = words.iter().position(|word| *word == "to");
+    let to = at.and_then(|at| words.get(at + 1));
+    let to = to.map(|to| to.trim_end_matches([',', '.', ':']));
+    let text: String = spoken
+        .chars()
+        .filter(|c| !matches!(c, '"' | '\\' | '\n'))
+        .collect();
+    let list = to.map(|to| format!("\"{to}\"")).unwrap_or_default();
+    let reply = open && to.is_none();
+    format!(
+        "{{\"reply\": {reply}, \"to\": [{list}], \"subject\": \"A quick note\", \
+         \"text\": \"Hi,\\n\\n{text}\"}}"
+    )
 }
 
 /// The sentence that has the most words of the question.
