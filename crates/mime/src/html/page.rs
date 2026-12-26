@@ -237,7 +237,9 @@ fn without_foreign_rules(html: &str) -> String {
                     *at = find(sheet, name, place);
                 }
             }
-            let found = next.iter().filter_map(|(at, _, last)| Some(((*at)?, *last)));
+            let found = next
+                .iter()
+                .filter_map(|(at, _, last)| Some(((*at)?, *last)));
             let Some((from, last)) = found.min() else {
                 break;
             };
