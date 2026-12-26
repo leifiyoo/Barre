@@ -22,6 +22,13 @@ pub fn swell(time: f32, from: f32, length: f32) -> f32 {
     part * part * part * (part * (part * 6.0 - 15.0) + 10.0)
 }
 
+/// The same as a spring that never swings over: it starts from rest and settles softly.
+/// All that has weight moves like this. After `length` less than a hundredth is left.
+pub fn glide(time: f32, from: f32, length: f32) -> f32 {
+    let part = (time - from).max(0.0) * 7.0 / length;
+    1.0 - (1.0 + part) * (-part).exp()
+}
+
 pub fn mix(from: f32, to: f32, part: f32) -> f32 {
     from + (to - from) * part
 }
@@ -39,13 +46,6 @@ pub fn card(home: Bounds<Pixels>, screen: Size<Pixels>) -> Bounds<Pixels> {
     card.origin.y -= px(BAR);
     card.size.height += px(BAR);
     card.intersect(&Bounds::new(Point::default(), screen))
-}
-
-/// Where the bars are struck: nearly the whole screen.
-pub fn stage(screen: Size<Pixels>) -> Bounds<Pixels> {
-    let stage = size(screen.width * 0.86, screen.height * 0.84);
-    let rest = size(screen.width - stage.width, screen.height - stage.height);
-    Bounds::new(point(rest.width / 2.0, rest.height / 2.0), stage)
 }
 
 /// On the way from one place to the other.

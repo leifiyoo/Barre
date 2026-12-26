@@ -3,24 +3,32 @@
 use std::sync::Arc;
 
 use gpui::{
-    Bounds, ImageSource, IntoElement, ObjectFit, ParentElement, Pixels, RenderImage, SharedString,
-    Styled, StyledImage, Window, div, img, px, rgb,
+    Bounds, BoxShadow, IntoElement, ParentElement, Pixels, RenderImage, SharedString, Styled,
+    Window, black, canvas, div, point, px, rgb, size,
 };
 
-use super::bars::{COUNT, OPENED, bars};
-use super::clock::{BUTTON, OPEN, TURN, ease};
+use super::clock::{BUTTON, OPEN, TURN, ease, mix};
+use super::envelope::Pose;
 use super::field::{NIGHT, Ramp, field, grain};
+use super::paper::Paper;
+use super::scene::{Scene, filled, layer};
 use crate::theme::fonts;
 use crate::ui::glow::Glow;
 
 pub const PAPER: u32 = 0xFFFAF2;
 
 /// The two lines that stay, and when they come.
-const LAST: [(&str, f32); 2] = [("Your mail.", OPEN + 0.4), ("Nobody else’s.", TURN)];
+const LAST: [(&str, f32); 2] = [("Your mail.", OPEN + 0.72), ("Nobody else’s.", TURN)];
 /// The wider one, for letters of size 1.
 const WIDEST: f32 = 8.7;
 /// How high a line is for its letters, with room for all that reaches below.
 const LINE: f32 = 1.3;
+/// How many pixels the colors are computed in, before they are stretched.
+const COLORS: (u32, u32) = (200, 125);
+/// The corners of the letter while it is small.
+const LETTER_ROUND: f32 = 12.0;
+/// From here on the envelope is far below the screen.
+const GROWN: f32 = 0.995;
 /// Room for the button beside the words.
 const BESIDE: f32 = 210.0;
 
@@ -30,13 +38,14 @@ pub struct Pictures {
     ramp: Ramp,
     colors: Glow,
     grain: Option<Arc<RenderImage>>,
+    /// Until it is drawn there is no envelope.
+    pub paper: Option<Paper>,
 }
 
 /// Where the card is and what time it is on it.
 pub struct Moment {
     pub card: Bounds<Pixels>,
-    /// Where the colors are. Larger than the card, until the bars draw together.
-    pub stage: Bounds<Pixels>,
+    pub pose: Pose,
     /// The card is dark and there from the start, to hide the window of Barre.
     pub ground: bool,
     pub round: Pixels,
@@ -63,10 +72,6 @@ impl Moment {
         let high = self.card.size.height.as_f32();
         (wide / WIDEST).min(high * 0.17).max(12.0)
     }
-}
-
-fn filled(source: impl Into<ImageSource>) -> gpui::Img {
-    img(source).absolute().object_fit(ObjectFit::Fill)
 }
 
 /// A line that rises word by word from behind its lower edge.
@@ -100,89 +105,109 @@ impl Pictures {
         window: &mut Window,
     ) -> impl IntoElement + use<Button> {
         let (wide, high) = (now.card.size.width.as_f32(), now.card.size.height.as_f32());
-        let stage = now.stage;
-        let shape = stage.size.width.as_f32() / stage.size.height.as_f32().max(1.0);
+        let shape = wide / high.max(1.0);
         let field = field(now.time, shape, now.lean);
         let ramp = &self.ramp;
-        let colors = self
-            .colors
-            .draw((200, 125), |x, y| (ramp.at(field(x, y)), 1.0), window);
+        let (across, down) = COLORS;
+        let colors = self.colors.draw(
+            (across + 2, down + 2),
+            |x, y| (ramp.at(field(inner(x, across), inner(y, down))), 1.0),
+            window,
+        );
         let scale = window.scale_factor();
         // Made once. While the card goes, the grain may stretch.
         let made = || grain((wide * scale) as u32, (high * scale) as u32);
         let grain = self.grain.get_or_insert_with(made).clone();
-        let opened = now.time >= OPENED;
-        let slits = (!opened).then(|| slits(now, &colors, &grain));
-        // The outermost pixels of the colors fade out.
-        let ground = (opened || now.ground).then(|| layer().bg(rgb(NIGHT)).rounded(now.round));
-        let picture = opened.then(|| {
-            layer()
-                .child(filled(colors).size_full().rounded(now.round))
-                .child(filled(grain).size_full().rounded(now.round))
-        });
-        let card = || {
+        let scene = self.paper.as_ref().filter(|_| now.pose.grown < GROWN);
+        let scene = scene.map(|paper| Scene::new(paper, now.pose, window));
+        let place = |at: Bounds<Pixels>| {
             div()
                 .absolute()
-                .left(now.card.left())
-                .top(now.card.top())
-                .w(now.card.size.width)
-                .h(now.card.size.height)
+                .left(at.left())
+                .top(at.top())
+                .w(at.size.width)
+                .h(at.size.height)
         };
+        // Before there is an envelope there is no letter.
+        let letter = (scene.is_some() || now.pose.grown > 0.0).then(|| {
+            let round = px(mix(
+                LETTER_ROUND * now.pose.scale,
+                now.round.as_f32(),
+                now.pose.grown,
+            ));
+            let shade = now.pose.out * now.words;
+            // Whoever goes on before the card is there sees the letter fade.
+            place(now.pose.letter)
+                .opacity(mix(now.words, 1.0, now.pose.grown))
+                .rounded(round)
+                .shadow(vec![shadow(shade)])
+                .child(surface(colors, round))
+                .child(filled(grain).size_full().rounded(round))
+        });
+        let ground = now
+            .ground
+            .then(|| place(now.card).bg(rgb(NIGHT)).rounded(now.round));
+        let (behind, before) = scene
+            .map(|scene| {
+                let [behind, before] = [scene.behind(), scene.before()];
+                (behind.opacity(now.words), before.opacity(now.words))
+            })
+            .unzip();
         layer()
-            .child(card().children(ground).children(picture))
-            .children(slits)
-            .child(card().overflow_hidden().child(words(now)).child(button))
+            .children(ground)
+            .children(behind)
+            .children(letter)
+            .children(before)
+            .child(
+                place(now.card)
+                    .overflow_hidden()
+                    .child(words(now))
+                    .child(button),
+            )
     }
 }
 
-fn layer() -> gpui::Div {
-    div().absolute().size_full()
+/// The colors reach one pixel over the card on each side. Without that, stretching would mix
+/// what lies beside them in memory into their edges, and the card would fade out there.
+fn surface(colors: Arc<RenderImage>, round: Pixels) -> impl IntoElement {
+    canvas(
+        |_, _, _| {},
+        move |card, (), window, _| {
+            let (across, down) = COLORS;
+            let over = size(
+                card.size.width / across as f32,
+                card.size.height / down as f32,
+            );
+            let picture = Bounds::new(
+                point(card.left() - over.width, card.top() - over.height),
+                size(
+                    card.size.width + over.width * 2.0,
+                    card.size.height + over.height * 2.0,
+                ),
+            );
+            // Fails only when the graphics card is gone, and then nothing is drawn at all.
+            let _ = window.paint_image(card, picture, round.into(), colors, 0, false);
+        },
+    )
+    .absolute()
+    .size_full()
 }
 
-/// The bars. Each shows its part of the one picture behind them all.
-fn slits(
-    now: &Moment,
-    colors: &Arc<RenderImage>,
-    grain: &Arc<RenderImage>,
-) -> impl IntoElement + use<> {
-    let (stage, card, round) = (now.stage, now.card.size, now.round);
-    let bars = bars(now.time).zip(0_u8..).map(|(bar, at)| {
-        let (left, top) = (stage.size.width * bar.left, stage.size.height * bar.top);
-        // A little over the next one, or a line stays where they meet.
-        let wide = stage.size.width * bar.width + px(0.5);
-        let high = stage.size.height * bar.height;
-        // The grain moves with its bar and ends where it lies in the card. A bar that is
-        // higher than the card gets it from above and below too.
-        let column = (f32::from(at) + 0.5) / COUNT;
-        let above = (high - card.height) / 2.0;
-        let around = if above > px(0.0) { 1_i8 } else { 0 };
-        let grains = (-around..=around).map(|step| {
-            filled(grain.clone())
-                .left(wide / 2.0 - card.width * column)
-                .top(above + card.height * f32::from(step))
-                .w(card.width)
-                .h(card.height)
-                .rounded(round)
-        });
-        div()
-            .absolute()
-            .left(stage.left() + left)
-            .top(stage.top() + top)
-            .w(wide)
-            .h(high)
-            .overflow_hidden()
-            .child(
-                filled(colors.clone())
-                    .left(-left)
-                    .top(-top)
-                    .w(stage.size.width)
-                    .h(stage.size.height)
-                    .rounded(round),
-            )
-            .children(grains)
-            .child(layer().bg(rgb(PAPER)).opacity(bar.flash * 0.85))
-    });
-    layer().children(bars)
+/// Where a place in the picture with its edge lies in the picture without.
+fn inner(part: f32, pixels: u32) -> f32 {
+    let pixels = pixels as f32;
+    (part * (pixels + 2.0) - 1.0) / pixels
+}
+
+/// What floats throws a shadow on the desktop.
+fn shadow(part: f32) -> BoxShadow {
+    BoxShadow {
+        color: black().opacity(0.4 * part),
+        offset: point(px(0.0), px(22.0)),
+        blur_radius: px(56.0),
+        spread_radius: px(-6.0),
+        inset: false,
+    }
 }
 
 fn words(now: &Moment) -> impl IntoElement + use<> {

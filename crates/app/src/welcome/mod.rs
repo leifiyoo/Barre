@@ -1,11 +1,12 @@
-//! What a new user sees first: bars of color, struck one by one, that open into a card
-//! with large words. Colors and music flow until the user goes on.
+//! What a new user sees first: an envelope whose letter grows into a card with large words. Colors and music flow until the user goes on.
 
-mod bars;
 mod card;
 mod clock;
+mod envelope;
 mod field;
 mod intro;
+mod paper;
+mod scene;
 
 #[cfg(test)]
 pub(crate) use intro::GOING;
