@@ -33,7 +33,7 @@ fn main() {
         tried(TcpStream::connect(("127.0.0.1", port)).is_ok(), "connect");
         tried(UdpSocket::bind("127.0.0.1:0").is_ok(), "open a socket");
         tried(
-            Command::new("/bin/true").status().is_ok(),
+            Command::new("/bin/echo").output().is_ok(),
             "start a program",
         );
         through
