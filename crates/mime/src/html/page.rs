@@ -226,12 +226,21 @@ fn without_foreign_rules(html: &str) -> String {
         kept.push_str(html.get(done..start).unwrap_or_default());
         let sheet = html.get(start..end).unwrap_or_default();
         let mut place = 0;
-        while let Some(rule) = [("@import", ';'), ("@font-face", '}')]
-            .into_iter()
-            .filter_map(|(name, last)| Some((find(sheet, name, place)?, last)))
-            .min()
-        {
-            let (from, last) = rule;
+        // Each name is searched again only once its last find is behind. A
+        // sheet with thousands of one rule would otherwise be read through for
+        // the other one each time.
+        let mut next = [("@import", ';'), ("@font-face", '}')]
+            .map(|(name, last)| (find(sheet, name, 0), name, last));
+        loop {
+            for (at, name, _) in &mut next {
+                if at.is_some_and(|at| at < place) {
+                    *at = find(sheet, name, place);
+                }
+            }
+            let found = next.iter().filter_map(|(at, _, last)| Some(((*at)?, *last)));
+            let Some((from, last)) = found.min() else {
+                break;
+            };
             kept.push_str(sheet.get(place..from).unwrap_or_default());
             let rest = sheet.get(from..).unwrap_or_default();
             place = rest.find(last).map_or(sheet.len(), |end| from + end + 1);

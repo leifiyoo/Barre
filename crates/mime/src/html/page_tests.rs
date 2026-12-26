@@ -83,6 +83,14 @@ fn the_other_rules_of_a_sheet_stay() {
 }
 
 #[test]
+fn a_sheet_with_thousands_of_fonts_is_cleaned_quickly() {
+    let sheet = format!("<style>{}.a{{color:red}}</style>", "@font-face{}".repeat(20_000));
+    let start = std::time::Instant::now();
+    assert_eq!(without_foreign_rules(&sheet), "<style>.a{color:red}</style>");
+    assert!(start.elapsed().as_secs() < 2, "{:?}", start.elapsed());
+}
+
+#[test]
 fn an_attribute_of_the_body_cannot_leave_it() {
     let html = page("<body bgcolor=red class='\"><script>x</script>'>Hi").unwrap();
     assert!(!html.contains("<script"), "{html}");
