@@ -1,11 +1,13 @@
-//! A title bar of our own, for Linux desktops that draw none, such as GNOME on
-//! Wayland. Without it the window could not be moved or closed.
+//! What Linux and macOS need around the app: a title bar of our own for desktops
+//! that draw none, such as GNOME on Wayland, and the way out of the Mac menu.
 
 use gpui::{
-    AnyView, Context, Decorations, Entity, IntoElement, ParentElement, Render, Styled, Window, div,
+    AnyView, Context, Decorations, Entity, InteractiveElement, IntoElement, ParentElement, Render,
+    Styled, Window, div,
 };
 use gpui_component::TitleBar;
 
+use crate::keys::Quit;
 use crate::shell::Shell;
 
 pub struct Frame {
@@ -16,7 +18,7 @@ impl Frame {
     /// The window around `shell`, or `shell` alone where the system draws it.
     pub fn around(shell: Entity<Shell>, cx: &mut gpui::App) -> AnyView {
         use gpui::AppContext;
-        match cfg!(target_os = "linux") {
+        match cfg!(not(windows)) {
             true => cx.new(|_| Self { shell }).into(),
             false => shell.into(),
         }
@@ -39,7 +41,17 @@ impl Render for Frame {
                 })
         });
         let content = div().flex_1().min_h_0().child(self.shell.clone());
-        let column = div().size_full().flex().flex_col();
+        let shell = self.shell.clone();
+        let column = div().size_full().flex().flex_col().on_action(
+            // Asks about a mail that is not saved, as the close button does.
+            move |_: &Quit, window, cx| {
+                shell.update(cx, |shell, cx| {
+                    if !shell.asks_before_quitting(window, cx) {
+                        shell.quit(window, cx);
+                    }
+                });
+            },
+        );
         match bar {
             Some(bar) => column.child(bar).child(content),
             None => column.child(content),

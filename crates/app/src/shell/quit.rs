@@ -7,7 +7,7 @@ use super::Shell;
 
 impl Shell {
     /// True if Barre stays open for now, because a dialog asks.
-    pub(super) fn asks_before_quitting(
+    pub(crate) fn asks_before_quitting(
         &mut self,
         window: &mut Window,
         cx: &mut Context<Self>,

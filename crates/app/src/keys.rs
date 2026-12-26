@@ -6,6 +6,7 @@ actions!(
     barre,
     [
         Write,
+        Quit,
         ShowWelcome,
         Reply,
         ReplyAll,
@@ -131,6 +132,15 @@ macro_rules! secondary {
 
 pub fn bind(cx: &mut App) {
     let letters = Some(LETTERS);
+    // The menu of a Mac, which has to offer the way out.
+    if cfg!(target_os = "macos") {
+        cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);
+        cx.set_menus(vec![gpui::Menu {
+            name: "Barre".into(),
+            items: vec![gpui::MenuItem::action("Quit Barre", Quit)],
+            disabled: false,
+        }]);
+    }
     cx.bind_keys([
         // Bound again, so that menus name the key that people know, not Shift+Insert.
         KeyBinding::new(secondary!("v"), gpui_component::input::Paste, Some("Input")),
