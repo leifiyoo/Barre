@@ -48,7 +48,7 @@ pub use image::{ImageError, decode_image, picture_for_page};
 pub use invite::{Invite, When};
 pub use mailto::{Mailto, mailto};
 pub use name::{is_bidi_control, name_risk, safe_file_name};
-pub use paper::{Slice, sheets};
+pub use paper::{ROOM, Slice, sheets};
 pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, attachment, parse};
 pub use preview::{Preview, Sheet, preview};
 pub use relay::relayed_domain;

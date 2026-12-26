@@ -4,7 +4,7 @@
 use std::ffi::c_void;
 
 use thiserror::Error;
-use windows::Win32::Foundation::{GlobalFree, HWND};
+use windows::Win32::Foundation::{GlobalFree, HWND, LPARAM, WPARAM};
 use windows::Win32::Graphics::Gdi::{
     BI_RGB, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, DeleteDC, GetDeviceCaps, HALFTONE, HDC,
     HORZRES, LOGPIXELSX, LOGPIXELSY, SRCCOPY, SetBrushOrgEx, SetStretchBltMode, StretchDIBits,
@@ -13,9 +13,10 @@ use windows::Win32::Graphics::Gdi::{
 use windows::Win32::Storage::Xps::{AbortDoc, DOCINFOW, EndDoc, EndPage, StartDocW, StartPage};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoUninitialize};
 use windows::Win32::UI::Controls::Dialogs::{
-    CommDlgExtendedError, PD_NOPAGENUMS, PD_NOSELECTION, PD_RETURNDC,
+    CommDlgExtendedError, PD_ENABLEPRINTHOOK, PD_NOPAGENUMS, PD_NOSELECTION, PD_RETURNDC,
     PD_USEDEVMODECOPIESANDCOLLATE, PRINTDLGW, PrintDlgW,
 };
+use windows::Win32::UI::WindowsAndMessaging::WM_INITDIALOG;
 use windows::core::PCWSTR;
 
 /// Red, green, blue and alpha, row by row from the top.
@@ -46,19 +47,20 @@ pub enum PrintError {
 
 /// Asks for a printer and prints. `owner` is the window that the dialog belongs
 /// to. `sheets` gets the size of the room on a sheet and says what goes on each.
-/// False if the user closed the dialog.
+/// That room has the shape `shape`, width and height, on any paper. False if the user closed the dialog.
 ///
 /// Blocks until the dialog is closed, so it needs a thread of its own.
 pub fn print(
     owner: isize,
     name: &str,
     pictures: &[Picture<'_>],
+    shape: (u32, u32),
     sheets: impl FnOnce(u32, u32) -> Vec<Vec<Part>>,
 ) -> Result<bool, PrintError> {
     // SAFETY: Nothing is passed in. Drivers that save a file need it.
     let com = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
     let done = ask(owner).and_then(|printer| match printer {
-        Some(printer) => send(&printer, name, pictures, sheets).map(|()| true),
+        Some(printer) => send(&printer, name, pictures, shape, sheets).map(|()| true),
         None => Ok(false),
     });
     if com.is_ok() {
@@ -79,11 +81,24 @@ impl Drop for Printer {
     }
 }
 
+/// Leaves the dialog as it is. It only has to be there.
+unsafe extern "system" fn untouched(_: HWND, message: u32, _: WPARAM, _: LPARAM) -> usize {
+    // At the start "true" lets Windows choose what has the focus.
+    usize::from(message == WM_INITDIALOG)
+}
+
 fn ask(owner: isize) -> Result<Option<Printer>, PrintError> {
     let mut dialog = PRINTDLGW {
         lStructSize: size_of::<PRINTDLGW>() as u32,
         hwndOwner: HWND(owner as *mut c_void),
-        Flags: PD_RETURNDC | PD_NOPAGENUMS | PD_NOSELECTION | PD_USEDEVMODECOPIESANDCOLLATE,
+        // With a hook Windows 11 shows the classic dialog. The new one has a
+        // large pane that only says that this app has no preview.
+        Flags: PD_RETURNDC
+            | PD_NOPAGENUMS
+            | PD_NOSELECTION
+            | PD_USEDEVMODECOPIESANDCOLLATE
+            | PD_ENABLEPRINTHOOK,
+        lpfnPrintHook: Some(untouched),
         nCopies: 1,
         ..Default::default()
     };
@@ -110,6 +125,7 @@ fn send(
     printer: &Printer,
     name: &str,
     pictures: &[Picture<'_>],
+    shape: (u32, u32),
     sheets: impl FnOnce(u32, u32) -> Vec<Vec<Part>>,
 ) -> Result<(), PrintError> {
     let device = printer.0;
@@ -118,13 +134,19 @@ fn send(
     let (across, down) = (caps(HORZRES), caps(VERTRES));
     let (dots_x, dots_y) = (caps(LOGPIXELSX).max(1), caps(LOGPIXELSY).max(1));
     // 15 mm on each side.
-    let (left, top) = (dots_x * 3 / 5, dots_y * 3 / 5);
-    let width = u32::try_from(across - 2 * left).map_err(|_| PrintError::Printer)?;
+    let (margin, top) = (dots_x * 3 / 5, dots_y * 3 / 5);
+    let room = u32::try_from(across - 2 * margin).map_err(|_| PrintError::Printer)?;
     let height = u32::try_from(down - 2 * top).map_err(|_| PrintError::Printer)?;
     // Some printers have more dots in one direction, so the sheet is measured in
     // dots across.
     let tall = |units: u32| (i64::from(units) * i64::from(dots_y) / i64::from(dots_x)) as i32;
     let square = (i64::from(height) * i64::from(dots_x) / i64::from(dots_y)) as u32;
+    // As wide as fits without making the sheet higher than the paper.
+    let (wide, high) = (u64::from(shape.0.max(1)), u64::from(shape.1.max(1)));
+    let width = u64::from(room).min(u64::from(square) * wide / high);
+    let width = u32::try_from(width).map_err(|_| PrintError::Printer)?;
+    let left = margin + ((room - width) / 2) as i32;
+    let square = u32::try_from(u64::from(width) * high / wide).map_err(|_| PrintError::Printer)?;
     let sheets = sheets(width, square);
     if sheets.is_empty() {
         return Err(PrintError::Printer);

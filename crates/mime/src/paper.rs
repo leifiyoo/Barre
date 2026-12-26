@@ -7,6 +7,11 @@ const MOST_SHEETS: usize = 100;
 /// So many equal rows are taken for the space between two lines.
 const GAP: u32 = 4;
 
+/// Width and height of the room on a sheet of A4 inside margins of 15 mm. The
+/// preview and the printer cut the pages with the same shape, so that a page
+/// number means the same in both.
+pub const ROOM: (u32, u32) = (180, 267);
+
 /// Rows of one picture and where they go on a sheet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Slice {

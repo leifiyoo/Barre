@@ -4,25 +4,26 @@
 
 use std::sync::Arc;
 
-use barre_core::mime::{Bitmap, Slice, sheets};
+use barre_core::mime::{Bitmap, ROOM, Slice, sheets};
+use gpui::prelude::FluentBuilder;
 use gpui::{
-    AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement, Pixels, Render,
-    RenderImage, ScrollHandle, StatefulInteractiveElement, Styled, WeakEntity, Window, div, img,
-    px, white,
+    AnyElement, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
+    Pixels, Render, RenderImage, Role, ScrollHandle, StatefulInteractiveElement, Styled,
+    WeakEntity, Window, div, img, px, white,
 };
 use gpui_component::scroll::ScrollableElement;
-use gpui_component::{WindowExt, h_flex, v_flex};
+use gpui_component::{Disableable, Icon, WindowExt, h_flex, v_flex};
 use image::{Frame, RgbaImage};
 
 use super::ReaderPane;
-use crate::theme::ActiveLook;
-use crate::ui::{primary_button, quiet_button};
+use crate::theme::{ActiveLook, IconName};
+use crate::ui::{by_keyboard, primary_button, quiet_button};
 
 /// A sheet of A4 in millimeters, and the margin that printing leaves.
 const PAPER: (f32, f32) = (210.0, 297.0);
 const MARGIN: f32 = 15.0;
 /// More sheets are printed but not drawn, they would only take memory.
-const SHOWN: usize = 12;
+const SHOWN: usize = 20;
 /// Pictures are made smaller until they are about this wide.
 const SHARP: u32 = 880;
 /// How wide a sheet is shown.
@@ -65,8 +66,7 @@ fn strip(pictures: &[Bitmap], slice: Slice) -> Option<Arc<RenderImage>> {
 
 pub fn draw(pictures: Vec<Bitmap>) -> Drawn {
     let width = pictures.first().map_or(1, |one| one.width.max(1));
-    let room = (PAPER.0 - 2.0 * MARGIN, PAPER.1 - 2.0 * MARGIN);
-    let height = (width as f32 * room.1 / room.0) as u32;
+    let height = (u64::from(width) * u64::from(ROOM.1) / u64::from(ROOM.0)) as u32;
     let all = sheets(&pictures, width, height);
     let count = all.len();
     let tall = height.max(1) as f32;
@@ -96,9 +96,65 @@ struct Preview {
     name: String,
     reader: WeakEntity<ReaderPane>,
     scroll: ScrollHandle,
+    /// The pages that the user does not want, counted from 0.
+    left_out: Vec<usize>,
 }
 
 impl Preview {
+    fn toggle(&mut self, page: usize, cx: &mut Context<Self>) {
+        match self.left_out.iter().position(|one| *one == page) {
+            Some(at) => {
+                self.left_out.remove(at);
+            }
+            None => self.left_out.push(page),
+        }
+        cx.notify();
+    }
+
+    /// A sheet with its number. A click leaves it out or takes it again.
+    fn page(&self, page: usize, strips: &[Strip], wide: Pixels, cx: &Context<Self>) -> AnyElement {
+        let look = *cx.look();
+        let sheet = self.sheet(strips, wide);
+        if self.drawn.count == 1 {
+            return sheet.into_any_element();
+        }
+        let printed = !self.left_out.contains(&page);
+        let number = page + 1;
+        let mark = match printed {
+            true => Icon::new(IconName::CheckCircle)
+                .size(look.size(16.0))
+                .text_color(look.accent)
+                .into_any_element(),
+            false => div()
+                .size(look.size(14.0))
+                .rounded_full()
+                .border_1()
+                .border_color(look.ink_secondary)
+                .into_any_element(),
+        };
+        let choice = v_flex()
+            .id(("page", page))
+            .flex_none()
+            .items_center()
+            .gap_1()
+            .cursor_pointer()
+            .child(div().when(!printed, |one| one.opacity(0.35)).child(sheet))
+            .child(
+                h_flex()
+                    .gap_2()
+                    .text_size(look.text())
+                    .child(mark)
+                    .child(format!("Page {number}")),
+            );
+        by_keyboard(choice, &look)
+            .role(Role::CheckBox)
+            .aria_label(format!("Print page {number}"))
+            .aria_selected(printed)
+            .debug_selector(move || format!("page-{number}"))
+            .on_click(cx.listener(move |this, _, _, cx| this.toggle(page, cx)))
+            .into_any_element()
+    }
+
     fn sheet(&self, strips: &[Strip], wide: Pixels) -> impl IntoElement + use<> {
         let dot = wide / PAPER.0;
         let (left, across) = (dot * MARGIN, dot * (PAPER.0 - 2.0 * MARGIN));
@@ -129,20 +185,30 @@ impl Render for Preview {
         let look = *cx.look();
         let wide = look.size(WIDE);
         let high = (window.viewport_size().height - look.size(220.0)).max(look.size(200.0));
-        let sheets = self.drawn.sheets.iter();
-        let sheets: Vec<_> = sheets.map(|strips| self.sheet(strips, wide)).collect();
-        let count = match self.drawn.count {
-            1 => "1 page".to_owned(),
-            count => format!("{count} pages"),
+        let sheets = self.drawn.sheets.iter().enumerate();
+        let sheets: Vec<_> = sheets
+            .map(|(page, strips)| self.page(page, strips, wide, cx))
+            .collect();
+        let all = self.drawn.count;
+        let chosen = all.saturating_sub(self.left_out.len());
+        let mut count = match (chosen, all) {
+            (1, 1) => "1 page".to_owned(),
+            (chosen, all) if chosen == all => format!("{all} pages"),
+            (chosen, all) => format!("{chosen} of {all} pages"),
         };
+        if all > SHOWN {
+            count.push_str(&format!(", the first {SHOWN} are shown"));
+        }
         let print = primary_button("print-now", "Print…")
             .debug_selector(|| "print-now".into())
+            .disabled(chosen == 0)
             .on_click(cx.listener(|this, _, window, cx| {
                 let (pictures, name) = (this.drawn.pictures.clone(), this.name.clone());
+                let left_out = this.left_out.clone();
                 window.close_dialog(cx);
                 // Fails only when the window is gone.
                 let _ = this.reader.update(cx, |reader, cx| {
-                    reader.send_to_printer(name, pictures, window, cx);
+                    reader.send_to_printer(name, pictures, left_out, window, cx);
                 });
             }));
         let cancel =
@@ -197,6 +263,7 @@ pub fn show(
             name,
             reader,
             scroll: ScrollHandle::new(),
+            left_out: Vec::new(),
         }
     });
     window.open_dialog(cx, move |dialog, _, cx| {
@@ -209,7 +276,38 @@ pub fn show(
 
 #[cfg(test)]
 mod tests {
+    use gpui::{TestAppContext, VisualTestContext};
+
     use super::*;
+    use crate::demo::DemoState;
+    use crate::reader::tests::click;
+    use crate::shell::tests::open;
+
+    #[gpui::test]
+    fn a_click_on_a_page_leaves_it_out(cx: &mut TestAppContext) {
+        let (shell, cx) = open(DemoState::Normal, cx);
+        let reader = shell.read_with(cx, |shell, _| shell.reader().clone());
+        let tall = Bitmap {
+            width: 100,
+            height: 200,
+            rgba: vec![255; 100 * 200 * 4],
+        };
+        cx.update(|window, cx| {
+            show(
+                draw(vec![tall]),
+                "Mail".into(),
+                reader.downgrade(),
+                window,
+                cx,
+            );
+        });
+        cx.run_until_parked();
+        let there = |cx: &mut VisualTestContext| cx.debug_bounds("page-1").is_some();
+        assert!(there(cx));
+        click("page-1", cx);
+        click("page-1", cx);
+        click("print-now", cx);
+    }
 
     #[test]
     fn a_long_mail_is_cut_into_sheets() {

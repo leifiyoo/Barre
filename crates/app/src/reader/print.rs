@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use barre_core::mime::{Address, Bitmap, sheets};
+use barre_core::mime::{Address, Bitmap, ROOM, sheets};
 use barre_core::protocol::{Command, Opened, Printing};
 use barre_platform::print::{Part, Picture, print};
 use gpui::{AppContext, Context, Window};
@@ -56,7 +56,12 @@ fn head(opened: &Opened) -> Vec<(String, String)> {
 }
 
 /// Blocks until the dialog is closed. The error is a sentence.
-fn put_on_paper(window: isize, name: &str, pictures: &[Bitmap]) -> Result<(), String> {
+fn put_on_paper(
+    window: isize,
+    name: &str,
+    pictures: &[Bitmap],
+    left_out: &[usize],
+) -> Result<(), String> {
     let all: Vec<_> = pictures
         .iter()
         .map(|one| Picture {
@@ -74,10 +79,12 @@ fn put_on_paper(window: isize, name: &str, pictures: &[Bitmap]) -> Result<(), St
             height: slice.height,
         };
         sheets
-            .map(|sheet| sheet.into_iter().map(part).collect())
+            .enumerate()
+            .filter(|(page, _)| !left_out.contains(page))
+            .map(|(_, sheet)| sheet.into_iter().map(part).collect())
             .collect()
     };
-    let done = print(window, name, &all, lay_out);
+    let done = print(window, name, &all, ROOM, lay_out);
     done.map(|_| ()).map_err(|error| error.to_string())
 }
 
@@ -139,6 +146,7 @@ impl ReaderPane {
         &mut self,
         name: String,
         pictures: Arc<Vec<Bitmap>>,
+        left_out: Vec<usize>,
         window: &Window,
         cx: &mut Context<Self>,
     ) {
@@ -155,7 +163,7 @@ impl ReaderPane {
         let thread = std::thread::Builder::new().name("print".into());
         let started = thread.spawn(move || {
             // Fails only when nobody waits any more.
-            let _ = done.try_send(put_on_paper(owner, &name, &pictures));
+            let _ = done.try_send(put_on_paper(owner, &name, &pictures, &left_out));
         });
         if started.is_err() {
             return self.print_failed("Printing could not start.".into(), cx);

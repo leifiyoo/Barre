@@ -97,8 +97,9 @@ boxes and lines.
 - A notification of one new mail has "Mark as read" and "Archive". They act without
   bringing up the window. A locked Barre does nothing.
 - "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens a preview
-  of the sheets. Its button "Print…" opens the print dialog of Windows, which cannot
-  show one itself. On paper the mail has subject, sender, recipients and date above it,
+  of the sheets. With more than one, a click on a sheet leaves it out. Its button
+  "Print…" opens the classic print dialog of Windows: the new one would only say
+  that it has no preview. On paper the mail has subject, sender, recipients and date above it,
   and looks as in the reader.
 - Subject, sender, recipients and date can be marked and copied. The pointer on the
   sender or the recipients shows every name with its address.
@@ -222,7 +223,7 @@ Misspelled words in the subject and the text have a wavy line, German and Englis
 also in one mail. If Windows has no list for one of the two, only lines that are
 clearly in the other are checked. "Re:", "Fwd:" and "AW:" are never marked. A right click on one offers corrections and "Learn Spelling".
 
-With an AI connected, a small glowing spot of color beside the marks, "Write with AI",
+With an AI connected, a blue symbol beside the marks, "Write with AI",
 opens a field for what
 to write or change. The answer shows below it with "Use this text". `Ctrl Z` brings
 the old text back.
