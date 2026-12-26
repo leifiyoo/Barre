@@ -1,10 +1,11 @@
-//! The bars that the piano strikes in the dark. They are openings onto the colors
-//! behind, and in the end they are so wide that nothing is left between them.
+//! The bars that the piano strikes over the dark desktop. They are openings onto the
+//! colors behind, and in the end they are so wide that nothing is left between them:
+//! that is the card.
 
 use super::clock::{OPEN, PLUCKS, ease, mix, swell};
 
-const COUNT: f32 = PLUCKS.len() as f32;
-/// How high each one stands, as part of the card. A higher note is a higher bar.
+pub const COUNT: f32 = PLUCKS.len() as f32;
+/// How high each one stands, as part of the stage. A higher note is a higher bar.
 const HEIGHTS: [f32; 5] = [0.46, 0.7, 0.58, 0.8, 0.92];
 /// How much of its column a bar takes while it stands alone.
 const WIDTH: f32 = 0.27;
@@ -13,7 +14,12 @@ const GATHER: f32 = OPEN - 0.42;
 /// From here on the whole card is open.
 pub const OPENED: f32 = OPEN + 1.3;
 
-/// All as parts of the card.
+/// How far they are on their way from all over the screen to the card, from 0 to 1.
+pub fn gathered(time: f32) -> f32 {
+    swell(time, GATHER, 0.42)
+}
+
+/// All as parts of the stage, which is the card in the end.
 #[derive(Clone, Copy, Debug)]
 pub struct Bar {
     pub left: f32,
@@ -44,7 +50,7 @@ fn bar(time: f32, since: f32, rest: f32, at: f32) -> Bar {
         .map(|passed| (-5.0 * passed).exp() * (16.0 * passed).sin() * 0.13)
         .sum();
     let sway = 0.06 * (time * 2.4 + at * 1.7).sin();
-    let gather = swell(time, GATHER, 0.42);
+    let gather = gathered(time);
     let alone = mix(rest * (swing + shaken + sway), 0.34, gather);
     let thin = WIDTH * (1.0 + 0.9 * (-6.0 * since).exp()) * mix(1.0, 0.24, gather);
     // From the middle outwards.

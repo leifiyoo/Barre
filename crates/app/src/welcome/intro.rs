@@ -3,6 +3,7 @@
 
 use std::time::{Duration, Instant};
 
+use barre_platform::window::cloak;
 use gpui::{
     AnyWindowHandle, App, AppContext, Bounds, Context, FocusHandle, Hsla, InteractiveElement,
     IntoElement, KeyDownEvent, ParentElement, Pixels, Render, Role, StatefulInteractiveElement,
@@ -10,9 +11,11 @@ use gpui::{
     black, div, px, rgb,
 };
 
+use super::bars::gathered;
 use super::card::{Moment, PAPER, Pictures};
-use super::clock::{BUTTON, OPEN, ROUND, SETTLED, between, card, ease, mix, swell};
+use super::clock::{BUTTON, OPEN, ROUND, SETTLED, between, card, ease, mix, stage, swell};
 use super::field::NIGHT;
+use crate::shell::window_handle;
 use crate::theme::{ActiveLook, fonts};
 
 /// How long it takes to become the window of Barre, in seconds.
@@ -29,6 +32,10 @@ pub struct Intro {
     /// The window of Barre, on this screen, and the color in it.
     home: Bounds<Pixels>,
     canvas: Hsla,
+    /// It cannot be made invisible here, so the card has to hide it.
+    ground: bool,
+    /// The handle of that window while it is invisible.
+    hidden: Option<isize>,
     /// Follows the pointer softly.
     lean: f32,
     /// Goes on until this window goes.
@@ -57,15 +64,18 @@ pub fn open_intro(over: &Window, cx: &mut App) -> Task<()> {
         ..WindowOptions::default()
     };
     let back = over.window_handle();
+    let hidden = window_handle(over).filter(|handle| cloak(*handle, true));
     let mut home = over.bounds();
     home.origin -= screen.origin;
     let opening = cx.open_window(options, move |window, cx| {
         window.activate_window();
-        cx.new(|cx| Intro::new(back, home, window, cx))
+        cx.new(|cx| Intro::new(back, home, hidden, window, cx))
     });
     cx.spawn(async move |_| {
-        // Fails only if there is no window to be had.
-        let _ = opening.await;
+        // Without a window from the system, Barre has to be seen again.
+        if let (Err(_), Some(handle)) = (opening.await, hidden) {
+            cloak(handle, false);
+        }
     })
 }
 
@@ -73,13 +83,15 @@ impl Intro {
     fn new(
         back: AnyWindowHandle,
         home: Bounds<Pixels>,
+        hidden: Option<isize>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         // Barre comes to the front again when this window goes.
-        cx.on_release(move |_, cx| {
+        cx.on_release(move |this, cx| {
+            this.reveal();
             // Fails only if Barre was closed meanwhile.
             let _ = back.update(cx, |_, window, _| window.activate_window());
         })
@@ -96,10 +108,18 @@ impl Intro {
             focus,
             pictures: Pictures::default(),
             home,
+            ground: hidden.is_none(),
+            hidden,
             canvas: cx.look().canvas,
             lean: 0.0,
             music,
             closing: None,
+        }
+    }
+
+    fn reveal(&mut self) {
+        if let Some(handle) = self.hidden.take() {
+            cloak(handle, false);
         }
     }
 
@@ -118,6 +138,8 @@ impl Intro {
         }
         let time = self.time(cx);
         self.leaving = Some((Instant::now(), time));
+        // The card lies over it.
+        self.reveal();
         // The music fades below the last chord, which outlives this window.
         if self.music.take().is_some() && time > OPEN && !cx.reduce_motion() {
             barre_sound::play(barre_sound::away).play_out();
@@ -151,14 +173,17 @@ impl Render for Intro {
         }
         // The card shrinks onto the window of Barre and takes on its color.
         let part = if still { 0.0 } else { swell(gone, 0.0, 0.5) };
+        let card = between(card(self.home, screen), self.home, part);
         let now = Moment {
-            card: between(card(self.home, screen), self.home, part),
+            card,
+            stage: between(stage(screen), card, gathered(time)),
+            ground: self.ground,
             round: px(mix(ROUND, 8.0, part)),
             time,
             lean: self.lean,
             words: 1.0 - ease(gone, 0.0, 0.22),
         };
-        let dark = swell(passed, 0.0, 0.7) * (1.0 - swell(gone, 0.05, 0.5));
+        let dark = swell(passed, 0.05, 0.95) * (1.0 - swell(gone, 0.05, 0.5));
         let cover = swell(gone, 0.05, 0.4);
         let shown = 1.0 - swell(gone, 0.55, GOING - 0.6);
         // Below its cover it is not drawn, or it would shine through as both fade.
