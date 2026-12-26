@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use async_channel::Sender;
 use barre_mime::{Block, ImageRef, Message, ParseOptions};
@@ -24,6 +25,8 @@ use crate::sync::{Job, SyncError, Vault};
 pub(super) const MOST_PICTURES: usize = 100;
 /// Processes that read for the window at the same time.
 pub(super) const MOST_READERS: usize = 3;
+/// A mail that takes longer to show is noted in the log.
+const SLOW: Duration = Duration::from_secs(2);
 const NOT_HERE: &str =
     "This message is not on this computer yet, and the mail server cannot be reached.";
 
@@ -118,7 +121,7 @@ impl<C: Connect> Opening<C> {
 
     /// Shows the text. The error is a sentence for the user if that is not possible.
     async fn open(&self) -> Result<Result<Rest, String>, SyncError> {
-        let id = self.id;
+        let (id, asked_at) = (self.id, Instant::now());
         let known = self.views.run(move |views| {
             let store = views.store();
             let facts = store.facts(id)?;
@@ -143,13 +146,16 @@ impl<C: Connect> Opening<C> {
         };
         let checked = !options.trusted_authserv.is_empty();
         let mut read = self.read(options.clone()).await?;
+        let mut server = Duration::ZERO;
         if read.is_none() {
+            let from_server = Instant::now();
             let (done, answer) = oneshot::channel();
             let asked = self.jobs.get(&facts.account);
             let asked = asked.is_some_and(|jobs| jobs.try_send(Job::Fetch(id, done)).is_ok());
             if !asked || answer.await.is_err() {
                 return Ok(Err(NOT_HERE.into()));
             }
+            server = from_server.elapsed();
             read = self.read(options).await?;
         }
         let mut message = match read {
@@ -172,6 +178,9 @@ impl<C: Connect> Opening<C> {
         let at_once = load_at_once(&self.settings, &message, &facts, trusted, checked);
         if at_once {
             self.wanted.send_replace(true);
+        }
+        if let Some(note) = slow(asked_at.elapsed(), server) {
+            log::note(&note);
         }
         self.emit(Event::Opened(
             id,
@@ -268,6 +277,14 @@ impl<C: Connect> Opening<C> {
     }
 }
 
+/// Says where the time went, and nothing about the mail.
+fn slow(all: Duration, server: Duration) -> Option<String> {
+    (all >= SLOW).then(|| {
+        let (all, server) = (all.as_secs_f32(), server.as_secs_f32());
+        format!("a mail took {all:.1} s to open, {server:.1} s of it for the server")
+    })
+}
+
 fn is_from(message: &Message, name: &str, address: &str) -> bool {
     let from = message.headers.from.first();
     !address.is_empty()
@@ -328,5 +345,15 @@ mod tests {
         // The list keeps the start of a long name, and only that was checked.
         assert!(!is_from(&message, "Mi", "mia@example.com"));
         assert!(!is_from(&Message::default(), "", ""));
+    }
+
+    #[test]
+    fn only_a_slow_open_is_noted() {
+        let ms = Duration::from_millis;
+        assert_eq!(slow(ms(1999), ms(0)), None);
+        assert_eq!(
+            slow(ms(31_000), ms(30_400)).unwrap(),
+            "a mail took 31.0 s to open, 30.4 s of it for the server"
+        );
     }
 }
