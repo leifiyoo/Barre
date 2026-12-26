@@ -4,8 +4,6 @@ name: Packages
 # Only by hand: a Mac costs ten times the minutes of Linux.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-gy6nd3]
 
 permissions:
   contents: write
