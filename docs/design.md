@@ -249,16 +249,22 @@ A new user sees the opening once, over the whole screen. "Opening animation" und
 
 1. There is only the desktop, as it is. Barre's own window is invisible so far. Softly the
    whole screen gets 65 % darker.
-2. The piano strikes five times. Each stroke shoots up a bar over the dark desktop, higher
-   for a higher note, and makes the others tremble. The bars are openings onto colors.
-   There are no words and no card yet. Then the bars draw together to thin slits.
-3. The strings open, and the bars spread until they are one card, where the window of Barre
-   will be. "Your mail." and "Nobody else's." rise word by word. Then come "Barre" at the
-   top left and "Get started".
+2. The piano strikes five times, and each stroke does one thing over the dark desktop. A blue
+   envelope rises from below the screen. Its flap comes loose. It opens, with warm light on
+   the edge of the pocket. The letter rises out of it: a small picture of the card. The
+   envelope drops away. There are no words yet.
+3. The strings open, and the letter grows into the card, where the window of Barre will be.
+   "Your mail." and "Nobody else's." rise word by word. Then come "Barre" at the top left and
+   "Get started".
 4. Colors and music go on until "Get started", `Enter` or `Esc`. The card then turns into
    the window of Barre, with the sign-in in it.
 
 - There is nothing else on it: no picture, no second button.
+- All of the envelope moves on one curve, `glide`: a spring from rest that never swings over.
+  Nothing bounces, tilts or fades in. Between two strokes it stands still.
+- The envelope is drawn once, in the pixels of the screen, and is only moved after that. Its
+  flap turns by getting shorter, a little longer as it comes near, brighter outside and
+  darker inside.
 - Colors are its own, the same in light and dark: night blue, bright blue, peach and
   orange, with grain. They stay dark behind the words, so that white can be read.
 - The large words are set in Special Gothic Expanded One, the small ones in Funnel
