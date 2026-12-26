@@ -19,6 +19,12 @@ A release has three files that Barre reads (`barre-<version>-setup.exe`,
    starts the installer. `packaging/build.ps1` calls the program in `BARRE_SIGN`
    for each file that needs it.
 
+## Test builds
+
+The workflow "Packages" takes a new tag such as `v0.1.0-beta.2`, builds Barre for Windows,
+macOS and Linux and publishes one pre-release with all files. Its text is in
+`packaging/pre-release.md`. Installed copies of Barre do not see pre-releases.
+
 ## Each time
 
 1. Raise `version` in `Cargo.toml`, commit, and push a tag such as `v0.2.0`. The

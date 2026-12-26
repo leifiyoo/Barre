@@ -1,23 +1,76 @@
 name: Packages
 
-# Builds Barre for Linux and macOS and puts the packages into a test release.
-# Only by hand: a Mac costs ten times the minutes of Linux.
+# Builds Barre for Windows, macOS and Linux and publishes one pre-release with all of them.
+# It stays a draft until every system is done, so that it never holds half of the files.
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: A new tag, such as v0.1.0-beta.2
+        required: true
 
 permissions:
   contents: write
 
+env:
+  CARGO_TERM_COLOR: always
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: ${{ inputs.tag }}
+
 jobs:
-  package:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Begin a draft, or go on with one that failed
+        run: |
+          state=$(gh release view "$TAG" --json isDraft --jq .isDraft || echo none)
+          if [ "$state" = false ]; then
+            echo "$TAG is published already. Choose a new tag."
+            exit 1
+          fi
+          if [ "$state" = none ]; then
+            gh release create "$TAG" --draft --prerelease --target "$GITHUB_SHA" \
+              --title "Barre ${TAG#v}" --notes-file packaging/pre-release.md
+          else
+            gh release edit "$TAG" --target "$GITHUB_SHA"
+          fi
+
+  windows:
+    needs: draft
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      OPENSSL_SRC_PERL: C:\Strawberry\perl\bin\perl.exe
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+      - run: cargo install cargo-about --version 0.9.3 --locked --features cli
+      - run: npm install --global @usebach/cli@0.11.5
+      - run: .\packaging\build.ps1
+      - name: Put it into the draft
+        run: |
+          $setup = Get-ChildItem dist\barre-*-setup.exe | ForEach-Object FullName
+          gh release upload $env:TAG $setup --clobber
+
+  unix:
+    needs: draft
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-22.04, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
-    env:
-      CARGO_TERM_COLOR: always
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -38,21 +91,12 @@ jobs:
       - run: cargo test --locked -p barre-platform -p barre-worker
       - run: cargo install cargo-about --version 0.9.3 --locked --features cli
       - run: ./packaging/unix/build.sh
-      - name: Take a picture of the demo
-        if: runner.os == 'macOS'
-        continue-on-error: true
-        run: |
-          cargo build --release --locked -p barre -p barre-worker
-          target/release/barre --demo --screen newsletter &
-          sleep 20
-          screencapture -x dist/barre-macos-demo.png
-          kill $!
-      - name: Put them into the test release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release view test-builds --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
-            gh release create test-builds --repo "$GITHUB_REPOSITORY" --prerelease \
-              --target "$GITHUB_SHA" --title "Test builds for Linux and macOS" \
-              --notes "Built by the Packages workflow." || true
-          gh release upload test-builds dist/barre* --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Put them into the draft
+        run: gh release upload "$TAG" dist/barre-* --clobber
+
+  publish:
+    needs: [windows, unix]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh release edit "$TAG" --draft=false --prerelease

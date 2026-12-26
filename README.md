@@ -25,9 +25,14 @@ It is written in Rust with [GPUI](https://crates.io/crates/gpui).
 little use so far. The Microsoft sign-in has only been tested against a
 stand-in. It is not audited, and version 1 has no end-to-end encryption.
 
+## Try it
+
+[Releases](https://github.com/leifiyoo/Barre/releases) has test builds for Windows, macOS and
+Linux. Nobody signed them, so Windows and macOS ask before the first start.
+
 ## Build it
 
-There is no download. Everyone builds their own copy. You need Windows and:
+You need Windows and:
 
 - [Rust](https://rustup.rs). The repository picks version 1.100.1 by itself.
 - The C++ build tools of Visual Studio.
