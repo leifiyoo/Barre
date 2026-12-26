@@ -1,4 +1,4 @@
-use crate::{Address, AuthResults, Verdict};
+use crate::{Address, AuthResults, Verdict, relayed_domain};
 
 /// Reads the `Authentication-Results` headers, topmost first.
 ///
@@ -6,8 +6,8 @@ use crate::{Address, AuthResults, Verdict};
 /// of the names of the account's own provider. A provider puts its own on top,
 /// so of two with the same name the first one counts.
 ///
-/// A pass counts only if it was given to the domain of the shown sender. A
-/// check that failed always counts.
+/// A pass counts only if it was given to the domain of the shown sender, or to
+/// the one behind Apple's relay. A check that failed always counts.
 pub fn read<'a>(
     values: impl Iterator<Item = &'a [u8]>,
     trusted: &[String],
@@ -16,9 +16,13 @@ pub fn read<'a>(
     let mut domains: Vec<_> = from.iter().map(|one| domain(&one.email)).collect();
     domains.sort();
     domains.dedup();
-    let sender = match domains.as_slice() {
-        [one] => Some(one.as_str()),
-        _ => None,
+    // What the shown sender can be called.
+    let senders: Vec<String> = match domains.as_slice() {
+        [one] => {
+            let relayed = from.iter().find_map(|one| relayed_domain(&one.email));
+            [one.clone()].into_iter().chain(relayed).collect()
+        }
+        _ => Vec::new(),
     };
     let mut seen = Vec::new();
     let mut found = (None, None, None);
@@ -44,7 +48,7 @@ pub fn read<'a>(
         // Within one header the worst verdict counts.
         let (mut spf, mut dkim, mut dmarc) = (None, None, None);
         let only = METHODS.iter().find(|method| name.starts_with(*method));
-        for (method, verdict) in parts.filter_map(|part| check(part, sender)) {
+        for (method, verdict) in parts.filter_map(|part| check(part, &senders)) {
             match method {
                 _ if only.is_some_and(|only| *only != method) => {}
                 "spf" => spf = worse(spf, verdict),
@@ -99,7 +103,7 @@ fn worse(one: Option<Verdict>, other: Verdict) -> Option<Verdict> {
 }
 
 /// `dkim=pass header.i=@example.com` becomes `dkim` and `Pass`.
-fn check<'a>(part: &'a str, sender: Option<&str>) -> Option<(&'a str, Verdict)> {
+fn check<'a>(part: &'a str, senders: &[String]) -> Option<(&'a str, Verdict)> {
     let (method, rest) = part.split_once('=')?;
     let method = method.split('/').next()?.trim();
     let mut words = rest.split_whitespace();
@@ -116,9 +120,10 @@ fn check<'a>(part: &'a str, sender: Option<&str>) -> Option<(&'a str, Verdict)> 
     let mut values = words.filter_map(|word| word.split_once('='));
     let checked = values.find(|(key, _)| keys.contains(key));
     let checked = checked.map(|(_, value)| domain(value));
-    let fits = sender
-        .zip(checked)
-        .is_some_and(|(sender, checked)| is_below(sender, &checked) || is_below(&checked, sender));
+    let fits = checked.is_some_and(|checked| {
+        let fits = |sender: &String| is_below(sender, &checked) || is_below(&checked, sender);
+        senders.iter().any(fits)
+    });
     match verdict {
         Verdict::Pass if !fits => Some((method, Verdict::Unknown)),
         verdict => Some((method, verdict)),
@@ -278,6 +283,18 @@ mod tests {
         let failed =
             "mx.google.com; dkim=pass header.i=@esp.example; dkim=fail header.i=@example.com";
         assert_eq!(results(&[failed], GOOGLE)[1], Verdict::Fail);
+    }
+
+    /// Apple's relay puts its own address in place of the sender's.
+    #[test]
+    fn a_pass_counts_for_the_sender_behind_the_relay() {
+        let relay = "news_at_example_com_q7rtz2m4kd_9f3a21bc@icloud.com";
+        assert_eq!(from(&[GMAIL], GOOGLE, &[relay]), PASS);
+        // What another provider checks is the address of the relay itself.
+        let apple = GMAIL.replace("example.com", "icloud.com");
+        assert_eq!(from(&[&apple], GOOGLE, &[relay]), PASS);
+        let other = GMAIL.replace("example.com", "evil.example");
+        assert_eq!(from(&[&other], GOOGLE, &[relay]), UNKNOWN);
     }
 
     /// The server checked one of them, and the reader may look at the other.

@@ -177,6 +177,10 @@ limits on Windows. `crates/platform` is the only crate of ours with
 - Tracking parameters are stripped. Only `https`, `http` and `mailto` open.
 - SPF, DKIM and DMARC results come only from the header your own provider
   added. Headers the sender added are ignored.
+- Apple's relay shows a sender under an address of its own that names the real
+  one. A check for that domain counts for it, and its logo is shown. Another
+  provider can only check that Apple sent it, so it relies on Apple having
+  checked the sender.
 - A first mail from an address, or a known name with a new address, is marked.
 - Pictures, PDFs and text files are shown in the mail. Barre gets only pictures of
   their pages from the sandbox. Scripts, forms and links in a PDF do nothing.

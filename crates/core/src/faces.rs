@@ -2,6 +2,8 @@
 
 use std::sync::LazyLock;
 
+use barre_mime::relayed_domain;
+
 use crate::providers::{Provider, domain_of};
 
 /// Mail from here is written by a person, and the sign of the provider would say
@@ -35,6 +37,10 @@ const FOR_PEOPLE: &[&str] = &[
 /// The site behind an address: `news@mail.shop.co.uk` belongs to `shop.co.uk`.
 /// `None` for a person at a mail provider, and for what is no domain.
 pub fn site_of(address: &str) -> Option<String> {
+    // Behind Apple's relay, the site of who wrote counts.
+    if let Some(domain) = relayed_domain(address) {
+        return site_of(&format!("x@{domain}"));
+    }
     let (_, domain) = address.rsplit_once('@')?;
     let domain = domain.trim().to_lowercase();
     if domain_of(address) != domain || Provider::of(address) != Provider::Other {
@@ -74,6 +80,11 @@ mod tests {
             ("no-reply@email.apple.com", Some("apple.com")),
             ("News@Mail.Shop.CO.UK", Some("shop.co.uk")),
             ("a@shop.example", Some("shop.example")),
+            (
+                "news_at_mail_shop_co_uk_q7rtz2m4kd_9f3a21bc@icloud.com",
+                Some("shop.co.uk"),
+            ),
+            ("mia_at_gmail_com_q7rtz2m4kd_9f3a21bc@icloud.com", None),
             ("mia@gmail.com", None),
             ("mia@icloud.com", None),
             ("mia@proton.me", None),
