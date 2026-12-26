@@ -2,39 +2,59 @@
 
 use std::sync::mpsc;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, SampleFormat, SizedSample};
 
-use crate::SoundError;
+use crate::{RATE, SoundError};
 
 /// Dropping it ends the sound, with a short fade so that nothing clicks.
 pub struct Playing {
-    _stop: mpsc::Sender<()>,
+    stop: mpsc::Sender<()>,
 }
 
-/// `samples` holds left and right in turn, at `rate`. Returns at once.
-pub fn play(samples: Vec<f32>, rate: u32) -> Playing {
+impl Playing {
+    /// Lets the piece play to its end by itself.
+    pub fn play_out(self) {
+        // Fails only if it is over already.
+        let _ = self.stop.send(());
+    }
+}
+
+/// `piece` makes left and right in turn, at `RATE`. Returns at once. The making
+/// takes a moment, and that much of the beginning is left out, so that the sound
+/// stays with a picture that starts now.
+pub fn play(piece: fn() -> Vec<f32>) -> Playing {
     let (stop, stopped) = mpsc::channel::<()>();
-    let length = Duration::from_secs_f64(samples.len() as f64 / 2.0 / f64::from(rate.max(1)));
+    let started = Instant::now();
     thread::spawn(move || {
+        let samples = piece();
+        let whole = Duration::from_secs_f64(samples.len() as f64 / 2.0 / f64::from(RATE));
         // Without a speaker there is nothing to hear and nothing to say.
-        let Ok((stream, fade)) = open(samples, rate) else {
+        let Ok((stream, fade)) = open(samples, started) else {
             return;
         };
-        if let Err(mpsc::RecvTimeoutError::Disconnected) = stopped.recv_timeout(length) {
-            let _ = fade.send(());
-            thread::sleep(FADE + Duration::from_millis(50));
+        let left = || whole.saturating_sub(started.elapsed());
+        match stopped.recv_timeout(left()) {
+            Ok(()) => thread::sleep(left()),
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                let _ = fade.send(());
+                thread::sleep(FADE + Duration::from_millis(50));
+            }
         }
         drop(stream);
     });
-    Playing { _stop: stop }
+    Playing { stop }
 }
 
-const FADE: Duration = Duration::from_millis(250);
+const FADE: Duration = Duration::from_millis(600);
 
-fn open(samples: Vec<f32>, rate: u32) -> Result<(cpal::Stream, mpsc::Sender<()>), SoundError> {
+fn open(
+    samples: Vec<f32>,
+    started: Instant,
+) -> Result<(cpal::Stream, mpsc::Sender<()>), SoundError> {
     let device = cpal::default_host()
         .default_output_device()
         .ok_or(SoundError::NoSpeaker)?;
@@ -44,8 +64,8 @@ fn open(samples: Vec<f32>, rate: u32) -> Result<(cpal::Stream, mpsc::Sender<()>)
     let (fade, fading) = mpsc::channel();
     let voice = Voice {
         samples,
-        step: f64::from(rate) / f64::from(config.sample_rate().max(1)),
-        at: 0.0,
+        step: f64::from(RATE) / f64::from(config.sample_rate().max(1)),
+        at: started.elapsed().as_secs_f64() * f64::from(RATE),
         gain: 1.0,
         fall: 0.0,
         fall_step: 1.0 / (FADE.as_secs_f32() * config.sample_rate() as f32),

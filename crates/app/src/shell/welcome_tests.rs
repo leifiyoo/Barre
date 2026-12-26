@@ -1,71 +1,43 @@
+use std::time::Duration;
+
 use gpui::{Entity, TestAppContext, VisualContext, VisualTestContext};
 
 use super::Shell;
 use super::tests::open;
 use crate::demo::DemoState;
-use crate::welcome::Tour;
+use crate::keys::ShowWelcome;
+use crate::welcome::GOING;
 
-fn tour(shell: &Entity<Shell>, cx: &mut VisualTestContext) -> Option<Entity<Tour>> {
-    shell.update(cx, |shell, _| {
-        shell.tour.as_ref().map(|(tour, _)| tour.clone())
-    })
-}
-
-#[gpui::test]
-fn the_tour_takes_the_keys_and_leaves_the_mail_alone(cx: &mut TestAppContext) {
-    let (shell, cx) = open(DemoState::Normal, cx);
-    cx.update(|window, cx| {
-        shell.update(cx, |shell, cx| shell.start_tour(window, cx));
-    });
-    cx.run_until_parked();
-    let mails = shell.update(cx, |shell, cx| shell.model.read(cx).rows.len());
-    for key in ["e", "c"] {
-        cx.simulate_keystrokes(key);
-        cx.executor().advance_clock(crate::welcome::REST);
-        cx.run_until_parked();
-        // Ctrl K is the third step.
-        if key == "c" {
-            cx.simulate_keystrokes("ctrl-k");
-            cx.executor().advance_clock(crate::welcome::REST);
-            cx.run_until_parked();
-        }
-    }
-    assert!(tour(&shell, cx).is_some_and(|tour| tour.update(cx, |tour, _| tour.is_done())));
-    shell.update(cx, |shell, cx| {
-        assert_eq!(shell.model.read(cx).rows.len(), mails);
-        assert!(shell.writing.is_none());
-        assert!(shell.model.read(cx).settings.toured);
-    });
-    cx.simulate_keystrokes("enter");
-    cx.run_until_parked();
-    assert!(tour(&shell, cx).is_none());
-}
-
-#[gpui::test]
-fn escape_skips_the_tour(cx: &mut TestAppContext) {
-    let (shell, cx) = open(DemoState::Normal, cx);
-    cx.update(|window, cx| {
-        shell.update(cx, |shell, cx| shell.start_tour(window, cx));
-    });
-    cx.run_until_parked();
-    cx.simulate_keystrokes("escape");
-    cx.run_until_parked();
-    assert!(tour(&shell, cx).is_none());
-}
-
-#[gpui::test]
-fn the_opening_can_be_skipped_and_the_tour_follows(cx: &mut TestAppContext) {
-    let (shell, cx) = open(DemoState::Normal, cx);
-    cx.dispatch_action(crate::keys::ShowWelcome);
+fn after_the_opening(cx: &mut VisualTestContext) {
+    cx.dispatch_action(ShowWelcome);
     cx.run_until_parked();
     let windows = cx.windows();
     assert_eq!(windows.len(), 2);
     let main = cx.window_handle();
     let intro = windows.into_iter().find(|window| *window != main);
-    cx.cx.simulate_keystrokes(intro.unwrap(), "escape");
+    cx.cx.simulate_keystrokes(intro.unwrap(), "enter");
     cx.executor()
-        .advance_clock(std::time::Duration::from_secs(1));
+        .advance_clock(Duration::from_secs_f32(GOING + 0.1));
     cx.run_until_parked();
     assert_eq!(cx.windows().len(), 1);
-    assert!(tour(&shell, cx).is_some());
+}
+
+fn shows_setup(shell: &Entity<Shell>, cx: &mut VisualTestContext) -> bool {
+    shell.read_with(cx, |shell, _| shell.setup().is_some())
+}
+
+#[gpui::test]
+fn the_opening_ends_at_the_sign_in(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.update(|window, cx| shell.update(cx, |shell, cx| shell.open_setup(window, cx)));
+    after_the_opening(cx);
+    assert!(shows_setup(&shell, cx));
+}
+
+#[gpui::test]
+fn the_opening_changes_nothing_else(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    after_the_opening(cx);
+    assert!(!shows_setup(&shell, cx));
+    assert!(shell.read_with(cx, |shell, _| shell.shows_mail()));
 }

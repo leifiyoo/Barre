@@ -91,7 +91,6 @@ impl Shell {
     ) {
         if self.shows_mail() {
             self.folders_open = false;
-            self.tour = None;
             self.put_away_composer(cx);
             self.open_settings(section, window, cx);
             window.focus(&self.focus, cx);
@@ -121,7 +120,6 @@ impl Shell {
     fn show_setup(&mut self, page: Entity<Setup>, window: &mut Window, cx: &mut Context<Self>) {
         let done = cx.subscribe_in(&page, window, |this, _, _: &SetupDone, window, cx| {
             this.show_mail(window, cx);
-            this.after_setup(window, cx);
         });
         self.page = Page::Setup(page, done);
         cx.notify();
@@ -207,7 +205,6 @@ impl Shell {
         self.notices.clear();
         TextSelection::clear(window, cx);
         window.close_all_dialogs(cx);
-        self.tour = None;
         self.put_away_composer(cx);
         self.sending.clear();
         self.answer_later = None;
@@ -228,7 +225,6 @@ impl Shell {
         window.close_all_dialogs(cx);
         // Not saved, unlike anywhere else.
         self.writing = None;
-        self.tour = None;
         self.sending.clear();
         self.answer_later = None;
         self.hide_undo(cx);

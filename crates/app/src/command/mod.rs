@@ -110,9 +110,13 @@ const ACTIONS: [Entry; 19] = [
     ("Newsletters", "", IconName::Tray, false, || {
         Box::new(keys::OpenNewsletters)
     }),
-    ("Show the welcome", "", IconName::Info, false, || {
-        Box::new(keys::ShowWelcome)
-    }),
+    (
+        "Play the opening animation",
+        "",
+        IconName::Info,
+        false,
+        || Box::new(keys::ShowWelcome),
+    ),
     ("Lock", "Ctrl L", IconName::Lock, false, || {
         Box::new(keys::Lock)
     }),

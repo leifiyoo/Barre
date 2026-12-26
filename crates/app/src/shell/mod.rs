@@ -56,7 +56,6 @@ use crate::sidebar;
 use crate::theme::ActiveLook;
 use crate::ui::Faces;
 use crate::ui::pointer_menu;
-use crate::welcome::Tour;
 pub(crate) use actions::{MANY, ask_delete};
 use background::Background;
 use compose::Writing;
@@ -75,14 +74,8 @@ pub struct Shell {
     /// Covers everything while the app is locked.
     lock: Option<Entity<LockScreen>>,
     writing: Option<Writing>,
-    /// The short tour, while it is open.
-    tour: Option<(Entity<Tour>, Subscription)>,
-    /// Listens to the opening animation.
-    intro: Option<Subscription>,
-    /// Opens that window.
+    /// Opens the window of the opening animation.
     opening: Option<Task<()>>,
-    /// The setup on screen is for the first account.
-    first_setup: bool,
     /// False for invented mail and in tests, which show no opening by themselves.
     welcomes: bool,
     /// Where the divider is while it is dragged.
@@ -158,10 +151,7 @@ impl Shell {
             page: Page::Mail,
             lock: None,
             writing: None,
-            tour: None,
-            intro: None,
             opening: None,
-            first_setup: false,
             welcomes: real && !args.background,
             list_drag: None,
             answer_later: None,
@@ -487,7 +477,6 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_install_update))
             .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
-            .children(self.tour_layer())
             .children(self.error_pill(window, cx))
             .children(pointer_menu(window, cx));
         self.side_buttons(pane, cx)
