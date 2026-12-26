@@ -8,6 +8,7 @@ mod fade;
 mod field_menu;
 mod floating;
 mod glide;
+pub mod glow;
 mod gradient;
 mod host;
 mod keyboard;
