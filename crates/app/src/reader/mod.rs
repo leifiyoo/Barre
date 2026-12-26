@@ -247,9 +247,13 @@ impl Render for ReaderPane {
             find.total.set(0);
         }
         let page = self.page(&opened, window, cx);
-        // In a conversation the width stays, whatever each message looks like.
+        // In a conversation the width stays, whatever each message looks like. A draft
+        // does not count: the answer is saved while it is written, and the mail above
+        // it must not move then.
+        let conversation = &self.model.read(cx).conversation;
+        let mails = conversation.iter().filter(|row| !row.draft).count();
         let width = match page {
-            None if self.model.read(cx).conversation.len() < 2 => TEXT_WIDTH,
+            None if mails < 2 => TEXT_WIDTH,
             _ => page::PAGE_WIDTH,
         };
         // A larger mail takes more of a wide window.

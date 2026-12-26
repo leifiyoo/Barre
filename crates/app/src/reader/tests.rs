@@ -300,3 +300,22 @@ fn a_click_on_a_bar_does_not_reach_a_link_below_it(cx: &mut TestAppContext) {
     cx.simulate_click(below, gpui::Modifiers::default());
     assert_eq!(cx.opened_url().as_deref(), Some("https://example.com/"));
 }
+
+#[gpui::test]
+fn the_mail_stays_put_when_its_answer_is_saved_as_a_draft(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let id = open_row(&shell, cx, |row| row.subject == "Your parcel is on hold");
+    let head = |cx: &mut VisualTestContext| cx.debug_bounds("open-head").unwrap();
+    let before = head(cx);
+    change(&shell, cx, |model| {
+        let mail = model.row(id).unwrap().clone();
+        let draft = Row {
+            id: MessageId(i64::MAX),
+            draft: true,
+            ..mail.clone()
+        };
+        model.conversation = std::rc::Rc::new(vec![mail, draft]);
+    });
+    assert_eq!(head(cx).origin.x, before.origin.x);
+    assert_eq!(head(cx).size.width, before.size.width);
+}
