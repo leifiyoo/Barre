@@ -14,8 +14,12 @@ Whoever opens Barre sees the window in front, not minimized. Only the start
 with Windows stays in the background.
 
 The window opens with the size and place it had last, also maximized. If that
-screen is gone, it opens in the middle of the main one. The first time it is
-1280 by 800.
+screen is gone, it opens in the middle of the main one. All of it always fits between
+menu bar, Dock and taskbar. The first time it takes 66 % of the free width and 74 % of the
+free height, at least 900 by 600 and at most 1200 by 780.
+
+A page that stands alone, such as "Add account" or the lock screen, fills the window. Only
+mail lies on a sheet.
 
 The normal Windows title bar on top. Below it a gray window. The open mail is the
 only white sheet on it. The rail and the list lie on the window itself, without
@@ -248,13 +252,14 @@ A new user sees the opening once, over the whole screen. "Opening animation" und
 "About" in the settings plays it again, and so does the command search.
 
 1. There is only the desktop, as it is. Barre's own window is invisible so far. Softly the
-   whole screen gets 65 % darker.
+   whole screen gets 50 % darker, with menu bar, notch, Dock and taskbar.
 2. The piano strikes five times, and each stroke does one thing over the dark desktop. An
    envelope rises from below the screen, pale blue like paper in the evening. Its flap comes
    loose. It opens and shows a bright blue lining, with warm light on the edge of the pocket.
    The letter rises out of it: a small picture of the card. The envelope drops away. There
    are no words yet.
-3. The strings open, and the letter grows into the card, where the window of Barre will be.
+3. The strings open, and the letter grows into the card in the middle of the screen. The card
+   takes 66 % of the width and 72 % of the height at most, and envelope and words follow it.
    "Your mail." and "Nobody else's." rise word by word. Then come "Barre" at the top left and
    "Get started".
 4. Colors and music go on until "Get started", `Enter` or `Esc`. The card then turns into
@@ -274,7 +279,11 @@ A new user sees the opening once, over the whole screen. "Opening animation" und
   open with the colors, then a round of eight chords, 22 seconds, that repeats without a
   gap. Picture and music share the times in `crates/sound/src/score.rs`. It fades when
   the card goes, below one last chord.
-- Only Windows can make a window invisible. Elsewhere a dark card hides it from the start.
+- Windows and macOS can make a window invisible. Linux cannot, so there the opening comes
+  first and the window of Barre opens when the card has reached its place.
+- On Wayland a window cannot lie over the panels of the desktop, so those stay as they are.
+- Whoever has no account yet can play it again with a click on the mark in "Add account". On
+  macOS it is also in the menu "Barre".
 - With reduced motion the finished card is there right away and stands still, with one
   calm chord.
 
