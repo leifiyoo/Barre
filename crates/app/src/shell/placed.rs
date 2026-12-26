@@ -40,7 +40,12 @@ impl Shell {
         let Some(placed) = &mut self.placed else {
             return;
         };
-        let place = Place::of(window.window_bounds());
+        let mut place = Place::of(window.window_bounds());
+        if cfg!(target_os = "macos") && !window.is_fullscreen() {
+            // There the bounds have the title bar in them, and the next window would get
+            // another one on top: it would grow with every start.
+            place.bounds.size = window.viewport_size();
+        }
         placed.place = Some(place);
         let file = placed.file.clone();
         placed.write = Some(cx.spawn(async move |_, cx| {
