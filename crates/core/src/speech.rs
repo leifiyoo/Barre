@@ -9,9 +9,9 @@ use barre_net::Download;
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
-/// Whisper "base" of OpenAI, under the MIT license, at one fixed revision.
+/// Whisper "base" of OpenAI, under the Apache 2.0 license, at one fixed revision.
 const ADDRESS: &str = "https://huggingface.co/openai/whisper-base/resolve";
-const REVISION: &str = "@REVISION@";
+const REVISION: &str = "e37978b90ca9030d5170a5c07aadb050351a65bb";
 
 pub struct ModelFile {
     name: &'static str,
@@ -22,18 +22,18 @@ pub struct ModelFile {
 const FILES: [ModelFile; 3] = [
     ModelFile {
         name: "config.json",
-        size: 0,
-        sha256: "@CONFIG@",
+        size: 1_983,
+        sha256: "a153c53883a6799b6f056b4a8d1a515c9926d03994682ba88a7616618d7da0c1",
     },
     ModelFile {
         name: "tokenizer.json",
-        size: 0,
-        sha256: "@TOKENIZER@",
+        size: 2_480_466,
+        sha256: "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
     },
     ModelFile {
         name: "model.safetensors",
-        size: 0,
-        sha256: "@MODEL@",
+        size: 290_403_936,
+        sha256: "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b",
     },
 ];
 
