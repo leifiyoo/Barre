@@ -247,24 +247,26 @@ Nothing on this page explains what the AI does. The buttons at a mail do.
 A new user sees the opening once, over the whole screen. "Opening animation" under
 "About" in the settings plays it again, and so does the command search.
 
-1. The screen goes black. A string of light is struck five times. With each stroke it
-   swings, flares and grows.
-2. The string is the horizon. A card opens from it, up and down. A red sun rises, night
-   turns to morning, and birds cross the sky.
-3. "Barre" rises from behind the hills. Then "Your mail, on your computer." and
-   "Get started" appear.
-4. "Get started", `Enter` or `Esc` turn the card into the window of Barre, with the
-   sign-in in it. "Skip" does the same from the start.
+1. The screen gets 65 % darker. What lies there stays visible. A dark card covers the
+   window of Barre.
+2. The piano strikes five times, and each stroke lights up a pool of color. With the
+   first three come "No ads.", "No tracking." and "No middleman."
+3. The strings open, color floods the card, and "Your mail." and "Nobody else's." rise
+   word by word. Then come "Barre" at the top left and "Get started".
+4. Colors and music go on until "Get started", `Enter` or `Esc`. The card then turns into
+   the window of Barre, with the sign-in in it.
 
-- Colors are its own, the same in light and dark: petrol, vermilion and cream, with fine
-  grain. The name is set in Dela Gothic One, the rest in Funnel Display. Both are used
-  nowhere else.
-- The hills drift slowly, near ones faster, and lean a little with the pointer.
-- The music is made by Barre, 22 seconds in E flat major: felt piano for the strokes,
-  strings that open with the card and come home when the name stands. Picture and
-  music share the times in `crates/sound/src/score.rs`. It fades when the card goes, below
-  one last chord.
-- With reduced motion the finished picture is there right away, with one calm chord.
+- There is nothing else on it: no picture, no second button.
+- Colors are its own, the same in light and dark: night blue, bright blue, peach and
+  orange, with grain. They stay dark behind the words, so that white can be read.
+- The large words are set in Special Gothic Expanded One, the small ones in Funnel
+  Display. Both are used nowhere else.
+- The music is made by Barre, in E flat major: felt piano for the strokes, strings that
+  open with the colors, then a round of eight chords, 22 seconds, that repeats without a
+  gap. Picture and music share the times in `crates/sound/src/score.rs`. It fades when
+  the card goes, below one last chord.
+- With reduced motion the finished card is there right away and stands still, with one
+  calm chord.
 
 ## Add account
 
