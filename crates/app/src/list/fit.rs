@@ -34,6 +34,8 @@ pub struct Head {
     pub empty_icon: bool,
     pub unread_icon: bool,
     pub offline_icon: bool,
+    /// The key and the command search still speak a mail.
+    pub no_speak: bool,
     /// New mail still arrives by itself, and the key still asks for it.
     pub no_refresh: bool,
     pub small_title: bool,
@@ -43,11 +45,12 @@ impl Head {
     /// The first that fits into `width`, or else the one that gave way the most.
     pub fn fit(width: f32, wanted: Wanted) -> Self {
         let mut head = Self::default();
-        let steps: [fn(&mut Self); 6] = [
+        let steps: [fn(&mut Self); 7] = [
             |head| head.write_icon = true,
             |head| head.empty_icon = true,
             |head| head.unread_icon = true,
             |head| head.offline_icon = true,
+            |head| head.no_speak = true,
             |head| head.no_refresh = true,
             |head| head.small_title = true,
         ];
@@ -93,6 +96,7 @@ impl Head {
             wanted.empty.then(|| pick(self.empty_icon, 112.0)),
             wanted.unread.then_some(unread),
             (!self.no_refresh).then_some(ICON),
+            (!self.no_speak).then_some(ICON),
             Some(pick(self.write_icon, 108.0)),
         ];
         let buttons: f32 = buttons.iter().flatten().map(|width| width + BETWEEN).sum();

@@ -6,6 +6,7 @@ actions!(
     barre,
     [
         Write,
+        Speak,
         Reply,
         ReplyAll,
         Forward,
@@ -46,11 +47,12 @@ actions!(
 
 /// Where single letters are shortcuts: the mail screen, unless a text field has
 /// the focus.
-const LETTERS: &str = "Mail && !Input";
+const LETTERS: &str = "Mail && !Input && !Voice";
 
 /// The shortcuts as the settings show them.
-pub const SHORTCUTS: [(&str, &str); 30] = [
+pub const SHORTCUTS: [(&str, &str); 31] = [
     ("New mail", "C, Ctrl N"),
+    ("Speak a mail", "V"),
     ("Reply", "R"),
     ("Reply all", "A"),
     ("Forward", "F"),
@@ -123,6 +125,9 @@ pub fn bind(cx: &mut App) {
         // Bound again, so that menus name the key that people know, not Shift+Insert.
         KeyBinding::new("ctrl-v", gpui_component::input::Paste, Some("Input")),
         KeyBinding::new("c", Write, letters),
+        KeyBinding::new("v", Speak, letters),
+        // Pressed again, it ends the recording.
+        KeyBinding::new("v", Speak, Some("Voice")),
         KeyBinding::new("ctrl-n", Write, Some("Mail")),
         KeyBinding::new("space", PageDown, letters),
         KeyBinding::new("shift-space", PageUp, letters),

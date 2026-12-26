@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use barre_core::protocol::{Account, Command, Ticket};
+use barre_core::protocol::{Account, Command, MessageId, Opened, Ticket};
 use gpui::{AppContext, Context, Entity, Subscription, Window};
 use gpui_base::TextSelection;
 use jiff::tz::TimeZone;
@@ -17,7 +17,7 @@ pub struct Writing {
     pub composer: Entity<Composer>,
     /// The message that was open when writing began. Opening another one ends
     /// the writing.
-    over: Option<barre_core::protocol::MessageId>,
+    over: Option<MessageId>,
     /// An answer is written below its message, until the user wants more room.
     below: bool,
     _events: Subscription,
@@ -52,6 +52,13 @@ impl Shell {
             below: false,
         });
         cx.notify();
+    }
+
+    /// An answer is written below its message.
+    pub(super) fn write_below(&mut self) {
+        if let Some(writing) = &mut self.writing {
+            writing.below = true;
+        }
     }
 
     /// The window closes, and with it the composer.
@@ -114,7 +121,7 @@ impl Shell {
     /// A scheduled mail is a draft now. It opens again if it was to be changed.
     pub(super) fn unscheduled(
         &mut self,
-        id: barre_core::protocol::MessageId,
+        id: MessageId,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -145,6 +152,9 @@ impl Shell {
         if let Some(open) = &self.writing {
             open.composer
                 .update(cx, |composer, cx| composer.helped(ticket, answer, cx));
+        }
+        if let Some((pane, _)) = &self.voice {
+            pane.update(cx, |pane, cx| pane.helped(ticket, answer, cx));
         }
     }
 
@@ -254,12 +264,6 @@ impl Shell {
             return;
         };
         let kind = if opened.draft { Kind::Edit } else { kind };
-        let date = opened.message.headers.date.unwrap_or_default();
-        let date = long_date(date, &TimeZone::system());
-        let me = Me {
-            account: model.addresses_of(opened.account),
-            all: model.own_addresses(),
-        };
         let marked = Some(marked)
             .filter(|marked| !marked.is_empty() && matches!(kind, Kind::Reply | Kind::ReplyAll));
         // The user saw what they marked, even on a designed mail.
@@ -267,7 +271,31 @@ impl Shell {
         if let Some(marked) = marked {
             Rc::make_mut(&mut opened).message.text = marked;
         }
-        let mut mail = start(kind, id, &opened, &me, &date);
+        let start = self.answer_start(kind, id, &opened, seen, cx);
+        self.write(start, window, cx);
+        if let Some(writing) = &mut self.writing {
+            writing.below = matches!(kind, Kind::Reply | Kind::ReplyAll);
+        }
+    }
+
+    /// The mail that answers, forwards or continues `opened`. `seen` says that the
+    /// user marked the quoted text themselves.
+    pub(super) fn answer_start(
+        &self,
+        kind: Kind,
+        id: MessageId,
+        opened: &Opened,
+        seen: bool,
+        cx: &Context<Self>,
+    ) -> Start {
+        let model = self.model.read(cx);
+        let date = opened.message.headers.date.unwrap_or_default();
+        let date = long_date(date, &TimeZone::system());
+        let me = Me {
+            account: model.addresses_of(opened.account),
+            all: model.own_addresses(),
+        };
+        let mut mail = start(kind, id, opened, &me, &date);
         let original = match kind {
             Kind::Edit | Kind::Again => String::new(),
             // Its text can hold more than its picture shows. Nobody may send that
@@ -287,16 +315,12 @@ impl Shell {
             true => Vec::new(),
             false => opened.message.attachments.clone(),
         };
-        let start = Start {
+        Start {
             mail,
             kept,
             original,
             unsaved: false,
             refused: false,
-        };
-        self.write(start, window, cx);
-        if let Some(writing) = &mut self.writing {
-            writing.below = matches!(kind, Kind::Reply | Kind::ReplyAll);
         }
     }
 

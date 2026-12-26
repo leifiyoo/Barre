@@ -203,6 +203,10 @@ impl Shell {
             cx.notify();
             return;
         }
+        if self.close_voice(cx) {
+            window.focus(&self.focus, cx);
+            return;
+        }
         if std::mem::take(&mut self.folders_open) {
             cx.notify();
             return;

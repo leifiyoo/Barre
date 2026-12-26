@@ -21,6 +21,9 @@ mod quit;
 pub mod tests;
 mod undo;
 mod update;
+mod voice;
+#[cfg(test)]
+mod voice_tests;
 
 use std::rc::Rc;
 use std::sync::Arc;
@@ -53,6 +56,7 @@ use crate::sidebar;
 use crate::theme::ActiveLook;
 use crate::ui::Faces;
 use crate::ui::pointer_menu;
+use crate::voice::{Ears, VoicePane};
 pub(crate) use actions::{MANY, ask_delete};
 use background::Background;
 use compose::Writing;
@@ -71,6 +75,9 @@ pub struct Shell {
     /// Covers everything while the app is locked.
     lock: Option<Entity<LockScreen>>,
     writing: Option<Writing>,
+    /// The panel to speak a mail, while it is open.
+    voice: Option<(Entity<VoicePane>, Subscription)>,
+    ears: Arc<dyn Ears>,
     /// Where the divider is while it is dragged.
     list_drag: Option<u16>,
     /// An answer to a message whose content is still on its way.
@@ -144,6 +151,8 @@ impl Shell {
             page: Page::Mail,
             lock: None,
             writing: None,
+            voice: None,
+            ears: voice::ears(args.demo),
             list_drag: None,
             answer_later: None,
             undo_start: None,
@@ -303,6 +312,7 @@ impl Shell {
             )
             .children((!alone && part >= 1.0).then(|| self.divider(side + list, cx)))
             .children(self.folder_panel(window, cx))
+            .children(self.voice_panel())
             .children(undo);
         self.follow_divider(row, cx).into_any_element()
     }
@@ -406,6 +416,7 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_close))
             .on_action(cx.listener(Self::on_write))
             .on_action(cx.listener(Self::on_write_to))
+            .on_action(cx.listener(Self::on_speak))
             .on_action(cx.listener(|this, _: &keys::OpenSettings, window, cx| {
                 this.go_to_settings(Section::Accounts, window, cx);
             }))
