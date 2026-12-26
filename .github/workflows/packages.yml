@@ -1,6 +1,7 @@
 name: Packages
 
-# Builds Barre for Windows, macOS and Linux and publishes one pre-release with all of them.
+# Builds Barre for Windows, macOS and Linux into one draft. By hand it publishes a
+# pre-release for testing; release.yml calls it for a real release and signs that.
 # It stays a draft until every system is done, so that it never holds half of the files.
 on:
   workflow_dispatch:
@@ -8,6 +9,17 @@ on:
       tag:
         description: A new tag, such as v0.1.0-beta.2
         required: true
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      release:
+        type: boolean
+        default: false
+    secrets:
+      BARRE_GOOGLE_CLIENT_SECRET:
+        required: false
 
 permissions:
   contents: write
@@ -17,6 +29,11 @@ env:
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
   TAG: ${{ inputs.tag }}
+  # Empty means the releases of Barre and the key in packaging/update.pub.
+  BARRE_UPDATE_ADDRESS: ${{ vars.BARRE_UPDATE_ADDRESS }}
+  BARRE_UPDATE_KEY: ${{ vars.BARRE_UPDATE_KEY }}
+  BARRE_GOOGLE_CLIENT_ID: ${{ vars.BARRE_GOOGLE_CLIENT_ID }}
+  BARRE_MICROSOFT_CLIENT_ID: ${{ vars.BARRE_MICROSOFT_CLIENT_ID }}
 
 jobs:
   draft:
@@ -27,13 +44,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Begin a draft, or go on with one that failed
+        env:
+          RELEASE: ${{ inputs.release == true }}
         run: |
           state=$(gh release view "$TAG" --json isDraft --jq .isDraft || echo none)
           if [ "$state" = false ]; then
             echo "$TAG is published already. Choose a new tag."
             exit 1
           fi
-          if [ "$state" = none ]; then
+          if [ "$state" = none ] && [ "$RELEASE" = true ]; then
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" \
+              --title "Barre ${TAG#v}" --generate-notes
+          elif [ "$state" = none ]; then
             gh release create "$TAG" --draft --prerelease --target "$GITHUB_SHA" \
               --title "Barre ${TAG#v}" --notes-file packaging/pre-release.md
           else
@@ -58,6 +80,8 @@ jobs:
       - run: cargo install cargo-about --version 0.9.3 --locked --features cli
       - run: npm install --global @usebach/cli@0.11.5
       - run: .\packaging\build.ps1
+        env:
+          BARRE_GOOGLE_CLIENT_SECRET: ${{ secrets.BARRE_GOOGLE_CLIENT_SECRET }}
       - name: Put it into the draft
         run: |
           $setup = Get-ChildItem dist\barre-*-setup.exe | ForEach-Object FullName
@@ -89,13 +113,19 @@ jobs:
           cache-on-failure: true
       # The sandbox is what differs most, so it is tried on the real system.
       - run: cargo test --locked -p barre-platform -p barre-worker
+      # Only here does a disk image replace an app.
+      - if: runner.os == 'macOS'
+        run: cargo test --locked -p barre install
       - run: cargo install cargo-about --version 0.9.3 --locked --features cli
       - run: ./packaging/unix/build.sh
+        env:
+          BARRE_GOOGLE_CLIENT_SECRET: ${{ secrets.BARRE_GOOGLE_CLIENT_SECRET }}
       - name: Put them into the draft
         run: gh release upload "$TAG" dist/barre-* --clobber
 
   publish:
     needs: [windows, unix]
+    if: inputs.release != true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
