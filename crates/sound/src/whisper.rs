@@ -119,7 +119,10 @@ impl Speech {
             let tokens = Tensor::new(new, &Device::Cpu)?.unsqueeze(0)?;
             let decoded = self.model.decoder.forward(&tokens, encoded, step == 0)?;
             let last = decoded.dim(1)?.saturating_sub(1);
-            let logits = self.model.decoder.final_linear(&decoded.narrow(1, last, 1)?)?;
+            let logits = self
+                .model
+                .decoder
+                .final_linear(&decoded.narrow(1, last, 1)?)?;
             let logits = logits.squeeze(0)?.squeeze(0)?;
             let mut scores = logits.to_dtype(candle_core::DType::F32)?.to_vec1::<f32>()?;
             for skipped in &self.config.suppress_tokens {
@@ -150,9 +153,10 @@ fn repeats(said: &[u32], next: u32) -> bool {
     PERIODS.clone().any(|period| {
         let length = period * TIMES;
         all.len() >= length
-            && all
-                .get(all.len() - length..)
-                .is_some_and(|tail| tail.chunks(period).all(|one| Some(one) == tail.get(..period)))
+            && all.get(all.len() - length..).is_some_and(|tail| {
+                tail.chunks(period)
+                    .all(|one| Some(one) == tail.get(..period))
+            })
     })
 }
 

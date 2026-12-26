@@ -26,11 +26,24 @@ pub fn intro() -> Vec<f32> {
     }
     // The chord: C with a ninth, from deep to high.
     piece.thump(BLOOM, 0.5);
-    for (pitch, side) in [(36, 0.0), (48, -0.2), (55, 0.2), (64, -0.6), (71, 0.6), (74, -0.4), (79, 0.4)] {
+    for (pitch, side) in [
+        (36, 0.0),
+        (48, -0.2),
+        (55, 0.2),
+        (64, -0.6),
+        (71, 0.6),
+        (74, -0.4),
+        (79, 0.4),
+    ] {
         piece.pad(note(pitch), BLOOM, 4.6, 0.12, side, 0.085);
     }
     for (at, pitch) in [(0.0, 84), (0.12, 88), (0.26, 91), (0.55, 95)] {
-        piece.bell(note(pitch), BLOOM + at, if at > 0.2 { 0.6 } else { -0.6 }, 0.07);
+        piece.bell(
+            note(pitch),
+            BLOOM + at,
+            if at > 0.2 { 0.6 } else { -0.6 },
+            0.07,
+        );
     }
     piece.finish()
 }

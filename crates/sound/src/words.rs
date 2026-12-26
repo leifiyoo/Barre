@@ -24,7 +24,9 @@ impl Words {
             .iter()
             .filter_map(|(word, number)| {
                 let number = u32::try_from(number.as_u64()?).ok()?;
-                let word = word.chars().filter_map(|letter| bytes.get(&letter).copied());
+                let word = word
+                    .chars()
+                    .filter_map(|letter| bytes.get(&letter).copied());
                 Some((number, word.collect()))
             })
             .collect();

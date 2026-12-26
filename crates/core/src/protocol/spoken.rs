@@ -40,7 +40,10 @@ mod tests {
     fn the_object_is_found_and_the_rest_is_not() {
         let answer = "Here it is:\n```json\n{\"to\": [\"Mia\", \" \"], \"text\": \"Hi\"}\n```";
         let read = Spoken::read(answer).unwrap();
-        assert_eq!((read.to, read.text.as_str()), (vec!["Mia".to_owned()], "Hi"));
+        assert_eq!(
+            (read.to, read.text.as_str()),
+            (vec!["Mia".to_owned()], "Hi")
+        );
         assert!(!read.reply && read.subject.is_empty());
     }
 

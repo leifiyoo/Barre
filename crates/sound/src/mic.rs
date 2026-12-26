@@ -51,9 +51,9 @@ impl Recorder {
                 }
             };
             // Ends with `stop`, or when the recorder is gone.
-            while let Err(RecvTimeoutError::Timeout) =
-                stopped.recv_timeout(Duration::from_secs(1))
-            {}
+            while let Err(RecvTimeoutError::Timeout) = stopped.recv_timeout(Duration::from_secs(1))
+            {
+            }
             drop(stream);
         });
         let rate = opened.recv().map_err(|_| SoundError::NoMicrophone)??;
