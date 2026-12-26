@@ -88,7 +88,14 @@ impl<C: Connect> Outbox<C> {
             return self.failed(id, DAMAGED.into()).await;
         };
         if envelope.planned {
-            raw = self.redate(id, raw).await?;
+            raw = match self.redate(id, raw).await {
+                Ok(raw) => raw,
+                // Left as it is, it would count as being sent until a restart.
+                Err(error) => {
+                    self.put_off(id, pause(envelope.offline)).await?;
+                    return Err(error);
+                }
+            };
         }
         // Without these lines nobody could tell a mail that was sent from one that
         // still waits.
@@ -123,10 +130,7 @@ impl<C: Connect> Outbox<C> {
             }
             Err(SendError::Net(NetError::CertificateChanged { fingerprint })) => {
                 log::note("the server for sending shows another certificate");
-                let due = now() + pause(0);
-                let later =
-                    move |vault: &Vault| Ok(vault.store().send_later(id, due, Delay::Network)?);
-                self.vault.run(later).await?;
+                self.put_off(id, pause(0)).await?;
                 let state = changed_certificate(&self.server, fingerprint);
                 self.report(Report::Stopped(self.id, self.run, state));
                 Ok(())
@@ -177,9 +181,7 @@ impl<C: Connect> Outbox<C> {
         error: &NetError,
     ) -> Result<(), SyncError> {
         log::note("a mail waits for the sign-in");
-        let due = now() + pause(envelope.offline);
-        let later = move |vault: &Vault| Ok(vault.store().send_later(id, due, Delay::Network)?);
-        self.vault.run(later).await?;
+        self.put_off(id, pause(envelope.offline)).await?;
         let state = match error {
             NetError::SignInExpired => AccountState::SignInExpired,
             NetError::NotOffered => AccountState::NotOffered,
@@ -187,6 +189,13 @@ impl<C: Connect> Outbox<C> {
         };
         self.report(Report::Stopped(self.id, self.run, state));
         Ok(())
+    }
+
+    /// Back into the outbox, for a reason that is not the mail itself.
+    async fn put_off(&self, id: MessageId, seconds: i64) -> Result<(), SyncError> {
+        let due = now() + seconds;
+        let later = move |vault: &Vault| Ok(vault.store().send_later(id, due, Delay::Network)?);
+        self.vault.run(later).await
     }
 
     /// The outer error is about getting a token, before the server was asked.
