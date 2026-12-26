@@ -89,8 +89,10 @@ impl Store {
     /// Fills up with people who wrote to the user. Not from spam or trash, no
     /// address that takes no answer, and nobody who looks like somebody else.
     fn add_senders(&self, words: &str, found: &mut Vec<Address>) -> Result<(), StoreError> {
+        // Reading the table in one go needs far fewer pages than going through it
+        // in the order of the senders.
         let mut all = self.db.prepare_cached(
-            "SELECT from_address, from_name, count(*), max(date) FROM message
+            "SELECT from_address, from_name, count(*), max(date) FROM message NOT INDEXED
             GROUP BY from_address ORDER BY 3 DESC, 4 DESC",
         )?;
         let mut kept = self.db.prepare_cached(
