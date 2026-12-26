@@ -1,19 +1,14 @@
 //! When what happens in the opening. The music in `barre-sound` was written for
 //! the same moments, so they are taken from there.
 
-use gpui::{Bounds, Pixels, point, px, size};
+use gpui::{Bounds, Pixels, Point, Size, point, px, size};
 
-pub use barre_sound::{HOME, OPEN, PLUCKS};
+pub use barre_sound::{HOME, OPEN, PLUCKS, TURN};
 
-/// The name begins to rise behind the hills.
-pub const NAME: f32 = OPEN + 0.9;
-pub const LINE: f32 = HOME - 0.1;
-pub const BUTTON: f32 = HOME + 0.25;
-/// Nothing but the slow drift is left from here on.
-pub const SETTLED: f32 = OPEN + 5.0;
-
-/// Where the horizon is, from the top of the card.
-pub const HORIZON: f32 = 0.6;
+/// The name and the button.
+pub const BUTTON: f32 = HOME - 0.1;
+/// All words stand from here on. Only the colors go on.
+pub const SETTLED: f32 = HOME + 1.5;
 
 /// 0 before `from`, 1 after `from + length`, slowing down at the end.
 pub fn ease(time: f32, from: f32, length: f32) -> f32 {
@@ -31,21 +26,19 @@ pub fn mix(from: f32, to: f32, part: f32) -> f32 {
     from + (to - from) * part
 }
 
-/// The whole card in the middle of a screen.
-pub fn card(wide: f32, high: f32) -> Bounds<Pixels> {
-    let width = 1120.0_f32.min(wide * 0.86);
-    let height = 700.0_f32.min(high * 0.84);
-    Bounds::new(
-        point(px((wide - width) / 2.0), px((high - height) / 2.0)),
-        size(px(width), px(height)),
-    )
-}
+/// The title bar of Windows, which GPUI leaves out of the bounds.
+const BAR: f32 = if cfg!(windows) { 32.0 } else { 0.0 };
+/// How far the card reaches over the window of Barre, to hide it with its round
+/// corners.
+const OVER: f32 = 12.0;
+pub const ROUND: f32 = 20.0;
 
-/// What is open of it: from the horizon up and down.
-pub fn opened(card: Bounds<Pixels>, open: f32) -> Bounds<Pixels> {
-    let height = card.size.height * open;
-    let top = card.top() + (card.size.height - height) * HORIZON;
-    Bounds::new(point(card.left(), top), size(card.size.width, height))
+/// The card in front of the window of Barre, no larger than the screen.
+pub fn card(home: Bounds<Pixels>, screen: Size<Pixels>) -> Bounds<Pixels> {
+    let mut card = home.dilate(px(OVER));
+    card.origin.y -= px(BAR);
+    card.size.height += px(BAR);
+    card.intersect(&Bounds::new(Point::default(), screen))
 }
 
 /// On the way from one place to the other.
@@ -65,16 +58,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_card_opens_from_the_horizon() {
+    fn the_card_hides_the_window() {
         for ease in [ease, swell] {
             assert_eq!(ease(0.0, 1.0, 2.0), 0.0);
             assert_eq!(ease(9.0, 1.0, 2.0), 1.0);
         }
-        let whole = card(1600.0, 900.0);
-        assert_eq!(opened(whole, 1.0), whole);
-        let line = opened(whole, 0.0);
-        assert_eq!(line.size.height, px(0.0));
-        assert!((line.top() - whole.top() - whole.size.height * HORIZON).abs() < px(0.01));
-        assert_eq!(between(line, whole, 1.0), whole);
+        let screen = size(px(1600.0), px(900.0));
+        let home = Bounds::new(point(px(200.0), px(100.0)), size(px(1100.0), px(700.0)));
+        let over = card(home, screen);
+        assert!(over.contains(&home.origin) && over.contains(&home.bottom_right()));
+        assert_eq!(between(over, home, 1.0), home);
+        let all = Bounds::new(Point::default(), screen);
+        assert_eq!(card(all, screen), all);
     }
 }

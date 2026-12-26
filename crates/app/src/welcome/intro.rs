@@ -10,12 +10,15 @@ use gpui::{
     black, div, px, rgb,
 };
 
-use super::card::{INK, Moment, PAPER, Pictures};
-use super::clock::{BUTTON, LINE, OPEN, between, card, ease, opened, swell};
+use super::card::{Moment, PAPER, Pictures};
+use super::clock::{BUTTON, OPEN, ROUND, SETTLED, between, card, ease, mix, swell};
+use super::field::NIGHT;
 use crate::theme::{ActiveLook, fonts};
 
 /// How long it takes to become the window of Barre, in seconds.
 pub const GOING: f32 = 0.85;
+/// How dark the screen gets around the card. What lies there stays visible.
+const DARK: f32 = 0.65;
 
 pub struct Intro {
     started: Instant,
@@ -28,7 +31,7 @@ pub struct Intro {
     canvas: Hsla,
     /// Follows the pointer softly.
     lean: f32,
-    /// Ends with the window.
+    /// Goes on until this window goes.
     music: Option<barre_sound::Playing>,
     closing: Option<Task<()>>,
 }
@@ -104,7 +107,7 @@ impl Intro {
     fn time(&self, cx: &App) -> f32 {
         match (self.leaving, cx.reduce_motion()) {
             (Some((_, time)), _) => time,
-            (None, true) => BUTTON + 4.0,
+            (None, true) => SETTLED,
             (None, false) => self.started.elapsed().as_secs_f32(),
         }
     }
@@ -142,53 +145,42 @@ impl Render for Intro {
             window.request_animation_frame();
         }
         let screen = window.viewport_size();
-        let (wide, high) = (screen.width.as_f32(), screen.height.as_f32());
         if !still {
-            let pointer = window.mouse_position().x.as_f32() / wide.max(1.0);
+            let pointer = window.mouse_position().x / screen.width.max(px(1.0));
             self.lean += ((pointer * 2.0 - 1.0).clamp(-1.0, 1.0) - self.lean) * 0.05;
         }
-        // The card grows into the window of Barre and takes on its color.
-        let open = ease(time, OPEN, 1.5);
-        let whole = card(wide, high);
+        // The card shrinks onto the window of Barre and takes on its color.
         let part = if still { 0.0 } else { swell(gone, 0.0, 0.5) };
         let now = Moment {
-            card: between(whole, self.home, part),
-            open: between(opened(whole, open), self.home, part),
+            card: between(card(self.home, screen), self.home, part),
+            round: px(mix(ROUND, 8.0, part)),
             time,
             lean: self.lean,
             words: 1.0 - ease(gone, 0.0, 0.22),
         };
-        // Quite black, or a light window of Barre would show through.
-        let dark = swell(passed, 0.0, 0.85) * (1.0 - swell(gone, 0.05, 0.5));
+        let dark = swell(passed, 0.0, 0.7) * (1.0 - swell(gone, 0.05, 0.5));
         let cover = swell(gone, 0.05, 0.4);
-        // Before the horizon is open there is no card that could become a window.
-        let shown = match open > 0.0 {
-            true => 1.0 - swell(gone, 0.55, GOING - 0.6),
-            false => 1.0 - swell(gone, 0.0, 0.5),
-        };
+        let shown = 1.0 - swell(gone, 0.55, GOING - 0.6);
         // Below its cover it is not drawn, or it would shine through as both fade.
-        let picture = (open > 0.0 && cover < 1.0).then(|| {
-            let below = self.below(&now, cx);
-            let spill = self.pictures.spill(&now, window);
-            let picture = self.pictures.card(&now, below, window);
-            let layer = || div().absolute().size_full();
-            layer()
-                .opacity(if still { ease(passed, 0.2, 0.6) } else { 1.0 })
-                .child(layer().opacity(1.0 - cover).child(spill))
-                .child(picture)
-        });
-        let covered = (open > 0.0 && cover > 0.0).then(|| {
+        let picture = (cover < 1.0).then(|| {
+            let button = self.button(&now, cx);
             div()
                 .absolute()
-                .left(now.open.left())
-                .top(now.open.top())
-                .w(now.open.size.width)
-                .h(now.open.size.height)
-                .rounded(px(28.0 - 20.0 * part))
+                .size_full()
+                .opacity(ease(passed, 0.0, 0.5))
+                .child(self.pictures.card(&now, button, window))
+        });
+        let covered = (cover > 0.0).then(|| {
+            div()
+                .absolute()
+                .left(now.card.left())
+                .top(now.card.top())
+                .w(now.card.size.width)
+                .h(now.card.size.height)
+                .rounded(now.round)
                 .bg(self.canvas)
                 .opacity(cover)
         });
-        let string = (time < OPEN + 0.5).then(|| self.pictures.string(&now, window));
         div()
             .id("intro")
             .role(Role::Dialog)
@@ -204,85 +196,44 @@ impl Render for Intro {
             // This window has no root that would set it.
             .font_family(fonts::OPENING)
             .opacity(shown)
-            .bg(black().opacity(dark))
+            .bg(black().opacity(dark * DARK))
             .children(picture)
             .children(covered)
-            .children(string)
-            .children((time < BUTTON && self.leaving.is_none()).then(|| skip(time, cx)))
     }
 }
 
 impl Intro {
-    /// What Barre is, and the way in.
-    fn below(&self, now: &Moment, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let line = ease(now.time, LINE, 1.0);
-        let button = ease(now.time, BUTTON, 0.9);
-        let bottom = now.card.size.height * 0.06;
-        div()
+    /// The way in.
+    fn button(&self, now: &Moment, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let there = ease(now.time, BUTTON, 0.9);
+        let place = div()
             .absolute()
-            .bottom(bottom)
-            .left_0()
-            .right_0()
-            .flex()
-            .flex_col()
-            .items_center()
-            .gap_4()
-            .opacity(now.words)
-            .child(
-                div()
-                    .relative()
-                    .top(px(16.0 * (1.0 - line)))
-                    .opacity(line)
-                    .text_color(rgb(PAPER))
-                    .text_size(px(21.0))
-                    .child("Your mail, on your computer."),
-            )
-            .child(
-                div()
-                    .id("get-started")
-                    .debug_selector(|| "get-started".into())
-                    .role(Role::Button)
-                    .relative()
-                    .top(px(16.0 * (1.0 - button)))
-                    .opacity(button)
-                    .cursor_pointer()
-                    .flex()
-                    .items_center()
-                    .h(px(50.0))
-                    .px(px(30.0))
-                    .rounded_full()
-                    .bg(rgb(PAPER))
-                    .hover(|button| button.bg(rgb(0xFFFFFF)))
-                    .active(|button| button.bg(rgb(0xFFE4C4)))
-                    .text_color(rgb(INK))
-                    .text_size(px(18.0))
-                    .child("Get started")
-                    .on_click(cx.listener(|this, _, window, cx| this.leave(window, cx))),
-            )
-    }
-}
-
-fn skip(time: f32, cx: &mut Context<Intro>) -> impl IntoElement + use<> {
-    let shown = ease(time, 1.2, 0.8) * (1.0 - ease(time, LINE, 0.3));
-    div()
-        .absolute()
-        .bottom(px(28.0))
-        .left_0()
-        .right_0()
-        .flex()
-        .justify_center()
-        .opacity(shown * 0.55)
-        .text_color(rgb(PAPER))
-        .text_size(px(15.0))
-        .child(
+            .bottom(px(now.edge()))
+            .opacity(now.words * there);
+        let place = match now.narrow() {
+            true => place.left(px(now.edge())),
+            false => place.right(px(now.edge())),
+        };
+        place.child(
             div()
-                .id("skip")
-                .debug_selector(|| "skip-intro".into())
+                .id("get-started")
+                .debug_selector(|| "get-started".into())
                 .role(Role::Button)
+                .relative()
+                .top(px(16.0 * (1.0 - there)))
                 .cursor_pointer()
-                .px_4()
-                .py_2()
-                .child("Skip")
+                .flex()
+                .items_center()
+                .h(px(52.0))
+                .px(px(28.0))
+                .rounded_full()
+                .bg(rgb(PAPER))
+                .hover(|button| button.bg(rgb(0xFFFFFF)))
+                .active(|button| button.bg(rgb(0xDCE6FF)))
+                .text_color(rgb(NIGHT))
+                .text_size(px(18.0))
+                .child("Get started")
                 .on_click(cx.listener(|this, _, window, cx| this.leave(window, cx))),
         )
+    }
 }

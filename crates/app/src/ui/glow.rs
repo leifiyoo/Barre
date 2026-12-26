@@ -19,11 +19,6 @@ pub fn color(hex: u32) -> Color {
 pub struct Glow(Option<Arc<RenderImage>>);
 
 impl Glow {
-    /// What was drawn last.
-    pub fn kept(&self) -> Option<Arc<RenderImage>> {
-        self.0.clone()
-    }
-
     /// `shade` gets a place from 0 to 1 in both directions and answers with a
     /// color and how much of it covers what is below.
     pub fn draw(

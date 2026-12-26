@@ -1,37 +1,42 @@
-//! The card with the morning in it, layer by layer.
+//! The card: colors, grain and large words.
 
 use std::sync::Arc;
 
 use gpui::{
-    Bounds, ImageSource, IntoElement, ObjectFit, ParentElement, Pixels, RenderImage, Styled,
-    StyledImage, Window, canvas, div, img, linear_color_stop, linear_gradient, px, rgb, white,
+    Bounds, ImageSource, IntoElement, ObjectFit, ParentElement, Pixels, RenderImage, SharedString,
+    Styled, StyledImage, Window, div, img, px, rgb,
 };
 
-use super::clock::{HORIZON, NAME, OPEN, SETTLED, ease, mix, swell};
-use super::land::{View, hsla, paint_birds, paint_hills};
-use super::sky::{at_height, grain, sky};
-use super::string;
+use super::clock::{BUTTON, OPEN, PLUCKS, TURN, ease, swell};
+use super::field::{NIGHT, Ramp, field, grain};
 use crate::theme::fonts;
-use crate::ui::glow::{Glow, color};
+use crate::ui::glow::Glow;
 
-pub const PAPER: u32 = 0xFFF8EC;
-pub const INK: u32 = 0x062630;
-const ROUND: f32 = 28.0;
+pub const PAPER: u32 = 0xFFFAF2;
 
-/// The pictures that are computed. The sky and the light behind the card stay
-/// as they are once it is day.
+/// Said in the dark, one with each stroke.
+const FIRST: [&str; 3] = ["No ads.", "No tracking.", "No middleman."];
+/// The two lines that stay, and when they come.
+const LAST: [(&str, f32); 2] = [("Your mail.", OPEN), ("Nobody else’s.", TURN)];
+/// The widest of all these, for letters of size 1.
+const WIDEST: f32 = 8.7;
+/// How high a line is for its letters, with room for all that reaches below.
+const LINE: f32 = 1.3;
+/// Room for the button beside the words.
+const BESIDE: f32 = 210.0;
+
+/// The pictures that are computed.
 #[derive(Default)]
 pub struct Pictures {
-    sky: Glow,
-    spill: Glow,
-    halo: Glow,
+    ramp: Ramp,
+    colors: Glow,
     grain: Option<Arc<RenderImage>>,
 }
 
 /// Where the card is and what time it is on it.
 pub struct Moment {
     pub card: Bounds<Pixels>,
-    pub open: Bounds<Pixels>,
+    pub round: Pixels,
     pub time: f32,
     pub lean: f32,
     /// How much of the words is there while it goes.
@@ -39,17 +44,21 @@ pub struct Moment {
 }
 
 impl Moment {
-    pub fn day(&self) -> f32 {
-        swell(self.time, OPEN - 0.2, 3.6)
+    /// From the edge of the card to the words.
+    pub fn edge(&self) -> f32 {
+        (self.card.size.width.as_f32() * 0.05).clamp(28.0, 60.0)
     }
 
-    /// The middle of the sun, from the top of the card.
-    fn sun(&self) -> f32 {
-        mix(0.84, 0.385, ease(self.time, OPEN + 0.1, 3.0))
+    /// In a narrow window the button is below the words.
+    pub fn narrow(&self) -> bool {
+        self.card.size.width < px(820.0)
     }
 
-    fn round(&self) -> f32 {
-        ROUND.min(self.open.size.height.as_f32() / 2.0)
+    fn letters(&self) -> f32 {
+        let beside = if self.narrow() { 0.0 } else { BESIDE };
+        let wide = self.card.size.width.as_f32() - self.edge() * 2.0 - beside;
+        let high = self.card.size.height.as_f32();
+        (wide / WIDEST).min(high * 0.17).max(12.0)
     }
 }
 
@@ -57,171 +66,118 @@ fn filled(source: impl Into<ImageSource>) -> gpui::Img {
     img(source).absolute().object_fit(ObjectFit::Fill)
 }
 
+/// A line that rises word by word from behind its lower edge, and goes on upwards when
+/// its time is over.
+fn line(
+    text: &'static str,
+    letters: f32,
+    time: f32,
+    from: f32,
+    to: Option<f32>,
+) -> impl IntoElement {
+    let tall = letters * LINE;
+    let words = text.split(' ').zip(0_u8..).map(move |(word, at)| {
+        let late = f32::from(at) * 0.09;
+        let up = 1.0 - ease(time, from + late, 0.75);
+        let gone = to.map_or(0.0, |to| swell(time, to + late * 0.5, 0.3));
+        div().h(px(tall)).overflow_hidden().child(
+            div()
+                .relative()
+                .top(px((up - gone) * tall))
+                .child(SharedString::new_static(word)),
+        )
+    });
+    div()
+        .h(px(tall))
+        .flex()
+        .gap(px(letters * 0.26))
+        .line_height(px(tall))
+        .whitespace_nowrap()
+        .children(words)
+}
+
 impl Pictures {
-    /// The string and its light. Gone once the horizon is open.
-    pub fn string(&mut self, now: &Moment, window: &mut Window) -> impl IntoElement + use<> {
-        let time = now.time;
-        let width = now.card.size.width.as_f32() * string::length(time);
-        let middle = (
-            now.card.center().x.as_f32(),
-            now.card.top().as_f32() + now.card.size.height.as_f32() * HORIZON,
-        );
-        let halo = match self.halo.kept() {
-            Some(halo) => halo,
-            None => self.halo.draw((96, 48), string::halo, window),
-        };
-        let shown = 1.0 - swell(time, OPEN + 0.05, 0.35);
-        let tall = 230.0 * (0.55 + 0.45 * string::flare(time));
-        div()
-            .absolute()
-            .size_full()
-            .opacity(shown)
-            .child(
-                filled(halo)
-                    .left(px(middle.0 - width * 0.6))
-                    .top(px(middle.1 - tall / 2.0))
-                    .w(px(width * 1.2))
-                    .h(px(tall))
-                    .opacity(string::flare(time) * 0.7),
-            )
-            .child(
-                canvas(
-                    |_, _, _| (),
-                    move |_, (), window, _| {
-                        string::paint(middle, width, time, 1.0, window);
-                    },
-                )
-                .absolute()
-                .size_full(),
-            )
-    }
-
-    /// Light that falls from the card onto the dark screen.
-    pub fn spill(&mut self, now: &Moment, window: &mut Window) -> impl IntoElement + use<> {
-        let spill = match self.spill.kept() {
-            Some(spill) => spill,
-            None => self.spill.draw(
-                (64, 48),
-                |x, y| {
-                    let away = ((x * 2.0 - 1.0).powi(2) + (y * 2.0 - 1.0).powi(2)).sqrt();
-                    (color(0xFF7A4A), (1.0 - away).max(0.0).powi(2))
-                },
-                window,
-            ),
-        };
-        let (wide, high) = (now.open.size.width * 1.7, now.open.size.height * 1.9);
-        filled(spill)
-            .left(now.open.center().x - wide / 2.0)
-            .top(now.open.center().y - high / 2.0)
-            .w(wide)
-            .h(high)
-            .opacity(now.day() * 0.5)
-    }
-
-    /// Sky, sun, name, hills. The words below come from outside, because they
-    /// can be clicked.
-    pub fn card<Below: IntoElement>(
+    /// The button comes from outside, because it can be clicked.
+    pub fn card<Button: IntoElement>(
         &mut self,
         now: &Moment,
-        below: Below,
+        button: Button,
         window: &mut Window,
-    ) -> impl IntoElement + use<Below> {
-        let (card, open) = (now.card, now.open);
-        let (wide, high) = (card.size.width.as_f32(), card.size.height.as_f32());
-        let over = (card.top() - open.top()).as_f32();
-        let round = px(now.round());
-        let day = now.day();
-        let kept = self.sky.kept().filter(|_| now.time > SETTLED);
-        let sky = match kept {
-            Some(sky) => sky,
-            None => {
-                let from = -over / high;
-                let part = open.size.height.as_f32() / high;
-                let color = sky(day, now.sun(), wide / high);
-                let shade = move |x: f32, y: f32| (color(x, from + y * part), 1.0);
-                self.sky.draw((320, 120), shade, window)
-            }
-        };
-        let radius = high * 0.265;
-        let sun = div()
-            .absolute()
-            .left(px(wide / 2.0 - radius))
-            .top(px(over + high * now.sun() - radius))
-            .size(px(radius * 2.0))
-            .rounded_full()
-            .bg(linear_gradient(
-                180.0,
-                linear_color_stop(rgb(0xFF6A3A), 0.0),
-                linear_color_stop(rgb(0xFF4A2B), 1.0),
-            ));
-        // As large as fits the sky. It rises from behind the hills.
-        let letters = (wide * 0.182).min(high * 0.3);
-        let rise = 1.0 - ease(now.time, NAME, 2.4);
-        let name = div()
-            .absolute()
-            .left_0()
-            .w(px(wide))
-            .top(px(over + high * (0.505 + 0.36 * rise) - letters))
-            .h(px(letters * 1.3))
-            .line_height(px(letters * 1.3))
-            .text_center()
-            .font_family(fonts::NAME)
-            .text_size(px(letters))
-            .text_color(rgb(PAPER))
-            .opacity(now.words * swell(now.time, NAME - 0.1, 0.4))
-            .child("Barre");
-        let layer = |paint: fn(&View, &mut Window)| {
-            let view = View {
-                card,
-                open,
-                round: now.round(),
-                time: now.time,
-                day,
-                lean: now.lean,
-            };
-            canvas(|_, _, _| (), move |_, (), window, _| paint(&view, window))
-                .absolute()
-                .size_full()
-        };
+    ) -> impl IntoElement + use<Button> {
+        let (wide, high) = (now.card.size.width.as_f32(), now.card.size.height.as_f32());
+        let field = field(now.time, wide / high.max(1.0), now.lean);
+        let ramp = &self.ramp;
+        let colors = self
+            .colors
+            .draw((200, 125), |x, y| (ramp.at(field(x, y)), 1.0), window);
         let scale = window.scale_factor();
         // Made once. While the card goes, the grain may stretch.
-        let grain = (now.time > OPEN + 1.0).then(|| {
-            let made = || grain((wide * scale) as u32, (high * scale) as u32);
-            self.grain.get_or_insert_with(made).clone()
-        });
+        let made = || grain((wide * scale) as u32, (high * scale) as u32);
+        let grain = self.grain.get_or_insert_with(made).clone();
         div()
             .absolute()
-            .left(open.left())
-            .top(open.top())
-            .w(open.size.width)
-            .h(open.size.height)
-            .rounded(round)
+            .left(now.card.left())
+            .top(now.card.top())
+            .w(now.card.size.width)
+            .h(now.card.size.height)
+            .rounded(now.round)
             .overflow_hidden()
-            // Under the sky, whose outermost pixels fade out.
-            .bg(linear_gradient(
-                180.0,
-                linear_color_stop(hsla(at_height(-over / high, day)), 0.0),
-                linear_color_stop(hsla(color(INK)), 1.0),
-            ))
-            .child(filled(sky).size_full().rounded(round))
-            .child(sun)
-            .child(layer(paint_birds))
-            .child(name)
-            .child(layer(paint_hills))
-            .children(grain.map(|grain| {
-                filled(grain)
-                    .size_full()
-                    .rounded(round)
-                    .opacity(ease(now.time, OPEN + 1.0, 1.5) * now.words)
-            }))
-            .child(
-                div()
-                    .absolute()
-                    .size_full()
-                    .rounded(round)
-                    .border_1()
-                    .border_color(white().opacity(0.14)),
-            )
-            .child(below)
+            // The outermost pixels of the colors fade out.
+            .bg(rgb(NIGHT))
+            .child(filled(colors).size_full().rounded(now.round))
+            .child(filled(grain).size_full().rounded(now.round))
+            .child(words(now))
+            .child(button)
     }
+}
+
+fn words(now: &Moment) -> impl IntoElement + use<> {
+    let (time, letters, edge) = (now.time, now.letters(), now.edge());
+    let ends = PLUCKS.into_iter().skip(1).take(2).chain([OPEN - 0.25]);
+    let first = FIRST.into_iter().zip(PLUCKS).zip(ends);
+    let first = first
+        .filter(|((_, from), to)| (*from..to + 0.5).contains(&time))
+        .map(|((text, from), to)| {
+            div().absolute().bottom_0().left_0().child(line(
+                text,
+                letters,
+                time,
+                from,
+                Some(to - 0.12),
+            ))
+        });
+    let last = LAST
+        .into_iter()
+        .zip([0.0, 1.0 - LINE])
+        .map(|((text, from), close)| {
+            div()
+                .mt(px(close * letters))
+                .child(line(text, letters, time, from, None))
+        });
+    // The letters stand on the edge, not their lines.
+    let below = edge - letters * 0.26 + if now.narrow() { 72.0 } else { 0.0 };
+    div()
+        .absolute()
+        .size_full()
+        .text_color(rgb(PAPER))
+        .opacity(now.words)
+        .child(
+            div()
+                .absolute()
+                .left(px(edge))
+                .top(px(edge * 0.8))
+                .text_size(px(20.0))
+                .opacity(ease(time, BUTTON, 0.9))
+                .child("Barre"),
+        )
+        .child(
+            div()
+                .absolute()
+                .left(px(edge))
+                .bottom(px(below))
+                .font_family(fonts::LOUD)
+                .text_size(px(letters))
+                .children(first)
+                .child(div().flex().flex_col().children(last)),
+        )
 }
