@@ -1,23 +1,34 @@
 # Releasing Barre
 
-A release has three files that Barre reads (`barre-<version>-setup.exe`,
-`release.txt`, `release.txt.minisig`) and `licenses.txt` for people.
+A release has one package per system, `release.txt`, which lists them with their
+checksums, and `release.txt.minisig`, its signature. Installed copies of Barre read
+the last two from the newest release of this repository.
 
 ## Once
 
-1. Make a key pair with [minisign](https://jedisct1.github.io/minisign/). It has to
-   be an Ed25519 key. Keep the secret half off GitHub, with a copy in a safe place:
-   without it, no installed Barre takes an update again.
-2. Set these variables of the GitHub repository:
-   - `BARRE_UPDATE_KEY`: the second line of the public key file
-   - `BARRE_UPDATE_ADDRESS`:
-     `https://github.com/<owner>/<repository>/releases/latest/download`
-   - `BARRE_GOOGLE_CLIENT_ID`, `BARRE_MICROSOFT_CLIENT_ID` and the secret
-     `BARRE_GOOGLE_CLIENT_SECRET`, if the build should bring its own clients:
-     see [Gmail](providers/gmail.md) and [Outlook](providers/outlook.md)
-3. Get a certificate for code signing. Without one, Windows warns everyone who
-   starts the installer. `packaging/build.ps1` calls the program in `BARRE_SIGN`
-   for each file that needs it.
+Run this in your copy of the repository on Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File packaging\update-key.ps1
+```
+
+It makes a [minisign](https://jedisct1.github.io/minisign/) key pair, commits the
+public half as `packaging/update.pub` and says where to put the secret half on
+GitHub: the secret `BARRE_UPDATE_SECRET_KEY` of the environment `release`. Require
+yourself as reviewer there, so that nothing is signed without your click. Keep a
+copy of the secret key: without it, no installed Barre takes an update again.
+
+A build made before `update.pub` was committed never updates itself.
+
+To bring your own sign-in clients, set the variables `BARRE_GOOGLE_CLIENT_ID` and
+`BARRE_MICROSOFT_CLIENT_ID` and the secret `BARRE_GOOGLE_CLIENT_SECRET`, see
+[Gmail](providers/gmail.md) and [Outlook](providers/outlook.md). A fork also sets
+`BARRE_UPDATE_ADDRESS`, such as
+`https://github.com/<owner>/<repository>/releases/latest/download`.
+
+Windows and macOS warn about programs that nobody signed with a certificate of
+theirs. With one for Windows, `packaging/build.ps1` calls the program in
+`BARRE_SIGN` for each file that needs it.
 
 ## Test builds
 
@@ -27,13 +38,23 @@ macOS and Linux and publishes one pre-release with all files. Its text is in
 
 ## Each time
 
-1. Raise `version` in `Cargo.toml`, commit, and push a tag such as `v0.2.0`. The
-   workflow builds the installer and puts it into a draft.
-2. Install it on a clean Windows. Start it, update from the version before, and
-   uninstall it once with and once without the mail.
-3. Download `release.txt`, compare its checksum with the installer, and sign it:
-   `minisign -S -s <secret key> -m release.txt`.
-4. Add `release.txt.minisig` to the draft and publish it.
+1. Raise `version` in `Cargo.toml`, commit, and push a tag such as `v0.2.0`.
+2. Approve the job "sign" on the page of the workflow run. It builds, signs and
+   publishes. Installed copies offer the new version within a day.
+
+Without the secret the release stays a draft. Then download `release.txt`, sign it
+with `minisign -S -s <secret key> -m release.txt`, add `release.txt.minisig` and
+publish. The notes that GitHub writes are what "What's new" shows: edit them there.
+
+## Who can update what
+
+| Package | How |
+| --- | --- |
+| Windows installer | Runs without a window, then Barre starts again. |
+| macOS app | Barre swaps the app. It has to be in a folder that it can write to, such as Applications. |
+| Linux `.deb` | The system asks for the password and `apt` installs it. |
+| Linux archive | Barre replaces its files. |
+| Built by hand, or another system | No updates. |
 
 To build on your own computer, run `packaging\build.ps1`. It needs
 [Bach](https://github.com/usebach/bach) (`npm install -g @usebach/cli@0.11.5`) and

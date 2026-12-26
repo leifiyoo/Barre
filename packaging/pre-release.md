@@ -10,4 +10,5 @@ A test build. It works, but expect rough edges.
 Sign in with the address and an app password of your provider. For Google or Microsoft in
 the browser you enter your own client, see `docs/providers/`.
 
-A test build does not update itself. Install the next one over it. Your mail stays.
+A test build does not know of other test builds. Install the next one over it. Your mail
+stays. It offers the next real release, if you turn on "Check for updates" under About.

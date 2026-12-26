@@ -468,8 +468,9 @@ Decided in milestone 10:
 - Barre is installed for one user, in `%LOCALAPPDATA%\Programs\Barre`, without
   administrator rights. The mail stays in `%LOCALAPPDATA%\Barre`.
 - The C runtime is part of the programs. A clean Windows does not have it.
-- A build without `BARRE_UPDATE_ADDRESS` and `BARRE_UPDATE_KEY` cannot update
-  itself. The switch and the question in the setup are hidden then.
+- A build without a key in `packaging/update.pub`, or one that came in none of
+  the four packages, cannot update itself. The switch and the question in the
+  setup are hidden then.
 - A newer version shows as a line above "Settings" in the sidebar, not as a
   notification or a dialog. A check that failed is mentioned only on the About
   page. Barre tries again an hour later.
@@ -478,6 +479,12 @@ Decided in milestone 10:
 - For an update, a copy of Barre waits up to 30 seconds for Barre to end, runs the
   installer without a window and starts Barre again. After a failed one it does so
   with `--update-failed`, and the About page says so.
+- Since 2026-12-26 macOS and Linux update too: Barre swaps the app or the files of
+  the archive itself, and `apt` installs the `.deb` after asking for the password.
+  Barre then starts again. "What's new" opens the notes of the release on GitHub,
+  so that Barre shows no text from the network.
+- The workflow signs a release with a secret that the owner approves for each one.
+  By hand stays possible.
 - `barre.exe --uninstall` takes back what Barre wrote into Windows, because only
   Barre knows that. The uninstaller calls it with `--ask`, and Barre asks whether to
   delete the mail. Bach can delete a folder, but not the key in the keyring.

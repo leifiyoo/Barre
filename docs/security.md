@@ -282,12 +282,17 @@ so. Barre sends it a mail only after that.
 
 - `Cargo.lock` is committed. CI runs `cargo deny` and `cargo audit`.
 - Parsers that see mail or server data are fuzzed.
-- A release is a list and an installer. The list names version, file and SHA-256,
-  and a minisign key signs it. Barre checks the signature before it reads the
-  list, takes only a higher version, and deletes an installer with another
-  checksum. The public key is part of the program. The secret one is never in the
-  repository or in CI.
-- Barre downloads and starts an installer only after a click.
+- A release is a list and one package per system. The list names the version and
+  each file with its SHA-256, and a minisign key signs it. Barre checks the
+  signature before it reads the list, takes only a higher version, and deletes a
+  file with another checksum. The public key is part of the program. The secret
+  one is never in the repository. CI has it as a secret of the environment
+  `release`, which the owner approves for each release. Whoever controls the
+  owner's GitHub account can then sign an update. Signing by hand avoids that, see
+  [release.md](release.md).
+- Barre downloads and installs only after a click. For the `.deb` the system asks
+  for the password. The file lies in a folder of the user until then, so another
+  program of the same user could swap it in that moment.
 - The installer needs no administrator rights. It checks each file against its
   SHA-256, unpacks beside the old files, and puts the old ones back if a step fails.
 - Start with Windows is off unless the user turns it on. It is one entry for this
