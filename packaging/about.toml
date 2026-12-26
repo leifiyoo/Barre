@@ -1,6 +1,10 @@
 # For the list of libraries that goes with the installer. Keep `accepted` like the
 # list in deny.toml.
-targets = ["x86_64-pc-windows-msvc"]
+targets = [
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+]
 # OpenSSL and SQLCipher come as build dependencies and end up in the program.
 ignore-build-dependencies = false
 ignore-dev-dependencies = true

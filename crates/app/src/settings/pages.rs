@@ -25,7 +25,10 @@ impl SettingsPane {
             Section::Mail => {
                 let mut all = page::lines(rows::MAIL, model, cx);
                 all.extend(lists::default_account(model, cx));
-                all.push(mail_app::row(model, cx));
+                // Linux and macOS have their own settings for this.
+                if cfg!(windows) {
+                    all.push(mail_app::row(model, cx));
+                }
                 parts.push(page::group(all, cx));
                 parts.push(titled("Senders", senders::list(model, cx), cx));
                 if let Some(filters) = self.filters.clone() {

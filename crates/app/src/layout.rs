@@ -41,18 +41,18 @@ pub enum Panes {
 
 /// Larger text needs more room, as if the window were smaller.
 pub fn panes(window: &Window, cx: &App) -> Panes {
-    panes_for(window.viewport_size().width.as_f32() / growth(cx))
+    panes_for(crate::frame::width(window).as_f32() / growth(cx))
 }
 
 /// Whether the reader has room for more than what is needed.
 pub fn reader_is_wide(window: &Window, cx: &App) -> bool {
-    let width = window.viewport_size().width.as_f32() / growth(cx);
+    let width = crate::frame::width(window).as_f32() / growth(cx);
     reader_width(width, list_in(width, cx.look().list)) >= WIDE_READER
 }
 
 /// Beside an open mail. Without one, the list has the whole window.
 pub fn list_width(window: &Window, cx: &App) -> Pixels {
-    let width = window.viewport_size().width.as_f32() / growth(cx);
+    let width = crate::frame::width(window).as_f32() / growth(cx);
     px((list_in(width, cx.look().list) * growth(cx)).round())
 }
 
@@ -66,7 +66,7 @@ pub fn chosen_list(saved: u16) -> f32 {
 
 /// The width to save, if the divider is let go at `at` pixels of the window.
 pub fn dragged_list(at: Pixels, window: &Window, cx: &App) -> u16 {
-    let width = window.viewport_size().width.as_f32() / growth(cx);
+    let width = crate::frame::width(window).as_f32() / growth(cx);
     let at = at.as_f32() / growth(cx) - sidebar_for(width);
     let kept = list_in(width, at.clamp(LIST_RANGE.0, LIST_RANGE.1));
     // It is between the bounds above, so it fits.
@@ -81,12 +81,12 @@ fn list_in(width: f32, chosen: f32) -> f32 {
 
 /// Whether the sidebar shows names beside its icons.
 pub fn has_names(window: &Window, cx: &App) -> bool {
-    window.viewport_size().width.as_f32() / growth(cx) >= WITH_NAMES
+    crate::frame::width(window).as_f32() / growth(cx) >= WITH_NAMES
 }
 
 pub fn sidebar_width(window: &Window, cx: &App) -> Pixels {
     cx.look().size(sidebar_for(
-        window.viewport_size().width.as_f32() / growth(cx),
+        crate::frame::width(window).as_f32() / growth(cx),
     ))
 }
 

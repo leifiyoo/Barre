@@ -10,6 +10,7 @@ mod command;
 mod composer;
 mod demo;
 mod drag;
+mod frame;
 mod keys;
 mod layout;
 mod list;
@@ -108,18 +109,25 @@ fn main() -> ExitCode {
     let failed_to_start = failed.clone();
     let running = Arc::new(OnceLock::new());
     let started = running.clone();
-    gpui_platform::application()
-        .with_assets(Assets)
-        .run(move |cx| {
-            start(
-                args,
-                strict == [true; 2],
-                asks,
-                failed_to_start,
-                &started,
-                cx,
-            )
-        });
+    let application = gpui_platform::application().with_assets(Assets);
+    // macOS hands mail links over this way, not as arguments.
+    let links = asked.clone();
+    application.on_open_urls(move |urls| {
+        for url in urls {
+            // Fails only when the window is gone.
+            let _ = links.try_send(Ask::read(&url));
+        }
+    });
+    application.run(move |cx| {
+        start(
+            args,
+            strict == [true; 2],
+            asks,
+            failed_to_start,
+            &started,
+            cx,
+        )
+    });
     // The last draft was handed over while the window closed.
     if let Some(engine) = running.get() {
         engine.finish();
@@ -171,7 +179,8 @@ fn start(
     .detach();
 
     // Invented mail has no icon by the clock to bring the window back.
-    let shown = args.demo || !args.background;
+    // Without the icon, which only Windows has so far, a hidden window is lost.
+    let shown = args.demo || !args.background || !cfg!(windows);
     // Invented mail leaves nothing on the computer.
     let remembered = places::window().filter(|_| !args.demo);
     let saved = remembered.as_deref().and_then(window_place::read);
@@ -188,6 +197,8 @@ fn start(
         .collect();
     let (bounds, screen) = window_place::opening(saved, &screens);
     let options = WindowOptions {
+        // The desktop file has the same name, so that Linux shows its icon.
+        app_id: Some("barre".into()),
         show: shown,
         focus: shown,
         window_bounds: Some(bounds),
@@ -214,7 +225,8 @@ fn start(
             }
             shell
         });
-        cx.new(|cx| Root::new(shell, window, cx))
+        let framed = frame::Frame::around(shell, cx);
+        cx.new(|cx| Root::new(framed, window, cx))
     });
     cx.spawn(async move |cx| {
         if let Err(error) = window.await {
@@ -233,15 +245,25 @@ fn engine(args: &Args, strict: bool) -> io::Result<Arc<dyn Engine>> {
         let engine = DemoEngine::new(args.state, list::now(), worker);
         return Ok(Arc::new(engine));
     }
-    let missing = || io::Error::other("Windows does not name a folder for its data.");
+    let missing = || io::Error::other("The system does not name a folder for its data.");
     let places = places::places().ok_or_else(missing)?;
+    // Other users of this computer have no business here.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+        std::fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(&places.data)?;
+        std::fs::set_permissions(&places.data, std::fs::Permissions::from_mode(0o700))?;
+    }
     // Mail works without a log.
     if let Some(folder) = places::log() {
         let _ = log::start(&folder);
     }
     log::note(concat!("Barre ", env!("CARGO_PKG_VERSION"), " starts"));
     if !strict {
-        log::note("Windows refused a rule for this process");
+        log::note("The system refused a rule for this process");
     }
     Ok(Arc::new(MailEngine::start(
         places,

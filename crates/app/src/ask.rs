@@ -53,7 +53,10 @@ mod tests {
     fn only_links_and_mail_files_are_opened() {
         let link = Ask::read("mailto:mia@example.com?subject=Hi");
         assert!(matches!(link, Ask::Write(mail) if mail.subject == "Hi"));
-        let file = "C:\\Mail\\a.EML";
+        let file = match cfg!(windows) {
+            true => "C:\\Mail\\a.EML",
+            false => "/home/mia/a.EML",
+        };
         assert_eq!(Ask::read(file), Ask::Open(file.into()));
         for odd in [
             "",

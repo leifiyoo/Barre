@@ -17,6 +17,9 @@ serde = { version = "1.0.230", features = ["derive"] }
 serde_bytes = "0.11.19"
 thiserror = "2.0.23"
 
+[target.'cfg(unix)'.dependencies]
+barre-platform.workspace = true
+
 [dev-dependencies]
 barre-core.workspace = true
 keyring = "4.2.0"

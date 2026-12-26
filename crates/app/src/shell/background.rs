@@ -145,7 +145,7 @@ impl Shell {
     }
 
     /// The close button. True if the window may close.
-    pub(super) fn closing(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+    pub(crate) fn closing(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let stays = self.background.tray.is_some() && self.model.read(cx).settings.keep_running;
         let Some(handle) = handle(window).filter(|_| stays) else {
             if self.asks_before_quitting(window, cx) {
@@ -184,7 +184,7 @@ impl Shell {
         window.activate_window();
     }
 
-    pub(super) fn quit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn quit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.leave(cx);
         window.remove_window();
     }

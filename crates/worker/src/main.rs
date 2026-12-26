@@ -12,6 +12,11 @@ use std::thread;
 const STACK: usize = 16 * 1024 * 1024;
 
 fn main() -> ExitCode {
+    // Before anything is read. Windows locks the process in from outside.
+    #[cfg(unix)]
+    if barre_platform::sandbox::confine().is_err() {
+        return ExitCode::FAILURE;
+    }
     let work = || barre_worker::serve(stdin().lock(), stdout().lock());
     let worker = thread::Builder::new().stack_size(STACK).spawn(work);
     match worker.map(thread::JoinHandle::join) {

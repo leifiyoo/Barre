@@ -176,6 +176,12 @@ pub fn shortcuts(cx: &App) -> AnyElement {
     let look = cx.look();
     let all = SHORTCUTS.iter().map(|(name, keys)| {
         let keys = keys.split(' ').map(|key| {
+            // The key that does this on a Mac.
+            let key = if cfg!(target_os = "macos") {
+                key.replace("Ctrl", "\u{2318}")
+            } else {
+                key.to_owned()
+            };
             div()
                 .min_w(look.size(22.0))
                 .px_1p5()

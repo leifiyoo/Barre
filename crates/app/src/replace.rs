@@ -70,6 +70,7 @@ fn ends(program: &Path, patience: Duration) -> bool {
 }
 
 #[cfg(test)]
+#[cfg(windows)]
 mod tests {
     use std::fs::{self, File};
     use std::os::windows::fs::OpenOptionsExt;

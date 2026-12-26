@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-# The only crate that may call Windows directly, so it has its own rules.
+# The only crate that may call the system directly, so it has its own rules.
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
 
@@ -19,9 +19,11 @@ multiple_unsafe_ops_per_block = "deny"
 
 [dependencies]
 thiserror = "2.0.23"
+
+[target.'cfg(windows)'.dependencies]
 windows-registry = "0.6.1"
 
-[dependencies.windows]
+[target.'cfg(windows)'.dependencies.windows]
 version = "0.62.2"
 features = [
     "Data_Xml_Dom",
@@ -52,9 +54,21 @@ features = [
     "Win32_UI_WindowsAndMessaging",
 ]
 
-[dev-dependencies.windows]
+[target.'cfg(windows)'.dev-dependencies.windows]
 version = "0.62.2"
 features = ["Wdk_Foundation", "Wdk_Storage_FileSystem", "Win32_Storage_FileSystem", "Win32_System_IO"]
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.192"
+rustix = { version = "1.1.7", features = ["event", "fs", "process"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock = "0.4"
+seccompiler = "0.5"
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10.1"
 
 # Starts itself in the sandbox, so it needs its own `main`.
 [[test]]
@@ -64,4 +78,9 @@ harness = false
 # Changes its whole process, and crashes on purpose.
 [[test]]
 name = "process"
+harness = false
+
+# Locks itself in and tries to get out, so it needs its own `main`.
+[[test]]
+name = "locked_in"
 harness = false

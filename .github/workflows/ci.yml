@@ -33,6 +33,29 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked --no-fail-fast
 
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install the libraries of Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-xcb-dev libxcb1-dev libasound2-dev libfontconfig-dev libfreetype-dev \
+            fonts-liberation fonts-noto-color-emoji
+      - name: Install the pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+        env:
+          OPENSSL_SRC_PERL: /usr/bin/perl
+      - run: cargo test --workspace --locked --no-fail-fast
+        env:
+          OPENSSL_SRC_PERL: /usr/bin/perl
+
   dependencies:
     runs-on: ubuntu-latest
     timeout-minutes: 20
