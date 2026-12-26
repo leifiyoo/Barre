@@ -70,7 +70,13 @@ impl Updater for FromWeb {
 
     fn install(&self) -> Result<(), String> {
         let start = || {
-            let path = update::download(&self.web, &self.source, self.ours, &self.folder)?;
+            let path = update::download(
+                &self.web,
+                &self.source,
+                self.ours,
+                "-setup.exe",
+                &self.folder,
+            )?;
             replace::start(&path)?;
             Ok::<_, UpdateError>(())
         };

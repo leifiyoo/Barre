@@ -59,7 +59,7 @@ pub fn check(
     Ok(Some(release).filter(|release| release.version > ours))
 }
 
-/// Saves the newest installer in `folder`, which holds nothing else and is emptied
+/// Saves the newest file of the kind that ends in `ending` in `folder`, which holds nothing else and is emptied
 /// first. It is there only if it is the one that was signed. Asks again which one
 /// is the newest, because the server drops older ones and the user may click days
 /// after Barre looked.
@@ -67,25 +67,31 @@ pub fn download(
     http: &dyn Download,
     source: &Source,
     ours: Version,
+    ending: &str,
     folder: &Path,
 ) -> Result<PathBuf, UpdateError> {
     let release = check(http, source, ours)?.ok_or(UpdateError::Gone)?;
+    let file = release.file(ending).ok_or(UpdateError::Gone)?;
     clear(folder)?;
     fs::create_dir_all(folder)?;
-    let path = folder.join(&release.file);
+    let path = folder.join(&file.name);
     let mut to = Summed {
         file: File::create_new(&path)?,
         sum: Sha256::new(),
         trouble: None,
     };
-    let arrived = http.save(&source.url(&release.file), &mut to, LARGEST);
-    let Summed { file, sum, trouble } = to;
+    let arrived = http.save(&source.url(&file.name), &mut to, LARGEST);
+    let Summed {
+        file: saved,
+        sum,
+        trouble,
+    } = to;
     // Windows does not delete a file that is open.
-    drop(file);
+    drop(saved);
     let result = match trouble {
         Some(error) => Err(error.into()),
         None if !arrived => Err(UpdateError::NoAnswer),
-        None if sum.finalize()[..] != release.sha256 => Err(UpdateError::NotGenuine),
+        None if sum.finalize()[..] != file.sha256 => Err(UpdateError::NotGenuine),
         None => Ok(path),
     };
     if result.is_err() {
@@ -175,12 +181,12 @@ mod tests {
         let signer = Signer::new();
         let sum = Sha256::digest(INSTALLER);
         let sum: String = sum.iter().map(|byte| format!("{byte:02x}")).collect();
-        let list = format!("version {version}\nfile a.exe\nsha256 {sum}\n");
+        let list = format!("version {version}\nfile a-setup.exe\nsha256 {sum}\n");
         let source = Source::new("https://updates.example/new/", &signer.key).unwrap();
         let files = [
             (LIST, list.clone().into_bytes()),
             (SIGNATURE, signer.sign(&list).into_bytes()),
-            ("a.exe", INSTALLER.to_vec()),
+            ("a-setup.exe", INSTALLER.to_vec()),
         ];
         let files = files.map(|(name, file)| (source.url(name), file)).into();
         let server = Server {
@@ -222,7 +228,7 @@ mod tests {
         fs::create_dir(&folder).unwrap();
         fs::write(folder.join("version.dll"), "planted").unwrap();
         let (server, source) = offers("0.3.0");
-        let path = download(&server, &source, ours(), &folder).unwrap();
+        let path = download(&server, &source, ours(), "-setup.exe", &folder).unwrap();
         assert_eq!(fs::read(&path).unwrap(), INSTALLER);
         assert_eq!(fs::read_dir(&folder).unwrap().count(), 1);
         clear(&folder).unwrap();
@@ -236,12 +242,14 @@ mod tests {
         let folder = folder.path().join("update");
         let (mut server, source) = offers("0.3.0");
         server.breaks = true;
-        let cut_off = download(&server, &source, ours(), &folder);
+        let cut_off = download(&server, &source, ours(), "-setup.exe", &folder);
         assert!(matches!(cut_off, Err(UpdateError::NoAnswer)));
         assert!(!folder.exists());
         server.breaks = false;
-        server.files.insert(source.url("a.exe"), b"MZ other".into());
-        let changed = download(&server, &source, ours(), &folder);
+        server
+            .files
+            .insert(source.url("a-setup.exe"), b"MZ other".into());
+        let changed = download(&server, &source, ours(), "-setup.exe", &folder);
         assert!(matches!(changed, Err(UpdateError::NotGenuine)));
         assert!(!folder.exists());
     }
@@ -250,10 +258,26 @@ mod tests {
     fn a_release_that_was_withdrawn_is_not_installed() {
         let folder = tempfile::tempdir().unwrap();
         let (server, source) = offers("0.2.0");
-        let gone = download(&server, &source, ours(), &folder.path().join("update"));
+        let gone = download(
+            &server,
+            &source,
+            ours(),
+            "-setup.exe",
+            &folder.path().join("update"),
+        );
         assert!(matches!(gone, Err(UpdateError::Gone)));
         let asked = server.asked.lock().unwrap();
-        assert!(!asked.contains(&source.url("a.exe")));
+        assert!(!asked.contains(&source.url("a-setup.exe")));
+    }
+
+    #[test]
+    fn a_release_without_a_file_for_this_system_keeps_what_is_there() {
+        let folder = tempfile::tempdir().unwrap();
+        let (server, source) = offers("0.3.0");
+        let dmg = "-macos-arm64.dmg";
+        let gone = download(&server, &source, ours(), dmg, folder.path());
+        assert!(matches!(gone, Err(UpdateError::Gone)));
+        assert!(folder.path().exists());
     }
 
     #[test]
