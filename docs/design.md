@@ -475,7 +475,7 @@ out of its button on a spring and shrinks back into it. The thumb of a choice gr
 slides and shrinks, also under a held pointer.
 
 From `poise`: a pressed control gets darker, open about 200 ms, close 100 ms (menus about 140 and 100 ms),
-content swap 120 ms in. The pill in the sidebar follows the choice on a spring of
+content swap 120 ms in. A drawn mail fades in the same way when the worker has it. The pill in the sidebar follows the choice on a spring of
 220 ms and can turn around at any time. Large surfaces move without a swing. A mail
 rises 10 into place, rows come in 6 ms apart. Archived rows fade, neighbours glide
 up. The pictures of empty places move once. Nothing moves without a reason or without

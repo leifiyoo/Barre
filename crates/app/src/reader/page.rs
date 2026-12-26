@@ -20,6 +20,7 @@ use super::menu::{Pointed, Thing};
 use super::page_text::{Found, Frame, PageText};
 use super::{ReaderPane, find, links, marked, matches, quoted};
 use crate::model::{Design, Sheet};
+use crate::motion;
 use crate::theme::ActiveLook;
 
 /// Senders draw for about 600.
@@ -146,6 +147,9 @@ impl ReaderPane {
             .w_full()
             .child(place)
             .horizontal_scrollbar(&self.sideways);
+        // The worker takes a moment to draw it. It must not pop in.
+        let shown = self.shown.map_or(0, |id| id.0 as u64);
+        let place = motion::swap(place, ("drawn-page", shown));
         let button = cut.map(|_| self.quote_button(cx).ml_neg_3());
         Some(
             v_flex()

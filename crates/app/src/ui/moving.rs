@@ -26,7 +26,10 @@ impl Still {
 /// What goes before and after the content of an element that moves. Nothing while it is at rest,
 /// so that text is as sharp as ever.
 pub fn ends(bend: Bend, still: Still) -> [Option<impl IntoElement>; 2] {
-    [End::First, End::Last].map(|end| (bend != Bend::NONE).then(|| mark(end, bend, still)))
+    // Only our renderer on Windows reads the marks. Elsewhere they would be painted as they
+    // are, as red boxes over what moves.
+    let moves = cfg!(windows) && bend != Bend::NONE;
+    [End::First, End::Last].map(|end| moves.then(|| mark(end, bend, still)))
 }
 
 fn mark(end: End, bend: Bend, still: Still) -> impl IntoElement {
