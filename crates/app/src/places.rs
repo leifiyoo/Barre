@@ -35,8 +35,7 @@ pub fn log() -> Option<PathBuf> {
     Some(data()?.join("log"))
 }
 
-/// Holds the installer of a newer version and the copy of Barre that runs it, and
-/// nothing else.
+/// Holds the files of a newer version while Barre installs it, and nothing else.
 pub fn update() -> Option<PathBuf> {
     Some(data()?.join("update"))
 }

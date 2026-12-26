@@ -6,17 +6,18 @@ use std::fs::File;
 use std::path::Path;
 use std::process::Command;
 use std::time::{Duration, Instant};
-use std::{env, fs, io, thread};
+use std::{io, thread};
 
 /// Barre may still be saving a draft.
 const PATIENCE: Duration = Duration::from_secs(30);
 
 /// Copies this program beside `setup` and lets the copy do the rest. This program
 /// has to end then.
+#[cfg(windows)]
 pub fn start(setup: &Path) -> io::Result<()> {
-    let program = env::current_exe()?;
+    let program = std::env::current_exe()?;
     let copy = setup.with_file_name("barre-update.exe");
-    fs::copy(&program, &copy)?;
+    std::fs::copy(&program, &copy)?;
     let mut command = Command::new(copy);
     command.arg("--install-update").arg(setup).arg(&program);
     beside(&mut command, setup).spawn()?;

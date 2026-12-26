@@ -5,7 +5,8 @@ use std::path::PathBuf;
 use barre_core::update::{self, Source, UpdateError, Version, Web};
 
 use crate::demo::DemoState;
-use crate::{places, replace};
+use crate::install::Package;
+use crate::places;
 
 /// What the window knows about a newer version.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -36,15 +37,22 @@ pub trait Updater: Send + Sync {
     /// The newest version, if it is newer than this one.
     fn check(&self) -> Result<Option<Version>, String>;
 
-    /// Starts the installer of the newest version. Barre has to end then.
+    /// Installs the newest version. Barre has to end then.
     fn install(&self) -> Result<(), String>;
 }
 
-/// `None` if this build does not know where updates are.
+/// The page about `version`, if this build knows one.
+pub fn notes(version: Version) -> Option<String> {
+    Source::built_in()?.notes(version)
+}
+
+/// `None` if this Barre cannot update itself: it has no key, or it came in no
+/// package.
 pub fn from_the_web() -> Option<Box<dyn Updater>> {
     let web = FromWeb {
         ours: Version::parse(env!("CARGO_PKG_VERSION"))?,
         source: Source::built_in()?,
+        package: Package::ours()?,
         folder: places::update()?,
         web: Web::new(),
     };
@@ -54,6 +62,7 @@ pub fn from_the_web() -> Option<Box<dyn Updater>> {
 struct FromWeb {
     ours: Version,
     source: Source,
+    package: Package,
     folder: PathBuf,
     web: Web,
 }
@@ -69,18 +78,10 @@ impl Updater for FromWeb {
     }
 
     fn install(&self) -> Result<(), String> {
-        let start = || {
-            let path = update::download(
-                &self.web,
-                &self.source,
-                self.ours,
-                "-setup.exe",
-                &self.folder,
-            )?;
-            replace::start(&path)?;
-            Ok::<_, UpdateError>(())
-        };
-        start().map_err(|error| error.to_string())
+        let ending = self.package.ending();
+        let file = update::download(&self.web, &self.source, self.ours, ending, &self.folder);
+        let file = file.map_err(|error: UpdateError| error.to_string())?;
+        self.package.install(&file)
     }
 }
 

@@ -11,6 +11,7 @@ mod composer;
 mod demo;
 mod drag;
 mod frame;
+mod install;
 mod keys;
 mod layout;
 mod list;
