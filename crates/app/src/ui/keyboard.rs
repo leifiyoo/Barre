@@ -10,7 +10,8 @@ pub fn by_keyboard<E: StatefulInteractiveElement + Styled>(row: E, look: &Look) 
         offset: point(px(0.0), px(0.0)),
         blur_radius: px(0.0),
         spread_radius: px(2.0),
-        inset: false,
+        // Outside, it would show through what has no fill of its own and hide the words.
+        inset: true,
     };
     row.tab_index(0)
         .focus_visible(move |row| row.shadow(vec![ring]))
