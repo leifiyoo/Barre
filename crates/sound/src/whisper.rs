@@ -112,11 +112,9 @@ impl Speech {
         let start = numbers.len();
         self.model.reset_kv_cache();
         for step in 0..self.config.max_target_positions / 2 {
-            let new = match step {
-                0 => numbers.as_slice(),
-                _ => numbers.get(numbers.len() - 1..).unwrap_or_default(),
-            };
-            let tokens = Tensor::new(new, &Device::Cpu)?.unsqueeze(0)?;
+            // All words go in each time. The decoder keeps only what it read from
+            // the sound.
+            let tokens = Tensor::new(numbers.as_slice(), &Device::Cpu)?.unsqueeze(0)?;
             let decoded = self.model.decoder.forward(&tokens, encoded, step == 0)?;
             let last = decoded.dim(1)?.saturating_sub(1);
             let logits = self
