@@ -7,8 +7,10 @@ pub const FAMILY: &str = "Inter";
 /// The cut of Inter for large text: narrower, with finer details.
 pub const DISPLAY: &str = "Inter Display";
 
-/// The large words of the opening. The file is cut down to Latin letters.
-pub const LOUD: &str = "Special Gothic Expanded One";
+/// The large words of the opening: Special Gothic Expanded One, cut down to Latin letters.
+/// It has another name inside, because Windows takes "Expanded" for a width and then does not
+/// find a family of the full name.
+pub const LOUD: &str = "Barre Loud";
 /// The small ones.
 pub const OPENING: &str = "Funnel Display";
 
