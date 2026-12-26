@@ -141,7 +141,7 @@ impl ReaderPane {
         }));
     }
 
-    /// The print dialog of Windows, for what the preview showed.
+    /// The print dialog of Windows, or a PDF elsewhere, of what the preview showed.
     pub(super) fn send_to_printer(
         &mut self,
         name: String,
@@ -156,8 +156,9 @@ impl ReaderPane {
         let handle = HasWindowHandle::window_handle(window).map(|handle| handle.as_raw());
         let owner = match handle {
             Ok(RawWindowHandle::Win32(handle)) => handle.hwnd.get(),
-            // Only the dialog of Windows belongs to a window.
-            _ if !cfg!(windows) => 0,
+            // Only the dialog of Windows belongs to a window. A test must not
+            // save a file, and no test window has a handle.
+            _ if !cfg!(windows) && !cfg!(test) => 0,
             _ => return,
         };
         let (done, printed) = async_channel::bounded(1);
