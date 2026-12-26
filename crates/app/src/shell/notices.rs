@@ -70,11 +70,13 @@ impl Notices {
         }
     }
 
-    /// The window is gone, so only Windows can say that Barre is not.
+    /// The window is gone, so only the system can say that Barre is not.
     pub fn still_running(&self, locked: bool) {
-        let text = match locked {
-            true => "It is locked. Open it with the icon by the clock.",
-            false => "Quit it with the icon by the clock.",
+        let text = match (locked, cfg!(target_os = "macos")) {
+            (true, false) => "It is locked. Open it with the icon by the clock.",
+            (false, false) => "Quit it with the icon by the clock.",
+            (true, true) => "It is locked. Open it from the Dock.",
+            (false, true) => "Quit it with Cmd Q.",
         };
         let new = Announcement {
             title: "Barre is still running".into(),

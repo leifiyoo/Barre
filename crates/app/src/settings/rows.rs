@@ -108,12 +108,17 @@ pub const MAIL: &[Row] = &[
 pub const NOTIFICATIONS: &[Row] = &[
     switch!("Show sender, subject and text", notification_details),
     switch!("Sound", sound),
-    // Needs the icon next to the clock, which only Windows has so far.
-    #[cfg(windows)]
+    #[cfg(not(target_os = "macos"))]
     switch!(
         "Keep running when closed",
         keep_running,
         "Stays next to the clock."
+    ),
+    #[cfg(target_os = "macos")]
+    switch!(
+        "Keep running when closed",
+        keep_running,
+        "Stays in the Dock."
     ),
     #[cfg(windows)]
     switch!("Start with Windows", start_with_windows),

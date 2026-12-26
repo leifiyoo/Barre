@@ -4,9 +4,9 @@
 use std::path::{Path, PathBuf};
 use std::{env, fs, io};
 
-/// Starts `program` at every sign-in. The argument for a start without a window
-/// is left out, because there is no icon that could bring the window back.
-pub fn enable(program: &Path, _argument: &str) -> io::Result<()> {
+/// Starts `program` with `argument` at every sign-in. The argument is one of
+/// ours, so it needs no quoting.
+pub fn enable(program: &Path, argument: &str) -> io::Result<()> {
     let file = file()?;
     if let Some(folder) = file.parent() {
         fs::create_dir_all(folder)?;
@@ -14,7 +14,7 @@ pub fn enable(program: &Path, _argument: &str) -> io::Result<()> {
     // An AppImage runs from a folder that is gone after it ends.
     let program = env::var_os("APPIMAGE").map_or_else(|| program.to_owned(), PathBuf::from);
     let program = program.to_str().ok_or(io::ErrorKind::InvalidFilename)?;
-    fs::write(file, entry(program))
+    fs::write(file, entry(program, argument))
 }
 
 /// Fine if there was nothing to take back.
@@ -37,7 +37,7 @@ fn file() -> io::Result<PathBuf> {
 }
 
 #[cfg(target_os = "macos")]
-fn entry(program: &str) -> String {
+fn entry(program: &str, argument: &str) -> String {
     let program = program
         .replace('&', "&amp;")
         .replace('<', "&lt;")
@@ -46,7 +46,7 @@ fn entry(program: &str) -> String {
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
          <plist version=\"1.0\"><dict>\
          <key>Label</key><string>app.barre.Barre</string>\
-         <key>ProgramArguments</key><array><string>{program}</string></array>\
+         <key>ProgramArguments</key><array><string>{program}</string><string>{argument}</string></array>\
          <key>RunAtLoad</key><true/>\
          </dict></plist>\n"
     )
@@ -63,7 +63,7 @@ fn file() -> io::Result<PathBuf> {
 }
 
 #[cfg(not(target_os = "macos"))]
-fn entry(program: &str) -> String {
+fn entry(program: &str, argument: &str) -> String {
     // Quoting of the `Exec` key: these four get a backslash, `%` is doubled.
     let mut quoted = String::new();
     for one in program.chars() {
@@ -75,7 +75,7 @@ fn entry(program: &str) -> String {
         }
         quoted.push(one);
     }
-    format!("[Desktop Entry]\nType=Application\nName=Barre\nExec=\"{quoted}\"\n")
+    format!("[Desktop Entry]\nType=Application\nName=Barre\nExec=\"{quoted}\" {argument}\n")
 }
 
 #[cfg(all(test, not(target_os = "macos")))]
@@ -84,9 +84,9 @@ mod tests {
 
     #[test]
     fn a_path_cannot_add_lines_or_arguments() {
-        let entry = entry("/a b/\"x\"\n%f");
+        let entry = entry("/a b/\"x\"\n%f", "--background");
         assert!(
-            entry.ends_with("Exec=\"/a b/\\\\\"x\\\\\"%%f\"\n"),
+            entry.ends_with("Exec=\"/a b/\\\\\"x\\\\\"%%f\" --background\n"),
             "{entry}"
         );
     }

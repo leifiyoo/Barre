@@ -132,6 +132,9 @@ macro_rules! secondary {
 
 pub fn bind(cx: &mut App) {
     let letters = Some(LETTERS);
+    if cfg!(target_os = "linux") {
+        cx.bind_keys([KeyBinding::new("ctrl-q", Quit, None)]);
+    }
     // The menu of a Mac, which has to offer the way out.
     if cfg!(target_os = "macos") {
         cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);

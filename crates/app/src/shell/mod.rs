@@ -203,6 +203,10 @@ impl Shell {
             model,
         };
         shell.restyle(window, cx);
+        // Windows never showed it. Elsewhere it opens first and then leaves.
+        if shell.background.away && cfg!(not(windows)) {
+            window.defer(cx, background::put_away);
+        }
         let this = cx.entity().downgrade();
         window.on_window_should_close(cx, move |window, cx| {
             let closes = this.update(cx, |this, cx| this.closing(window, cx));
