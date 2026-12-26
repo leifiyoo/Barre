@@ -1,6 +1,7 @@
-//! What a new user sees first: large words on colors that flow, with music, until
-//! the user goes on.
+//! What a new user sees first: bars of color, struck one by one, that open into a card
+//! with large words. Colors and music flow until the user goes on.
 
+mod bars;
 mod card;
 mod clock;
 mod field;

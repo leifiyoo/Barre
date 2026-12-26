@@ -5,7 +5,7 @@ use std::sync::Arc;
 use gpui::RenderImage;
 use image::{Frame, RgbaImage};
 
-use super::clock::{OPEN, PLUCKS, mix, swell};
+use super::clock::mix;
 use crate::ui::glow::{Color, color};
 
 /// From the calm parts to the bright ones.
@@ -20,16 +20,6 @@ const RAMP: [(f32, u32); 7] = [
 ];
 pub const NIGHT: u32 = 0x070B1E;
 const STEPS: u8 = u8::MAX;
-
-/// Where each stroke of the piano lights up the dark, as parts of the card, and how
-/// far.
-const POOLS: [(f32, f32, f32); 5] = [
-    (0.78, 0.3, 0.3),
-    (0.4, 0.12, 0.34),
-    (0.92, 0.72, 0.38),
-    (0.62, 0.5, 0.42),
-    (0.2, 0.3, 0.5),
-];
 
 /// The ramp, mixed once.
 pub struct Ramp(Vec<Color>);
@@ -83,28 +73,8 @@ fn shade(value: f32) -> Color {
 /// How bright it is at a place, from 0 to 1. `x` and `y` are parts of the card, `shape`
 /// is how wide it is for its height.
 pub fn field(time: f32, shape: f32, lean: f32) -> impl Fn(f32, f32) -> f32 {
-    let flood = swell(time, OPEN - 0.15, 1.5);
-    let mut pools = POOLS.into_iter().zip(PLUCKS).map(|(pool, pluck)| {
-        let since = time - pluck;
-        // Struck, and then it fades and spreads like the note does.
-        let force = swell(since, 0.0, 0.35) * mix(1.0, 0.45, swell(since, 0.3, 1.6));
-        let (x, y, far) = pool;
-        (x, y, far * (1.0 + 0.12 * since.max(0.0)), force)
-    });
-    let pools: [_; 5] = std::array::from_fn(|_| pools.next().unwrap_or_default());
-    // The colors are the ones it has in the light, a little faster.
     let time = time * 1.15 + 35.0;
     move |across, down| {
-        let light = match flood >= 1.0 {
-            true => 1.0,
-            false => {
-                let dark = pools.iter().fold(1.0, |dark, (x, y, far, force)| {
-                    let away = ((across - x) * shape).powi(2) + (down - y).powi(2);
-                    dark * (1.0 - force * (-away / (far * far)).exp())
-                });
-                1.0 - dark * (1.0 - flood)
-            }
-        };
         let (x, y) = (across * shape + lean * 0.05, down);
         let one = x * 1.1
             + 0.35 * (y * 2.3 + time * 0.21 + 1.0).sin()
@@ -120,7 +90,7 @@ pub fn field(time: f32, shape: f32, lean: f32) -> impl Fn(f32, f32) -> f32 {
         let words = (-((across - 0.32) / 0.85).powi(2) - ((down - 1.0) / 0.45).powi(4)).exp();
         let name = (-(across / 0.28).powi(2) - (down / 0.24).powi(2)).exp();
         let value = value * (1.0 - 0.78 * words) + 0.15 * words;
-        (value * (1.0 - 0.75 * name) + 0.1 * name) * light
+        value * (1.0 - 0.75 * name) + 0.1 * name
     }
 }
 
@@ -146,16 +116,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn it_is_dark_until_it_opens_and_calm_behind_the_words() {
-        let sum = |time| {
-            let field = field(time, 1.6, 0.0);
-            let places = (0..100_u8).map(|at| (f32::from(at % 10) / 9.0, f32::from(at / 10) / 9.0));
-            places.map(|(x, y)| field(x, y)).sum::<f32>()
-        };
-        assert_eq!(sum(0.0), 0.0);
-        assert!(sum(PLUCKS[0] + 0.4) > 0.5);
-        assert!(sum(OPEN + 1.5) > sum(PLUCKS[2]) * 1.5);
-        for time in (8..200_u8).map(f32::from) {
+    fn it_is_calm_behind_the_words() {
+        for time in (0..200_u8).map(f32::from) {
             let field = field(time, 1.6, 0.0);
             // White words stay readable on everything up to the bright blue.
             for (x, y) in [
