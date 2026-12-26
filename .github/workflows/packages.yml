@@ -1,0 +1,60 @@
+name: Packages
+
+# Builds Barre for Linux and macOS and puts the packages into a test release.
+# Only by hand: a Mac costs ten times the minutes of Linux.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-gy6nd3]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install the libraries of Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-xcb-dev libxcb1-dev libasound2-dev libfontconfig-dev libfreetype-dev \
+            fonts-liberation fonts-noto-color-emoji
+      - name: Install the pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+      # The sandbox is what differs most, so it is tried on the real system.
+      - run: cargo test --locked -p barre-platform -p barre-worker
+      - run: cargo install cargo-about --version 0.9.3 --locked --features cli
+      - run: ./packaging/unix/build.sh
+      - name: Take a picture of the demo
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        run: |
+          cargo build --release --locked -p barre -p barre-worker
+          target/release/barre --demo --screen newsletter &
+          sleep 20
+          screencapture -x dist/barre-macos-demo.png
+          kill $!
+      - name: Put them into the test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view test-builds --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create test-builds --repo "$GITHUB_REPOSITORY" --prerelease \
+              --target "$GITHUB_SHA" --title "Test builds for Linux and macOS" \
+              --notes "Built by the Packages workflow." || true
+          gh release upload test-builds dist/barre* --clobber --repo "$GITHUB_REPOSITORY"
