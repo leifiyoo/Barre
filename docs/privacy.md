@@ -48,8 +48,9 @@ passwords, no usage data.
 - Barre's use of data from Google APIs follows the
   [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy),
   including the Limited Use requirements.
-- If you allow it, Barre asks at each start and once a day whether there is a newer
-  version. The server, and the one it sends Barre on to for a file, see your IP
+- Barre asks by itself whether there is a newer version: at the start, when you close
+  it and every few hours, and downloads it. On Windows its installer can do the same
+  while Barre is closed; you can untick that there. The server, and the one it sends Barre on to for a file, see your IP
   address, as with any website. Barre sends no version, no number of yours and
   nothing about your mail.
 - Every other connection Barre makes is listed in [security.md](security.md).

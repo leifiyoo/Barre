@@ -37,8 +37,10 @@ Barre connects only to:
 - while adding an account with a domain that Barre does not know: that domain
   and `autoconfig.thunderbird.net`, also if they redirect. They get the domain,
   not the address.
-- the update server, if checks are on: at the start and once a day. It learns the
-  IP address and that this is Barre, nothing else. It may send Barre on to another
+- the update server, if this copy can update itself: at the start, when the window
+  is closed or comes back, when Barre ends and every four hours. On Windows the task
+  of the installer also asks every four hours, unless its box was unticked. It learns
+  the IP address and that this is Barre, nothing else. It may send Barre on to another
   server, at most 3 times and only over HTTPS. GitHub does that for each file.
 - the sites of companies whose mail is in the list, for logos that do not come
   with Barre, unless you turn logos off. By default only sites from a list of the about 160,000 most linked ones
@@ -282,17 +284,21 @@ so. Barre sends it a mail only after that.
 
 - `Cargo.lock` is committed. CI runs `cargo deny` and `cargo audit`.
 - Parsers that see mail or server data are fuzzed.
-- A release is a list and one package per system. The list names the version and
-  each file with its SHA-256, and a minisign key signs it. Barre checks the
-  signature before it reads the list, takes only a higher version, and deletes a
-  file with another checksum. The public key is part of the program. The secret
+- A release is one package per system and what is signed about them: `latest.json`
+  for Windows, which the updater of the installer (Bach) reads, and `release.txt`
+  for macOS and Linux, which Barre reads. Each names the version and the SHA-256.
+  One Ed25519 key signs both. A signature is checked before anything is believed,
+  only a higher version is taken, and a file with another checksum is deleted. The public key is part of the program. The secret
   one is never in the repository. CI has it as a secret of the environment
   `release`, which the owner approves for each release. Whoever controls the
   owner's GitHub account can then sign an update. Signing by hand avoids that, see
   [release.md](release.md).
-- Barre downloads and installs only after a click. For the `.deb` the system asks
-  for the password. The file lies in a folder of the user until then, so another
-  program of the same user could swap it in that moment.
+- Updates are downloaded and installed without asking, which whoever builds with a
+  key decides for their users. For the `.deb` the system asks
+  for the password. It is
+  downloaded and installed after a click only. A downloaded file lies in a folder of
+  the user until it is installed, so another program of the same user could swap it,
+  as it could swap the installed app.
 - The installer needs no administrator rights. It checks each file against its
   SHA-256, unpacks beside the old files, and puts the old ones back if a step fails.
 - Start with Windows is off unless the user turns it on. It is one entry for this

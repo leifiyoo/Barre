@@ -1,8 +1,12 @@
 # Releasing Barre
 
-A release has one package per system, `release.txt`, which lists them with their
-checksums, and `release.txt.minisig`, its signature. Installed copies of Barre read
-the last two from the newest release of this repository.
+A release has one package per system and what installed copies read about them:
+
+- Windows: `latest.json`, signed, for the updater of the installer
+  ([Bach](https://usebach.app/docs/guides/automatic-updates)).
+- macOS and Linux: `release.txt` with the checksums and `release.txt.minisig`.
+
+One key signs both.
 
 ## Once
 
@@ -42,9 +46,16 @@ macOS and Linux and publishes one pre-release with all files. Its text is in
 2. Approve the job "sign" on the page of the workflow run. It builds, signs and
    publishes. Installed copies offer the new version within a day.
 
-Without the secret the release stays a draft. Then download `release.txt`, sign it
-with `minisign -S -s <secret key> -m release.txt`, add `release.txt.minisig` and
-publish. The notes that GitHub writes are what "What's new" shows: edit them there.
+Without the secret the release stays a draft. Then download `release.txt` and the
+installer into your copy of the repository and sign them in a Linux shell (WSL):
+
+```sh
+minisign -S -s <secret key> -m release.txt
+packaging/feed.sh <secret key> barre-<version>-setup.exe
+```
+
+Add `release.txt.minisig` and `latest.json` to the draft and publish it. The notes
+that GitHub writes are what "What's new" shows: edit them there.
 
 ## The icon
 
@@ -57,11 +68,13 @@ app and the layers of `packaging/icon/barre.icon`. After that, run
 
 | Package | How |
 | --- | --- |
-| Windows installer | Runs without a window, then Barre starts again. |
+| Windows installer | Downloaded in the background, installed when Barre ends or on "Restart". The task of the installer also updates while Barre is closed. |
 | macOS app | Barre swaps the app. It has to be in a folder that it can write to, such as Applications. |
-| Linux `.deb` | The system asks for the password and `apt` installs it. |
+| Linux `.deb` | On "Restart" the system asks for the password and `apt` installs it. |
 | Linux archive | Barre replaces its files. |
 | Built by hand, or another system | No updates. |
+
+A copy that was installed without updates needs the next installer by hand once.
 
 To build on your own computer, run `packaging\build.ps1`. It needs
 [Bach](https://github.com/usebach/bach) (`npm install -g @usebach/cli@0.11.5`) and

@@ -319,9 +319,8 @@ Each step has the mark, a title and, where it helps, one gray line.
      fingerprint.
 3. First account only: "Protect Barre with a passphrase". "Set passphrase" or
    "Not now".
-4. Once: "Keep Barre up to date?". "Check for updates" or "Not now".
-5. Once: "Open mail links with Barre?". "Choose in Windows" or "Not now".
-6. The inbox fills while syncing.
+4. Once: "Open mail links with Barre?". "Choose in Windows" or "Not now".
+5. The inbox fills while syncing.
 
 ## Settings
 
@@ -344,7 +343,14 @@ snippet show only after "Add".
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once. A short line then says that it worked, or that a mail went to the list, and the sender comes back with a short error if it could not be told. A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | AI | one AI (none), its model |
 | Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates |
-| About | version, check for updates (asked on first run), a newer version with "Install and restart", licenses, open log folder. Shortcuts: list of all shortcuts. "Move to another PC": save and load filters, snippets, signatures and settings as a file, without passwords and mail. A loaded file never changes security settings. "Reset Barre" at the very end |
+| About | version, "Check for updates" with how it went, a newer version with "What's new" and "Restart to update", licenses, open log folder. Shortcuts: list of all shortcuts. "Move to another PC": save and load filters, snippets, signatures and settings as a file, without passwords and mail. A loaded file never changes security settings. "Reset Barre" at the very end |
+
+## Updates
+
+Barre looks at the start, when its window is closed or comes back, when it ends and
+every four hours. A newer version is downloaded without a word. Then a card at the
+bottom right says "Barre X is ready" with "Later" and "Restart". Without "Restart" it
+is installed when Barre ends. "Restart" keeps what is being written as a draft.
 
 ## In the background
 

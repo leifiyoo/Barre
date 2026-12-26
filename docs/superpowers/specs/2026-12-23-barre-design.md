@@ -463,26 +463,24 @@ Decided in milestone 9:
 Decided in milestone 10:
 
 - The installer is made with Bach from `packaging/bach.toml`. It replaced an NSIS
-  script of our own on 2026-12-24. Barre keeps its own updates: only its own list is
-  signed with a key that no server has.
+  script of our own on 2026-12-24.
 - Barre is installed for one user, in `%LOCALAPPDATA%\Programs\Barre`, without
   administrator rights. The mail stays in `%LOCALAPPDATA%\Barre`.
 - The C runtime is part of the programs. A clean Windows does not have it.
 - A build without a key in `packaging/update.pub`, or one that came in none of
-  the four packages, cannot update itself. The switch and the question in the
-  setup are hidden then.
-- A newer version shows as a line above "Settings" in the sidebar, not as a
-  notification or a dialog. A check that failed is mentioned only on the About
-  page. Barre tries again an hour later.
-- "Install and restart" asks once more which version is the newest. An older one may
-  be gone from the server by then.
-- For an update, a copy of Barre waits up to 30 seconds for Barre to end, runs the
-  installer without a window and starts Barre again. After a failed one it does so
-  with `--update-failed`, and the About page says so.
-- Since 2026-12-26 macOS and Linux update too: Barre swaps the app or the files of
-  the archive itself, and `apt` installs the `.deb` after asking for the password.
-  Barre then starts again. "What's new" opens the notes of the release on GitHub,
-  so that Barre shows no text from the network.
+  the four packages, cannot update itself. The About page then offers
+  the downloads instead.
+- Since 2026-12-26 Barre updates without a switch and without asking, on the wish of
+  the owner. It looks at the start, when the window closes or comes back, when it
+  ends and every four hours, downloads in the background, shows a small card and
+  installs on "Restart" or when it ends. Nothing is installed without a signature.
+- Windows uses the updater of the Bach installer, which also runs while Barre is
+  closed. It replaced our copy of Barre that ran the installer. macOS and Linux keep
+  Barre's own: the app or the files of the archive are swapped, and `apt` installs
+  the `.deb` after asking for the password. The same key signs both, because a
+  secret key of minisign holds the key that Bach wants.
+- "What's new" opens the notes of the release on GitHub, so that Barre shows no text
+  from the network.
 - The workflow signs a release with a secret that the owner approves for each one.
   By hand stays possible.
 - `barre.exe --uninstall` takes back what Barre wrote into Windows, because only
