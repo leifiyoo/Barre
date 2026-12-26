@@ -16,6 +16,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use async_channel::Receiver;
 use barre_net::{FolderState, MailSession, NetError};
+use std::time::Duration;
 use thiserror::Error;
 use tokio::sync::oneshot;
 use tokio::time::Instant;
@@ -103,9 +104,31 @@ impl Vault {
         work: impl FnOnce(&Self) -> Result<T, SyncError> + Send + 'static,
     ) -> Result<T, SyncError> {
         let vault = self.clone();
-        tokio::task::spawn_blocking(move || work(&vault))
-            .await
-            .map_err(|_| SyncError::Stopped)?
+        let start = Instant::now();
+        let done = tokio::task::spawn_blocking(move || work(&vault)).await;
+        // Who waits for this, the window or a sync, shows nothing meanwhile.
+        if let Some(sentence) = slow(start.elapsed()) {
+            crate::log::note(&sentence);
+        }
+        done.map_err(|_| SyncError::Stopped)?
+    }
+}
+
+/// What the log says about work that took long enough to be felt.
+fn slow(took: Duration) -> Option<String> {
+    let seconds = took.as_secs();
+    (seconds >= 2).then(|| format!("waited {seconds} s for the mail database"))
+}
+
+#[cfg(test)]
+mod slow_tests {
+    use super::*;
+
+    #[test]
+    fn only_a_wait_that_is_felt_is_noted() {
+        assert_eq!(slow(Duration::from_millis(1_900)), None);
+        let noted = slow(Duration::from_secs(24)).unwrap_or_default();
+        assert_eq!(noted, "waited 24 s for the mail database");
     }
 }
 
