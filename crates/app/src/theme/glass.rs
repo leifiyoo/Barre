@@ -9,14 +9,15 @@ use barre_platform::contrast::contrast_colors;
 use gpui::{Hsla, Window};
 
 /// Whether this window paints glass. Without a graphics card the processor would have
-/// to blur, and a contrast theme wants plain colors.
+/// to blur, and a contrast theme wants plain colors. A Mac always has one, and GPUI
+/// does not say which there.
 pub fn has_glass(settings: &Settings, window: &Window) -> bool {
     settings.glass
-        && cfg!(windows)
         && contrast_colors().is_none()
-        && window
-            .gpu_specs()
-            .is_some_and(|gpu| !gpu.is_software_emulated)
+        && (cfg!(target_os = "macos")
+            || window
+                .gpu_specs()
+                .is_some_and(|gpu| !gpu.is_software_emulated))
 }
 
 /// The color that the renderer paints as this glass.

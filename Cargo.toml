@@ -117,3 +117,4 @@ opt-level = 3
 # Without this patch the color of glass means nothing to the renderer.
 [patch.crates-io]
 gpui_renderer_d3d11 = { path = "vendor/gpui_renderer_d3d11" }
+gpui_renderer_wgpu = { path = "vendor/gpui_renderer_wgpu" }
