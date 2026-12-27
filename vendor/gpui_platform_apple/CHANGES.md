@@ -1,0 +1,16 @@
+# gpui_platform_apple
+
+A copy of `gpui_platform_apple` 0.3.0 from crates.io (Apache-2.0, see `LICENSE-APACHE`),
+commit `531fd5df2f7fb9c6f8406f885c5254dfa5755ba9` of
+<https://github.com/zed-industries/gpui>. Barre patches it to draw glass on macOS.
+
+What is different:
+
+- `src/glass.rs` and `src/glass.metal` are new. They draw a pane of glass. The shader is
+  a port of `glass.hlsl` of the Direct3D renderer: change all three.
+- Where the glass is and what moves comes from `crates/glass-scene`, which all three
+  renderers share.
+- `src/metal_renderer.rs` draws each pane at its place among the quads. A frame with
+  glass is drawn into a texture first, because a window cannot be read.
+
+When GPUI is updated, copy the new version here first and repeat these changes.
