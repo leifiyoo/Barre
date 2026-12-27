@@ -1,5 +1,6 @@
 //! "Send" and, in the same button, the arrow with what can be chosen about it.
 
+use barre_i18n::t;
 use gpui::prelude::FluentBuilder;
 use gpui::{Anchor, Context, IntoElement, ParentElement, Styled, div, px};
 use gpui_component::button::Button;
@@ -16,9 +17,9 @@ impl Composer {
     pub(super) fn send_buttons(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let look = *cx.look();
         let (send, sent) = match (&self.plan, self.start.mail.at) {
-            (_, Some(_)) => ("Schedule", "Scheduled"),
-            (Some(_), None) => ("Schedule", "Sent"),
-            (None, None) => ("Send", "Sent"),
+            (_, Some(_)) => (t("Schedule"), t("Scheduled")),
+            (Some(_), None) => (t("Schedule"), t("Sent")),
+            (None, None) => (t("Send"), t("Sent")),
         };
         let button = primary_button("send", send)
             // Lower and narrower than other buttons: it is two in one.
@@ -59,8 +60,8 @@ impl Composer {
         let chosen = self.start.mail.remind;
         let button = arrow_button("send-options", Icon::new(IconName::CaretDown), cx)
             .h(cx.look().size(LOW))
-            .accessibility_label("More ways to send")
-            .tooltip("Send later or remind me")
+            .accessibility_label(t("More ways to send"))
+            .tooltip(t("Send later or remind me"))
             .rounded_tl(px(0.0))
             .rounded_bl(px(0.0))
             .map(|button: Button| match self.phase {
@@ -75,14 +76,14 @@ impl Composer {
                 let (later, remind) = (this.clone(), this.clone());
                 menu.submenu_with_icon(
                     Some(Icon::new(IconName::Clock)),
-                    "Send later",
+                    t("Send later"),
                     window,
                     cx,
                     move |menu, _, _| super::later::menu(menu, later.clone()),
                 )
                 .submenu_with_icon(
                     Some(Icon::new(IconName::Bell)),
-                    "Remind me if no reply",
+                    t("Remind me if no reply"),
                     window,
                     cx,
                     move |menu, _, _| super::remind::menu(menu, remind.clone(), chosen),

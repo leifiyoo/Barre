@@ -1,6 +1,7 @@
 //! Puts mail into a folder from a menu, without dragging it there.
 
 use barre_core::protocol::{Command, FolderId, Role, View};
+use barre_i18n::t;
 use gpui::{Context, Entity, Window};
 use gpui_component::menu::PopupMenu;
 
@@ -79,7 +80,7 @@ pub fn menu_items(
     let model = model.clone();
     menu.submenu_with_icon(
         Some(menu_icon(IconName::Folder)),
-        "Move to",
+        t("Move to"),
         window,
         cx,
         move |menu, _, _| {

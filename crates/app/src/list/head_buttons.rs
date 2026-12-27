@@ -1,6 +1,7 @@
 //! The buttons above the list that are not always there.
 
 use barre_core::protocol::View;
+use barre_i18n::t;
 use gpui::{Context, InteractiveElement, IntoElement, ParentElement, Styled, div, rems};
 use gpui_component::Icon;
 use gpui_component::button::Button;
@@ -66,14 +67,14 @@ impl ListPane {
         }
         let accent = cx.look().accent;
         let button = match (self.model.read(cx).unread_only, icon) {
-            (true, false) => glass_button("unread-only", "Unread", cx)
+            (true, false) => glass_button("unread-only", t("Unread"), cx)
                 .icon(Icon::new(IconName::Close))
                 .h(rems(HEIGHT / 16.0))
-                .tooltip("Show all mail"),
-            (true, true) => bar_button("unread-only", IconName::Mail, "Show all mail", cx)
+                .tooltip(t("Show all mail")),
+            (true, true) => bar_button("unread-only", IconName::Mail, t("Show all mail"), cx)
                 .icon(Icon::new(IconName::Mail).text_color(accent))
                 .size(rems(HEIGHT / 16.0)),
-            (false, _) => bar_button("unread-only", IconName::Mail, "Show only unread", cx)
+            (false, _) => bar_button("unread-only", IconName::Mail, t("Show only unread"), cx)
                 .size(rems(HEIGHT / 16.0)),
         };
         let button =

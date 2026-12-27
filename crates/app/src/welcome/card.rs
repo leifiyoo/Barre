@@ -1,5 +1,6 @@
 //! The card: colors, grain and large words.
 
+use barre_i18n::{key, t};
 use std::sync::Arc;
 
 use gpui::{
@@ -18,7 +19,10 @@ use crate::ui::glow::Glow;
 pub const PAPER: u32 = 0xFFFAF2;
 
 /// The two lines that stay, and when they come.
-const LAST: [(&str, f32); 2] = [("Your mail.", OPEN + 0.72), ("Nobody else’s.", TURN)];
+const LAST: [(&str, f32); 2] = [
+    (key("Your mail."), OPEN + 0.72),
+    (key("Nobody else’s."), TURN),
+];
 /// The wider one, for letters of size 1.
 const WIDEST: f32 = 8.7;
 /// How high a line is for its letters, with room for all that reaches below.
@@ -212,7 +216,7 @@ fn words(now: &Moment) -> impl IntoElement + use<> {
         .map(|((text, from), close)| {
             div()
                 .mt(px(close * letters))
-                .child(line(text, letters, time, from))
+                .child(line(t(text), letters, time, from))
         });
     // The letters stand on the edge, not their lines.
     let below = edge - letters * 0.26 + if now.narrow() { 72.0 } else { 0.0 };

@@ -1,5 +1,6 @@
 //! All attached files in one list, found by their name, sender or kind.
 
+use barre_i18n::{t, tf};
 use std::ops::Range;
 use std::rc::Rc;
 
@@ -58,6 +59,11 @@ impl ListPane {
         true
     }
 
+    /// Its placeholder is in the old language.
+    pub(crate) fn make_again(&mut self) {
+        self.files = None;
+    }
+
     /// Drops the field when another view is on screen.
     pub(super) fn forget_files(&mut self, cx: &mut Context<Self>) {
         if self.model.read(cx).view != View::Attachments {
@@ -68,7 +74,7 @@ impl ListPane {
     fn build_files(&mut self, window: &mut Window, cx: &mut Context<Self>) -> &mut Files {
         self.files.get_or_insert_with(|| {
             let input =
-                cx.new(|cx| InputState::new(window, cx).placeholder("Search files or senders"));
+                cx.new(|cx| InputState::new(window, cx).placeholder(t("Search files or senders")));
             let typing = cx.subscribe(&input, |_, _, event, cx| {
                 if matches!(event, InputEvent::Change) {
                     cx.notify();
@@ -118,7 +124,7 @@ impl ListPane {
                 }
             });
         });
-        let names: Vec<SharedString> = KINDS.iter().map(|(_, name)| (*name).into()).collect();
+        let names: Vec<SharedString> = KINDS.iter().map(|(_, name)| t(name).into()).collect();
         let place = KINDS.iter().position(|(one, _)| *one == kind).unwrap_or(0);
         let filter = v_flex()
             .flex_none()
@@ -129,16 +135,16 @@ impl ListPane {
             .child(
                 Input::new(&input)
                     .context_menu(field_menu(&input))
-                    .aria_label("Search files or senders")
+                    .aria_label(t("Search files or senders"))
                     .prefix(Icon::new(IconName::Search).size(look.size(16.0))),
             )
-            .child(h_flex().child(segments(&"Kind".into(), &names, place, &choose, cx)));
+            .child(h_flex().child(segments(&t("Kind").into(), &names, place, &choose, cx)));
 
         let list =
             div()
                 .id("files")
                 .role(Role::List)
-                .aria_label("Attachments")
+                .aria_label(t("Attachments"))
                 .relative()
                 .flex_1()
                 .min_h_0()
@@ -199,14 +205,20 @@ impl ListPane {
         let name = one_line(&file.name);
         let from = one_line(&file.from);
         let subject = match file.subject.trim() {
-            "" => "(No subject)".to_owned(),
+            "" => t("(No subject)").to_owned(),
             subject => one_line(subject),
         };
         let size = size_label(file.size);
         let date = short_date(file.date, now(), &self.zone);
-        let spoken = format!(
-            "{name}, {size}, from {from}, {subject}, {}",
-            long_date(file.date, &self.zone)
+        let spoken = tf(
+            "{name}, {size}, from {from}, {subject}, {date}",
+            &[
+                ("name", &name),
+                ("size", &size),
+                ("from", &from),
+                ("subject", &subject),
+                ("date", &long_date(file.date, &self.zone)),
+            ],
         );
         let icon = match kind_of(file) {
             Kind::Images => IconName::Image,
@@ -276,8 +288,8 @@ impl ListPane {
 fn no_files(none: bool, cx: &mut Context<ListPane>) -> AnyElement {
     let look = *cx.look();
     let (picture, words) = match none {
-        true => (Scene::Letter, "No attachments"),
-        false => (Scene::Nothing, "Nothing found"),
+        true => (Scene::Letter, t("No attachments")),
+        false => (Scene::Nothing, t("Nothing found")),
     };
     v_flex()
         .size_full()
@@ -299,7 +311,7 @@ fn no_files(none: bool, cx: &mut Context<ListPane>) -> AnyElement {
                     .text_center()
                     .text_size(look.text_small())
                     .text_color(look.ink_secondary)
-                    .child("Only mail that is stored on this computer is listed."),
+                    .child(t("Only mail that is stored on this computer is listed.")),
             )
         })
         .into_any_element()

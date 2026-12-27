@@ -2,6 +2,7 @@
 
 use barre_core::mime::{Unsubscribe, page_link};
 use barre_core::protocol::{ConfirmLinks, MessageId};
+use barre_i18n::{t, tf};
 use gpui::{App, Entity, Window};
 use gpui_component::WindowExt;
 use gpui_component::menu::PopupMenuItem;
@@ -21,7 +22,7 @@ pub(super) fn leave_list(
         // Here nothing on screen goes away, so say that the click counted.
         if matches!(list, Unsubscribe::OneClick(_)) {
             model.update(cx, |model, cx| {
-                model.news = Some("Unsubscribing…".into());
+                model.news = Some(t("Unsubscribing…").into());
                 model.error = None;
                 cx.notify();
             });
@@ -32,8 +33,8 @@ pub(super) fn leave_list(
 
 pub fn leave_label(list: &Unsubscribe) -> &'static str {
     match list {
-        Unsubscribe::Page(_) => "Unsubscribe on the web",
-        _ => "Unsubscribe",
+        Unsubscribe::Page(_) => t("Unsubscribe on the web"),
+        _ => t("Unsubscribe"),
     }
 }
 
@@ -70,9 +71,12 @@ fn ask(model: Entity<Model>, id: MessageId, to: &str, window: &mut Window, cx: &
         let model = model.clone();
         dialog
             .confirm()
-            .title("Send a mail to unsubscribe?")
-            .description(format!("It goes to {to} and shows them your address."))
-            .ok_text("Send")
+            .title(t("Send a mail to unsubscribe?"))
+            .description(tf(
+                "It goes to {to} and shows them your address.",
+                &[("to", &to)],
+            ))
+            .ok_text(t("Send"))
             .on_ok(move |_, _, cx| {
                 start(&model, id, cx);
                 true

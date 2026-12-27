@@ -1,6 +1,7 @@
 //! What the AI says about the open message. Only there once one is connected, and
 //! only after a click.
 
+use barre_i18n::t;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, FontWeight, InteractiveElement, IntoElement,
@@ -36,7 +37,7 @@ impl ReaderPane {
         if model.settings.ai.is_none() || model.summary.is_some() || draft {
             return None;
         }
-        let button = glass_button("summarize", "Summarize", cx)
+        let button = glass_button("summarize", t("Summarize"), cx)
             .debug_selector(|| "summarize".into())
             .on_click(cx.listener(|this, _, window, cx| this.summarize(window, cx)));
         Some(pressable("summarize-press", button).into_any_element())
@@ -45,7 +46,7 @@ impl ReaderPane {
     fn summarize(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // The card stands above the text.
         self.scroll.set_offset(point(px(0.0), px(0.0)));
-        let input = cx.new(|cx| InputState::new(window, cx).placeholder("Ask about this mail"));
+        let input = cx.new(|cx| InputState::new(window, cx).placeholder(t("Ask about this mail")));
         self.question = Some(Field {
             _enter: cx.subscribe_in(&input, window, |this, _, event, window, cx| {
                 match event {
@@ -80,7 +81,7 @@ impl ReaderPane {
     pub(super) fn summary(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let look = *cx.look();
         let summary = self.model.read(cx).summary.clone()?;
-        let close = icon_button("close-summary", IconName::Close, "Close the summary")
+        let close = icon_button("close-summary", IconName::Close, t("Close the summary"))
             .small()
             .text_color(look.ink_secondary)
             .on_click(cx.listener(|this, _, _, cx| {
@@ -119,7 +120,7 @@ impl ReaderPane {
                             .w_full()
                             .justify_between()
                             .text_size(look.text())
-                            .child(div().font_weight(FontWeight::SEMIBOLD).child("Summary"))
+                            .child(div().font_weight(FontWeight::SEMIBOLD).child(t("Summary")))
                             .child(close),
                     )
                     .child(first)
@@ -136,8 +137,8 @@ impl ReaderPane {
         let (state, content) = match said {
             Said::Coming => {
                 let words = match place {
-                    0 => "Reading the mail",
-                    _ => "Looking for the answer",
+                    0 => t("Reading the mail"),
+                    _ => t("Looking for the answer"),
                 };
                 ("said-coming", shine("shine", words, cx).into_any_element())
             }
@@ -149,15 +150,15 @@ impl ReaderPane {
                     .into_any_element(),
             ),
             Said::Failed(reason) => {
-                let again = plain_button(("said-again", place), "Try again").on_click(cx.listener(
-                    move |this, _, window, cx| match place {
+                let again = plain_button(("said-again", place), t("Try again")).on_click(
+                    cx.listener(move |this, _, window, cx| match place {
                         0 => this.summarize(window, cx),
                         _ => this.model.update(cx, |model, cx| {
                             model.ask_again();
                             cx.notify();
                         }),
-                    },
-                ));
+                    }),
+                );
                 let words = div()
                     .id(("summary-error", place))
                     .role(Role::Alert)
@@ -187,7 +188,7 @@ impl ReaderPane {
         let look = *cx.look();
         let Field { input, .. } = self.question.as_ref()?;
         let empty = input.read(cx).value().trim().is_empty();
-        let send = icon_button("ask-more", IconName::Sent, "Ask")
+        let send = icon_button("ask-more", IconName::Sent, t("Ask"))
             .debug_selector(|| "ask-more".into())
             .small()
             .text_color(match empty || summary.waits() {
@@ -213,7 +214,7 @@ impl ReaderPane {
                         Input::new(input)
                             .context_menu(field_menu(input))
                             .appearance(false)
-                            .aria_label("Ask about this mail")
+                            .aria_label(t("Ask about this mail"))
                             .px_0(),
                     ),
             )

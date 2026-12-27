@@ -1,5 +1,6 @@
 //! Scheduled mail only leaves while Barre runs, so ending it is asked about.
 
+use barre_i18n::{t, tn};
 use std::sync::Arc;
 
 use barre_core::protocol::Engine;
@@ -46,9 +47,9 @@ impl Shell {
             let this = this.clone();
             dialog
                 .confirm()
-                .title("Quit Barre?")
+                .title(t("Quit Barre?"))
                 .description(waiting_text(waiting))
-                .ok_text("Quit")
+                .ok_text(t("Quit"))
                 .on_ok(move |_, window, cx| {
                     let this = this.clone();
                     window.defer(cx, move |window, cx| {
@@ -64,8 +65,12 @@ impl Shell {
 
 fn waiting_text(waiting: usize) -> String {
     match waiting {
-        1 => "A scheduled mail is only sent while Barre runs.".into(),
-        some => format!("{some} scheduled mails are only sent while Barre runs."),
+        1 => t("A scheduled mail is only sent while Barre runs.").into(),
+        some => tn(
+            some,
+            "{n} scheduled mail is only sent while Barre runs.",
+            "{n} scheduled mails are only sent while Barre runs.",
+        ),
     }
 }
 

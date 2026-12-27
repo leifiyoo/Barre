@@ -2,6 +2,7 @@
 
 use barre_core::mime::Address;
 use barre_core::protocol::Command;
+use barre_i18n::t;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Context, Div, Entity, FontWeight, InteractiveElement, IntoElement, MouseButton, ParentElement,
@@ -211,7 +212,7 @@ impl Composer {
         v_flex()
             .id("people")
             .role(Role::List)
-            .aria_label("People you wrote to")
+            .aria_label(t("People you wrote to"))
             .occlude()
             .absolute()
             // Below the card the sheet ends.

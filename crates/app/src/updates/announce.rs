@@ -3,6 +3,7 @@
 //! it from the page of the release.
 
 use barre_core::update::{self, Tag, Web};
+use barre_i18n::{key, t};
 
 use super::{Newer, Updater};
 
@@ -18,14 +19,14 @@ impl Updater for Announce {
     }
 
     fn download(&self) -> Result<(), String> {
-        Err(BY_HAND.into())
+        Err(t(BY_HAND).into())
     }
 
     fn restart(&self) -> Result<(), String> {
-        Err(BY_HAND.into())
+        Err(t(BY_HAND).into())
     }
 
     fn when_quitting(&self) {}
 }
 
-const BY_HAND: &str = "This copy of Barre is updated by hand.";
+const BY_HAND: &str = key("This copy of Barre is updated by hand.");

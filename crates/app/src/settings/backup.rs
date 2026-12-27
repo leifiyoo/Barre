@@ -1,5 +1,6 @@
 //! Takes the settings to another computer, in a file.
 
+use barre_i18n::{key, t, tf, tn};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
@@ -15,23 +16,28 @@ use super::page::{change, row_with_note};
 use crate::theme::ActiveLook;
 use crate::ui::plain_button;
 
-const NOTE: &str = "Filters, snippets, signatures and settings. No passwords, no mail.";
-const SAVED: &str = "Saved. On the other computer, add your accounts, then load this file.";
-const NOT_SAVED: &str = "The file could not be written.";
-const NOT_READ: &str = "The file could not be read.";
+const NOTE: &str = key("Filters, snippets, signatures and settings. No passwords, no mail.");
+const SAVED: &str = key("Saved. On the other computer, add your accounts, then load this file.");
+const NOT_SAVED: &str = key("The file could not be written.");
+const NOT_READ: &str = key("The file could not be read.");
 
 /// One sentence about what loading did.
 fn told(loaded: &Loaded) -> String {
-    let mut text = "Loaded.".to_owned();
+    let mut text = t("Loaded.").to_owned();
     if !loaded.missing.is_empty() {
         let missing = loaded.missing.join(", ");
-        text.push_str(&format!(" Add {missing}, then load the file again."));
+        text.push_str(&tf(
+            " Add {missing}, then load the file again.",
+            &[("missing", &missing)],
+        ));
     }
     match loaded.lost_filters {
         0 => {}
-        1 => text.push_str(" One filter was left out, its folder is not here."),
-        more => text.push_str(&format!(
-            " {more} filters were left out, their folders are not here."
+        1 => text.push_str(t(" One filter was left out, its folder is not here.")),
+        more => text.push_str(&tn(
+            more,
+            " {n} filter was left out, its folder is not here.",
+            " {n} filters were left out, their folders are not here.",
         )),
     }
     text
@@ -58,7 +64,8 @@ impl SettingsPane {
             Ok(file) => file,
             Err(error) => return self.say(error.into(), cx),
         };
-        let folder = std::env::home_dir().map_or_else(PathBuf::new, |home| home.join("Documents"));
+        let folder =
+            std::env::home_dir().map_or_else(PathBuf::new, |home| home.join(t("Documents")));
         let choice = cx.prompt_for_new_path(&folder, Some("Barre settings.json"));
         self.backup = Some(cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(to))) = choice.await else {
@@ -66,8 +73,8 @@ impl SettingsPane {
             };
             let written = cx.background_spawn(async move { std::fs::write(to, file) });
             let note = match written.await {
-                Ok(()) => SAVED,
-                Err(_) => NOT_SAVED,
+                Ok(()) => t(SAVED),
+                Err(_) => t(NOT_SAVED),
             };
             // Fails only when the page is gone.
             let _ = this.update(cx, |this, cx| this.say(note.into(), cx));
@@ -79,7 +86,7 @@ impl SettingsPane {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some("Load".into()),
+            prompt: Some(t("Load").into()),
         });
         self.backup = Some(cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = choice.await else {
@@ -96,7 +103,7 @@ impl SettingsPane {
 
     pub(super) fn take_over(&mut self, bytes: Option<Vec<u8>>, cx: &mut Context<Self>) {
         let Some(bytes) = bytes else {
-            return self.say(NOT_READ.into(), cx);
+            return self.say(t(NOT_READ).into(), cx);
         };
         let model = self.model.read(cx);
         let loaded = load(&bytes, &model.settings, &model.accounts, &model.folders);
@@ -117,9 +124,9 @@ impl SettingsPane {
     }
 
     pub(super) fn backup_part(&self, cx: &mut Context<Self>) -> AnyElement {
-        let save = plain_button("save-settings", "Save…")
+        let save = plain_button("save-settings", t("Save…"))
             .on_click(cx.listener(|this, _, _, cx| this.save_settings(cx)));
-        let load = plain_button("load-settings", "Load…")
+        let load = plain_button("load-settings", t("Load…"))
             .on_click(cx.listener(|this, _, _, cx| this.load_settings(cx)));
         let buttons = h_flex().gap_2().child(save).child(load);
         let note = self.backup_note.clone().map(|note| {
@@ -128,7 +135,7 @@ impl SettingsPane {
         });
         v_flex()
             .w_full()
-            .child(row_with_note("Settings file", NOTE, buttons, cx))
+            .child(row_with_note(t("Settings file"), t(NOTE), buttons, cx))
             .children(note)
             .into_any_element()
     }

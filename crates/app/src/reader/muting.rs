@@ -1,3 +1,4 @@
+use barre_i18n::t;
 use gpui::Entity;
 use gpui_component::menu::PopupMenuItem;
 
@@ -9,8 +10,8 @@ use crate::ui::menu_item;
 pub(super) fn mute_item(model: &Entity<Model>, muted: bool) -> PopupMenuItem {
     let model = model.clone();
     let (name, icon) = match muted {
-        true => ("Unmute conversation", IconName::Bell),
-        false => ("Mute conversation", IconName::BellOff),
+        true => (t("Unmute conversation"), IconName::Bell),
+        false => (t("Mute conversation"), IconName::BellOff),
     };
     menu_item(name, Some(icon)).on_click(move |_, _, cx| {
         model.update(cx, |model, cx| {

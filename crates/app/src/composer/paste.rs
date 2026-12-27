@@ -1,5 +1,6 @@
 //! `Ctrl V` with copied files or a picture, such as a screenshot, attaches them.
 
+use barre_i18n::{t, tf};
 use std::io::Cursor;
 
 use barre_core::mime::DraftFile;
@@ -41,8 +42,8 @@ impl Composer {
         cx.stop_propagation();
         self.pasted += 1;
         let name = match self.pasted {
-            1 => "Image".to_owned(),
-            count => format!("Image {count}"),
+            1 => t("Image").to_owned(),
+            count => tf("Image {n}", &[("n", &count.to_string())]),
         };
         self.attach_from(move |used| pasted(image, &name, used), cx);
     }
@@ -58,10 +59,10 @@ fn pasted(image: Image, name: &str, used: u64) -> Result<Vec<DraftFile>, String>
         ImageFormat::Webp => (image.bytes, "image/webp", "webp"),
         ImageFormat::Svg => (image.bytes, "image/svg+xml", "svg"),
         ImageFormat::Bmp => (to_png(&image.bytes)?, "image/png", "png"),
-        _ => return Err("This picture cannot be pasted. Attach it as a file.".into()),
+        _ => return Err(t("This picture cannot be pasted. Attach it as a file.").into()),
     };
     if used.saturating_add(bytes.len() as u64) > attach::MOST_BYTES {
-        return Err(attach::TOO_LARGE.into());
+        return Err(t(attach::TOO_LARGE).into());
     }
     Ok(vec![DraftFile {
         name: format!("{name}.{ending}"),
@@ -71,7 +72,7 @@ fn pasted(image: Image, name: &str, used: u64) -> Result<Vec<DraftFile>, String>
 }
 
 fn to_png(bitmap: &[u8]) -> Result<Vec<u8>, String> {
-    let unreadable = |_| "The picture could not be read.".to_owned();
+    let unreadable = |_| t("The picture could not be read.").to_owned();
     let picture =
         image::load_from_memory_with_format(bitmap, image::ImageFormat::Bmp).map_err(unreadable)?;
     let mut png = Cursor::new(Vec::new());

@@ -1,5 +1,6 @@
 //! Opens the window of Barre, for a new user together with the opening.
 
+use barre_i18n::tf;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -139,7 +140,10 @@ impl Window {
         });
         cx.spawn(async move |cx| {
             if let Err(error) = window.await {
-                tell(&format!("Barre could not open its window: {error}"));
+                tell(&tf(
+                    "Barre could not open its window: {error}",
+                    &[("error", &error.to_string())],
+                ));
                 failed.store(true, Ordering::Relaxed);
                 cx.update(|cx| cx.quit());
             }

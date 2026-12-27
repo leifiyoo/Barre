@@ -2,6 +2,7 @@
 //! edge would leave an empty Barre that looks as if all mail were gone.
 
 use barre_core::protocol::Command;
+use barre_i18n::{t, tf};
 use gpui::{
     AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Role,
     StatefulInteractiveElement, Styled, Window, div,
@@ -45,13 +46,13 @@ impl Shell {
 
     pub(super) fn broken(reason: &str, trying: bool, cx: &Context<Self>) -> AnyElement {
         let look = *cx.look();
-        let again = primary_button("open-again", "Try again")
+        let again = primary_button("open-again", t("Try again"))
             .loading(trying)
             .on_click(cx.listener(|this, _, _, cx| this.open_again(cx)));
         let delete = Button::new("delete-broken")
             .ghost()
             .small()
-            .label("Reset Barre")
+            .label(t("Reset Barre"))
             .text_color(look.negative)
             .disabled(trying)
             .on_click(cx.listener(|this, _, window, cx| {
@@ -60,10 +61,13 @@ impl Shell {
         let text = v_flex()
             .id("cannot-open")
             .role(Role::Alert)
-            .aria_label(format!("Your mail cannot be opened. {reason}"))
+            .aria_label(tf(
+                "Your mail cannot be opened. {reason}",
+                &[("reason", reason)],
+            ))
             .gap_2()
             .text_center()
-            .child(title("Your mail cannot be opened", look.text_title()))
+            .child(title(t("Your mail cannot be opened"), look.text_title()))
             .child(
                 div()
                     .text_color(look.ink_secondary)

@@ -1,6 +1,7 @@
 //! Makes, renames and deletes folders, and empties the trash. What cannot be
 //! taken back asks first.
 
+use barre_i18n::{t, tf};
 use std::rc::Rc;
 
 use barre_core::protocol::{AccountId, Command, Folder, FolderChange, FolderId, Role};
@@ -66,7 +67,7 @@ pub(super) fn folder_menu(
         if !offers.read.is_empty() {
             let (model, read) = (model.clone(), offers.read.clone());
             menu = menu.item(
-                menu_item("Mark all as read", Some(IconName::Mail))
+                menu_item(t("Mark all as read"), Some(IconName::Mail))
                     .disabled(offers.unread == 0)
                     .on_click(move |_, _, cx| {
                         model.read(cx).send(Command::ReadAll(read.clone()));
@@ -77,8 +78,8 @@ pub(super) fn folder_menu(
             return menu;
         };
         let empty = match role {
-            Some(Role::Trash) => Some(("Empty trash", Emptied::Trash)),
-            Some(Role::Spam) => Some(("Empty spam", Emptied::Spam)),
+            Some(Role::Trash) => Some((t("Empty trash"), Emptied::Trash)),
+            Some(Role::Spam) => Some((t("Empty spam"), Emptied::Spam)),
             _ => None,
         };
         if let Some((label, what)) = empty {
@@ -89,11 +90,11 @@ pub(super) fn folder_menu(
         }
         let (renaming, old) = (model.clone(), name.clone());
         menu.item(
-            menu_item("Rename folder", Some(IconName::Write))
+            menu_item(t("Rename folder"), Some(IconName::Write))
                 .on_click(move |_, window, cx| ask_rename(&renaming, id, &old, window, cx)),
         )
         .item(
-            menu_item("Delete folder", Some(IconName::Trash))
+            menu_item(t("Delete folder"), Some(IconName::Trash))
                 .on_click(move |_, window, cx| ask_delete(&model, id, &name, window, cx)),
         )
     }
@@ -114,12 +115,19 @@ pub(super) fn ask_new(
     cx: &mut App,
 ) {
     let model = model.clone();
-    ask_name("New folder", "Create", "", window, cx, move |name, cx| {
-        model.update(cx, |model, cx| {
-            model.make_folder(account, name);
-            cx.notify();
-        });
-    });
+    ask_name(
+        t("New folder"),
+        t("Create"),
+        "",
+        window,
+        cx,
+        move |name, cx| {
+            model.update(cx, |model, cx| {
+                model.make_folder(account, name);
+                cx.notify();
+            });
+        },
+    );
 }
 
 fn ask_rename(model: &Entity<Model>, id: FolderId, old: &str, window: &mut Window, cx: &mut App) {
@@ -130,8 +138,8 @@ fn ask_rename(model: &Entity<Model>, id: FolderId, old: &str, window: &mut Windo
     let old = old.rsplit(" / ").next().unwrap_or(old).to_owned();
     let (model, before) = (model.clone(), old.clone());
     ask_name(
-        "Rename folder",
-        "Rename",
+        t("Rename folder"),
+        t("Rename"),
         &old,
         window,
         cx,
@@ -154,7 +162,7 @@ fn ask_name(
     cx: &mut App,
     done: impl Fn(String, &mut App) + 'static,
 ) {
-    let input = cx.new(|cx| InputState::new(window, cx).placeholder("Folder name"));
+    let input = cx.new(|cx| InputState::new(window, cx).placeholder(t("Folder name")));
     input.update(cx, |input, cx| {
         input.set_value(old.to_owned(), window, cx);
         input.focus(window, cx);
@@ -187,7 +195,7 @@ fn ask_name(
                 v_flex()
                     .pt_2()
                     .gap_3()
-                    .child(field(&input, "Folder name", cx))
+                    .child(field(&input, t("Folder name"), cx))
                     .child(
                         div()
                             .debug_selector(|| "folder-name-ok".into())
@@ -203,7 +211,7 @@ fn ask_delete(model: &Entity<Model>, id: FolderId, name: &str, window: &mut Wind
     };
     let (model, title) = (
         model.clone(),
-        format!("Delete the folder {}?", one_line(name)),
+        tf("Delete the folder {name}?", &[("name", &one_line(name))]),
     );
     window.open_alert_dialog(cx, move |dialog, _, _| {
         let model = model.clone();
@@ -214,7 +222,7 @@ fn ask_delete(model: &Entity<Model>, id: FolderId, name: &str, window: &mut Wind
                 "Also deleted at your mail provider, with the mail that is only in it. \
                  There is no undo.",
             )
-            .ok_text("Delete")
+            .ok_text(t("Delete"))
             .ok_variant(ButtonVariant::Danger)
             .on_ok(move |_, _, cx| {
                 let change = FolderChange::Delete(id);
@@ -234,8 +242,8 @@ pub enum Emptied {
 impl Emptied {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Trash => "Empty trash",
-            Self::Spam => "Empty spam",
+            Self::Trash => t("Empty trash"),
+            Self::Spam => t("Empty spam"),
         }
     }
 }
@@ -249,8 +257,8 @@ pub fn ask_empty(
 ) {
     let model = model.clone();
     let title = match what {
-        Emptied::Trash => "Empty the trash?",
-        Emptied::Spam => "Empty the spam folder?",
+        Emptied::Trash => t("Empty the trash?"),
+        Emptied::Spam => t("Empty the spam folder?"),
     };
     window.open_alert_dialog(cx, move |dialog, _, _| {
         let (model, folders) = (model.clone(), folders.clone());

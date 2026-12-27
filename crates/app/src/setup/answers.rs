@@ -2,6 +2,7 @@
 
 use barre_core::protocol::{NotAdded, PinnedCertificate, Service};
 use barre_core::providers::NO_PASSWORDS_AT_MICROSOFT;
+use barre_i18n::{tf, translate};
 use gpui::{AppContext, Context, Window};
 
 use super::servers::ServerForm;
@@ -47,10 +48,11 @@ impl Setup {
                 self.error = self.browser.map(|_| reason);
                 self.focus_step(window, cx);
             }
-            NotAdded::Reason(reason) => self.error = Some(reason),
+            NotAdded::Reason(reason) => self.error = Some(translate(&reason).into_owned()),
             NotAdded::NoServers(domain) => {
-                self.error = Some(format!(
-                    "Barre did not find the mail servers of {domain}. Enter them above."
+                self.error = Some(tf(
+                    "Barre did not find the mail servers of {domain}. Enter them above.",
+                    &[("domain", &domain)],
                 ));
                 self.show_servers(window, cx);
             }

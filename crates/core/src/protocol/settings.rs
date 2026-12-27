@@ -12,6 +12,9 @@ use super::{AccountId, Filter};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    /// The language of Barre as `barre_i18n::Language::code` names it, or empty
+    /// for that of the system.
+    pub language: String,
     pub theme: ThemeChoice,
     pub text_size: TextSize,
     pub density: Density,
@@ -67,6 +70,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            language: String::new(),
             theme: ThemeChoice::default(),
             text_size: TextSize::default(),
             density: Density::default(),

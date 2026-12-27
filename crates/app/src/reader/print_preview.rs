@@ -2,6 +2,7 @@
 //! preview for an app like this one, so Barre shows its own before it asks for the
 //! printer.
 
+use barre_i18n::{t, tf, tn};
 use std::sync::Arc;
 
 use barre_core::mime::{Bitmap, ROOM, Slice, sheets};
@@ -151,12 +152,12 @@ impl Preview {
                     .gap_2()
                     .text_size(look.text())
                     .child(mark)
-                    .child(format!("Page {number}")),
+                    .child(tf("Page {n}", &[("n", &number.to_string())])),
             )
             .child(div().when(!printed, |one| one.opacity(0.35)).child(sheet));
         by_keyboard(choice, &look)
             .role(Role::CheckBox)
-            .aria_label(format!("Print page {number}"))
+            .aria_label(tf("Print page {n}", &[("n", &number.to_string())]))
             .aria_selected(printed)
             .debug_selector(move || format!("page-{number}"))
             .on_click(cx.listener(move |this, _, _, cx| this.toggle(page, cx)))
@@ -200,14 +201,20 @@ impl Render for Preview {
         let all = self.drawn.count;
         let chosen = all.saturating_sub(self.left_out.len());
         let mut count = match (chosen, all) {
-            (1, 1) => "1 page".to_owned(),
-            (chosen, all) if chosen == all => format!("{all} pages"),
-            (chosen, all) => format!("{chosen} of {all} pages"),
+            (1, 1) => t("1 page").to_owned(),
+            (chosen, all) if chosen == all => tn(all, "{n} page", "{n} pages"),
+            (chosen, all) => tf(
+                "{chosen} of {all} pages",
+                &[("chosen", &chosen.to_string()), ("all", &all.to_string())],
+            ),
         };
         if all > SHOWN {
-            count.push_str(&format!(", the first {SHOWN} are shown"));
+            count.push_str(&tf(
+                ", the first {n} are shown",
+                &[("n", &SHOWN.to_string())],
+            ));
         }
-        let save = primary_button("save-pdf", "Save PDF")
+        let save = primary_button("save-pdf", t("Save PDF"))
             .debug_selector(|| "save-pdf".into())
             .disabled(chosen == 0)
             .on_click(cx.listener(|this, _, window, cx| {
@@ -223,7 +230,7 @@ impl Render for Preview {
         // is printed from the program that shows it.
         #[cfg(windows)]
         let print = Some(
-            quiet_button("print-now", "Print…")
+            quiet_button("print-now", t("Print…"))
                 .disabled(chosen == 0)
                 .on_click(cx.listener(|this, _, window, cx| {
                     let (pictures, name) = (this.drawn.pictures.clone(), this.name.clone());
@@ -236,8 +243,8 @@ impl Render for Preview {
         );
         #[cfg(not(windows))]
         let print = None::<gpui::AnyElement>;
-        let cancel =
-            quiet_button("print-not", "Cancel").on_click(|_, window, cx| window.close_dialog(cx));
+        let cancel = quiet_button("print-not", t("Cancel"))
+            .on_click(|_, window, cx| window.close_dialog(cx));
         v_flex()
             .w_full()
             .gap_3()
@@ -294,7 +301,7 @@ pub fn show(
     });
     window.open_dialog(cx, move |dialog, _, cx| {
         dialog
-            .title("Print preview")
+            .title(t("Print preview"))
             .w(cx.look().size(WIDE + 64.0))
             .child(preview.clone())
     });

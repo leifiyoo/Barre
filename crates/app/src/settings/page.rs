@@ -1,5 +1,6 @@
 //! What settings pages are made of.
 
+use barre_i18n::t;
 use std::rc::Rc;
 use std::time::Instant;
 
@@ -122,24 +123,26 @@ pub fn lines(table: &'static [Row], model: &Entity<Model>, cx: &App) -> Vec<AnyE
         let settings = &model.read(cx).settings;
         let model = model.clone();
         let value = match entry.control {
-            Control::Switch { get, set } => switch(entry.title, get(settings), move |on, _, cx| {
-                change(&model, cx, |settings| set(settings, on));
-            }),
+            Control::Switch { get, set } => {
+                switch(t(entry.title), get(settings), move |on, _, cx| {
+                    change(&model, cx, |settings| set(settings, on));
+                })
+            }
             Control::Pick { options, get, set } => {
-                let names: Vec<SharedString> = options.iter().map(|name| (*name).into()).collect();
+                let names: Vec<SharedString> = options.iter().map(|name| t(name).into()).collect();
                 let chosen = get(settings);
                 let set = move |place, cx: &mut App| {
                     change(&model, cx, |settings| set(settings, place));
                 };
                 // More words would not fit beside the title in a small window.
-                let length: usize = options.iter().map(|name| name.chars().count()).sum();
+                let length: usize = options.iter().map(|name| t(name).chars().count()).sum();
                 match options.len() <= 3 && length <= 20 {
-                    true => segments(&entry.title.into(), &names, chosen, &Rc::new(set), cx),
-                    false => picker(entry.title, names, chosen, set),
+                    true => segments(&t(entry.title).into(), &names, chosen, &Rc::new(set), cx),
+                    false => picker(t(entry.title), names, chosen, set),
                 }
             }
         };
-        row_with_note(entry.title, entry.note, value, cx).into_any_element()
+        row_with_note(t(entry.title), t(entry.note), value, cx).into_any_element()
     });
     all.collect()
 }

@@ -1,5 +1,6 @@
 //! What a right click on the open message offers.
 
+use barre_i18n::t;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -61,12 +62,13 @@ fn item(name: &'static str, icon: IconName) -> PopupMenuItem {
 
 /// What should happen to mail of one person.
 pub fn filter_from(address: String) -> PopupMenuItem {
-    item("Filter mail from sender…", IconName::Tray).action(Box::new(keys::FilterFrom { address }))
+    item(t("Filter mail from sender…"), IconName::Tray)
+        .action(Box::new(keys::FilterFrom { address }))
 }
 
 /// All mail of one person, as a search.
 pub(super) fn mail_from(address: String) -> PopupMenuItem {
-    item("All mail from sender", IconName::Search).action(Box::new(keys::MailFrom { address }))
+    item(t("All mail from sender"), IconName::Search).action(Box::new(keys::MailFrom { address }))
 }
 
 fn link_items(menu: PopupMenu, link: Link, confirm: ConfirmLinks) -> PopupMenu {
@@ -75,8 +77,8 @@ fn link_items(menu: PopupMenu, link: Link, confirm: ConfirmLinks) -> PopupMenu {
         address.split('?').next().unwrap_or_default().to_owned()
     });
     let (open, copied, text) = match address {
-        Some(address) => ("Write a mail", "Copy address", address),
-        None => ("Open link", "Copy link", link.url.clone()),
+        Some(address) => (t("Write a mail"), t("Copy address"), address),
+        None => (t("Open link"), t("Copy link"), link.url.clone()),
     };
     menu.item(
         item(open, IconName::External).on_click(move |_, window, cx| {
@@ -109,14 +111,16 @@ impl ReaderPane {
                     return menu
                         .when(!is_program(&file), |menu| {
                             let this = this.clone();
-                            menu.item(item("Open", IconName::External).on_click(move |_, _, cx| {
-                                // Fails only when the window is gone.
-                                let _ = this.update(cx, |this, cx| {
-                                    this.open_file(id, opened.part, cx);
-                                });
-                            }))
+                            menu.item(item(t("Open"), IconName::External).on_click(
+                                move |_, _, cx| {
+                                    // Fails only when the window is gone.
+                                    let _ = this.update(cx, |this, cx| {
+                                        this.open_file(id, opened.part, cx);
+                                    });
+                                },
+                            ))
                         })
-                        .item(item("Save as…", IconName::Download).on_click(
+                        .item(item(t("Save as…"), IconName::Download).on_click(
                             move |_, window, cx| {
                                 // Fails only when the window is gone.
                                 let _ = this.update(cx, |this, cx| {
@@ -129,24 +133,24 @@ impl ReaderPane {
                     let selected = TextSelection::selected_text(window, cx).trim().to_owned();
                     return menu
                         .when(!selected.is_empty(), |menu| {
-                            menu.item(item("Copy", IconName::Copy).on_click(copy(selected)))
+                            menu.item(item(t("Copy"), IconName::Copy).on_click(copy(selected)))
                         })
                         .item(mail_from(address.clone()))
                         .item(filter_from(address.clone()))
-                        .item(item("Copy address", IconName::Copy).on_click(copy(address)));
+                        .item(item(t("Copy address"), IconName::Copy).on_click(copy(address)));
                 }
                 _ => menu,
             };
             let selected = TextSelection::selected_text(window, cx).trim().to_owned();
             let menu = menu.item(
-                item("Copy", IconName::Copy)
+                item(t("Copy"), IconName::Copy)
                     .disabled(selected.is_empty())
                     .on_click(copy(selected)),
             );
             let menu = if designed {
                 let this = this.clone();
                 menu.item(
-                    item("Show as text", IconName::File).on_click(move |_, _, cx| {
+                    item(t("Show as text"), IconName::File).on_click(move |_, _, cx| {
                         // Fails only when the window is gone.
                         let _ = this.update(cx, |this, cx| this.show_as_text(true, cx));
                     }),
@@ -155,16 +159,19 @@ impl ReaderPane {
                 menu
             };
             menu.item(
-                item("Copy all text", IconName::List)
+                item(t("Copy all text"), IconName::List)
                     .disabled(text.is_empty())
                     .on_click(copy(text.clone())),
             )
             .separator()
-            .item(menu_item("Reply", Some(IconName::Reply)).action(Box::new(keys::Reply)))
-            .item(menu_item("Reply all", Some(IconName::ReplyAll)).action(Box::new(keys::ReplyAll)))
-            .item(menu_item("Forward", Some(IconName::Forward)).action(Box::new(keys::Forward)))
+            .item(menu_item(t("Reply"), Some(IconName::Reply)).action(Box::new(keys::Reply)))
             .item(
-                menu_item("Print or save as PDF…", Some(IconName::File))
+                menu_item(t("Reply all"), Some(IconName::ReplyAll))
+                    .action(Box::new(keys::ReplyAll)),
+            )
+            .item(menu_item(t("Forward"), Some(IconName::Forward)).action(Box::new(keys::Forward)))
+            .item(
+                menu_item(t("Print or save as PDF…"), Some(IconName::File))
                     .action(Box::new(keys::Print)),
             )
         }

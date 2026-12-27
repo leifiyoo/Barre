@@ -2,6 +2,7 @@
 //! carried, the folders open and each one says whether it takes them.
 
 use barre_core::protocol::{Command, FolderId, MessageId, Role, View};
+use barre_i18n::t;
 use gpui::{
     App, AppContext, Context, Div, Entity, InteractiveElement, IntoElement, ParentElement, Pixels,
     Point, Render, Stateful, StatefulInteractiveElement, Styled, Window, div, px,
@@ -168,7 +169,7 @@ impl Model {
         let subject = self.row(line).map(|row| row.subject.trim());
         match subject {
             Some(subject) if !subject.is_empty() => one_line(subject),
-            _ => "1 mail".into(),
+            _ => t("1 mail").into(),
         }
     }
 

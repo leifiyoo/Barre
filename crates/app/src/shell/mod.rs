@@ -11,6 +11,7 @@ mod broken;
 mod compose;
 mod divider;
 mod events;
+mod language;
 #[cfg(test)]
 mod mark_tests;
 mod notices;
@@ -26,6 +27,7 @@ mod welcome;
 #[cfg(test)]
 mod welcome_tests;
 
+use barre_i18n::{Language, t};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -105,6 +107,8 @@ pub struct Shell {
     /// From the command line. Wins over the setting.
     theme: Option<ThemeChoice>,
     system_scale: f32,
+    /// The language that the parts on screen were made in.
+    spoken: Language,
     /// Listens to the command search while it is open.
     search: Option<Subscription>,
     /// Hides the undo pill after a while.
@@ -174,6 +178,7 @@ impl Shell {
             start: Some(args.screen),
             theme: args.theme,
             system_scale,
+            spoken: barre_i18n::current(),
             search: None,
             undo_timer: None,
             notices,
@@ -399,7 +404,7 @@ impl Render for Shell {
         let pane = div()
             // Letters are shortcuts only where mail is on screen.
             .key_context(match self.shows_mail() {
-                true => "Barre Mail",
+                true => t("Barre Mail"),
                 false => "Barre",
             })
             // Without a name and a role, screen readers would not learn where the

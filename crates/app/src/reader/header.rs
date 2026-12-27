@@ -1,3 +1,4 @@
+use barre_i18n::{t, tf};
 use std::rc::Rc;
 
 use barre_core::mime::Address;
@@ -37,7 +38,7 @@ fn names(people: &[Address]) -> String {
         .map(|person| one_line(person.label()))
         .collect();
     if people.len() > 5 {
-        names.push(format!("{} more", people.len() - 5));
+        names.push(tf("{n} more", &[("n", &(people.len() - 5).to_string())]));
     }
     names.join(", ")
 }
@@ -77,7 +78,7 @@ impl ReaderPane {
             |id, icon, name, action| pressable((id, 0_usize), button(id, icon, name, action));
         let room = || div().w(px(4.0));
         let back = alone.then(|| {
-            let back = button("back", IconName::Back, "Back to the list", || {
+            let back = button("back", IconName::Back, t("Back to the list"), || {
                 Box::new(keys::Close)
             });
             floating("back-glass").child(back.size(rems(2.5)))
@@ -89,13 +90,13 @@ impl ReaderPane {
             .children(self.reply_button(opened, cx))
             // Only a flag that is set is worth a place.
             .when(kept && flagged, |bar| {
-                bar.child(press("flag", IconName::FlagFill, "Unpin", || {
+                bar.child(press("flag", IconName::FlagFill, t("Unpin"), || {
                     Box::new(keys::ToggleFlag)
                 }))
             })
             // The same goes for a muted conversation.
             .when(kept && muted, |bar| {
-                let button = bar_button("unmute", IconName::BellOff, "Unmute conversation", cx)
+                let button = bar_button("unmute", IconName::BellOff, t("Unmute conversation"), cx)
                     .on_click(move |_, _, cx| {
                         model.update(cx, |model, cx| {
                             model.mute(false);
@@ -105,10 +106,10 @@ impl ReaderPane {
                 bar.child(pressable(("unmute", 0_usize), button))
             })
             .when(kept, |bar| {
-                bar.child(press("archive", IconName::Archive, "Archive", || {
+                bar.child(press("archive", IconName::Archive, t("Archive"), || {
                     Box::new(keys::Archive)
                 }))
-                .child(press("delete", IconName::Trash, "Delete", || {
+                .child(press("delete", IconName::Trash, t("Delete"), || {
                     Box::new(keys::Delete)
                 }))
             })
@@ -159,7 +160,7 @@ impl ReaderPane {
         let this = cx.entity().downgrade();
         dropdown(
             "more",
-            bar_button("more", IconName::More, "More", cx),
+            bar_button("more", IconName::More, t("More"), cx),
             Anchor::TopRight,
             move |menu, window, cx| {
                 let send = |command: Command| {
@@ -170,38 +171,40 @@ impl ReaderPane {
                 };
                 let mut menu = menu
                     .item(
-                        menu_item("Reply all", Some(IconName::ReplyAll))
+                        menu_item(t("Reply all"), Some(IconName::ReplyAll))
                             .action(Box::new(keys::ReplyAll)),
                     )
                     .item(
-                        menu_item("Forward", Some(IconName::Forward))
+                        menu_item(t("Forward"), Some(IconName::Forward))
                             .action(Box::new(keys::Forward)),
                     )
                     .item(
-                        menu_item("Print or save as PDF…", Some(IconName::File))
+                        menu_item(t("Print or save as PDF…"), Some(IconName::File))
                             .action(Box::new(keys::Print)),
                     );
                 if sent && kept {
                     menu = menu.item(
-                        menu_item("Edit as new mail", Some(IconName::Write))
+                        menu_item(t("Edit as new mail"), Some(IconName::Write))
                             .action(Box::new(keys::WriteAgain)),
                     );
                 }
                 if let Some(id) = open.filter(|_| kept) {
                     let this = this.clone();
-                    menu = menu.item(menu_item("Save as file…", Some(IconName::File)).on_click(
-                        move |_, _, cx| {
-                            // Fails only when the window is gone.
-                            let _ = this.update(cx, |this, cx| this.save_mail(id, cx));
-                        },
-                    ));
+                    menu = menu.item(
+                        menu_item(t("Save as file…"), Some(IconName::File)).on_click(
+                            move |_, _, cx| {
+                                // Fails only when the window is gone.
+                                let _ = this.update(cx, |this, cx| this.save_mail(id, cx));
+                            },
+                        ),
+                    );
                 }
                 if designed {
                     let model = model.clone();
                     let name = if as_text {
-                        "Show design"
+                        t("Show design")
                     } else {
-                        "Show as text"
+                        t("Show as text")
                     };
                     menu = menu.separator().item(
                         menu_item(
@@ -228,9 +231,9 @@ impl ReaderPane {
                     .item(
                         menu_item(
                             if unread {
-                                "Mark as read"
+                                t("Mark as read")
                             } else {
-                                "Mark as unread"
+                                t("Mark as unread")
                             },
                             Some(IconName::Mail),
                         )
@@ -238,15 +241,15 @@ impl ReaderPane {
                     )
                     .when(!flagged, |menu| {
                         menu.item(
-                            menu_item("Pin", Some(IconName::Flag))
+                            menu_item(t("Pin"), Some(IconName::Flag))
                                 .action(Box::new(keys::ToggleFlag)),
                         )
                     })
                     .item(mute_item(&model, muted))
                     .item(
                         match spam {
-                            true => menu_item("Not spam", Some(IconName::Tray)),
-                            false => menu_item("Spam", Some(IconName::Spam)),
+                            true => menu_item(t("Not spam"), Some(IconName::Tray)),
+                            false => menu_item(t("Spam"), Some(IconName::Spam)),
                         }
                         .action(Box::new(keys::Spam)),
                     );
@@ -258,14 +261,14 @@ impl ReaderPane {
                 if let Some(sender) = sender.clone() {
                     if !trusted {
                         menu = menu.item(
-                            menu_item("Trust sender", Some(IconName::Shield))
+                            menu_item(t("Trust sender"), Some(IconName::Shield))
                                 .on_click(send(Command::Trust(sender.clone()))),
                         );
                     }
                     menu = menu.item(mail_from(sender.clone()));
                     menu = menu.item(filter_from(sender.clone()));
                     menu = menu.item(
-                        menu_item("Block sender", Some(IconName::XCircle))
+                        menu_item(t("Block sender"), Some(IconName::XCircle))
                             .danger()
                             .on_click(send(Command::Block(sender))),
                     );
@@ -279,7 +282,7 @@ impl ReaderPane {
         let look = cx.look();
         let together = self.model.read(cx).conversation.len() > 1;
         let subject = match opened.message.headers.subject.trim() {
-            "" => "(No subject)".into(),
+            "" => t("(No subject)").into(),
             // The title of a conversation stays the same from mail to mail.
             subject if together => one_line(topic(subject)),
             subject => one_line(subject),
@@ -393,7 +396,7 @@ impl ReaderPane {
                             .id("recipients")
                             .debug_selector(|| "recipients".into())
                             .tooltip(move |window, cx| everyone(details.clone(), window, cx))
-                            .child(selectable("to", format!("To {to}"), tint)),
+                            .child(selectable("to", tf("To {to}", &[("to", &to)]), tint)),
                     ),
             )
             .child(quiet().flex_none().child(selectable("date", date, tint)))

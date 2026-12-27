@@ -2,6 +2,7 @@
 
 use barre_core::protocol::{Command, NewLogin, Service};
 use barre_core::providers::{Provider, is_client_id};
+use barre_i18n::t;
 use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, Window};
 use gpui_component::{Disableable, Icon, h_flex};
 
@@ -15,8 +16,8 @@ const CLIENT_GUIDE: &str = "https://github.com/leifiyoo/Barre/blob/main/docs/pro
 
 fn label(service: Service) -> &'static str {
     match service {
-        Service::Google => "Sign in with Google",
-        Service::Microsoft => "Sign in with Microsoft",
+        Service::Google => t("Sign in with Google"),
+        Service::Microsoft => t("Sign in with Microsoft"),
     }
 }
 
@@ -31,10 +32,10 @@ impl Setup {
     pub(super) fn client_step(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let why = "Outlook takes no app passwords. Sign in with a free Microsoft client ID of \
                    your own. You create it once.";
-        let field = field(&self.client, "Application (client) ID", cx);
+        let field = field(&self.client, t("Application (client) ID"), cx);
         let main = wide_button("sign-in", label(Service::Microsoft))
             .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)));
-        let guide = Self::quiet_button("client-guide", "How to get the ID")
+        let guide = Self::quiet_button("client-guide", t("How to get the ID"))
             .icon(Icon::new(IconName::External))
             .on_click(|_, _, cx| open_link(CLIENT_GUIDE, cx));
         vec![
@@ -50,7 +51,7 @@ impl Setup {
         let id = self.client.read(cx).value().trim().to_owned();
         if !is_client_id(&id) {
             self.error =
-                Some("A client ID looks like 00000000-0000-0000-0000-000000000000.".into());
+                Some(t("A client ID looks like 00000000-0000-0000-0000-000000000000.").into());
             return;
         }
         change(&self.model, cx, |settings| {
@@ -108,8 +109,8 @@ impl Setup {
         // Google still has app passwords.
         let password = (service == Service::Google || self.theirs.is_none()).then(|| {
             let label = match self.provider {
-                Provider::Gmail => "Use an app password",
-                _ => "Use a password",
+                Provider::Gmail => t("Use an app password"),
+                _ => t("Use a password"),
             };
             Self::quiet_button("use-password", label)
                 .on_click(cx.listener(|this, _, window, cx| this.use_password(window, cx)))
@@ -117,7 +118,7 @@ impl Setup {
         });
         let own = !self.model.read(cx).settings.microsoft_client_id.is_empty();
         let client = (service == Service::Microsoft && own).then(|| {
-            Self::quiet_button("change-client", "Change client ID")
+            Self::quiet_button("change-client", t("Change client ID"))
                 .on_click(cx.listener(|this, _, window, cx| this.change_client(window, cx)))
                 .into_any_element()
         });
@@ -145,7 +146,7 @@ impl Setup {
 
     fn while_waiting(&self, cx: &mut Context<Self>) -> AnyElement {
         let page = self.page.clone();
-        let again = Self::quiet_button("open-again", "Open the page again")
+        let again = Self::quiet_button("open-again", t("Open the page again"))
             .icon(Icon::new(IconName::External))
             .disabled(page.is_none())
             .on_click(move |_, _, cx| {
@@ -153,7 +154,7 @@ impl Setup {
                     open_link(page, cx);
                 }
             });
-        let cancel = Self::quiet_button("cancel-sign-in", "Cancel").on_click(cx.listener(
+        let cancel = Self::quiet_button("cancel-sign-in", t("Cancel")).on_click(cx.listener(
             |this, _, window, cx| {
                 this.stop_waiting(cx);
                 // The button that had it is gone.
@@ -164,7 +165,7 @@ impl Setup {
             .w_full()
             .gap_3()
             .items_center()
-            .child(quiet("Continue in your browser.", cx))
+            .child(quiet(t("Continue in your browser."), cx))
             .child(h_flex().gap_2().child(again).child(cancel))
             .into_any_element()
     }

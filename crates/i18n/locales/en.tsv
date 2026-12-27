@@ -1,0 +1,848 @@
+New mail
+Reply
+Reply all
+Forward
+Print or save as PDF
+Ctrl P
+Archive
+Delete
+Del
+Move to spam
+Pin
+Mark as read or unread
+Look for new mail
+Settings
+Ctrl ,
+Newsletters
+Play the opening animation
+Lock
+Ctrl L
+Remind me today, 18:00
+Remind me tomorrow
+Remind me Saturday
+Remind me Monday
+Search mail for "{words}"
+Mail
+People
+Folders
+Move
+Links
+Not spam
+Actions
+Link
+No subject
+Move to {name}
+All inboxes
+Pinned
+Drafts
+Sent
+Trash
+Attachments
+Reminders
+Search mail, people, folders and actions
+Attachments can have 18 MB together. Most servers refuse more.
+"{name}" is a folder. Attach the files in it.
+"{name}" could not be read.
+More room
+Send to more than 10 people?
+They all see each other's addresses. Bcc hides them.
+Send without a subject?
+Send without an attachment?
+Your text mentions one.
+Send without subject and attachment?
+Your text mentions an attachment.
+From
+Choose
+From {address}
+To
+Cc
+Add Cc and Bcc
+Bcc
+Attach files
+Message
+Subject
+Discard draft
+Close
+Attach
+Show {name} larger
+Remove
+Name of the file
+Rename {name}
+Rename
+Write with AI
+What should it write or change?
+What the AI should write
+Write
+Close the writing help
+Use this text
+Choose a time that is still to come.
+Send in 1 hour
+Send today at 18:00
+Send tomorrow at 8:00
+Send Monday at 8:00
+Write the day as 2026-12-31 or 31.12.2026.
+Write the time as 14:30.
+Choose a time…
+Barre must be running then
+Day
+Time
+Not later
+Barre must be running then.
+Bold (Ctrl B)
+Italic (Ctrl I)
+List
+You closed the mail before its files were attached. The draft does not have them.
+Name or address
+Write your mail
+Add a recipient.
+Choose the address to send from.
+Schedule
+Scheduled
+Send
+More ways to send
+Send later or remind me
+Send later
+Remind me if no reply
+Show original message
+Image
+Image {n}
+This picture cannot be pasted. Attach it as a file.
+The picture could not be read.
+"{entry}" is not a mail address.
+Don't remind me
+After 1 day
+1 day
+After 3 days
+3 days
+After 1 week
+1 week
+Reminds you in {after} if nobody replies
+Discard this draft?
+It is deleted, also at your mail provider.
+Discard
+The files are still being attached. Send again in a moment.
+Send anyway
+Snippets
+People you wrote to
+The draft was not saved. {reason}
+1 mail
+Barre is updated. Close it and open it again.
+The update needs your password.
+The system could not install the update. In a terminal: sudo apt install {file}
+The archive is not complete.
+Barre could not replace its files: {error}
+Move Barre to Applications, open it again, then update.
+Barre could not replace its app: {error}
+The disk image could not be read.
+C, Ctrl N
+Spam
+Show only unread
+Shift U
+Next message
+Previous message
+Select more
+Shift J or K
+Select all
+Ctrl A
+Undo
+Z, Ctrl Z
+Scroll the mail
+Space, Shift Space
+Search mail
+Search everything
+Ctrl K
+Find in this mail
+Ctrl F
+Zoom the mail
+Ctrl wheel, Ctrl 0
+Ctrl Enter
+Bold, while writing
+Ctrl B
+Italic, while writing
+Ctrl I
+Snippet, while writing
+; and its name
+Esc, Ctrl W, mouse back
+Check for Updates…
+Play Opening Animation
+Quit Barre
+No unread mail
+Nothing found
+Your inbox is empty
+Nothing pinned
+No drafts
+Nothing sent yet
+Nothing archived
+The trash is empty
+No reminders
+No mail here
+You can also type from: subject: is:unread larger:10mb
+Loading mail
+All
+Images
+Docs
+Other
+Search files or senders
+Kind
+(No subject)
+{name}, {size}, from {from}, {subject}, {date}
+No attachments
+Only mail that is stored on this computer is listed.
+Close search
+{title}, offline. Choose a folder
+{title}. Choose a folder
+Offline
+Looking for new mail
+Unread
+Show all mail
+Mark as read
+Mark as unread
+Unpin
+Unmute conversation
+Mute conversation
+Messages
+No answer
+No answer yet
+Has attachments
+{n} messages
+Search the server
+Searching the server
+The server was searched too.
+Try again
+Set a passphrase
+Turn off the lock
+Passphrase
+Forgot passphrase
+Barre is locked
+Unlock
+The passphrases do not match.
+Repeat
+Repeat the passphrase
+If you forget it, Barre has to be reset. Your mail stays on the server.
+Set passphrase
+Turn off
+Use at least {n} characters. A few words work well.
+Use letters, not only digits and signs.
+This is too easy to guess. Try a few words.
+Barre is already running but does not answer.
+Barre could not start: {error}
+The system does not name a folder for its data.
+Barre could not open its window: {error}
+Wrong passphrase.
+Too many wrong tries. This passphrase was not checked.
+Outbox
+Move to
+Save all
+Program, {size}
+Save {name}, {detail}
+Open {name}, {detail}
+Save
+Save {name}?
+Opening this kind of file can run a program. Save it only if you expected it.
+Downloads
+{n} pages
+This message may not come from the address it shows.
+Opened from a file. It is not in your mailbox, and nobody checked who sent it.
+Loading images tells the sender that you read this.
+The sender also sees your IP address
+First message from this sender.
+Replies go to {address}, not to the sender.
+Copied
+Copy
+Code {code}
+Retry
+Not sent. {reason}
+Will be sent {at}. Barre has to be running then.
+Waiting to be sent.
+Edit
+Cancel sending
+Dismiss
+No answer yet.
+Load images
+Load images. {address}.
+Hide quoted text
+Show quoted text
+Picture
+Draft
+Older messages of the conversation
+Newer messages of the conversation
+Unread, 
+{n} older messages
+Find
+Not found
+{n} more
+Reply to
+Date
+Back to the list
+More
+Print or save as PDF…
+Edit as new mail
+Save as file…
+Show design
+Show as text
+Trust sender
+Block sender
+To {to}
+Event without a title
+Cancelled
+Repeats. This is the first date.
+Accept
+You accepted.
+Maybe
+You answered maybe.
+Decline
+You declined.
+, all day
+Unsubscribing…
+Unsubscribe on the web
+Unsubscribe
+Send a mail to unsubscribe?
+It goes to {to} and shows them your address.
+The text of the link names another site.
+The address imitates another one with similar letters.
+The link leads to a number instead of a name.
+Barre does not open this link
+It does not lead to a web page.
+Open {host}?
+Open
+Filter mail from sender…
+All mail from sender
+Write a mail
+Copy address
+Open link
+Copy link
+Save as…
+Copy all text
+Loading this message…
+{name}, page {page} of {count}
+Show page 2
+Show the first page
+Show all {n} pages
+The PDF could not be saved there.
+Printing could not start.
+Page {n}
+Print page {n}
+1 page
+{chosen} of {all} pages
+, the first {n} are shown
+Save PDF
+Print…
+Cancel
+Print preview
+Reply to {who}
+Reply to {who} and {more} more
+Continue writing
+Opening {names} can run a program. Save only if you expected it.
+Save here
+Save all {n} files?
+Summarize
+Ask about this mail
+Close the summary
+Summary
+Reading the mail
+Looking for the answer
+Ask
+The system names no folder for its data.
+Barre is still running. Close it first.
+the mail app
+the start at sign-in
+the notifications
+the sandbox
+The system kept the entry of {what}.
+A folder of Barre could not be deleted: {error}
+Add account
+Last month
+Last year
+Everything
+Remove {address}?
+Mail on this computer
+Open iCloud
+Hide My Email
+Name
+Your name in mail
+Other addresses
+Signature
+**bold**, *italic*, [text](https://…) or HTML code
+Remove account
+Signed out
+Removes its mail and sign-in from this computer.
+Your mail stays at your provider.
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.
+API key from Claude, OpenAI or Gemini
+Connect
+Connect with this key
+Your subscription
+Continue with ChatGPT
+Your subscription, through Claude Code
+On this computer
+Disconnect
+Model
+Manage usage
+Usage
+Filters, snippets, signatures and settings. No passwords, no mail.
+Saved. On the other computer, add your accounts, then load this file.
+The file could not be written.
+The file could not be read.
+Loaded.
+ Add {missing}, then load the file again.
+ One filter was left out, its folder is not here.
+Documents
+Load
+Save…
+Load…
+Settings file
+ {n} filters were left out, their folders are not here.
+Sender
+Recipient
+Words such as invoice
+Inbox
+Folder that is gone
+If a new mail has
+Then
+Add
+New filter
+Write new mail with
+Loading 1 logo…
+{host}, port {port}
+Accepted certificates
+Remove this certificate?
+Lock with a passphrase
+Reset…
+Starts over on this computer. Mail at your provider stays.
+Reset Barre
+Reset Barre?
+Reset
+Language
+Play
+Opening animation
+Log folder
+Licenses of the libraries
+Show
+Logos and websites
+Licenses
+Loading {n} logos…
+Choose a PNG, JPEG or GIF picture of at most 200 KB.
+Use
+Change
+Choose…
+Signature logo
+Windows did not take Barre as a mail app.
+Choose in Windows
+App for mail links and .eml files
+Accounts
+General
+AI
+Privacy
+About
+Back to mail
+Sections
+All accounts
+Looking through your mail…
+No newsletters. Mail that offers to unsubscribe shows up here.
+Nothing is sent until you click. Senders can take some days to stop.
+latest {date}
+{n} mails
+Notifications
+Senders
+Filters
+Security
+Shortcuts
+Move to another computer
+Start over
+Theme
+System
+Light
+Dark
+Text size
+Small
+Normal
+Large
+Largest
+Density
+Comfortable
+Compact
+Motion
+Reduced
+Full
+Glass
+At once
+After 2 seconds
+After 5 seconds
+By hand
+Group conversations
+Undo send
+Off
+5 seconds
+10 seconds
+30 seconds
+Show sender, subject and text
+Sound
+Keep running when closed
+Stays next to the clock.
+Stays in the Dock.
+Start with Windows
+Start at sign-in
+Remote images
+The sender then knows you read it.
+Always load
+Never load
+Company logos
+Only for mail your provider has checked.
+Well-known
+Never
+Remove tracking from links
+Ask before opening links
+Risky: the text names another address.
+Always
+Risky only
+Lock after
+1 minute
+5 minutes
+15 minutes
+1 hour
+Hide from screen capture
+Blocked
+Images load
+No blocked or trusted senders
+Give the snippet a name.
+Use one word as the name.
+Write the text of the snippet.
+There is already a snippet named {name}.
+Thank you for your mail.
+Edit {name}
+While writing, type
+and it turns into
+Text
+New snippet
+Open System Settings
+Notifications are off
+macOS does not let Barre show them.
+Barre does not start at sign-in
+Move Barre to Applications and open it again.
+macOS has it turned off.
+Version
+Updates
+Checking for updates…
+Barre is up to date
+Barre {version} is out
+Downloading Barre {version}…
+Barre {version} is ready
+Check for updates
+Download
+What's new
+Restart to update
+Barre did not find the mail servers of {domain}. Enter them above.
+Sign in with Google
+Sign in with Microsoft
+Application (client) ID
+How to get the ID
+A client ID looks like 00000000-0000-0000-0000-000000000000.
+Use an app password
+Use a password
+Change client ID
+Open the page again
+Continue in your browser.
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.
+Trust this server?
+Trust it
+Enter an address like name@example.com.
+You already added this account.
+Enter your password.
+Back
+The incoming server needs a name like mail.example.com.
+The outgoing server needs a name like mail.example.com.
+The incoming port is a number up to 65535.
+The outgoing port is a number up to 65535.
+Incoming
+Outgoing
+{name} security
+{name} server
+{name} port
+User name
+Your email address
+Continue
+Add your email
+Your mail goes straight from your provider to you.
+Not now
+Open mail links with Barre?
+A click on an email address then writes a mail here.
+Protect Barre with a passphrase
+Sign in
+Server settings
+To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.
+Delete this mail for good?
+Also deleted at your mail provider. There is no undo.
+You can take them back from there.
+Move to trash
+Delete {n} mails for good?
+Move {n} mails to the trash?
+Your mail cannot be opened. {reason}
+Your mail cannot be opened
+{reason} The mail is in the drafts.
+Not scheduled any more. The mail is in the drafts.
+This document cannot be shown here.
+Barre Mail
+It is locked. Open it with the icon by the clock.
+Quit it with the icon by the clock.
+It is locked. Open it from the Dock.
+Quit it with Cmd Q.
+Barre is still running
+Quit Barre?
+Quit
+A scheduled mail is only sent while Barre runs.
+{n} scheduled mails are only sent while Barre runs.
+Later
+Restart
+, {n} unread
+Mark all as read
+Empty trash
+Empty spam
+Rename folder
+Delete folder
+New folder
+Create
+Folder name
+Delete the folder {name}?
+Empty the trash?
+Empty the spam folder?
+{name}, {n} unread
+Update to {version}
+Search
+Today, 18:00
+Tomorrow, 8:00
+Saturday, 8:00
+Monday, 8:00
+Back to inbox
+Remind me
+{name} needs you to sign in again.
+{name} gets no mail. This version of Barre cannot sign in there with the browser.
+{name} is full. {reason}
+{name} is paused. Its server shows another certificate.
+Set up sign-in
+Sign in again
+Compare
+A message was not sent.
+New certificate for {name}
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.
+Until now
+Now
+Trust the new one
+{n} messages were not sent.
+Learn spelling
+Cut
+Paste
+This copy of Barre is updated by hand.
+Barre could not check for updates. Try again later.
+The update could not be downloaded.
+The installer did not start.
+There is no installer for invented mail.
+Your mail.
+Nobody else’s.
+Welcome to Barre
+Get started
+wrong
+right
+A mail that you sent has no answer.
+{n} new messages
+Unread mail
+Open Barre
+This is not a settings file of Barre.
+This file comes from a newer Barre. Update Barre first.
+The settings could not be written.
+The servers of this account belong to somebody else.
+The sign-in could not be saved on this computer.
+This account is already here.
+This computer has no random numbers.
+Connect an AI in the settings first.
+It is no longer in the message.
+Barre is still busy with other files. Try again in a moment.
+This mail is not on this computer. Open it and try again.
+Saved {}.
+Saved {}. This disk cannot mark it as a download, so your computer will not warn you.
+{} was not saved. {}
+No file was saved. {}
+A file was not saved. {}
+Saved {} of {}. {}
+Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.
+{} files
+The message is not on this computer.
+The file was not opened. {}
+Barre does not open programs.
+{} was not opened. {}
+App password
+The sign-in would end within the hour. Try again.
+The sign-in has expired.
+You signed in as {}. Try again and choose {} in the browser.
+Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.
+{} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.
+{} could not be told that you signed out. You can remove Barre in the settings of your account there.
+Moved
+Archived
+Deleted
+Moved to trash
+It is in the trash already. Delete it there.
+Folders can only be changed while the account is connected.
+This account has no archive folder.
+This account has no trash folder, so nothing was deleted.
+This account has no spam folder.
+A message cannot move to a folder of another account.
+This mail is already on its way.
+The certificate of the mail server has changed.
+Moved to spam
+The mail is on its way already.
+Add an account to keep drafts.
+Snoozed
+The draft was not saved. {}
+Not searched, because {}: {}.
+An attachment is not on this computer. Open the message it comes from and try again.
+The mail on this computer cannot be opened.
+Barre is locked.
+This message is not on this computer yet, and the mail server cannot be reached.
+This message is no longer on the server.
+Add an account first.
+This file could not be read.
+This file is too large for a mail.
+The mail was sent. This account has no folder for sent mail, so there is no copy.
+Barre can no longer read this mail on this computer.
+The images could not be loaded.
+This message has too many files to show them all here.
+This message cannot be printed.
+No connection to {}.
+This message is no longer on this computer.
+This invitation asks for no answer.
+This is your own address.
+This account has no spam folder, so the mail stays where it is.
+Sender blocked
+Only mail in an inbox can be snoozed.
+The system does not allow it, or the file is in use.
+The disk is full.
+This folder does not exist.
+The system could not mark it as a download.
+The disk did not take it.
+A mail to {} asks to take you off. You find it in Sent. It can take a few days.
+You are still subscribed. The mail could not be sent.
+This message names no way to unsubscribe from here.
+Barre is still leaving other lists. Try again in a moment.
+Unsubscribed from {}. It can take a few days.
+Unsubscribed. It can take a few days.
+You are still subscribed. {}
+Too many wrong passphrases.
+E-mail password
+Create e-mail password
+It needs its own e-mail password, not your Telekom password.
+Switch on IMAP in Zoho Mail first. Free accounts may not have it.
+Bridge password
+Get Proton Mail Bridge
+Start Proton Mail Bridge first. It shows the password to use here.
+Microsoft takes no passwords from mail apps, not even app passwords. Sign in with Microsoft instead.
+Password
+Create app password
+Switch on IMAP
+On Google's page, create an app password. Paste it here.
+On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste the new one here.
+On the account page, choose Create app password. Paste it here.
+On the account page, choose Generate app password. Paste it here.
+On Fastmail's page, choose New app password. Paste it here.
+Switch on IMAP on its website first.
+{} took this password for receiving, but not for sending.
+The mail server did not accept the user name or password. Some providers want an app password here.
+{} did not accept this password. {}
+Check it.
+It takes no passwords from mail apps. Sign in with Microsoft.
+It wants an app password, not the one for its website.
+Barre could not start the process that reads messages: {}.
+Barre could not start the process that reads messages.
+This message could not be read. It may be damaged.
+Reading this message took too long.
+This file is too large.
+The system keyring is not available. Unlock it or sign in again, then retry.
+The key for the mail database is missing from the system keyring. The database was left as it is.
+The key for the mail database in the system keyring is damaged or from a newer version of Barre. Nothing was changed.
+The system did not provide random numbers for a new key.
+The mail database cannot be read. It is damaged or belongs to another key. Delete all data, and Barre gets your mail from the server again.
+The mail database is from a newer version of Barre. Install that version again.
+Another Barre window is still opening the mail database. Try again.
+The mail database cannot be opened: {}
+The disk is full. Barre needs more room to store mail.
+A stored message is damaged.
+The mail database reported an error: {}
+This message is larger than 50 MB and cannot be shown.
+A mail on this computer cannot be read, so it was not uploaded to the mail server.
+The folder is gone.
+A stored message cannot be read.
+Barre stopped in the middle of this.
+The connection was lost at the last moment. Barre cannot tell whether this mail was sent.
+The update server did not answer.
+This version is no longer offered.
+The update is not signed by the makers of Barre, so it was not used.
+The update server sent something that Barre cannot read.
+The update could not be saved: {}
+This key does not work.
+Barre knows keys from Claude, OpenAI, Gemini and OpenRouter. This is none of them.
+The sign-in has ended. Connect the AI again in the settings.
+ChatGPT does not let this account be used in other apps.
+You may not use this model. Choose another one in the settings.
+There is no credit left on this account.
+Your AI limit is reached. Try again {}.
+Your ChatGPT limit is reached. Check Settings > Usage in ChatGPT.
+Too many requests. Try again later.
+The AI is busy. Try again in a minute.
+The text is too long for this AI.
+The AI could not answer. Try again later.
+The AI declined to answer.
+The AI cannot be reached.
+The AI gave an answer that Barre does not understand.
+Ollama is not running on this computer.
+There is no model yet. Get one in Ollama first.
+Install Claude Code and sign in there first.
+Sign in to Claude Code first.
+The mail server cannot be reached.
+The certificate of the mail server is not trusted.
+The mail server does not offer a secure connection.
+The mail server did not accept the user name or password.
+The mail server is busy and accepts no more connections right now.
+The sign-in has expired. Sign in again.
+This version of Barre cannot sign in to this service.
+The mail server sent something that Barre does not understand.
+This message is too large.
+The mail server did not answer in time.
+The mail server refused: {}
+The mailbox is full: {}
+A folder name cannot contain "{}".
+The sign-in was cancelled in the browser.
+Barre needs access to your mail. Sign in again and leave the box for mail ticked.
+Nobody finished the sign-in in the browser within 5 minutes.
+The sign-in service cannot be reached.
+The sign-in service did not accept the request.
+This build of Barre has no sign-in for this service.
+This computer does not let Barre wait for the browser.
+The mail server cannot take this mail now: {}
+The mail server refused this mail: {}
+The mail server refused the address {}: {}
+This mail has {}, but the mail server takes only {}.
+The connection was lost at the last moment. The mail may have been sent.
+Barre stopped before this mail was sent.
+The server cannot be reached.
+The server refused the request.
+The connection broke off.
+The answer is too large.
+The address is not allowed, because it is not encrypted or not on the internet.
+This message could not be written.
+This picture is too large to show.
+Barre cannot show this kind of picture.
+This picture is damaged.
+This message is too large to show.
+This message is damaged.
+This file is not in the message.
+The rest of this message is too long to show.
+This message is too long to draw.
+This message has nothing to draw.
+The parts of this message lie on top of each other.
+This document has a password.
+This document is damaged.
+Barre cannot show this kind of file.
+Sound could not be played.
+Windows could not open the print dialog.
+The printer did not take the message.
+Windows refused to start it: {}
+thanks

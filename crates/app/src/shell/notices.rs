@@ -3,6 +3,7 @@
 use async_channel::{Receiver, Sender};
 use barre_core::notify::Announcement;
 use barre_core::protocol::{Command, Flag, MessageId};
+use barre_i18n::{key, t};
 use barre_platform::notify::{Notice, Notifier};
 use gpui::{Context, Task, Window};
 
@@ -11,7 +12,7 @@ use super::pages::Page;
 
 const READ: &str = "read";
 const ARCHIVE: &str = "archive";
-const BUTTONS: [(&str, &str); 2] = [("Mark as read", READ), ("Archive", ARCHIVE)];
+const BUTTONS: [(&str, &str); 2] = [(key("Mark as read"), READ), (key("Archive"), ARCHIVE)];
 
 /// What was clicked in a notification.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -81,13 +82,13 @@ impl Notices {
     /// The window is gone, so only the system can say that Barre is not.
     pub fn still_running(&self, locked: bool) {
         let text = match (locked, cfg!(target_os = "macos")) {
-            (true, false) => "It is locked. Open it with the icon by the clock.",
-            (false, false) => "Quit it with the icon by the clock.",
-            (true, true) => "It is locked. Open it from the Dock.",
-            (false, true) => "Quit it with Cmd Q.",
+            (true, false) => t("It is locked. Open it with the icon by the clock."),
+            (false, false) => t("Quit it with the icon by the clock."),
+            (true, true) => t("It is locked. Open it from the Dock."),
+            (false, true) => t("Quit it with Cmd Q."),
         };
         let new = Announcement {
-            title: "Barre is still running".into(),
+            title: t("Barre is still running").into(),
             text: text.into(),
             detail: String::new(),
             open: None,

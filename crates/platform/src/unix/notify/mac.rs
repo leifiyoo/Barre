@@ -2,6 +2,7 @@
 //! and macOS asks for Barre. A Barre that does not run from its package, as with
 //! `cargo run`, cannot use it and goes through `osascript`.
 
+use barre_i18n::t;
 use std::collections::VecDeque;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -185,7 +186,7 @@ fn offer(center: &UNUserNotificationCenter, buttons: &[(&str, &str)]) {
         .map(|(says, value)| {
             UNNotificationAction::actionWithIdentifier_title_options(
                 &NSString::from_str(value),
-                &NSString::from_str(says),
+                &NSString::from_str(t(says)),
                 UNNotificationActionOptions::empty(),
             )
         })

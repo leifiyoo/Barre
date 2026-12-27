@@ -1,6 +1,7 @@
 //! Texts for frequent answers. `;` and the start of a name offers them below
 //! the text, `Enter` or `Tab` puts one in.
 
+use barre_i18n::t;
 use std::ops::Range;
 
 use barre_core::protocol::Snippet;
@@ -182,7 +183,7 @@ impl Composer {
             .id("snippets")
             .debug_selector(|| "snippet-list".into())
             .role(Role::List)
-            .aria_label("Snippets")
+            .aria_label(t("Snippets"))
             .w_full()
             .flex_none()
             .p_1()

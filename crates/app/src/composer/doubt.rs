@@ -1,5 +1,6 @@
 //! What to ask about before a mail goes out: a missing subject, a file that the
 //! text mentions and nobody attached, or many addresses that everyone sees.
+use barre_i18n::t;
 
 /// More addresses than this in To and Cc are asked about.
 const MANY: usize = 10;
@@ -28,15 +29,18 @@ pub(super) fn question(
     let forgotten = !has_files && mentions_file(text);
     match (subject.is_empty(), forgotten) {
         (false, false) if seen > MANY => Some((
-            "Send to more than 10 people?",
-            "They all see each other's addresses. Bcc hides them.",
+            t("Send to more than 10 people?"),
+            t("They all see each other's addresses. Bcc hides them."),
         )),
         (false, false) => None,
-        (true, false) => Some(("Send without a subject?", "")),
-        (false, true) => Some(("Send without an attachment?", "Your text mentions one.")),
+        (true, false) => Some((t("Send without a subject?"), "")),
+        (false, true) => Some((
+            t("Send without an attachment?"),
+            t("Your text mentions one."),
+        )),
         (true, true) => Some((
-            "Send without subject and attachment?",
-            "Your text mentions an attachment.",
+            t("Send without subject and attachment?"),
+            t("Your text mentions an attachment."),
         )),
     }
 }

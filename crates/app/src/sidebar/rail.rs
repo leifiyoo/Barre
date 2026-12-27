@@ -1,6 +1,7 @@
 //! The sidebar: what is used every day, one click away. A small window shows
 //! only its icons. All other folders open from the title of the list.
 
+use barre_i18n::{t, tf};
 use std::rc::Rc;
 
 use barre_core::protocol::{Role as Kind, View};
@@ -46,12 +47,12 @@ pub fn rail(
     let update = data.update.waiting();
     let inboxes = manage::Offers::all_inboxes(data);
     let places = [
-        (View::AllInboxes, "Inbox", IconName::Tray, unread),
-        (View::Flagged, "Pinned", IconName::Flag, 0),
-        (View::AllDrafts, "Drafts", IconName::Drafts, 0),
-        (View::AllSent, "Sent", IconName::Sent, 0),
-        (View::AllArchived, "Archive", IconName::Archive, 0),
-        (View::AllTrash, "Trash", IconName::Trash, 0),
+        (View::AllInboxes, t("Inbox"), IconName::Tray, unread),
+        (View::Flagged, t("Pinned"), IconName::Flag, 0),
+        (View::AllDrafts, t("Drafts"), IconName::Drafts, 0),
+        (View::AllSent, t("Sent"), IconName::Sent, 0),
+        (View::AllArchived, t("Archive"), IconName::Archive, 0),
+        (View::AllTrash, t("Trash"), IconName::Trash, 0),
     ];
     let now = place_of(data);
     let chosen = places.iter().position(|(goal, ..)| now == *goal);
@@ -59,7 +60,7 @@ pub fn rail(
         let active = now == goal;
         let count = unread_label(unread);
         let spoken = match &count {
-            Some(count) => format!("{name}, {count} unread"),
+            Some(count) => tf("{name}, {n} unread", &[("name", name), ("n", count)]),
             None => name.to_owned(),
         };
         let go = go.clone();
@@ -98,17 +99,29 @@ pub fn rail(
             .on_click(move |_, window, cx| go(goal.clone(), window, cx))
     });
     let update = update.map(|version| {
-        let name = format!("Update to {version}");
+        let name = tf("Update to {version}", &[("version", &version)]);
         place("show-update", IconName::Download, name, named, cx)
             .hover(|item| item.bg(look.hover))
             .when(!named, |item| item.child(dot(cx)))
             .on_click(runs(|| Box::new(keys::ShowUpdate)))
     });
     let tools = [
-        place("search-everything", IconName::Search, "Search", named, cx)
-            .on_click(runs(|| Box::new(keys::SearchAll))),
-        place("open-settings", IconName::Settings, "Settings", named, cx)
-            .on_click(runs(|| Box::new(keys::OpenSettings))),
+        place(
+            "search-everything",
+            IconName::Search,
+            t("Search"),
+            named,
+            cx,
+        )
+        .on_click(runs(|| Box::new(keys::SearchAll))),
+        place(
+            "open-settings",
+            IconName::Settings,
+            t("Settings"),
+            named,
+            cx,
+        )
+        .on_click(runs(|| Box::new(keys::OpenSettings))),
     ];
     let tools = tools.map(|tool| tool.hover(|item| item.bg(look.hover)));
     let pill = pill("rail-pill", chosen, window, cx);

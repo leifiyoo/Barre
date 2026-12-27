@@ -2,6 +2,7 @@
 //! changed. Only macOS says.
 
 use barre_core::protocol::Settings;
+use barre_i18n::t;
 use barre_platform::{autostart, notify};
 use gpui::{AnyElement, App, AppContext, Context, IntoElement};
 
@@ -47,11 +48,11 @@ impl SettingsPane {
 pub fn rows(blocked: Blocked, settings: &Settings, cx: &App) -> Vec<AnyElement> {
     let mut rows = Vec::new();
     if blocked.notifications {
-        let open = plain_button("allow-notifications", "Open System Settings")
+        let open = plain_button("allow-notifications", t("Open System Settings"))
             .on_click(|_, _, _| notify::open_settings());
         let row = page::row_with_note(
-            "Notifications are off",
-            "macOS does not let Barre show them.",
+            t("Notifications are off"),
+            t("macOS does not let Barre show them."),
             open,
             cx,
         );
@@ -59,18 +60,18 @@ pub fn rows(blocked: Blocked, settings: &Settings, cx: &App) -> Vec<AnyElement> 
     }
     if blocked.misplaced && settings.start_with_windows {
         let row = page::row_with_note(
-            "Barre does not start at sign-in",
-            "Move Barre to Applications and open it again.",
+            t("Barre does not start at sign-in"),
+            t("Move Barre to Applications and open it again."),
             gpui::div(),
             cx,
         );
         rows.push(row.into_any_element());
     } else if blocked.sign_in && settings.start_with_windows {
-        let open = plain_button("allow-sign-in", "Open System Settings")
+        let open = plain_button("allow-sign-in", t("Open System Settings"))
             .on_click(|_, _, _| autostart::open_settings());
         let row = page::row_with_note(
-            "Barre does not start at sign-in",
-            "macOS has it turned off.",
+            t("Barre does not start at sign-in"),
+            t("macOS has it turned off."),
             open,
             cx,
         );

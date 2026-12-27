@@ -1,5 +1,6 @@
 //! The menu at the icon, as `com.canonical.dbusmenu`: Open and Quit.
 
+use barre_i18n::{key, t};
 use std::collections::HashMap;
 
 use zbus::interface;
@@ -10,8 +11,8 @@ use super::{Chosen, TrayEvent};
 pub const PATH: &str = "/MenuBar";
 
 const ENTRIES: [(i32, &str, TrayEvent); 2] = [
-    (1, "Open Barre", TrayEvent::Open),
-    (2, "Quit", TrayEvent::Quit),
+    (1, key("Open Barre"), TrayEvent::Open),
+    (2, key("Quit"), TrayEvent::Quit),
 ];
 
 type Properties = HashMap<&'static str, Value<'static>>;
@@ -37,7 +38,7 @@ impl Menu {
 fn properties(id: i32) -> Properties {
     let mut all = Properties::new();
     match ENTRIES.iter().find(|entry| entry.0 == id) {
-        Some(entry) => all.insert("label", Value::from(entry.1)),
+        Some(entry) => all.insert("label", Value::from(t(entry.1))),
         None => all.insert("children-display", Value::from("submenu")),
     };
     all

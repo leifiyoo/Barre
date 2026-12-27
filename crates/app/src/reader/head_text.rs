@@ -1,6 +1,7 @@
 //! The text above a mail: it can be marked and copied, and the card under the
 //! pointer says every address in full.
 
+use barre_i18n::{t, tf};
 use std::rc::Rc;
 
 use barre_core::mime::{Address, Headers};
@@ -40,7 +41,10 @@ pub(super) fn details(headers: &Headers) -> Vec<(&'static str, String)> {
             })
             .collect();
         if all.len() > MOST_DETAILS {
-            lines.push(format!("{} more", all.len() - MOST_DETAILS));
+            lines.push(tf(
+                "{n} more",
+                &[("n", &(all.len() - MOST_DETAILS).to_string())],
+            ));
         }
         lines.join("\n")
     };
@@ -48,11 +52,11 @@ pub(super) fn details(headers: &Headers) -> Vec<(&'static str, String)> {
         .date
         .map(|date| long_date(date, &TimeZone::system()));
     let all = [
-        ("From", people(&headers.from)),
-        ("To", people(&headers.to)),
-        ("Cc", people(&headers.cc)),
-        ("Reply to", people(&headers.reply_to)),
-        ("Date", date.unwrap_or_default()),
+        (t("From"), people(&headers.from)),
+        (t("To"), people(&headers.to)),
+        (t("Cc"), people(&headers.cc)),
+        (t("Reply to"), people(&headers.reply_to)),
+        (t("Date"), date.unwrap_or_default()),
     ];
     all.into_iter()
         .filter(|(_, value)| !value.is_empty())

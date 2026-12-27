@@ -2,6 +2,7 @@
 
 use barre_core::protocol::Command;
 use barre_core::secrecy::SecretString;
+use barre_i18n::t;
 use gpui::{
     AppContext, Context, Entity, EventEmitter, InteractiveElement, IntoElement, ParentElement,
     Render, Role, StatefulInteractiveElement, Styled, Subscription, Window, div,
@@ -31,7 +32,7 @@ impl RemoveForm {
         let field = cx.new(|cx| {
             InputState::new(window, cx)
                 .masked(true)
-                .placeholder("Passphrase")
+                .placeholder(t("Passphrase"))
         });
         field.update(cx, |field, cx| field.focus(window, cx));
         // An answer from before belongs to another try.
@@ -98,10 +99,10 @@ impl Render for RemoveForm {
             .w_full()
             .gap_3()
             .text_size(look.text())
-            .child(field(&self.field, "Passphrase", cx))
+            .child(field(&self.field, t("Passphrase"), cx))
             .children(failed)
             .child(
-                wide_button("remove-passphrase", "Turn off")
+                wide_button("remove-passphrase", t("Turn off"))
                     .loading(self.trying)
                     .on_click(cx.listener(|this, _, window, cx| this.remove(window, cx))),
             )

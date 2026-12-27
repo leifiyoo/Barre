@@ -1,6 +1,7 @@
 //! What the list shows while it has no rows.
 
 use barre_core::protocol::{AccountState, View};
+use barre_i18n::t;
 use gpui::{
     AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Role,
     StatefulInteractiveElement, Styled, div,
@@ -24,22 +25,22 @@ impl ListPane {
             return self.placeholders(cx);
         }
         let (picture, words) = match &model.view {
-            _ if model.unread_only => (Scene::Done, "No unread mail"),
-            View::Search(_) => (Scene::Nothing, "Nothing found"),
-            View::AllInboxes => (Scene::Done, "Your inbox is empty"),
-            View::Flagged => (Scene::Flag, "Nothing pinned"),
-            View::AllDrafts => (Scene::Letter, "No drafts"),
-            View::AllSent => (Scene::Letter, "Nothing sent yet"),
-            View::AllArchived => (Scene::Done, "Nothing archived"),
-            View::AllTrash => (Scene::Done, "The trash is empty"),
-            View::Snoozed => (Scene::Done, "No reminders"),
-            _ => (Scene::Done, "No mail here"),
+            _ if model.unread_only => (Scene::Done, t("No unread mail")),
+            View::Search(_) => (Scene::Nothing, t("Nothing found")),
+            View::AllInboxes => (Scene::Done, t("Your inbox is empty")),
+            View::Flagged => (Scene::Flag, t("Nothing pinned")),
+            View::AllDrafts => (Scene::Letter, t("No drafts")),
+            View::AllSent => (Scene::Letter, t("Nothing sent yet")),
+            View::AllArchived => (Scene::Done, t("Nothing archived")),
+            View::AllTrash => (Scene::Done, t("The trash is empty")),
+            View::Snoozed => (Scene::Done, t("No reminders")),
+            _ => (Scene::Done, t("No mail here")),
         };
         let ways = matches!(model.view, View::Search(_)).then(|| {
             div()
                 .text_size(look.text_small())
                 .text_color(look.ink_secondary)
-                .child("You can also type from: subject: is:unread larger:10mb")
+                .child(t("You can also type from: subject: is:unread larger:10mb"))
         });
         let servers = match &model.view {
             View::Search(_) => self.servers(cx),
@@ -76,7 +77,7 @@ impl ListPane {
         let bars = v_flex()
             .id("loading")
             .role(Role::Group)
-            .aria_label("Loading mail")
+            .aria_label(t("Loading mail"))
             .size_full()
             .overflow_hidden()
             .children((0..12).map(|place| {

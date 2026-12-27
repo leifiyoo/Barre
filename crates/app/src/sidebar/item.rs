@@ -1,4 +1,5 @@
 use barre_core::protocol::{Role, View};
+use barre_i18n::tf;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, App, Div, ElementId, Entity, FontWeight, InteractiveElement, IntoElement,
@@ -48,7 +49,7 @@ impl Entry {
         let count = unread_label(self.unread);
         let mut spoken = self.name.clone();
         if let Some(count) = &count {
-            spoken.push_str(&format!(", {count} unread"));
+            spoken.push_str(&tf(", {n} unread", &[("n", count)]));
         }
         let id: ElementId = match &self.view {
             View::Folder(id) => ("folder", id.0 as u64).into(),

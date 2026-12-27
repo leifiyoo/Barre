@@ -8,6 +8,7 @@ mod manage_tests;
 mod rail;
 
 use barre_core::protocol::{Account, AccountId, AccountState, Role, View};
+use barre_i18n::t;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     App, Corners, Div, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement,
@@ -60,7 +61,7 @@ pub fn folders(
     let list = v_flex()
         .id("folders")
         .role(gpui::Role::List)
-        .aria_label("Folders")
+        .aria_label(t("Folders"))
         .w(look.size(WIDTH))
         .p_1p5()
         .gap_0p5()
@@ -69,7 +70,7 @@ pub fn folders(
     let data = model.read(cx);
     let draw = |entry: Entry| entry.draw(model, cx);
     let outbox = outbox(data).map(draw);
-    let snoozed = draw(Entry::new(View::Snoozed, "Reminders", IconName::Clock));
+    let snoozed = draw(Entry::new(View::Snoozed, t("Reminders"), IconName::Clock));
     let new_folder = |id: AccountId| new_folder(model, id, cx);
     let list = match data.accounts.as_slice() {
         // The name of the only account would say nothing.
@@ -81,7 +82,7 @@ pub fn folders(
             .child(new_folder(only.id)),
         accounts => list
             .child(draw(
-                Entry::new(View::AllInboxes, "All inboxes", IconName::Tray)
+                Entry::new(View::AllInboxes, t("All inboxes"), IconName::Tray)
                     .unread(data.unread())
                     .with_menu(Some(manage::Offers::all_inboxes(data))),
             ))
@@ -142,7 +143,7 @@ fn waiting<'a>(
 fn new_folder(model: &Entity<Model>, account: AccountId, cx: &App) -> gpui::AnyElement {
     let model = model.clone();
     let id = ("new-folder", account.0 as u64);
-    line(id, IconName::Plus, "New folder".into(), cx)
+    line(id, IconName::Plus, t("New folder").into(), cx)
         .debug_selector(move || format!("new-folder-{}", account.0))
         .role(gpui::Role::ListItem)
         .font_weight(FontWeight::MEDIUM)
@@ -155,7 +156,7 @@ fn outbox(data: &Model) -> Option<Entry> {
     let waits = !data.failures.is_empty() || !data.scheduled.is_empty();
     let wanted = waits || data.view == View::Outbox;
     let failed = u32::try_from(data.failures.len()).unwrap_or(u32::MAX);
-    wanted.then(|| Entry::new(View::Outbox, "Outbox", IconName::Clock).unread(failed))
+    wanted.then(|| Entry::new(View::Outbox, t("Outbox"), IconName::Clock).unread(failed))
 }
 
 fn of_account(data: &Model, account: &Account) -> impl Iterator<Item = Entry> {

@@ -1,5 +1,6 @@
 //! Which passphrases are too easy to guess. The key of the database hangs on it, and
 //! whoever copies the files can try as long as they like.
+use barre_i18n::{t, tf};
 
 /// Shorter ones fall to guessing, even with Argon2.
 const SHORTEST: usize = 12;
@@ -38,12 +39,13 @@ pub fn weakness(passphrase: &str) -> Option<String> {
     let signs: Vec<char> = passphrase.chars().flat_map(char::to_lowercase).collect();
     let length = passphrase.chars().count();
     if length < SHORTEST {
-        return Some(format!(
-            "Use at least {SHORTEST} characters. A few words work well."
+        return Some(tf(
+            "Use at least {n} characters. A few words work well.",
+            &[("n", &SHORTEST.to_string())],
         ));
     }
     if length < SHORTEST_WITHOUT_LETTERS && !signs.iter().any(|sign| sign.is_alphabetic()) {
-        return Some("Use letters, not only digits and signs.".into());
+        return Some(t("Use letters, not only digits and signs.").into());
     }
     let mut different = signs.clone();
     different.sort_unstable();
@@ -54,7 +56,7 @@ pub fn weakness(passphrase: &str) -> Option<String> {
         || repeats(&signs)
         || walks_along(&signs)
         || COMMON.contains(&word);
-    easy.then(|| "This is too easy to guess. Try a few words.".into())
+    easy.then(|| t("This is too easy to guess. Try a few words.").into())
 }
 
 /// One part again and again, such as `secretsecret`.

@@ -1,6 +1,7 @@
 //! A designed mail the way its sender made it. The worker drew it, so all that is
 //! left here is a picture with links on it.
 
+use barre_i18n::t;
 use std::rc::Rc;
 
 use barre_core::mime::{PageLink, Place};
@@ -85,7 +86,7 @@ impl ReaderPane {
         let page = div()
             .id("page")
             .role(Role::Label)
-            .aria_label("Message")
+            .aria_label(t("Message"))
             .aria_value(text)
             .debug_selector(|| "page".into())
             .relative()

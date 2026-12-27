@@ -20,6 +20,7 @@ mod tests;
 mod update;
 
 use barre_core::protocol::{AccountId, Command};
+use barre_i18n::{key, t};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AppContext, Context, Corners, Entity, EventEmitter, FontWeight, InteractiveElement,
@@ -60,13 +61,13 @@ pub enum Section {
 
 impl Section {
     pub const ALL: [(Self, &str, IconName); 7] = [
-        (Self::Accounts, "Accounts", IconName::User),
-        (Self::General, "General", IconName::Palette),
-        (Self::Mail, "Mail", IconName::Mail),
-        (Self::Newsletters, "Newsletters", IconName::Tray),
-        (Self::Ai, "AI", IconName::Drafts),
-        (Self::Privacy, "Privacy", IconName::Shield),
-        (Self::About, "About", IconName::Info),
+        (Self::Accounts, key("Accounts"), IconName::User),
+        (Self::General, key("General"), IconName::Palette),
+        (Self::Mail, key("Mail"), IconName::Mail),
+        (Self::Newsletters, key("Newsletters"), IconName::Tray),
+        (Self::Ai, key("AI"), IconName::Drafts),
+        (Self::Privacy, key("Privacy"), IconName::Shield),
+        (Self::About, key("About"), IconName::Info),
     ];
 }
 
@@ -129,6 +130,10 @@ impl SettingsPane {
         pane
     }
 
+    pub fn section(&self) -> Section {
+        self.section
+    }
+
     pub fn show(&mut self, section: Section, cx: &mut Context<Self>) {
         self.section = section;
         self.account = None;
@@ -174,14 +179,20 @@ impl SettingsPane {
         });
         let pill = pill("sections-pill", chosen, window, cx);
         // The way out stands where the eye starts and says where it leads.
-        let back = place("close-settings", IconName::Back, "Back to mail", named, cx)
-            .h(look.size(40.0))
-            .text_color(look.ink)
-            .font_weight(FontWeight::MEDIUM)
-            .bg(look.fill())
-            .hover(|back| back.bg(look.ink.opacity(0.09)))
-            .active(|back| back.bg(look.ink.opacity(0.12)))
-            .on_click(cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::Close)));
+        let back = place(
+            "close-settings",
+            IconName::Back,
+            t("Back to mail"),
+            named,
+            cx,
+        )
+        .h(look.size(40.0))
+        .text_color(look.ink)
+        .font_weight(FontWeight::MEDIUM)
+        .bg(look.fill())
+        .hover(|back| back.bg(look.ink.opacity(0.09)))
+        .active(|back| back.bg(look.ink.opacity(0.12)))
+        .on_click(cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::Close)));
         v_flex()
             .h_full()
             .flex_none()
@@ -203,7 +214,7 @@ impl SettingsPane {
                 v_flex()
                     .id("sections")
                     .role(Role::TabList)
-                    .aria_label("Sections")
+                    .aria_label(t("Sections"))
                     .relative()
                     .gap(px(SPACE))
                     .child(pill)
@@ -234,7 +245,7 @@ impl Render for SettingsPane {
             .map_or("", |(_, name, _)| *name);
         let title = account.map_or_else(|| name.to_owned(), |account| account.address.clone());
         let back = self.account.is_some().then(|| {
-            icon_button("back", IconName::Back, "All accounts")
+            icon_button("back", IconName::Back, t("All accounts"))
                 .small()
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.back(cx);

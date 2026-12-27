@@ -1,5 +1,6 @@
 //! The icon next to the clock.
 
+use barre_i18n::t;
 use std::cell::RefCell;
 use std::sync::mpsc;
 use std::thread::{self, JoinHandle};
@@ -213,11 +214,13 @@ fn remove(window: HWND) {
 fn ask(window: HWND, at: POINT) -> Option<TrayEvent> {
     // SAFETY: the menu is destroyed below.
     let menu = unsafe { CreatePopupMenu() }.ok()?;
-    let open = HSTRING::from("Open Barre");
+    let open = HSTRING::from(t("Open Barre"));
     // SAFETY: the menu is ours and the text lives until the call is over.
     let _ = unsafe { AppendMenuW(menu, MF_STRING, OPEN, &open) };
     // SAFETY: as above.
-    let _ = unsafe { AppendMenuW(menu, MF_STRING, QUIT, w!("Quit")) };
+    let quit = HSTRING::from(t("Quit"));
+    // SAFETY: as above.
+    let _ = unsafe { AppendMenuW(menu, MF_STRING, QUIT, &quit) };
     // SAFETY: the menu is ours.
     let _ = unsafe { SetMenuDefaultItem(menu, OPEN as u32, 0) };
     // Without it, the menu stays when the user clicks elsewhere.

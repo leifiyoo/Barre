@@ -2,6 +2,7 @@
 
 use barre_core::mime::{Attachment, safe_file_name};
 use barre_core::protocol::{Command, MessageId};
+use barre_i18n::{t, tf, tn};
 use gpui::{Context, PathPromptOptions, Window};
 use gpui_component::WindowExt;
 use gpui_component::button::ButtonVariant;
@@ -27,10 +28,10 @@ impl ReaderPane {
         if programs.is_empty() {
             return self.choose_folder(id, parts, cx);
         }
-        let question = format!("Save all {} files?", parts.len());
-        let warning = format!(
-            "Opening {} can run a program. Save only if you expected it.",
-            programs.join(", ")
+        let question = tn(parts.len(), "Save {n} file?", "Save all {n} files?");
+        let warning = tf(
+            "Opening {names} can run a program. Save only if you expected it.",
+            &[("names", &programs.join(", "))],
         );
         let this = cx.entity().downgrade();
         window.open_alert_dialog(cx, move |dialog, _, _| {
@@ -39,7 +40,7 @@ impl ReaderPane {
                 .confirm()
                 .title(question.clone())
                 .description(warning.clone())
-                .ok_text("Save")
+                .ok_text(t("Save"))
                 .ok_variant(ButtonVariant::Danger)
                 .on_ok(move |_, _, cx| {
                     // Fails only when the window is gone.
@@ -56,7 +57,7 @@ impl ReaderPane {
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some("Save here".into()),
+            prompt: Some(t("Save here").into()),
         });
         self.saving = Some(cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(chosen))) = choice.await else {

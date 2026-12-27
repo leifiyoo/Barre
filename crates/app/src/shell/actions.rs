@@ -1,4 +1,5 @@
 use barre_core::protocol::{Command, Flag, MessageId, Row};
+use barre_i18n::{t, tn};
 use gpui::{App, Context, Entity, Window};
 use gpui_component::WindowExt;
 use gpui_component::button::ButtonVariant;
@@ -238,16 +239,24 @@ pub(crate) fn ask_delete(
 ) {
     let count = ids.len();
     let title = match (gone, count) {
-        (true, 1) => "Delete this mail for good?".to_owned(),
-        (true, _) => format!("Delete {count} mails for good?"),
-        (false, _) => format!("Move {count} mails to the trash?"),
+        (true, 1) => t("Delete this mail for good?").to_owned(),
+        (true, _) => tn(
+            count,
+            "Delete {n} mail for good?",
+            "Delete {n} mails for good?",
+        ),
+        (false, _) => tn(
+            count,
+            "Move {n} mail to the trash?",
+            "Move {n} mails to the trash?",
+        ),
     };
     let (words, ok) = match gone {
         true => (
-            "Also deleted at your mail provider. There is no undo.",
-            "Delete",
+            t("Also deleted at your mail provider. There is no undo."),
+            t("Delete"),
         ),
-        false => ("You can take them back from there.", "Move to trash"),
+        false => (t("You can take them back from there."), t("Move to trash")),
     };
     let model = model.clone();
     window.open_alert_dialog(cx, move |dialog, _, _| {

@@ -48,6 +48,7 @@ mod turn;
 mod turn_tests;
 mod zoom;
 
+use barre_i18n::t;
 use std::time::Duration;
 
 use barre_core::protocol::{Flag, MessageId, PageSize};
@@ -259,11 +260,11 @@ impl ReaderPane {
             reason.is_none() && self.slow && model.open.is_some() && !self.turn.to(model.open);
         let look = *cx.look();
         let text = match waits {
-            true => "Loading this message…".to_owned(),
+            true => t("Loading this message…").to_owned(),
             false => reason.clone()?,
         };
         let again = reason.is_some().then(|| {
-            primary_button("open-again", "Try again").on_click(cx.listener(|this, _, _, cx| {
+            primary_button("open-again", t("Try again")).on_click(cx.listener(|this, _, _, cx| {
                 this.model.update(cx, |model, cx| {
                     model.open_again();
                     cx.notify();

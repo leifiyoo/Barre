@@ -3,6 +3,7 @@
 
 use barre_core::protocol::{Ai, AiLogin, AiProvider, Command};
 use barre_core::secrecy::SecretString;
+use barre_i18n::{key, t};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
@@ -18,7 +19,7 @@ use crate::theme::ActiveLook;
 use crate::ui::{field, plain_button, quiet_button};
 
 const USAGE: &str = "https://chatgpt.com/settings/usage";
-const SOME_KEY: &str = "API key from Claude, OpenAI or Gemini";
+const SOME_KEY: &str = key("API key from Claude, OpenAI or Gemini");
 
 pub struct AiPane {
     model: Entity<Model>,
@@ -32,7 +33,7 @@ impl AiPane {
         let key = cx.new(|cx| {
             InputState::new(window, cx)
                 .masked(true)
-                .placeholder(SOME_KEY)
+                .placeholder(t(SOME_KEY))
         });
         Self {
             _model: cx.observe_in(&model, window, |this, model, window, cx| {
@@ -107,7 +108,7 @@ impl AiPane {
         let waits = self.waits(way, cx);
         let model = self.model.clone();
         let cancel = (waits && way.is_in_browser()).then(|| {
-            quiet_button("ai-cancel", "Cancel")
+            quiet_button("ai-cancel", t("Cancel"))
                 .debug_selector(|| "ai-cancel".into())
                 .on_click(move |_, _, cx| {
                     model.update(cx, |model, cx| {
@@ -139,12 +140,12 @@ impl AiPane {
                 div()
                     .flex_1()
                     .min_w_0()
-                    .child(field(&self.key, SOME_KEY, cx)),
+                    .child(field(&self.key, t(SOME_KEY), cx)),
             )
             .child(
-                plain_button("ai-key", "Connect")
+                plain_button("ai-key", t("Connect"))
                     .debug_selector(|| "ai-key".into())
-                    .accessibility_label("Connect with this key")
+                    .accessibility_label(t("Connect with this key"))
                     .disabled(empty)
                     .loading(self.waits(AiWay::Key, cx))
                     .on_click(cx.listener(|this, _, _, cx| this.connect_key(cx))),
@@ -163,8 +164,8 @@ impl AiPane {
                 [
                     "ai-chatgpt",
                     "ChatGPT",
-                    "Your subscription",
-                    "Continue with ChatGPT",
+                    t("Your subscription"),
+                    t("Continue with ChatGPT"),
                 ],
                 AiLogin::ChatGpt,
                 cx,
@@ -174,21 +175,21 @@ impl AiPane {
                 [
                     "ai-claude",
                     "Claude",
-                    "Your subscription, through Claude Code",
-                    "Connect",
+                    t("Your subscription, through Claude Code"),
+                    t("Connect"),
                 ],
                 AiLogin::ClaudeCode,
                 cx,
             ),
             self.way(
                 AiWay::OpenRouter,
-                ["ai-openrouter", "OpenRouter", "", "Connect"],
+                ["ai-openrouter", "OpenRouter", "", t("Connect")],
                 AiLogin::OpenRouter,
                 cx,
             ),
             self.way(
                 AiWay::Ollama,
-                ["ai-ollama", "Ollama", "On this computer", "Connect"],
+                ["ai-ollama", "Ollama", t("On this computer"), t("Connect")],
                 AiLogin::Ollama,
                 cx,
             ),
@@ -203,7 +204,7 @@ impl AiPane {
 
     fn on(&self, ai: Ai, cx: &App) -> AnyElement {
         let model = self.model.clone();
-        let off = plain_button("ai-off", "Disconnect")
+        let off = plain_button("ai-off", t("Disconnect"))
             .debug_selector(|| "ai-off".into())
             .on_click(move |_, _, cx| model.read(cx).send(Command::DisconnectAi));
         let account = ai.account.unwrap_or_default();
@@ -218,14 +219,14 @@ impl AiPane {
                     model.read(cx).send(Command::SetAiModel(one.id.clone()));
                 }
             };
-            let picker = picker("Model", names, chosen.unwrap_or(0), set);
-            rows.push(row("Model", picker, cx));
+            let picker = picker(t("Model"), names, chosen.unwrap_or(0), set);
+            rows.push(row(t("Model"), picker, cx));
         }
         // OpenAI asks for a way there.
         if ai.provider == AiProvider::ChatGpt {
-            let open = plain_button("ai-usage", "Manage usage");
+            let open = plain_button("ai-usage", t("Manage usage"));
             rows.push(row(
-                "Usage",
+                t("Usage"),
                 open.on_click(|_, _, cx| cx.open_url(USAGE)),
                 cx,
             ));

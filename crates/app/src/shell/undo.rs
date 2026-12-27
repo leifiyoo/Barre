@@ -1,3 +1,4 @@
+use barre_i18n::t;
 use gpui::{
     Context, InteractiveElement, IntoElement, ParentElement, Role, StatefulInteractiveElement,
     Styled, Window, div, px,
@@ -66,7 +67,7 @@ impl Shell {
                             // Our buttons are tints of ink, which this pill already is.
                             by_keyboard(div().id("undo"), &look)
                                 .role(Role::Button)
-                                .aria_label("Undo")
+                                .aria_label(t("Undo"))
                                 .h(look.size(32.0))
                                 .px_3p5()
                                 .flex()
@@ -78,7 +79,7 @@ impl Shell {
                                 .on_click(|_, window, cx| {
                                     window.dispatch_action(Box::new(keys::Undo), cx);
                                 })
-                                .child("Undo"),
+                                .child(t("Undo")),
                         ),
                     part,
                 )),

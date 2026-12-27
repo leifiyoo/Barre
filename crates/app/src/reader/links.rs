@@ -1,5 +1,6 @@
 use barre_core::mime::{Link, LinkWarning, is_bidi_control, mailto};
 use barre_core::protocol::ConfirmLinks;
+use barre_i18n::{t, tf};
 use gpui::{App, ParentElement, Styled, Window, div};
 use gpui_component::{WindowExt, v_flex};
 
@@ -49,9 +50,9 @@ pub fn judge(link: &Link, setting: ConfirmLinks) -> Verdict {
         return Verdict::Refuse;
     }
     let reason = link.warning.map(|warning| match warning {
-        LinkWarning::TextNamesOtherHost => "The text of the link names another site.",
-        LinkWarning::LookAlike => "The address imitates another one with similar letters.",
-        LinkWarning::IpAddress => "The link leads to a number instead of a name.",
+        LinkWarning::TextNamesOtherHost => t("The text of the link names another site."),
+        LinkWarning::LookAlike => t("The address imitates another one with similar letters."),
+        LinkWarning::IpAddress => t("The link leads to a number instead of a name."),
     });
     match setting {
         ConfirmLinks::Always => Verdict::Ask(reason),
@@ -72,8 +73,8 @@ pub fn click(link: &Link, setting: ConfirmLinks, window: &mut Window, cx: &mut A
         Verdict::Refuse => window
             .open_alert_dialog(cx, |dialog, _, _| {
                 dialog
-                    .title("Barre does not open this link")
-                    .description("It does not lead to a web page.")
+                    .title(t("Barre does not open this link"))
+                    .description(t("It does not lead to a web page."))
             })
             .discard(),
     }
@@ -88,7 +89,7 @@ fn ask(link: &Link, reason: Option<&'static str>, window: &mut Window, cx: &mut 
             let url = link.url.clone();
             dialog
                 .confirm()
-                .title(format!("Open {host}?"))
+                .title(tf("Open {host}?", &[("host", host)]))
                 .description(
                     v_flex()
                         .gap_2()
@@ -100,7 +101,7 @@ fn ask(link: &Link, reason: Option<&'static str>, window: &mut Window, cx: &mut 
                                 .child(shorten(&link.url)),
                         ),
                 )
-                .ok_text("Open")
+                .ok_text(t("Open"))
                 .on_ok(move |_, _, cx| {
                     open_link(&url, cx);
                     true

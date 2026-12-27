@@ -1,6 +1,7 @@
 //! Asks about a server that the system does not trust, such as one at home.
 
 use barre_core::protocol::PinnedCertificate;
+use barre_i18n::{t, tf};
 use gpui::{App, ParentElement, Styled, Window, div};
 use gpui_component::button::ButtonVariant;
 use gpui_component::{WindowExt, v_flex};
@@ -18,15 +19,14 @@ pub fn ask(
 ) {
     window.open_alert_dialog(cx, move |dialog, _, cx| {
         let look = cx.look();
-        let text = format!(
-            "Nobody vouches for {}. That is normal for a server of your own. Trust it only if \
-             its certificate has this fingerprint.",
-            one_line(&pin.host)
+        let text = tf(
+            "Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.",
+            &[("host", &one_line(&pin.host))],
         );
         let (pin, accept) = (pin.clone(), accept.clone());
         dialog
             .confirm()
-            .title("Trust this server?")
+            .title(t("Trust this server?"))
             .description(
                 v_flex().gap_3().text_size(look.text()).child(text).child(
                     div()
@@ -35,7 +35,7 @@ pub fn ask(
                         .child(fingerprint(&pin.sha256)),
                 ),
             )
-            .ok_text("Trust it")
+            .ok_text(t("Trust it"))
             .ok_variant(ButtonVariant::Danger)
             .on_ok(move |_, _, cx| {
                 accept(pin.clone(), cx);

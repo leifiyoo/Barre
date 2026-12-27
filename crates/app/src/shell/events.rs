@@ -1,3 +1,4 @@
+use barre_i18n::t;
 use std::sync::Arc;
 
 use barre_core::mime::{Bitmap, Page as Drawn, PageLink, Place};
@@ -172,7 +173,7 @@ impl Shell {
                 } => {
                     let sheet = match (sheet, ready) {
                         (Ok(sheet), Some(Ready::Picture(picture))) => Ok((picture, sheet.pages)),
-                        (Ok(_), _) => Err("This document cannot be shown here.".into()),
+                        (Ok(_), _) => Err(t("This document cannot be shown here.").into()),
                         (Err(reason), _) => Err(reason),
                     };
                     model.add_sheet(id, part, number, sheet);
@@ -199,7 +200,7 @@ impl Shell {
             self.notices.ask();
         }
         if settings_changed {
-            self.follow_settings(cx);
+            self.follow_settings(window, cx);
             self.restyle(window, cx);
         }
         if locks {

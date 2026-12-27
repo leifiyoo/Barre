@@ -8,6 +8,7 @@ mod strength;
 #[cfg(test)]
 mod tests;
 
+use barre_i18n::t;
 use std::time::Duration;
 
 use barre_core::protocol::Command;
@@ -44,7 +45,7 @@ impl LockScreen {
         let field = cx.new(|cx| {
             InputState::new(window, cx)
                 .masked(true)
-                .placeholder("Passphrase")
+                .placeholder(t("Passphrase"))
         });
         field.update(cx, |field, cx| field.focus(window, cx));
         Self {
@@ -152,7 +153,7 @@ impl Render for LockScreen {
                 .text_color(look.negative)
                 .child(failure(&failed.reason, failed.wait))
         });
-        let forgot = quiet_button("forgot-passphrase", "Forgot passphrase")
+        let forgot = quiet_button("forgot-passphrase", t("Forgot passphrase"))
             .text_color(look.ink_secondary)
             .on_click(cx.listener(|this, _, window, cx| {
                 let text = "Without the passphrase, Barre cannot open what it saved on this \
@@ -175,11 +176,11 @@ impl Render for LockScreen {
                             .size(look.size(32.0))
                             .text_color(look.ink),
                     )
-                    .child(title("Barre is locked", look.text_title()).pt_2().pb_4())
-                    .child(field(&self.field, "Passphrase", cx))
+                    .child(title(t("Barre is locked"), look.text_title()).pt_2().pb_4())
+                    .child(field(&self.field, t("Passphrase"), cx))
                     .children(failed)
                     .child(
-                        wide_button("unlock", "Unlock")
+                        wide_button("unlock", t("Unlock"))
                             .loading(self.trying)
                             .disabled(waits)
                             .on_click(cx.listener(|this, _, window, cx| this.unlock(window, cx))),

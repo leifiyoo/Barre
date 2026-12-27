@@ -1,6 +1,7 @@
 //! What a right click on a message in the list offers.
 
 use barre_core::protocol::{Flag, MessageId, Row};
+use barre_i18n::t;
 use gpui::{App, Context, Entity, Window};
 use gpui_component::menu::PopupMenu;
 
@@ -65,22 +66,22 @@ pub(super) fn row_menu(
             })
         };
         let read = match unread {
-            true => "Mark as read",
-            false => "Mark as unread",
+            true => t("Mark as read"),
+            false => t("Mark as unread"),
         };
         let flag = match flagged {
-            true => "Unpin",
-            false => "Pin",
+            true => t("Unpin"),
+            false => t("Pin"),
         };
         let spam = match model.read(cx).in_spam() {
-            true => menu_item("Not spam", Some(IconName::Tray)),
-            false => menu_item("Spam", Some(IconName::Spam)),
+            true => menu_item(t("Not spam"), Some(IconName::Tray)),
+            false => menu_item(t("Spam"), Some(IconName::Spam)),
         };
         let mute = {
             let model = model.clone();
             let name = match muted {
-                true => "Unmute conversation",
-                false => "Mute conversation",
+                true => t("Unmute conversation"),
+                false => t("Mute conversation"),
             };
             let icon = if muted {
                 IconName::Bell
@@ -95,11 +96,13 @@ pub(super) fn row_menu(
             })
         };
         let menu = menu
-            .item(answer("Reply", IconName::Reply, || Box::new(keys::Reply)))
-            .item(answer("Reply all", IconName::ReplyAll, || {
+            .item(answer(t("Reply"), IconName::Reply, || {
+                Box::new(keys::Reply)
+            }))
+            .item(answer(t("Reply all"), IconName::ReplyAll, || {
                 Box::new(keys::ReplyAll)
             }))
-            .item(answer("Forward", IconName::Forward, || {
+            .item(answer(t("Forward"), IconName::Forward, || {
                 Box::new(keys::Forward)
             }))
             .separator()
@@ -107,9 +110,9 @@ pub(super) fn row_menu(
             .item(set(flag, IconName::Flag, Flag::Flagged, !flagged))
             .item(mute)
             .separator()
-            .item(menu_item("Archive", Some(IconName::Archive)).action(Box::new(keys::Archive)))
+            .item(menu_item(t("Archive"), Some(IconName::Archive)).action(Box::new(keys::Archive)))
             .item(spam.action(Box::new(keys::Spam)))
-            .item(menu_item("Delete", Some(IconName::Trash)).action(Box::new(keys::Delete)));
+            .item(menu_item(t("Delete"), Some(IconName::Trash)).action(Box::new(keys::Delete)));
         let menu = moving::menu_items(menu, &model, window, cx);
         snooze::menu_items(menu, &model, window, cx)
     }

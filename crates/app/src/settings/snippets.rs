@@ -1,5 +1,6 @@
 //! The snippets: a list, and one form for a new or a chosen one.
 
+use barre_i18n::{t, tf};
 use std::time::Instant;
 
 use barre_core::protocol::Snippet;
@@ -21,16 +22,19 @@ use crate::ui::{field, icon_button, plain_button, quiet_button};
 /// What is wrong with a name, as a sentence. `old` is the one being edited.
 fn check(name: &str, text: &str, all: &[Snippet], old: Option<&str>) -> Result<(), String> {
     if name.is_empty() {
-        Err("Give the snippet a name.".into())
+        Err(t("Give the snippet a name.").into())
     } else if name.chars().any(char::is_whitespace) {
-        Err("Use one word as the name.".into())
+        Err(t("Use one word as the name.").into())
     } else if text.trim().is_empty() {
-        Err("Write the text of the snippet.".into())
+        Err(t("Write the text of the snippet.").into())
     } else if all
         .iter()
         .any(|one| Some(one.name.as_str()) != old && one.name.to_lowercase() == name.to_lowercase())
     {
-        Err(format!("There is already a snippet named {name}."))
+        Err(tf(
+            "There is already a snippet named {name}.",
+            &[("name", name)],
+        ))
     } else {
         Ok(())
     }
@@ -57,7 +61,8 @@ impl SnippetsPane {
     pub fn new(model: Entity<Model>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let name = cx.new(|cx| InputState::new(window, cx).placeholder("thanks"));
         let text = cx.new(|cx| {
-            let mut text = TextareaState::new(window, cx).placeholder("Thank you for your mail.");
+            let mut text =
+                TextareaState::new(window, cx).placeholder(t("Thank you for your mail."));
             text.set_auto_grow(3, 10, cx);
             text
         });
@@ -140,13 +145,13 @@ impl SnippetsPane {
                         .text_color(look.ink_secondary)
                         .child(first),
                 );
-            let edit = plain_button(("edit-snippet", at), "Edit")
+            let edit = plain_button(("edit-snippet", at), t("Edit"))
                 .debug_selector(move || format!("edit-snippet-{at}"))
-                .accessibility_label(format!("Edit {}", snippet.name))
+                .accessibility_label(tf("Edit {name}", &[("name", &snippet.name)]))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.fill(Some(snippet.clone()), window, cx);
                 }));
-            let remove = icon_button(("remove-snippet", at), IconName::Close, "Remove")
+            let remove = icon_button(("remove-snippet", at), IconName::Close, t("Remove"))
                 .small()
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.remove(&name, window, cx);
@@ -180,13 +185,13 @@ impl Render for SnippetsPane {
                 .text_color(look.negative)
                 .child(error)
         });
-        let cancel = quiet_button("cancel-snippet", "Cancel")
+        let cancel = quiet_button("cancel-snippet", t("Cancel"))
             .on_click(cx.listener(|this, _, window, cx| this.fill(None, window, cx)));
         let save = plain_button(
             "save-snippet",
             match self.editing {
-                Some(_) => "Save",
-                None => "Add",
+                Some(_) => t("Save"),
+                None => t("Add"),
             },
         )
         .debug_selector(|| "save-snippet".into())
@@ -195,14 +200,14 @@ impl Render for SnippetsPane {
             .w_full()
             .py_3()
             .gap_3()
-            .child(quiet("While writing, type", cx))
+            .child(quiet(t("While writing, type"), cx))
             .child(
                 h_flex()
                     .gap_2()
                     .child(div().text_size(look.text_body()).child(";"))
-                    .child(div().flex_1().child(field(&self.name, "Name", cx))),
+                    .child(div().flex_1().child(field(&self.name, t("Name"), cx))),
             )
-            .child(quiet("and it turns into", cx))
+            .child(quiet(t("and it turns into"), cx))
             .child(
                 div()
                     .rounded(px(8.0))
@@ -213,7 +218,7 @@ impl Render for SnippetsPane {
                         Textarea::new(&self.text)
                             .context_menu(area_menu(&self.text))
                             .appearance(false)
-                            .aria_label("Text"),
+                            .aria_label(t("Text")),
                     ),
             )
             .children(error)
@@ -230,7 +235,7 @@ impl Render for SnippetsPane {
             }
             false => h_flex()
                 .child(
-                    plain_button("new-snippet", "New snippet")
+                    plain_button("new-snippet", t("New snippet"))
                         .debug_selector(|| "new-snippet".into())
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.fill(None, window, cx);

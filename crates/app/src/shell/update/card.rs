@@ -1,5 +1,6 @@
 //! The small card that says a new version is here.
 
+use barre_i18n::{t, tf};
 use gpui::{
     Context, InteractiveElement, IntoElement, ParentElement, Role, StatefulInteractiveElement,
     Styled, Window, div, px,
@@ -33,18 +34,21 @@ impl Shell {
         let hidden = self.lock.is_some() || self.curtain.is_some();
         let wanted = name.filter(|name| !hidden && self.updates.later.as_ref() != Some(name));
         let (name, part) = motion::staying("update-card-here", wanted, window, cx)?;
-        let is = if page.is_some() { "out" } else { "ready" };
-        let words = format!("Barre {name} is {is}");
-        let later = quiet_button("update-later", "Later")
+        let words = if page.is_some() {
+            tf("Barre {version} is out", &[("version", &name)])
+        } else {
+            tf("Barre {version} is ready", &[("version", &name)])
+        };
+        let later = quiet_button("update-later", t("Later"))
             .disabled(busy)
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.updates.later = Some(name.clone());
                 cx.notify();
             }));
         let main = match page {
-            Some(page) => primary_button("update-download", "Download")
+            Some(page) => primary_button("update-download", t("Download"))
                 .on_click(move |_, _, cx| cx.open_url(&page)),
-            None => primary_button("update-restart", "Restart")
+            None => primary_button("update-restart", t("Restart"))
                 .loading(busy)
                 .disabled(busy)
                 .on_click(|_, window, cx| {

@@ -1,4 +1,5 @@
 use barre_core::protocol::{Command, Ticket};
+use barre_i18n::{t, tf, translate};
 use gpui::{AppContext, Context, Entity, Subscription, Window};
 
 use super::Shell;
@@ -86,7 +87,10 @@ impl Shell {
                 start.mail.writing = Some(ticket);
                 model.send(Command::SaveDraft(start.mail.clone()));
                 model.unsaved.wait(1, start);
-                model.error = Some(format!("{reason} The mail is in the drafts."));
+                model.error = Some(tf(
+                    "{reason} The mail is in the drafts.",
+                    &[("reason", &translate(reason))],
+                ));
             });
             self.start_error_timer(cx);
         }
@@ -116,7 +120,7 @@ impl Shell {
             model.scheduled.remove(&id);
             let edit = model.editing.take() == Some(id) && model.open == Some(id);
             if !edit {
-                model.news = Some("Not scheduled any more. The mail is in the drafts.".into());
+                model.news = Some(t("Not scheduled any more. The mail is in the drafts.").into());
                 model.error = None;
             }
             cx.notify();

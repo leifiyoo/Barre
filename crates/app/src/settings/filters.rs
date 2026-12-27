@@ -1,5 +1,6 @@
 //! What happens to new mail on its own.
 
+use barre_i18n::{key, t};
 use std::time::Instant;
 
 use barre_core::protocol::{Destination, Filter, Role};
@@ -17,14 +18,14 @@ use crate::motion;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{field, icon_button, plain_button, quiet_button, switch};
 
-const FROM: &str = "Sender";
-const TO: &str = "Recipient";
-const SUBJECT: &str = "Subject";
+const FROM: &str = key("Sender");
+const TO: &str = key("Recipient");
+const SUBJECT: &str = key("Subject");
 /// Each field says what to type by example.
 const EXAMPLES: [&str; 3] = [
     "shop@example.com",
     "team@example.com",
-    "Words such as invoice",
+    key("Words such as invoice"),
 ];
 
 /// The list of filters, and the fields for one more.
@@ -49,9 +50,9 @@ pub struct FiltersForm {
 /// Where mail can go, with the names that the user knows.
 fn destinations(model: &Model) -> Vec<(Destination, String)> {
     let mut all = vec![
-        (Destination::Stay, "Inbox".to_owned()),
-        (Destination::Archive, "Archive".to_owned()),
-        (Destination::Trash, "Trash".to_owned()),
+        (Destination::Stay, t("Inbox").to_owned()),
+        (Destination::Archive, t("Archive").to_owned()),
+        (Destination::Trash, t("Trash").to_owned()),
     ];
     let several = model.accounts.len() > 1;
     for account in &model.accounts {
@@ -73,9 +74,9 @@ fn destinations(model: &Model) -> Vec<(Destination, String)> {
 /// One line about what a filter does.
 fn describe(filter: &Filter, destinations: &[(Destination, String)]) -> String {
     let looks = [
-        ("From", &filter.from),
-        ("To", &filter.to),
-        ("Subject", &filter.subject),
+        (t("From"), &filter.from),
+        (t("To"), &filter.to),
+        (t("Subject"), &filter.subject),
     ];
     let looks: Vec<_> = looks
         .iter()
@@ -85,13 +86,13 @@ fn describe(filter: &Filter, destinations: &[(Destination, String)]) -> String {
     let mut does = Vec::new();
     if filter.move_to != Destination::Stay {
         let found = destinations.iter().find(|one| one.0 == filter.move_to);
-        does.push(found.map_or("Folder that is gone", |one| one.1.as_str()));
+        does.push(found.map_or(t("Folder that is gone"), |one| one.1.as_str()));
     }
     if filter.mark_read {
-        does.push("Mark as read");
+        does.push(t("Mark as read"));
     }
     if filter.flag {
-        does.push("Pin");
+        does.push(t("Pin"));
     }
     format!("{} \u{2192} {}", looks.join(", "), does.join(", "))
 }
@@ -181,7 +182,7 @@ impl FiltersForm {
         let rows: Vec<_> = filters
             .map(|(place, filter)| {
                 let (model, gone) = (self.model.clone(), filter.clone());
-                let remove = icon_button(("remove-filter", place), IconName::Close, "Remove")
+                let remove = icon_button(("remove-filter", place), IconName::Close, t("Remove"))
                     .small()
                     .on_click(move |_, _, cx| {
                         change(&model, cx, |settings| {
@@ -205,7 +206,7 @@ impl FiltersForm {
             .map(|one| SharedString::from(one.1.clone()));
         let this = cx.entity().downgrade();
         let choose = picker(
-            "Move to",
+            t("Move to"),
             names.collect(),
             chosen.unwrap_or(0),
             move |place, cx| {
@@ -218,7 +219,7 @@ impl FiltersForm {
             },
         );
         let this = cx.entity().downgrade();
-        let read = switch("Mark as read", self.mark_read, move |on, _, cx| {
+        let read = switch(t("Mark as read"), self.mark_read, move |on, _, cx| {
             // Fails only when the page is gone.
             let _ = this.update(cx, |this, cx| {
                 this.mark_read = on;
@@ -226,7 +227,7 @@ impl FiltersForm {
             });
         });
         let this = cx.entity().downgrade();
-        let flag = switch("Pin", self.flag, move |on, _, cx| {
+        let flag = switch(t("Pin"), self.flag, move |on, _, cx| {
             // Fails only when the page is gone.
             let _ = this.update(cx, |this, cx| {
                 this.flag = on;
@@ -245,27 +246,32 @@ impl FiltersForm {
             .child(
                 div()
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child("If a new mail has"),
+                    .child(t("If a new mail has")),
             )
-            .child(named(FROM, &self.from, cx))
-            .child(named(TO, &self.to, cx))
-            .child(named(SUBJECT, &self.subject, cx))
-            .child(div().pt_2().font_weight(FontWeight::SEMIBOLD).child("Then"));
+            .child(named(t(FROM), &self.from, cx))
+            .child(named(t(TO), &self.to, cx))
+            .child(named(t(SUBJECT), &self.subject, cx))
+            .child(
+                div()
+                    .pt_2()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(t("Then")),
+            );
         let complete = Self::complete(&self.filter(cx));
         let cancel =
-            quiet_button("cancel-filter", "Cancel").on_click(cx.listener(|this, _, _, cx| {
+            quiet_button("cancel-filter", t("Cancel")).on_click(cx.listener(|this, _, _, cx| {
                 this.open = false;
                 cx.notify();
             }));
-        let add = plain_button("add-filter", "Add")
+        let add = plain_button("add-filter", t("Add"))
             .debug_selector(|| "add-filter".into())
             .disabled(!complete)
             .on_click(cx.listener(|this, _, window, cx| this.add(window, cx)));
         let all = [
             fields.into_any_element(),
-            row("Move to", choose, cx).into_any_element(),
-            row("Mark as read", read, cx).into_any_element(),
-            row("Pin", flag, cx).into_any_element(),
+            row(t("Move to"), choose, cx).into_any_element(),
+            row(t("Mark as read"), read, cx).into_any_element(),
+            row(t("Pin"), flag, cx).into_any_element(),
             h_flex()
                 .py_3()
                 .justify_end()
@@ -292,7 +298,7 @@ impl Render for FiltersForm {
             }
             false => h_flex()
                 .child(
-                    plain_button("new-filter", "New filter")
+                    plain_button("new-filter", t("New filter"))
                         .debug_selector(|| "new-filter".into())
                         .on_click(cx.listener(|this, _, window, cx| this.start(window, cx))),
                 )

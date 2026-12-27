@@ -1,5 +1,6 @@
 //! Hands a mail to the engine and waits for its answer.
 
+use barre_i18n::t;
 use std::time::Duration;
 
 use barre_core::protocol::{Command, Ticket};
@@ -37,7 +38,7 @@ impl Composer {
         mail.at = at;
         self.error = match self.reading {
             0 => error,
-            _ => Some("The files are still being attached. Send again in a moment.".into()),
+            _ => Some(t("The files are still being attached. Send again in a moment.").into()),
         };
         let has_files = !self.files.is_empty() || !self.start.kept.is_empty();
         let text = self.text.read(cx).value();
@@ -77,7 +78,7 @@ impl Composer {
                         .confirm()
                         .title(title)
                         .when(!detail.is_empty(), |dialog| dialog.description(detail))
-                        .ok_text("Send anyway")
+                        .ok_text(t("Send anyway"))
                         .on_ok(move |_, _, cx| {
                             // Fails only when the composer is gone.
                             let _ = this.update(cx, |this, cx| {

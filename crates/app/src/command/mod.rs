@@ -7,6 +7,7 @@ mod tests;
 
 use barre_core::mime::Link;
 use barre_core::protocol::{Command, FolderId, MessageId, Row, View};
+use barre_i18n::{key, t, tf};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Action, AppContext, Context, Entity, EventEmitter, FontWeight, IntoElement, ParentElement,
@@ -67,75 +68,93 @@ type Entry = (
 );
 
 const ACTIONS: [Entry; 19] = [
-    ("New mail", "C", IconName::Write, false, || {
+    (key("New mail"), "C", IconName::Write, false, || {
         Box::new(keys::Write)
     }),
-    ("Reply", "R", IconName::Reply, true, || {
+    (key("Reply"), "R", IconName::Reply, true, || {
         Box::new(keys::Reply)
     }),
-    ("Reply all", "A", IconName::ReplyAll, true, || {
+    (key("Reply all"), "A", IconName::ReplyAll, true, || {
         Box::new(keys::ReplyAll)
     }),
-    ("Forward", "F", IconName::Forward, true, || {
+    (key("Forward"), "F", IconName::Forward, true, || {
         Box::new(keys::Forward)
     }),
     (
-        "Print or save as PDF",
-        "Ctrl P",
+        key("Print or save as PDF"),
+        key("Ctrl P"),
         IconName::File,
         true,
         || Box::new(keys::Print),
     ),
-    ("Archive", "E", IconName::Archive, true, || {
+    (key("Archive"), "E", IconName::Archive, true, || {
         Box::new(keys::Archive)
     }),
-    ("Delete", "Del", IconName::Trash, true, || {
+    (key("Delete"), key("Del"), IconName::Trash, true, || {
         Box::new(keys::Delete)
     }),
-    ("Move to spam", "!", IconName::Spam, true, || {
+    (key("Move to spam"), "!", IconName::Spam, true, || {
         Box::new(keys::Spam)
     }),
-    ("Pin", "S", IconName::Flag, true, || {
+    (key("Pin"), "S", IconName::Flag, true, || {
         Box::new(keys::ToggleFlag)
     }),
-    ("Mark as read or unread", "U", IconName::Mail, true, || {
-        Box::new(keys::ToggleRead)
-    }),
-    ("Look for new mail", "F5", IconName::Refresh, false, || {
-        Box::new(keys::Refresh)
-    }),
-    ("Settings", "Ctrl ,", IconName::Settings, false, || {
-        Box::new(keys::OpenSettings)
-    }),
-    ("Newsletters", "", IconName::Tray, false, || {
+    (
+        key("Mark as read or unread"),
+        "U",
+        IconName::Mail,
+        true,
+        || Box::new(keys::ToggleRead),
+    ),
+    (
+        key("Look for new mail"),
+        "F5",
+        IconName::Refresh,
+        false,
+        || Box::new(keys::Refresh),
+    ),
+    (
+        key("Settings"),
+        key("Ctrl ,"),
+        IconName::Settings,
+        false,
+        || Box::new(keys::OpenSettings),
+    ),
+    (key("Newsletters"), "", IconName::Tray, false, || {
         Box::new(keys::OpenNewsletters)
     }),
     (
-        "Play the opening animation",
+        key("Play the opening animation"),
         "",
         IconName::Info,
         false,
         || Box::new(keys::ShowWelcome),
     ),
-    ("Lock", "Ctrl L", IconName::Lock, false, || {
+    (key("Lock"), key("Ctrl L"), IconName::Lock, false, || {
         Box::new(keys::Lock)
     }),
-    ("Remind me today, 18:00", "", IconName::Clock, true, || {
-        Box::new(keys::Snooze {
-            choice: Choice::LaterToday,
-        })
-    }),
-    ("Remind me tomorrow", "", IconName::Clock, true, || {
+    (
+        key("Remind me today, 18:00"),
+        "",
+        IconName::Clock,
+        true,
+        || {
+            Box::new(keys::Snooze {
+                choice: Choice::LaterToday,
+            })
+        },
+    ),
+    (key("Remind me tomorrow"), "", IconName::Clock, true, || {
         Box::new(keys::Snooze {
             choice: Choice::Tomorrow,
         })
     }),
-    ("Remind me Saturday", "", IconName::Clock, true, || {
+    (key("Remind me Saturday"), "", IconName::Clock, true, || {
         Box::new(keys::Snooze {
             choice: Choice::Saturday,
         })
     }),
-    ("Remind me Monday", "", IconName::Clock, true, || {
+    (key("Remind me Monday"), "", IconName::Clock, true, || {
         Box::new(keys::Snooze {
             choice: Choice::Monday,
         })
@@ -184,11 +203,11 @@ impl CommandSearch {
             let mut mail: Vec<_> = rows.iter().take(5).map(|row| message(row)).collect();
             mail.push(Found {
                 icon: IconName::Search,
-                text: format!("Search mail for \"{}\"", one_line(words)).into(),
+                text: tf("Search mail for \"{words}\"", &[("words", words)]).into(),
                 more: SharedString::default(),
                 target: Target::Show(View::Search(words.to_owned())),
             });
-            groups.push(("Mail", mail));
+            groups.push((t("Mail"), mail));
             let mut people: Vec<(&str, &str)> = Vec::new();
             for row in &rows {
                 if !people.iter().any(|(_, address)| *address == row.address) {
@@ -198,14 +217,14 @@ impl CommandSearch {
             let people = best(words, people, 3, |(name, address)| {
                 vec![(*name).to_owned(), (*address).to_owned()]
             });
-            groups.push(("People", people.into_iter().map(person).collect()));
-            groups.push(("Folders", best(words, folders(model), 4, texts)));
+            groups.push((t("People"), people.into_iter().map(person).collect()));
+            groups.push((t("Folders"), best(words, folders(model), 4, texts)));
             let places = model.destinations().into_iter().map(move_to);
-            groups.push(("Move", best(words, places, 4, texts)));
+            groups.push((t("Move"), best(words, places, 4, texts)));
         }
         let links = model.opened.iter();
         let links = links.flat_map(|opened| links::links(&opened.message.body));
-        groups.push(("Links", best(words, links.map(link), 5, texts_of_link)));
+        groups.push((t("Links"), best(words, links.map(link), 5, texts_of_link)));
         let open = model.open.is_some();
         let actions = ACTIONS
             .iter()
@@ -215,13 +234,13 @@ impl CommandSearch {
         let actions = actions.map(|(name, shortcut, icon, _, action)| Found {
             icon: *icon,
             text: match spam && *name == "Move to spam" {
-                true => "Not spam".into(),
-                false => (*name).into(),
+                true => t("Not spam").into(),
+                false => t(name).into(),
             },
             more: keys::named(shortcut).into(),
             target: Target::Action(*action),
         });
-        groups.push(("Actions", best(words, actions, ACTIONS.len(), texts)));
+        groups.push((t("Actions"), best(words, actions, ACTIONS.len(), texts)));
         groups.retain(|(_, found)| !found.is_empty());
         self.groups = groups;
     }
@@ -236,7 +255,7 @@ fn link((text, link): (String, Link)) -> Found {
     Found {
         icon: IconName::External,
         text: match text.trim().is_empty() {
-            true => "Link".into(),
+            true => t("Link").into(),
             false => text.into(),
         },
         // The real one, whatever the text claims.
@@ -250,7 +269,7 @@ fn texts_of_link(found: &Found) -> Vec<String> {
     vec![
         found.text.to_string(),
         found.more.to_string(),
-        "Link".to_owned(),
+        t("Link").to_owned(),
     ]
 }
 
@@ -259,7 +278,7 @@ fn message(row: &Row) -> Found {
     Found {
         icon: IconName::Mail,
         text: match subject.is_empty() {
-            true => "No subject".into(),
+            true => t("No subject").into(),
             false => subject.into(),
         },
         more: one_line(&row.from).into(),
@@ -279,7 +298,7 @@ fn person((name, address): (&str, &str)) -> Found {
 fn move_to((id, name): (FolderId, String)) -> Found {
     Found {
         icon: IconName::Folder,
-        text: format!("Move to {name}").into(),
+        text: tf("Move to {name}", &[("name", &name)]).into(),
         more: SharedString::default(),
         target: Target::MoveTo(id),
     }
@@ -293,19 +312,29 @@ fn folders(model: &Model) -> Vec<Found> {
         target: Target::Show(view),
     };
     let mut all = vec![
-        place(IconName::Tray, "All inboxes".into(), "", View::AllInboxes),
-        place(IconName::Flag, "Pinned".into(), "", View::Flagged),
-        place(IconName::Drafts, "Drafts".into(), "", View::AllDrafts),
-        place(IconName::Sent, "Sent".into(), "", View::AllSent),
-        place(IconName::Archive, "Archive".into(), "", View::AllArchived),
-        place(IconName::Trash, "Trash".into(), "", View::AllTrash),
+        place(
+            IconName::Tray,
+            t("All inboxes").into(),
+            "",
+            View::AllInboxes,
+        ),
+        place(IconName::Flag, t("Pinned").into(), "", View::Flagged),
+        place(IconName::Drafts, t("Drafts").into(), "", View::AllDrafts),
+        place(IconName::Sent, t("Sent").into(), "", View::AllSent),
+        place(
+            IconName::Archive,
+            t("Archive").into(),
+            "",
+            View::AllArchived,
+        ),
+        place(IconName::Trash, t("Trash").into(), "", View::AllTrash),
         place(
             IconName::Paperclip,
-            "Attachments".into(),
+            t("Attachments").into(),
             "",
             View::Attachments,
         ),
-        place(IconName::Clock, "Reminders".into(), "", View::Snoozed),
+        place(IconName::Clock, t("Reminders").into(), "", View::Snoozed),
     ];
     for account in &model.accounts {
         for folder in model.folders.get(&account.id).into_iter().flatten() {
@@ -367,7 +396,7 @@ impl Render for CommandSearch {
         let mut palette = Palette::new(&self.state)
             .filterable(false)
             .bordered(false)
-            .placeholder("Search mail, people, folders and actions")
+            .placeholder(t("Search mail, people, folders and actions"))
             .max_h(look.size(420.0))
             .on_query(move |query, _, cx| {
                 // Fails only when the search is closed.

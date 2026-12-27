@@ -1,11 +1,12 @@
 //! Mails whose composer is closed and that the drafts do not have yet.
 
 use barre_core::protocol::Ticket;
+use barre_i18n::tf;
 
 use super::Start;
 
 pub(super) fn not_saved(reason: &str) -> String {
-    format!("The draft was not saved. {reason}")
+    tf("The draft was not saved. {reason}", &[("reason", reason)])
 }
 
 struct Waiting {

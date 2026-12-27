@@ -1,5 +1,6 @@
 //! Lets the user make Barre the app for mail links.
 
+use barre_i18n::t;
 use barre_platform::mail_app::register;
 use gpui::{AnyElement, App, AppContext, Entity, IntoElement};
 
@@ -30,7 +31,7 @@ pub fn choose(model: &Entity<Model>, cx: &mut App) {
             match done {
                 Ok(()) => cx.open_url(CHOICES),
                 Err(_) => {
-                    model.error = Some("Windows did not take Barre as a mail app.".into());
+                    model.error = Some(t("Windows did not take Barre as a mail app.").into());
                 }
             }
             cx.notify();
@@ -41,7 +42,7 @@ pub fn choose(model: &Entity<Model>, cx: &mut App) {
 
 pub fn row(model: &Entity<Model>, cx: &App) -> AnyElement {
     let model = model.clone();
-    let button =
-        plain_button("mail-app", "Choose in Windows").on_click(move |_, _, cx| choose(&model, cx));
-    page::row("App for mail links and .eml files", button, cx).into_any_element()
+    let button = plain_button("mail-app", t("Choose in Windows"))
+        .on_click(move |_, _, cx| choose(&model, cx));
+    page::row(t("App for mail links and .eml files"), button, cx).into_any_element()
 }

@@ -1,5 +1,6 @@
 use barre_core::mime::Address;
 use barre_core::protocol::Opened;
+use barre_i18n::{t, tf};
 use gpui::{Context, InteractiveElement, IntoElement};
 
 use super::ReaderPane;
@@ -17,14 +18,17 @@ use crate::ui::{bar_button, pressable};
 /// name is only a claim.
 fn label(people: &[Address], from: &[Address]) -> String {
     let Some(first) = people.first() else {
-        return "Reply".into();
+        return t("Reply").into();
     };
     let shown = from.first().is_some_and(|sender| same(sender, first));
     let who = if shown { first.label() } else { &first.email };
     let who = one_line(who);
     match people.len() - 1 {
-        0 => format!("Reply to {who}"),
-        more => format!("Reply to {who} and {more} more"),
+        0 => tf("Reply to {who}", &[("who", &who)]),
+        more => tf(
+            "Reply to {who} and {more} more",
+            &[("who", &who), ("more", &more.to_string())],
+        ),
     }
 }
 
@@ -40,7 +44,7 @@ impl ReaderPane {
         }
         let headers = &opened.message.headers;
         let (icon, name) = match opened.draft {
-            true => (IconName::Write, "Continue writing".to_owned()),
+            true => (IconName::Write, t("Continue writing").to_owned()),
             false => {
                 let own = self.model.read(cx).own_addresses();
                 (

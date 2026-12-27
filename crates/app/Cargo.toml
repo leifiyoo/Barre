@@ -13,6 +13,7 @@ workspace = true
 async-channel = "2.5.0"
 barre-core.workspace = true
 barre-glass.workspace = true
+barre-i18n.workspace = true
 barre-platform.workspace = true
 barre-sound.workspace = true
 gpui = "0.3.0"

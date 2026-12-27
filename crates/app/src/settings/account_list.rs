@@ -1,5 +1,6 @@
 //! The accounts, and the way to add one.
 
+use barre_i18n::t;
 use gpui::{
     AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
     StatefulInteractiveElement, Styled, div, px,
@@ -51,7 +52,7 @@ impl SettingsPane {
                     .into_any_element()
             })
             .collect();
-        let add = plain_button("add-account", "Add account")
+        let add = plain_button("add-account", t("Add account"))
             .on_click(cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::AddAccount)));
         vec![
             page::group(rows, cx),
