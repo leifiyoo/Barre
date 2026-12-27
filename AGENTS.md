@@ -83,6 +83,8 @@ fixed.
 - On Windows, the window `display_handle()` is not implemented.
 - `.relative()` after `.absolute()` silently wins.
 - A panic inside the window procedure aborts the process.
+- `Input::context_menu` stores its closure in the field. A strong handle of the
+  field in it keeps the field for ever. Take `downgrade()`.
 
 ## Working with others
 
