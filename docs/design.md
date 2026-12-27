@@ -110,6 +110,9 @@ boxes and lines.
 - macOS is asked once, when there is an account. If notifications or the start at sign-in
   are turned off in System Settings, the settings of Barre say so and open that page. A
   Barre opened from the disk image or a download says to move it to Applications first.
+- Notifications on macOS are only ever shown by Barre, under its icon. If macOS refuses
+  them, there are none, and the settings say so.
+- A preview and a notification show what is new in a mail, never the quoted one.
 - "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens a preview
   of the sheets. With more than one, a click on a sheet leaves it out. "Save PDF" asks
   where to, writes a PDF whose text can be marked and searched, and opens it. Windows
