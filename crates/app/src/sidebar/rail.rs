@@ -28,6 +28,10 @@ const HEIGHT: f32 = 36.0;
 const PAD: f32 = 10.0;
 const ICON: f32 = 18.0;
 const AFTER: f32 = 10.0;
+/// The tile of the mark at the top.
+const TILE: f32 = 22.0;
+/// Room between the mark and the first place.
+const BELOW_BRAND: f32 = 8.0;
 /// Between two places.
 pub const SPACE: f32 = 4.0;
 
@@ -161,12 +165,12 @@ fn brand(named: bool, lowered: bool, cx: &App) -> impl IntoElement + use<> {
         .items_center()
         .justify_center()
         .debug_selector(|| "rail-mark".into())
-        .size(look.size(26.0))
-        .rounded(look.size(7.0))
+        .size(look.size(TILE))
+        .rounded(look.size(6.0))
         .bg(theme::brand())
         .child(
             Icon::new(IconName::Mark)
-                .size(look.size(19.0))
+                .size(look.size(16.0))
                 .text_color(gpui::white()),
         );
     let room = if lowered { HEIGHT } else { BAR };
@@ -176,17 +180,21 @@ fn brand(named: bool, lowered: bool, cx: &App) -> impl IntoElement + use<> {
         .items_center()
         .h(px(GAP) + look.size(room))
         .pt(px(GAP))
+        .mb(px(BELOW_BRAND))
         .map(|row| match named {
             true => {
-                // As wide as what a place has before its name.
+                // As wide as what a place has before its name. The mark stands in
+                // the middle above the icons of the places.
                 let lead = px(PAD) + look.size(ICON) + px(AFTER);
+                let before = px(PAD) + (look.size(ICON) - look.size(TILE)) / 2.0;
                 let name = div()
                     .debug_selector(|| "rail-name".into())
                     .text_size(look.size(18.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(look.ink)
                     .child("Barre");
-                row.child(div().flex_none().w(lead).child(tile)).child(name)
+                row.child(div().flex_none().w(lead).pl(before).child(tile))
+                    .child(name)
             }
             false => row.justify_center().child(tile),
         })
@@ -327,7 +335,11 @@ mod tests {
         let (_, cx) = open(DemoState::Normal, cx);
         cx.run_until_parked();
         let left = |cx: &mut gpui::VisualTestContext, what| cx.debug_bounds(what).unwrap().origin.x;
-        assert_eq!(left(cx, "rail-mark"), left(cx, "rail-Inbox"));
+        let middle =
+            |cx: &mut gpui::VisualTestContext, what| cx.debug_bounds(what).unwrap().center().x;
+        // The icon of a place starts where its background does, plus the padding.
+        let icon = left(cx, "rail-Inbox") + px(PAD + ICON / 2.0);
+        assert_eq!(middle(cx, "rail-mark"), icon);
         assert_eq!(left(cx, "rail-name"), left(cx, "rail-Inbox-name"));
     }
 
