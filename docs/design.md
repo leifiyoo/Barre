@@ -462,6 +462,9 @@ outline too.
   edge. `crates/glass` computes it, the renderer in `vendor` draws it. Dialogs with
   text to read are plain. Without a real graphics card, with a contrast theme or with
   glass turned off, everything is plain.
+- On macOS 26 and later the sidebar also lies on Apple's own glass, which shows the
+  desktop behind the window. Only the system can do that, so it is not on other
+  systems.
 - Gradients are only in the pictures of senders, shadows only on what floats.
 
 ## Icons and avatars
