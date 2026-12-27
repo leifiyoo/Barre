@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows 无法打开打印窗口。
 The printer did not take the message.	打印机没有接收这封邮件。
 Windows refused to start it: {}	Windows 拒绝启动：{}
 thanks	谢谢
+%a	%a
+%-d %b	%-m月%-d日
+%-d %b %Y	%Y年%-m月%-d日
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%Y年%-m月%-d日%a
+%a, %-d %b %Y, %-H:%M	%Y年%-m月%-d日%a %-H:%M
+Mon	周一
+Tue	周二
+Wed	周三
+Thu	周四
+Fri	周五
+Sat	周六
+Sun	周日
+Jan	1月
+Feb	2月
+Mar	3月
+Apr	4月
+May	5月
+Jun	6月
+Jul	7月
+Aug	8月
+Sep	9月
+Oct	10月
+Nov	11月
+Dec	12月
+All mail in it is deleted for good, also at your mail provider. There is no undo.	其中的所有邮件会被永久删除，邮件服务商处的也会删除。此操作无法撤销。
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	同时从这台电脑删除你的账户、邮件和设置吗？\n\n服务器上的邮件会保留。尚未上传到服务器的草稿和发件箱邮件将丢失。
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	邮件服务商处也会删除，只存在于其中的邮件一并删除。此操作无法撤销。
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	之后 Barre 将不再连接 {host}，除非这台电脑信任其证书。要重新接受该证书，请移除账户后再添加一次。
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	公司徽标：Simple Icons (CC0)。名称和徽标是其所有者的商标。\n\n知名网站：Majestic 的 Majestic Million，https://majestic.com/reports/majestic-million，依据 CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) 使用，经精简并按名称排序。
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook 不接受应用专用密码。请使用你自己的免费 Microsoft 客户端 ID 登录。只需创建一次。
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	从这台电脑移除你的账户和设置。邮件仍保存在服务商处：重新添加账户即可找回。未发送的邮件和仅保存在本机的草稿将丢失。
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	从这台电脑移除你的账户、设置和已保存的邮件。邮件仍保存在服务商处。未发送的邮件和仅保存在本机的草稿将丢失。
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	没有密码短语，Barre 无法打开它保存在这台电脑上的内容。重置会将其删除。邮件仍保存在服务商处。未发送的邮件和仅保存在本机的草稿将丢失。
+{name}, being created	{name}，正在创建
+{name}, needs attention	{name}，需要处理
+Show the first {n} pages	显示前 {n} 页
+Try again in {n} seconds.	请在 {n} 秒后重试。
+later	稍后
+at {time}	在 {time}
+on {date} at {time}	在 {date} {time}
+System language	系统语言

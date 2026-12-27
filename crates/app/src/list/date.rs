@@ -1,3 +1,4 @@
+use barre_i18n::{key, t};
 use jiff::tz::TimeZone;
 use jiff::{Timestamp, ZonedDateTime};
 
@@ -10,11 +11,11 @@ pub fn short_date(unix: i64, now: i64, zone: &TimeZone) -> String {
     let days = (now.date() - date.date()).get_days();
     let format = match days {
         0 => "%-H:%M",
-        1..=6 => "%a",
-        _ if date.year() == now.year() => "%-d %b",
-        _ => "%-d %b %Y",
+        1..=6 => key("%a"),
+        _ if date.year() == now.year() => key("%-d %b"),
+        _ => key("%-d %b %Y"),
     };
-    date.strftime(format).to_string()
+    write(format, &date)
 }
 
 /// When a snoozed mail wakes: `18:00` today, else `Sat 8:00`.
@@ -25,16 +26,54 @@ pub fn wake_date(unix: i64, now: i64, zone: &TimeZone) -> String {
     let format = if date.date() == now.date() {
         "%-H:%M"
     } else {
-        "%a %-H:%M"
+        key("%a %-H:%M")
     };
-    date.strftime(format).to_string()
+    write(format, &date)
 }
 
 /// Date and time for the head of a message: `Wed, 23 Dec 2026, 9:12`.
 pub fn long_date(unix: i64, zone: &TimeZone) -> String {
     zoned(unix, zone).map_or_else(String::new, |date| {
-        date.strftime("%a, %-d %b %Y, %-H:%M").to_string()
+        write(key("%a, %-d %b %Y, %-H:%M"), &date)
     })
+}
+
+const DAYS: [&str; 7] = [
+    key("Mon"),
+    key("Tue"),
+    key("Wed"),
+    key("Thu"),
+    key("Fri"),
+    key("Sat"),
+    key("Sun"),
+];
+
+const MONTHS: [&str; 12] = [
+    key("Jan"),
+    key("Feb"),
+    key("Mar"),
+    key("Apr"),
+    key("May"),
+    key("Jun"),
+    key("Jul"),
+    key("Aug"),
+    key("Sep"),
+    key("Oct"),
+    key("Nov"),
+    key("Dec"),
+];
+
+/// A date in the order of the language, with its names of days and months.
+/// jiff knows only the English ones, so they are put in before it formats.
+pub fn write(format: &'static str, date: &ZonedDateTime) -> String {
+    let day = usize::from(date.weekday().to_monday_zero_offset().unsigned_abs());
+    let month = usize::from(date.month().unsigned_abs()).saturating_sub(1);
+    let name = |all: &[&'static str], at: usize| all.get(at).map_or("", |name| t(name));
+    let named = t(format)
+        .replace("%a", name(&DAYS, day))
+        .replace("%b", name(&MONTHS, month));
+    // A format that does not work shows nothing rather than stop Barre.
+    jiff::fmt::strtime::format(named, date).unwrap_or_default()
 }
 
 fn zoned(unix: i64, zone: &TimeZone) -> Option<ZonedDateTime> {

@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows yazdırma penceresini açamadı
 The printer did not take the message.	Yazıcı iletiyi kabul etmedi.
 Windows refused to start it: {}	Windows başlatmayı reddetti: {}
 thanks	teşekkürler
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %H:%M
+%a, %-d %b %Y	%-d %b %Y %a
+%a, %-d %b %Y, %-H:%M	%-d %b %Y %a %H:%M
+Mon	Pzt
+Tue	Sal
+Wed	Çar
+Thu	Per
+Fri	Cum
+Sat	Cmt
+Sun	Paz
+Jan	Oca
+Feb	Şub
+Mar	Mar
+Apr	Nis
+May	May
+Jun	Haz
+Jul	Tem
+Aug	Ağu
+Sep	Eyl
+Oct	Eki
+Nov	Kas
+Dec	Ara
+All mail in it is deleted for good, also at your mail provider. There is no undo.	İçindeki tüm postalar, e-posta sağlayıcınızda da kalıcı olarak silinir. Bu geri alınamaz.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	Hesaplarınız, postalarınız ve ayarlarınız bu bilgisayardan da silinsin mi?\n\nSunucudaki postalar kalır. Sunucuda henüz olmayan taslaklar ve giden kutusundaki postalar kaybolur.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Yalnızca içinde bulunan postalarla birlikte e-posta sağlayıcınızda da silinir. Bu geri alınamaz.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Bu bilgisayar sertifikasına güvenmedikçe Barre artık {host} sunucusuna bağlanmaz. Sertifikayı yeniden kabul etmek için hesabı kaldırıp tekrar ekleyin.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Şirket logoları: Simple Icons (CC0). Adlar ve logolar sahiplerinin ticari markalarıdır.\n\nTanınmış web siteleri: Majestic tarafından Majestic Million, https://majestic.com/reports/majestic-million, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) lisansıyla, kısaltılıp ada göre sıralanmıştır.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook uygulama şifresi kabul etmez. Kendi ücretsiz Microsoft istemci kimliğinizle oturum açın. Onu yalnızca bir kez oluşturursunuz.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Hesaplarınızı ve ayarlarınızı bu bilgisayardan kaldırır. Postalarınız sağlayıcınızda kalır: geri almak için hesaplarınızı yeniden ekleyin. Gönderilmemiş postalar ve yalnızca burada kayıtlı taslaklar kaybolur.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Hesaplarınızı, ayarlarınızı ve kayıtlı postalarınızı bu bilgisayardan kaldırır. Postalarınız sağlayıcınızda kalır. Gönderilmemiş postalar ve yalnızca burada kayıtlı taslaklar kaybolur.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Parola ifadesi olmadan Barre bu bilgisayara kaydettiklerini açamaz. Sıfırlama bunları kaldırır. Postalarınız sağlayıcınızda kalır. Gönderilmemiş postalar ve yalnızca burada kayıtlı taslaklar kaybolur.
+{name}, being created	{name}, oluşturuluyor
+{name}, needs attention	{name}, ilgilenmeniz gerekiyor
+Show the first {n} pages	İlk {n} sayfayı göster|İlk {n} sayfayı göster
+Try again in {n} seconds.	{n} saniye sonra tekrar deneyin.|{n} saniye sonra tekrar deneyin.
+later	daha sonra
+at {time}	saat {time}’de
+on {date} at {time}	{date} saat {time}’de
+System language	Sistem dili

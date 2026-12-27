@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows no pudo abrir el diálogo de im
 The printer did not take the message.	La impresora no aceptó el mensaje.
 Windows refused to start it: {}	Windows no quiso iniciarlo: {}
 thanks	gracias
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%a, %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a, %-d %b %Y, %-H:%M
+Mon	lun
+Tue	mar
+Wed	mié
+Thu	jue
+Fri	vie
+Sat	sáb
+Sun	dom
+Jan	ene
+Feb	feb
+Mar	mar
+Apr	abr
+May	may
+Jun	jun
+Jul	jul
+Aug	ago
+Sep	sept
+Oct	oct
+Nov	nov
+Dec	dic
+All mail in it is deleted for good, also at your mail provider. There is no undo.	Todos los correos que contiene se borran para siempre, también en tu proveedor de correo. No se puede deshacer.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	¿Borrar también tus cuentas, correos y ajustes de este ordenador?\n\nEl correo del servidor se conserva. Se pierden los borradores y los correos de la bandeja de salida que aún no estén en el servidor.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	También se borra en tu proveedor de correo, junto con los correos que solo estén en ella. No se puede deshacer.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre dejará de conectarse a {host}, salvo que este ordenador confíe en su certificado. Para volver a aceptarlo, quita la cuenta y añádela de nuevo.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Logotipos de empresas: Simple Icons (CC0). Los nombres y logotipos son marcas de sus propietarios.\n\nSitios web conocidos: Majestic Million de Majestic, https://majestic.com/reports/majestic-million, con licencia CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), acortado y ordenado por nombre.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook no admite contraseñas de aplicación. Inicia sesión con tu propio ID de cliente de Microsoft, que es gratuito. Solo lo creas una vez.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Quita tus cuentas y ajustes de este ordenador. Tu correo sigue en tu proveedor: vuelve a añadir tus cuentas para recuperarlo. Se pierden los correos sin enviar y los borradores guardados solo aquí.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Quita tus cuentas, ajustes y correos guardados de este ordenador. Tu correo sigue en tu proveedor. Se pierden los correos sin enviar y los borradores guardados solo aquí.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Sin la frase de contraseña, Barre no puede abrir lo que guardó en este ordenador. Restablecer lo elimina. Tu correo sigue en tu proveedor. Se pierden los correos sin enviar y los borradores guardados solo aquí.
+{name}, being created	{name}, creándose
+{name}, needs attention	{name}, necesita atención
+Show the first {n} pages	Mostrar la primera {n} página|Mostrar las primeras {n} páginas
+Try again in {n} seconds.	Vuelve a intentarlo en {n} segundo.|Vuelve a intentarlo en {n} segundos.
+later	más tarde
+at {time}	a las {time}
+on {date} at {time}	el {date} a las {time}
+System language	Idioma del sistema

@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows не смогла открыт�
 The printer did not take the message.	Принтер не принял письмо.
 Windows refused to start it: {}	Windows отказалась запустить: {}
 thanks	спасибо
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%a, %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a, %-d %b %Y, %-H:%M
+Mon	пн
+Tue	вт
+Wed	ср
+Thu	чт
+Fri	пт
+Sat	сб
+Sun	вс
+Jan	янв.
+Feb	февр.
+Mar	мар.
+Apr	апр.
+May	мая
+Jun	июн.
+Jul	июл.
+Aug	авг.
+Sep	сент.
+Oct	окт.
+Nov	нояб.
+Dec	дек.
+All mail in it is deleted for good, also at your mail provider. There is no undo.	Все письма в ней будут удалены навсегда, в том числе у почтового провайдера. Это нельзя отменить.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	Удалить с этого компьютера также учётные записи, письма и настройки?\n\nПочта на сервере останется. Черновики и исходящие письма, которых ещё нет на сервере, будут потеряны.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Будет удалена и у почтового провайдера вместе с письмами, которые есть только в ней. Это нельзя отменить.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	После этого Barre не будет подключаться к {host}, если этот компьютер не доверяет его сертификату. Чтобы снова принять его, удалите учётную запись и добавьте заново.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Логотипы компаний: Simple Icons (CC0). Названия и логотипы являются товарными знаками их владельцев.\n\nИзвестные сайты: Majestic Million от Majestic, https://majestic.com/reports/majestic-million, по лицензии CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), сокращён и отсортирован по названию.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook не принимает пароли приложений. Войдите с собственным бесплатным идентификатором клиента Microsoft. Он создаётся один раз.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Удаляет учётные записи и настройки с этого компьютера. Почта остаётся у провайдера: добавьте учётные записи снова, чтобы вернуть её. Неотправленные письма и черновики, сохранённые только здесь, будут потеряны.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Удаляет с этого компьютера учётные записи, настройки и сохранённую почту. Почта остаётся у провайдера. Неотправленные письма и черновики, сохранённые только здесь, будут потеряны.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Без парольной фразы Barre не может открыть то, что сохранил на этом компьютере. Сброс удалит это. Почта остаётся у провайдера. Неотправленные письма и черновики, сохранённые только здесь, будут потеряны.
+{name}, being created	{name}, создаётся
+{name}, needs attention	{name}, требует внимания
+Show the first {n} pages	Показать первую {n} страницу|Показать первые {n} страницы|Показать первые {n} страниц
+Try again in {n} seconds.	Повторите попытку через {n} секунду.|Повторите попытку через {n} секунды.|Повторите попытку через {n} секунд.
+later	позже
+at {time}	в {time}
+on {date} at {time}	{date} в {time}
+System language	Язык системы

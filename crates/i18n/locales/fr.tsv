@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows n’a pas pu ouvrir la boîte d
 The printer did not take the message.	L’imprimante n’a pas accepté le message.
 Windows refused to start it: {}	Windows a refusé de le démarrer : {}
 thanks	merci
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%a %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a %-d %b %Y, %-H:%M
+Mon	lun.
+Tue	mar.
+Wed	mer.
+Thu	jeu.
+Fri	ven.
+Sat	sam.
+Sun	dim.
+Jan	janv.
+Feb	févr.
+Mar	mars
+Apr	avr.
+May	mai
+Jun	juin
+Jul	juil.
+Aug	août
+Sep	sept.
+Oct	oct.
+Nov	nov.
+Dec	déc.
+All mail in it is deleted for good, also at your mail provider. There is no undo.	Tous les e-mails qu’il contient sont supprimés définitivement, aussi chez votre fournisseur. C’est irréversible.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	Supprimer aussi vos comptes, e-mails et réglages de cet ordinateur ?\n\nLes e-mails sur le serveur restent. Les brouillons et les e-mails de la boîte d’envoi qui ne sont pas encore sur le serveur sont perdus.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Supprimé aussi chez votre fournisseur, avec les e-mails qui ne sont que dedans. C’est irréversible.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre ne se connectera plus à {host}, sauf si cet ordinateur fait confiance à son certificat. Pour l’accepter de nouveau, retirez le compte et ajoutez-le à nouveau.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Logos d’entreprises : Simple Icons (CC0). Les noms et logos sont des marques de leurs propriétaires.\n\nSites web connus : Majestic Million de Majestic, https://majestic.com/reports/majestic-million, sous licence CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), raccourci et trié par nom.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook n’accepte pas les mots de passe d’application. Connectez-vous avec votre propre ID client Microsoft, gratuit. Vous le créez une seule fois.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Retire vos comptes et réglages de cet ordinateur. Vos e-mails restent chez votre fournisseur : ajoutez à nouveau vos comptes pour les retrouver. Les e-mails non envoyés et les brouillons enregistrés seulement ici sont perdus.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Retire vos comptes, réglages et e-mails enregistrés de cet ordinateur. Vos e-mails restent chez votre fournisseur. Les e-mails non envoyés et les brouillons enregistrés seulement ici sont perdus.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Sans la phrase secrète, Barre ne peut pas ouvrir ce qu’il a enregistré sur cet ordinateur. La réinitialisation le supprime. Vos e-mails restent chez votre fournisseur. Les e-mails non envoyés et les brouillons enregistrés seulement ici sont perdus.
+{name}, being created	{name}, en cours de création
+{name}, needs attention	{name}, à vérifier
+Show the first {n} pages	Afficher la première {n} page|Afficher les {n} premières pages
+Try again in {n} seconds.	Réessayez dans {n} seconde.|Réessayez dans {n} secondes.
+later	plus tard
+at {time}	à {time}
+on {date} at {time}	le {date} à {time}
+System language	Langue du système

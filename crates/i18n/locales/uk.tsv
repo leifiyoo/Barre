@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows не змогла відкри�
 The printer did not take the message.	Принтер не прийняв лист.
 Windows refused to start it: {}	Windows відмовилася запустити: {}
 thanks	дякую
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%a, %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a, %-d %b %Y, %-H:%M
+Mon	пн
+Tue	вт
+Wed	ср
+Thu	чт
+Fri	пт
+Sat	сб
+Sun	нд
+Jan	січ.
+Feb	лют.
+Mar	бер.
+Apr	квіт.
+May	трав.
+Jun	черв.
+Jul	лип.
+Aug	серп.
+Sep	вер.
+Oct	жовт.
+Nov	лист.
+Dec	груд.
+All mail in it is deleted for good, also at your mail provider. There is no undo.	Усі листи в ній буде видалено назавжди, також у поштового провайдера. Це не можна скасувати.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	Видалити з цього комп’ютера також облікові записи, листи й налаштування?\n\nПошта на сервері залишиться. Чернетки та вихідні листи, яких ще немає на сервері, буде втрачено.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Буде видалено й у поштового провайдера разом із листами, які є лише в ній. Це не можна скасувати.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Після цього Barre не під’єднуватиметься до {host}, якщо цей комп’ютер не довіряє його сертифікату. Щоб знову прийняти його, видаліть обліковий запис і додайте знову.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Логотипи компаній: Simple Icons (CC0). Назви та логотипи є торговельними марками їхніх власників.\n\nВідомі сайти: Majestic Million від Majestic, https://majestic.com/reports/majestic-million, за ліцензією CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), скорочено й відсортовано за назвою.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook не приймає паролі застосунків. Увійдіть із власним безкоштовним ідентифікатором клієнта Microsoft. Його створюють один раз.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Видаляє облікові записи та налаштування з цього комп’ютера. Пошта лишається у провайдера: додайте облікові записи знову, щоб повернути її. Ненадіслані листи й чернетки, збережені лише тут, буде втрачено.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Видаляє з цього комп’ютера облікові записи, налаштування та збережену пошту. Пошта лишається у провайдера. Ненадіслані листи й чернетки, збережені лише тут, буде втрачено.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Без парольної фрази Barre не може відкрити те, що зберіг на цьому комп’ютері. Скидання видалить це. Пошта лишається у провайдера. Ненадіслані листи й чернетки, збережені лише тут, буде втрачено.
+{name}, being created	{name}, створюється
+{name}, needs attention	{name}, потребує уваги
+Show the first {n} pages	Показати першу {n} сторінку|Показати перші {n} сторінки|Показати перші {n} сторінок
+Try again in {n} seconds.	Спробуйте ще раз через {n} секунду.|Спробуйте ще раз через {n} секунди.|Спробуйте ще раз через {n} секунд.
+later	пізніше
+at {time}	о {time}
+on {date} at {time}	{date} о {time}
+System language	Мова системи

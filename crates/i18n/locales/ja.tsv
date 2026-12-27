@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows が印刷ウィンドウを開�
 The printer did not take the message.	プリンターがメッセージを受け付けませんでした。
 Windows refused to start it: {}	Windows が起動を拒否しました: {}
 thanks	ありがとう
+%a	%a曜日
+%-d %b	%-m月%-d日
+%-d %b %Y	%Y年%-m月%-d日
+%a %-H:%M	%a曜 %-H:%M
+%a, %-d %b %Y	%Y年%-m月%-d日(%a)
+%a, %-d %b %Y, %-H:%M	%Y年%-m月%-d日(%a) %-H:%M
+Mon	月
+Tue	火
+Wed	水
+Thu	木
+Fri	金
+Sat	土
+Sun	日
+Jan	1月
+Feb	2月
+Mar	3月
+Apr	4月
+May	5月
+Jun	6月
+Jul	7月
+Aug	8月
+Sep	9月
+Oct	10月
+Nov	11月
+Dec	12月
+All mail in it is deleted for good, also at your mail provider. There is no undo.	中のメールはすべて完全に削除され、メールプロバイダー上からも消えます。元に戻せません。
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	このコンピューターのアカウント、メール、設定も削除しますか?\n\nサーバー上のメールは残ります。まだサーバーにない下書きと送信トレイのメールは失われます。
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	メールプロバイダー上でも削除され、その中にしかないメールも消えます。元に戻せません。
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	このコンピューターが証明書を信頼しない限り、Barre は {host} に接続しなくなります。もう一度受け入れるには、アカウントを削除して追加し直してください。
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	企業ロゴ: Simple Icons (CC0)。名称とロゴは各所有者の商標です。\n\n主なウェブサイト: Majestic の Majestic Million、https://majestic.com/reports/majestic-million、CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) に基づき、短縮して名前順に並べています。
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook はアプリパスワードを使えません。ご自身の無料の Microsoft クライアント ID でサインインしてください。作成は一度だけです。
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	このコンピューターからアカウントと設定を削除します。メールはプロバイダーに残ります。取り戻すにはアカウントを追加し直してください。未送信のメールと、ここにだけ保存した下書きは失われます。
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	このコンピューターからアカウント、設定、保存済みメールを削除します。メールはプロバイダーに残ります。未送信のメールと、ここにだけ保存した下書きは失われます。
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	パスフレーズがないと、Barre はこのコンピューターに保存した内容を開けません。初期化するとそれらは削除されます。メールはプロバイダーに残ります。未送信のメールと、ここにだけ保存した下書きは失われます。
+{name}, being created	{name}、作成中
+{name}, needs attention	{name}、確認が必要
+Show the first {n} pages	最初の {n} ページを表示
+Try again in {n} seconds.	{n} 秒後にもう一度お試しください。
+later	後で
+at {time}	{time} 以降に
+on {date} at {time}	{date} {time} 以降に
+System language	システムの言語

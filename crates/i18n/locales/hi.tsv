@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows प्रिंट विंड
 The printer did not take the message.	प्रिंटर ने संदेश नहीं लिया।
 Windows refused to start it: {}	Windows ने इसे शुरू करने से मना किया: {}
 thanks	धन्यवाद
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%a, %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a, %-d %b %Y, %-H:%M
+Mon	सोम
+Tue	मंगल
+Wed	बुध
+Thu	गुरु
+Fri	शुक्र
+Sat	शनि
+Sun	रवि
+Jan	जन॰
+Feb	फ़र॰
+Mar	मार्च
+Apr	अप्रैल
+May	मई
+Jun	जून
+Jul	जुल॰
+Aug	अग॰
+Sep	सित॰
+Oct	अक्तू॰
+Nov	नव॰
+Dec	दिस॰
+All mail in it is deleted for good, also at your mail provider. There is no undo.	इसकी सारी मेल हमेशा के लिए हट जाएगी, आपके मेल प्रदाता के पास से भी। इसे वापस नहीं लाया जा सकता।
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	क्या इस कंप्यूटर से आपके खाते, मेल और सेटिंग भी हटाएँ?\n\nसर्वर पर मेल बनी रहेगी। ड्राफ़्ट और आउटबॉक्स की वह मेल जो अभी सर्वर पर नहीं है, खो जाएगी।
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	आपके मेल प्रदाता के पास से भी हटेगा, उस मेल के साथ जो सिर्फ़ इसमें है। इसे वापस नहीं लाया जा सकता।
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	इसके बाद Barre {host} से कनेक्ट नहीं करेगा, जब तक यह कंप्यूटर उसके प्रमाणपत्र पर भरोसा न करे। उसे फिर स्वीकार करने के लिए खाता हटाएँ और दोबारा जोड़ें।
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	कंपनी के लोगो: Simple Icons (CC0)। नाम और लोगो उनके मालिकों के ट्रेडमार्क हैं।\n\nजानी-मानी वेबसाइटें: Majestic का Majestic Million, https://majestic.com/reports/majestic-million, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) के तहत, छोटा करके नाम के क्रम में।
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook ऐप पासवर्ड नहीं लेता। अपनी मुफ़्त Microsoft क्लाइंट आईडी से साइन इन करें। इसे आप एक ही बार बनाते हैं।
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	इस कंप्यूटर से आपके खाते और सेटिंग हटाता है। आपकी मेल प्रदाता के पास रहती है: उसे वापस पाने के लिए खाते दोबारा जोड़ें। न भेजी गई मेल और सिर्फ़ यहाँ सहेजे ड्राफ़्ट खो जाएँगे।
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	इस कंप्यूटर से आपके खाते, सेटिंग और सहेजी गई मेल हटाता है। आपकी मेल प्रदाता के पास रहती है। न भेजी गई मेल और सिर्फ़ यहाँ सहेजे ड्राफ़्ट खो जाएँगे।
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	पासफ़्रेज़ के बिना Barre इस कंप्यूटर पर सहेजी चीज़ें नहीं खोल सकता। रीसेट करने से वे हट जाती हैं। आपकी मेल प्रदाता के पास रहती है। न भेजी गई मेल और सिर्फ़ यहाँ सहेजे ड्राफ़्ट खो जाएँगे।
+{name}, being created	{name}, बनाया जा रहा है
+{name}, needs attention	{name}, ध्यान देना ज़रूरी है
+Show the first {n} pages	पहला {n} पेज दिखाएँ|पहले {n} पेज दिखाएँ
+Try again in {n} seconds.	{n} सेकंड में फिर कोशिश करें।|{n} सेकंड में फिर कोशिश करें।
+later	बाद में
+at {time}	{time} बजे
+on {date} at {time}	{date} को {time} बजे
+System language	सिस्टम की भाषा

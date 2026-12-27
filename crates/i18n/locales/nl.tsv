@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows kon het afdrukvenster niet open
 The printer did not take the message.	De printer accepteerde het bericht niet.
 Windows refused to start it: {}	Windows weigerde het te starten: {}
 thanks	bedankt
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%a %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a %-d %b %Y, %-H:%M
+Mon	ma
+Tue	di
+Wed	wo
+Thu	do
+Fri	vr
+Sat	za
+Sun	zo
+Jan	jan
+Feb	feb
+Mar	mrt
+Apr	apr
+May	mei
+Jun	jun
+Jul	jul
+Aug	aug
+Sep	sep
+Oct	okt
+Nov	nov
+Dec	dec
+All mail in it is deleted for good, also at your mail provider. There is no undo.	Alle mail erin wordt definitief verwijderd, ook bij je mailprovider. Dit kun je niet ongedaan maken.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	Ook je accounts, mail en instellingen van deze computer verwijderen?\n\nMail op de server blijft staan. Concepten en mail in Postvak UIT die nog niet op de server staan, gaan verloren.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Wordt ook bij je mailprovider verwijderd, met de mail die alleen daarin staat. Dit kun je niet ongedaan maken.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre maakt dan geen verbinding meer met {host}, tenzij deze computer het certificaat vertrouwt. Verwijder het account en voeg het opnieuw toe om het weer te accepteren.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Bedrijfslogo’s: Simple Icons (CC0). De namen en logo’s zijn handelsmerken van hun eigenaren.\n\nBekende websites: Majestic Million van Majestic, https://majestic.com/reports/majestic-million, onder CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), ingekort en op naam gesorteerd.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook accepteert geen app-wachtwoorden. Meld je aan met je eigen gratis Microsoft-client-ID. Die maak je maar één keer.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Verwijdert je accounts en instellingen van deze computer. Je mail blijft bij je provider: voeg je accounts opnieuw toe om die terug te krijgen. Niet-verzonden mail en concepten die alleen hier staan, gaan verloren.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Verwijdert je accounts, instellingen en opgeslagen mail van deze computer. Je mail blijft bij je provider. Niet-verzonden mail en concepten die alleen hier staan, gaan verloren.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Zonder de wachtwoordzin kan Barre niet openen wat het op deze computer heeft opgeslagen. Resetten verwijdert dat. Je mail blijft bij je provider. Niet-verzonden mail en concepten die alleen hier staan, gaan verloren.
+{name}, being created	{name}, wordt gemaakt
+{name}, needs attention	{name}, vraagt aandacht
+Show the first {n} pages	Eerste {n} pagina tonen|Eerste {n} pagina’s tonen
+Try again in {n} seconds.	Probeer het over {n} seconde opnieuw.|Probeer het over {n} seconden opnieuw.
+later	later
+at {time}	om {time}
+on {date} at {time}	op {date} om {time}
+System language	Systeemtaal

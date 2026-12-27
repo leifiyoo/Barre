@@ -13,6 +13,7 @@ use jiff::tz::TimeZone;
 use jiff::{Timestamp, ZonedDateTime};
 
 use super::ReaderPane;
+use crate::list::write_date as write;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::plain_button;
 
@@ -39,12 +40,16 @@ fn time_of(invite: &Invite, here: &TimeZone) -> Option<String> {
     let start = zoned(invite.start)?;
     let end = invite.end.and_then(zoned);
     let whole = matches!(invite.start, When::Day(_));
-    let day = "%a, %-d %b %Y";
-    let full = if whole { day } else { "%a, %-d %b %Y, %-H:%M" };
-    let mut text = start.strftime(full).to_string();
+    let day = key("%a, %-d %b %Y");
+    let full = if whole {
+        day
+    } else {
+        key("%a, %-d %b %Y, %-H:%M")
+    };
+    let mut text = write(full, &start);
     match end {
         Some(end) if end.date() != start.date() => {
-            text = format!("{text} – {}", end.strftime(full));
+            text = format!("{text} – {}", write(full, &end));
         }
         Some(end) if !whole => text = format!("{text} – {}", end.strftime("%-H:%M")),
         _ if whole => text.push_str(t(", all day")),

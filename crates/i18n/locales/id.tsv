@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows tidak dapat membuka jendela cet
 The printer did not take the message.	Pencetak tidak menerima pesan.
 Windows refused to start it: {}	Windows menolak menjalankannya: {}
 thanks	terima kasih
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %H.%M
+%a, %-d %b %Y	%a, %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a, %-d %b %Y, %H.%M
+Mon	Sen
+Tue	Sel
+Wed	Rab
+Thu	Kam
+Fri	Jum
+Sat	Sab
+Sun	Min
+Jan	Jan
+Feb	Feb
+Mar	Mar
+Apr	Apr
+May	Mei
+Jun	Jun
+Jul	Jul
+Aug	Agu
+Sep	Sep
+Oct	Okt
+Nov	Nov
+Dec	Des
+All mail in it is deleted for good, also at your mail provider. There is no undo.	Semua email di dalamnya dihapus permanen, juga di penyedia email Anda. Ini tidak bisa dibatalkan.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	Hapus juga akun, email, dan pengaturan Anda dari komputer ini?\n\nEmail di server tetap ada. Draf dan email di kotak keluar yang belum ada di server akan hilang.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Juga dihapus di penyedia email Anda, beserta email yang hanya ada di dalamnya. Ini tidak bisa dibatalkan.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre tidak akan lagi terhubung ke {host}, kecuali komputer ini memercayai sertifikatnya. Untuk menerimanya lagi, hapus akun lalu tambahkan kembali.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Logo perusahaan: Simple Icons (CC0). Nama dan logo adalah merek dagang pemiliknya.\n\nSitus web terkenal: Majestic Million oleh Majestic, https://majestic.com/reports/majestic-million, di bawah CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), dipersingkat dan diurutkan menurut nama.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook tidak menerima sandi aplikasi. Masuk dengan ID klien Microsoft gratis milik Anda sendiri. Anda cukup membuatnya sekali.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Menghapus akun dan pengaturan Anda dari komputer ini. Email Anda tetap ada di penyedia: tambahkan lagi akun Anda untuk mendapatkannya kembali. Email yang belum terkirim dan draf yang hanya disimpan di sini akan hilang.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Menghapus akun, pengaturan, dan email tersimpan Anda dari komputer ini. Email Anda tetap ada di penyedia. Email yang belum terkirim dan draf yang hanya disimpan di sini akan hilang.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Tanpa frasa sandi, Barre tidak bisa membuka yang disimpannya di komputer ini. Atur ulang akan menghapusnya. Email Anda tetap ada di penyedia. Email yang belum terkirim dan draf yang hanya disimpan di sini akan hilang.
+{name}, being created	{name}, sedang dibuat
+{name}, needs attention	{name}, perlu perhatian
+Show the first {n} pages	Tampilkan {n} halaman pertama
+Try again in {n} seconds.	Coba lagi dalam {n} detik.
+later	nanti
+at {time}	pukul {time}
+on {date} at {time}	pada {date} pukul {time}
+System language	Bahasa sistem

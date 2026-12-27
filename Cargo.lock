@@ -913,6 +913,7 @@ version = "0.1.0"
 dependencies = [
  "async-channel 2.5.0",
  "async-imap",
+ "barre-i18n",
  "base64 0.22.1",
  "jiff 1.1.1",
  "lettre",

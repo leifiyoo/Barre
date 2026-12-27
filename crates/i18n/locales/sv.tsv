@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows kunde inte öppna utskriftsfön
 The printer did not take the message.	Skrivaren tog inte emot meddelandet.
 Windows refused to start it: {}	Windows vägrade starta den: {}
 thanks	tack
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %H:%M
+%a, %-d %b %Y	%a %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a %-d %b %Y %H:%M
+Mon	mån
+Tue	tis
+Wed	ons
+Thu	tors
+Fri	fre
+Sat	lör
+Sun	sön
+Jan	jan.
+Feb	feb.
+Mar	mars
+Apr	apr.
+May	maj
+Jun	juni
+Jul	juli
+Aug	aug.
+Sep	sep.
+Oct	okt.
+Nov	nov.
+Dec	dec.
+All mail in it is deleted for good, also at your mail provider. There is no undo.	All e-post i den tas bort för gott, även hos din e-postleverantör. Det går inte att ångra.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	Ta även bort konton, e-post och inställningar från den här datorn?\n\nE-post på servern finns kvar. Utkast och e-post i utkorgen som ännu inte finns på servern går förlorade.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Tas även bort hos din e-postleverantör, med den e-post som bara finns i den. Det går inte att ångra.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre ansluter sedan inte längre till {host}, om inte den här datorn litar på certifikatet. Ta bort kontot och lägg till det igen för att godkänna det på nytt.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Företagslogotyper: Simple Icons (CC0). Namnen och logotyperna är varumärken som tillhör sina ägare.\n\nKända webbplatser: Majestic Million från Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), förkortad och sorterad efter namn.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook tar inte emot applösenord. Logga in med ett eget kostnadsfritt klient-ID från Microsoft. Du skapar det bara en gång.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Tar bort konton och inställningar från den här datorn. E-posten finns kvar hos leverantören: lägg till kontona igen för att få tillbaka den. Oskickad e-post och utkast som bara finns här går förlorade.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Tar bort konton, inställningar och sparad e-post från den här datorn. E-posten finns kvar hos leverantören. Oskickad e-post och utkast som bara finns här går förlorade.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Utan lösenfrasen kan Barre inte öppna det som sparats på den här datorn. Återställningen tar bort det. E-posten finns kvar hos leverantören. Oskickad e-post och utkast som bara finns här går förlorade.
+{name}, being created	{name}, skapas
+{name}, needs attention	{name}, kräver uppmärksamhet
+Show the first {n} pages	Visa den första {n} sidan|Visa de första {n} sidorna
+Try again in {n} seconds.	Försök igen om {n} sekund.|Försök igen om {n} sekunder.
+later	senare
+at {time}	kl. {time}
+on {date} at {time}	{date} kl. {time}
+System language	Systemspråk

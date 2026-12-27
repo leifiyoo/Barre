@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows nie mógł otworzyć okna druko
 The printer did not take the message.	Drukarka nie przyjęła wiadomości.
 Windows refused to start it: {}	Windows odmówił uruchomienia: {}
 thanks	dzięki
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%a, %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a, %-d %b %Y, %-H:%M
+Mon	pon.
+Tue	wt.
+Wed	śr.
+Thu	czw.
+Fri	pt.
+Sat	sob.
+Sun	niedz.
+Jan	sty
+Feb	lut
+Mar	mar
+Apr	kwi
+May	maj
+Jun	cze
+Jul	lip
+Aug	sie
+Sep	wrz
+Oct	paź
+Nov	lis
+Dec	gru
+All mail in it is deleted for good, also at your mail provider. There is no undo.	Cała poczta w nim zostanie trwale usunięta, także u dostawcy poczty. Tego nie można cofnąć.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	Usunąć z tego komputera także konta, pocztę i ustawienia?\n\nPoczta na serwerze zostaje. Wersje robocze i wiadomości w skrzynce nadawczej, których nie ma jeszcze na serwerze, przepadną.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Zostanie usunięty także u dostawcy poczty, razem z wiadomościami, które są tylko w nim. Tego nie można cofnąć.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre nie będzie się już łączyć z {host}, chyba że ten komputer ufa jego certyfikatowi. Aby znów go zaakceptować, usuń konto i dodaj je ponownie.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Logo firm: Simple Icons (CC0). Nazwy i logo są znakami towarowymi właścicieli.\n\nZnane strony: Majestic Million od Majestic, https://majestic.com/reports/majestic-million, na licencji CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), skrócone i posortowane według nazwy.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook nie przyjmuje haseł aplikacji. Zaloguj się za pomocą własnego, darmowego identyfikatora klienta Microsoft. Tworzysz go tylko raz.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Usuwa konta i ustawienia z tego komputera. Poczta zostaje u dostawcy: dodaj konta ponownie, aby ją odzyskać. Niewysłane wiadomości i wersje robocze zapisane tylko tutaj przepadną.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Usuwa z tego komputera konta, ustawienia i zapisaną pocztę. Poczta zostaje u dostawcy. Niewysłane wiadomości i wersje robocze zapisane tylko tutaj przepadną.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Bez hasła zabezpieczającego Barre nie może otworzyć tego, co zapisał na tym komputerze. Reset to usunie. Poczta zostaje u dostawcy. Niewysłane wiadomości i wersje robocze zapisane tylko tutaj przepadną.
+{name}, being created	{name}, tworzenie
+{name}, needs attention	{name}, wymaga uwagi
+Show the first {n} pages	Pokaż pierwszą {n} stronę|Pokaż pierwsze {n} strony|Pokaż pierwsze {n} stron
+Try again in {n} seconds.	Spróbuj ponownie za {n} sekundę.|Spróbuj ponownie za {n} sekundy.|Spróbuj ponownie za {n} sekund.
+later	później
+at {time}	o {time}
+on {date} at {time}	{date} o {time}
+System language	Język systemu

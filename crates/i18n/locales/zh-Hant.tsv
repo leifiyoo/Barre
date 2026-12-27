@@ -144,7 +144,7 @@ Select more	擴大選擇
 Shift J or K	Shift J 或 K
 Select all	全選
 Ctrl A	Ctrl A
-Undo	撤銷
+Undo	復原
 Z, Ctrl Z	Z, Ctrl Z
 Scroll the mail	滾動郵件
 Space, Shift Space	空格、Shift 空格
@@ -218,7 +218,7 @@ Unlock	解鎖
 The passphrases do not match.	兩次密語不一致。
 Repeat	確認
 Repeat the passphrase	再次輸入密語
-If you forget it, Barre has to be reset. Your mail stays on the server.	忘記密語就只能重置 Barre。郵件仍儲存在伺服器上。
+If you forget it, Barre has to be reset. Your mail stays on the server.	忘記密語就只能重設 Barre。郵件仍儲存在伺服器上。
 Set passphrase	儲存密語
 Turn off	關閉
 Use at least {n} characters. A few words work well.	至少使用 {n} 個字元。幾個詞組合起來就很好。
@@ -366,7 +366,7 @@ Remove account	移除帳號
 Signed out	已退出登入
 Removes its mail and sign-in from this computer.	從本機刪除郵件和登入資訊。
 Your mail stays at your provider.	郵件仍儲存在服務供應商那裡。
-Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	服務供應商上的郵件會保留。有 {n} 封草稿或未傳送郵件只在本機，將會丟失。
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	服務供應商上的郵件會保留。有 {n} 封草稿或未傳送郵件只在本機，將會遺失。
 API key from Claude, OpenAI or Gemini	Claude、OpenAI 或 Gemini 的 API 金鑰
 Connect	連線
 Connect with this key	用此金鑰連線
@@ -379,7 +379,7 @@ Model	模型
 Manage usage	管理用量
 Usage	用量
 Filters, snippets, signatures and settings. No passwords, no mail.	過濾器、範本、簽名和設定。不含密碼和郵件。
-Saved. On the other computer, add your accounts, then load this file.	已儲存。請在另一臺電腦上新增帳號，然後載入這個檔案。
+Saved. On the other computer, add your accounts, then load this file.	已儲存。請在另一台電腦上新增帳號，然後載入這個檔案。
 The file could not be written.	無法寫入檔案。
 The file could not be read.	無法讀取檔案。
 Loaded.	已載入。
@@ -403,14 +403,14 @@ New filter	新建過濾器
 Write new mail with	新郵件使用的寄件地址
 Loading 1 logo…	正在載入 1 個標誌…
 {host}, port {port}	{host}，埠 {port}
-Accepted certificates	已信任的證書
-Remove this certificate?	移除這個證書嗎？
+Accepted certificates	已信任的憑證
+Remove this certificate?	移除這個憑證嗎？
 Lock with a passphrase	用密語鎖定
-Reset…	重置…
+Reset…	重設…
 Starts over on this computer. Mail at your provider stays.	在本機上從頭開始。服務供應商上的郵件會保留。
-Reset Barre	重置 Barre
-Reset Barre?	重置 Barre 嗎？
-Reset	重置
+Reset Barre	重設 Barre
+Reset Barre?	重設 Barre 嗎？
+Reset	重設
 Language	語言
 Play	閱讀
 Opening animation	開場動畫
@@ -446,7 +446,7 @@ Senders	寄件者
 Filters	過濾器
 Security	安全
 Shortcuts	快捷鍵
-Move to another computer	遷移到另一臺電腦
+Move to another computer	遷移到另一台電腦
 Start over	重新開始
 Theme	主題
 System	跟隨系統
@@ -469,7 +469,7 @@ After 2 seconds	2 秒後
 After 5 seconds	5 秒後
 By hand	手動
 Group conversations	按會話歸組
-Undo send	撤銷傳送
+Undo send	復原傳送
 Off	關閉
 5 seconds	5 秒
 10 seconds	10 秒
@@ -533,16 +533,16 @@ Restart to update	重啟以更新
 Barre did not find the mail servers of {domain}. Enter them above.	Barre 沒有找到 {domain} 的郵件伺服器。請在上方填寫。
 Sign in with Google	使用 Google 登入
 Sign in with Microsoft	使用 Microsoft 登入
-Application (client) ID	應用（客戶端）ID
+Application (client) ID	應用（用戶端）ID
 How to get the ID	如何獲取 ID
-A client ID looks like 00000000-0000-0000-0000-000000000000.	客戶端 ID 的格式是 00000000-0000-0000-0000-000000000000。
+A client ID looks like 00000000-0000-0000-0000-000000000000.	用戶端 ID 的格式是 00000000-0000-0000-0000-000000000000。
 Use an app password	使用應用程式密碼
 Use a password	使用密碼
-Change client ID	更改客戶端 ID
+Change client ID	更改用戶端 ID
 Open the page again	重新開啟頁面
 Continue in your browser.	請在瀏覽器中繼續。
-Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	沒有機構為 {host} 擔保。自己的伺服器出現這種情況很正常。只有證書指紋一致時才信任它。
-Trust this server?	信任這臺伺服器嗎？
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	沒有機構為 {host} 擔保。自己的伺服器出現這種情況很正常。只有憑證指紋一致時才信任它。
+Trust this server?	信任這台伺服器嗎？
 Trust it	信任
 Enter an address like name@example.com.	請輸入類似 name@example.com 的地址。
 You already added this account.	這個帳號已經新增過了。
@@ -570,7 +570,7 @@ Sign in	登入
 Server settings	伺服器設定
 To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	為了查詢郵件伺服器，Barre 會詢問 {domain} 和 Mozilla 的公開列表。它們只能看到域名，看不到你的地址。
 Delete this mail for good?	永久刪除這封郵件嗎？
-Also deleted at your mail provider. There is no undo.	服務供應商那裡的也會刪除。無法撤銷。
+Also deleted at your mail provider. There is no undo.	服務供應商那裡的也會刪除。無法復原。
 You can take them back from there.	可以從那裡找回。
 Move to trash	移到垃圾桶
 Delete {n} mails for good?	永久刪除 {n} 封郵件嗎？
@@ -616,16 +616,16 @@ Remind me	提醒我
 {name} needs you to sign in again.	{name}：請重新登入。
 {name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} 收不到郵件。這個版本的 Barre 無法透過瀏覽器登入。
 {name} is full. {reason}	{name} 已滿。{reason}
-{name} is paused. Its server shows another certificate.	{name} 已暫停。它的伺服器出示了另一個證書。
+{name} is paused. Its server shows another certificate.	{name} 已暫停。它的伺服器出示了另一個憑證。
 Set up sign-in	設定登入
 Sign in again	重新登入
 Compare	比較
 A message was not sent.	有一封郵件未傳送。
-New certificate for {name}	{name} 的新證書
-{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host} 出示了另一個證書。可能有人插在你和伺服器之間。只有服務供應商確認新證書時才信任它。
+New certificate for {name}	{name} 的新憑證
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host} 出示了另一個憑證。可能有人插在你和伺服器之間。只有服務供應商確認新憑證時才信任它。
 Until now	原來的
 Now	現在的
-Trust the new one	信任新證書
+Trust the new one	信任新憑證
 {n} messages were not sent.	{n} 封郵件未傳送。
 Learn spelling	新增到詞典
 Cut	剪下
@@ -649,7 +649,7 @@ The settings could not be written.	無法寫入設定。
 The servers of this account belong to somebody else.	該帳號的伺服器屬於別人。
 The sign-in could not be saved on this computer.	無法在本機儲存登入資訊。
 This account is already here.	這個帳號已經存在。
-This computer has no random numbers.	這臺電腦沒有隨機數。
+This computer has no random numbers.	這台電腦沒有隨機數。
 Connect an AI in the settings first.	請先在設定中連線一個 AI。
 It is no longer in the message.	它已經不在郵件裡了。
 Barre is still busy with other files. Try again in a moment.	Barre 還在處理其他檔案。請稍後再試。
@@ -684,7 +684,7 @@ This account has no trash folder, so nothing was deleted.	該帳號沒有垃圾�
 This account has no spam folder.	該帳號沒有垃圾郵件資料夾。
 A message cannot move to a folder of another account.	郵件不能移到其他帳號的資料夾。
 This mail is already on its way.	那封郵件已經在傳送中。
-The certificate of the mail server has changed.	郵件伺服器的證書變了。
+The certificate of the mail server has changed.	郵件伺服器的憑證變了。
 Moved to spam	已移到垃圾郵件
 The mail is on its way already.	郵件已經在傳送中。
 Add an account to keep drafts.	請新增帳號以儲存草稿。
@@ -794,7 +794,7 @@ There is no model yet. Get one in Ollama first.	還沒有模型。請在 Ollama 
 Install Claude Code and sign in there first.	請先安裝 Claude Code 並登入。
 Sign in to Claude Code first.	請先登入 Claude Code。
 The mail server cannot be reached.	無法連線郵件伺服器。
-The certificate of the mail server is not trusted.	郵件伺服器的證書不受信任。
+The certificate of the mail server is not trusted.	郵件伺服器的憑證不受信任。
 The mail server does not offer a secure connection.	郵件伺服器不提供安全連線。
 The mail server did not accept the user name or password.	郵件伺服器拒絕了使用者名稱或密碼。
 The mail server is busy and accepts no more connections right now.	郵件伺服器繁忙，暫時不接受更多連線。
@@ -812,7 +812,7 @@ Nobody finished the sign-in in the browser within 5 minutes.	5 分鐘內沒有�
 The sign-in service cannot be reached.	無法連線登入服務。
 The sign-in service did not accept the request.	登入服務拒絕了請求。
 This build of Barre has no sign-in for this service.	這個版本的 Barre 沒有該服務的登入方式。
-This computer does not let Barre wait for the browser.	這臺電腦不允許 Barre 等待瀏覽器。
+This computer does not let Barre wait for the browser.	這台電腦不允許 Barre 等待瀏覽器。
 The mail server cannot take this mail now: {}	郵件伺服器現在無法接收這封郵件：{}
 The mail server refused this mail: {}	郵件伺服器拒絕了這封郵件：{}
 The mail server refused the address {}: {}	郵件伺服器拒絕了地址 {}：{}
@@ -843,3 +843,45 @@ Windows could not open the print dialog.	Windows 無法開啟列印視窗。
 The printer did not take the message.	印表機沒有接收這封郵件。
 Windows refused to start it: {}	Windows 拒絕啟動：{}
 thanks	謝謝
+%a	%a
+%-d %b	%-m月%-d日
+%-d %b %Y	%Y年%-m月%-d日
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%Y年%-m月%-d日%a
+%a, %-d %b %Y, %-H:%M	%Y年%-m月%-d日%a %-H:%M
+Mon	週一
+Tue	週二
+Wed	週三
+Thu	週四
+Fri	週五
+Sat	週六
+Sun	週日
+Jan	1月
+Feb	2月
+Mar	3月
+Apr	4月
+May	5月
+Jun	6月
+Jul	7月
+Aug	8月
+Sep	9月
+Oct	10月
+Nov	11月
+Dec	12月
+All mail in it is deleted for good, also at your mail provider. There is no undo.	其中的所有郵件會被永久刪除，郵件服務供應商處的也會刪除。此操作無法復原。
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	同時從這台電腦刪除你的帳號、郵件和設定嗎？\n\n伺服器上的郵件會保留。尚未上傳到伺服器的草稿和寄件匣郵件將遺失。
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	郵件服務供應商處也會刪除，只存在於其中的郵件一併刪除。此操作無法復原。
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	之後 Barre 將不再連線 {host}，除非這台電腦信任其憑證。要重新接受該憑證，請移除帳號後再新增一次。
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	公司標誌：Simple Icons (CC0)。名稱和標誌是其所有者的商標。\n\n知名網站：Majestic 的 Majestic Million，https://majestic.com/reports/majestic-million，依據 CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) 使用，經精簡併按名稱排序。
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook 不接受應用程式密碼。請使用你自己的免費 Microsoft 用戶端 ID 登入。只需建立一次。
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	從這台電腦移除你的帳號和設定。郵件仍儲存在服務供應商處：重新新增帳號即可找回。未傳送的郵件和僅儲存在本機的草稿將遺失。
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	從這台電腦移除你的帳號、設定和已儲存的郵件。郵件仍儲存在服務供應商處。未傳送的郵件和僅儲存在本機的草稿將遺失。
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	沒有密語，Barre 無法開啟它儲存在這台電腦上的內容。重設會將其刪除。郵件仍儲存在服務供應商處。未傳送的郵件和僅儲存在本機的草稿將遺失。
+{name}, being created	{name}，正在建立
+{name}, needs attention	{name}，需要處理
+Show the first {n} pages	顯示前 {n} 頁
+Try again in {n} seconds.	請在 {n} 秒後重試。
+later	稍後
+at {time}	在 {time}
+on {date} at {time}	在 {date} {time}
+System language	系統語言
