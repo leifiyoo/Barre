@@ -17,8 +17,12 @@ async fn at(answer: impl Fn(&str) -> (u16, String) + Send + 'static) -> (Ai, See
     let (roots, port, seen) = serve_with(move |line, _| {
         let (status, body) = answer(line);
         let size = body.len();
-        // It must not be followed with the key.
-        format!("HTTP/1.1 {status} X\r\nLocation: /other\r\nContent-Length: {size}\r\n\r\n{body}")
+        // It must not be followed with the key. The server hangs up after each answer,
+        // so it says so, or the next request may go down the closed line.
+        format!(
+            "HTTP/1.1 {status} X\r\nLocation: /other\r\nConnection: close\r\n\
+             Content-Length: {size}\r\n\r\n{body}"
+        )
     })
     .await;
     let mut ai = Ai::trusting(roots);
