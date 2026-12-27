@@ -2,7 +2,7 @@
 //! takes it, and it never gets into a mail by itself.
 
 use barre_core::protocol::{Asked, Command, Question, Ticket};
-use barre_i18n::t;
+use barre_i18n::{t, translate};
 use gpui::{
     AnyElement, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement, Role,
     StatefulInteractiveElement, Styled, Subscription, Window, div, px, relative,
@@ -107,7 +107,8 @@ impl Composer {
             && help.asked == Some(ticket)
         {
             help.asked = None;
-            help.answer = Some(answer.clone());
+            let said = answer.clone();
+            help.answer = Some(said.map_err(|reason| translate(&reason).into_owned()));
             cx.notify();
         }
     }

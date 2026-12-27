@@ -1,5 +1,5 @@
 use barre_core::protocol::{Command, Ticket};
-use barre_i18n::{t, tf, translate};
+use barre_i18n::{t, tf};
 use gpui::{AppContext, Context, Entity, Subscription, Window};
 
 use super::Shell;
@@ -89,7 +89,7 @@ impl Shell {
                 model.unsaved.wait(1, start);
                 model.error = Some(tf(
                     "{reason} The mail is in the drafts.",
-                    &[("reason", &translate(reason))],
+                    &[("reason", reason)],
                 ));
             });
             self.start_error_timer(cx);

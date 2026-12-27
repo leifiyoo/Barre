@@ -75,6 +75,7 @@ fn main() -> ExitCode {
         updates::quietly();
         return ExitCode::SUCCESS;
     }
+    barre_i18n::follow_system();
     if args.uninstall {
         return match removal::uninstall(args.ask) {
             Ok(()) => ExitCode::SUCCESS,
@@ -85,7 +86,6 @@ fn main() -> ExitCode {
             }
         };
     }
-    barre_i18n::follow_system();
     let (asked, asks) = async_channel::unbounded();
     let given = args.open.take().map(ask::whole).unwrap_or_default();
     // The demo has no data that two could write to.

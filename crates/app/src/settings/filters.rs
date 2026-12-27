@@ -100,7 +100,7 @@ fn describe(filter: &Filter, destinations: &[(Destination, String)]) -> String {
 impl FiltersForm {
     pub fn new(model: Entity<Model>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let mut input =
-            |name: &'static str| cx.new(|cx| InputState::new(window, cx).placeholder(name));
+            |name: &'static str| cx.new(|cx| InputState::new(window, cx).placeholder(t(name)));
         let [from, to, subject] = EXAMPLES.map(&mut input);
         let mut typing = |state: &Entity<InputState>| {
             cx.subscribe(state, |_, _, event: &InputEvent, cx| {

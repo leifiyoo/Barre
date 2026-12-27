@@ -1,6 +1,6 @@
 //! Prints the open message on Windows, or saves it as a PDF whose text is text.
 
-use barre_i18n::{t, tf};
+use barre_i18n::{t, tf, translate};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -170,8 +170,7 @@ impl ReaderPane {
             return;
         }
         let (width, sheets) = chosen(pictures, left_out);
-        let folder =
-            std::env::home_dir().map_or_else(PathBuf::new, |home| home.join(t("Downloads")));
+        let folder = std::env::home_dir().map_or_else(PathBuf::new, |home| home.join("Downloads"));
         let choice = cx.prompt_for_new_path(&folder, Some(&pdf_name(name)));
         self.printing = Some(cx.spawn(async move |this, cx| {
             let to = match choice.await {
@@ -259,7 +258,7 @@ impl ReaderPane {
 
     fn print_failed(&mut self, sentence: String, cx: &mut Context<Self>) {
         self.model.update(cx, |model, cx| {
-            model.error = Some(sentence);
+            model.error = Some(translate(&sentence).into_owned());
             model.news = None;
             cx.notify();
         });

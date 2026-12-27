@@ -180,7 +180,7 @@ impl Desk {
 }
 
 /// The buttons under a notification of mail.
-fn offer(center: &UNUserNotificationCenter, buttons: &[(&str, &str)]) {
+fn offer(center: &UNUserNotificationCenter, buttons: &[(&'static str, &str)]) {
     let actions: Vec<_> = buttons
         .iter()
         .map(|(says, value)| {

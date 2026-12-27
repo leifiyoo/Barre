@@ -74,15 +74,15 @@ impl Setup {
             .loading(self.waiting)
             .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)))
             .into_any_element();
-        let name = self.provider.password_name();
+        let name = t(self.provider.password_name());
         let field = field(&self.password, name, cx).into_any_element();
         let mut parts = vec![field];
         let before = self.provider.before_sign_in();
-        parts.extend(before.map(|text| quiet(text, cx).text_center().into_any_element()));
+        parts.extend(before.map(|text| quiet(t(text), cx).text_center().into_any_element()));
         parts.extend(self.servers.clone().map(IntoElement::into_any_element));
         parts.push(main);
         if let Some((label, page)) = self.provider.password_page() {
-            let open = Self::quiet_button("password-page", label)
+            let open = Self::quiet_button("password-page", t(label))
                 .icon(Icon::new(IconName::External))
                 .on_click(move |_, _, cx| open_link(page, cx));
             parts.push(open.into_any_element());

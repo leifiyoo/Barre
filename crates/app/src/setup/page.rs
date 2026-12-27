@@ -3,7 +3,7 @@
 use barre_i18n::t;
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, App, Context, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render,
+    AnyElement, Context, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render,
     Role, ScrollHandle, StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::tooltip::Tooltip;
@@ -13,7 +13,7 @@ use super::{Setup, Step};
 use crate::keys::ShowWelcome;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{Fade, glide, icon_button, language_name, language_picker, quiet_button, title};
+use crate::ui::{Fade, glide, icon_button, language_picker, quiet_button, spoken_name, title};
 
 impl Render for Setup {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -58,7 +58,7 @@ impl Render for Setup {
                         )
                     })
                     .child(div().flex_1())
-                    .child(self.language(cx)),
+                    .child(self.language()),
             )
             .child(
                 v_flex()
@@ -125,8 +125,8 @@ impl Render for Setup {
 impl Setup {
     /// In the corner of every step, under its own name so that it is found in
     /// any language.
-    fn language(&self, cx: &App) -> AnyElement {
-        let name = language_name(&self.model.read(cx).settings.language);
+    fn language(&self) -> AnyElement {
+        let name = spoken_name();
         let spoken = format!("{}: {name}", t("Language"));
         let button = quiet_button("setup-language", name)
             .dropdown_caret(true)

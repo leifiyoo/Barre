@@ -218,10 +218,10 @@ fn ask_delete(model: &Entity<Model>, id: FolderId, name: &str, window: &mut Wind
         dialog
             .confirm()
             .title(title.clone())
-            .description(
+            .description(t(
                 "Also deleted at your mail provider, with the mail that is only in it. \
                  There is no undo.",
-            )
+            ))
             .ok_text(t("Delete"))
             .ok_variant(ButtonVariant::Danger)
             .on_ok(move |_, _, cx| {
@@ -265,10 +265,10 @@ pub fn ask_empty(
         dialog
             .confirm()
             .title(title)
-            .description(
+            .description(t(
                 "All mail in it is deleted for good, also at your mail provider. \
                  There is no undo.",
-            )
+            ))
             .ok_text(what.label())
             .ok_variant(ButtonVariant::Danger)
             .on_ok(move |_, _, cx| {

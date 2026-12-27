@@ -175,7 +175,7 @@ impl Setup {
     }
 
     fn new_password_field(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let name = self.provider.password_name();
+        let name = t(self.provider.password_name());
         self.password = cx.new(|cx| InputState::new(window, cx).masked(true).placeholder(name));
         self._password =
             Some(

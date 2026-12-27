@@ -11,7 +11,7 @@ mod broken;
 mod compose;
 mod divider;
 mod events;
-mod language;
+mod follow;
 #[cfg(test)]
 mod mark_tests;
 mod notices;
@@ -27,7 +27,7 @@ mod welcome;
 #[cfg(test)]
 mod welcome_tests;
 
-use barre_i18n::{Language, t};
+use barre_i18n::Language;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -391,20 +391,13 @@ impl Shell {
 
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // The window came to a screen with another scale.
-        if cx
-            .look()
-            .glass
-            .is_some_and(|scale| scale != window.scale_factor())
-        {
-            self.restyle(window, cx);
-        }
+        self.follow_screen(window, cx);
         let look = *cx.look();
         let content = self.content(window, cx);
         let pane = div()
             // Letters are shortcuts only where mail is on screen.
             .key_context(match self.shows_mail() {
-                true => t("Barre Mail"),
+                true => "Barre Mail",
                 false => "Barre",
             })
             // Without a name and a role, screen readers would not learn where the

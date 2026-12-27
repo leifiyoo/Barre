@@ -15,7 +15,7 @@ use super::rows::{Control, Row};
 use crate::model::Model;
 use crate::motion;
 use crate::theme::ActiveLook;
-use crate::ui::{dropdown, menu_item, plain_button, segments, switch};
+use crate::ui::{dropdown, letters, menu_item, plain_button, segments, switch};
 
 /// The corners of a group.
 pub const ROUND: f32 = 16.0;
@@ -135,8 +135,8 @@ pub fn lines(table: &'static [Row], model: &Entity<Model>, cx: &App) -> Vec<AnyE
                     change(&model, cx, |settings| set(settings, place));
                 };
                 // More words would not fit beside the title in a small window.
-                let length: usize = options.iter().map(|name| t(name).chars().count()).sum();
-                match options.len() <= 3 && length <= 20 {
+                let length: f32 = options.iter().map(|name| letters(t(name))).sum();
+                match options.len() <= 3 && length <= 20.0 {
                     true => segments(&t(entry.title).into(), &names, chosen, &Rc::new(set), cx),
                     false => picker(t(entry.title), names, chosen, set),
                 }

@@ -2,7 +2,7 @@
 //! edge would leave an empty Barre that looks as if all mail were gone.
 
 use barre_core::protocol::Command;
-use barre_i18n::{t, tf};
+use barre_i18n::{key, t, tf, translate};
 use gpui::{
     AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Role,
     StatefulInteractiveElement, Styled, Window, div,
@@ -16,9 +16,11 @@ use crate::settings::ask_delete_all;
 use crate::theme::ActiveLook;
 use crate::ui::{primary_button, title};
 
-const LOST: &str = "Removes your accounts and settings from this computer. Your mail stays at your \
+const LOST: &str = key(
+    "Removes your accounts and settings from this computer. Your mail stays at your \
                     provider: add your accounts again to get it back. Unsent mail and drafts \
-                    saved only here are lost.";
+                    saved only here are lost.",
+);
 
 impl Shell {
     pub(super) fn cannot_open(
@@ -56,7 +58,7 @@ impl Shell {
             .text_color(look.negative)
             .disabled(trying)
             .on_click(cx.listener(|this, _, window, cx| {
-                ask_delete_all(&this.model, LOST, window, cx);
+                ask_delete_all(&this.model, t(LOST), window, cx);
             }));
         let text = v_flex()
             .id("cannot-open")
@@ -71,7 +73,7 @@ impl Shell {
             .child(
                 div()
                     .text_color(look.ink_secondary)
-                    .child(reason.to_owned()),
+                    .child(translate(reason).into_owned()),
             );
         v_flex()
             .size_full()

@@ -8,7 +8,7 @@ mod strength;
 #[cfg(test)]
 mod tests;
 
-use barre_i18n::t;
+use barre_i18n::{t, tn};
 use std::time::Duration;
 
 use barre_core::protocol::Command;
@@ -134,8 +134,15 @@ impl LockScreen {
 fn failure(reason: &str, wait: u64) -> String {
     match wait {
         0 => reason.to_owned(),
-        1 => format!("{reason} Try again in 1 second."),
-        wait => format!("{reason} Try again in {wait} seconds."),
+        wait => {
+            let count = usize::try_from(wait).unwrap_or(usize::MAX);
+            let again = tn(
+                count,
+                "Try again in {n} second.",
+                "Try again in {n} seconds.",
+            );
+            format!("{reason} {again}")
+        }
     }
 }
 
@@ -156,9 +163,11 @@ impl Render for LockScreen {
         let forgot = quiet_button("forgot-passphrase", t("Forgot passphrase"))
             .text_color(look.ink_secondary)
             .on_click(cx.listener(|this, _, window, cx| {
-                let text = "Without the passphrase, Barre cannot open what it saved on this \
-                            computer. Resetting removes it. Your mail stays at your provider. Unsent \
-                            mail and drafts saved only here are lost.";
+                let text = t(
+                    "Without the passphrase, Barre cannot open what it saved on this \
+                              computer. Resetting removes it. Your mail stays at your provider. \
+                              Unsent mail and drafts saved only here are lost.",
+                );
                 ask_delete_all(&this.model, text, window, cx);
             }));
         v_flex()

@@ -1,6 +1,6 @@
 //! What is in the attached files, shown below the mail.
 
-use barre_i18n::{t, tf, tn};
+use barre_i18n::{t, tf, tn, translate};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -46,7 +46,7 @@ pub(super) fn seen(model: &Model, file: &Attachment) -> Option<Seen> {
         Preview::Document => {
             let document = model.documents.get(&file.part)?;
             if let Some(reason) = &document.refused {
-                return Some(Seen::Refused(reason.clone()));
+                return Some(Seen::Refused(translate(reason).into_owned()));
             }
             let pages = (0..document.pages.min(MOST_PAGES))
                 .map_while(|number| model.sheet(file.part, number))

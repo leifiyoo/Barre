@@ -1,7 +1,7 @@
 //! The version of Barre, and the button that looks for a newer one.
 
 use barre_core::update::{Tag, Version};
-use barre_i18n::{t, tf};
+use barre_i18n::{t, tf, translate};
 use gpui::{AnyElement, App, Entity, IntoElement, ParentElement, Styled};
 use gpui_component::Disableable;
 use gpui_component::button::Button;
@@ -50,8 +50,10 @@ pub fn part(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
     };
     let mut all = vec![version, page::row(title, buttons, cx).into_any_element()];
     let why = match update {
-        Update::Failed(why) => page::quiet(why.clone(), cx),
-        Update::NotInstalled(_, why) => page::quiet(why.clone(), cx).text_color(cx.look().negative),
+        Update::Failed(why) => page::quiet(translate(why).into_owned(), cx),
+        Update::NotInstalled(_, why) => {
+            page::quiet(translate(why).into_owned(), cx).text_color(cx.look().negative)
+        }
         _ => return all,
     };
     all.push(why.pb_3().into_any_element());

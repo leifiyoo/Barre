@@ -1,4 +1,4 @@
-use barre_i18n::{t, tf};
+use barre_i18n::{t, tf, translate};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Context, Entity, ExternalPaths, FontWeight, InteractiveElement, IntoElement, ParentElement,
@@ -122,7 +122,8 @@ impl Composer {
 
     pub(super) fn error_line(&self, cx: &Context<Self>) -> Option<impl IntoElement + use<>> {
         let look = *cx.look();
-        self.error.clone().map(|error| {
+        self.error.as_ref().map(|error| {
+            let error = gpui::SharedString::from(translate(error).into_owned());
             div()
                 .id("error")
                 .role(Role::Alert)

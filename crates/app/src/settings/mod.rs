@@ -168,7 +168,7 @@ impl SettingsPane {
                 true => icon.filled(),
                 false => icon,
             };
-            place(name, icon, name, named, cx)
+            place(name, icon, t(name), named, cx)
                 .role(Role::Tab)
                 .aria_selected(active)
                 .when(active, |row| {
@@ -243,7 +243,7 @@ impl Render for SettingsPane {
             .clone()
             .find(|(section, ..)| *section == self.section)
             .map_or("", |(_, name, _)| *name);
-        let title = account.map_or_else(|| name.to_owned(), |account| account.address.clone());
+        let title = account.map_or_else(|| t(name).to_owned(), |account| account.address.clone());
         let back = self.account.is_some().then(|| {
             icon_button("back", IconName::Back, t("All accounts"))
                 .small()

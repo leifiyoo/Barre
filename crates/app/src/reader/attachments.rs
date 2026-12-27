@@ -298,8 +298,7 @@ impl ReaderPane {
     }
 
     fn choose_place(&mut self, id: MessageId, part: u32, name: String, cx: &mut Context<Self>) {
-        let folder =
-            std::env::home_dir().map_or_else(PathBuf::new, |home| home.join(t("Downloads")));
+        let folder = std::env::home_dir().map_or_else(PathBuf::new, |home| home.join("Downloads"));
         let choice = cx.prompt_for_new_path(&folder, Some(&name));
         self.saving = Some(cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(to))) = choice.await {

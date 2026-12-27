@@ -1,6 +1,6 @@
 //! What the uninstaller calls before it deletes the program.
 
-use barre_i18n::{t, tf};
+use barre_i18n::{key, t, tf};
 use std::path::Path;
 use std::time::{Duration, Instant};
 use std::{fs, io, thread};
@@ -17,8 +17,10 @@ use crate::shell::APP_ID;
 /// A mail that is being sent may take a while.
 const QUITTING: Duration = Duration::from_secs(30);
 
-const QUESTION: &str = "Also delete your accounts, mail and settings from this computer?\n\n\
-Mail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.";
+const QUESTION: &str = key(
+    "Also delete your accounts, mail and settings from this computer?\n\n\
+Mail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.",
+);
 
 /// Takes Barre out of Windows. The mail stays unless the user says otherwise after
 /// `ask`, so that a later installation finds it. The error is a sentence for the
@@ -30,7 +32,7 @@ pub fn uninstall(ask: bool) -> Result<(), String> {
     delete_copies(&data.data)?;
     let entries = remove_entries();
     // Last, because the uninstaller ends this program if nobody answers.
-    if ask && process::ask("Barre", QUESTION) {
+    if ask && process::ask("Barre", t(QUESTION)) {
         // The uninstaller only writes down what went wrong here.
         delete_data(&data.data, &SystemSecrets::new())
             .inspect_err(|error| process::tell("Barre", error))?;

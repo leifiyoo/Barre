@@ -1,7 +1,7 @@
 //! The parts of settings pages that are not a plain row.
 
 use barre_core::protocol::{Command, PinnedCertificate};
-use barre_i18n::{t, tf, tn};
+use barre_i18n::{key, t, tf, tn};
 use gpui::{
     AnyElement, App, Entity, InteractiveElement, IntoElement, ParentElement, Styled, Window, div,
     px,
@@ -114,10 +114,10 @@ fn ask_remove_pin(
         dialog
             .confirm()
             .title(t("Remove this certificate?"))
-            .description(format!(
-                "Barre then no longer connects to {}, unless its certificate is trusted by \
+            .description(tf(
+                "Barre then no longer connects to {host}, unless its certificate is trusted by \
                  this computer. To accept one again, remove the account and add it again.",
-                pin.host
+                &[("host", &pin.host)],
             ))
             .ok_text(t("Remove"))
             .on_ok(move |_, _, cx| {
@@ -146,8 +146,10 @@ pub fn app_lock(model: &Entity<Model>, cx: &App) -> AnyElement {
 pub fn reset(model: &Entity<Model>, cx: &App) -> AnyElement {
     let model = model.clone();
     let button = plain_button("delete-all", t("Reset…")).on_click(move |_, window, cx| {
-        let text = "Removes your accounts, settings and saved mail from this computer. Your mail \
-                    stays at your provider. Unsent mail and drafts saved only here are lost.";
+        let text = t(
+            "Removes your accounts, settings and saved mail from this computer. Your mail \
+                      stays at your provider. Unsent mail and drafts saved only here are lost.",
+        );
         ask_delete_all(&model, text, window, cx);
     });
     let note = t("Starts over on this computer. Mail at your provider stays.");
@@ -227,10 +229,12 @@ pub fn libraries(cx: &App) -> Option<AnyElement> {
 }
 
 /// The list of websites asks for its name to be given.
-const DATA_NOTICE: &str = "Company logos: Simple Icons (CC0). The names and logos are \
+const DATA_NOTICE: &str = key(
+    "Company logos: Simple Icons (CC0). The names and logos are \
     trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, \
     https://majestic.com/reports/majestic-million, under CC BY 3.0 \
-    (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.";
+    (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.",
+);
 
 pub fn licenses(cx: &App) -> AnyElement {
     let show = plain_button("licenses", t("Show")).on_click(|_, window, cx| {
@@ -256,7 +260,7 @@ pub fn licenses(cx: &App) -> AnyElement {
                     include_str!("../../../glass/LICENSE-GLASS-HQ"),
                 ),
                 ("Glass: IPR", include_str!("../../../glass/LICENSE-IPR")),
-                (t("Logos and websites"), DATA_NOTICE),
+                (t("Logos and websites"), t(DATA_NOTICE)),
             ];
             let parts = parts.map(|(name, text)| {
                 v_flex()

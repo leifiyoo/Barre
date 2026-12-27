@@ -16,8 +16,14 @@ const HIGH: f32 = 340.0;
 pub fn language_name(picked: &str) -> SharedString {
     match Language::of_locale(picked) {
         Some(language) => language.name().into(),
-        None => t("System").into(),
+        None => t("System language").into(),
     }
+}
+
+/// The name of what is being read right now, for the first start, where
+/// "system language" would say nothing to somebody who cannot read it.
+pub fn spoken_name() -> SharedString {
+    barre_i18n::current().name().into()
 }
 
 /// "System" and then every language by its own name.
@@ -26,7 +32,7 @@ pub fn language_picker(button: Button, side: Anchor, model: Entity<Model>) -> An
         let chosen = model.read(cx).settings.language.clone();
         let high = cx.look().size(HIGH);
         let menu = menu.scrollable(true).max_h(high);
-        let system = [(SharedString::from(t("System")), String::new())];
+        let system = [(SharedString::from(t("System language")), String::new())];
         let named = Language::ALL.map(|one| (one.name().into(), one.code().to_owned()));
         system
             .into_iter()

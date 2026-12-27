@@ -8,7 +8,7 @@ mod manage_tests;
 mod rail;
 
 use barre_core::protocol::{Account, AccountId, AccountState, Role, View};
-use barre_i18n::t;
+use barre_i18n::{t, tf};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     App, Corners, Div, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement,
@@ -132,7 +132,7 @@ fn waiting<'a>(
         line(id, IconName::Folder, name.clone().into(), cx)
             .debug_selector(move || format!("making-folder-{number}"))
             .role(gpui::Role::ListItem)
-            .aria_label(format!("{name}, being created"))
+            .aria_label(tf("{name}, being created", &[("name", &name)]))
             .text_color(cx.look().ink_secondary)
             .child(Spinner::new().small())
             .into_any_element()
@@ -201,7 +201,7 @@ fn name_of(
     .debug_selector(move || format!("account-{}", id.0))
     .role(gpui::Role::ListItem)
     .aria_label(match trouble {
-        true => format!("{name}, needs attention"),
+        true => tf("{name}, needs attention", &[("name", &name)]),
         false => name,
     })
     .aria_expanded(open)

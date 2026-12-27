@@ -1,6 +1,6 @@
 //! Takes the settings to another computer, in a file.
 
-use barre_i18n::{key, t, tf, tn};
+use barre_i18n::{key, t, tf, tn, translate};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
@@ -62,10 +62,9 @@ impl SettingsPane {
         let model = self.model.read(cx);
         let file = match save(&model.settings, &model.accounts, &model.folders) {
             Ok(file) => file,
-            Err(error) => return self.say(error.into(), cx),
+            Err(error) => return self.say(translate(error).into_owned(), cx),
         };
-        let folder =
-            std::env::home_dir().map_or_else(PathBuf::new, |home| home.join(t("Documents")));
+        let folder = std::env::home_dir().map_or_else(PathBuf::new, |home| home.join("Documents"));
         let choice = cx.prompt_for_new_path(&folder, Some("Barre settings.json"));
         self.backup = Some(cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(to))) = choice.await else {
@@ -109,7 +108,7 @@ impl SettingsPane {
         let loaded = load(&bytes, &model.settings, &model.accounts, &model.folders);
         let loaded = match loaded {
             Ok(loaded) => loaded,
-            Err(error) => return self.say(error.into(), cx),
+            Err(error) => return self.say(translate(error).into_owned(), cx),
         };
         let note = told(&loaded);
         for account in loaded.accounts {

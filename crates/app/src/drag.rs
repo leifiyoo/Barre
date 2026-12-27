@@ -2,7 +2,7 @@
 //! carried, the folders open and each one says whether it takes them.
 
 use barre_core::protocol::{Command, FolderId, MessageId, Role, View};
-use barre_i18n::t;
+use barre_i18n::{t, tn};
 use gpui::{
     App, AppContext, Context, Div, Entity, InteractiveElement, IntoElement, ParentElement, Pixels,
     Point, Render, Stateful, StatefulInteractiveElement, Styled, Window, div, px,
@@ -164,7 +164,7 @@ impl Model {
     fn carried_words(&self, line: MessageId) -> String {
         let count = self.carried_lines(line).len();
         if count > 1 {
-            return format!("{count} mails");
+            return tn(count, "{n} mail", "{n} mails");
         }
         let subject = self.row(line).map(|row| row.subject.trim());
         match subject {

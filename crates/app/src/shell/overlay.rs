@@ -1,6 +1,6 @@
 //! What lies over the mail for a while.
 
-use barre_i18n::t;
+use barre_i18n::{t, translate};
 use std::time::Duration;
 
 use barre_glass::Bend;
@@ -136,7 +136,8 @@ impl Shell {
         let model = self.model.read(cx);
         let failed = model.error.is_some();
         let text = model.error.as_ref().or(model.news.as_ref());
-        let now = text.map(|text| (one_line(text), failed));
+        // Some come from below the app, in English.
+        let now = text.map(|text| (one_line(&translate(text)), failed));
         let ((text, failed), part) = motion::staying("error-pill-here", now, window, cx)?;
         let hide = icon_button("hide-error", IconName::Close, t("Close"))
             .small()

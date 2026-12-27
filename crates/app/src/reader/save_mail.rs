@@ -1,6 +1,5 @@
 //! Saves the whole open mail as an `.eml` file.
 
-use barre_i18n::t;
 use std::path::PathBuf;
 
 use barre_core::mime::safe_file_name;
@@ -27,8 +26,7 @@ impl ReaderPane {
         let opened = self.model.read(cx).opened.as_ref();
         let subject = opened.map(|opened| opened.message.headers.subject.clone());
         let name = file_name(&subject.unwrap_or_default());
-        let folder =
-            std::env::home_dir().map_or_else(PathBuf::new, |home| home.join(t("Downloads")));
+        let folder = std::env::home_dir().map_or_else(PathBuf::new, |home| home.join("Downloads"));
         let choice = cx.prompt_for_new_path(&folder, Some(&name));
         self.saving = Some(cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(to))) = choice.await {
