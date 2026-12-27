@@ -21,6 +21,13 @@ const KEPT: usize = 20;
 /// Where Windows finds the name of an app without an installer entry.
 const APPS: &str = "Software\\Classes\\AppUserModelId";
 
+/// Only macOS says whether the user turned them off.
+pub fn blocked() -> bool {
+    false
+}
+
+pub fn open_settings() {}
+
 /// Removes what `Notifier::new` wrote.
 pub fn forget(id: &str) -> io::Result<()> {
     let removed = CURRENT_USER.remove_tree(format!("{APPS}\\{id}"));
@@ -80,6 +87,9 @@ impl Notifier {
             thread: Some(thread),
         })
     }
+
+    /// Windows asks nobody.
+    pub fn ask(&self) {}
 
     pub fn show(&self, notice: Notice) {
         self.order(Order::Show(notice));

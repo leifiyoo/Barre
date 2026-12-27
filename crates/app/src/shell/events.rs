@@ -192,6 +192,9 @@ impl Shell {
         if locks || starts_over || logos != self.model.read(cx).settings.sender_pictures {
             Faces::forget(cx);
         }
+        if accounts && !self.model.read(cx).accounts.is_empty() {
+            self.notices.ask();
+        }
         if settings_changed {
             self.follow_settings(cx);
             self.restyle(window, cx);

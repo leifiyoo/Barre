@@ -1,5 +1,4 @@
-//! Notifications: over D-Bus on Linux, with `osascript` on macOS, which has no
-//! buttons and reports no click.
+//! Notifications: over D-Bus on Linux, through Notification Center on macOS.
 
 use std::io;
 use std::sync::mpsc::{self, Sender};
@@ -10,6 +9,20 @@ use std::thread::{self, JoinHandle};
 mod desk;
 
 use desk::Desk;
+
+/// True if the user turned them off for Barre. Only macOS says.
+pub fn blocked() -> bool {
+    #[cfg(target_os = "macos")]
+    return desk::blocked();
+    #[cfg(not(target_os = "macos"))]
+    false
+}
+
+/// Opens the page of the system where they are allowed. Only macOS has one.
+pub fn open_settings() {
+    #[cfg(target_os = "macos")]
+    desk::open_settings();
+}
 
 /// Nothing was written that could be removed.
 pub fn forget(_id: &str) -> io::Result<()> {
@@ -32,6 +45,7 @@ pub struct Notice {
 }
 
 enum Order {
+    Ask,
     Show(Notice),
     Clear,
 }
@@ -57,6 +71,7 @@ impl Notifier {
                 };
                 for order in taken {
                     match order {
+                        Order::Ask => desk.ask(),
                         Order::Show(notice) => desk.show(notice),
                         Order::Clear => desk.clear(),
                     }
@@ -68,6 +83,11 @@ impl Notifier {
             orders: Some(orders),
             thread: Some(thread),
         })
+    }
+
+    /// Has the system ask the user, where it does.
+    pub fn ask(&self) {
+        self.order(Order::Ask);
     }
 
     pub fn show(&self, notice: Notice) {

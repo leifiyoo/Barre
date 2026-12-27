@@ -33,6 +33,9 @@ impl Desk {
         Some(Self { bus, shown, name })
     }
 
+    /// Linux asks nobody.
+    pub fn ask(&mut self) {}
+
     pub fn show(&mut self, notice: Notice) {
         let lines = [&notice.text, &notice.detail];
         let lines = lines.into_iter().filter(|line| !line.is_empty());

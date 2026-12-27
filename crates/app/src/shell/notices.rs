@@ -46,6 +46,14 @@ impl Notices {
         (Self { windows, clicked }, clicks)
     }
 
+    /// The question of the system, where it has one. Asked when there is mail that
+    /// Barre could tell of, not before.
+    pub fn ask(&self) {
+        if let Some(windows) = &self.windows {
+            windows.ask();
+        }
+    }
+
     fn show(&self, new: Vec<Announcement>, sound: bool) {
         let Some(windows) = &self.windows else {
             return;
