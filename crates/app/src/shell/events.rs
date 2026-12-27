@@ -1,9 +1,11 @@
 use std::sync::Arc;
 
 use barre_core::mime::{Bitmap, Page as Drawn, PageLink, Place};
+use barre_core::protocol::ThemeChoice;
 use barre_core::protocol::{Asked, Command, Engine, Event, Notice, UndoSend};
-use gpui::{AppContext, Context, RenderImage, Task, Window};
+use gpui::{AppContext, Context, RenderImage, Task, Window, WindowBackgroundAppearance};
 use image::{Frame, RgbaImage};
+use raw_window_handle::HasWindowHandle;
 
 use super::Shell;
 use super::pages::Page;
@@ -250,6 +252,18 @@ impl Shell {
         let mode = theme::resolve(choice, window.appearance());
         let glass = theme::has_glass(&settings, window).then(|| window.scale_factor());
         theme::apply(mode, &settings, self.system_scale, glass, cx);
+        // Where the system has glass of its own, the sidebar shows it.
+        let through = glass.is_some() && barre_platform::window::has_system_glass();
+        let dark = (choice != ThemeChoice::System).then(|| mode == theme::Mode::Dark);
+        if let Ok(handle) = HasWindowHandle::window_handle(window)
+            && let Some(dress) = barre_platform::window::dress(handle, through, dark)
+        {
+            window.set_background_appearance(match through {
+                true => WindowBackgroundAppearance::Transparent,
+                false => WindowBackgroundAppearance::Opaque,
+            });
+            cx.spawn(async move |_, _| dress()).detach();
+        }
         capture::hide(window, settings.hide_from_capture);
     }
 }

@@ -34,7 +34,7 @@ pub use page::{change, picker, quiet};
 use crate::layout::{GAP, has_names, sheet_round, sidebar_width};
 use crate::model::Model;
 use crate::motion;
-use crate::shell::sheet;
+use crate::shell::pages::sheet;
 use crate::sidebar::{SPACE, pill, place};
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{Fade, glide, icon_button};

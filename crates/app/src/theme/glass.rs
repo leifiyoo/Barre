@@ -6,7 +6,9 @@
 use barre_core::protocol::Settings;
 use barre_glass::Fill;
 use barre_platform::contrast::contrast_colors;
-use gpui::{Hsla, Window};
+use gpui::{App, Hsla, Window};
+
+use super::apply::ActiveLook;
 
 /// Whether this window paints glass. Without a graphics card the processor would have
 /// to blur, and a contrast theme wants plain colors. A Mac always has one, and GPUI
@@ -18,6 +20,12 @@ pub fn has_glass(settings: &Settings, window: &Window) -> bool {
             || window
                 .gpu_specs()
                 .is_some_and(|gpu| !gpu.is_software_emulated))
+}
+
+/// Whether the glass of the system lies behind the window, so the sidebar stays
+/// unpainted.
+pub fn see_through(cx: &App) -> bool {
+    cx.look().glass.is_some() && barre_platform::window::has_system_glass()
 }
 
 /// The color that the renderer paints as this glass.

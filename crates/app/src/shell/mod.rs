@@ -14,7 +14,7 @@ mod events;
 mod mark_tests;
 mod notices;
 mod overlay;
-mod pages;
+pub mod pages;
 mod placed;
 mod quit;
 #[cfg(test)]
@@ -54,6 +54,7 @@ use crate::motion;
 use crate::reader::ReaderPane;
 use crate::settings::Section;
 use crate::sidebar;
+use crate::theme;
 use crate::theme::ActiveLook;
 use crate::ui::Faces;
 use crate::ui::pointer_menu;
@@ -62,7 +63,7 @@ use background::Background;
 use compose::Writing;
 pub use notices::APP_ID;
 use notices::Notices;
-use pages::Page;
+use pages::{Page, beside_sidebar, sheet};
 use update::Updates;
 
 pub struct Shell {
@@ -290,6 +291,9 @@ impl Shell {
             .relative()
             .overflow_hidden()
             .flex()
+            .when(theme::see_through(cx), |row| {
+                row.child(beside_sidebar(covered, side, look.frame))
+            })
             .children(rail)
             .when(!covered, |row| {
                 row.child(
@@ -374,15 +378,6 @@ impl Shell {
     }
 }
 
-/// The surface that something is read or written on.
-pub fn sheet(cx: &App) -> gpui::Div {
-    div()
-        .size_full()
-        .rounded(sheet_round())
-        .overflow_hidden()
-        .bg(cx.look().canvas)
-}
-
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // The window came to a screen with another scale.
@@ -410,7 +405,9 @@ impl Render for Shell {
             .size_full()
             .flex()
             .flex_col()
-            .bg(look.frame)
+            .when(!(theme::see_through(cx) && self.shows_mail()), |pane| {
+                pane.bg(look.frame)
+            })
             .text_color(look.ink)
             .on_action(cx.listener(Self::on_archive))
             .on_action(cx.listener(Self::on_delete))

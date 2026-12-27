@@ -294,3 +294,25 @@ impl Shell {
         }
     }
 }
+
+/// The surface that something is read or written on.
+pub fn sheet(cx: &gpui::App) -> gpui::Div {
+    div()
+        .size_full()
+        .rounded(crate::layout::sheet_round())
+        .overflow_hidden()
+        .bg(cx.look().canvas)
+}
+
+/// The frame of the window where the glass of the system lies behind it: everywhere
+/// but under the sidebar.
+pub fn beside_sidebar(covered: bool, side: gpui::Pixels, frame: gpui::Hsla) -> gpui::Div {
+    let from = if covered { gpui::px(0.0) } else { side };
+    div()
+        .absolute()
+        .top_0()
+        .bottom_0()
+        .right_0()
+        .left(from)
+        .bg(frame)
+}
