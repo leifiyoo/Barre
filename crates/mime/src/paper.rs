@@ -1,5 +1,7 @@
 //! Cuts long pictures of a mail into sheets of paper.
 
+use serde::{Deserialize, Serialize};
+
 use crate::Bitmap;
 
 /// A mail can be very long, and nobody wants a ream of it by accident.
@@ -13,7 +15,7 @@ const GAP: u32 = 4;
 pub const ROOM: (u32, u32) = (180, 267);
 
 /// Rows of one picture and where they go on a sheet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Slice {
     pub picture: usize,
     pub from: u32,

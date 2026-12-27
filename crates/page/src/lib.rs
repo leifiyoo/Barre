@@ -10,6 +10,7 @@ mod fonts;
 mod letters;
 mod links;
 mod missing;
+mod paper;
 mod pictures;
 mod room;
 mod seen;
@@ -32,6 +33,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 pub use document::document;
+pub use paper::{Part, pdf};
 use pictures::Pictures;
 
 /// How a page is drawn.
@@ -75,8 +77,16 @@ const SCREEN: f32 = 800.0;
 /// A style that an element gets, because the renderer would show it wrong.
 type Fix = (NodeId, &'static str, String);
 
-/// `pictures` are files by their address in the page.
-pub fn draw(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Result<Page, PageError> {
+/// A page that is laid out and ready to be painted.
+struct Ready {
+    document: HtmlDocument,
+    size: Size,
+    height: f32,
+    /// Pictures on servers that the page wants and did not get.
+    missing: Vec<String>,
+}
+
+fn ready(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Result<Ready, PageError> {
     let source = Source {
         html,
         pictures: Arc::new(Pictures::new(pictures)),
@@ -118,16 +128,38 @@ pub fn draw(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Resul
     }
     let height = height(&document)?;
     check_length(size, height)?;
+    Ok(Ready {
+        document,
+        size,
+        height,
+        missing: urls,
+    })
+}
+
+/// `pictures` are files by their address in the page.
+pub fn draw(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Result<Page, PageError> {
+    let Ready {
+        mut document,
+        size,
+        height,
+        missing,
+    } = ready(html, pictures, look)?;
     let bitmap = paint(&mut document, size, height, Letters::Drawn);
     let bare = paint(&mut document, size, height, Letters::LeftOut);
     Ok(Page {
         width: size.width,
         height,
         links: links::all(&document, look.strip_tracking).ok_or(PageError::Tangled)?,
-        missing: urls,
+        missing,
         lines: letters::lines(&document, &bitmap, &bare, size.scale),
         bitmap,
     })
+}
+
+/// The size in pixels of what `paint` draws.
+fn pixels(size: Size, height: f32) -> (u32, u32) {
+    let pixels = |side: f32| ((side * size.scale).floor() as u32).max(1);
+    (pixels(size.width), pixels(height))
 }
 
 struct Source<'a> {
@@ -263,8 +295,7 @@ enum Letters {
 }
 
 fn paint(document: &mut HtmlDocument, size: Size, height: f32, letters: Letters) -> Bitmap {
-    let pixels = |side: f32| ((side * size.scale).floor() as u32).max(1);
-    let (across, down) = (pixels(size.width), pixels(height));
+    let (across, down) = pixels(size, height);
     let mut renderer = VelloCpuImageRenderer::new(across, down);
     let mut rgba = Vec::new();
     renderer.render_to_vec(
