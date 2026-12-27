@@ -24,6 +24,16 @@ impl Model {
             self.open = Some(opens);
             self.open_row = known;
             self.send(Command::Open(opens));
+        } else {
+            // A second click on one that did not open.
+            self.open_again();
+        }
+    }
+
+    /// Asks once more for a message that could not be opened.
+    pub fn open_again(&mut self) {
+        if let (Some(_), Some(id)) = (self.not_opened.take(), self.open) {
+            self.send(Command::Open(id));
         }
     }
 

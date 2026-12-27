@@ -98,6 +98,8 @@ boxes and lines.
   that nothing covers the name of the view. "Unread" is then an envelope in blue.
 - "Edit as new mail" in the menu of a sent mail starts a copy with the same
   recipients, text and files.
+- A mail that cannot be opened says why in its place, with "Try again". Barre tries by
+  itself when the connection is back. One that takes more than a second says that it loads.
 - Above the mail: reply, archive, delete and the menu. A draft has a pencil in place of
   reply. Everything else is in the menu, also reply all and forward. A pin shows there only if it is set.
   A struck bell shows there only for a muted conversation and turns it on again.

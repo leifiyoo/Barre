@@ -98,20 +98,31 @@ impl<C: Connect> Opening<C> {
             Some(path) => self.open_file(path.clone()).await,
             None => self.open().await,
         };
-        let done = match opened {
-            Ok(Ok(rest)) => self.show_rest(rest).await.map(Ok),
-            Ok(Err(sentence)) => Ok(Err(sentence)),
-            Err(error) => Err(error),
-        };
-        let failed = match done {
-            Ok(Ok(())) => return,
-            Ok(Err(sentence)) => sentence,
+        let rest = match opened {
+            Ok(Ok(rest)) => rest,
+            Ok(Err(sentence)) => return self.not_opened(sentence),
             Err(error) => {
                 log::note(&log::describe(&error));
-                error.to_string()
+                return self.not_opened(error.to_string());
             }
         };
-        self.emit(Event::Notice(Notice::Error(failed)));
+        // The text is on screen. What fails now is about the rest of it.
+        if let Err(error) = self.show_rest(rest).await {
+            log::note(&log::describe(&error));
+            self.emit(Event::Notice(Notice::Error(error.to_string())));
+        }
+    }
+
+    fn not_opened(&self, reason: String) {
+        // A mail from a file has no place in the window before it is open.
+        let notice = match self.file {
+            Some(_) => Notice::Error(reason),
+            None => Notice::NotOpened {
+                id: self.id,
+                reason,
+            },
+        };
+        self.emit(Event::Notice(notice));
     }
 
     pub(super) fn emit(&self, event: Event) {

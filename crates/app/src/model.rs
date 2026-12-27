@@ -61,6 +61,8 @@ pub struct Model {
     pub conversation: Rc<Vec<Row>>,
     /// Its line as it was when it was opened. The list may not have it.
     open_row: Option<Row>,
+    /// Why the open message is not on screen, if it could not be opened.
+    pub not_opened: Option<String>,
     /// Pictures of the open message only, so the memory is bounded.
     pub pictures: HashMap<String, Arc<RenderImage>>,
     /// The attached documents of the open message, by their part.
@@ -141,6 +143,7 @@ impl Model {
             opened: None,
             conversation: Rc::default(),
             open_row: None,
+            not_opened: None,
             pictures: HashMap::new(),
             documents: HashMap::new(),
             design: Design::None,
@@ -251,6 +254,7 @@ impl Model {
                 self.loaded = true;
             }
             Event::Opened(id, opened) if self.open == Some(id) || id.is_file() => {
+                self.not_opened = None;
                 if self.open != Some(id) {
                     // It is in no list.
                     self.close();
@@ -320,7 +324,11 @@ impl Model {
                 // What was asked for is lost with the connection.
                 self.making.clear();
             }
-            Notice::Online => self.offline = false,
+            Notice::Online => {
+                self.offline = false;
+                // What could not be fetched can be now.
+                self.open_again();
+            }
             // The window has the mail and deals with it.
             Notice::Sent(_)
             | Notice::NotSent { .. }
@@ -341,6 +349,11 @@ impl Model {
             }
             Notice::CannotUnlock(reason) => {
                 self.unlock_failed = Some(UnlockFailed { reason, wait: 0 });
+            }
+            Notice::NotOpened { id, reason } => {
+                if self.open == Some(id) && self.opened.is_none() {
+                    self.not_opened = Some(reason);
+                }
             }
             Notice::Error(sentence) => {
                 // Perhaps a folder was refused. It must not wait for ever.

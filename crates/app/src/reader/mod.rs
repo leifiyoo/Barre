@@ -48,6 +48,8 @@ mod turn;
 mod turn_tests;
 mod zoom;
 
+use std::time::Duration;
+
 use barre_core::protocol::{Flag, MessageId, PageSize};
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -61,13 +63,15 @@ use crate::layout::{BAR, sheet_round};
 use crate::model::Model;
 use crate::motion;
 use crate::theme::ActiveLook;
-use crate::ui::RightClick;
 use crate::ui::{Fade, glide};
+use crate::ui::{RightClick, primary_button};
 use menu::Pointed;
 use page_text::PageText;
 
 /// Longer lines are hard to follow.
 pub const TEXT_WIDTH: f32 = 680.0;
+/// A message that takes longer is said to be loading.
+const SLOW: Duration = Duration::from_secs(1);
 
 pub use attachments::size_label;
 pub use leaving::{leave, leave_label};
@@ -114,6 +118,10 @@ pub struct ReaderPane {
     find: Option<find::Find>,
     /// The whole message is marked.
     all: all::All,
+    /// The message that is on its way, and since when that is said.
+    awaited: Option<MessageId>,
+    waiting: Option<Task<()>>,
+    slow: bool,
     _model: Subscription,
 }
 
@@ -145,6 +153,9 @@ impl ReaderPane {
             sideways: ScrollHandle::new(),
             find: None,
             all: all::All::default(),
+            awaited: None,
+            waiting: None,
+            slow: false,
         }
     }
 
@@ -152,6 +163,21 @@ impl ReaderPane {
     fn follow(&mut self, cx: &mut Context<Self>) {
         let model = self.model.read(cx);
         if model.opened.is_none() {
+            let waited_for = model.open.filter(|_| model.not_opened.is_none());
+            if self.awaited != waited_for {
+                self.awaited = waited_for;
+                self.slow = false;
+                self.waiting = waited_for.map(|_| {
+                    cx.spawn(async move |this, cx| {
+                        cx.background_executor().timer(SLOW).await;
+                        // Fails only when the window is gone.
+                        let _ = this.update(cx, |this, cx| {
+                            this.slow = true;
+                            cx.notify();
+                        });
+                    })
+                });
+            }
             self.shown = None;
             self.mark_read = None;
             // Nothing of the mail may stay while the app is locked.
@@ -165,6 +191,9 @@ impl ReaderPane {
             self.pointed.point(None);
             return;
         }
+        self.awaited = None;
+        self.waiting = None;
+        self.slow = false;
         if model.open == self.shown {
             return;
         }
@@ -221,6 +250,45 @@ impl ReaderPane {
         self.room(cx).into_any_element()
     }
 
+    /// Said where the message would be, so that the page is never just empty.
+    fn not_here(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let model = self.model.read(cx);
+        let reason = model.not_opened.clone();
+        // Within a conversation the other messages stay in sight instead.
+        let waits =
+            reason.is_none() && self.slow && model.open.is_some() && !self.turn.to(model.open);
+        let look = *cx.look();
+        let text = match waits {
+            true => "Loading this message…".to_owned(),
+            false => reason.clone()?,
+        };
+        let again = reason.is_some().then(|| {
+            primary_button("open-again", "Try again").on_click(cx.listener(|this, _, _, cx| {
+                this.model.update(cx, |model, cx| {
+                    model.open_again();
+                    cx.notify();
+                });
+            }))
+        });
+        let said = v_flex()
+            .debug_selector(|| "not-here".into())
+            .items_center()
+            .gap_3()
+            .px_6()
+            .pt(look.size(BAR) * 3.0)
+            .text_size(look.text())
+            .text_color(look.ink_secondary)
+            .child(div().max_w(look.size(420.0)).text_center().child(text))
+            .children(again);
+        Some(
+            v_flex()
+                .size_full()
+                .child(self.room(cx))
+                .child(said)
+                .into_any_element(),
+        )
+    }
+
     /// Empty, and as wide as a page.
     fn room(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
         h_flex().w_full().flex_none().justify_center().child(
@@ -236,6 +304,9 @@ impl ReaderPane {
 impl Render for ReaderPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let Some(opened) = self.model.read(cx).opened.clone() else {
+            if let Some(said) = self.not_here(cx) {
+                return said;
+            }
             // Between two messages of a conversation the others stay.
             return match self.turn.to(self.model.read(cx).open) {
                 true => self.turning(cx),

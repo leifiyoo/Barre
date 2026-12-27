@@ -259,3 +259,26 @@ fn looking_for_mail_ends_with_the_answer_or_the_lock() {
     model.apply(Event::Locked);
     assert!(!model.refreshing);
 }
+
+#[test]
+fn a_message_that_did_not_open_can_be_asked_for_again() {
+    let mut model = model(DemoState::Normal);
+    let id = model.rows[0].id;
+    let failed = |id| {
+        Event::Notice(Notice::NotOpened {
+            id,
+            reason: "No connection.".into(),
+        })
+    };
+    model.open(id);
+    model.apply(failed(id));
+    assert_eq!(model.not_opened.as_deref(), Some("No connection."));
+    // A second click, and the connection that is back, both try again.
+    model.open(id);
+    assert!(model.not_opened.is_none());
+    model.apply(failed(id));
+    model.apply(Event::Notice(Notice::Online));
+    assert!(model.not_opened.is_none());
+    model.apply(failed(MessageId(-99)));
+    assert!(model.not_opened.is_none());
+}

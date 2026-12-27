@@ -62,6 +62,7 @@ impl Model {
         self.opened = None;
         self.conversation = Rc::default();
         self.open_row = None;
+        self.not_opened = None;
         self.images_wanted = false;
         self.as_text = false;
         self.documents.clear();

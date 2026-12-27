@@ -335,6 +335,12 @@ pub enum Notice {
     },
     /// The passphrase could not be looked at.
     CannotUnlock(String),
+    /// The message could not be opened. A sentence why, and the reader keeps
+    /// it until the user tries again.
+    NotOpened {
+        id: MessageId,
+        reason: String,
+    },
     /// A sentence for the user.
     Error(String),
     /// The same about something that worked.

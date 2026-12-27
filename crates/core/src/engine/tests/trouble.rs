@@ -65,7 +65,7 @@ fn a_busy_server_is_left_alone_for_a_while() {
         std::thread::sleep(Duration::from_millis(300));
         // The user hears at once that the message cannot come.
         run.engine.send(Command::Open(id));
-        while !run.error().contains("not on this computer") {}
+        while !run.not_opened().contains("not on this computer") {}
     }
     assert_eq!(sign_ins(), 1);
 }
@@ -154,7 +154,7 @@ fn a_message_that_is_not_here_says_so_offline() {
     let id = run.rows(1)[0].id;
     setup.refuse(Some(NetError::Unreachable));
     run.engine.send(Command::Open(id));
-    assert!(run.error().contains("not on this computer"));
+    assert!(run.not_opened().contains("not on this computer"));
 }
 
 #[test]

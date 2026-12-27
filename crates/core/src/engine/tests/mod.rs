@@ -179,6 +179,7 @@ impl Running {
         self.wait("an open message", |event| match event {
             Event::Opened(other, opened) if other == id => Some(*opened),
             Event::Notice(Notice::Error(error)) => panic!("{error}"),
+            Event::Notice(Notice::NotOpened { reason, .. }) => panic!("{reason}"),
             _ => None,
         })
     }
@@ -186,6 +187,14 @@ impl Running {
     fn state(&self, wanted: impl Fn(&AccountState) -> bool) -> Account {
         self.wait("a state", |event| match event {
             Event::Accounts(accounts) => accounts.into_iter().find(|one| wanted(&one.state)),
+            _ => None,
+        })
+    }
+
+    /// Why a message did not open.
+    fn not_opened(&self) -> String {
+        self.wait("a message that did not open", |event| match event {
+            Event::Notice(Notice::NotOpened { reason, .. }) => Some(reason),
             _ => None,
         })
     }
