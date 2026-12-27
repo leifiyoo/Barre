@@ -124,6 +124,9 @@ impl InstanceBufferPool {
 pub struct MetalRenderer {
     device: Retained<ProtocolObject<dyn MTLDevice>>,
     layer: Option<Retained<CAMetalLayer>>,
+    /// Only its tests read it now: the depth is no longer kept in tile memory.
+    #[cfg_attr(not(test), allow(dead_code))]
+    is_apple_gpu: bool,
     is_unified_memory: bool,
     presents_with_transaction: bool,
     /// For headless rendering, tracks whether output should be opaque
@@ -395,6 +398,7 @@ impl MetalRenderer {
             device,
             layer,
             presents_with_transaction: false,
+            is_apple_gpu,
             is_unified_memory,
             opaque,
             shows_native_views: false,
