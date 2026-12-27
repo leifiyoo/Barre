@@ -21,7 +21,9 @@ free height, at least 900 by 600 and at most 1200 by 780.
 A page that stands alone, such as "Add account" or the lock screen, fills the window. Only
 mail lies on a sheet.
 
-The normal Windows title bar on top. Below it a gray window. The open mail is the
+On Windows and Linux the normal title bar on top. macOS draws none: the app reaches to
+the top, the three buttons of the window lie on the sidebar, and bare room at the top
+moves the window. Below it a gray window. The open mail is the
 only white sheet on it. The rail and the list lie on the window itself, without
 boxes and lines.
 
@@ -47,6 +49,7 @@ boxes and lines.
   whole window: sender, subject with the beginning of the mail, and date in one line.
 - The line between list and open mail can be dragged, from 280 to 560 px. The reader
   keeps 400. A double click goes back to 360.
+- At the top of the sidebar stand the mark, in white on the icon's blue, and "Barre".
 - The sidebar has inbox, pinned, drafts, sent, archive and trash, at the
   bottom search and settings. The folder of one account that is chosen from the title marks the
   place of its kind. Deleted mail goes to the trash and the pill says so. From 1100 px on it shows names and is 208 wide, below
@@ -505,7 +508,8 @@ out of its button on a spring and shrinks back into it. The thumb of a choice gr
 slides and shrinks, also under a held pointer.
 
 From `poise`: a pressed control gets darker, open about 200 ms, close 100 ms (menus about 140 and 100 ms),
-content swap 120 ms in. A drawn mail fades in the same way when the worker has it. The pill in the sidebar follows the choice on a spring of
+content swap 120 ms in. The mark under the pointer in the list fades for 180 ms after
+it, also on rows that a fast pointer jumped over. A drawn mail fades in the same way when the worker has it. The pill in the sidebar follows the choice on a spring of
 220 ms and can turn around at any time. Large surfaces move without a swing. A mail
 rises 10 into place, rows come in 6 ms apart. Archived rows fade, neighbours glide
 up. The pictures of empty places move once. Nothing moves without a reason or without
