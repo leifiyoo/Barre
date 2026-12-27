@@ -54,7 +54,6 @@ use crate::motion;
 use crate::reader::ReaderPane;
 use crate::settings::Section;
 use crate::sidebar;
-use crate::theme;
 use crate::theme::ActiveLook;
 use crate::ui::Faces;
 use crate::ui::pointer_menu;
@@ -63,7 +62,7 @@ use background::Background;
 use compose::Writing;
 pub use notices::APP_ID;
 use notices::Notices;
-use pages::{Page, beside_sidebar, sheet};
+use pages::{Page, sheet};
 use update::Updates;
 
 pub struct Shell {
@@ -291,9 +290,6 @@ impl Shell {
             .relative()
             .overflow_hidden()
             .flex()
-            .when(theme::see_through(cx), |row| {
-                row.child(beside_sidebar(covered, side, look.frame))
-            })
             .children(rail)
             .when(!covered, |row| {
                 row.child(
@@ -405,9 +401,7 @@ impl Render for Shell {
             .size_full()
             .flex()
             .flex_col()
-            .when(!(theme::see_through(cx) && self.has_sidebar()), |pane| {
-                pane.bg(look.frame)
-            })
+            .bg(look.frame)
             .text_color(look.ink)
             .on_action(cx.listener(Self::on_archive))
             .on_action(cx.listener(Self::on_delete))

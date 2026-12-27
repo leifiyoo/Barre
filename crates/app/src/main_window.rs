@@ -6,9 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_channel::Receiver;
 use barre_core::protocol::Engine;
-use gpui::{
-    App, AppContext, PlatformDisplay, Styled, Task, TitlebarOptions, WindowOptions, px, size,
-};
+use gpui::{App, AppContext, PlatformDisplay, Task, TitlebarOptions, WindowOptions, px, size};
 use gpui_component::Root;
 
 use crate::args::{Args, Screen};
@@ -136,15 +134,7 @@ impl Window {
                 shell
             });
             let framed = frame::Frame::around(shell, cx);
-            cx.new(|cx| {
-                let root = Root::new(framed, window, cx);
-                // The shell paints all of the window itself, and leaves the sidebar
-                // free on a Mac.
-                match cfg!(target_os = "macos") {
-                    true => root.bg(gpui::transparent_black()),
-                    false => root,
-                }
-            })
+            cx.new(|cx| Root::new(framed, window, cx))
         });
         cx.spawn(async move |cx| {
             if let Err(error) = window.await {

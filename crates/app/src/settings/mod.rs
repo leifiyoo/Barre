@@ -257,50 +257,41 @@ impl Render for SettingsPane {
             .text_size(look.text())
             .child(self.sections(window, cx))
             .child(
-                div()
-                    .h_full()
-                    .flex_1()
-                    .min_w_0()
-                    .p(px(GAP))
-                    .pl_0()
-                    .when(crate::theme::see_through(cx), |beside| {
-                        beside.bg(look.frame)
-                    })
-                    .child(
-                        sheet(cx)
-                            .relative()
-                            .child(
-                                v_flex()
-                                    .id("settings-page")
-                                    .role(Role::TabPanel)
-                                    .aria_label(title.clone())
-                                    .size_full()
-                                    .items_center()
-                                    .overflow_y_scroll()
-                                    .track_scroll(&scroll)
-                                    .child(
-                                        v_flex()
-                                            .w_full()
-                                            .max_w(look.size(PAGE_WIDTH))
-                                            .px_6()
-                                            .py_10()
-                                            .child(
-                                                h_flex().gap_2().pb_6().children(back).child(
-                                                    crate::ui::title(title, look.text_title())
-                                                        .min_w_0()
-                                                        .truncate(),
-                                                ),
-                                            )
-                                            .child(motion::arrive(
-                                                v_flex().w_full().children(content),
-                                                shown,
-                                            )),
-                                    ),
-                            )
-                            .child(glide("settings-glide", &scroll).fade(
-                                Fade::into_color(look.canvas).corners(Corners::all(sheet_round())),
-                            )),
-                    ),
+                div().h_full().flex_1().min_w_0().p(px(GAP)).pl_0().child(
+                    sheet(cx)
+                        .relative()
+                        .child(
+                            v_flex()
+                                .id("settings-page")
+                                .role(Role::TabPanel)
+                                .aria_label(title.clone())
+                                .size_full()
+                                .items_center()
+                                .overflow_y_scroll()
+                                .track_scroll(&scroll)
+                                .child(
+                                    v_flex()
+                                        .w_full()
+                                        .max_w(look.size(PAGE_WIDTH))
+                                        .px_6()
+                                        .py_10()
+                                        .child(
+                                            h_flex().gap_2().pb_6().children(back).child(
+                                                crate::ui::title(title, look.text_title())
+                                                    .min_w_0()
+                                                    .truncate(),
+                                            ),
+                                        )
+                                        .child(motion::arrive(
+                                            v_flex().w_full().children(content),
+                                            shown,
+                                        )),
+                                ),
+                        )
+                        .child(glide("settings-glide", &scroll).fade(
+                            Fade::into_color(look.canvas).corners(Corners::all(sheet_round())),
+                        )),
+                ),
             )
     }
 }

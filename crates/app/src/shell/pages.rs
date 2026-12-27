@@ -35,12 +35,6 @@ impl Shell {
         self.lock.is_none() && matches!(self.page, Page::Mail)
     }
 
-    /// Whether the window shows a sidebar, which paints nothing under itself where the
-    /// glass of the system lies behind it.
-    pub(super) fn has_sidebar(&self) -> bool {
-        self.lock.is_none() && matches!(self.page, Page::Mail | Page::Settings(..))
-    }
-
     pub(super) fn content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let alone = match (&self.lock, &self.page) {
             (Some(lock), _) => lock.clone().into_any_element(),
@@ -308,17 +302,4 @@ pub fn sheet(cx: &gpui::App) -> gpui::Div {
         .rounded(crate::layout::sheet_round())
         .overflow_hidden()
         .bg(cx.look().canvas)
-}
-
-/// The frame of the window where the glass of the system lies behind it: everywhere
-/// but under the sidebar.
-pub fn beside_sidebar(covered: bool, side: gpui::Pixels, frame: gpui::Hsla) -> gpui::Div {
-    let from = if covered { gpui::px(0.0) } else { side };
-    div()
-        .absolute()
-        .top_0()
-        .bottom_0()
-        .right_0()
-        .left(from)
-        .bg(frame)
 }

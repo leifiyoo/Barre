@@ -1,14 +1,12 @@
-//! `NSWindow`, for the opening, and Apple's own glass behind the main window.
+//! `NSWindow`, for the opening and the title bar.
 
-use objc2::rc::{Allocated, Retained};
-use objc2::runtime::AnyClass;
-use objc2::{MainThreadMarker, msg_send};
+use objc2::MainThreadMarker;
+use objc2::rc::Retained;
 use objc2_app_kit::{
     NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua,
-    NSAutoresizingMaskOptions, NSScreen, NSView, NSWindow, NSWindowAnimationBehavior,
-    NSWindowOrderingMode, NSWindowStyleMask,
+    NSScreen, NSView, NSWindow, NSWindowAnimationBehavior, NSWindowStyleMask,
 };
-use objc2_foundation::{NSObjectProtocol, NSRect};
+use objc2_foundation::NSRect;
 use raw_window_handle::{RawWindowHandle, WindowHandle};
 
 /// Keeps a window invisible where it is, with its shadow, until it is dropped.
@@ -28,22 +26,12 @@ impl Drop for Curtain {
     }
 }
 
-/// macOS 26 and later have it.
-pub fn has_system_glass() -> bool {
-    AnyClass::get(c"NSGlassEffectView").is_some()
-}
-
-/// Lays the system's own glass behind all that the window paints, so it shows where
-/// nothing is painted, or takes it away. `dark` is the choice of the user, `None` to
-/// go with the system. Glass and title bar follow it.
+/// Gives the title bar the light or dark of the app's theme. `dark` is the choice of
+/// the user, `None` to go with the system.
 ///
 /// Returns the work, as `cover_screen` does: macOS tells GPUI about a new appearance
 /// at once.
-pub fn dress(
-    window: WindowHandle,
-    glass: bool,
-    dark: Option<bool>,
-) -> Option<impl FnOnce() + use<>> {
+pub fn dress(window: WindowHandle, dark: Option<bool>) -> Option<impl FnOnce() + use<>> {
     MainThreadMarker::new()?;
     let view = view(window)?;
     Some(move || {
@@ -58,34 +46,7 @@ pub fn dress(
             let look = name.and_then(NSAppearance::appearanceNamed);
             window.setAppearance(look.as_deref());
         }
-        behind(&view, glass);
     })
-}
-
-fn behind(view: &NSView, glass: bool) {
-    let Some(class) = AnyClass::get(c"NSGlassEffectView") else {
-        return;
-    };
-    // SAFETY: the view of GPUI lies in the content view of its window.
-    let Some(parent) = (unsafe { view.superview() }) else {
-        return;
-    };
-    let old = parent.subviews().iter().find(|it| it.isKindOfClass(class));
-    match old {
-        Some(old) if !glass => old.removeFromSuperview(),
-        None if glass => {
-            // SAFETY: `NSGlassEffectView` is an `NSView`, made like every other.
-            let pane: Allocated<NSView> = unsafe { msg_send![class, alloc] };
-            // SAFETY: the way to set up every view.
-            let pane: Retained<NSView> = unsafe { msg_send![pane, initWithFrame: parent.bounds()] };
-            pane.setAutoresizingMask(
-                NSAutoresizingMaskOptions::ViewWidthSizable
-                    | NSAutoresizingMaskOptions::ViewHeightSizable,
-            );
-            parent.addSubview_positioned_relativeTo(&pane, NSWindowOrderingMode::Below, Some(view));
-        }
-        _ => {}
-    }
 }
 
 /// Lays the window over all of its screen, also over the menu bar, the notch and the Dock,

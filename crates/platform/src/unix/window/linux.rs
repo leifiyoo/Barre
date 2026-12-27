@@ -16,11 +16,7 @@ pub fn cover_screen(_window: WindowHandle) -> Option<fn()> {
     None
 }
 
-/// Only macOS brings glass of its own.
-pub fn has_system_glass() -> bool {
-    false
-}
-
-pub fn dress(_window: WindowHandle, _glass: bool, _dark: Option<bool>) -> Option<fn()> {
+/// Only the title bar of macOS needs to be told about the theme.
+pub fn dress(_window: WindowHandle, _dark: Option<bool>) -> Option<fn()> {
     None
 }

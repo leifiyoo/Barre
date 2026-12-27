@@ -5,7 +5,7 @@
 #[cfg_attr(not(target_os = "macos"), path = "window/linux.rs")]
 mod over;
 
-pub use over::{Curtain, cover_screen, dress, has_system_glass};
+pub use over::{Curtain, cover_screen, dress};
 
 pub fn hide_window(_window: isize) {}
 

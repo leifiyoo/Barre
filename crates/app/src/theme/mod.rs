@@ -9,7 +9,7 @@ mod text_scale;
 use barre_platform::contrast::ContrastColors;
 
 pub use apply::{ActiveLook, Look, apply, resolve};
-pub use glass::{has_glass, see_through};
+pub use glass::has_glass;
 pub use icons::{Assets, IconName};
 pub use text_scale::system_text_scale;
 
