@@ -134,6 +134,8 @@ pub struct Composer {
     asked: u32,
     /// Waits for a pause in the writing.
     saving: Option<Task<()>>,
+    /// Saves after a while also without a pause.
+    overdue: Option<Task<()>>,
     /// Shows the check for a moment.
     check: Option<Task<()>>,
     _fields: [Subscription; 5],
@@ -252,6 +254,7 @@ impl Composer {
             plan: None,
             asked: 0,
             saving: None,
+            overdue: None,
             check: None,
             model,
         };

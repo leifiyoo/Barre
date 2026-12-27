@@ -12,15 +12,24 @@ use super::{Composer, ComposerEvent, Phase};
 
 /// A pause in the writing. Long enough not to save in the middle of a word.
 const PAUSE: Duration = Duration::from_secs(2);
+/// Somebody who does not pause would otherwise lose all of it if Barre ended.
+const LONGEST: Duration = Duration::from_secs(10);
 
 impl Composer {
-    /// Something changed. Saves once the user pauses.
+    /// Something changed. Saves once the user pauses, or after `LONGEST`.
     pub(super) fn save_soon(&mut self, cx: &mut Context<Self>) {
         self.saving = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(PAUSE).await;
             // Fails only when the composer is gone.
             let _ = this.update(cx, |this, cx| this.save(cx));
         }));
+        if self.overdue.is_none() {
+            self.overdue = Some(cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(LONGEST).await;
+                // Fails only when the composer is gone.
+                let _ = this.update(cx, |this, cx| this.save(cx));
+            }));
+        }
     }
 
     /// Asks first, because there is no way back.
@@ -55,6 +64,7 @@ impl Composer {
 
     fn discard(&mut self, cx: &mut Context<Self>) {
         self.saving = None;
+        self.overdue = None;
         self.close_help(cx);
         let command = Command::DiscardDraft {
             writing: self.start.mail.writing,
@@ -67,6 +77,7 @@ impl Composer {
     /// Puts the mail into the drafts, if there is anything new in it.
     pub fn save(&mut self, cx: &mut Context<Self>) {
         self.saving = None;
+        self.overdue = None;
         // Once it is with the engine, a draft would be a second copy.
         if self.phase != Phase::Writing || !self.is_changed(cx) {
             return;

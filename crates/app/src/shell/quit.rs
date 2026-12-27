@@ -1,11 +1,31 @@
 //! Scheduled mail only leaves while Barre runs, so ending it is asked about.
 
-use gpui::{Context, Window};
+use std::sync::Arc;
+
+use barre_core::protocol::Engine;
+use gpui::{App, Context, Window};
 use gpui_component::WindowExt;
 
 use super::Shell;
 
 impl Shell {
+    /// macOS quits from the Dock or at sign-out, and Windows ends at sign-out,
+    /// without asking the window. The process is gone right after, so the mail
+    /// that is being written has to be on disk before.
+    pub(super) fn keep_on_quit(&self, engine: Arc<dyn Engine>, cx: &mut Context<Self>) {
+        let this = cx.entity().downgrade();
+        App::on_app_quit(cx, move |cx| {
+            // Fails when the window closed, and then the mail was saved already.
+            let _ = this.update(cx, |this, cx| {
+                this.keep_writing(cx);
+                this.save_place();
+            });
+            engine.finish();
+            async {}
+        })
+        .detach();
+    }
+
     /// True if Barre stays open for now, because a dialog asks.
     pub(crate) fn asks_before_quitting(
         &mut self,

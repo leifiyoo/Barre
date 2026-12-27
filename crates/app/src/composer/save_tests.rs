@@ -45,6 +45,29 @@ fn a_pause_saves_what_was_written_once(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn writing_without_a_pause_is_saved_too(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    write(cx, "Fast");
+    for _ in 0..12 {
+        cx.simulate_input("a");
+        cx.executor().advance_clock(Duration::from_secs(1));
+        cx.run_until_parked();
+    }
+    assert_eq!(count(&shell, cx, "Fast"), 1);
+}
+
+#[gpui::test]
+fn quitting_keeps_the_mail(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    write(cx, "Going");
+    let composing = composer(&shell, cx).unwrap();
+    cx.cx.update(|cx| {
+        cx.shutdown();
+        assert_eq!(composing.read(cx).asked, 1);
+    });
+}
+
+#[gpui::test]
 fn a_saved_mail_is_no_draft_once_it_is_sent(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     write(cx, "Later");

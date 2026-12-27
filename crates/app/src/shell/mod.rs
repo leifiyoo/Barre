@@ -226,6 +226,7 @@ impl Shell {
             // Fails only when the window is gone already.
             closes.unwrap_or(true)
         });
+        shell.keep_on_quit(engine, cx);
         shell
     }
 
