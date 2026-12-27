@@ -1,33 +1,48 @@
 {
+  "features" : [
+    "refractivity"
+  ],
   "fill" : {
     "linear-gradient" : [
-      "srgb:0.18431,0.26275,0.34510,1.00000",
-      "srgb:0.06275,0.08235,0.11373,1.00000"
+      "extended-srgb:0.00000,0.53333,1.00000,1.00000",
+      "extended-srgb:0.00000,0.53333,1.00000,1.00000"
     ]
   },
   "groups" : [
     {
-      "layers" : [
-        { "glass" : true, "image-name" : "mark.svg", "name" : "mark" }
-      ],
-      "shadow" : { "kind" : "neutral", "opacity" : 0.4 },
-      "translucency" : { "enabled" : false, "value" : 0.5 }
-    },
-    {
+      "blur-material" : 0.5,
       "layers" : [
         {
-          "glass" : false,
-          "hidden-specializations" : [
-            { "value" : false },
-            { "appearance" : "tinted", "value" : true }
-          ],
-          "image-name" : "ground.png",
-          "name" : "ground"
+          "image-name" : "barre-white.svg",
+          "name" : "barre-white",
+          "position" : {
+            "scale" : 13.8,
+            "translation-in-points" : [
+              -5,
+              20
+            ]
+          }
         }
       ],
-      "shadow" : { "kind" : "none", "opacity" : 0.5 },
-      "translucency" : { "enabled" : false, "value" : 0.5 }
+      "refractivity" : {
+        "depth" : 0,
+        "enabled" : true,
+        "strength" : 0.5
+      },
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.45
+      }
     }
   ],
-  "supported-platforms" : { "squares" : [ "macOS" ] }
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
 }

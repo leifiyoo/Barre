@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compiles barre.icon for macOS into packaging/unix. Commit the result, so that a build of
-# Barre needs no Xcode. Needs macOS 26 and Xcode 26 or newer.
+# Barre needs no Xcode. Needs Xcode 27 or newer, for the refraction of the glass.
 set -euo pipefail
 cd "$(dirname "$0")"
 
