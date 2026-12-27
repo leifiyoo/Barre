@@ -62,6 +62,8 @@ feature is a series of commits, often ten or more. Details in `barre-commits`.
 - Files under 300 lines, never over 500.
 - Doc comments say why.
 - Errors are readable sentences. Never show Debug output or raw JSON.
+- Text on screen goes through `barre-i18n` (`t`, `tf`, `tn`, `key`). Add it to
+  every file in `crates/i18n/locales/`; a test fails otherwise.
 - No `unwrap`, `expect` or byte slicing on runtime data.
 - Network, disk and keyring work runs off the UI thread.
 - Every task, timer and subscription has an owner that drops it. Caches are
