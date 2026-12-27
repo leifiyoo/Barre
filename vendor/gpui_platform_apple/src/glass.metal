@@ -471,14 +471,3 @@ fragment float4 glass_fragment(float4 position [[position]],
     Pane pane{g, backdrop};
     return pane.color(position.xy);
 }
-
-// ---- The frame onto the window ----
-
-vertex float4 whole_vertex(uint id [[vertex_id]]) {
-    return corner_of(id);
-}
-
-fragment float4 whole_fragment(float4 position [[position]],
-                               texture2d<float> frame [[texture(0)]]) {
-    return frame.read(uint2(position.xy));
-}

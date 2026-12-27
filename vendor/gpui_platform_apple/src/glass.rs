@@ -1,10 +1,8 @@
 //! Draws the panes of glass in a scene. Not part of the original crate.
 //!
-//! A pane bends and blurs what is behind it. The frame is drawn into a texture of our
-//! own, because that of the window cannot be read. At the place of a pane the part
-//! behind it is copied, blurred in a chain of ever smaller levels and drawn back
-//! through the shader. At the end the frame goes onto the window. A scene without
-//! glass is drawn onto the window at once, as before.
+//! A pane bends and blurs what is behind it. At the place of a pane the part behind it
+//! is copied from the frame, blurred in a chain of ever smaller levels and drawn back
+//! through the shader.
 
 use std::{mem, ptr};
 
@@ -30,9 +28,7 @@ type Buffer = ProtocolObject<dyn MTLCommandBuffer>;
 pub(crate) struct GlassPipeline {
     blur: Pipeline,
     pane: Pipeline,
-    whole: Pipeline,
     backdrop: Option<Backdrop>,
-    frame: Option<Texture>,
 }
 
 /// What is behind a pane, and softer and softer copies of it.
@@ -53,28 +49,8 @@ impl GlassPipeline {
         Ok(Self {
             blur: pipeline("glass_blur_vertex", "glass_blur_fragment", false)?,
             pane: pipeline("glass_vertex", "glass_fragment", true)?,
-            whole: pipeline("whole_vertex", "whole_fragment", false)?,
             backdrop: None,
-            frame: None,
         })
-    }
-
-    /// The texture for a frame as large as `window`.
-    pub(crate) fn frame(
-        &mut self,
-        device: &ProtocolObject<dyn MTLDevice>,
-        window: &ProtocolObject<dyn MTLTexture>,
-    ) -> Result<Texture> {
-        let size = [window.width() as u32, window.height() as u32];
-        match &self.frame {
-            Some(frame) if [frame.width() as u32, frame.height() as u32] == size => {
-                Ok(frame.clone())
-            }
-            _ => {
-                let frame = texture(device, size, 1)?;
-                Ok(self.frame.insert(frame).clone())
-            }
-        }
     }
 
     /// Draws one pane onto the frame.
@@ -152,24 +128,6 @@ impl GlassPipeline {
         let params = Params::new(glass, &area, backdrop.size, target);
         let encoder = encoder(commands, frame, MTLLoadAction::Load)?;
         draw(&encoder, &self.pane, &params, &backdrop.texture);
-        encoder.endEncoding();
-        Ok(())
-    }
-
-    /// Puts the finished frame onto the window.
-    pub(crate) fn show(
-        &self,
-        commands: &Buffer,
-        frame: &ProtocolObject<dyn MTLTexture>,
-        window: &ProtocolObject<dyn MTLTexture>,
-    ) -> Result<()> {
-        let encoder = encoder(commands, window, MTLLoadAction::DontCare)?;
-        encoder.setRenderPipelineState(&self.whole);
-        // SAFETY: The shader reads one texture at this place and draws four corners.
-        unsafe {
-            encoder.setFragmentTexture_atIndex(Some(frame), 0);
-            encoder.drawPrimitives_vertexStart_vertexCount(MTLPrimitiveType::TriangleStrip, 0, 4);
-        }
         encoder.endEncoding();
         Ok(())
     }

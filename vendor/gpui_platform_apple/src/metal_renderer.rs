@@ -124,8 +124,6 @@ impl InstanceBufferPool {
 pub struct MetalRenderer {
     device: Retained<ProtocolObject<dyn MTLDevice>>,
     layer: Option<Retained<CAMetalLayer>>,
-    /// Only its tests read it now: the depth is no longer kept in tile memory.
-    #[cfg_attr(not(test), allow(dead_code))]
     is_apple_gpu: bool,
     is_unified_memory: bool,
     presents_with_transaction: bool,
@@ -203,11 +201,13 @@ impl MetalRenderer {
         // Support direct-to-display rendering if the window is not transparent
         // https://developer.apple.com/documentation/metal/managing-your-game-window-for-metal-in-macos
         layer.setOpaque(!transparent);
-        layer.setMaximumDrawableCount(3);
+        // Barre draws when something changes, so two are enough. Each is as large as
+        // the window.
+        layer.setMaximumDrawableCount(2);
         // Allow texture reading for visual tests and UI automation screenshots
         // (captures without ScreenCaptureKit). Only debug builds pay the
         // presentation cost, even when `test-support` is compiled in.
-        #[cfg(all(feature = "test-support", debug_assertions))]
+        // Glass copies what is behind it from the frame.
         layer.setFramebufferOnly(false);
         layer.setNeedsDisplayOnBoundsChange(true);
         // UIKit sizes a view's backing layer itself; only AppKit-hosted
@@ -734,18 +734,9 @@ impl MetalRenderer {
             .context("creating command buffer")?;
         let alpha = if self.opaque { 1. } else { 0. };
         let depth_texture = self.depth_texture_matching(texture)?;
-        let glass_frame = match stops.iter().any(|stop| stop.glass.is_some()) {
-            true => Some(self.glass.frame(&self.device, texture)?),
-            false => None,
-        };
-        let target: &ProtocolObject<dyn MTLTexture> = match &glass_frame {
-            Some(frame) => frame,
-            None => texture,
-        };
-
         let mut command_encoder = new_command_encoder_for_texture(
             &command_buffer,
-            target,
+            texture,
             &depth_texture,
             viewport_size,
             Some(MTLClearColor {
@@ -804,12 +795,12 @@ impl MetalRenderer {
                             break;
                         }
                         self.draw_quads(start..stop.at, instance_bindings, &command_encoder);
-                        if let (Some(pane), Some(frame)) = (&stop.glass, &glass_frame) {
+                        if let Some(pane) = &stop.glass {
                             command_encoder.endEncoding();
-                            self.glass.draw(&self.device, &command_buffer, frame, pane)?;
+                            self.glass.draw(&self.device, &command_buffer, texture, pane)?;
                             command_encoder = new_command_encoder_for_texture(
                                 &command_buffer,
-                                frame,
+                                texture,
                                 &depth_texture,
                                 viewport_size,
                                 None,
@@ -873,9 +864,6 @@ impl MetalRenderer {
         }
 
         command_encoder.endEncoding();
-        if let Some(frame) = &glass_frame {
-            self.glass.show(&command_buffer, frame, texture)?;
-        }
 
         Ok(command_buffer)
     }
@@ -898,8 +886,13 @@ impl MetalRenderer {
         }
         descriptor.setPixelFormat(MTLPixelFormat::Depth32Float);
         descriptor.setUsage(MTLTextureUsage::RenderTarget);
-        // Not memoryless: a pane of glass ends the pass, and the depth goes on after it.
-        descriptor.setStorageMode(MTLStorageMode::Private);
+        // The depth buffer never leaves its render pass, so Apple GPUs can keep
+        // it in tile memory without allocating any backing store.
+        descriptor.setStorageMode(if self.is_apple_gpu {
+            MTLStorageMode::Memoryless
+        } else {
+            MTLStorageMode::Private
+        });
         let depth_texture = self
             .device
             .newTextureWithDescriptor(&descriptor)
@@ -1382,9 +1375,12 @@ fn new_command_encoder_for_texture(
 
     let depth_attachment = render_pass_descriptor.depthAttachment();
     depth_attachment.setTexture(Some(depth_texture));
-    depth_attachment.setLoadAction(load);
+    // Also after a pane of glass: all that is drawn from there on lies above the
+    // quads that had their depth written before it.
+    depth_attachment.setLoadAction(MTLLoadAction::Clear);
     depth_attachment.setClearDepth(0.0);
-    depth_attachment.setStoreAction(MTLStoreAction::Store);
+    // The depth buffer is only needed within this pass.
+    depth_attachment.setStoreAction(MTLStoreAction::DontCare);
 
     let command_encoder = command_buffer
         .renderCommandEncoderWithDescriptor(&render_pass_descriptor)
