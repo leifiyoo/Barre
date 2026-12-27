@@ -18,6 +18,11 @@ pub fn blocked() -> bool {
 
 pub fn open_settings() {}
 
+/// Only macOS runs a program from a place that goes away.
+pub fn misplaced(_program: &Path) -> bool {
+    false
+}
+
 /// Starts `program` with `argument` at every sign-in.
 pub fn enable(program: &Path, argument: &str) -> io::Result<()> {
     write(RUN, program, argument)

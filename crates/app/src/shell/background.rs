@@ -11,6 +11,7 @@ use gpui::{AppContext, Context, Task, Window};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 use super::Shell;
+use super::pages::Page;
 
 pub struct Background {
     /// False for invented mail, which leaves nothing in Windows.
@@ -145,7 +146,7 @@ impl Shell {
             return;
         }
         background.autostart = Some(start);
-        cx.background_spawn(async move {
+        let taken = cx.background_spawn(async move {
             let done = match start {
                 true => std::env::current_exe()
                     .and_then(|program: PathBuf| autostart::enable(&program, "--background")),
@@ -154,6 +155,16 @@ impl Shell {
             if done.is_err() {
                 barre_core::log::note("The system did not take the choice about starting Barre");
             }
+        });
+        // Only now can the system say that it has this turned off.
+        cx.spawn(async move |this, cx| {
+            taken.await;
+            // Fails only when the window is gone.
+            let _ = this.update(cx, |this, cx| {
+                if let Page::Settings(page, _) = &this.page {
+                    page.update(cx, |page, cx| page.look_again(cx));
+                }
+            });
         })
         .detach();
     }

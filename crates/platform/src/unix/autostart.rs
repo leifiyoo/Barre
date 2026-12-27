@@ -13,6 +13,9 @@ pub fn enable(program: &Path, argument: &str) -> io::Result<()> {
     }
     // An AppImage runs from a folder that is gone after it ends.
     let program = env::var_os("APPIMAGE").map_or_else(|| program.to_owned(), PathBuf::from);
+    if misplaced(&program) {
+        return Err(io::ErrorKind::Unsupported.into());
+    }
     let program = program.to_str().ok_or(io::ErrorKind::InvalidFilename)?;
     let entry = entry(program, argument);
     // macOS tells the user of every new one, so it is only written if it changed.
@@ -20,6 +23,14 @@ pub fn enable(program: &Path, argument: &str) -> io::Result<()> {
         return Ok(());
     }
     fs::write(file, entry)
+}
+
+/// True if `program` runs from a place that is gone at the next sign-in: the copy
+/// that macOS makes of a downloaded app, or the disk image it came in.
+pub fn misplaced(program: &Path) -> bool {
+    cfg!(target_os = "macos")
+        && (program.to_string_lossy().contains("/AppTranslocation/")
+            || program.starts_with("/Volumes/Barre"))
 }
 
 /// True if the user turned the start at sign-in off in the settings of the

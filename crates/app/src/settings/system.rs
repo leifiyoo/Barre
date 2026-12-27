@@ -12,6 +12,8 @@ use crate::ui::plain_button;
 pub struct Blocked {
     pub notifications: bool,
     pub sign_in: bool,
+    /// Barre runs from a place that is gone at the next sign-in.
+    pub misplaced: bool,
 }
 
 impl SettingsPane {
@@ -25,6 +27,8 @@ impl SettingsPane {
             Blocked {
                 notifications: notify::blocked(),
                 sign_in: autostart::blocked(),
+                misplaced: std::env::current_exe()
+                    .is_ok_and(|program| autostart::misplaced(&program)),
             }
         });
         self.looking = Some(cx.spawn(async move |this, cx| {
@@ -53,7 +57,15 @@ pub fn rows(blocked: Blocked, settings: &Settings, cx: &App) -> Vec<AnyElement> 
         );
         rows.push(row.into_any_element());
     }
-    if blocked.sign_in && settings.start_with_windows {
+    if blocked.misplaced && settings.start_with_windows {
+        let row = page::row_with_note(
+            "Barre does not start at sign-in",
+            "Move Barre to Applications and open it again.",
+            gpui::div(),
+            cx,
+        );
+        rows.push(row.into_any_element());
+    } else if blocked.sign_in && settings.start_with_windows {
         let open = plain_button("allow-sign-in", "Open System Settings")
             .on_click(|_, _, _| autostart::open_settings());
         let row = page::row_with_note(
