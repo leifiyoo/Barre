@@ -50,7 +50,7 @@ impl Composer {
             (Mark::Link, "link", IconName::Link, "Link"),
         ];
         h_flex().gap_1().children(all.map(|(mark, id, icon, name)| {
-            icon_button(id, icon, name)
+            icon_button(id, icon, crate::keys::named(name))
                 .text_color(cx.look().ink_secondary)
                 .on_click(cx.listener(move |this, _, window, cx| this.mark(mark, window, cx)))
         }))

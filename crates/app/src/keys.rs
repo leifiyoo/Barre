@@ -131,6 +131,16 @@ macro_rules! secondary {
     };
 }
 
+/// Names a shortcut the way this system does: a Mac has Command for Ctrl.
+pub fn named(keys: &str) -> String {
+    match cfg!(target_os = "macos") {
+        true => keys
+            .replace("Ctrl ", "\u{2318}")
+            .replace("Ctrl", "\u{2318}"),
+        false => keys.to_owned(),
+    }
+}
+
 pub fn bind(cx: &mut App) {
     let letters = Some(LETTERS);
     if cfg!(target_os = "linux") {

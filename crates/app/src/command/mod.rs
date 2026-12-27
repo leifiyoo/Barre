@@ -218,7 +218,7 @@ impl CommandSearch {
                 true => "Not spam".into(),
                 false => (*name).into(),
             },
-            more: (*shortcut).into(),
+            more: keys::named(shortcut).into(),
             target: Target::Action(*action),
         });
         groups.push(("Actions", best(words, actions, ACTIONS.len(), texts)));

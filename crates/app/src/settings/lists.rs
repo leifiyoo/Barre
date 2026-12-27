@@ -142,11 +142,11 @@ pub fn app_lock(model: &Entity<Model>, cx: &App) -> AnyElement {
 pub fn reset(model: &Entity<Model>, cx: &App) -> AnyElement {
     let model = model.clone();
     let button = plain_button("delete-all", "Reset…").on_click(move |_, window, cx| {
-        let text = "Removes your accounts, settings and saved mail from this PC. Your mail \
+        let text = "Removes your accounts, settings and saved mail from this computer. Your mail \
                     stays at your provider. Unsent mail and drafts saved only here are lost.";
         ask_delete_all(&model, text, window, cx);
     });
-    let note = "Starts over on this PC. Mail at your provider stays.";
+    let note = "Starts over on this computer. Mail at your provider stays.";
     row_with_note("Reset Barre", note, button, cx).into_any_element()
 }
 
@@ -176,12 +176,7 @@ pub fn shortcuts(cx: &App) -> AnyElement {
     let look = cx.look();
     let all = SHORTCUTS.iter().map(|(name, keys)| {
         let keys = keys.split(' ').map(|key| {
-            // The key that does this on a Mac.
-            let key = if cfg!(target_os = "macos") {
-                key.replace("Ctrl", "\u{2318}")
-            } else {
-                key.to_owned()
-            };
+            let key = crate::keys::named(key);
             div()
                 .min_w(look.size(22.0))
                 .px_1p5()

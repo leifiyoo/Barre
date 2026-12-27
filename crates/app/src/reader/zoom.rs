@@ -84,7 +84,7 @@ impl ReaderPane {
             move |_, hitbox, window, _| {
                 window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
                     let is_mine = phase == DispatchPhase::Capture
-                        && event.modifiers.control
+                        && (event.modifiers.control || event.modifiers.secondary(cx))
                         && hitbox.should_handle_scroll(window);
                     if !is_mine {
                         return;
