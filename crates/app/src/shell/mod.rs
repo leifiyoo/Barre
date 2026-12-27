@@ -405,7 +405,7 @@ impl Render for Shell {
             .size_full()
             .flex()
             .flex_col()
-            .when(!(theme::see_through(cx) && self.shows_mail()), |pane| {
+            .when(!(theme::see_through(cx) && self.has_sidebar()), |pane| {
                 pane.bg(look.frame)
             })
             .text_color(look.ink)
