@@ -28,7 +28,7 @@ pub enum StoreError {
     FileDamaged,
     #[error("The mail database reported an error: {0}")]
     Database(#[source] rusqlite::Error),
-    #[error("Windows did not provide random numbers for a new key.")]
+    #[error("The system did not provide random numbers for a new key.")]
     Random,
 }
 

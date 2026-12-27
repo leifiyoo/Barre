@@ -1,4 +1,4 @@
-//! Takes the settings to another PC, in a file.
+//! Takes the settings to another computer, in a file.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -16,7 +16,7 @@ use crate::theme::ActiveLook;
 use crate::ui::plain_button;
 
 const NOTE: &str = "Filters, snippets, signatures and settings. No passwords, no mail.";
-const SAVED: &str = "Saved. On the other PC, add your accounts, then load this file.";
+const SAVED: &str = "Saved. On the other computer, add your accounts, then load this file.";
 const NOT_SAVED: &str = "The file could not be written.";
 const NOT_READ: &str = "The file could not be read.";
 

@@ -60,7 +60,7 @@ impl SettingsPane {
                 parts.push(page::group(all, cx));
                 parts.push(titled("Shortcuts", lists::shortcuts(cx), cx));
                 let backup = page::group([self.backup_part(cx)], cx);
-                parts.push(titled("Move to another PC", backup, cx));
+                parts.push(titled("Move to another computer", backup, cx));
                 let reset = page::group([lists::reset(model, cx)], cx);
                 parts.push(titled("Start over", reset, cx));
             }

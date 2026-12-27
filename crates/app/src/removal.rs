@@ -25,7 +25,7 @@ Mail on the server stays. Drafts and mail in the outbox that are not on the serv
 pub fn uninstall(ask: bool) -> Result<(), String> {
     // Two at once would write what the other one deletes.
     let _alone = alone()?;
-    let data = places::places().ok_or("Windows does not name a folder for its data.")?;
+    let data = places::places().ok_or("The system names no folder for its data.")?;
     delete_copies(&data.data)?;
     let entries = remove_entries();
     // Last, because the uninstaller ends this program if nobody answers.
@@ -54,7 +54,7 @@ fn remove_entries() -> Result<(), String> {
         mail_app::unregister().is_err().then_some("the mail app"),
         autostart::disable()
             .is_err()
-            .then_some("the start with Windows"),
+            .then_some("the start at sign-in"),
         notify::forget(APP_ID)
             .is_err()
             .then_some("the notifications"),
@@ -63,7 +63,7 @@ fn remove_entries() -> Result<(), String> {
     let left: Vec<_> = left.into_iter().flatten().collect();
     match left.as_slice() {
         [] => Ok(()),
-        left => Err(format!("Windows kept the entry of {}.", left.join(", "))),
+        left => Err(format!("The system kept the entry of {}.", left.join(", "))),
     }
 }
 

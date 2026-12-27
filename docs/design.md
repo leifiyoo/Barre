@@ -346,7 +346,7 @@ snippet show only after "Add".
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once. A short line then says that it worked, or that a mail went to the list, and the sender comes back with a short error if it could not be told. A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | AI | one AI (none), its model |
 | Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates |
-| About | version, "Check for updates" with how it went, a newer version with "What's new" and "Restart to update" or with "Download", licenses, open log folder. Shortcuts: list of all shortcuts. "Move to another PC": save and load filters, snippets, signatures and settings as a file, without passwords and mail. A loaded file never changes security settings. "Reset Barre" at the very end |
+| About | version, "Check for updates" with how it went, a newer version with "What's new" and "Restart to update" or with "Download", licenses, open log folder. Shortcuts: list of all shortcuts. "Move to another computer": save and load filters, snippets, signatures and settings as a file, without passwords and mail. A loaded file never changes security settings. "Reset Barre" at the very end |
 
 ## Updates
 

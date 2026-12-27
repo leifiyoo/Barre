@@ -108,7 +108,7 @@ fn saved(to: &Path, done: Result<Mark, String>) -> Event {
     Event::Notice(match done {
         Ok(Mark::Set) => Notice::Done(format!("Saved {name}.")),
         Ok(Mark::Missing) => Notice::Done(format!(
-            "Saved {name}. This disk cannot mark it as a download, so Windows will not warn you."
+            "Saved {name}. This disk cannot mark it as a download, so your computer will not warn you."
         )),
         Err(why) => Notice::Error(format!("{name} was not saved. {why}")),
     })
@@ -153,7 +153,7 @@ fn save_all(
     Ok(match first_failure {
         Some(why) => failed(format!("Saved {count} of {}. {why}", parts.len())),
         None if unmarked => Some(Event::Notice(Notice::Done(format!(
-            "Saved {count}. This disk cannot mark them as downloads, so Windows will not warn you."
+            "Saved {count}. This disk cannot mark them as downloads, so your computer will not warn you."
         )))),
         None => Some(Event::Notice(Notice::Done(format!("Saved {count}.")))),
     })

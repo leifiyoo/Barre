@@ -156,7 +156,7 @@ impl Render for LockScreen {
             .text_color(look.ink_secondary)
             .on_click(cx.listener(|this, _, window, cx| {
                 let text = "Without the passphrase, Barre cannot open what it saved on this \
-                            PC. Resetting removes it. Your mail stays at your provider. Unsent \
+                            computer. Resetting removes it. Your mail stays at your provider. Unsent \
                             mail and drafts saved only here are lost.";
                 ask_delete_all(&this.model, text, window, cx);
             }));

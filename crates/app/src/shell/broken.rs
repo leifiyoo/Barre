@@ -15,7 +15,7 @@ use crate::settings::ask_delete_all;
 use crate::theme::ActiveLook;
 use crate::ui::{primary_button, title};
 
-const LOST: &str = "Removes your accounts and settings from this PC. Your mail stays at your \
+const LOST: &str = "Removes your accounts and settings from this computer. Your mail stays at your \
                     provider: add your accounts again to get it back. Unsent mail and drafts \
                     saved only here are lost.";
 

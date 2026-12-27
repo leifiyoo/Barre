@@ -229,7 +229,7 @@ impl AccountForm {
 
 /// What goes with an account. Some mails can be on this computer only.
 fn what_is_lost(only_here: u32) -> SharedString {
-    const REMOVED: &str = "Removes its mail and sign-in from this PC.";
+    const REMOVED: &str = "Removes its mail and sign-in from this computer.";
     match only_here {
         0 => format!("{REMOVED} Your mail stays at your provider."),
         1 => format!(
