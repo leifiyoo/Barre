@@ -1,0 +1,845 @@
+New mail	新規メール
+Reply	返信
+Reply all	全員に返信
+Forward	転送
+Print or save as PDF	印刷または PDF として保存
+Ctrl P	Ctrl P
+Archive	アーカイブ
+Delete	削除
+Del	Del
+Move to spam	迷惑メールに移動
+Pin	上部にピン留め
+Mark as read or unread	既読または未読にする
+Look for new mail	メールを確認
+Settings	設定
+Ctrl ,	Ctrl ,
+Newsletters	ニュースレター
+Play the opening animation	起動アニメーションをもう一度見る
+Lock	ロック
+Ctrl L	Ctrl L
+Remind me today, 18:00	今日の 18:00 に通知
+Remind me tomorrow	明日通知
+Remind me Saturday	土曜日に通知
+Remind me Monday	月曜日に通知
+Search mail for "{words}"	メールで「{words}」を検索
+Mail	メール
+People	連絡先
+Folders	フォルダ
+Move	移動
+Links	リンク
+Not spam	迷惑メールではない
+Actions	操作
+Link	リンク
+No subject	件名なし
+Move to {name}	{name} に移動
+All inboxes	すべての受信トレイ
+Pinned	ピン留め
+Drafts	下書き
+Sent	送信済み
+Trash	ゴミ箱
+Attachments	添付ファイル
+Reminders	リマインダー
+Search mail, people, folders and actions	メール、人、フォルダ、操作を検索
+Attachments can have 18 MB together. Most servers refuse more.	添付ファイルは合計 18 MB までです。多くのサーバーはそれ以上を受け付けません。
+"{name}" is a folder. Attach the files in it.	「{name}」はフォルダです。中のファイルを添付してください。
+"{name}" could not be read.	「{name}」を読み込めませんでした。
+More room	空き容量がありません
+Send to more than 10 people?	10 人を超える相手に送信しますか?
+They all see each other's addresses. Bcc hides them.	全員がお互いのアドレスを見られます。Bcc なら隠れます。
+Send without a subject?	件名なしで送信しますか?
+Send without an attachment?	添付ファイルなしで送信しますか?
+Your text mentions one.	本文で添付に触れています。
+Send without subject and attachment?	件名と添付ファイルなしで送信しますか?
+Your text mentions an attachment.	本文で添付ファイルに触れています。
+From	差出人
+Choose	選択
+From {address}	差出人 {address}
+To	宛先
+Cc	Cc
+Add Cc and Bcc	Cc と Bcc を追加
+Bcc	Bcc
+Attach files	ファイルを添付
+Message	本文
+Subject	件名
+Discard draft	下書きを破棄
+Close	閉じる
+Attach	添付
+Show {name} larger	{name} を拡大
+Remove	削除
+Name of the file	ファイル名
+Rename {name}	{name} の名前を変更
+Rename	名前を変更
+Write with AI	AI で書く
+What should it write or change?	何を書く、または直しますか?
+What the AI should write	AI に書いてほしい内容
+Write	書く
+Close the writing help	書き方の支援を閉じる
+Use this text	この文章を使う
+Choose a time that is still to come.	これから先の時刻を選んでください。
+Send in 1 hour	1 時間後に送信
+Send today at 18:00	今日の 18:00 に送信
+Send tomorrow at 8:00	明日の 8:00 に送信
+Send Monday at 8:00	月曜日の 8:00 に送信
+Write the day as 2026-12-31 or 31.12.2026.	日付は 2026-12-31 または 31.12.2026 のように入力してください。
+Write the time as 14:30.	時刻は 14:30 のように入力してください。
+Choose a time…	時刻を選ぶ…
+Barre must be running then	その時間に Barre が開いている必要があります
+Day	日
+Time	時刻
+Not later	これより遅くしない
+Barre must be running then.	その時間に Barre が開いている必要があります。
+Bold (Ctrl B)	太字 (Ctrl B)
+Italic (Ctrl I)	斜体 (Ctrl I)
+List	箇条書き
+You closed the mail before its files were attached. The draft does not have them.	ファイルが添付される前にメールを閉じました。下書きには含まれていません。
+Name or address	名前またはアドレス
+Write your mail	メールを書く
+Add a recipient.	宛先を追加してください。
+Choose the address to send from.	送信元アドレスを選んでください。
+Schedule	予約送信
+Scheduled	予約済み
+Send	送信
+More ways to send	その他の送信方法
+Send later or remind me	後で送信、またはリマインダー
+Send later	後で送信
+Remind me if no reply	返信がなければ通知
+Show original message	元のメッセージへ
+Image	画像
+Image {n}	画像 {n}
+This picture cannot be pasted. Attach it as a file.	画像を貼り付けられませんでした。ファイルとして添付してください。
+The picture could not be read.	画像を読み込めませんでした。
+"{entry}" is not a mail address.	「{entry}」はメールアドレスではありません。
+Don't remind me	リマインダーなし
+After 1 day	1 日後
+1 day	1 日
+After 3 days	3 日後
+3 days	3 日
+After 1 week	1 週間後
+1 week	1 週間
+Reminds you in {after} if nobody replies	返信がなければ {after} 後に知らせます
+Discard this draft?	この下書きを破棄しますか?
+It is deleted, also at your mail provider.	プロバイダー側からも削除されます。
+Discard	破棄
+The files are still being attached. Send again in a moment.	ファイルを追加中です。少し待ってからもう一度送信してください。
+Send anyway	このまま送信
+Snippets	テンプレート
+People you wrote to	メールを送った相手
+The draft was not saved. {reason}	下書きを保存できませんでした。{reason}
+1 mail	メール 1 件
+Barre is updated. Close it and open it again.	Barre は更新されました。閉じてから開き直してください。
+The update needs your password.	更新にはパスワードが必要です。
+The system could not install the update. In a terminal: sudo apt install {file}	システムが更新をインストールできませんでした。端末で: sudo apt install {file}
+The archive is not complete.	アーカイブが不完全です。
+Barre could not replace its files: {error}	Barre はファイルを置き換えられませんでした: {error}
+Move Barre to Applications, open it again, then update.	Barre をアプリケーションに移動して開き直し、更新してください。
+Barre could not replace its app: {error}	Barre はアプリを置き換えられませんでした: {error}
+The disk image could not be read.	ディスクイメージを読み込めませんでした。
+C, Ctrl N	C, Ctrl N
+Spam	迷惑メール
+Show only unread	未読のみ表示
+Shift U	Shift U
+Next message	次のメッセージ
+Previous message	前のメッセージ
+Select more	選択範囲を広げる
+Shift J or K	Shift J または K
+Select all	すべて選択
+Ctrl A	Ctrl A
+Undo	元に戻す
+Z, Ctrl Z	Z, Ctrl Z
+Scroll the mail	メールをスクロール
+Space, Shift Space	Space、Shift Space
+Search mail	メールを検索
+Search everything	すべてを検索
+Ctrl K	Ctrl K
+Find in this mail	このメール内を検索
+Ctrl F	Ctrl F
+Zoom the mail	メールを拡大
+Ctrl wheel, Ctrl 0	Ctrl ホイール、Ctrl 0
+Ctrl Enter	Ctrl Enter
+Bold, while writing	太字 (入力中)
+Ctrl B	Ctrl B
+Italic, while writing	斜体 (入力中)
+Ctrl I	Ctrl I
+Snippet, while writing	テンプレート (入力中)
+; and its name	; と名前
+Esc, Ctrl W, mouse back	Esc、Ctrl W、マウスの戻るボタン
+Check for Updates…	更新を確認…
+Play Opening Animation	起動アニメーションをもう一度見る
+Quit Barre	Barre を終了
+No unread mail	未読メールはありません
+Nothing found	見つかりませんでした
+Your inbox is empty	受信トレイは空です
+Nothing pinned	ピン留めはありません
+No drafts	下書きはありません
+Nothing sent yet	まだ何も送信していません
+Nothing archived	アーカイブは空です
+The trash is empty	ゴミ箱は空です
+No reminders	リマインダーはありません
+No mail here	ここにメールはありません
+You can also type from: subject: is:unread larger:10mb	こう入力することもできます: from: subject: is:unread larger:10mb
+Loading mail	メールを読み込み中
+All	すべて
+Images	画像
+Docs	文書
+Other	その他
+Search files or senders	ファイルや差出人を検索
+Kind	種類
+(No subject)	(件名なし)
+{name}, {size}, from {from}, {subject}, {date}	{name}、{size}、差出人 {from}、{subject}、{date}
+No attachments	添付ファイルはありません
+Only mail that is stored on this computer is listed.	このコンピューターに保存されたメールだけが表示されます。
+Close search	検索を閉じる
+{title}, offline. Choose a folder	{title}、オフライン。フォルダを選択
+{title}. Choose a folder	{title}。フォルダを選択
+Offline	オフライン
+Looking for new mail	メールを確認中
+Unread	未読
+Show all mail	すべてのメールを表示
+Mark as read	既読にする
+Mark as unread	未読にする
+Unpin	ピン留めを外す
+Unmute conversation	スレッドの通知を再開
+Mute conversation	スレッドの通知を止める
+Messages	メッセージ
+No answer	返信なし
+No answer yet	まだ返信がありません
+Has attachments	添付あり
+{n} messages	{n} 件のメッセージ
+Search the server	サーバーで検索
+Searching the server	サーバーを検索中
+The server was searched too.	サーバーも検索しました。
+Try again	再試行
+Set a passphrase	パスフレーズを設定
+Turn off the lock	ロックをオフ
+Passphrase	パスフレーズ
+Forgot passphrase	パスフレーズを忘れた
+Barre is locked	Barre はロックされています
+Unlock	ロックを解除
+The passphrases do not match.	パスフレーズが一致しません。
+Repeat	確認
+Repeat the passphrase	パスフレーズをもう一度
+If you forget it, Barre has to be reset. Your mail stays on the server.	忘れた場合は Barre を初期化する必要があります。メールはサーバーに残ります。
+Set passphrase	パスフレーズを保存
+Turn off	オフにする
+Use at least {n} characters. A few words work well.	{n} 文字以上にしてください。単語をいくつか並べるのがおすすめです。
+Use letters, not only digits and signs.	数字や記号だけでなく、文字も使ってください。
+This is too easy to guess. Try a few words.	推測されやすすぎます。単語をいくつか試してください。
+Barre is already running but does not answer.	Barre はすでに開いていますが、応答しません。
+Barre could not start: {error}	Barre を起動できませんでした: {error}
+The system does not name a folder for its data.	システムがデータ用のフォルダを示していません。
+Barre could not open its window: {error}	Barre はウィンドウを開けませんでした: {error}
+Wrong passphrase.	パスフレーズが違います。
+Too many wrong tries. This passphrase was not checked.	失敗が多すぎます。このパスフレーズは確認されませんでした。
+Outbox	送信トレイ
+Move to	移動先
+Save all	すべて保存
+Program, {size}	プログラム、{size}
+Save {name}, {detail}	{name} を保存、{detail}
+Open {name}, {detail}	{name} を開く、{detail}
+Save	保存
+Save {name}?	{name} を保存しますか?
+Opening this kind of file can run a program. Save it only if you expected it.	この種類のファイルを開くとプログラムが実行される場合があります。心当たりがある場合のみ保存してください。
+Downloads	ダウンロード
+{n} pages	{n} ページ
+This message may not come from the address it shows.	このメッセージは表示されたアドレスから来ていない可能性があります。
+Opened from a file. It is not in your mailbox, and nobody checked who sent it.	ファイルから開きました。メールには含まれず、差出人は確認されていません。
+Loading images tells the sender that you read this.	画像を読み込むと、読んだことが差出人に伝わります。
+The sender also sees your IP address	差出人には IP アドレスも見えます
+First message from this sender.	この差出人からの初めてのメールです。
+Replies go to {address}, not to the sender.	返信は差出人ではなく {address} に送られます。
+Copied	コピーしました
+Copy	コピー
+Code {code}	コード {code}
+Retry	やり直す
+Not sent. {reason}	送信できませんでした。{reason}
+Will be sent {at}. Barre has to be running then.	{at} に送信します。その時間に Barre が開いている必要があります。
+Waiting to be sent.	送信待ちです。
+Edit	編集
+Cancel sending	送信を取り消す
+Dismiss	閉じる
+No answer yet.	まだ返信がありません。
+Load images	画像を読み込む
+Load images. {address}.	画像を読み込む。{address}。
+Hide quoted text	引用を隠す
+Show quoted text	引用を表示
+Picture	画像
+Draft	下書き
+Older messages of the conversation	スレッドの以前のメッセージ
+Newer messages of the conversation	スレッドの新しいメッセージ
+Unread, 	未読、
+{n} older messages	以前のメッセージ {n} 件
+Find	検索
+Not found	見つかりません
+{n} more	ほか {n} 件
+Reply to	返信先
+Date	日付
+Back to the list	一覧に戻る
+More	その他
+Print or save as PDF…	印刷または PDF として保存…
+Edit as new mail	新しいメールとして編集
+Save as file…	ファイルとして保存…
+Show design	レイアウトを表示
+Show as text	テキストで表示
+Trust sender	差出人を信頼
+Block sender	差出人をブロック
+To {to}	宛先 {to}
+Event without a title	無題の予定
+Cancelled	中止
+Repeats. This is the first date.	繰り返しの予定です。これは初回の日付です。
+Accept	承諾
+You accepted.	承諾しました。
+Maybe	仮承諾
+You answered maybe.	仮承諾と返信しました。
+Decline	辞退
+You declined.	辞退しました。
+, all day	、終日
+Unsubscribing…	配信停止中…
+Unsubscribe on the web	ウェブで配信停止
+Unsubscribe	配信停止
+Send a mail to unsubscribe?	配信停止のメールを送りますか?
+It goes to {to} and shows them your address.	{to} に送信され、あなたのアドレスが相手に伝わります。
+The text of the link names another site.	リンクの文字は別のサイトを示しています。
+The address imitates another one with similar letters.	アドレスが似た文字で別のサイトを装っています。
+The link leads to a number instead of a name.	リンク先は名前ではなく数字のアドレスです。
+Barre does not open this link	Barre はこのリンクを開きません
+It does not lead to a web page.	ウェブページへのリンクではありません。
+Open {host}?	{host} を開きますか?
+Open	開く
+Filter mail from sender…	差出人のメールを振り分ける…
+All mail from sender	差出人のすべてのメール
+Write a mail	メールを書く
+Copy address	アドレスをコピー
+Open link	リンクを開く
+Copy link	リンクをコピー
+Save as…	名前を付けて保存…
+Copy all text	本文をすべてコピー
+Loading this message…	メッセージを読み込み中…
+{name}, page {page} of {count}	{name}、{count} ページ中 {page} ページ目
+Show page 2	2 ページ目を表示
+Show all {n} pages	最初の {n} ページを表示
+The PDF could not be saved there.	そこに PDF を保存できませんでした。
+Printing could not start.	印刷を開始できませんでした。
+Page {n}	{n} ページ
+Print page {n}	{n} ページを印刷
+1 page	1 ページ
+{chosen} of {all} pages	{all} ページ中 {chosen} ページ
+, the first {n} are shown	、最初の {n} ページを表示しています
+Save PDF	PDF を保存
+Print…	印刷…
+Cancel	キャンセル
+Print preview	印刷プレビュー
+Reply to {who}	{who} に返信
+Reply to {who} and {more} more	{who} ほか {more} 人に返信
+Continue writing	書き続ける
+Opening {names} can run a program. Save only if you expected it.	{names} を開くとプログラムが実行される場合があります。心当たりがある場合のみ保存してください。
+Save here	ここに保存
+Save all {n} files?	{n} 個のファイルを保存しますか?
+Summarize	要約
+Ask about this mail	このメールに質問
+Close the summary	要約を閉じる
+Summary	要約
+Reading the mail	メールを読んでいます
+Looking for the answer	答えを探しています
+Ask	質問
+The system names no folder for its data.	システムがデータ用のフォルダを示していません。
+Barre is still running. Close it first.	Barre がまだ開いています。先に閉じてください。
+the mail app	メールアプリ
+the start at sign-in	ログイン時の起動
+the notifications	通知
+the sandbox	サンドボックス
+The system kept the entry of {what}.	システムに {what} の登録が残りました。
+A folder of Barre could not be deleted: {error}	Barre のフォルダを削除できませんでした: {error}
+Add account	アカウントを追加
+Last month	過去 1 か月
+Last year	過去 1 年
+Everything	すべて
+Remove {address}?	{address} を削除しますか?
+Mail on this computer	このコンピューター上のメール
+Open iCloud	iCloud を開く
+Hide My Email	メールを非公開
+Name	名前
+Your name in mail	メールに表示される名前
+Other addresses	その他のアドレス
+Signature	署名
+**bold**, *italic*, [text](https://…) or HTML code	**太字**、*斜体*、[文字](https://…) または HTML コード
+Remove account	アカウントを削除
+Signed out	サインアウトしました
+Removes its mail and sign-in from this computer.	このコンピューターからメールとサインイン情報を削除します。
+Your mail stays at your provider.	メールはプロバイダーに残ります。
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	プロバイダーのメールは残ります。下書きや未送信メール {n} 件はここにしかなく、失われます。
+API key from Claude, OpenAI or Gemini	Claude、OpenAI、Gemini の API キー
+Connect	接続
+Connect with this key	このキーで接続
+Your subscription	あなたのサブスクリプション
+Continue with ChatGPT	ChatGPT で続ける
+Your subscription, through Claude Code	Claude Code 経由のサブスクリプション
+On this computer	このコンピューター上
+Disconnect	接続を解除
+Model	モデル
+Manage usage	利用状況を管理
+Usage	利用状況
+Filters, snippets, signatures and settings. No passwords, no mail.	振り分け、テンプレート、署名、設定。パスワードとメールは含みません。
+Saved. On the other computer, add your accounts, then load this file.	保存しました。もう一方のコンピューターでアカウントを追加してから、このファイルを読み込んでください。
+The file could not be written.	ファイルを書き込めませんでした。
+The file could not be read.	ファイルを読み込めませんでした。
+Loaded.	読み込みました。
+ Add {missing}, then load the file again.	 {missing} を追加してから、ファイルを読み込み直してください。
+ One filter was left out, its folder is not here.	 振り分け 1 件はフォルダがないためスキップしました。
+Documents	ドキュメント
+Load	読み込む
+Save…	保存…
+Load…	読み込む…
+Settings file	設定ファイル
+ {n} filters were left out, their folders are not here.	 振り分け {n} 件はフォルダがないためスキップしました。
+Sender	差出人
+Recipient	宛先
+Words such as invoice	「請求書」などの語
+Inbox	受信トレイ
+Folder that is gone	フォルダがありません
+If a new mail has	新着メールが次に当てはまるとき
+Then	実行すること
+Add	追加
+New filter	新しい振り分け
+Write new mail with	新規メールの差出人
+Loading 1 logo…	ロゴを 1 件読み込み中…
+{host}, port {port}	{host}、ポート {port}
+Accepted certificates	信頼した証明書
+Remove this certificate?	この証明書を削除しますか?
+Lock with a passphrase	パスフレーズでロック
+Reset…	初期化…
+Starts over on this computer. Mail at your provider stays.	このコンピューターを最初の状態にします。プロバイダーのメールは残ります。
+Reset Barre	Barre を初期化
+Reset Barre?	Barre を初期化しますか?
+Reset	初期化
+Language	言語
+Play	閲覧
+Opening animation	起動アニメーション
+Log folder	ログフォルダ
+Licenses of the libraries	ライブラリのライセンス
+Show	表示
+Logos and websites	ロゴとウェブサイト
+Licenses	ライセンス
+Loading {n} logos…	ロゴを {n} 件読み込み中…
+Choose a PNG, JPEG or GIF picture of at most 200 KB.	200 KB 以下の PNG、JPEG、GIF 画像を選んでください。
+Use	使う
+Change	変更
+Choose…	選ぶ…
+Signature logo	署名のロゴ
+Windows did not take Barre as a mail app.	Windows が Barre をメールアプリとして受け付けませんでした。
+Choose in Windows	Windows で選ぶ
+App for mail links and .eml files	メールリンクと .eml ファイル用のアプリ
+Accounts	アカウント
+General	一般
+AI	AI
+Privacy	プライバシー
+About	情報
+Back to mail	メールに戻る
+Sections	項目
+All accounts	すべてのアカウント
+Looking through your mail…	メールを調べています…
+No newsletters. Mail that offers to unsubscribe shows up here.	ニュースレターはありません。配信停止できるメールがここに表示されます。
+Nothing is sent until you click. Senders can take some days to stop.	クリックするまで何も送信されません。停止まで数日かかることがあります。
+latest {date}	最新 {date}
+{n} mails	メール {n} 件
+Notifications	通知
+Senders	差出人
+Filters	振り分け
+Security	セキュリティ
+Shortcuts	ショートカット
+Move to another computer	別のコンピューターに移行
+Start over	最初からやり直す
+Theme	テーマ
+System	システム
+Light	ライト
+Dark	ダーク
+Text size	文字の大きさ
+Small	小
+Normal	標準
+Large	大
+Largest	特大
+Density	表示の密度
+Comfortable	ゆったり
+Compact	コンパクト
+Motion	アニメーション
+Reduced	控えめ
+Full	すべて
+Glass	ガラス
+At once	すぐに
+After 2 seconds	2 秒後
+After 5 seconds	5 秒後
+By hand	手動
+Group conversations	スレッドにまとめる
+Undo send	送信の取り消し
+Off	オフ
+5 seconds	5 秒
+10 seconds	10 秒
+30 seconds	30 秒
+Show sender, subject and text	差出人、件名、本文を表示
+Sound	サウンド
+Keep running when closed	閉じても動作を続ける
+Stays next to the clock.	時計の近くに残ります。
+Stays in the Dock.	Dock に残ります。
+Start with Windows	Windows と一緒に起動
+Start at sign-in	ログイン時に起動
+Remote images	外部の画像
+The sender then knows you read it.	読み込むと、読んだことが差出人に伝わります。
+Always load	常に読み込む
+Never load	読み込まない
+Company logos	企業ロゴ
+Only for mail your provider has checked.	プロバイダーが確認したメールのみ。
+Well-known	知っている相手
+Never	表示しない
+Remove tracking from links	リンクから追跡情報を除く
+Ask before opening links	リンクを開く前に確認
+Risky: the text names another address.	危険: 本文は別のアドレスを示しています。
+Always	常に
+Risky only	危険なときのみ
+Lock after	ロックするまで
+1 minute	1 分
+5 minutes	5 分
+15 minutes	15 分
+1 hour	1 時間
+Hide from screen capture	画面キャプチャに映さない
+Blocked	ブロック中
+Images load	画像を読み込む
+No blocked or trusted senders	ブロックまたは信頼した差出人はいません
+Give the snippet a name.	テンプレートに名前を付けてください。
+Use one word as the name.	名前は 1 語にしてください。
+Write the text of the snippet.	テンプレートの本文を書いてください。
+There is already a snippet named {name}.	{name} という名前のテンプレートはすでにあります。
+Thank you for your mail.	メールをありがとうございます。
+Edit {name}	{name} を編集
+While writing, type	入力中にこう打つと
+and it turns into	次のように変わります
+Text	テキスト
+New snippet	新しいテンプレート
+Open System Settings	システム設定を開く
+Notifications are off	通知がオフです
+macOS does not let Barre show them.	macOS が Barre の通知を許可していません。
+Barre does not start at sign-in	Barre はログイン時に起動しません
+Move Barre to Applications and open it again.	Barre をアプリケーションに移動して開き直してください。
+macOS has it turned off.	macOS がオフにしました。
+Version	バージョン
+Updates	更新
+Checking for updates…	更新を確認中…
+Barre is up to date	Barre は最新です
+Barre {version} is out	Barre {version} が公開されました
+Downloading Barre {version}…	Barre {version} をダウンロード中…
+Barre {version} is ready	Barre {version} の準備ができました
+Check for updates	更新を確認
+Download	ダウンロード
+What's new	新機能
+Restart to update	再起動して更新
+Barre did not find the mail servers of {domain}. Enter them above.	Barre は {domain} のメールサーバーを見つけられませんでした。上に入力してください。
+Sign in with Google	Google でサインイン
+Sign in with Microsoft	Microsoft でサインイン
+Application (client) ID	アプリケーション (クライアント) ID
+How to get the ID	ID の取得方法
+A client ID looks like 00000000-0000-0000-0000-000000000000.	クライアント ID は 00000000-0000-0000-0000-000000000000 の形式です。
+Use an app password	アプリパスワードを使う
+Use a password	パスワードを使う
+Change client ID	クライアント ID を変更
+Open the page again	ページをもう一度開く
+Continue in your browser.	ブラウザーで続けてください。
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	{host} を保証する人はいません。自分のサーバーなら普通です。証明書の指紋が一致する場合のみ信頼してください。
+Trust this server?	このサーバーを信頼しますか?
+Trust it	信頼する
+Enter an address like name@example.com.	name@example.com のようなアドレスを入力してください。
+You already added this account.	そのアカウントはすでに追加されています。
+Enter your password.	パスワードを入力してください。
+Back	戻る
+The incoming server needs a name like mail.example.com.	受信サーバーには mail.example.com のような名前が必要です。
+The outgoing server needs a name like mail.example.com.	送信サーバーには mail.example.com のような名前が必要です。
+The incoming port is a number up to 65535.	受信ポートは 65535 までの数字です。
+The outgoing port is a number up to 65535.	送信ポートは 65535 までの数字です。
+Incoming	受信
+Outgoing	送信
+{name} security	セキュリティ: {name}
+{name} server	サーバー: {name}
+{name} port	ポート: {name}
+User name	ユーザー名
+Your email address	メールアドレス
+Continue	続ける
+Add your email	アドレスを追加
+Your mail goes straight from your provider to you.	メールはプロバイダーから直接あなたに届きます。
+Not now	後で
+Open mail links with Barre?	メールリンクを Barre で開きますか?
+A click on an email address then writes a mail here.	アドレスをクリックすると、ここでメールを書けます。
+Protect Barre with a passphrase	パスフレーズで Barre を保護
+Sign in	サインイン
+Server settings	サーバー設定
+To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	メールサーバーを探すため、Barre は {domain} と Mozilla の公開リストに問い合わせます。伝わるのはドメインだけで、アドレスは伝わりません。
+Delete this mail for good?	このメールを完全に削除しますか?
+Also deleted at your mail provider. There is no undo.	プロバイダー側からも削除されます。元に戻せません。
+You can take them back from there.	そこから元に戻せます。
+Move to trash	ゴミ箱に移動
+Delete {n} mails for good?	{n} 件のメールを完全に削除しますか?
+Move {n} mails to the trash?	{n} 件のメールをゴミ箱に移動しますか?
+Your mail cannot be opened. {reason}	メールを開けませんでした。{reason}
+Your mail cannot be opened	メールを開けませんでした
+{reason} The mail is in the drafts.	{reason}メールは下書きにあります。
+Not scheduled any more. The mail is in the drafts.	予約は取り消されました。メールは下書きにあります。
+This document cannot be shown here.	この文書はここでは表示できません。
+Barre Mail	Barre Mail
+It is locked. Open it with the icon by the clock.	ロックされています。時計の近くのアイコンから開いてください。
+Quit it with the icon by the clock.	時計の近くのアイコンから終了してください。
+It is locked. Open it from the Dock.	ロックされています。Dock から開いてください。
+Quit it with Cmd Q.	Cmd Q で終了してください。
+Barre is still running	Barre はまだ動作中です
+Quit Barre?	Barre を終了しますか?
+Quit	終了
+A scheduled mail is only sent while Barre runs.	予約したメールは Barre が動作中の場合のみ送信されます。
+{n} scheduled mails are only sent while Barre runs.	予約した {n} 件のメールは Barre が動作中の場合のみ送信されます。
+Later	後で
+Restart	再起動
+, {n} unread	、未読 {n} 件
+Mark all as read	すべて既読にする
+Empty trash	ゴミ箱を空にする
+Empty spam	迷惑メールを空にする
+Rename folder	フォルダ名を変更
+Delete folder	フォルダを削除
+New folder	新しいフォルダ
+Create	作成
+Folder name	フォルダ名
+Delete the folder {name}?	フォルダ {name} を削除しますか?
+Empty the trash?	ゴミ箱を空にしますか?
+Empty the spam folder?	迷惑メールフォルダを空にしますか?
+{name}, {n} unread	{name}、未読 {n} 件
+Update to {version}	{version} に更新
+Search	検索
+Today, 18:00	今日 18:00
+Tomorrow, 8:00	明日 8:00
+Saturday, 8:00	土曜日 8:00
+Monday, 8:00	月曜日 8:00
+Back to inbox	受信トレイに戻す
+Remind me	後で通知
+{name} needs you to sign in again.	{name}: もう一度サインインしてください。
+{name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} はメールを受信していません。このバージョンの Barre はブラウザーでサインインできません。
+{name} is full. {reason}	{name} がいっぱいです。{reason}
+{name} is paused. Its server shows another certificate.	{name} は一時停止中です。サーバーが別の証明書を示しています。
+Set up sign-in	サインインを設定
+Sign in again	再サインイン
+Compare	比較
+A message was not sent.	1 件のメッセージが送信されませんでした。
+New certificate for {name}	{name} の新しい証明書
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host} が別の証明書を示しています。あなたとサーバーの間に誰かが割り込んだ可能性があります。プロバイダーが確認した場合のみ信頼してください。
+Until now	これまで
+Now	現在
+Trust the new one	新しい証明書を信頼
+{n} messages were not sent.	{n} 件のメッセージが送信されませんでした。
+Learn spelling	辞書に追加
+Cut	切り取り
+Paste	貼り付け
+This copy of Barre is updated by hand.	この Barre は手動で更新します。
+Barre could not check for updates. Try again later.	Barre は更新を確認できませんでした。後でもう一度お試しください。
+The update could not be downloaded.	更新をダウンロードできませんでした。
+The installer did not start.	インストーラーが起動しませんでした。
+There is no installer for invented mail.	架空のメール用のインストーラーはありません。
+Your mail.	あなたのメール。
+Nobody else’s.	ほかの誰のものでもない。
+Welcome to Barre	Barre へようこそ
+Get started	始める
+A mail that you sent has no answer.	送ったメールに返信がありません。
+{n} new messages	新着メッセージ {n} 件
+Unread mail	未読メール
+Open Barre	Barre を開く
+This is not a settings file of Barre.	Barre の設定ファイルではありません。
+This file comes from a newer Barre. Update Barre first.	このファイルは新しい Barre のものです。先に Barre を更新してください。
+The settings could not be written.	設定を書き込めませんでした。
+The servers of this account belong to somebody else.	このアカウントのサーバーは別の人のものです。
+The sign-in could not be saved on this computer.	サインイン情報をこのコンピューターに保存できませんでした。
+This account is already here.	そのアカウントはすでにあります。
+This computer has no random numbers.	このコンピューターで乱数を生成できません。
+Connect an AI in the settings first.	先に設定で AI を接続してください。
+It is no longer in the message.	そのメッセージにはもうありません。
+Barre is still busy with other files. Try again in a moment.	Barre は別のファイルを処理中です。少し待ってからお試しください。
+This mail is not on this computer. Open it and try again.	このメールはこのコンピューターにありません。開いてからお試しください。
+Saved {}.	{} を保存しました。
+Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} を保存しました。このディスクではダウンロードの印を付けられないため、コンピューターは警告しません。
+{} was not saved. {}	{} を保存できませんでした。{}
+No file was saved. {}	ファイルを保存できませんでした。{}
+A file was not saved. {}	1 個のファイルを保存できませんでした。{}
+Saved {} of {}. {}	{}/{} 個を保存しました。{}
+Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} 個を保存しました。このディスクではダウンロードの印を付けられないため、コンピューターは警告しません。
+{} files	ファイル {} 個
+The message is not on this computer.	メッセージはこのコンピューターにありません。
+The file was not opened. {}	ファイルを開けませんでした。{}
+Barre does not open programs.	Barre はプログラムを開きません。
+{} was not opened. {}	{} を開けませんでした。{}
+App password	アプリパスワード
+The sign-in would end within the hour. Try again.	サインインは 1 時間以内に期限切れになるところでした。もう一度お試しください。
+The sign-in has expired.	サインインの期限が切れました。
+You signed in as {}. Try again and choose {} in the browser.	{} でサインインしました。もう一度試し、ブラウザーで {} を選んでください。
+Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft は通しましたが、メールサーバーは拒否しました。outlook.com の設定、メール、転送と IMAP を開き、IMAP をオンにしてください。
+{} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} は通しましたが、メールサーバーは拒否しました。このアカウントでは IMAP または SMTP がオフの可能性があります。
+{} could not be told that you signed out. You can remove Barre in the settings of your account there.	サインアウトしたことを {} に通知できませんでした。アカウント設定で Barre を削除できます。
+Moved	移動しました
+Archived	アーカイブしました
+Deleted	削除しました
+Moved to trash	ゴミ箱に移動しました
+It is in the trash already. Delete it there.	すでにゴミ箱にあります。そこで削除してください。
+Folders can only be changed while the account is connected.	フォルダはアカウント接続中のみ変更できます。
+This account has no archive folder.	このアカウントにはアーカイブフォルダがありません。
+This account has no trash folder, so nothing was deleted.	このアカウントにはゴミ箱がないため、何も削除されませんでした。
+This account has no spam folder.	このアカウントには迷惑メールフォルダがありません。
+A message cannot move to a folder of another account.	別のアカウントのフォルダには移動できません。
+This mail is already on its way.	そのメールはすでに送信中です。
+The certificate of the mail server has changed.	メールサーバーの証明書が変わりました。
+Moved to spam	迷惑メールに移動しました
+The mail is on its way already.	メールはすでに送信中です。
+Add an account to keep drafts.	下書きを保存するにはアカウントを追加してください。
+Snoozed	後で通知します
+The draft was not saved. {}	下書きを保存できませんでした。{}
+Not searched, because {}: {}.	{} のため検索できません: {}。
+An attachment is not on this computer. Open the message it comes from and try again.	添付ファイルの 1 つがこのコンピューターにありません。元のメッセージを開いてからお試しください。
+The mail on this computer cannot be opened.	このコンピューターのメールを開けませんでした。
+Barre is locked.	Barre はロックされています。
+This message is not on this computer yet, and the mail server cannot be reached.	このメッセージはまだこのコンピューターになく、メールサーバーに接続できません。
+This message is no longer on the server.	このメッセージはもうサーバーにありません。
+Add an account first.	先にアカウントを追加してください。
+This file could not be read.	そのファイルは読み込めませんでした。
+This file is too large for a mail.	そのファイルはメールには大きすぎます。
+The mail was sent. This account has no folder for sent mail, so there is no copy.	メールは送信されました。このアカウントには送信済みフォルダがないため、控えはありません。
+Barre can no longer read this mail on this computer.	Barre はこのコンピューターでこのメールを読めなくなりました。
+The images could not be loaded.	画像を読み込めませんでした。
+This message has too many files to show them all here.	このメッセージはファイルが多すぎて、すべて表示できません。
+This message cannot be printed.	このメッセージは印刷できません。
+No connection to {}.	{} に接続できません。
+This message is no longer on this computer.	このメッセージはもうこのコンピューターにありません。
+This invitation asks for no answer.	この招待は返信不要です。
+This is your own address.	それはあなた自身のアドレスです。
+This account has no spam folder, so the mail stays where it is.	このアカウントには迷惑メールフォルダがないため、メールはそのままです。
+Sender blocked	差出人をブロックしました
+Only mail in an inbox can be snoozed.	後で通知できるのは受信トレイのメールだけです。
+The system does not allow it, or the file is in use.	システムが許可しないか、ファイルが使用中です。
+The disk is full.	ディスクがいっぱいです。
+This folder does not exist.	そのフォルダはありません。
+The system could not mark it as a download.	システムがダウンロードの印を付けられませんでした。
+The disk did not take it.	ディスクが受け付けませんでした。
+A mail to {} asks to take you off. You find it in Sent. It can take a few days.	{} に配信停止の依頼を送りました。送信済みにあります。数日かかることがあります。
+You are still subscribed. The mail could not be sent.	まだ登録されたままです。メールを送信できませんでした。
+This message names no way to unsubscribe from here.	このメッセージにはここから配信停止する方法がありません。
+Barre is still leaving other lists. Try again in a moment.	Barre は別のリストを配信停止中です。少し待ってからお試しください。
+Unsubscribed from {}. It can take a few days.	{} の配信を停止しました。数日かかることがあります。
+Unsubscribed. It can take a few days.	配信を停止しました。数日かかることがあります。
+You are still subscribed. {}	まだ登録されたままです。{}
+Too many wrong passphrases.	パスフレーズの失敗が多すぎます。
+E-mail password	メールパスワード
+Create e-mail password	メールパスワードを作成
+It needs its own e-mail password, not your Telekom password.	Telekom のパスワードではなく、専用のメールパスワードが必要です。
+Switch on IMAP in Zoho Mail first. Free accounts may not have it.	先に Zoho Mail で IMAP をオンにしてください。無料アカウントにはない場合があります。
+Bridge password	Bridge パスワード
+Get Proton Mail Bridge	Proton Mail Bridge を入手
+Start Proton Mail Bridge first. It shows the password to use here.	先に Proton Mail Bridge を起動してください。ここで使うパスワードが表示されます。
+Microsoft takes no passwords from mail apps, not even app passwords. Sign in with Microsoft instead.	Microsoft はメールアプリのパスワードを、アプリパスワードも含めて拒否します。Microsoft でサインインしてください。
+Password	パスワード
+Create app password	アプリパスワードを作成
+Switch on IMAP	IMAP をオンにする
+On Google's page, create an app password. Paste it here.	Google のページでアプリパスワードを作成し、ここに貼り付けてください。
+On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste the new one here.	Apple のページで「サインインとセキュリティ」、次に「アプリ用パスワード」を開き、新しいものをここに貼り付けてください。
+On the account page, choose Create app password. Paste it here.	アカウントのページで「アプリパスワードを作成」を選び、ここに貼り付けてください。
+On the account page, choose Generate app password. Paste it here.	アカウントのページで「アプリパスワードを生成」を選び、ここに貼り付けてください。
+On Fastmail's page, choose New app password. Paste it here.	Fastmail のページで「新しいアプリパスワード」を選び、ここに貼り付けてください。
+Switch on IMAP on its website first.	先にそのウェブサイトで IMAP をオンにしてください。
+{} took this password for receiving, but not for sending.	{} はそのパスワードで受信は許可しましたが、送信は許可しませんでした。
+The mail server did not accept the user name or password. Some providers want an app password here.	メールサーバーがユーザー名またはパスワードを拒否しました。ここでアプリパスワードを求めるプロバイダーもあります。
+{} did not accept this password. {}	{} がそのパスワードを拒否しました。{}
+Check it.	確認してください。
+It takes no passwords from mail apps. Sign in with Microsoft.	メールアプリのパスワードは拒否されます。Microsoft でサインインしてください。
+It wants an app password, not the one for its website.	ウェブサイトのパスワードではなく、アプリパスワードが必要です。
+Barre could not start the process that reads messages: {}.	Barre はメッセージを読むプロセスを起動できませんでした: {}。
+Barre could not start the process that reads messages.	Barre はメッセージを読むプロセスを起動できませんでした。
+This message could not be read. It may be damaged.	そのメッセージを読み込めませんでした。壊れている可能性があります。
+Reading this message took too long.	そのメッセージの読み込みに時間がかかりすぎました。
+This file is too large.	そのファイルは大きすぎます。
+The system keyring is not available. Unlock it or sign in again, then retry.	システムのキーリングを利用できません。ロックを解除するかサインインし直してから、もう一度お試しください。
+The key for the mail database is missing from the system keyring. The database was left as it is.	メールデータベースのキーがキーリングにありません。データベースはそのままです。
+The key for the mail database in the system keyring is damaged or from a newer version of Barre. Nothing was changed.	キーリングのメールデータベースのキーが壊れているか、新しい Barre のものです。何も変更していません。
+The system did not provide random numbers for a new key.	システムが新しいキー用の乱数を提供しませんでした。
+The mail database cannot be read. It is damaged or belongs to another key. Delete all data, and Barre gets your mail from the server again.	メールデータベースを読み込めませんでした。壊れているか、別のキーのものです。すべてのデータを削除すると、Barre がサーバーからメールを取り直します。
+The mail database is from a newer version of Barre. Install that version again.	メールデータベースは新しい Barre のものです。そのバージョンを入れ直してください。
+Another Barre window is still opening the mail database. Try again.	別の Barre ウィンドウがまだメールデータベースを開いています。もう一度お試しください。
+The mail database cannot be opened: {}	メールデータベースを開けませんでした: {}
+The disk is full. Barre needs more room to store mail.	ディスクがいっぱいです。Barre にはメールを保存する空き容量が必要です。
+A stored message is damaged.	保存したメッセージが壊れています。
+The mail database reported an error: {}	メールデータベースがエラーを報告しました: {}
+This message is larger than 50 MB and cannot be shown.	そのメッセージは 50 MB を超えるため表示できません。
+A mail on this computer cannot be read, so it was not uploaded to the mail server.	このコンピューターのメールを読めないため、サーバーに送信しませんでした。
+The folder is gone.	そのフォルダはもうありません。
+A stored message cannot be read.	保存したメッセージを読み込めませんでした。
+Barre stopped in the middle of this.	Barre は途中で停止しました。
+The connection was lost at the last moment. Barre cannot tell whether this mail was sent.	最後の瞬間に接続が切れました。メールが送信されたか Barre には分かりません。
+The update server did not answer.	更新サーバーが応答しませんでした。
+This version is no longer offered.	このバージョンはもう提供されていません。
+The update is not signed by the makers of Barre, so it was not used.	更新は Barre の作者の署名がないため、使いませんでした。
+The update server sent something that Barre cannot read.	更新サーバーから Barre が読めないデータが届きました。
+The update could not be saved: {}	更新を保存できませんでした: {}
+This key does not work.	そのキーは使えません。
+Barre knows keys from Claude, OpenAI, Gemini and OpenRouter. This is none of them.	Barre が対応するのは Claude、OpenAI、Gemini、OpenRouter のキーです。これはどれでもありません。
+The sign-in has ended. Connect the AI again in the settings.	サインインが終了しました。設定で AI を接続し直してください。
+ChatGPT does not let this account be used in other apps.	ChatGPT はこのアカウントを他のアプリで使うことを許可していません。
+You may not use this model. Choose another one in the settings.	そのモデルは利用できません。設定で別のモデルを選んでください。
+There is no credit left on this account.	このアカウントのクレジットがなくなりました。
+Your AI limit is reached. Try again {}.	AI の上限に達しました。{}にもう一度お試しください。
+Your ChatGPT limit is reached. Check Settings > Usage in ChatGPT.	ChatGPT の上限に達しました。ChatGPT の「設定 > 利用状況」を確認してください。
+Too many requests. Try again later.	リクエストが多すぎます。後でお試しください。
+The AI is busy. Try again in a minute.	AI が混み合っています。1 分後にお試しください。
+The text is too long for this AI.	この AI には文章が長すぎます。
+The AI could not answer. Try again later.	AI が回答できませんでした。後でお試しください。
+The AI declined to answer.	AI が回答を拒否しました。
+The AI cannot be reached.	AI に接続できませんでした。
+The AI gave an answer that Barre does not understand.	AI の回答を Barre が理解できませんでした。
+Ollama is not running on this computer.	このコンピューターで Ollama が動いていません。
+There is no model yet. Get one in Ollama first.	モデルがまだありません。Ollama でダウンロードしてください。
+Install Claude Code and sign in there first.	先に Claude Code をインストールしてサインインしてください。
+Sign in to Claude Code first.	先に Claude Code にサインインしてください。
+The mail server cannot be reached.	メールサーバーに接続できませんでした。
+The certificate of the mail server is not trusted.	メールサーバーの証明書は信頼されていません。
+The mail server does not offer a secure connection.	メールサーバーは安全な接続を提供していません。
+The mail server did not accept the user name or password.	メールサーバーがユーザー名またはパスワードを拒否しました。
+The mail server is busy and accepts no more connections right now.	メールサーバーが混み合っていて、今は接続を受け付けていません。
+The sign-in has expired. Sign in again.	サインインの期限が切れました。サインインし直してください。
+This version of Barre cannot sign in to this service.	このバージョンの Barre はこのサービスにサインインできません。
+The mail server sent something that Barre does not understand.	メールサーバーから Barre が理解できないデータが届きました。
+This message is too large.	そのメッセージは大きすぎます。
+The mail server did not answer in time.	メールサーバーが時間内に応答しませんでした。
+The mail server refused: {}	メールサーバーが拒否しました: {}
+The mailbox is full: {}	メールボックスがいっぱいです: {}
+A folder name cannot contain "{}".	フォルダ名に「{}」は使えません。
+The sign-in was cancelled in the browser.	ブラウザーでサインインが中止されました。
+Barre needs access to your mail. Sign in again and leave the box for mail ticked.	Barre にはメールへのアクセスが必要です。サインインし直し、メールのチェックを外さないでください。
+Nobody finished the sign-in in the browser within 5 minutes.	5 分以内にブラウザーでサインインが完了しませんでした。
+The sign-in service cannot be reached.	サインインサービスに接続できませんでした。
+The sign-in service did not accept the request.	サインインサービスがリクエストを拒否しました。
+This build of Barre has no sign-in for this service.	このバージョンの Barre にはこのサービスのサインインがありません。
+This computer does not let Barre wait for the browser.	このコンピューターでは Barre がブラウザーを待てません。
+The mail server cannot take this mail now: {}	メールサーバーは今このメールを受け付けられません: {}
+The mail server refused this mail: {}	メールサーバーがこのメールを拒否しました: {}
+The mail server refused the address {}: {}	メールサーバーがアドレス {} を拒否しました: {}
+This mail has {}, but the mail server takes only {}.	このメールは {} ですが、サーバーは {} までしか受け付けません。
+The connection was lost at the last moment. The mail may have been sent.	最後の瞬間に接続が切れました。メールは送信された可能性があります。
+Barre stopped before this mail was sent.	メールが送信される前に Barre が停止しました。
+The server cannot be reached.	サーバーに接続できませんでした。
+The server refused the request.	サーバーがリクエストを拒否しました。
+The connection broke off.	接続が切断されました。
+The answer is too large.	応答が大きすぎます。
+The address is not allowed, because it is not encrypted or not on the internet.	暗号化されていないかインターネット上にないため、このアドレスは使えません。
+This message could not be written.	そのメッセージを作成できませんでした。
+This picture is too large to show.	その画像は大きすぎて表示できません。
+Barre cannot show this kind of picture.	Barre はこの種類の画像を表示できません。
+This picture is damaged.	その画像は壊れています。
+This message is too large to show.	そのメッセージは大きすぎて表示できません。
+This message is damaged.	そのメッセージは壊れています。
+This file is not in the message.	そのファイルはメッセージにありません。
+The rest of this message is too long to show.	このメッセージの残りは長すぎて表示できません。
+This message is too long to draw.	そのメッセージは描画に時間がかかりすぎます。
+This message has nothing to draw.	そのメッセージには描画する内容がありません。
+The parts of this message lie on top of each other.	このメッセージは一部が重なっています。
+This document has a password.	この文書はパスワードで保護されています。
+This document is damaged.	この文書は壊れています。
+Barre cannot show this kind of file.	Barre はこの種類のファイルを表示できません。
+Sound could not be played.	音声を読み込めませんでした。
+Windows could not open the print dialog.	Windows が印刷ウィンドウを開けませんでした。
+The printer did not take the message.	プリンターがメッセージを受け付けませんでした。
+Windows refused to start it: {}	Windows が起動を拒否しました: {}
+thanks	ありがとう

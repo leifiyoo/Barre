@@ -1,0 +1,845 @@
+New mail	새 메일
+Reply	답장
+Reply all	전체 답장
+Forward	전달
+Print or save as PDF	인쇄 또는 PDF로 저장
+Ctrl P	Ctrl P
+Archive	보관
+Delete	삭제
+Del	Del
+Move to spam	스팸으로 이동
+Pin	맨 위에 고정
+Mark as read or unread	읽음 또는 읽지 않음으로 표시
+Look for new mail	메일 확인
+Settings	설정
+Ctrl ,	Ctrl ,
+Newsletters	뉴스레터
+Play the opening animation	시작 애니메이션 다시 보기
+Lock	잠그기
+Ctrl L	Ctrl L
+Remind me today, 18:00	오늘 18:00에 알림
+Remind me tomorrow	내일 알림
+Remind me Saturday	토요일에 알림
+Remind me Monday	월요일에 알림
+Search mail for "{words}"	메일에서 “{words}” 검색
+Mail	메일
+People	사람
+Folders	폴더
+Move	이동
+Links	링크
+Not spam	스팸 아님
+Actions	작업
+Link	링크
+No subject	제목 없음
+Move to {name}	{name}(으)로 이동
+All inboxes	모든 받은편지함
+Pinned	고정됨
+Drafts	임시보관함
+Sent	보낸편지함
+Trash	휴지통
+Attachments	첨부파일
+Reminders	알림
+Search mail, people, folders and actions	메일, 사람, 폴더, 작업 검색
+Attachments can have 18 MB together. Most servers refuse more.	첨부파일은 모두 합쳐 18 MB까지 가능합니다. 대부분의 서버는 그보다 큰 것을 거부합니다.
+"{name}" is a folder. Attach the files in it.	“{name}”은(는) 폴더입니다. 안의 파일을 첨부하세요.
+"{name}" could not be read.	“{name}”을(를) 읽을 수 없습니다.
+More room	남은 공간이 없습니다
+Send to more than 10 people?	10명이 넘는 사람에게 보낼까요?
+They all see each other's addresses. Bcc hides them.	모두가 서로의 주소를 볼 수 있습니다. 숨은 참조는 주소를 가려 줍니다.
+Send without a subject?	제목 없이 보낼까요?
+Send without an attachment?	첨부파일 없이 보낼까요?
+Your text mentions one.	본문에 첨부가 언급되어 있습니다.
+Send without subject and attachment?	제목과 첨부파일 없이 보낼까요?
+Your text mentions an attachment.	본문에 첨부파일이 언급되어 있습니다.
+From	보낸 사람
+Choose	선택
+From {address}	보낸 사람 {address}
+To	받는 사람
+Cc	참조
+Add Cc and Bcc	참조 및 숨은 참조 추가
+Bcc	숨은 참조
+Attach files	파일 첨부
+Message	내용
+Subject	제목
+Discard draft	초안 버리기
+Close	닫기
+Attach	첨부
+Show {name} larger	{name} 확대
+Remove	제거
+Name of the file	파일 이름
+Rename {name}	{name} 이름 바꾸기
+Rename	이름 바꾸기
+Write with AI	AI로 작성
+What should it write or change?	무엇을 쓰거나 고칠까요?
+What the AI should write	AI가 써야 할 내용
+Write	작성
+Close the writing help	작성 도우미 닫기
+Use this text	이 글 사용
+Choose a time that is still to come.	아직 지나지 않은 시간을 고르세요.
+Send in 1 hour	1시간 후 보내기
+Send today at 18:00	오늘 18:00에 보내기
+Send tomorrow at 8:00	내일 8:00에 보내기
+Send Monday at 8:00	월요일 8:00에 보내기
+Write the day as 2026-12-31 or 31.12.2026.	날짜는 2026-12-31 또는 31.12.2026처럼 입력하세요.
+Write the time as 14:30.	시간은 14:30처럼 입력하세요.
+Choose a time…	시간 선택…
+Barre must be running then	그때 Barre가 열려 있어야 합니다
+Day	날짜
+Time	시간
+Not later	이보다 늦지 않게
+Barre must be running then.	그때 Barre가 열려 있어야 합니다.
+Bold (Ctrl B)	굵게 (Ctrl B)
+Italic (Ctrl I)	기울임 (Ctrl I)
+List	목록
+You closed the mail before its files were attached. The draft does not have them.	파일이 첨부되기 전에 메일을 닫았습니다. 초안에는 파일이 없습니다.
+Name or address	이름 또는 주소
+Write your mail	메일을 작성하세요
+Add a recipient.	받는 사람을 추가하세요.
+Choose the address to send from.	보낼 주소를 선택하세요.
+Schedule	예약
+Scheduled	예약됨
+Send	보내기
+More ways to send	다른 보내기 방법
+Send later or remind me	나중에 보내기 또는 알림
+Send later	나중에 보내기
+Remind me if no reply	답장이 없으면 알림
+Show original message	원본 메시지로 이동
+Image	이미지
+Image {n}	이미지 {n}
+This picture cannot be pasted. Attach it as a file.	이미지를 붙여넣을 수 없습니다. 파일로 첨부하세요.
+The picture could not be read.	이미지를 읽을 수 없습니다.
+"{entry}" is not a mail address.	“{entry}”은(는) 이메일 주소가 아닙니다.
+Don't remind me	알림 없음
+After 1 day	1일 후
+1 day	1일
+After 3 days	3일 후
+3 days	3일
+After 1 week	1주 후
+1 week	1주
+Reminds you in {after} if nobody replies	아무도 답하지 않으면 {after} 후에 알려 줍니다
+Discard this draft?	이 초안을 버릴까요?
+It is deleted, also at your mail provider.	메일 서비스에서도 삭제됩니다.
+Discard	버리기
+The files are still being attached. Send again in a moment.	파일을 아직 추가하는 중입니다. 잠시 후 다시 보내세요.
+Send anyway	그래도 보내기
+Snippets	서식
+People you wrote to	메일을 보낸 사람들
+The draft was not saved. {reason}	초안이 저장되지 않았습니다. {reason}
+1 mail	메일 1통
+Barre is updated. Close it and open it again.	Barre가 업데이트되었습니다. 닫았다가 다시 여세요.
+The update needs your password.	업데이트하려면 암호가 필요합니다.
+The system could not install the update. In a terminal: sudo apt install {file}	시스템이 업데이트를 설치하지 못했습니다. 터미널에서: sudo apt install {file}
+The archive is not complete.	압축 파일이 완전하지 않습니다.
+Barre could not replace its files: {error}	Barre가 파일을 교체하지 못했습니다: {error}
+Move Barre to Applications, open it again, then update.	Barre를 응용 프로그램 폴더로 옮기고 다시 연 뒤 업데이트하세요.
+Barre could not replace its app: {error}	Barre가 앱을 교체하지 못했습니다: {error}
+The disk image could not be read.	디스크 이미지를 읽을 수 없습니다.
+C, Ctrl N	C, Ctrl N
+Spam	스팸
+Show only unread	읽지 않은 메일만 보기
+Shift U	Shift U
+Next message	다음 메시지
+Previous message	이전 메시지
+Select more	선택 확장
+Shift J or K	Shift J 또는 K
+Select all	모두 선택
+Ctrl A	Ctrl A
+Undo	실행 취소
+Z, Ctrl Z	Z, Ctrl Z
+Scroll the mail	메일 스크롤
+Space, Shift Space	Space, Shift Space
+Search mail	메일 검색
+Search everything	모든 곳 검색
+Ctrl K	Ctrl K
+Find in this mail	이 메일에서 찾기
+Ctrl F	Ctrl F
+Zoom the mail	메일 확대
+Ctrl wheel, Ctrl 0	Ctrl 휠, Ctrl 0
+Ctrl Enter	Ctrl Enter
+Bold, while writing	작성 중 굵게
+Ctrl B	Ctrl B
+Italic, while writing	작성 중 기울임
+Ctrl I	Ctrl I
+Snippet, while writing	작성 중 서식
+; and its name	; 와 서식 이름
+Esc, Ctrl W, mouse back	Esc, Ctrl W, 마우스 뒤로 버튼
+Check for Updates…	업데이트 확인…
+Play Opening Animation	시작 애니메이션 다시 보기
+Quit Barre	Barre 종료
+No unread mail	읽지 않은 메일이 없습니다
+Nothing found	찾은 것이 없습니다
+Your inbox is empty	받은편지함이 비어 있습니다
+Nothing pinned	고정한 것이 없습니다
+No drafts	초안이 없습니다
+Nothing sent yet	아직 보낸 것이 없습니다
+Nothing archived	보관함이 비어 있습니다
+The trash is empty	휴지통이 비어 있습니다
+No reminders	알림이 없습니다
+No mail here	여기에는 메일이 없습니다
+You can also type from: subject: is:unread larger:10mb	이렇게 입력할 수도 있습니다: from: subject: is:unread larger:10mb
+Loading mail	메일 불러오는 중
+All	전체
+Images	이미지
+Docs	문서
+Other	기타
+Search files or senders	파일 또는 보낸 사람 검색
+Kind	유형
+(No subject)	(제목 없음)
+{name}, {size}, from {from}, {subject}, {date}	{name}, {size}, 보낸 사람 {from}, {subject}, {date}
+No attachments	첨부파일이 없습니다
+Only mail that is stored on this computer is listed.	이 컴퓨터에 저장된 메일만 표시됩니다.
+Close search	검색 닫기
+{title}, offline. Choose a folder	{title}, 오프라인. 폴더 선택
+{title}. Choose a folder	{title}. 폴더 선택
+Offline	오프라인
+Looking for new mail	메일 확인 중
+Unread	읽지 않음
+Show all mail	모든 메일 보기
+Mark as read	읽음으로 표시
+Mark as unread	읽지 않음으로 표시
+Unpin	고정 해제
+Unmute conversation	대화 알림 켜기
+Mute conversation	대화 알림 끄기
+Messages	메시지
+No answer	답장 없음
+No answer yet	아직 답장이 없습니다
+Has attachments	첨부파일 있음
+{n} messages	메시지 {n}개
+Search the server	서버에서 검색
+Searching the server	서버에서 검색 중
+The server was searched too.	서버에서도 검색했습니다.
+Try again	다시 시도
+Set a passphrase	암호 문구 설정
+Turn off the lock	잠금 끄기
+Passphrase	암호 문구
+Forgot passphrase	암호 문구를 잊음
+Barre is locked	Barre가 잠겨 있습니다
+Unlock	잠금 해제
+The passphrases do not match.	암호 문구가 서로 다릅니다.
+Repeat	확인
+Repeat the passphrase	암호 문구를 다시 입력
+If you forget it, Barre has to be reset. Your mail stays on the server.	잊어버리면 Barre를 초기화해야 합니다. 메일은 서버에 남습니다.
+Set passphrase	암호 문구 저장
+Turn off	끄기
+Use at least {n} characters. A few words work well.	{n}자 이상 사용하세요. 단어 몇 개면 좋습니다.
+Use letters, not only digits and signs.	숫자와 기호만이 아니라 글자도 사용하세요.
+This is too easy to guess. Try a few words.	너무 쉽게 추측됩니다. 단어 몇 개를 써 보세요.
+Barre is already running but does not answer.	Barre가 이미 열려 있지만 응답하지 않습니다.
+Barre could not start: {error}	Barre를 시작할 수 없습니다: {error}
+The system does not name a folder for its data.	시스템이 데이터를 둘 폴더를 알려 주지 않습니다.
+Barre could not open its window: {error}	Barre가 창을 열 수 없습니다: {error}
+Wrong passphrase.	암호 문구가 틀렸습니다.
+Too many wrong tries. This passphrase was not checked.	틀린 시도가 너무 많습니다. 이 암호 문구는 확인하지 않았습니다.
+Outbox	보낼 편지함
+Move to	이동할 곳
+Save all	모두 저장
+Program, {size}	프로그램, {size}
+Save {name}, {detail}	{name} 저장, {detail}
+Open {name}, {detail}	{name} 열기, {detail}
+Save	저장
+Save {name}?	{name}을(를) 저장할까요?
+Opening this kind of file can run a program. Save it only if you expected it.	이런 파일을 열면 프로그램이 실행될 수 있습니다. 기다리던 파일일 때만 저장하세요.
+Downloads	다운로드
+{n} pages	{n}페이지
+This message may not come from the address it shows.	이 메시지는 표시된 주소에서 온 것이 아닐 수 있습니다.
+Opened from a file. It is not in your mailbox, and nobody checked who sent it.	파일에서 열었습니다. 메일함에 없으며 보낸 사람을 확인하지 않았습니다.
+Loading images tells the sender that you read this.	이미지를 불러오면 보낸 사람이 읽은 것을 알게 됩니다.
+The sender also sees your IP address	보낸 사람은 IP 주소도 볼 수 있습니다
+First message from this sender.	이 보낸 사람의 첫 메일입니다.
+Replies go to {address}, not to the sender.	답장은 보낸 사람이 아니라 {address}(으)로 갑니다.
+Copied	복사됨
+Copy	복사
+Code {code}	코드 {code}
+Retry	다시 시도
+Not sent. {reason}	보내지 못했습니다. {reason}
+Will be sent {at}. Barre has to be running then.	{at}에 보냅니다. 그때 Barre가 열려 있어야 합니다.
+Waiting to be sent.	보내기를 기다리는 중입니다.
+Edit	편집
+Cancel sending	보내기 취소
+Dismiss	닫기
+No answer yet.	아직 답장이 없습니다.
+Load images	이미지 불러오기
+Load images. {address}.	이미지 불러오기. {address}.
+Hide quoted text	인용문 숨기기
+Show quoted text	인용문 보기
+Picture	이미지
+Draft	초안
+Older messages of the conversation	대화의 이전 메시지
+Newer messages of the conversation	대화의 새 메시지
+Unread, 	읽지 않음, 
+{n} older messages	이전 메시지 {n}개
+Find	찾기
+Not found	찾을 수 없음
+{n} more	{n}개 더
+Reply to	답장 받을 주소
+Date	날짜
+Back to the list	목록으로 돌아가기
+More	더보기
+Print or save as PDF…	인쇄 또는 PDF로 저장…
+Edit as new mail	새 메일로 편집
+Save as file…	파일로 저장…
+Show design	레이아웃 보기
+Show as text	텍스트로 보기
+Trust sender	보낸 사람 신뢰
+Block sender	보낸 사람 차단
+To {to}	받는 사람 {to}
+Event without a title	제목 없는 일정
+Cancelled	취소됨
+Repeats. This is the first date.	반복됩니다. 첫 번째 날짜입니다.
+Accept	수락
+You accepted.	수락했습니다.
+Maybe	미정
+You answered maybe.	미정으로 답했습니다.
+Decline	거절
+You declined.	거절했습니다.
+, all day	, 하루 종일
+Unsubscribing…	수신 거부 중…
+Unsubscribe on the web	웹에서 수신 거부
+Unsubscribe	수신 거부
+Send a mail to unsubscribe?	수신 거부 메일을 보낼까요?
+It goes to {to} and shows them your address.	{to}(으)로 보내지며 내 주소가 상대에게 보입니다.
+The text of the link names another site.	링크 글자는 다른 사이트를 가리킵니다.
+The address imitates another one with similar letters.	주소가 비슷한 글자로 다른 주소를 흉내 냅니다.
+The link leads to a number instead of a name.	링크가 이름이 아니라 숫자 주소로 이동합니다.
+Barre does not open this link	Barre는 이 링크를 열지 않습니다
+It does not lead to a web page.	웹 페이지로 연결되지 않습니다.
+Open {host}?	{host}을(를) 열까요?
+Open	열기
+Filter mail from sender…	보낸 사람의 메일 분류…
+All mail from sender	보낸 사람의 모든 메일
+Write a mail	메일 쓰기
+Copy address	주소 복사
+Open link	링크 열기
+Copy link	링크 복사
+Save as…	다른 이름으로 저장…
+Copy all text	모든 텍스트 복사
+Loading this message…	메시지 불러오는 중…
+{name}, page {page} of {count}	{name}, {count}페이지 중 {page}페이지
+Show page 2	2페이지 보기
+Show all {n} pages	처음 {n}페이지 보기
+The PDF could not be saved there.	거기에 PDF를 저장할 수 없습니다.
+Printing could not start.	인쇄를 시작할 수 없습니다.
+Page {n}	{n}페이지
+Print page {n}	{n}페이지 인쇄
+1 page	1페이지
+{chosen} of {all} pages	{all}페이지 중 {chosen}페이지
+, the first {n} are shown	, 처음 {n}개를 표시합니다
+Save PDF	PDF 저장
+Print…	인쇄…
+Cancel	취소
+Print preview	인쇄 미리보기
+Reply to {who}	{who}에게 답장
+Reply to {who} and {more} more	{who} 외 {more}명에게 답장
+Continue writing	계속 쓰기
+Opening {names} can run a program. Save only if you expected it.	{names}을(를) 열면 프로그램이 실행될 수 있습니다. 기다리던 파일일 때만 저장하세요.
+Save here	여기에 저장
+Save all {n} files?	파일 {n}개를 저장할까요?
+Summarize	요약
+Ask about this mail	이 메일에 질문
+Close the summary	요약 닫기
+Summary	요약
+Reading the mail	메일을 읽는 중
+Looking for the answer	답을 찾는 중
+Ask	질문
+The system names no folder for its data.	시스템이 데이터를 둘 폴더를 알려 주지 않습니다.
+Barre is still running. Close it first.	Barre가 아직 열려 있습니다. 먼저 닫으세요.
+the mail app	메일 앱
+the start at sign-in	로그인 시 시작
+the notifications	알림
+the sandbox	샌드박스
+The system kept the entry of {what}.	시스템에 {what} 항목이 남았습니다.
+A folder of Barre could not be deleted: {error}	Barre의 폴더를 삭제할 수 없습니다: {error}
+Add account	계정 추가
+Last month	지난 1개월
+Last year	지난 1년
+Everything	전체
+Remove {address}?	{address}을(를) 제거할까요?
+Mail on this computer	이 컴퓨터의 메일
+Open iCloud	iCloud 열기
+Hide My Email	나의 이메일 가리기
+Name	이름
+Your name in mail	메일에 표시되는 이름
+Other addresses	다른 주소
+Signature	서명
+**bold**, *italic*, [text](https://…) or HTML code	**굵게**, *기울임*, [텍스트](https://…) 또는 HTML 코드
+Remove account	계정 제거
+Signed out	로그아웃됨
+Removes its mail and sign-in from this computer.	이 컴퓨터에서 메일과 로그인 정보를 삭제합니다.
+Your mail stays at your provider.	메일은 메일 서비스에 남습니다.
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	메일 서비스의 메일은 남습니다. 초안이나 보내지 않은 메일 {n}통은 여기에만 있어 사라집니다.
+API key from Claude, OpenAI or Gemini	Claude, OpenAI 또는 Gemini API 키
+Connect	연결
+Connect with this key	이 키로 연결
+Your subscription	내 구독
+Continue with ChatGPT	ChatGPT로 계속
+Your subscription, through Claude Code	Claude Code를 통한 내 구독
+On this computer	이 컴퓨터에서
+Disconnect	연결 해제
+Model	모델
+Manage usage	사용량 관리
+Usage	사용량
+Filters, snippets, signatures and settings. No passwords, no mail.	분류, 서식, 서명, 설정. 암호와 메일은 포함하지 않습니다.
+Saved. On the other computer, add your accounts, then load this file.	저장했습니다. 다른 컴퓨터에서 계정을 추가한 뒤 이 파일을 불러오세요.
+The file could not be written.	파일을 쓸 수 없습니다.
+The file could not be read.	파일을 읽을 수 없습니다.
+Loaded.	불러왔습니다.
+ Add {missing}, then load the file again.	 {missing}을(를) 추가한 뒤 파일을 다시 불러오세요.
+ One filter was left out, its folder is not here.	 분류 하나는 폴더가 여기에 없어 건너뛰었습니다.
+Documents	문서
+Load	불러오기
+Save…	저장…
+Load…	불러오기…
+Settings file	설정 파일
+ {n} filters were left out, their folders are not here.	 분류 {n}개는 폴더가 여기에 없어 건너뛰었습니다.
+Sender	보낸 사람
+Recipient	받는 사람
+Words such as invoice	청구서 같은 단어
+Inbox	받은편지함
+Folder that is gone	폴더가 없어짐
+If a new mail has	새 메일이 다음과 같으면
+Then	다음을 실행
+Add	추가
+New filter	새 분류
+Write new mail with	새 메일을 보낼 주소
+Loading 1 logo…	로고 1개 불러오는 중…
+{host}, port {port}	{host}, 포트 {port}
+Accepted certificates	신뢰한 인증서
+Remove this certificate?	이 인증서를 제거할까요?
+Lock with a passphrase	암호 문구로 잠그기
+Reset…	초기화…
+Starts over on this computer. Mail at your provider stays.	이 컴퓨터에서 처음부터 시작합니다. 메일 서비스의 메일은 남습니다.
+Reset Barre	Barre 초기화
+Reset Barre?	Barre를 초기화할까요?
+Reset	초기화
+Language	언어
+Play	읽기
+Opening animation	시작 애니메이션
+Log folder	로그 폴더
+Licenses of the libraries	라이브러리 라이선스
+Show	보기
+Logos and websites	로고와 웹사이트
+Licenses	라이선스
+Loading {n} logos…	로고 {n}개 불러오는 중…
+Choose a PNG, JPEG or GIF picture of at most 200 KB.	200 KB 이하의 PNG, JPEG 또는 GIF 이미지를 고르세요.
+Use	사용
+Change	변경
+Choose…	선택…
+Signature logo	서명 로고
+Windows did not take Barre as a mail app.	Windows가 Barre를 메일 앱으로 받아들이지 않았습니다.
+Choose in Windows	Windows에서 선택
+App for mail links and .eml files	이메일 링크와 .eml 파일용 앱
+Accounts	계정
+General	일반
+AI	AI
+Privacy	개인정보
+About	정보
+Back to mail	메일로 돌아가기
+Sections	섹션
+All accounts	모든 계정
+Looking through your mail…	메일을 살펴보는 중…
+No newsletters. Mail that offers to unsubscribe shows up here.	뉴스레터가 없습니다. 수신 거부할 수 있는 메일이 여기에 표시됩니다.
+Nothing is sent until you click. Senders can take some days to stop.	클릭하기 전에는 아무것도 보내지 않습니다. 보낸 쪽이 멈추는 데 며칠 걸릴 수 있습니다.
+latest {date}	마지막 {date}
+{n} mails	메일 {n}통
+Notifications	알림
+Senders	보낸 사람
+Filters	분류
+Security	보안
+Shortcuts	단축키
+Move to another computer	다른 컴퓨터로 옮기기
+Start over	처음부터 다시
+Theme	테마
+System	시스템
+Light	밝게
+Dark	어둡게
+Text size	글자 크기
+Small	작게
+Normal	기본
+Large	크게
+Largest	아주 크게
+Density	밀도
+Comfortable	넓게
+Compact	촘촘하게
+Motion	애니메이션
+Reduced	줄이기
+Full	모두
+Glass	유리
+At once	바로
+After 2 seconds	2초 후
+After 5 seconds	5초 후
+By hand	직접
+Group conversations	대화 묶기
+Undo send	보내기 취소
+Off	끔
+5 seconds	5초
+10 seconds	10초
+30 seconds	30초
+Show sender, subject and text	보낸 사람, 제목, 본문 표시
+Sound	소리
+Keep running when closed	닫아도 계속 실행
+Stays next to the clock.	시계 옆에 남습니다.
+Stays in the Dock.	Dock에 남습니다.
+Start with Windows	Windows와 함께 시작
+Start at sign-in	로그인할 때 시작
+Remote images	원격 이미지
+The sender then knows you read it.	그러면 보낸 사람이 읽은 것을 알게 됩니다.
+Always load	항상 불러오기
+Never load	불러오지 않기
+Company logos	회사 로고
+Only for mail your provider has checked.	메일 서비스가 확인한 메일에만 표시합니다.
+Well-known	아는 곳
+Never	표시 안 함
+Remove tracking from links	링크에서 추적 제거
+Ask before opening links	링크를 열기 전에 묻기
+Risky: the text names another address.	위험: 글자에 다른 주소가 적혀 있습니다.
+Always	항상
+Risky only	위험할 때만
+Lock after	잠그기까지
+1 minute	1분
+5 minutes	5분
+15 minutes	15분
+1 hour	1시간
+Hide from screen capture	화면 캡처에서 숨기기
+Blocked	차단됨
+Images load	이미지 불러옴
+No blocked or trusted senders	차단하거나 신뢰한 보낸 사람이 없습니다
+Give the snippet a name.	서식 이름을 정하세요.
+Use one word as the name.	이름은 한 단어로 하세요.
+Write the text of the snippet.	서식 내용을 쓰세요.
+There is already a snippet named {name}.	{name}(이)라는 서식이 이미 있습니다.
+Thank you for your mail.	메일 감사합니다.
+Edit {name}	{name} 편집
+While writing, type	작성 중에 입력하면
+and it turns into	이렇게 바뀝니다
+Text	텍스트
+New snippet	새 서식
+Open System Settings	시스템 설정 열기
+Notifications are off	알림이 꺼져 있습니다
+macOS does not let Barre show them.	macOS가 Barre의 알림 표시를 막고 있습니다.
+Barre does not start at sign-in	Barre가 로그인할 때 시작되지 않습니다
+Move Barre to Applications and open it again.	Barre를 응용 프로그램 폴더로 옮기고 다시 여세요.
+macOS has it turned off.	macOS가 이 기능을 껐습니다.
+Version	버전
+Updates	업데이트
+Checking for updates…	업데이트 확인 중…
+Barre is up to date	Barre가 최신 버전입니다
+Barre {version} is out	Barre {version}이(가) 나왔습니다
+Downloading Barre {version}…	Barre {version} 내려받는 중…
+Barre {version} is ready	Barre {version} 준비 완료
+Check for updates	업데이트 확인
+Download	내려받기
+What's new	새로운 기능
+Restart to update	다시 시작하여 업데이트
+Barre did not find the mail servers of {domain}. Enter them above.	Barre가 {domain}의 메일 서버를 찾지 못했습니다. 위에 입력하세요.
+Sign in with Google	Google로 로그인
+Sign in with Microsoft	Microsoft로 로그인
+Application (client) ID	애플리케이션(클라이언트) ID
+How to get the ID	ID 받는 방법
+A client ID looks like 00000000-0000-0000-0000-000000000000.	클라이언트 ID는 00000000-0000-0000-0000-000000000000 형태입니다.
+Use an app password	앱 암호 사용
+Use a password	암호 사용
+Change client ID	클라이언트 ID 변경
+Open the page again	페이지 다시 열기
+Continue in your browser.	브라우저에서 계속하세요.
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	{host}을(를) 보증하는 곳이 없습니다. 직접 운영하는 서버라면 정상입니다. 인증서의 지문이 같을 때만 신뢰하세요.
+Trust this server?	이 서버를 신뢰할까요?
+Trust it	신뢰
+Enter an address like name@example.com.	name@example.com 같은 주소를 입력하세요.
+You already added this account.	이미 추가한 계정입니다.
+Enter your password.	암호를 입력하세요.
+Back	뒤로
+The incoming server needs a name like mail.example.com.	받는 서버에는 mail.example.com 같은 이름이 필요합니다.
+The outgoing server needs a name like mail.example.com.	보내는 서버에는 mail.example.com 같은 이름이 필요합니다.
+The incoming port is a number up to 65535.	받는 포트는 65535 이하의 숫자입니다.
+The outgoing port is a number up to 65535.	보내는 포트는 65535 이하의 숫자입니다.
+Incoming	받는 서버
+Outgoing	보내는 서버
+{name} security	보안: {name}
+{name} server	서버: {name}
+{name} port	포트: {name}
+User name	사용자 이름
+Your email address	이메일 주소
+Continue	계속
+Add your email	주소 추가
+Your mail goes straight from your provider to you.	메일은 메일 서비스에서 바로 당신에게 옵니다.
+Not now	나중에
+Open mail links with Barre?	이메일 링크를 Barre로 열까요?
+A click on an email address then writes a mail here.	이메일 주소를 클릭하면 여기에서 메일을 씁니다.
+Protect Barre with a passphrase	암호 문구로 Barre 보호
+Sign in	로그인
+Server settings	서버 설정
+To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	메일 서버를 찾기 위해 Barre는 {domain}과 Mozilla의 공개 목록에 물어봅니다. 전달되는 것은 도메인이며 주소는 아닙니다.
+Delete this mail for good?	이 메일을 영구히 삭제할까요?
+Also deleted at your mail provider. There is no undo.	메일 서비스에서도 삭제됩니다. 되돌릴 수 없습니다.
+You can take them back from there.	거기에서 복원할 수 있습니다.
+Move to trash	휴지통으로 이동
+Delete {n} mails for good?	메일 {n}통을 영구히 삭제할까요?
+Move {n} mails to the trash?	메일 {n}통을 휴지통으로 옮길까요?
+Your mail cannot be opened. {reason}	메일을 열 수 없습니다. {reason}
+Your mail cannot be opened	메일을 열 수 없습니다
+{reason} The mail is in the drafts.	{reason} 메일은 임시보관함에 있습니다.
+Not scheduled any more. The mail is in the drafts.	예약이 취소되었습니다. 메일은 임시보관함에 있습니다.
+This document cannot be shown here.	이 문서는 여기에서 표시할 수 없습니다.
+Barre Mail	Barre Mail
+It is locked. Open it with the icon by the clock.	잠겨 있습니다. 시계 옆 아이콘으로 여세요.
+Quit it with the icon by the clock.	시계 옆 아이콘으로 종료하세요.
+It is locked. Open it from the Dock.	잠겨 있습니다. Dock에서 여세요.
+Quit it with Cmd Q.	Cmd Q로 종료하세요.
+Barre is still running	Barre가 아직 실행 중입니다
+Quit Barre?	Barre를 종료할까요?
+Quit	종료
+A scheduled mail is only sent while Barre runs.	예약한 메일은 Barre가 실행 중일 때만 전송됩니다.
+{n} scheduled mails are only sent while Barre runs.	예약한 메일 {n}통은 Barre가 실행 중일 때만 전송됩니다.
+Later	나중에
+Restart	다시 시작
+, {n} unread	, 읽지 않음 {n}개
+Mark all as read	모두 읽음으로 표시
+Empty trash	휴지통 비우기
+Empty spam	스팸 비우기
+Rename folder	폴더 이름 바꾸기
+Delete folder	폴더 삭제
+New folder	새 폴더
+Create	만들기
+Folder name	폴더 이름
+Delete the folder {name}?	{name} 폴더를 삭제할까요?
+Empty the trash?	휴지통을 비울까요?
+Empty the spam folder?	스팸 폴더를 비울까요?
+{name}, {n} unread	{name}, 읽지 않음 {n}개
+Update to {version}	{version}(으)로 업데이트
+Search	검색
+Today, 18:00	오늘 18:00
+Tomorrow, 8:00	내일 8:00
+Saturday, 8:00	토요일 8:00
+Monday, 8:00	월요일 8:00
+Back to inbox	받은편지함으로 되돌리기
+Remind me	알림 설정
+{name} needs you to sign in again.	{name}: 다시 로그인하세요.
+{name} gets no mail. This version of Barre cannot sign in there with the browser.	{name}의 메일을 받지 못하고 있습니다. 이 버전의 Barre는 브라우저로 로그인할 수 없습니다.
+{name} is full. {reason}	{name}이(가) 가득 찼습니다. {reason}
+{name} is paused. Its server shows another certificate.	{name}이(가) 일시 중지되었습니다. 서버가 다른 인증서를 보여 줍니다.
+Set up sign-in	로그인 설정
+Sign in again	다시 로그인
+Compare	비교
+A message was not sent.	메시지 하나를 보내지 못했습니다.
+New certificate for {name}	{name}의 새 인증서
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host}이(가) 다른 인증서를 보여 줍니다. 누군가 당신과 서버 사이에 끼어들었을 수 있습니다. 메일 서비스가 새 인증서를 확인해 줄 때만 신뢰하세요.
+Until now	지금까지
+Now	현재
+Trust the new one	새 인증서 신뢰
+{n} messages were not sent.	메시지 {n}개를 보내지 못했습니다.
+Learn spelling	사전에 추가
+Cut	잘라내기
+Paste	붙여넣기
+This copy of Barre is updated by hand.	이 Barre 사본은 직접 업데이트해야 합니다.
+Barre could not check for updates. Try again later.	Barre가 업데이트를 확인하지 못했습니다. 나중에 다시 시도하세요.
+The update could not be downloaded.	업데이트를 내려받을 수 없습니다.
+The installer did not start.	설치 프로그램이 시작되지 않았습니다.
+There is no installer for invented mail.	가상의 메일에는 설치 프로그램이 없습니다.
+Your mail.	당신의 메일.
+Nobody else’s.	다른 누구의 것도 아닙니다.
+Welcome to Barre	Barre에 오신 것을 환영합니다
+Get started	시작하기
+A mail that you sent has no answer.	보낸 메일에 답장이 없습니다.
+{n} new messages	새 메시지 {n}개
+Unread mail	읽지 않은 메일
+Open Barre	Barre 열기
+This is not a settings file of Barre.	Barre 설정 파일이 아닙니다.
+This file comes from a newer Barre. Update Barre first.	더 새로운 Barre의 파일입니다. 먼저 Barre를 업데이트하세요.
+The settings could not be written.	설정을 쓸 수 없습니다.
+The servers of this account belong to somebody else.	이 계정의 서버는 다른 사람의 것입니다.
+The sign-in could not be saved on this computer.	로그인 정보를 이 컴퓨터에 저장할 수 없습니다.
+This account is already here.	이미 있는 계정입니다.
+This computer has no random numbers.	이 컴퓨터에서 난수를 만들 수 없습니다.
+Connect an AI in the settings first.	먼저 설정에서 AI를 연결하세요.
+It is no longer in the message.	더 이상 메시지에 없습니다.
+Barre is still busy with other files. Try again in a moment.	Barre가 다른 파일을 처리 중입니다. 잠시 후 다시 시도하세요.
+This mail is not on this computer. Open it and try again.	이 메일은 이 컴퓨터에 없습니다. 연 다음 다시 시도하세요.
+Saved {}.	{}을(를) 저장했습니다.
+Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{}을(를) 저장했습니다. 이 디스크는 내려받은 파일 표시를 할 수 없어 컴퓨터가 경고하지 않습니다.
+{} was not saved. {}	{}을(를) 저장하지 못했습니다. {}
+No file was saved. {}	파일을 저장하지 못했습니다. {}
+A file was not saved. {}	파일 하나를 저장하지 못했습니다. {}
+Saved {} of {}. {}	{}/{}개를 저장했습니다. {}
+Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{}개를 저장했습니다. 이 디스크는 내려받은 파일 표시를 할 수 없어 컴퓨터가 경고하지 않습니다.
+{} files	파일 {}개
+The message is not on this computer.	메시지가 이 컴퓨터에 없습니다.
+The file was not opened. {}	파일을 열지 못했습니다. {}
+Barre does not open programs.	Barre는 프로그램을 열지 않습니다.
+{} was not opened. {}	{}을(를) 열지 못했습니다. {}
+App password	앱 암호
+The sign-in would end within the hour. Try again.	로그인이 1시간 안에 만료될 것이었습니다. 다시 시도하세요.
+The sign-in has expired.	로그인이 만료되었습니다.
+You signed in as {}. Try again and choose {} in the browser.	{}(으)로 로그인했습니다. 다시 시도해 브라우저에서 {}을(를) 선택하세요.
+Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft는 로그인시켰지만 메일 서버는 거부했습니다. outlook.com에서 설정, 메일, 전달 및 IMAP을 열고 IMAP을 켜세요.
+{} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{}은(는) 로그인시켰지만 메일 서버는 거부했습니다. 이 계정에서 IMAP이나 SMTP가 꺼져 있을 수 있습니다.
+{} could not be told that you signed out. You can remove Barre in the settings of your account there.	{}에 로그아웃을 알리지 못했습니다. 계정 설정에서 Barre를 제거할 수 있습니다.
+Moved	이동함
+Archived	보관함
+Deleted	삭제함
+Moved to trash	휴지통으로 이동함
+It is in the trash already. Delete it there.	이미 휴지통에 있습니다. 거기에서 삭제하세요.
+Folders can only be changed while the account is connected.	폴더는 계정이 연결된 동안에만 바꿀 수 있습니다.
+This account has no archive folder.	이 계정에는 보관 폴더가 없습니다.
+This account has no trash folder, so nothing was deleted.	이 계정에는 휴지통이 없어 아무것도 삭제하지 않았습니다.
+This account has no spam folder.	이 계정에는 스팸 폴더가 없습니다.
+A message cannot move to a folder of another account.	메시지를 다른 계정의 폴더로 옮길 수 없습니다.
+This mail is already on its way.	그 메일은 이미 전송 중입니다.
+The certificate of the mail server has changed.	메일 서버의 인증서가 바뀌었습니다.
+Moved to spam	스팸으로 이동함
+The mail is on its way already.	메일이 이미 전송 중입니다.
+Add an account to keep drafts.	초안을 보관하려면 계정을 추가하세요.
+Snoozed	미뤘습니다
+The draft was not saved. {}	초안이 저장되지 않았습니다. {}
+Not searched, because {}: {}.	{} 때문에 검색할 수 없습니다: {}.
+An attachment is not on this computer. Open the message it comes from and try again.	첨부파일 하나가 이 컴퓨터에 없습니다. 원본 메시지를 연 다음 다시 시도하세요.
+The mail on this computer cannot be opened.	이 컴퓨터의 메일을 열 수 없습니다.
+Barre is locked.	Barre가 잠겨 있습니다.
+This message is not on this computer yet, and the mail server cannot be reached.	이 메시지는 아직 이 컴퓨터에 없고 메일 서버에 연결할 수 없습니다.
+This message is no longer on the server.	이 메시지는 더 이상 서버에 없습니다.
+Add an account first.	먼저 계정을 추가하세요.
+This file could not be read.	그 파일을 읽을 수 없습니다.
+This file is too large for a mail.	그 파일은 메일에 담기에는 너무 큽니다.
+The mail was sent. This account has no folder for sent mail, so there is no copy.	메일을 보냈습니다. 이 계정에는 보낸편지함이 없어 사본이 없습니다.
+Barre can no longer read this mail on this computer.	Barre가 이 컴퓨터에서 이 메일을 더 이상 읽을 수 없습니다.
+The images could not be loaded.	이미지를 불러올 수 없습니다.
+This message has too many files to show them all here.	이 메시지에는 파일이 너무 많아 모두 표시할 수 없습니다.
+This message cannot be printed.	이 메시지는 인쇄할 수 없습니다.
+No connection to {}.	{}에 연결되지 않았습니다.
+This message is no longer on this computer.	이 메시지는 더 이상 이 컴퓨터에 없습니다.
+This invitation asks for no answer.	이 초대는 답장이 필요 없습니다.
+This is your own address.	본인의 주소입니다.
+This account has no spam folder, so the mail stays where it is.	이 계정에는 스팸 폴더가 없어 메일이 그대로 남습니다.
+Sender blocked	보낸 사람을 차단했습니다
+Only mail in an inbox can be snoozed.	받은편지함의 메일만 미룰 수 있습니다.
+The system does not allow it, or the file is in use.	시스템이 허용하지 않거나 파일이 사용 중입니다.
+The disk is full.	디스크가 가득 찼습니다.
+This folder does not exist.	그 폴더가 없습니다.
+The system could not mark it as a download.	시스템이 내려받은 파일 표시를 할 수 없습니다.
+The disk did not take it.	디스크가 받아들이지 않았습니다.
+A mail to {} asks to take you off. You find it in Sent. It can take a few days.	{}(으)로 제거를 요청하는 메일을 보냈습니다. 보낸편지함에 있습니다. 며칠 걸릴 수 있습니다.
+You are still subscribed. The mail could not be sent.	아직 구독 중입니다. 메일을 보내지 못했습니다.
+This message names no way to unsubscribe from here.	이 메시지에는 여기에서 수신 거부하는 방법이 없습니다.
+Barre is still leaving other lists. Try again in a moment.	Barre가 다른 목록의 수신 거부를 처리 중입니다. 잠시 후 다시 시도하세요.
+Unsubscribed from {}. It can take a few days.	{} 수신을 거부했습니다. 며칠 걸릴 수 있습니다.
+Unsubscribed. It can take a few days.	수신을 거부했습니다. 며칠 걸릴 수 있습니다.
+You are still subscribed. {}	아직 구독 중입니다. {}
+Too many wrong passphrases.	틀린 암호 문구가 너무 많습니다.
+E-mail password	이메일 암호
+Create e-mail password	이메일 암호 만들기
+It needs its own e-mail password, not your Telekom password.	Telekom 암호가 아니라 별도의 이메일 암호가 필요합니다.
+Switch on IMAP in Zoho Mail first. Free accounts may not have it.	먼저 Zoho Mail에서 IMAP을 켜세요. 무료 계정에는 없을 수 있습니다.
+Bridge password	Bridge 암호
+Get Proton Mail Bridge	Proton Mail Bridge 받기
+Start Proton Mail Bridge first. It shows the password to use here.	먼저 Proton Mail Bridge를 실행하세요. 여기에서 쓸 암호가 표시됩니다.
+Microsoft takes no passwords from mail apps, not even app passwords. Sign in with Microsoft instead.	Microsoft는 메일 앱의 암호를 앱 암호까지 거부합니다. Microsoft로 로그인하세요.
+Password	암호
+Create app password	앱 암호 만들기
+Switch on IMAP	IMAP 켜기
+On Google's page, create an app password. Paste it here.	Google 페이지에서 앱 암호를 만들어 여기에 붙여넣으세요.
+On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste the new one here.	Apple 페이지에서 로그인 및 보안, 앱 암호를 열고 새 암호를 여기에 붙여넣으세요.
+On the account page, choose Create app password. Paste it here.	계정 페이지에서 앱 암호 만들기를 선택해 여기에 붙여넣으세요.
+On the account page, choose Generate app password. Paste it here.	계정 페이지에서 앱 암호 생성을 선택해 여기에 붙여넣으세요.
+On Fastmail's page, choose New app password. Paste it here.	Fastmail 페이지에서 새 앱 암호를 선택해 여기에 붙여넣으세요.
+Switch on IMAP on its website first.	먼저 해당 웹사이트에서 IMAP을 켜세요.
+{} took this password for receiving, but not for sending.	{}이(가) 그 암호로 받기는 허용했지만 보내기는 거부했습니다.
+The mail server did not accept the user name or password. Some providers want an app password here.	메일 서버가 사용자 이름 또는 암호를 거부했습니다. 일부 서비스는 여기에서 앱 암호를 요구합니다.
+{} did not accept this password. {}	{}이(가) 그 암호를 거부했습니다. {}
+Check it.	확인하세요.
+It takes no passwords from mail apps. Sign in with Microsoft.	메일 앱의 암호를 거부합니다. Microsoft로 로그인하세요.
+It wants an app password, not the one for its website.	웹사이트 암호가 아니라 앱 암호가 필요합니다.
+Barre could not start the process that reads messages: {}.	Barre가 메시지를 읽는 프로세스를 시작할 수 없습니다: {}.
+Barre could not start the process that reads messages.	Barre가 메시지를 읽는 프로세스를 시작할 수 없습니다.
+This message could not be read. It may be damaged.	그 메시지를 읽을 수 없습니다. 손상되었을 수 있습니다.
+Reading this message took too long.	그 메시지를 읽는 데 너무 오래 걸렸습니다.
+This file is too large.	그 파일은 너무 큽니다.
+The system keyring is not available. Unlock it or sign in again, then retry.	시스템 키링을 사용할 수 없습니다. 잠금을 풀거나 다시 로그인한 뒤 시도하세요.
+The key for the mail database is missing from the system keyring. The database was left as it is.	메일 데이터베이스 키가 키링에 없습니다. 데이터베이스는 그대로 두었습니다.
+The key for the mail database in the system keyring is damaged or from a newer version of Barre. Nothing was changed.	키링의 메일 데이터베이스 키가 손상되었거나 더 새로운 Barre의 것입니다. 바뀐 것은 없습니다.
+The system did not provide random numbers for a new key.	시스템이 새 키를 위한 난수를 주지 않았습니다.
+The mail database cannot be read. It is damaged or belongs to another key. Delete all data, and Barre gets your mail from the server again.	메일 데이터베이스를 읽을 수 없습니다. 손상되었거나 다른 키의 것입니다. 모든 데이터를 삭제하면 Barre가 서버에서 메일을 다시 가져옵니다.
+The mail database is from a newer version of Barre. Install that version again.	메일 데이터베이스가 더 새로운 Barre의 것입니다. 그 버전을 다시 설치하세요.
+Another Barre window is still opening the mail database. Try again.	다른 Barre 창이 아직 메일 데이터베이스를 열고 있습니다. 다시 시도하세요.
+The mail database cannot be opened: {}	메일 데이터베이스를 열 수 없습니다: {}
+The disk is full. Barre needs more room to store mail.	디스크가 가득 찼습니다. Barre가 메일을 저장할 공간이 필요합니다.
+A stored message is damaged.	저장된 메시지가 손상되었습니다.
+The mail database reported an error: {}	메일 데이터베이스에서 오류가 났습니다: {}
+This message is larger than 50 MB and cannot be shown.	그 메시지는 50 MB가 넘어 표시할 수 없습니다.
+A mail on this computer cannot be read, so it was not uploaded to the mail server.	이 컴퓨터의 메일 한 통을 읽을 수 없어 서버로 보내지 않았습니다.
+The folder is gone.	그 폴더는 더 이상 없습니다.
+A stored message cannot be read.	저장된 메시지를 읽을 수 없습니다.
+Barre stopped in the middle of this.	Barre가 중간에 멈췄습니다.
+The connection was lost at the last moment. Barre cannot tell whether this mail was sent.	마지막 순간에 연결이 끊겼습니다. Barre는 메일이 보내졌는지 알 수 없습니다.
+The update server did not answer.	업데이트 서버가 응답하지 않았습니다.
+This version is no longer offered.	이 버전은 더 이상 제공되지 않습니다.
+The update is not signed by the makers of Barre, so it was not used.	업데이트에 Barre 제작자의 서명이 없어 사용하지 않았습니다.
+The update server sent something that Barre cannot read.	업데이트 서버가 Barre가 읽을 수 없는 것을 보냈습니다.
+The update could not be saved: {}	업데이트를 저장할 수 없습니다: {}
+This key does not work.	그 키는 작동하지 않습니다.
+Barre knows keys from Claude, OpenAI, Gemini and OpenRouter. This is none of them.	Barre는 Claude, OpenAI, Gemini, OpenRouter의 키를 압니다. 이 키는 그중 어느 것도 아닙니다.
+The sign-in has ended. Connect the AI again in the settings.	로그인이 끝났습니다. 설정에서 AI를 다시 연결하세요.
+ChatGPT does not let this account be used in other apps.	ChatGPT는 이 계정을 다른 앱에서 쓰는 것을 허용하지 않습니다.
+You may not use this model. Choose another one in the settings.	그 모델을 사용할 수 없습니다. 설정에서 다른 모델을 고르세요.
+There is no credit left on this account.	이 계정의 크레딧이 없습니다.
+Your AI limit is reached. Try again {}.	AI 한도에 도달했습니다. {} 다시 시도하세요.
+Your ChatGPT limit is reached. Check Settings > Usage in ChatGPT.	ChatGPT 한도에 도달했습니다. ChatGPT의 설정 > 사용량을 확인하세요.
+Too many requests. Try again later.	요청이 너무 많습니다. 나중에 시도하세요.
+The AI is busy. Try again in a minute.	AI가 바쁩니다. 1분 후에 시도하세요.
+The text is too long for this AI.	이 AI에게는 글이 너무 깁니다.
+The AI could not answer. Try again later.	AI가 답하지 못했습니다. 나중에 시도하세요.
+The AI declined to answer.	AI가 답변을 거부했습니다.
+The AI cannot be reached.	AI에 연결할 수 없습니다.
+The AI gave an answer that Barre does not understand.	AI의 답을 Barre가 이해하지 못했습니다.
+Ollama is not running on this computer.	이 컴퓨터에서 Ollama가 실행 중이 아닙니다.
+There is no model yet. Get one in Ollama first.	아직 모델이 없습니다. Ollama에서 내려받으세요.
+Install Claude Code and sign in there first.	먼저 Claude Code를 설치하고 로그인하세요.
+Sign in to Claude Code first.	먼저 Claude Code에 로그인하세요.
+The mail server cannot be reached.	메일 서버에 연결할 수 없습니다.
+The certificate of the mail server is not trusted.	메일 서버의 인증서를 신뢰할 수 없습니다.
+The mail server does not offer a secure connection.	메일 서버가 보안 연결을 제공하지 않습니다.
+The mail server did not accept the user name or password.	메일 서버가 사용자 이름 또는 암호를 거부했습니다.
+The mail server is busy and accepts no more connections right now.	메일 서버가 바빠 지금은 연결을 더 받지 않습니다.
+The sign-in has expired. Sign in again.	로그인이 만료되었습니다. 다시 로그인하세요.
+This version of Barre cannot sign in to this service.	이 버전의 Barre는 이 서비스에 로그인할 수 없습니다.
+The mail server sent something that Barre does not understand.	메일 서버가 Barre가 이해할 수 없는 것을 보냈습니다.
+This message is too large.	그 메시지는 너무 큽니다.
+The mail server did not answer in time.	메일 서버가 제때 응답하지 않았습니다.
+The mail server refused: {}	메일 서버가 거부했습니다: {}
+The mailbox is full: {}	메일함이 가득 찼습니다: {}
+A folder name cannot contain "{}".	폴더 이름에는 “{}”을(를) 쓸 수 없습니다.
+The sign-in was cancelled in the browser.	브라우저에서 로그인이 취소되었습니다.
+Barre needs access to your mail. Sign in again and leave the box for mail ticked.	Barre에 메일 접근 권한이 필요합니다. 다시 로그인하고 메일 항목을 선택해 두세요.
+Nobody finished the sign-in in the browser within 5 minutes.	5분 안에 브라우저에서 로그인이 끝나지 않았습니다.
+The sign-in service cannot be reached.	로그인 서비스에 연결할 수 없습니다.
+The sign-in service did not accept the request.	로그인 서비스가 요청을 거부했습니다.
+This build of Barre has no sign-in for this service.	이 버전의 Barre에는 이 서비스의 로그인이 없습니다.
+This computer does not let Barre wait for the browser.	이 컴퓨터는 Barre가 브라우저를 기다리지 못하게 합니다.
+The mail server cannot take this mail now: {}	메일 서버가 지금은 이 메일을 받을 수 없습니다: {}
+The mail server refused this mail: {}	메일 서버가 이 메일을 거부했습니다: {}
+The mail server refused the address {}: {}	메일 서버가 주소 {}을(를) 거부했습니다: {}
+This mail has {}, but the mail server takes only {}.	이 메일은 {}이지만 서버는 {}까지만 받습니다.
+The connection was lost at the last moment. The mail may have been sent.	마지막 순간에 연결이 끊겼습니다. 메일이 보내졌을 수 있습니다.
+Barre stopped before this mail was sent.	메일이 보내지기 전에 Barre가 멈췄습니다.
+The server cannot be reached.	서버에 연결할 수 없습니다.
+The server refused the request.	서버가 요청을 거부했습니다.
+The connection broke off.	연결이 끊어졌습니다.
+The answer is too large.	응답이 너무 큽니다.
+The address is not allowed, because it is not encrypted or not on the internet.	암호화되지 않았거나 인터넷에 없는 주소라 허용되지 않습니다.
+This message could not be written.	그 메시지를 쓸 수 없습니다.
+This picture is too large to show.	그 이미지는 너무 커서 표시할 수 없습니다.
+Barre cannot show this kind of picture.	Barre는 이런 이미지를 표시할 수 없습니다.
+This picture is damaged.	그 이미지는 손상되었습니다.
+This message is too large to show.	그 메시지는 너무 커서 표시할 수 없습니다.
+This message is damaged.	그 메시지는 손상되었습니다.
+This file is not in the message.	그 파일은 메시지에 없습니다.
+The rest of this message is too long to show.	이 메시지의 나머지는 너무 길어 표시할 수 없습니다.
+This message is too long to draw.	그 메시지는 그리는 데 너무 오래 걸립니다.
+This message has nothing to draw.	그 메시지에는 그릴 것이 없습니다.
+The parts of this message lie on top of each other.	이 메시지의 일부가 겹칩니다.
+This document has a password.	이 문서는 암호로 보호되어 있습니다.
+This document is damaged.	이 문서는 손상되었습니다.
+Barre cannot show this kind of file.	Barre는 이런 파일을 표시할 수 없습니다.
+Sound could not be played.	소리를 읽을 수 없습니다.
+Windows could not open the print dialog.	Windows가 인쇄 창을 열 수 없습니다.
+The printer did not take the message.	프린터가 메시지를 받지 않았습니다.
+Windows refused to start it: {}	Windows가 실행을 거부했습니다: {}
+thanks	감사합니다
