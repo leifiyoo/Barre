@@ -22,6 +22,11 @@ use crate::ui::{RightClick, by_keyboard, drag_area};
 use crate::{keys, motion};
 
 const HEIGHT: f32 = 36.0;
+/// The room of a place beside its icon, the icon and the room up to its name.
+/// The mark and the name above the places take their lines from these.
+const PAD: f32 = 10.0;
+const ICON: f32 = 18.0;
+const AFTER: f32 = 10.0;
 /// Between two places.
 pub const SPACE: f32 = 4.0;
 
@@ -132,8 +137,9 @@ pub fn rail(
         .children(tools)
 }
 
-/// The mark and the name, in the line of the list's title. Under the buttons of
-/// macOS it sits closer to them.
+/// The mark and the name, in the line of the list's title. The mark starts where
+/// the background of a place starts, and the name where the names of the places
+/// start. Under the buttons of macOS it sits closer to them.
 fn brand(named: bool, lowered: bool, cx: &App) -> impl IntoElement + use<> {
     let look = *cx.look();
     let tile = div()
@@ -141,6 +147,7 @@ fn brand(named: bool, lowered: bool, cx: &App) -> impl IntoElement + use<> {
         .flex_none()
         .items_center()
         .justify_center()
+        .debug_selector(|| "rail-mark".into())
         .size(look.size(26.0))
         .rounded(look.size(7.0))
         .bg(theme::brand())
@@ -154,17 +161,20 @@ fn brand(named: bool, lowered: bool, cx: &App) -> impl IntoElement + use<> {
         .flex()
         .flex_none()
         .items_center()
-        .gap_2p5()
         .h(px(GAP) + look.size(room))
         .pt(px(GAP))
         .map(|row| match named {
-            true => row.px_2().child(tile).child(
-                div()
+            true => {
+                // As wide as what a place has before its name.
+                let lead = px(PAD) + look.size(ICON) + px(AFTER);
+                let name = div()
+                    .debug_selector(|| "rail-name".into())
                     .text_size(look.size(18.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(look.ink)
-                    .child("Barre"),
-            ),
+                    .child("Barre");
+                row.child(div().flex_none().w(lead).child(tile)).child(name)
+            }
             false => row.justify_center().child(tile),
         })
 }
@@ -249,12 +259,12 @@ fn place_with(
         .h(look.size(HEIGHT))
         .w_full()
         .flex_none()
-        .gap_2p5()
+        .gap(px(AFTER))
         .rounded(px(10.0))
         .text_size(look.text())
         .text_color(look.ink_secondary)
         .map(|item| match named {
-            true => item.px_2p5(),
+            true => item.px(px(PAD)),
             false => {
                 let name = name.clone();
                 item.justify_center()
@@ -263,12 +273,19 @@ fn place_with(
         })
         .child(
             Icon::new(icon)
-                .size(look.size(18.0))
+                .size(look.size(ICON))
                 .flex_none()
                 .transform(Transformation::scale(size(pop, pop))),
         )
         .when(named, |item| {
-            item.child(div().flex_1().min_w_0().truncate().child(name))
+            item.child(
+                div()
+                    .debug_selector(move || format!("rail-{id}-name"))
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .child(name),
+            )
         })
 }
 
@@ -291,6 +308,15 @@ mod tests {
     use super::*;
     use crate::demo::DemoState;
     use crate::shell::tests::open;
+
+    #[gpui::test]
+    fn the_mark_and_the_name_stand_on_the_lines_of_the_places(cx: &mut TestAppContext) {
+        let (_, cx) = open(DemoState::Normal, cx);
+        cx.run_until_parked();
+        let left = |cx: &mut gpui::VisualTestContext, what| cx.debug_bounds(what).unwrap().origin.x;
+        assert_eq!(left(cx, "rail-mark"), left(cx, "rail-Inbox"));
+        assert_eq!(left(cx, "rail-name"), left(cx, "rail-Inbox-name"));
+    }
 
     #[gpui::test]
     fn the_mark_goes_along_to_the_folder_of_one_account(cx: &mut TestAppContext) {

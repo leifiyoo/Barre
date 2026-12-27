@@ -50,6 +50,8 @@ boxes and lines.
 - The line between list and open mail can be dragged, from 280 to 560 px. The reader
   keeps 400. A double click goes back to 360.
 - At the top of the sidebar stand the mark, in white on the icon's blue, and "Barre".
+  The mark starts where the background of a place starts, the name where the names
+  of the places start.
 - The sidebar has inbox, pinned, drafts, sent, archive and trash, at the
   bottom search and settings. The folder of one account that is chosen from the title marks the
   place of its kind. Deleted mail goes to the trash and the pill says so. From 1100 px on it shows names and is 208 wide, below
