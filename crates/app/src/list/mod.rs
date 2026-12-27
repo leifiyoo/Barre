@@ -14,6 +14,7 @@ mod quick;
 mod row;
 mod selection;
 mod servers;
+mod trail;
 
 pub use date::{long_date, short_date, wake_date};
 pub use pane::{ListPane, now};

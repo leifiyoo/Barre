@@ -17,6 +17,7 @@ use super::files::Files;
 use super::head::Search;
 use super::menu::row_menu;
 use super::quick::quick;
+use super::trail::Trail;
 use super::{row, short_date, wake_date};
 use crate::drag;
 use crate::layout::{BAR, sheet_round};
@@ -39,6 +40,7 @@ pub struct ListPane {
     pub(super) moving: Moving,
     /// The row under the pointer offers what is done most.
     pointed: Option<MessageId>,
+    trail: Trail,
     /// 0 if the list has the window, 1 beside a mail, and between while it moves.
     pub narrow: f32,
     /// Of the list, for text of the normal size. The line above it gives way to it.
@@ -68,6 +70,7 @@ impl ListPane {
             before: (View::AllInboxes, Rc::default()),
             moving: Moving::default(),
             pointed: None,
+            trail: Trail::default(),
             narrow: 0.0,
             width: f32::MAX,
             under: cx.look().canvas,
@@ -152,7 +155,8 @@ impl ListPane {
         });
     }
 
-    fn point(&mut self, id: MessageId, over: bool, cx: &mut Context<Self>) {
+    fn point(&mut self, id: MessageId, place: usize, over: bool, cx: &mut Context<Self>) {
+        self.trail.point(place, over, Instant::now());
         // The next row may have the pointer before this one lost it.
         if over {
             self.pointed = Some(id);
@@ -190,7 +194,7 @@ impl ListPane {
                     cx,
                 )
                 .on_hover(cx.listener(move |this, over: &bool, _, cx| {
-                    this.point(id, *over, cx);
+                    this.point(id, place, *over, cx);
                 }))
                 .when(self.pointed == Some(id), |row| {
                     row.child(quick(&self.model, message, selected, cx))
@@ -205,7 +209,10 @@ impl ListPane {
                 let row = drag::carry(row, &self.model, id, cx)
                     .right_click(row_menu(self.model.clone(), message))
                     .into_any_element();
-                self.moved(place, row, window, cx)
+                // Behind the row, so that nothing of it is dimmed.
+                let behind = (!selected).then(|| self.trail.behind(place, cx.look()));
+                let row = div().relative().children(behind.flatten()).child(row);
+                self.moved(place, row.into_any_element(), window, cx)
             })
             .collect()
     }
