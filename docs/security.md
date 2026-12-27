@@ -148,7 +148,8 @@ or keyring.
 
 `crates/worker/tests/sandbox.rs` and `crates/platform/tests/attack.rs` prove the
 limits on Windows. `crates/platform` is the only crate of ours with
-`unsafe` code. The renderer of GPUI in `vendor`, which draws the glass, has some too.
+`unsafe` code. What `vendor` holds of GPUI, its renderers and the parts for macOS,
+has some too.
 
 On Linux and macOS the worker locks itself in before it reads anything, and says
 so. Barre sends it a mail only after that.
