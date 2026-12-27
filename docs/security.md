@@ -232,10 +232,12 @@ so. Barre sends it a mail only after that.
 - The sandbox draws the message for paper. The header is a picture of its own, so
   nothing in the mail can change who it says it is from.
 - Printing loads nothing. It uses the pictures that are on screen.
-- Windows gets finished pictures, never HTML. What the printer or "Microsoft Print to
-  PDF" keeps is not encrypted by Barre.
-- Linux and macOS get a PDF of those pictures in the Downloads folder. It is not
-  encrypted and stays until you delete it.
+- The print dialog of Windows gets finished pictures, never HTML. What the printer or
+  "Microsoft Print to PDF" keeps is not encrypted by Barre.
+- "Save PDF" has the sandbox write the file from the same pages. It holds drawn text
+  and pictures, no links, scripts or attached files. It can hold letters that are too
+  pale to see, as a PDF from a browser can. It goes where you choose, is not encrypted
+  and stays until you delete it.
 
 ### Writing mail
 

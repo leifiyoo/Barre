@@ -101,8 +101,9 @@ boxes and lines.
 - A notification of one new mail has "Mark as read" and "Archive". They act without
   bringing up the window. A locked Barre does nothing.
 - "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens a preview
-  of the sheets. With more than one, a click on a sheet leaves it out. Its button
-  "Print…" opens the classic print dialog of Windows: the new one would only say
+  of the sheets. With more than one, a click on a sheet leaves it out. "Save PDF" asks
+  where to, writes a PDF whose text can be marked and searched, and opens it. Windows
+  also has "Print…", which opens its classic print dialog: the new one would only say
   that it has no preview.
 - The side buttons of the mouse go back like `Esc`, and forward to the mail that was
   closed last. `Ctrl W` closes like `Esc`, never the app.
