@@ -1,0 +1,845 @@
+New mail	Yeni e-posta
+Reply	Yanıtla
+Reply all	Tümünü yanıtla
+Forward	İlet
+Print or save as PDF	Yazdır veya PDF olarak kaydet
+Ctrl P	Ctrl P
+Archive	Arşivle
+Delete	Sil
+Del	Del
+Move to spam	Spam’e taşı
+Pin	Üste sabitle
+Mark as read or unread	Okundu veya okunmadı işaretle
+Look for new mail	E-postaları kontrol et
+Settings	Ayarlar
+Ctrl ,	Ctrl ,
+Newsletters	Bültenler
+Play the opening animation	Açılış animasyonunu tekrar izle
+Lock	Kilitle
+Ctrl L	Ctrl L
+Remind me today, 18:00	Bugün 18:00’de hatırlat
+Remind me tomorrow	Yarın hatırlat
+Remind me Saturday	Cumartesi hatırlat
+Remind me Monday	Pazartesi hatırlat
+Search mail for "{words}"	E-postalarda “{words}” ara
+Mail	E-posta
+People	Kişiler
+Folders	Klasörler
+Move	Taşı
+Links	Bağlantılar
+Not spam	Spam değil
+Actions	İşlemler
+Link	Bağlantı
+No subject	Konu yok
+Move to {name}	{name} klasörüne taşı
+All inboxes	Tüm gelen kutuları
+Pinned	Sabitlenenler
+Drafts	Taslaklar
+Sent	Gönderilenler
+Trash	Çöp Kutusu
+Attachments	Ekler
+Reminders	Hatırlatıcılar
+Search mail, people, folders and actions	E-posta, kişi, klasör ve işlem ara
+Attachments can have 18 MB together. Most servers refuse more.	Ekler toplam 18 MB olabilir. Çoğu sunucu daha fazlasını kabul etmez.
+"{name}" is a folder. Attach the files in it.	“{name}” bir klasör. İçindeki dosyaları ekleyin.
+"{name}" could not be read.	“{name}” okunamadı.
+More room	Yer kalmadı
+Send to more than 10 people?	10’dan fazla kişiye gönderilsin mi?
+They all see each other's addresses. Bcc hides them.	Herkes birbirinin adresini görür. Bcc bunları gizler.
+Send without a subject?	Konusuz gönderilsin mi?
+Send without an attachment?	Eksiz gönderilsin mi?
+Your text mentions one.	Metninizde bir ek geçiyor.
+Send without subject and attachment?	Konusuz ve eksiz gönderilsin mi?
+Your text mentions an attachment.	Metninizde bir ek geçiyor.
+From	Gönderen
+Choose	Seç
+From {address}	{address} adresinden
+To	Kime
+Cc	Cc
+Add Cc and Bcc	Cc ve Bcc ekle
+Bcc	Bcc
+Attach files	Dosya ekle
+Message	İleti
+Subject	Konu
+Discard draft	Taslağı sil
+Close	Kapat
+Attach	Ekle
+Show {name} larger	{name} görselini büyüt
+Remove	Kaldır
+Name of the file	Dosya adı
+Rename {name}	{name} adını değiştir
+Rename	Yeniden adlandır
+Write with AI	Yapay zekâ ile yaz
+What should it write or change?	Ne yazsın veya neyi değiştirsin?
+What the AI should write	Yapay zekânın yazması gereken
+Write	Yaz
+Close the writing help	Yazma yardımını kapat
+Use this text	Bu metni kullan
+Choose a time that is still to come.	Henüz geçmemiş bir zaman seçin.
+Send in 1 hour	1 saat sonra gönder
+Send today at 18:00	Bugün 18:00’de gönder
+Send tomorrow at 8:00	Yarın 8:00’de gönder
+Send Monday at 8:00	Pazartesi 8:00’de gönder
+Write the day as 2026-12-31 or 31.12.2026.	Günü şöyle yazın: 2026-12-31 veya 31.12.2026.
+Write the time as 14:30.	Saati şöyle yazın: 14:30.
+Choose a time…	Zaman seç…
+Barre must be running then	O sırada Barre açık olmalı
+Day	Gün
+Time	Saat
+Not later	Daha geç olmasın
+Barre must be running then.	O sırada Barre açık olmalı.
+Bold (Ctrl B)	Kalın (Ctrl B)
+Italic (Ctrl I)	İtalik (Ctrl I)
+List	Liste
+You closed the mail before its files were attached. The draft does not have them.	Dosyalar eklenmeden e-postayı kapattınız. Taslakta yoklar.
+Name or address	Ad veya adres
+Write your mail	E-postanızı yazın
+Add a recipient.	Bir alıcı ekleyin.
+Choose the address to send from.	Gönderen adresi seçin.
+Schedule	Zamanla
+Scheduled	Zamanlandı
+Send	Gönder
+More ways to send	Diğer gönderme yolları
+Send later or remind me	Sonra gönder veya hatırlatıcı
+Send later	Sonra gönder
+Remind me if no reply	Yanıt gelmezse hatırlat
+Show original message	Özgün iletiye git
+Image	Resim
+Image {n}	Resim {n}
+This picture cannot be pasted. Attach it as a file.	Bu resim yapıştırılamadı. Dosya olarak ekleyin.
+The picture could not be read.	Resim okunamadı.
+"{entry}" is not a mail address.	“{entry}” bir e-posta adresi değil.
+Don't remind me	Hatırlatma yok
+After 1 day	1 gün sonra
+1 day	1 gün
+After 3 days	3 gün sonra
+3 days	3 gün
+After 1 week	1 hafta sonra
+1 week	1 hafta
+Reminds you in {after} if nobody replies	Kimse yanıtlamazsa {after} sonra hatırlatır
+Discard this draft?	Bu taslak silinsin mi?
+It is deleted, also at your mail provider.	Sağlayıcınızdan da silinir.
+Discard	Sil
+The files are still being attached. Send again in a moment.	Dosyalar hâlâ ekleniyor. Biraz sonra yeniden gönderin.
+Send anyway	Yine de gönder
+Snippets	Şablonlar
+People you wrote to	Yazıştığınız kişiler
+The draft was not saved. {reason}	Taslak kaydedilmedi. {reason}
+1 mail	1 e-posta
+Barre is updated. Close it and open it again.	Barre güncellendi. Kapatıp yeniden açın.
+The update needs your password.	Güncelleme parolanızı istiyor.
+The system could not install the update. In a terminal: sudo apt install {file}	Sistem güncellemeyi kuramadı. Terminalde: sudo apt install {file}
+The archive is not complete.	Arşiv eksik.
+Barre could not replace its files: {error}	Barre dosyalarını değiştiremedi: {error}
+Move Barre to Applications, open it again, then update.	Barre’yi Uygulamalar’a taşıyın, yeniden açın ve güncelleyin.
+Barre could not replace its app: {error}	Barre uygulamasını değiştiremedi: {error}
+The disk image could not be read.	Disk görüntüsü okunamadı.
+C, Ctrl N	C, Ctrl N
+Spam	Spam
+Show only unread	Yalnızca okunmamışları göster
+Shift U	Shift U
+Next message	Sonraki ileti
+Previous message	Önceki ileti
+Select more	Seçimi genişlet
+Shift J or K	Shift J veya K
+Select all	Tümünü seç
+Ctrl A	Ctrl A
+Undo	Geri al
+Z, Ctrl Z	Z, Ctrl Z
+Scroll the mail	E-postayı kaydır
+Space, Shift Space	Boşluk, Shift Boşluk
+Search mail	E-posta ara
+Search everything	Her yerde ara
+Ctrl K	Ctrl K
+Find in this mail	Bu e-postada bul
+Ctrl F	Ctrl F
+Zoom the mail	E-postayı yakınlaştır
+Ctrl wheel, Ctrl 0	Ctrl tekerlek, Ctrl 0
+Ctrl Enter	Ctrl Enter
+Bold, while writing	Yazarken kalın
+Ctrl B	Ctrl B
+Italic, while writing	Yazarken italik
+Ctrl I	Ctrl I
+Snippet, while writing	Yazarken şablon
+; and its name	; ve adı
+Esc, Ctrl W, mouse back	Esc, Ctrl W, farenin geri düğmesi
+Check for Updates…	Güncellemeleri denetle…
+Play Opening Animation	Açılış animasyonunu tekrar izle
+Quit Barre	Barre’den çık
+No unread mail	Okunmamış e-posta yok
+Nothing found	Hiçbir şey bulunamadı
+Your inbox is empty	Gelen kutunuz boş
+Nothing pinned	Sabitlenen yok
+No drafts	Taslak yok
+Nothing sent yet	Henüz bir şey gönderilmedi
+Nothing archived	Arşivde bir şey yok
+The trash is empty	Çöp kutusu boş
+No reminders	Hatırlatıcı yok
+No mail here	Burada e-posta yok
+You can also type from: subject: is:unread larger:10mb	Şunları da yazabilirsiniz: from: subject: is:unread larger:10mb
+Loading mail	E-postalar yükleniyor
+All	Tümü
+Images	Resimler
+Docs	Belgeler
+Other	Diğer
+Search files or senders	Dosya veya gönderen ara
+Kind	Tür
+(No subject)	(Konu yok)
+{name}, {size}, from {from}, {subject}, {date}	{name}, {size}, gönderen {from}, {subject}, {date}
+No attachments	Ek yok
+Only mail that is stored on this computer is listed.	Yalnızca bu bilgisayarda kayıtlı e-postalar listelenir.
+Close search	Aramayı kapat
+{title}, offline. Choose a folder	{title}, çevrimdışı. Klasör seç
+{title}. Choose a folder	{title}. Klasör seç
+Offline	Çevrimdışı
+Looking for new mail	E-postalar denetleniyor
+Unread	Okunmamış
+Show all mail	Tüm e-postaları göster
+Mark as read	Okundu olarak işaretle
+Mark as unread	Okunmadı olarak işaretle
+Unpin	Sabitlemeyi kaldır
+Unmute conversation	Yazışmanın sesini aç
+Mute conversation	Yazışmayı sessize al
+Messages	İletiler
+No answer	Yanıt yok
+No answer yet	Henüz yanıt yok
+Has attachments	Ekli olanlar
+{n} messages	{n} ileti|{n} ileti
+Search the server	Sunucuda ara
+Searching the server	Sunucuda aranıyor
+The server was searched too.	Sunucuda da arandı.
+Try again	Yeniden dene
+Set a passphrase	Parola ifadesi belirle
+Turn off the lock	Kilidi kapat
+Passphrase	Parola ifadesi
+Forgot passphrase	Parola ifadesini unuttum
+Barre is locked	Barre kilitli
+Unlock	Kilidi aç
+The passphrases do not match.	Parola ifadeleri farklı.
+Repeat	Tekrar
+Repeat the passphrase	Parola ifadesini tekrarlayın
+If you forget it, Barre has to be reset. Your mail stays on the server.	Unutursanız Barre’yi sıfırlamanız gerekir. E-postalarınız sunucuda kalır.
+Set passphrase	Parola ifadesini kaydet
+Turn off	Kapat
+Use at least {n} characters. A few words work well.	En az {n} karakter kullanın. Birkaç kelime işe yarar.
+Use letters, not only digits and signs.	Yalnızca rakam ve işaret değil, harf de kullanın.
+This is too easy to guess. Try a few words.	Tahmin edilmesi çok kolay. Birkaç kelime deneyin.
+Barre is already running but does not answer.	Barre zaten açık ama yanıt vermiyor.
+Barre could not start: {error}	Barre başlatılamadı: {error}
+The system does not name a folder for its data.	Sistem, verileri için bir klasör göstermiyor.
+Barre could not open its window: {error}	Barre penceresini açamadı: {error}
+Wrong passphrase.	Yanlış parola ifadesi.
+Too many wrong tries. This passphrase was not checked.	Çok fazla yanlış deneme. Bu parola ifadesi denetlenmedi.
+Outbox	Giden kutusu
+Move to	Şuraya taşı
+Save all	Tümünü kaydet
+Program, {size}	Program, {size}
+Save {name}, {detail}	{name} kaydet, {detail}
+Open {name}, {detail}	{name} aç, {detail}
+Save	Kaydet
+Save {name}?	{name} kaydedilsin mi?
+Opening this kind of file can run a program. Save it only if you expected it.	Bu tür bir dosyayı açmak program çalıştırabilir. Yalnızca bekliyorsanız kaydedin.
+Downloads	İndirilenler
+{n} pages	{n} sayfa|{n} sayfa
+This message may not come from the address it shows.	Bu ileti gösterilen adresten gelmiyor olabilir.
+Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Bir dosyadan açıldı. E-postanızda değil ve göndereni kimse denetlemedi.
+Loading images tells the sender that you read this.	Resimleri yüklemek göndereni okuduğunuzdan haberdar eder.
+The sender also sees your IP address	Gönderen IP adresinizi de görür
+First message from this sender.	Bu gönderenden ilk e-posta.
+Replies go to {address}, not to the sender.	Yanıtlar gönderene değil {address} adresine gider.
+Copied	Kopyalandı
+Copy	Kopyala
+Code {code}	Kod {code}
+Retry	Yeniden dene
+Not sent. {reason}	Gönderilmedi. {reason}
+Will be sent {at}. Barre has to be running then.	{at} gönderilecek. O sırada Barre açık olmalı.
+Waiting to be sent.	Gönderilmeyi bekliyor.
+Edit	Düzenle
+Cancel sending	Göndermeyi iptal et
+Dismiss	Kapat
+No answer yet.	Henüz yanıt yok.
+Load images	Resimleri yükle
+Load images. {address}.	Resimleri yükle. {address}.
+Hide quoted text	Alıntılanan metni gizle
+Show quoted text	Alıntılanan metni göster
+Picture	Resim
+Draft	Taslak
+Older messages of the conversation	Yazışmadaki eski iletiler
+Newer messages of the conversation	Yazışmadaki yeni iletiler
+Unread, 	Okunmamış, 
+{n} older messages	{n} önceki ileti|{n} önceki ileti
+Find	Bul
+Not found	Bulunamadı
+{n} more	{n} tane daha
+Reply to	Yanıtlanacak adres
+Date	Tarih
+Back to the list	Listeye dön
+More	Daha fazla
+Print or save as PDF…	Yazdır veya PDF olarak kaydet…
+Edit as new mail	Yeni e-posta olarak düzenle
+Save as file…	Dosya olarak kaydet…
+Show design	Sayfa düzenini göster
+Show as text	Metin olarak göster
+Trust sender	Gönderene güven
+Block sender	Göndereni engelle
+To {to}	Kime: {to}
+Event without a title	Başlıksız etkinlik
+Cancelled	İptal edildi
+Repeats. This is the first date.	Yinelenir. Bu ilk tarih.
+Accept	Kabul et
+You accepted.	Kabul ettiniz.
+Maybe	Belki
+You answered maybe.	Belki dediniz.
+Decline	Reddet
+You declined.	Reddettiniz.
+, all day	, tüm gün
+Unsubscribing…	Abonelikten çıkılıyor…
+Unsubscribe on the web	Web’de abonelikten çık
+Unsubscribe	Abonelikten çık
+Send a mail to unsubscribe?	Abonelikten çıkmak için e-posta gönderilsin mi?
+It goes to {to} and shows them your address.	{to} adresine gider ve adresinizi gösterir.
+The text of the link names another site.	Bağlantı metni başka bir siteyi söylüyor.
+The address imitates another one with similar letters.	Adres benzer harflerle başka bir adresi taklit ediyor.
+The link leads to a number instead of a name.	Bağlantı bir ad yerine bir sayıya gidiyor.
+Barre does not open this link	Barre bu bağlantıyı açmaz
+It does not lead to a web page.	Bir web sayfasına gitmiyor.
+Open {host}?	{host} açılsın mı?
+Open	Aç
+Filter mail from sender…	Gönderenin e-postalarını süz…
+All mail from sender	Gönderenin tüm e-postaları
+Write a mail	E-posta yaz
+Copy address	Adresi kopyala
+Open link	Bağlantıyı aç
+Copy link	Bağlantıyı kopyala
+Save as…	Farklı kaydet…
+Copy all text	Tüm metni kopyala
+Loading this message…	İleti yükleniyor…
+{name}, page {page} of {count}	{name}, sayfa {page} / {count}
+Show page 2	Sayfa 2’yi göster
+Show all {n} pages	İlk {n} sayfayı göster|{n} sayfanın tümünü göster
+The PDF could not be saved there.	PDF oraya kaydedilemedi.
+Printing could not start.	Yazdırma başlatılamadı.
+Page {n}	Sayfa {n}
+Print page {n}	{n}. sayfayı yazdır
+1 page	1 sayfa
+{chosen} of {all} pages	{all} sayfadan {chosen} tanesi
+, the first {n} are shown	, ilk {n} tanesi gösteriliyor
+Save PDF	PDF kaydet
+Print…	Yazdır…
+Cancel	İptal
+Print preview	Baskı önizlemesi
+Reply to {who}	{who} yanıtla
+Reply to {who} and {more} more	{who} ve {more} kişiyi daha yanıtla
+Continue writing	Yazmaya devam et
+Opening {names} can run a program. Save only if you expected it.	{names} açmak program çalıştırabilir. Yalnızca bekliyorsanız kaydedin.
+Save here	Buraya kaydet
+Save all {n} files?	{n} dosya kaydedilsin mi?|{n} dosyanın tümü kaydedilsin mi?
+Summarize	Özetle
+Ask about this mail	Bu e-postaya sor
+Close the summary	Özeti kapat
+Summary	Özet
+Reading the mail	E-posta okunuyor
+Looking for the answer	Yanıt aranıyor
+Ask	Sor
+The system names no folder for its data.	Sistem, verileri için bir klasör göstermiyor.
+Barre is still running. Close it first.	Barre hâlâ açık. Önce kapatın.
+the mail app	e-posta uygulaması
+the start at sign-in	oturum açılışında başlatma
+the notifications	bildirimler
+the sandbox	korumalı alan
+The system kept the entry of {what}.	Sistem {what} kaydını korudu.
+A folder of Barre could not be deleted: {error}	Barre’nin bir klasörü silinemedi: {error}
+Add account	Hesap ekle
+Last month	Son ay
+Last year	Son yıl
+Everything	Tümü
+Remove {address}?	{address} kaldırılsın mı?
+Mail on this computer	Bu bilgisayardaki e-postalar
+Open iCloud	iCloud’u aç
+Hide My Email	E-postamı Gizle
+Name	Ad
+Your name in mail	E-postalarda adınız
+Other addresses	Diğer adresler
+Signature	İmza
+**bold**, *italic*, [text](https://…) or HTML code	**kalın**, *italik*, [metin](https://…) veya HTML kodu
+Remove account	Hesabı kaldır
+Signed out	Oturum kapatıldı
+Removes its mail and sign-in from this computer.	E-postayı ve oturumu bu bilgisayardan kaldırır.
+Your mail stays at your provider.	E-postalarınız sağlayıcınızda kalır.
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	Sağlayıcıdaki e-postalar kalır. {n} taslak veya gönderilmemiş e-posta yalnızca burada ve kaybolur.|Sağlayıcıdaki e-postalar kalır. {n} taslak veya gönderilmemiş e-posta yalnızca burada ve kaybolur.
+API key from Claude, OpenAI or Gemini	Claude, OpenAI veya Gemini API anahtarı
+Connect	Bağlan
+Connect with this key	Bu anahtarla bağlan
+Your subscription	Aboneliğiniz
+Continue with ChatGPT	ChatGPT ile devam et
+Your subscription, through Claude Code	Aboneliğiniz, Claude Code üzerinden
+On this computer	Bu bilgisayarda
+Disconnect	Bağlantıyı kes
+Model	Model
+Manage usage	Kullanımı yönet
+Usage	Kullanım
+Filters, snippets, signatures and settings. No passwords, no mail.	Süzgeçler, şablonlar, imzalar ve ayarlar. Parola yok, e-posta yok.
+Saved. On the other computer, add your accounts, then load this file.	Kaydedildi. Diğer bilgisayarda hesaplarınızı ekleyin, sonra bu dosyayı yükleyin.
+The file could not be written.	Dosya yazılamadı.
+The file could not be read.	Dosya okunamadı.
+Loaded.	Yüklendi.
+ Add {missing}, then load the file again.	 {missing} ekleyin, sonra dosyayı yeniden yükleyin.
+ One filter was left out, its folder is not here.	 Bir süzgeç atlandı, klasörü burada yok.
+Documents	Belgeler
+Load	Yükle
+Save…	Kaydet…
+Load…	Yükle…
+Settings file	Ayar dosyası
+ {n} filters were left out, their folders are not here.	 {n} süzgeç atlandı, klasörü burada yok.| {n} süzgeç atlandı, klasörleri burada yok.
+Sender	Gönderen
+Recipient	Alıcı
+Words such as invoice	Fatura gibi kelimeler
+Inbox	Gelen Kutusu
+Folder that is gone	Klasör gitmiş
+If a new mail has	Yeni e-postada şu varsa
+Then	O zaman
+Add	Ekle
+New filter	Yeni süzgeç
+Write new mail with	Yeni e-postaları şununla yaz
+Loading 1 logo…	1 logo yükleniyor…
+{host}, port {port}	{host}, bağlantı noktası {port}
+Accepted certificates	Güvenilen sertifikalar
+Remove this certificate?	Bu sertifika kaldırılsın mı?
+Lock with a passphrase	Parola ifadesiyle kilitle
+Reset…	Sıfırla…
+Starts over on this computer. Mail at your provider stays.	Bu bilgisayarda sıfırdan başlar. Sağlayıcınızdaki e-postalar kalır.
+Reset Barre	Barre’yi sıfırla
+Reset Barre?	Barre sıfırlansın mı?
+Reset	Sıfırla
+Language	Dil
+Play	Okuma
+Opening animation	Açılış animasyonu
+Log folder	Günlük klasörü
+Licenses of the libraries	Kitaplık lisansları
+Show	Göster
+Logos and websites	Logolar ve web siteleri
+Licenses	Lisanslar
+Loading {n} logos…	{n} logo yükleniyor…|{n} logo yükleniyor…
+Choose a PNG, JPEG or GIF picture of at most 200 KB.	En fazla 200 KB’lık bir PNG, JPEG veya GIF resmi seçin.
+Use	Kullan
+Change	Değiştir
+Choose…	Seç…
+Signature logo	İmza logosu
+Windows did not take Barre as a mail app.	Windows, Barre’yi e-posta uygulaması olarak kabul etmedi.
+Choose in Windows	Windows’ta seç
+App for mail links and .eml files	E-posta bağlantıları ve .eml dosyaları için uygulama
+Accounts	Hesaplar
+General	Genel
+AI	Yapay zekâ
+Privacy	Gizlilik
+About	Hakkında
+Back to mail	E-postalara dön
+Sections	Bölümler
+All accounts	Tüm hesaplar
+Looking through your mail…	E-postalarınız taranıyor…
+No newsletters. Mail that offers to unsubscribe shows up here.	Bülten yok. Abonelikten çıkma seçeneği olan e-postalar burada görünür.
+Nothing is sent until you click. Senders can take some days to stop.	Siz tıklamadan hiçbir şey gönderilmez. Gönderenlerin durması birkaç gün sürebilir.
+latest {date}	sonuncu {date}
+{n} mails	{n} e-posta|{n} e-posta
+Notifications	Bildirimler
+Senders	Gönderenler
+Filters	Süzgeçler
+Security	Güvenlik
+Shortcuts	Kısayollar
+Move to another computer	Başka bilgisayara taşı
+Start over	Baştan başla
+Theme	Tema
+System	Sistem
+Light	Açık
+Dark	Koyu
+Text size	Yazı boyutu
+Small	Küçük
+Normal	Varsayılan
+Large	Büyük
+Largest	Çok büyük
+Density	Yoğunluk
+Comfortable	Ferah
+Compact	Sık
+Motion	Animasyonlar
+Reduced	Azaltılmış
+Full	Tam
+Glass	Cam
+At once	Hemen
+After 2 seconds	2 saniye sonra
+After 5 seconds	5 saniye sonra
+By hand	Elle
+Group conversations	Yazışmaları grupla
+Undo send	Göndermeyi geri al
+Off	Kapalı
+5 seconds	5 saniye
+10 seconds	10 saniye
+30 seconds	30 saniye
+Show sender, subject and text	Gönderen, konu ve metni göster
+Sound	Ses
+Keep running when closed	Kapatınca çalışmaya devam et
+Stays next to the clock.	Saatin yanında kalır.
+Stays in the Dock.	Dock’ta kalır.
+Start with Windows	Windows ile başlat
+Start at sign-in	Oturum açılışında başlat
+Remote images	Uzak resimler
+The sender then knows you read it.	Gönderen okuduğunuzu öğrenir.
+Always load	Her zaman yükle
+Never load	Asla yükleme
+Company logos	Şirket logoları
+Only for mail your provider has checked.	Yalnızca sağlayıcınızın doğruladığı e-postalar için.
+Well-known	Tanınanlar
+Never	Asla
+Remove tracking from links	Bağlantılardan izlemeyi kaldır
+Ask before opening links	Bağlantı açmadan önce sor
+Risky: the text names another address.	Riskli: metin başka bir adres söylüyor.
+Always	Her zaman
+Risky only	Yalnızca riskliyse
+Lock after	Şu süre sonra kilitle
+1 minute	1 dakika
+5 minutes	5 dakika
+15 minutes	15 dakika
+1 hour	1 saat
+Hide from screen capture	Ekran görüntülerinde gizle
+Blocked	Engellenen
+Images load	Resimler yüklenir
+No blocked or trusted senders	Engellenen veya güvenilen gönderen yok
+Give the snippet a name.	Şablona bir ad verin.
+Use one word as the name.	Ad olarak tek kelime kullanın.
+Write the text of the snippet.	Şablonun metnini yazın.
+There is already a snippet named {name}.	{name} adlı bir şablon zaten var.
+Thank you for your mail.	E-postanız için teşekkürler.
+Edit {name}	{name} düzenle
+While writing, type	Yazarken şunu yazın
+and it turns into	şuna dönüşür
+Text	Metin
+New snippet	Yeni şablon
+Open System Settings	Sistem Ayarları’nı aç
+Notifications are off	Bildirimler kapalı
+macOS does not let Barre show them.	macOS, Barre’nin göstermesine izin vermiyor.
+Barre does not start at sign-in	Barre oturum açılışında başlamıyor
+Move Barre to Applications and open it again.	Barre’yi Uygulamalar’a taşıyıp yeniden açın.
+macOS has it turned off.	macOS bunu kapattı.
+Version	Sürüm
+Updates	Güncellemeler
+Checking for updates…	Güncellemeler aranıyor…
+Barre is up to date	Barre güncel
+Barre {version} is out	Barre {version} çıktı
+Downloading Barre {version}…	Barre {version} indiriliyor…
+Barre {version} is ready	Barre {version} hazır
+Check for updates	Güncellemeleri denetle
+Download	İndir
+What's new	Yenilikler
+Restart to update	Güncellemek için yeniden başlat
+Barre did not find the mail servers of {domain}. Enter them above.	Barre, {domain} için e-posta sunucularını bulamadı. Yukarıya girin.
+Sign in with Google	Google ile oturum aç
+Sign in with Microsoft	Microsoft ile oturum aç
+Application (client) ID	Uygulama (istemci) kimliği
+How to get the ID	Kimlik nasıl alınır
+A client ID looks like 00000000-0000-0000-0000-000000000000.	İstemci kimliği 00000000-0000-0000-0000-000000000000 gibi görünür.
+Use an app password	Uygulama parolası kullan
+Use a password	Parola kullan
+Change client ID	İstemci kimliğini değiştir
+Open the page again	Sayfayı yeniden aç
+Continue in your browser.	Tarayıcınızda devam edin.
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	{host} için kimse kefil değil. Kendi sunucunuzda bu normaldir. Yalnızca sertifikası bu parmak izine sahipse güvenin.
+Trust this server?	Bu sunucuya güvenilsin mi?
+Trust it	Güven
+Enter an address like name@example.com.	name@example.com gibi bir adres girin.
+You already added this account.	Bu hesabı zaten eklediniz.
+Enter your password.	Parolanızı girin.
+Back	Geri
+The incoming server needs a name like mail.example.com.	Gelen sunucunun mail.example.com gibi bir adı olmalı.
+The outgoing server needs a name like mail.example.com.	Giden sunucunun mail.example.com gibi bir adı olmalı.
+The incoming port is a number up to 65535.	Gelen bağlantı noktası 65535’e kadar bir sayıdır.
+The outgoing port is a number up to 65535.	Giden bağlantı noktası 65535’e kadar bir sayıdır.
+Incoming	Gelen
+Outgoing	Giden
+{name} security	Güvenlik: {name}
+{name} server	Sunucu: {name}
+{name} port	Bağlantı noktası: {name}
+User name	Kullanıcı adı
+Your email address	E-posta adresiniz
+Continue	Devam
+Add your email	Adresinizi ekleyin
+Your mail goes straight from your provider to you.	E-postalarınız doğrudan sağlayıcınızdan size gelir.
+Not now	Şimdi değil
+Open mail links with Barre?	E-posta bağlantıları Barre ile açılsın mı?
+A click on an email address then writes a mail here.	Bir e-posta adresine tıklayınca ileti burada yazılır.
+Protect Barre with a passphrase	Barre’yi bir parola ifadesiyle koruyun
+Sign in	Oturum aç
+Server settings	Sunucu ayarları
+To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Sunucuları bulmak için Barre {domain} adresine ve Mozilla’nın herkese açık listesine sorar. Alan adını görürler, adresinizi değil.
+Delete this mail for good?	Bu e-posta kalıcı olarak silinsin mi?
+Also deleted at your mail provider. There is no undo.	Sağlayıcınızdan da silinir. Geri alınamaz.
+You can take them back from there.	Oradan geri alabilirsiniz.
+Move to trash	Çöpe taşı
+Delete {n} mails for good?	{n} e-posta kalıcı olarak silinsin mi?|{n} e-posta kalıcı olarak silinsin mi?
+Move {n} mails to the trash?	{n} e-posta çöpe taşınsın mı?|{n} e-posta çöpe taşınsın mı?
+Your mail cannot be opened. {reason}	E-postalarınız açılamadı. {reason}
+Your mail cannot be opened	E-postalarınız açılamadı
+{reason} The mail is in the drafts.	{reason} E-posta taslaklarda.
+Not scheduled any more. The mail is in the drafts.	Artık zamanlanmamış. E-posta taslaklarda.
+This document cannot be shown here.	Bu belge burada gösterilemiyor.
+Barre Mail	Barre Mail
+It is locked. Open it with the icon by the clock.	Kilitli. Saatin yanındaki simgeden açın.
+Quit it with the icon by the clock.	Saatin yanındaki simgeden çıkın.
+It is locked. Open it from the Dock.	Kilitli. Dock’tan açın.
+Quit it with Cmd Q.	Cmd Q ile çıkın.
+Barre is still running	Barre hâlâ çalışıyor
+Quit Barre?	Barre’den çıkılsın mı?
+Quit	Çık
+A scheduled mail is only sent while Barre runs.	Zamanlanmış e-posta yalnızca Barre çalışırken gönderilir.
+{n} scheduled mails are only sent while Barre runs.	{n} zamanlanmış e-posta yalnızca Barre çalışırken gönderilir.|{n} zamanlanmış e-posta yalnızca Barre çalışırken gönderilir.
+Later	Sonra
+Restart	Yeniden başlat
+, {n} unread	, {n} okunmamış
+Mark all as read	Tümünü okundu işaretle
+Empty trash	Çöpü boşalt
+Empty spam	Spam’i boşalt
+Rename folder	Klasörü yeniden adlandır
+Delete folder	Klasörü sil
+New folder	Yeni klasör
+Create	Oluştur
+Folder name	Klasör adı
+Delete the folder {name}?	{name} klasörü silinsin mi?
+Empty the trash?	Çöp boşaltılsın mı?
+Empty the spam folder?	Spam klasörü boşaltılsın mı?
+{name}, {n} unread	{name}, {n} okunmamış
+Update to {version}	{version} sürümüne güncelle
+Search	Ara
+Today, 18:00	Bugün, 18:00
+Tomorrow, 8:00	Yarın, 8:00
+Saturday, 8:00	Cumartesi, 8:00
+Monday, 8:00	Pazartesi, 8:00
+Back to inbox	Gelen kutusuna geri al
+Remind me	Bana hatırlat
+{name} needs you to sign in again.	{name}: yeniden oturum açın.
+{name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} e-posta almıyor. Barre’nin bu sürümü tarayıcıyla oturum açamıyor.
+{name} is full. {reason}	{name} dolu. {reason}
+{name} is paused. Its server shows another certificate.	{name} duraklatıldı. Sunucusu farklı bir sertifika gösteriyor.
+Set up sign-in	Oturum açmayı ayarla
+Sign in again	Yeniden oturum aç
+Compare	Karşılaştır
+A message was not sent.	Bir ileti gönderilmedi.
+New certificate for {name}	{name} için yeni sertifika
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host} farklı bir sertifika gösteriyor. Biri sizinle sunucunun arasına girmiş olabilir. Yalnızca sağlayıcınız yenisini onaylarsa güvenin.
+Until now	Şimdiye dek
+Now	Şimdi
+Trust the new one	Yenisine güven
+{n} messages were not sent.	{n} ileti gönderilmedi.|{n} ileti gönderilmedi.
+Learn spelling	Sözlüğe ekle
+Cut	Kes
+Paste	Yapıştır
+This copy of Barre is updated by hand.	Bu Barre kopyası elle güncellenir.
+Barre could not check for updates. Try again later.	Barre güncellemeleri denetleyemedi. Sonra yeniden deneyin.
+The update could not be downloaded.	Güncelleme indirilemedi.
+The installer did not start.	Kurulum programı başlamadı.
+There is no installer for invented mail.	Uydurma e-posta için kurulum programı yok.
+Your mail.	Sizin e-postanız.
+Nobody else’s.	Başkasının değil.
+Welcome to Barre	Barre’ye hoş geldiniz
+Get started	Başla
+A mail that you sent has no answer.	Gönderdiğiniz bir e-posta yanıtsız kaldı.
+{n} new messages	{n} yeni ileti|{n} yeni ileti
+Unread mail	Okunmamış e-postalar
+Open Barre	Barre’yi aç
+This is not a settings file of Barre.	Bu bir Barre ayar dosyası değil.
+This file comes from a newer Barre. Update Barre first.	Bu dosya daha yeni bir Barre’den. Önce Barre’yi güncelleyin.
+The settings could not be written.	Ayarlar yazılamadı.
+The servers of this account belong to somebody else.	Bu hesabın sunucuları başkasına ait.
+The sign-in could not be saved on this computer.	Oturum bu bilgisayara kaydedilemedi.
+This account is already here.	O hesap zaten burada.
+This computer has no random numbers.	Bu bilgisayarda rastgele sayı yok.
+Connect an AI in the settings first.	Önce ayarlardan bir yapay zekâ bağlayın.
+It is no longer in the message.	Artık iletide değil.
+Barre is still busy with other files. Try again in a moment.	Barre hâlâ başka dosyalarla meşgul. Biraz sonra yeniden deneyin.
+This mail is not on this computer. Open it and try again.	Bu e-posta bu bilgisayarda değil. Açın ve yeniden deneyin.
+Saved {}.	{} kaydedildi.
+Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} kaydedildi. Bu disk onu indirme olarak işaretleyemez, bilgisayarınız sizi uyarmaz.
+{} was not saved. {}	{} kaydedilmedi. {}
+No file was saved. {}	Hiçbir dosya kaydedilmedi. {}
+A file was not saved. {}	Bir dosya kaydedilmedi. {}
+Saved {} of {}. {}	{} / {} kaydedildi. {}
+Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} kaydedildi. Bu disk onları indirme olarak işaretleyemez, bilgisayarınız sizi uyarmaz.
+{} files	{} dosya
+The message is not on this computer.	İleti bu bilgisayarda değil.
+The file was not opened. {}	Dosya açılmadı. {}
+Barre does not open programs.	Barre program açmaz.
+{} was not opened. {}	{} açılmadı. {}
+App password	Uygulama parolası
+The sign-in would end within the hour. Try again.	Oturum bir saat içinde sona ererdi. Yeniden deneyin.
+The sign-in has expired.	Oturum süresi doldu.
+You signed in as {}. Try again and choose {} in the browser.	{} ile oturum açtınız. Yeniden deneyin ve tarayıcıda {} seçin.
+Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft sizi içeri aldı ama e-posta sunucusu almadı. outlook.com’da Ayarlar, Posta, İletme ve IMAP’ı açıp IMAP’ı etkinleştirin.
+{} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} sizi içeri aldı ama e-posta sunucusu almadı. Bu hesapta IMAP veya SMTP kapalı olabilir.
+{} could not be told that you signed out. You can remove Barre in the settings of your account there.	Oturumu kapattığınız {} hizmetine bildirilemedi. Barre’yi hesap ayarlarınızdan kaldırabilirsiniz.
+Moved	Taşındı
+Archived	Arşivlendi
+Deleted	Silindi
+Moved to trash	Çöpe taşındı
+It is in the trash already. Delete it there.	Zaten çöpte. Oradan silin.
+Folders can only be changed while the account is connected.	Klasörler yalnızca hesap bağlıyken değiştirilebilir.
+This account has no archive folder.	Bu hesapta arşiv klasörü yok.
+This account has no trash folder, so nothing was deleted.	Bu hesapta çöp kutusu yok, bu yüzden hiçbir şey silinmedi.
+This account has no spam folder.	Bu hesapta spam klasörü yok.
+A message cannot move to a folder of another account.	Bir ileti başka hesabın klasörüne gidemez.
+This mail is already on its way.	O e-posta zaten yolda.
+The certificate of the mail server has changed.	E-posta sunucusunun sertifikası değişti.
+Moved to spam	Spam’e taşındı
+The mail is on its way already.	E-posta zaten yolda.
+Add an account to keep drafts.	Taslak tutmak için bir hesap ekleyin.
+Snoozed	Ertelendi
+The draft was not saved. {}	Taslak kaydedilmedi. {}
+Not searched, because {}: {}.	Arama yok, çünkü {}: {}.
+An attachment is not on this computer. Open the message it comes from and try again.	Bir ek bu bilgisayarda değil. Özgün iletiyi açıp yeniden deneyin.
+The mail on this computer cannot be opened.	Bu bilgisayardaki e-postalar açılamadı.
+Barre is locked.	Barre kilitli.
+This message is not on this computer yet, and the mail server cannot be reached.	Bu ileti henüz bu bilgisayarda değil ve e-posta sunucusuna ulaşılamıyor.
+This message is no longer on the server.	Bu ileti artık sunucuda değil.
+Add an account first.	Önce bir hesap ekleyin.
+This file could not be read.	O dosya okunamadı.
+This file is too large for a mail.	O dosya bir e-posta için çok büyük.
+The mail was sent. This account has no folder for sent mail, so there is no copy.	E-posta gitti. Bu hesapta gönderilen klasörü yok, bu yüzden kopyası yok.
+Barre can no longer read this mail on this computer.	Barre bu e-postayı bu bilgisayarda artık okuyamıyor.
+The images could not be loaded.	Resimler yüklenemedi.
+This message has too many files to show them all here.	Bu iletide hepsini gösteremeyecek kadar çok dosya var.
+This message cannot be printed.	Bu ileti yazdırılamaz.
+No connection to {}.	{} bağlantısı yok.
+This message is no longer on this computer.	Bu ileti artık bu bilgisayarda değil.
+This invitation asks for no answer.	Bu davet yanıt istemiyor.
+This is your own address.	Bu sizin kendi adresiniz.
+This account has no spam folder, so the mail stays where it is.	Bu hesapta spam klasörü yok, e-posta yerinde kalıyor.
+Sender blocked	Gönderen engellendi
+Only mail in an inbox can be snoozed.	Yalnızca gelen kutusundaki e-postalar ertelenebilir.
+The system does not allow it, or the file is in use.	Sistem izin vermiyor veya dosya kullanımda.
+The disk is full.	Disk dolu.
+This folder does not exist.	O klasör yok.
+The system could not mark it as a download.	Sistem onu indirme olarak işaretleyemedi.
+The disk did not take it.	Disk kabul etmedi.
+A mail to {} asks to take you off. You find it in Sent. It can take a few days.	{} adresine sizi çıkarmaları için e-posta gitti. Gönderilenler’de. Birkaç gün sürebilir.
+You are still subscribed. The mail could not be sent.	Hâlâ abonesiniz. E-posta gönderilemedi.
+This message names no way to unsubscribe from here.	Bu iletide buradan abonelikten çıkma yolu yok.
+Barre is still leaving other lists. Try again in a moment.	Barre hâlâ başka listelerden çıkıyor. Biraz sonra yeniden deneyin.
+Unsubscribed from {}. It can take a few days.	{} aboneliği iptal edildi. Birkaç gün sürebilir.
+Unsubscribed. It can take a few days.	Abonelik iptal edildi. Birkaç gün sürebilir.
+You are still subscribed. {}	Hâlâ abonesiniz. {}
+Too many wrong passphrases.	Çok fazla yanlış parola ifadesi.
+E-mail password	E-posta parolası
+Create e-mail password	E-posta parolası oluştur
+It needs its own e-mail password, not your Telekom password.	Telekom parolası değil, ayrı bir e-posta parolası gerekiyor.
+Switch on IMAP in Zoho Mail first. Free accounts may not have it.	Önce Zoho Mail’de IMAP’ı açın. Ücretsiz hesaplarda olmayabilir.
+Bridge password	Bridge parolası
+Get Proton Mail Bridge	Proton Mail Bridge’i edin
+Start Proton Mail Bridge first. It shows the password to use here.	Önce Proton Mail Bridge’i başlatın. Burada kullanılacak parolayı gösterir.
+Microsoft takes no passwords from mail apps, not even app passwords. Sign in with Microsoft instead.	Microsoft, e-posta uygulamalarının parolalarını, uygulama parolalarını da reddeder. Microsoft ile oturum açın.
+Password	Parola
+Create app password	Uygulama parolası oluştur
+Switch on IMAP	IMAP’ı aç
+On Google's page, create an app password. Paste it here.	Google sayfasında bir uygulama parolası oluşturun. Buraya yapıştırın.
+On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste the new one here.	Apple sayfasında Oturum Açma ve Güvenlik’i, sonra Uygulamaya Özel Parolalar’ı açın. Yenisini buraya yapıştırın.
+On the account page, choose Create app password. Paste it here.	Hesap sayfasında Uygulama parolası oluştur’u seçin. Buraya yapıştırın.
+On the account page, choose Generate app password. Paste it here.	Hesap sayfasında Uygulama parolası üret’i seçin. Buraya yapıştırın.
+On Fastmail's page, choose New app password. Paste it here.	Fastmail sayfasında Yeni uygulama parolası’nı seçin. Buraya yapıştırın.
+Switch on IMAP on its website first.	Önce sitelerinden IMAP’ı açın.
+{} took this password for receiving, but not for sending.	{} bu parolayı almak için kabul etti ama göndermek için kabul etmedi.
+The mail server did not accept the user name or password. Some providers want an app password here.	E-posta sunucusu kullanıcı adını veya parolayı reddetti. Bazı sağlayıcılar burada uygulama parolası ister.
+{} did not accept this password. {}	{} bu parolayı reddetti. {}
+Check it.	Kontrol edin.
+It takes no passwords from mail apps. Sign in with Microsoft.	E-posta uygulamalarının parolalarını reddediyor. Microsoft ile oturum açın.
+It wants an app password, not the one for its website.	Web sitesi parolası değil, uygulama parolası istiyor.
+Barre could not start the process that reads messages: {}.	Barre iletileri okuyan işlemi başlatamadı: {}.
+Barre could not start the process that reads messages.	Barre iletileri okuyan işlemi başlatamadı.
+This message could not be read. It may be damaged.	O ileti okunamadı. Hasarlı olabilir.
+Reading this message took too long.	O iletinin okunması çok uzun sürdü.
+This file is too large.	O dosya çok büyük.
+The system keyring is not available. Unlock it or sign in again, then retry.	Sistemin anahtarlığına erişilemiyor. Kilidini açın veya yeniden oturum açıp deneyin.
+The key for the mail database is missing from the system keyring. The database was left as it is.	E-posta veritabanının anahtarı anahtarlıkta yok. Veritabanına dokunulmadı.
+The key for the mail database in the system keyring is damaged or from a newer version of Barre. Nothing was changed.	Anahtarlıktaki e-posta veritabanı anahtarı hasarlı veya daha yeni bir Barre’den. Hiçbir şey değişmedi.
+The system did not provide random numbers for a new key.	Sistem yeni anahtar için rastgele sayı vermedi.
+The mail database cannot be read. It is damaged or belongs to another key. Delete all data, and Barre gets your mail from the server again.	E-posta veritabanı okunamadı. Hasarlı veya başka bir anahtara ait. Tüm verileri silin, Barre e-postalarınızı sunucudan yeniden alır.
+The mail database is from a newer version of Barre. Install that version again.	E-posta veritabanı daha yeni bir Barre’den. O sürümü yeniden kurun.
+Another Barre window is still opening the mail database. Try again.	Başka bir Barre penceresi hâlâ e-posta veritabanını açıyor. Yeniden deneyin.
+The mail database cannot be opened: {}	E-posta veritabanı açılamadı: {}
+The disk is full. Barre needs more room to store mail.	Disk dolu. Barre’nin e-postaları saklayacak yere ihtiyacı var.
+A stored message is damaged.	Kayıtlı bir ileti hasarlı.
+The mail database reported an error: {}	E-posta veritabanı hata bildirdi: {}
+This message is larger than 50 MB and cannot be shown.	O ileti 50 MB’tan büyük ve gösterilemiyor.
+A mail on this computer cannot be read, so it was not uploaded to the mail server.	Bu bilgisayardaki bir e-posta okunamıyor, bu yüzden sunucuya gönderilmedi.
+The folder is gone.	Klasör artık yok.
+A stored message cannot be read.	Kayıtlı bir ileti okunamadı.
+Barre stopped in the middle of this.	Barre yarıda durdu.
+The connection was lost at the last moment. Barre cannot tell whether this mail was sent.	Bağlantı son anda koptu. Barre e-postanın gidip gitmediğini bilmiyor.
+The update server did not answer.	Güncelleme sunucusu yanıt vermedi.
+This version is no longer offered.	Bu sürüm artık sunulmuyor.
+The update is not signed by the makers of Barre, so it was not used.	Güncelleme Barre’nin yazarlarınca imzalanmamış, bu yüzden kullanılmadı.
+The update server sent something that Barre cannot read.	Güncelleme sunucusu Barre’nin okuyamadığı bir şey gönderdi.
+The update could not be saved: {}	Güncelleme kaydedilemedi: {}
+This key does not work.	O anahtar çalışmıyor.
+Barre knows keys from Claude, OpenAI, Gemini and OpenRouter. This is none of them.	Barre, Claude, OpenAI, Gemini ve OpenRouter anahtarlarını tanır. Bu hiçbirinden değil.
+The sign-in has ended. Connect the AI again in the settings.	Oturum sona erdi. Ayarlardan yapay zekâyı yeniden bağlayın.
+ChatGPT does not let this account be used in other apps.	ChatGPT bu hesabın başka uygulamalarda kullanılmasına izin vermiyor.
+You may not use this model. Choose another one in the settings.	Bu modele erişiminiz yok. Ayarlardan başkasını seçin.
+There is no credit left on this account.	Bu hesapta kredi kalmadı.
+Your AI limit is reached. Try again {}.	Yapay zekâ sınırınıza ulaştınız. {} yeniden deneyin.
+Your ChatGPT limit is reached. Check Settings > Usage in ChatGPT.	ChatGPT sınırınıza ulaştınız. ChatGPT’de Ayarlar > Kullanım’a bakın.
+Too many requests. Try again later.	Çok fazla istek. Sonra deneyin.
+The AI is busy. Try again in a minute.	Yapay zekâ meşgul. Bir dakika sonra deneyin.
+The text is too long for this AI.	Metin bu yapay zekâ için çok uzun.
+The AI could not answer. Try again later.	Yapay zekâ yanıt veremedi. Sonra deneyin.
+The AI declined to answer.	Yapay zekâ yanıtlamayı reddetti.
+The AI cannot be reached.	Yapay zekâya ulaşılamadı.
+The AI gave an answer that Barre does not understand.	Yapay zekâ Barre’nin anlamadığı bir yanıt verdi.
+Ollama is not running on this computer.	Ollama bu bilgisayarda çalışmıyor.
+There is no model yet. Get one in Ollama first.	Henüz model yok. Ollama’da bir tane indirin.
+Install Claude Code and sign in there first.	Önce Claude Code’u kurup oturum açın.
+Sign in to Claude Code first.	Önce Claude Code’da oturum açın.
+The mail server cannot be reached.	E-posta sunucusuna ulaşılamadı.
+The certificate of the mail server is not trusted.	E-posta sunucusunun sertifikasına güvenilmiyor.
+The mail server does not offer a secure connection.	E-posta sunucusu güvenli bağlantı sunmuyor.
+The mail server did not accept the user name or password.	E-posta sunucusu kullanıcı adını veya parolayı reddetti.
+The mail server is busy and accepts no more connections right now.	E-posta sunucusu meşgul ve şimdilik bağlantı kabul etmiyor.
+The sign-in has expired. Sign in again.	Oturum süresi doldu. Yeniden oturum açın.
+This version of Barre cannot sign in to this service.	Barre’nin bu sürümü bu hizmette oturum açamıyor.
+The mail server sent something that Barre does not understand.	E-posta sunucusu Barre’nin anlamadığı bir şey gönderdi.
+This message is too large.	O ileti çok büyük.
+The mail server did not answer in time.	E-posta sunucusu zamanında yanıt vermedi.
+The mail server refused: {}	E-posta sunucusu reddetti: {}
+The mailbox is full: {}	Posta kutusu dolu: {}
+A folder name cannot contain "{}".	Klasör adı “{}” içeremez.
+The sign-in was cancelled in the browser.	Oturum açma tarayıcıda iptal edildi.
+Barre needs access to your mail. Sign in again and leave the box for mail ticked.	Barre’nin e-postalarınıza erişmesi gerekiyor. Yeniden oturum açın ve e-posta kutusunu işaretli bırakın.
+Nobody finished the sign-in in the browser within 5 minutes.	Kimse 5 dakika içinde tarayıcıda oturum açmayı bitirmedi.
+The sign-in service cannot be reached.	Oturum açma hizmetine ulaşılamadı.
+The sign-in service did not accept the request.	Oturum açma hizmeti isteği reddetti.
+This build of Barre has no sign-in for this service.	Barre’nin bu sürümünde bu hizmet için oturum açma yok.
+This computer does not let Barre wait for the browser.	Bu bilgisayar Barre’nin tarayıcıyı beklemesine izin vermiyor.
+The mail server cannot take this mail now: {}	E-posta sunucusu bu e-postayı şimdi alamıyor: {}
+The mail server refused this mail: {}	E-posta sunucusu bu e-postayı reddetti: {}
+The mail server refused the address {}: {}	E-posta sunucusu {} adresini reddetti: {}
+This mail has {}, but the mail server takes only {}.	Bu e-posta {}, ama sunucu yalnızca {} kabul ediyor.
+The connection was lost at the last moment. The mail may have been sent.	Bağlantı son anda koptu. E-posta gitmiş olabilir.
+Barre stopped before this mail was sent.	Barre bu e-posta gitmeden durdu.
+The server cannot be reached.	Sunucuya ulaşılamadı.
+The server refused the request.	Sunucu isteği reddetti.
+The connection broke off.	Bağlantı kesildi.
+The answer is too large.	Yanıt çok büyük.
+The address is not allowed, because it is not encrypted or not on the internet.	Adres şifreli olmadığı veya internette bulunmadığı için izin verilmiyor.
+This message could not be written.	O ileti yazılamadı.
+This picture is too large to show.	O resim gösterilemeyecek kadar büyük.
+Barre cannot show this kind of picture.	Barre bu tür bir resmi gösteremiyor.
+This picture is damaged.	O resim hasarlı.
+This message is too large to show.	O ileti gösterilemeyecek kadar büyük.
+This message is damaged.	O ileti hasarlı.
+This file is not in the message.	O dosya iletide yok.
+The rest of this message is too long to show.	İletinin kalanı gösterilemeyecek kadar uzun.
+This message is too long to draw.	O iletiyi çizmek çok uzun sürüyor.
+This message has nothing to draw.	O iletide çizilecek bir şey yok.
+The parts of this message lie on top of each other.	Bu iletinin parçaları üst üste biniyor.
+This document has a password.	Bu belge parola korumalı.
+This document is damaged.	Bu belge hasarlı.
+Barre cannot show this kind of file.	Barre bu tür bir dosyayı gösteremiyor.
+Sound could not be played.	Ses okunamadı.
+Windows could not open the print dialog.	Windows yazdırma penceresini açamadı.
+The printer did not take the message.	Yazıcı iletiyi kabul etmedi.
+Windows refused to start it: {}	Windows başlatmayı reddetti: {}
+thanks	teşekkürler
