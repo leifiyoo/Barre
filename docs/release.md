@@ -59,10 +59,14 @@ that GitHub writes are what "What's new" shows: edit them there.
 
 ## The icon
 
-`python3 packaging/icon/draw.py` draws the icons of Windows and Linux, the mark in the
-app and the layers of `packaging/icon/barre.icon`. After that, run
-`packaging/icon/mac.sh` on macOS 26 with Xcode 26. It compiles the layers into
-`packaging/unix/Assets.car` and `barre.icns`. Commit all of it.
+The icon is made in Icon Composer: open `packaging/icon/barre.icon`. After a change, export
+it as "iOS, macOS", Default, 1024pt, turn the colors into sRGB and save it as
+`packaging/icon/barre.png`.
+
+`python3 packaging/icon/draw.py` then makes the icons of Windows and Linux. Up to 48 px it
+draws them itself, with `GROUND` and `MARK` as the colors. `packaging/icon/mac.sh` compiles
+the icon into `packaging/unix/Assets.car` and `barre.icns` and needs a Mac with Xcode 27.
+Commit all of it.
 
 ## Who can update what
 

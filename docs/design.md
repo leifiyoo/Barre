@@ -361,7 +361,7 @@ does not wait.
 Closing the window hides it, and the first time Windows says so, without a sound.
 An icon by the clock stays: a click opens Barre, a
 right click offers "Open Barre" and "Quit". New mail is told as before. While an
-inbox has unread mail, this icon and the button in the taskbar carry a blue dot.
+inbox has unread mail, this icon and the button in the taskbar carry a red dot.
 A locked Barre shows none. With the
 app lock on, closing also locks, and a locked Barre gets no mail. "Start with
 Windows" starts it without a window.
@@ -472,8 +472,8 @@ outline too.
 The icons of Pond, 18 by 18 with a line of 1.25. Those that it does not have are
 drawn on its grid: reply, reply all, forward, send, offline, spinner, expand. The mark is
 our own: a sheet that leans to the right, with the notch of an open letter. One closed
-shape in one color. On the icon of the app it is white on evening blue with grain and takes
-half of the width. `packaging/icon/draw.py` draws it for every place.
+shape in one color. On the icon of the app it is white glass on blue, `#0088ff`, and fills
+the four middle rows of Apple's grid. How the icon is made: `docs/release.md`.
 The place that is chosen in the sidebar or the settings shows its icon
 filled.
 

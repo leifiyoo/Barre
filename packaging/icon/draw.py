@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Draws every icon of Barre from one outline. Run it after a change here and commit
-what it writes. Needs Python with numpy and Pillow.
+"""Draws the icons of Windows and Linux and the mark in the app. Run it after a change and
+commit what it writes. Needs Python with numpy and Pillow.
 
-The icon of macOS 26 comes from packaging/icon/barre.icon, see docs/release.md."""
+The icon itself is made in Icon Composer: barre.icon, and barre.png as its export. Large
+sizes are that picture. Small ones are drawn here, so that they stay sharp."""
 
 import io
 import math
@@ -10,27 +11,29 @@ import struct
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageColor, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "crates/app/assets"
 UNIX = ROOT / "packaging/unix"
-LAYERS = ROOT / "packaging/icon/barre.icon/Assets"
+MADE = ROOT / "packaging/icon/barre.png"
 
-# Evening blue, from dark to light.
-GROUND = ("#10151d", "#1c2836", "#2f4358")
-DOT = "#0074d4"
+GROUND = "#0088ff"
+# The mark lets the ground through towards its foot.
+MARK = ("#ffffff", "#a4d3ff")
+DOT = "#e5484d"
 FINE = 8  # Edges are drawn this much larger and scaled down.
 
-# Up to 48 px every edge sits on a whole pixel, and the mark takes more of the tile.
+# Up to 48 px the top and the foot of the mark sit on whole pixels: half of the tile high and
+# in its middle, as on the grid of Icon Composer.
 # Size: left, top, width, height, lean, notch, corner, all in pixels.
 SMALL = {
     16: (2, 4, 12, 8, 2, 3, 0.7),
     20: (3, 5, 14, 10, 2.5, 4, 0.8),
     24: (4, 6, 16, 12, 3, 5, 0.9),
-    32: (6, 9, 20, 14, 4, 6, 1.1),
-    40: (8, 11, 24, 17, 4.75, 7, 1.3),
-    48: (10, 14, 28, 20, 5.5, 8.5, 1.5),
+    32: (5, 8, 22, 16, 4.5, 7, 1.2),
+    40: (6.5, 10, 27, 20, 5.5, 8, 1.5),
+    48: (8, 12, 32, 24, 6.5, 10, 1.8),
 }
 
 
@@ -113,36 +116,25 @@ def mask(size, draw):
     return image.resize((size, size), Image.BOX)
 
 
-def ground(size=1024):
-    """A quiet gradient that bends a little, with grain."""
-    chance = np.random.default_rng(12)
-
-    def soft(cells):
-        noise = Image.fromarray(chance.standard_normal((cells, cells)).astype(np.float32))
-        return np.asarray(noise.resize((size, size), Image.BICUBIC))
-
-    y, x = np.mgrid[0:size, 0:size] / size
-    along = y * 0.86 - x * 0.5 + 0.1 * soft(4) + 0.03 * soft(9)
-    along = (along - along.min()) / np.ptp(along)
-    stops = np.array([[int(stop[i:i + 2], 16) for i in (1, 3, 5)] for stop in GROUND])
-    colors = np.stack([np.interp(along, (0, 0.5, 1), stops[:, i]) for i in range(3)], 2)
-    colors += chance.standard_normal((size, size, 1)) * 5
-    return Image.fromarray(colors.clip(0, 255).astype(np.uint8))
-
-
-def tile(size, back, unread=False):
+def tile(size, unread=False):
     """The icon with its own round corners, for Windows and Linux."""
-    if size in SMALL:
-        arcs = mark(*SMALL[size])
-    else:
-        arcs, _ = centered(size, size * 0.47)
-    image = back.resize((size, size), Image.LANCZOS)
-    points = polygon(arcs)
+    if size not in SMALL and not unread:
+        return Image.open(MADE).resize((size, size), Image.LANCZOS)
     if unread:
-        # Out of the way of the dot, by whole pixels.
-        points = [(x - round(size / 16), y + round(size / 10)) for x, y in points]
+        # Smaller and out of the way of the dot, by whole pixels.
+        height = round(size * 0.42)
+        left, top = round(size * 0.08), size - height - round(size * 0.17)
+        arcs = mark(left, top, height * 1.38, height, height * 0.275, height * 0.41, height * 0.08)
+    else:
+        arcs = mark(*SMALL[size])
+    points = polygon(arcs)
+    top, foot = min(y for _, y in points), max(y for _, y in points)
+    image = Image.new("RGB", (size, size), GROUND)
+    ends = [np.array(ImageColor.getrgb(color), float) for color in MARK]
+    along = ((np.arange(size) + 0.5 - top) / (foot - top)).clip(0, 1)[:, None, None]
+    rows = np.broadcast_to(ends[0] + (ends[1] - ends[0]) * along, (size, size, 3))
     # Pillow counts from the middle of a pixel, hence the half.
-    image.paste("#fff", mask=mask(
+    image.paste(Image.fromarray(rows.round().astype(np.uint8)), mask=mask(
         size, lambda draw, k: draw.polygon([(x * k - 0.5, y * k - 0.5) for x, y in points], 255)))
     shape = mask(size, lambda draw, k: draw.rounded_rectangle((0, 0, size * k - 1, size * k - 1), size * k * 0.225, 255))
     if unread:
@@ -157,6 +149,13 @@ def tile(size, back, unread=False):
         image.paste(DOT, mask=round_at(0))
         shape = ImageChops.lighter(shape, round_at(0))
     image.putalpha(shape)
+    return image
+
+
+def dot(size):
+    """Lies on the button in the taskbar while there is unread mail."""
+    image = Image.new("RGB", (size, size), DOT)
+    image.putalpha(mask(size, lambda draw, k: draw.ellipse((0, 0, size * k - 1, size * k - 1), 255)))
     return image
 
 
@@ -189,16 +188,13 @@ def svg(size, width):
 
 
 def main():
-    back = ground()
     sizes = (*SMALL, 64, 256)
-    (APP / "barre.ico").write_bytes(ico([tile(size, back) for size in sizes]))
-    (APP / "barre-unread.ico").write_bytes(ico([tile(size, back, unread=True) for size in sizes]))
+    (APP / "barre.ico").write_bytes(ico([tile(size) for size in sizes]))
+    (APP / "barre-unread.ico").write_bytes(ico([tile(size, unread=True) for size in sizes]))
+    (APP / "unread-dot.ico").write_bytes(ico([dot(size) for size in sizes]))
     (APP / "icons/mark.svg").write_text(svg(64, 52).replace("#fff", "#000"))
     for size in (48, 256, 512):
-        (UNIX / f"barre-{size}.png").write_bytes(png(tile(size, back)))
-    LAYERS.mkdir(parents=True, exist_ok=True)
-    (LAYERS / "mark.svg").write_text(svg(1024, 1024 * 0.5))
-    (LAYERS / "ground.png").write_bytes(png(back))
+        (UNIX / f"barre-{size}.png").write_bytes(png(tile(size)))
 
 
 if __name__ == "__main__":
