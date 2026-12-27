@@ -212,6 +212,7 @@ impl Shell {
         self.put_away_composer(cx);
         self.sending.clear();
         self.answer_later = None;
+        self.finding_draft = None;
         self.hide_undo(cx);
         self.hide_error(cx);
         self.folders_open = false;
@@ -231,6 +232,7 @@ impl Shell {
         self.writing = None;
         self.sending.clear();
         self.answer_later = None;
+        self.finding_draft = None;
         self.hide_undo(cx);
         self.list.update(cx, |list, cx| list.end_search(window, cx));
         self.restyle(window, cx);

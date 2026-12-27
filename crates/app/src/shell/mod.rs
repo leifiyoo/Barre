@@ -1,6 +1,7 @@
 //! The main window: the sidebar, the list, and the mail on its sheet.
 
 mod actions;
+mod answer;
 #[cfg(test)]
 mod ask_tests;
 mod asks;
@@ -87,6 +88,8 @@ pub struct Shell {
     list_drag: Option<u16>,
     /// An answer to a message whose content is still on its way.
     answer_later: Option<(MessageId, Kind)>,
+    /// An answer that waits to hear whether a draft of it exists.
+    finding_draft: Option<(MessageId, Kind)>,
     /// The mail that undo brings back.
     undo_start: Option<(Ticket, Box<Start>)>,
     /// Mails that the engine has not answered yet.
@@ -161,6 +164,7 @@ impl Shell {
             opened: args.opened,
             list_drag: None,
             answer_later: None,
+            finding_draft: None,
             undo_start: None,
             left: None,
             sending: Vec::new(),

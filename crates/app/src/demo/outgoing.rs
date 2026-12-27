@@ -47,6 +47,7 @@ impl World {
         new.message.headers.to = draft.to;
         new.message.headers.cc = draft.cc;
         new.message.headers.bcc = draft.bcc;
+        new.message.headers.in_reply_to = draft.in_reply_to;
         for (id, part) in parts {
             let file = self
                 .find(id)

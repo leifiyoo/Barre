@@ -214,6 +214,7 @@ impl World {
                 self.refresh();
             }
             Command::Send(ticket, mail) => self.send(mail, Some(ticket)),
+            Command::FindDraft(to) => self.find_draft(to),
             Command::SaveDraft(mail) => self.send(mail, None),
             Command::DiscardDraft { writing, replaces } => self.discard(writing, replaces),
             Command::Unschedule(id) => self.unschedule(id),

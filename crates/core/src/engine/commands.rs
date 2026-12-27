@@ -17,6 +17,7 @@ impl<C: Connect> Core<C> {
                 self.open_message(id);
                 self.show_conversation().await;
             }
+            Command::FindDraft(to) => self.find_draft(to).await,
             Command::Find(words) => self.find(words).await,
             Command::SearchServer(words) => self.search_server(words),
             Command::Refresh => self.look_for_mail(),

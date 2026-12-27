@@ -17,6 +17,9 @@ use crate::sandbox::Files;
 pub enum Command {
     Show(View),
     Open(MessageId),
+    /// The user wants to answer this mail: is there a draft that does already?
+    /// Answered by `Event::DraftFound`.
+    FindDraft(MessageId),
     /// Shows a mail from a file. Answered by `Event::Opened` with a number for
     /// which `MessageId::is_file` is true.
     OpenMail(PathBuf),

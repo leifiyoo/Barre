@@ -131,6 +131,9 @@ impl Shell {
                 self.draft_answered(*ticket, Some(reason), cx);
             }
             Event::Answer(Asked::Text(ticket), answer) => self.helped(*ticket, answer, cx),
+            Event::DraftFound(to, found) => {
+                self.draft_found(*to, found.as_deref(), window, cx);
+            }
             Event::OpenFile(path) if self.lock.is_none() => cx.open_with_system(path),
             Event::OpenBrowser(page) => {
                 // It may come after the user gave up.

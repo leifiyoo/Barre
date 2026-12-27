@@ -146,6 +146,31 @@ impl World {
             .map(|(_, mail)| mail)
     }
 
+    pub(super) fn find_draft(&mut self, to: MessageId) {
+        let name = self
+            .find(to)
+            .and_then(|mail| mail.message.headers.message_id.clone());
+        let drafts = |place| folder(owner(place), Role::Drafts) == place;
+        let found = name.and_then(|name| {
+            let mut all = self.mails.iter().rev();
+            all.find(|(_, mail)| {
+                drafts(mail.folder) && mail.message.headers.in_reply_to.as_ref() == Some(&name)
+            })
+        });
+        let found = found.map(|(id, mail)| {
+            let opened = Opened {
+                account: owner(mail.folder),
+                designed: false,
+                message: mail.message.clone(),
+                draft: true,
+                known_sender: false,
+                images_allowed: false,
+            };
+            Box::new((*id, opened))
+        });
+        self.emit(Event::DraftFound(to, found));
+    }
+
     pub(super) fn open(&mut self, id: MessageId) {
         let Some(mail) = self.find(id) else { return };
         let trusted = self

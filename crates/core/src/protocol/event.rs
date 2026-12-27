@@ -37,6 +37,8 @@ pub enum Event {
     /// The open message and the others of its conversation, oldest first.
     /// Reported again when something changes.
     Conversation(MessageId, Vec<Row>),
+    /// The draft that answers the message, with its own number, if there is one.
+    DraftFound(MessageId, Option<Box<(MessageId, Opened)>>),
     /// A picture of a message, by its address in the mail.
     Image(MessageId, String, Arc<Bitmap>),
     /// What `Command::Thumbnail` asked for. `None` if the file is no picture

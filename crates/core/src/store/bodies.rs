@@ -169,6 +169,15 @@ impl Store {
         Ok(())
     }
 
+    /// What answers name it by.
+    pub fn message_id(&self, id: MessageId) -> Result<Option<String>, StoreError> {
+        let mut one = self
+            .db
+            .prepare_cached("SELECT message_id FROM message WHERE id = ?1")?;
+        let name = one.query_row([id.0], |row| row.get(0)).optional()?;
+        Ok(name.flatten())
+    }
+
     pub fn facts(&self, id: MessageId) -> Result<Option<MessageFacts>, StoreError> {
         let mut one = self.db.prepare_cached(
             "SELECT account, from_name, from_address,

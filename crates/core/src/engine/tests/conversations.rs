@@ -117,3 +117,33 @@ fn a_view_with_few_long_conversations_is_complete() {
     });
     assert_eq!(last, 300);
 }
+
+#[test]
+fn a_reply_finds_the_draft_that_answers_the_mail() {
+    let setup = Setup::new(1);
+    let run = setup.start();
+    let asked = run.rows(1).remove(0).id;
+    run.engine.send(Command::Open(asked));
+    let name = run.opened(asked).message.headers.message_id;
+    assert!(name.is_some());
+    let find = || {
+        run.engine.send(Command::FindDraft(asked));
+        run.wait("the answer", |event| match event {
+            Event::DraftFound(to, found) if to == asked => Some(found),
+            _ => None,
+        })
+    };
+    assert!(find().is_none());
+    let mut draft = super::outbox::mail("Re: mail 1");
+    draft.writing = Some(crate::protocol::Ticket(1));
+    draft.draft.in_reply_to = name.clone();
+    run.engine.send(Command::SaveDraft(draft));
+    run.wait("saved", |event| {
+        matches!(event, Event::Notice(Notice::Saved(_))).then_some(())
+    });
+    let (_, found) = *find().unwrap();
+    assert!(found.draft);
+    assert_eq!(found.message.headers.in_reply_to, name);
+    // Blind copies stay with it.
+    assert_eq!(found.message.headers.bcc.len(), 1);
+}

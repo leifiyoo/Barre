@@ -210,7 +210,8 @@ shows at the top of the inbox with "No answer".
 "Send" becomes a spinner, then a check, in place. Undo for 10 seconds.
 "From" shows in the card, and on the sheet only with more than one address. While an
 answer is written, its draft is not listed with the conversation. A listed draft says
-"Draft" in place of the name. An attached picture
+"Draft" in place of the name. "Reply" and "Reply all" go on with the draft that answers the mail
+already, so there is no second one. An attached picture
 shows small beside its name.
 
 Barre asks before a mail goes out without a subject, or with no file although the

@@ -117,6 +117,7 @@ impl Shell {
             || !self.sending.is_empty()
             || self.undo_start.is_some()
             || self.answer_later.is_some()
+            || self.finding_draft.is_some()
     }
 
     pub fn composer(&self) -> Option<&Entity<crate::composer::Composer>> {

@@ -1,15 +1,9 @@
-use std::rc::Rc;
-
-use barre_core::protocol::{Account, Command, Ticket};
+use barre_core::protocol::{Command, Ticket};
 use gpui::{AppContext, Context, Entity, Subscription, Window};
-use gpui_base::TextSelection;
-use jiff::tz::TimeZone;
 
 use super::Shell;
-use crate::composer::{Composer, ComposerEvent, Kind, Me, Start, start};
+use crate::composer::{Composer, ComposerEvent, Kind, Start};
 use crate::keys;
-use crate::list::long_date;
-use crate::model::Design;
 use crate::theme::ActiveLook;
 
 /// The composer while it is open.
@@ -19,7 +13,7 @@ pub struct Writing {
     /// the writing.
     over: Option<barre_core::protocol::MessageId>,
     /// An answer is written below its message, until the user wants more room.
-    below: bool,
+    pub(super) below: bool,
     _events: Subscription,
 }
 
@@ -228,76 +222,6 @@ impl Shell {
             }
         }
         new
-    }
-
-    /// Runs an answer that had to wait for its message.
-    pub(super) fn answer_waiting(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let model = self.model.read(cx);
-        let (open, arrived) = (model.open, model.opened.is_some());
-        if let Some((id, kind)) = self
-            .answer_later
-            .take_if(|(id, _)| arrived || open != Some(*id))
-            && open == Some(id)
-        {
-            self.answer(kind, window, cx);
-        }
-    }
-
-    /// Starts a mail from the open message. A draft is always continued.
-    pub(super) fn answer(&mut self, kind: Kind, window: &mut Window, cx: &mut Context<Self>) {
-        // As in other mail apps, an answer to marked text quotes only that.
-        let marked = TextSelection::selected_text(window, cx).trim().to_owned();
-        let model = self.model.read(cx);
-        let Some(id) = model.open else { return };
-        let Some(mut opened) = model.opened.clone() else {
-            self.answer_later = Some((id, kind));
-            return;
-        };
-        let kind = if opened.draft { Kind::Edit } else { kind };
-        let date = opened.message.headers.date.unwrap_or_default();
-        let date = long_date(date, &TimeZone::system());
-        let me = Me {
-            account: model.addresses_of(opened.account),
-            all: model.own_addresses(),
-        };
-        let marked = Some(marked)
-            .filter(|marked| !marked.is_empty() && matches!(kind, Kind::Reply | Kind::ReplyAll));
-        // The user saw what they marked, even on a designed mail.
-        let seen = marked.is_some();
-        if let Some(marked) = marked {
-            Rc::make_mut(&mut opened).message.text = marked;
-        }
-        let mut mail = start(kind, id, &opened, &me, &date);
-        let original = match kind {
-            Kind::Edit | Kind::Again => String::new(),
-            // Its text can hold more than its picture shows. Nobody may send that
-            // without seeing it.
-            _ if !seen && !matches!(model.design, Design::None) => String::new(),
-            _ => mail.draft.text.clone(),
-        };
-        let signature = model
-            .account_of(&mail.draft.from.email)
-            .map(Account::signature_text)
-            // A copy has the signature of back then in its text.
-            .filter(|signature| !signature.is_empty() && !matches!(kind, Kind::Edit | Kind::Again));
-        if let Some(signature) = signature {
-            mail.draft.text = format!("\n\n{signature}{}", mail.draft.text);
-        }
-        let kept = match mail.parts.is_empty() {
-            true => Vec::new(),
-            false => opened.message.attachments.clone(),
-        };
-        let start = Start {
-            mail,
-            kept,
-            original,
-            unsaved: false,
-            refused: false,
-        };
-        self.write(start, window, cx);
-        if let Some(writing) = &mut self.writing {
-            writing.below = matches!(kind, Kind::Reply | Kind::ReplyAll);
-        }
     }
 
     /// Whether the message stays in sight above the answer. In a low window both

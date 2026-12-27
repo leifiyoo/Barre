@@ -213,3 +213,42 @@ fn a_discarded_draft_is_gone(cx: &mut TestAppContext) {
     assert!(composer(&shell, cx).is_none());
     assert!(!drafts(&shell, cx).contains(&"Later".to_owned()));
 }
+
+#[gpui::test]
+fn reply_goes_on_with_the_draft_that_answers_the_mail(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let model = shell.read_with(cx, |shell, _| shell.model().clone());
+    let mail = model.update(cx, |model, cx| {
+        let id = model.rows[2].opens;
+        model.open(id);
+        cx.notify();
+        id
+    });
+    cx.run_until_parked();
+    cx.simulate_keystrokes("r");
+    cx.run_until_parked();
+    cx.simulate_input("Half an answer");
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    cx.simulate_keystrokes("r");
+    cx.run_until_parked();
+    let again = composer(&shell, cx).expect("the draft is being written");
+    again.read_with(cx, |composer, cx| {
+        let text = composer.text.read(cx).value();
+        assert!(text.contains("Half an answer"), "{text}");
+        assert!(composer.start.mail.replaces.is_some());
+        assert!(!text.contains("wrote:"), "the quote stays folded: {text}");
+        assert!(composer.start.original.contains("wrote:"));
+    });
+    // The mail that is answered stays open.
+    assert_eq!(model.read_with(cx, |model, _| model.open), Some(mail));
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert_eq!(
+        drafts(&shell, cx)
+            .iter()
+            .filter(|s| s.starts_with("Re:"))
+            .count(),
+        1
+    );
+}

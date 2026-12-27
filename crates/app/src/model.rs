@@ -217,7 +217,7 @@ impl Model {
         }
         match event {
             // The setup screen opens it.
-            Event::OpenBrowser(_) | Event::OpenFile(_) => {}
+            Event::OpenBrowser(_) | Event::OpenFile(_) | Event::DraftFound(..) => {}
             // The window shows a page for it.
             Event::CannotOpen(_) => {}
             Event::Accounts(accounts) => {
