@@ -98,6 +98,11 @@ fn entry(program: &str, argument: &str) -> String {
          <key>ProgramArguments</key><array><string>{program}</string><string>{argument}</string></array>\
          <key>RunAtLoad</key><true/>\
          <key>AssociatedBundleIdentifiers</key><string>app.barre.Barre</string>\
+         <key>EnvironmentVariables</key><dict>\
+         <key>MallocNanoZone</key><string>0</string>\
+         <key>MallocLargeCache</key><string>0</string>\
+         <key>MallocSpaceEfficient</key><string>1</string>\
+         </dict>\
          </dict></plist>\n"
     )
 }

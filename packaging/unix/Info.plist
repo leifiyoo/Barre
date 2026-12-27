@@ -13,6 +13,14 @@
   <key>NSHighResolutionCapable</key><true/>
   <key>NSLocalNetworkUsageDescription</key>
   <string>Barre connects to a mail server in your network if you set one up.</string>
+  <!-- The allocator of macOS keeps what was freed. With these Barre takes about
+       20 MB less. The launch agent in unix/autostart.rs sets them too. -->
+  <key>LSEnvironment</key>
+  <dict>
+    <key>MallocNanoZone</key><string>0</string>
+    <key>MallocLargeCache</key><string>0</string>
+    <key>MallocSpaceEfficient</key><string>1</string>
+  </dict>
   <key>CFBundleURLTypes</key>
   <array>
     <dict>
