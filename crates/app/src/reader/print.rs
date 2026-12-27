@@ -1,14 +1,16 @@
-//! Prints the open message, or saves it as a PDF with the printer of Windows that
-//! does that.
+//! Prints the open message on Windows, or saves it as a PDF whose text is text.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
-use barre_core::mime::{Address, Bitmap, ROOM, sheets};
-use barre_core::protocol::{Command, Opened, Printing};
+use barre_core::mime::{Address, Bitmap, ROOM, Slice, safe_file_name, sheets};
+use barre_core::protocol::{Command, Opened, Paper, Printed, Printing, Saving};
+#[cfg(windows)]
 use barre_platform::print::{Part, Picture, print};
 use gpui::{AppContext, Context, Window};
 use gpui_component::WindowExt;
 use jiff::tz::TimeZone;
+#[cfg(windows)]
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 use super::ReaderPane;
@@ -55,7 +57,17 @@ fn head(opened: &Opened) -> Vec<(String, String)> {
     lines.map(|(label, value)| (label.into(), value)).collect()
 }
 
+/// The sheets that are wanted, cut like the preview cuts them, and how wide one is.
+fn chosen(pictures: &[Bitmap], left_out: &[usize]) -> (u32, Vec<Vec<Slice>>) {
+    let width = pictures.first().map_or(1, |one| one.width.max(1));
+    let height = (u64::from(width) * u64::from(ROOM.1) / u64::from(ROOM.0)) as u32;
+    let all = sheets(pictures, width, height).into_iter().enumerate();
+    let wanted = all.filter(|(page, _)| !left_out.contains(page));
+    (width, wanted.map(|(_, sheet)| sheet).collect())
+}
+
 /// Blocks until the dialog is closed. The error is a sentence.
+#[cfg(windows)]
 fn put_on_paper(
     window: isize,
     name: &str,
@@ -71,7 +83,7 @@ fn put_on_paper(
         .collect();
     let lay_out = |width, height| {
         let sheets = sheets(pictures, width, height).into_iter();
-        let part = |slice: barre_core::mime::Slice| Part {
+        let part = |slice: Slice| Part {
             picture: slice.picture,
             from: slice.from,
             rows: slice.rows,
@@ -112,8 +124,8 @@ impl ReaderPane {
         self.printing = Some(cx.spawn_in(window, async move |this, cx| {
             // Closed without an answer if another message was opened.
             let drawn = match answer.recv().await.ok() {
-                Some(Ok(pictures)) => {
-                    let sheets = cx.background_spawn(async move { draw(pictures) });
+                Some(Ok(Printed { pictures, paper })) => {
+                    let sheets = cx.background_spawn(async move { draw(pictures, paper) });
                     Ok(sheets.await)
                 }
                 Some(Err(sentence)) => Err(sentence),
@@ -141,7 +153,66 @@ impl ReaderPane {
         }));
     }
 
-    /// The print dialog of Windows, or a PDF elsewhere, of what the preview showed.
+    /// Asks where to, has the PDF written and opens it.
+    pub(super) fn save_pdf(
+        &mut self,
+        name: &str,
+        paper: Arc<Paper>,
+        pictures: &[Bitmap],
+        left_out: &[usize],
+        cx: &mut Context<Self>,
+    ) {
+        if self.printing.is_some() {
+            return;
+        }
+        let (width, sheets) = chosen(pictures, left_out);
+        let folder = std::env::home_dir().map_or_else(PathBuf::new, |home| home.join("Downloads"));
+        let choice = cx.prompt_for_new_path(&folder, Some(&pdf_name(name)));
+        self.printing = Some(cx.spawn(async move |this, cx| {
+            let to = match choice.await {
+                Ok(Ok(Some(to))) => to,
+                _ => {
+                    // Fails only when the window is gone.
+                    let _ = this.update(cx, |this, _| this.printing = None);
+                    return;
+                }
+            };
+            let (done, made) = async_channel::bounded(1);
+            let sent = this.update(cx, |this, cx| {
+                this.model.read(cx).send(Command::SavePdf(Saving {
+                    paper,
+                    width,
+                    sheets,
+                    done,
+                }));
+            });
+            if sent.is_err() {
+                return;
+            }
+            // Closed without an answer if Barre was locked.
+            let written = match made.recv().await.ok() {
+                Some(Ok(file)) => {
+                    let path = to.clone();
+                    let write = cx.background_spawn(async move { std::fs::write(path, file) });
+                    write
+                        .await
+                        .map_err(|_| "The PDF could not be saved there.".to_owned())
+                }
+                Some(Err(sentence)) => Err(sentence),
+                None => return,
+            };
+            let _ = this.update(cx, |this, cx| {
+                this.printing = None;
+                match written {
+                    Ok(()) => cx.open_with_system(&to),
+                    Err(sentence) => this.print_failed(sentence, cx),
+                }
+            });
+        }));
+    }
+
+    /// The print dialog of Windows, of what the preview showed.
+    #[cfg(windows)]
     pub(super) fn send_to_printer(
         &mut self,
         name: String,
@@ -154,13 +225,11 @@ impl ReaderPane {
             return;
         }
         let handle = HasWindowHandle::window_handle(window).map(|handle| handle.as_raw());
-        let owner = match handle {
-            Ok(RawWindowHandle::Win32(handle)) => handle.hwnd.get(),
-            // Only the dialog of Windows belongs to a window. A test must not
-            // save a file, and no test window has a handle.
-            _ if !cfg!(windows) && !cfg!(test) => 0,
-            _ => return,
+        // No test window has a handle.
+        let Ok(RawWindowHandle::Win32(handle)) = handle else {
+            return;
         };
+        let owner = handle.hwnd.get();
         let (done, printed) = async_channel::bounded(1);
         // The dialog runs a loop of its own, which needs its own thread.
         let thread = std::thread::Builder::new().name("print".into());
@@ -192,9 +261,28 @@ impl ReaderPane {
     }
 }
 
+/// Longer names fail on some disks.
+const LONGEST_NAME: usize = 60;
+
+/// The subject makes the name, and it stays inside the chosen folder.
+fn pdf_name(subject: &str) -> String {
+    let short: String = subject.chars().take(LONGEST_NAME).collect();
+    let short = short.replace(['/', '\\', ':'], " ");
+    match short.trim().trim_start_matches('.') {
+        "" => "Message.pdf".into(),
+        short => safe_file_name(&format!("{short}.pdf")),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_subject_cannot_name_a_path() {
+        assert_eq!(pdf_name("../../.bashrc"), " .. .bashrc.pdf".trim_start());
+        assert_eq!(pdf_name("  "), "Message.pdf");
+    }
 
     #[test]
     fn a_name_on_paper_comes_with_its_address() {

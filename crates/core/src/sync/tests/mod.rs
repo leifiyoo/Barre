@@ -69,6 +69,18 @@ impl Reader for Plain {
     fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError> {
         Ok(barre_page::document(file, number, look)?)
     }
+
+    fn pdf(
+        &self,
+        parts: Vec<(String, Files)>,
+        look: Look,
+        width: u32,
+        sheets: Vec<Vec<barre_mime::Slice>>,
+    ) -> Result<Vec<u8>, WorkerError> {
+        let parts = parts.into_iter();
+        let parts = parts.map(|(html, pictures)| barre_page::Part { html, pictures });
+        Ok(barre_page::pdf(parts.collect(), look, width, &sheets)?)
+    }
 }
 
 struct Setup {

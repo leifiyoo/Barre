@@ -5,6 +5,7 @@
 use std::sync::Arc;
 
 use barre_core::mime::{Bitmap, ROOM, Slice, sheets};
+use barre_core::protocol::Paper;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
@@ -42,6 +43,7 @@ pub struct Drawn {
     sheets: Vec<Vec<Strip>>,
     count: usize,
     pictures: Arc<Vec<Bitmap>>,
+    paper: Arc<Paper>,
 }
 
 fn strip(pictures: &[Bitmap], slice: Slice) -> Option<Arc<RenderImage>> {
@@ -64,7 +66,7 @@ fn strip(pictures: &[Bitmap], slice: Slice) -> Option<Arc<RenderImage>> {
     Some(Arc::new(RenderImage::new(vec![Frame::new(cut)])))
 }
 
-pub fn draw(pictures: Vec<Bitmap>) -> Drawn {
+pub fn draw(pictures: Vec<Bitmap>, paper: Arc<Paper>) -> Drawn {
     let width = pictures.first().map_or(1, |one| one.width.max(1));
     let height = (u64::from(width) * u64::from(ROOM.1) / u64::from(ROOM.0)) as u32;
     let all = sheets(&pictures, width, height);
@@ -88,6 +90,7 @@ pub fn draw(pictures: Vec<Bitmap>) -> Drawn {
         sheets: shown,
         count,
         pictures: Arc::new(pictures),
+        paper,
     }
 }
 
@@ -204,25 +207,35 @@ impl Render for Preview {
         if all > SHOWN {
             count.push_str(&format!(", the first {SHOWN} are shown"));
         }
-        let print = primary_button(
-            "print-now",
-            if cfg!(windows) {
-                "Print…"
-            } else {
-                "Save PDF"
-            },
-        )
-        .debug_selector(|| "print-now".into())
-        .disabled(chosen == 0)
-        .on_click(cx.listener(|this, _, window, cx| {
-            let (pictures, name) = (this.drawn.pictures.clone(), this.name.clone());
-            let left_out = this.left_out.clone();
-            window.close_dialog(cx);
-            // Fails only when the window is gone.
-            let _ = this.reader.update(cx, |reader, cx| {
-                reader.send_to_printer(name, pictures, left_out, window, cx);
-            });
-        }));
+        let save = primary_button("save-pdf", "Save PDF")
+            .debug_selector(|| "save-pdf".into())
+            .disabled(chosen == 0)
+            .on_click(cx.listener(|this, _, window, cx| {
+                let (pictures, paper) = (this.drawn.pictures.clone(), this.drawn.paper.clone());
+                let (name, left_out) = (this.name.clone(), this.left_out.clone());
+                window.close_dialog(cx);
+                // Fails only when the window is gone.
+                let _ = this.reader.update(cx, |reader, cx| {
+                    reader.save_pdf(&name, paper, &pictures, &left_out, cx);
+                });
+            }));
+        // Only Windows has a print dialog that Barre can use. Elsewhere the PDF
+        // is printed from the program that shows it.
+        #[cfg(windows)]
+        let print = Some(
+            quiet_button("print-now", "Print…")
+                .disabled(chosen == 0)
+                .on_click(cx.listener(|this, _, window, cx| {
+                    let (pictures, name) = (this.drawn.pictures.clone(), this.name.clone());
+                    let left_out = this.left_out.clone();
+                    window.close_dialog(cx);
+                    let _ = this.reader.update(cx, |reader, cx| {
+                        reader.send_to_printer(name, pictures, left_out, window, cx);
+                    });
+                })),
+        );
+        #[cfg(not(windows))]
+        let print = None::<gpui::AnyElement>;
         let cancel =
             quiet_button("print-not", "Cancel").on_click(|_, window, cx| window.close_dialog(cx));
         v_flex()
@@ -250,7 +263,8 @@ impl Render for Preview {
                     .gap_2()
                     .child(div().flex_1().text_color(look.ink_secondary).child(count))
                     .child(cancel)
-                    .child(print),
+                    .children(print)
+                    .child(save),
             )
     }
 }
@@ -306,7 +320,7 @@ mod tests {
         };
         cx.update(|window, cx| {
             show(
-                draw(vec![tall]),
+                draw(vec![tall], Arc::new(Paper::blank())),
                 "Mail".into(),
                 reader.downgrade(),
                 window,
@@ -322,7 +336,7 @@ mod tests {
         assert!(number.bottom() < page.center().y);
         click("page-1", cx);
         click("page-1", cx);
-        click("print-now", cx);
+        click("save-pdf", cx);
     }
 
     #[test]
@@ -332,9 +346,9 @@ mod tests {
             height: 400,
             rgba: vec![255; 100 * 400 * 4],
         };
-        let drawn = draw(vec![tall]);
+        let drawn = draw(vec![tall], Arc::new(Paper::blank()));
         assert!(drawn.count >= 3);
         assert_eq!(drawn.sheets.len(), drawn.count);
-        assert_eq!(draw(Vec::new()).count, 0);
+        assert_eq!(draw(Vec::new(), Arc::new(Paper::blank())).count, 0);
     }
 }

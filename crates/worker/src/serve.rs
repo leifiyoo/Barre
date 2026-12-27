@@ -2,7 +2,7 @@ use std::io::{Read, Write};
 
 use barre_mime::{ParseError, attachment, decode_face, decode_image, parse, site_icons};
 
-use barre_page::{document, draw};
+use barre_page::{Part, document, draw, pdf};
 
 use crate::protocol::{read, write_up_to};
 use crate::{FrameError, LARGEST_FRAME, LARGEST_MESSAGE, Request, Response};
@@ -57,6 +57,24 @@ fn answer(request: Request) -> Response {
             let pictures = pictures.map(|(url, file)| (url, file.into_vec())).collect();
             match draw(&html, pictures, look) {
                 Ok(page) => Response::Page(Box::new(page)),
+                Err(error) => Response::PageFailed(error),
+            }
+        }
+        Request::Pdf {
+            parts,
+            look,
+            width,
+            sheets,
+        } => {
+            let parts = parts.into_iter().map(|(html, pictures)| Part {
+                html,
+                pictures: pictures
+                    .into_iter()
+                    .map(|(url, file)| (url, file.into_vec()))
+                    .collect(),
+            });
+            match pdf(parts.collect(), look, width, &sheets) {
+                Ok(bytes) => Response::File(bytes),
                 Err(error) => Response::PageFailed(error),
             }
         }

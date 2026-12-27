@@ -8,7 +8,7 @@ use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::thread;
 use std::time::Duration;
 
-use barre_mime::{Bitmap, FACE, ImageError, Message, Page, ParseError, ParseOptions, Sheet};
+use barre_mime::{Bitmap, FACE, ImageError, Message, Page, ParseError, ParseOptions, Sheet, Slice};
 use barre_platform::sandbox::{Pipes, Sandboxed};
 pub use barre_worker::Look;
 use barre_worker::{
@@ -120,6 +120,33 @@ impl Worker {
         }
     }
 
+    /// The PDF of `parts`, each an HTML page with its pictures.
+    pub fn pdf(
+        &self,
+        parts: Vec<(String, Files)>,
+        look: Look,
+        width: u32,
+        sheets: Vec<Vec<Slice>>,
+    ) -> Result<Vec<u8>, WorkerError> {
+        let parts = parts.into_iter().map(|(html, pictures)| {
+            let pictures = pictures.into_iter();
+            (
+                html,
+                pictures.map(|(url, file)| (url, file.into())).collect(),
+            )
+        });
+        let request = Request::Pdf {
+            parts: parts.collect(),
+            look,
+            width,
+            sheets,
+        };
+        match self.ask(request)? {
+            Response::File(bytes) if bytes.starts_with(b"%PDF-") => Ok(bytes),
+            other => Err(refusal(other)),
+        }
+    }
+
     /// Page `number` of a PDF or a text, counted from 0.
     pub fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError> {
         match self.ask(Request::Document { file, number, look })? {
@@ -161,6 +188,13 @@ pub trait Reader: Send + Sync {
     fn face(&self, bytes: Vec<u8>) -> Result<Bitmap, WorkerError>;
     fn draw(&self, html: String, pictures: Files, look: Look) -> Result<Page, WorkerError>;
     fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError>;
+    fn pdf(
+        &self,
+        parts: Vec<(String, Files)>,
+        look: Look,
+        width: u32,
+        sheets: Vec<Vec<Slice>>,
+    ) -> Result<Vec<u8>, WorkerError>;
 }
 
 impl Reader for Worker {
@@ -190,6 +224,16 @@ impl Reader for Worker {
 
     fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError> {
         self.document(file, number, look)
+    }
+
+    fn pdf(
+        &self,
+        parts: Vec<(String, Files)>,
+        look: Look,
+        width: u32,
+        sheets: Vec<Vec<Slice>>,
+    ) -> Result<Vec<u8>, WorkerError> {
+        self.pdf(parts, look, width, sheets)
     }
 }
 

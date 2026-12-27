@@ -1,7 +1,7 @@
 //! Draws the open message for the printer. The header is a picture of its own, so
 //! that nothing in the mail can change it.
 
-use std::sync::PoisonError;
+use std::sync::{Arc, PoisonError};
 
 use barre_mime::Bitmap;
 use barre_worker::Look;
@@ -9,8 +9,9 @@ use barre_worker::Look;
 use super::connect::Connect;
 use super::run::Core;
 use crate::log;
-use crate::protocol::Printing;
+use crate::protocol::{Paper, Printed, Printing, Saving};
 use crate::sandbox::{Files, WorkerError};
+use crate::sync::SyncError;
 
 /// In the units of a mail, which is drawn for about 600.
 const WIDTH: f32 = 720.0;
@@ -42,6 +43,7 @@ impl<C: Connect> Core<C> {
             let Ok(turn) = readers.acquire_owned().await else {
                 return;
             };
+            let parts = vec![(head, Files::new()), (body, files)];
             let drawn = views.run(move |views| {
                 let _turn = turn;
                 let look = Look {
@@ -49,26 +51,58 @@ impl<C: Connect> Core<C> {
                     scale: SCALE,
                     strip_tracking,
                 };
-                let draw = |html, files| -> Result<Bitmap, WorkerError> {
-                    Ok(views.reader.draw(html, files, look)?.bitmap)
-                };
-                Ok(draw(head, Files::new()).and_then(|head| Ok(vec![head, draw(body, files)?])))
+                let pictures = parts.iter().map(|(html, files)| {
+                    Ok(views.reader.draw(html.clone(), files.clone(), look)?.bitmap)
+                });
+                let pictures: Result<Vec<Bitmap>, WorkerError> = pictures.collect();
+                Ok(pictures.map(|pictures| Printed {
+                    pictures,
+                    paper: Arc::new(Paper { parts, look }),
+                }))
             });
-            let answer = match drawn.await {
-                Ok(Ok(pictures)) => Ok(pictures),
-                Ok(Err(WorkerError::Page(error))) => Err(error.to_string()),
-                Ok(Err(error)) => {
-                    log::note(&format!("a message was not drawn for printing: {error}"));
-                    Err(FAILED.into())
-                }
-                Err(error) => {
-                    log::note(&log::describe(&error));
-                    Err(FAILED.into())
-                }
-            };
             // Fails only when nobody waits any more.
-            let _ = done.try_send(answer);
+            let _ = done.try_send(answer(drawn.await));
         });
+    }
+
+    /// Writes the PDF of what was drawn for paper.
+    pub fn save_pdf(&mut self, order: Saving) {
+        let readers = self.readers.clone();
+        let views = self.views.clone();
+        self.paging.spawn(async move {
+            let Saving {
+                paper,
+                width,
+                sheets,
+                done,
+            } = order;
+            let Ok(turn) = readers.acquire_owned().await else {
+                return;
+            };
+            let made = views.run(move |views| {
+                let _turn = turn;
+                let Paper { parts, look } = &*paper;
+                Ok(views.reader.pdf(parts.clone(), *look, width, sheets))
+            });
+            // Fails only when nobody waits any more.
+            let _ = done.try_send(answer(made.await));
+        });
+    }
+}
+
+/// What the worker said, or a sentence about why it said nothing.
+fn answer<T>(said: Result<Result<T, WorkerError>, SyncError>) -> Result<T, String> {
+    match said {
+        Ok(Ok(value)) => Ok(value),
+        Ok(Err(WorkerError::Page(error))) => Err(error.to_string()),
+        Ok(Err(error)) => {
+            log::note(&format!("a message was not drawn for printing: {error}"));
+            Err(FAILED.into())
+        }
+        Err(error) => {
+            log::note(&log::describe(&error));
+            Err(FAILED.into())
+        }
     }
 }
 

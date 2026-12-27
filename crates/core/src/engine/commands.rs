@@ -82,6 +82,7 @@ impl<C: Connect> Core<C> {
             Command::ShowPages { id, part } => self.show_pages(id, part),
             Command::Thumbnail(ticket, file) => self.show_thumbnail(ticket, file),
             Command::Print(order) => self.print(order),
+            Command::SavePdf(order) => self.save_pdf(order),
             Command::ConnectAi(login) => self.connect_ai(login),
             Command::StopConnectingAi => self.asking.stop_connecting(),
             Command::DisconnectAi => self.disconnect_ai().await,

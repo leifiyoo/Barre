@@ -109,6 +109,16 @@ impl Reader for Slow {
     fn document(&self, file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, WorkerError> {
         Plain::default().document(file, number, look)
     }
+
+    fn pdf(
+        &self,
+        parts: Vec<(String, Files)>,
+        look: Look,
+        width: u32,
+        sheets: Vec<Vec<barre_mime::Slice>>,
+    ) -> Result<Vec<u8>, WorkerError> {
+        Plain::default().pdf(parts, look, width, sheets)
+    }
 }
 
 /// Holding the arrow key opens many messages a second.

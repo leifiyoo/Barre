@@ -19,7 +19,8 @@ pub mod instance;
 pub mod mail_app;
 #[cfg_attr(unix, path = "unix/notify.rs")]
 pub mod notify;
-#[cfg_attr(unix, path = "unix/print.rs")]
+/// The other systems have no print dialog that Barre could use.
+#[cfg(windows)]
 pub mod print;
 #[cfg_attr(unix, path = "unix/process.rs")]
 pub mod process;

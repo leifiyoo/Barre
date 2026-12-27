@@ -309,6 +309,9 @@ impl World {
                 // Fails only when nobody waits any more.
                 let _ = order.done.try_send(Err("The demo does not print.".into()));
             }
+            Command::SavePdf(order) => {
+                let _ = order.done.try_send(Err("The demo does not print.".into()));
+            }
             Command::StopConnectingAi => {}
             Command::ConnectAi(login) => {
                 self.settings.ai = Some(super::ai::connected(&login));

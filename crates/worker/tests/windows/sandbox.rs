@@ -228,6 +228,7 @@ fn act() {
             Request::Parse { raw, .. } => String::from_utf8_lossy(raw),
             Request::Draw { html, .. } => html.as_str().into(),
             Request::Document { file, .. } => String::from_utf8_lossy(file),
+            Request::Pdf { .. } => "pdf".into(),
         };
         let answer = match &*what {
             "count" => Response::File(vec![count]),

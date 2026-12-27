@@ -2,7 +2,7 @@ use std::io::{self, Read, Write};
 
 use std::collections::HashMap;
 
-use barre_mime::{Bitmap, ImageError, Message, Page, ParseError, ParseOptions, Sheet};
+use barre_mime::{Bitmap, ImageError, Message, Page, ParseError, ParseOptions, Sheet, Slice};
 use barre_page::{Look, PageError};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -37,6 +37,14 @@ pub enum Request {
         /// Files by their address in the page.
         pictures: HashMap<String, ByteBuf>,
         look: Look,
+    },
+    /// The PDF of a message, of pages as `Draw` gets them. Answered by `File`.
+    Pdf {
+        parts: Vec<(String, HashMap<String, ByteBuf>)>,
+        look: Look,
+        /// Of a sheet, in the units of the slices.
+        width: u32,
+        sheets: Vec<Vec<Slice>>,
     },
     /// One page of a PDF or a text.
     Document {

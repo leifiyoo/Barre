@@ -1,12 +1,15 @@
 use barre_net::Service;
 use std::path::PathBuf;
+use std::sync::Arc;
 
-use barre_mime::{Answer, Bitmap, Draft};
+use barre_mime::{Answer, Bitmap, Draft, Slice};
+use barre_worker::Look;
 use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 use super::event::{Account, Flag, View};
 use super::{AccountId, FolderId, MessageId, PinnedCertificate, Settings, Ticket};
+use crate::sandbox::Files;
 
 /// Something the user wants done. It has no `Debug`: it can hold passwords and
 /// mail text, and neither may end up in a log.
@@ -103,6 +106,8 @@ pub enum Command {
     Thumbnail(Ticket, Vec<u8>),
     /// Draws the open message on paper. Answered through `Printing::done`.
     Print(Printing),
+    /// Answered through `Saving::done`.
+    SavePdf(Saving),
     Unsubscribe(MessageId),
     /// Tells who invited whether the user comes.
     AnswerInvite {
@@ -178,7 +183,47 @@ pub struct Printing {
     /// The reader shows the design.
     pub designed: bool,
     /// Gets the pictures from top to bottom, or a sentence about why not.
-    pub done: async_channel::Sender<Result<Vec<Bitmap>, String>>,
+    pub done: async_channel::Sender<Result<Printed, String>>,
+}
+
+/// A message drawn for paper.
+pub struct Printed {
+    pub pictures: Vec<Bitmap>,
+    /// What the pictures were drawn from, for a PDF with the same pages.
+    pub paper: Arc<Paper>,
+}
+
+/// The pages of a message, each with its pictures, and how they are drawn.
+pub struct Paper {
+    pub(crate) parts: Vec<(String, Files)>,
+    pub(crate) look: Look,
+}
+
+impl Paper {
+    /// Nothing on it, for a test of the preview.
+    pub fn blank() -> Self {
+        let look = Look {
+            width: 0.0,
+            scale: 1.0,
+            strip_tracking: true,
+        };
+        Self {
+            parts: Vec::new(),
+            look,
+        }
+    }
+}
+
+/// A PDF of what was drawn for paper.
+#[derive(Clone)]
+pub struct Saving {
+    pub paper: Arc<Paper>,
+    /// Of a sheet, in the units of the slices.
+    pub width: u32,
+    /// The sheets that the user wants.
+    pub sheets: Vec<Vec<Slice>>,
+    /// Gets the file, or a sentence about why not.
+    pub done: async_channel::Sender<Result<Vec<u8>, String>>,
 }
 
 /// How the user gets to an AI.
