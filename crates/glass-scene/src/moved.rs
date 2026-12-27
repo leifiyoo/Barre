@@ -1,4 +1,4 @@
-//! Moves parts of the window as one piece. Not part of the original crate.
+//! Moves parts of the window as one piece.
 //!
 //! The app paints a mark below and one above a part, see `Moved` in `crates/glass`. GPUI
 //! gives everything that overlaps a rising number, so what is drawn within the marks and
@@ -15,13 +15,13 @@ use gpui::{
 
 /// What GPUI wants drawn, where it is drawn. Paths stay, because GPUI keeps theirs to
 /// itself. Nothing that moves has one.
-pub(super) struct Drawn<'a> {
-    pub(super) shadows: Cow<'a, [Shadow]>,
-    pub(super) quads: Cow<'a, [Quad]>,
-    pub(super) underlines: Cow<'a, [Underline]>,
-    pub(super) monochrome_sprites: Cow<'a, [MonochromeSprite]>,
-    pub(super) subpixel_sprites: Cow<'a, [SubpixelSprite]>,
-    pub(super) polychrome_sprites: Cow<'a, [PolychromeSprite]>,
+pub struct Drawn<'a> {
+    pub shadows: Cow<'a, [Shadow]>,
+    pub quads: Cow<'a, [Quad]>,
+    pub underlines: Cow<'a, [Underline]>,
+    pub monochrome_sprites: Cow<'a, [MonochromeSprite]>,
+    pub subpixel_sprites: Cow<'a, [SubpixelSprite]>,
+    pub polychrome_sprites: Cow<'a, [PolychromeSprite]>,
 }
 
 /// The place in the order of drawing: the number, the kind of thing, and for quads their
@@ -40,7 +40,7 @@ struct Part {
 }
 
 /// The mark that this quad is, if it is one.
-pub(super) fn mark(quad: &Quad) -> Option<(End, Moved)> {
+pub(crate) fn mark(quad: &Quad) -> Option<(End, Moved)> {
     let fill = quad.background.as_solid()?;
     let border = quad.border_color;
     Moved::read([[fill.h, fill.s, fill.l], [border.h, border.s, border.l]])
@@ -82,9 +82,7 @@ fn moved_by(
     parts
         .iter()
         .rev()
-        .filter(|part| {
-            place > part.first && place < part.last && part.bounds.contains(&center)
-        })
+        .filter(|part| place > part.first && place < part.last && part.bounds.contains(&center))
         .map(|part| part.moved)
         .reduce(Moved::then)
 }
@@ -105,7 +103,7 @@ fn each<'a, T: Clone>(
 }
 
 impl<'a> Drawn<'a> {
-    pub(super) fn of(scene: &'a Scene) -> Self {
+    pub fn of(scene: &'a Scene) -> Self {
         let parts = parts(&scene.quads);
         let parts = parts.as_slice();
         macro_rules! moved {
@@ -128,7 +126,7 @@ impl<'a> Drawn<'a> {
                 one.bounds = place(moved, one.bounds);
                 one.shape_bounds = place(moved, one.shape_bounds);
                 one.content_mask = clip(moved, &one.content_mask);
-                one.blur_radius = one.blur_radius * smaller(moved);
+                one.blur_radius *= smaller(moved);
                 one.corner_radii = radii(moved, &one.corner_radii);
                 one.shape_corner_radii = radii(moved, &one.shape_corner_radii);
             }),

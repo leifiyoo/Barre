@@ -3,11 +3,8 @@
 
 #[path = "glass.rs"]
 mod glass;
-#[path = "moved.rs"]
-mod moved;
-#[path = "panes.rs"]
-mod panes;
 
+use barre_glass_scene::{Drawn, Stop, has_own};
 use std::{
     ops::Range,
     slice,
@@ -439,7 +436,7 @@ impl D3D11Renderer {
             },
             depth_scale,
         )?;
-        let drawn = moved::Drawn::of(scene);
+        let drawn = Drawn::of(scene);
         self.upload_scene_buffers(scene, &drawn)?;
 
         let annotation = self
@@ -450,7 +447,7 @@ impl D3D11Renderer {
 
         // What is above a pane must not be on the target yet when the pane is drawn, so
         // only the quads below the first one can go ahead.
-        let stops = panes::find(&drawn.quads);
+        let stops = barre_glass_scene::find(&drawn.quads);
 
         if !scene.quads.is_empty() {
             let _annotation = annotation.as_ref().map(|annotation| {
@@ -690,7 +687,7 @@ impl D3D11Renderer {
         Ok(())
     }
 
-    fn upload_scene_buffers(&mut self, scene: &Scene, drawn: &moved::Drawn) -> Result<()> {
+    fn upload_scene_buffers(&mut self, scene: &Scene, drawn: &Drawn) -> Result<()> {
         let devices = self.devices.as_ref().context("devices missing")?;
 
         if !scene.shadows.is_empty() {
@@ -781,14 +778,14 @@ impl D3D11Renderer {
         &mut self,
         shadows: &[Shadow],
         range: Range<usize>,
-        stops: &[panes::Stop],
+        stops: &[Stop],
     ) -> Result<()> {
         if stops.is_empty() {
             return self.draw_shadows(range.start, range.len());
         }
         let mut start = range.start;
         for at in range.clone() {
-            if panes::has_own(stops, &shadows[at]) {
+            if has_own(stops, &shadows[at]) {
                 self.draw_shadows(start, at - start)?;
                 start = at + 1;
             }
@@ -832,7 +829,7 @@ impl D3D11Renderer {
         &mut self,
         scene: &Scene,
         range: Range<usize>,
-        stops: &[panes::Stop],
+        stops: &[Stop],
     ) -> Result<()> {
         let mut start = range.start;
         let first = stops.partition_point(|stop| stop.at < range.start);

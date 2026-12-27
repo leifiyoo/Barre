@@ -44,6 +44,9 @@ version = "1.0.86"
 [target.'cfg(target_os = "windows")'.dependencies.barre-glass]
 path = "../../crates/glass"
 
+[target.'cfg(target_os = "windows")'.dependencies.barre-glass-scene]
+path = "../../crates/glass-scene"
+
 [target.'cfg(target_os = "windows")'.dependencies.etagere]
 version = "0.2"
 

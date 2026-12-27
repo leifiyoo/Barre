@@ -1,4 +1,4 @@
-//! Finds the panes of glass among what GPUI wants drawn. Not part of the original crate.
+//! Finds the panes of glass among what GPUI wants drawn.
 
 use barre_glass::{Fill, Pane};
 use gpui::{Quad, Shadow};
@@ -6,26 +6,26 @@ use gpui::{Quad, Shadow};
 use super::moved;
 
 /// A pane of glass.
-pub(super) struct Glass {
-    pub(super) pane: Pane,
+pub struct Glass {
+    pub pane: Pane,
     /// What may be drawn on: left, top, right, bottom.
-    pub(super) clip: [f32; 4],
+    pub clip: [f32; 4],
 }
 
 /// A quad that is not drawn as one.
-pub(super) struct Stop {
+pub struct Stop {
     /// Its place among the quads of the scene.
-    pub(super) at: usize,
+    pub at: usize,
     /// The pane to draw there. GPUI cuts a quad with round corners into its inside and
     /// the strips around it, which stand for nothing of their own.
-    pub(super) glass: Option<Glass>,
+    pub glass: Option<Glass>,
 }
 
 /// The glass in a scene, from the lowest to the highest.
 ///
 /// The parts of a cut quad may be apart, because GPUI sorts each by what is below it.
 /// The inside has the most below it, so that is where the whole pane is drawn.
-pub(super) fn find(quads: &[Quad]) -> Vec<Stop> {
+pub fn find(quads: &[Quad]) -> Vec<Stop> {
     let mut stops: Vec<Stop> = Vec::new();
     // Each pane, and the stop of its inside.
     let mut found: Vec<(Glass, usize)> = Vec::new();
@@ -65,7 +65,7 @@ pub(super) fn find(quads: &[Quad]) -> Vec<Stop> {
 
 /// Whether this shadow belongs to a pane. Glass has its own, and what lies below it
 /// would shine through. A ring around what has the focus has a color and stays.
-pub(super) fn has_own(stops: &[Stop], shadow: &Shadow) -> bool {
+pub fn has_own(stops: &[Stop], shadow: &Shadow) -> bool {
     let bounds = shadow.shape_bounds;
     let near = |one: f32, other: f32| (one - other).abs() < 0.5;
     shadow.color.s == 0.0
