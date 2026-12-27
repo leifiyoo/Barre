@@ -183,3 +183,26 @@ fn everything_stays_reachable_in_the_smallest_window(cx: &mut TestAppContext) {
     let text = cx.debug_bounds("composer-text").unwrap();
     assert!(text.size.height >= px(48.0), "{text:?}");
 }
+
+/// A field that outlives its composer keeps what was typed, and Barre gets slower
+/// with every mail that is written.
+#[gpui::test]
+fn closing_lets_the_fields_go(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    cx.simulate_keystrokes("c");
+    cx.run_until_parked();
+    let (to, subject, text) = composer(&shell, cx).unwrap().read_with(cx, |composer, _| {
+        (
+            composer.to.downgrade(),
+            composer.subject.downgrade(),
+            composer.text.downgrade(),
+        )
+    });
+    // The library keeps the field that had the keyboard last, so another mail
+    // takes that place.
+    cx.simulate_keystrokes("escape c escape");
+    cx.run_until_parked();
+    to.assert_released();
+    subject.assert_released();
+    text.assert_released();
+}

@@ -17,13 +17,17 @@ use super::pointer::open_at;
 pub fn field_menu(
     state: &Entity<InputState>,
 ) -> impl Fn(NativeMenu, &mut Window, &mut App) -> NativeMenu + 'static {
-    let state = state.clone();
+    // Weak, because the field keeps this function. A strong handle would keep the
+    // field, and all that is typed into it, until Barre ends.
+    let state = state.downgrade();
     move |_, window, cx| {
-        let field = state.read(cx);
-        let can = field.context_menu_capabilities();
-        let wrong = field.context_menu_misspelling(cx);
-        let focus = field.focus_handle(cx);
-        show(Offer::new(can, wrong), focus, window, cx);
+        if let Some(state) = state.upgrade() {
+            let field = state.read(cx);
+            let can = field.context_menu_capabilities();
+            let wrong = field.context_menu_misspelling(cx);
+            let focus = field.focus_handle(cx);
+            show(Offer::new(can, wrong), focus, window, cx);
+        }
         // Empty, so that Windows shows nothing.
         NativeMenu::new()
     }
@@ -33,13 +37,15 @@ pub fn field_menu(
 pub fn area_menu(
     state: &Entity<TextareaState>,
 ) -> impl Fn(NativeMenu, &mut Window, &mut App) -> NativeMenu + 'static {
-    let state = state.clone();
+    let state = state.downgrade();
     move |_, window, cx| {
-        let field = state.read(cx);
-        let can = field.context_menu_capabilities();
-        let wrong = field.context_menu_misspelling(cx);
-        let focus = field.focus_handle(cx);
-        show(Offer::new(can, wrong), focus, window, cx);
+        if let Some(state) = state.upgrade() {
+            let field = state.read(cx);
+            let can = field.context_menu_capabilities();
+            let wrong = field.context_menu_misspelling(cx);
+            let focus = field.focus_handle(cx);
+            show(Offer::new(can, wrong), focus, window, cx);
+        }
         NativeMenu::new()
     }
 }
