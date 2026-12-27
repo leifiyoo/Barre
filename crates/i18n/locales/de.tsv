@@ -131,9 +131,6 @@ The update needs your password.	Für das Update ist dein Passwort nötig.
 The system could not install the update. In a terminal: sudo apt install {file}	Das System konnte das Update nicht installieren. Im Terminal: sudo apt install {file}
 The archive is not complete.	Das Archiv ist nicht vollständig.
 Barre could not replace its files: {error}	Barre konnte seine Dateien nicht ersetzen: {error}
-Move Barre to Applications, open it again, then update.	Verschiebe Barre in „Programme“, öffne es neu und aktualisiere dann.
-Barre could not replace its app: {error}	Barre konnte seine App nicht ersetzen: {error}
-The disk image could not be read.	Das Abbild konnte nicht gelesen werden.
 C, Ctrl N	C, Ctrl N
 Spam	Spam
 Show only unread	Nur ungelesene zeigen

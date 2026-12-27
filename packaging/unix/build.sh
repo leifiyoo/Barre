@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds a .deb and a .tar.gz on Linux, or a .dmg on macOS, into dist/.
+# Builds a .deb and a .tar.gz on Linux, or the installer of Bach in a .dmg on
+# macOS (npm install --global @usebach/cli@0.12.0), into dist/.
 # The variables of packaging/build.ps1 for sign-in clients work here as well.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -24,16 +25,22 @@ for part in "sqlcipher-src sqlcipher/LICENSE-sqlcipher SQLCipher" "openssl-src o
 done
 
 if [[ $(uname) == Darwin ]]; then
-    app=$work/dmg/Barre.app/Contents
+    # Bach installs what lies in this folder, see packaging/bach.toml.
+    rm -rf "$dist/mac"
+    app=$dist/mac/Barre.app/Contents
     mkdir -p "$app/MacOS" "$app/Resources"
     cp "$from/barre" "$from/barre-worker" "$app/MacOS/"
     cp "$licenses" packaging/unix/Assets.car packaging/unix/barre.icns "$app/Resources/"
     sed "s/VERSION/$version/g" packaging/unix/Info.plist >"$app/Info.plist"
     # Signed for nobody in particular: macOS on Apple chips runs nothing unsigned.
     codesign --force --sign - "$app/MacOS/barre-worker"
-    codesign --force --sign - "$work/dmg/Barre.app"
-    ln -s /Applications "$work/dmg/Applications"
-    hdiutil create -volname Barre -srcfolder "$work/dmg" -ov -format UDZO "$dist/barre-$version-macos-$(uname -m).dmg"
+    codesign --force --sign - "$dist/mac/Barre.app"
+    # With a key the installed Barre updates itself, as on Windows.
+    config=$(./packaging/bach-config.sh)
+    dmg=$dist/barre-$version-macos-$(uname -m).dmg
+    bach build --strict --platform macos --app-version "$version" --out "$dmg" "$config"
+    bach verify "$dmg"
+    rm -rf "$dist/mac" "$dist/latest.json"
 else
     root=$work/deb
     install -Dm755 "$from/barre" "$root/usr/lib/barre/barre"

@@ -131,9 +131,6 @@ The update needs your password.	De update heeft je wachtwoord nodig.
 The system could not install the update. In a terminal: sudo apt install {file}	Het systeem kon de update niet installeren. In een terminal: sudo apt install {file}
 The archive is not complete.	Het archief is niet compleet.
 Barre could not replace its files: {error}	Barre kon zijn bestanden niet vervangen: {error}
-Move Barre to Applications, open it again, then update.	Verplaats Barre naar Apps, open het opnieuw en werk dan bij.
-Barre could not replace its app: {error}	Barre kon zijn app niet vervangen: {error}
-The disk image could not be read.	De schijfkopie kon niet worden gelezen.
 C, Ctrl N	C, Ctrl N
 Spam	Spam
 Show only unread	Alleen ongelezen tonen

@@ -131,9 +131,6 @@ The update needs your password.	Для обновления нужен ваш п
 The system could not install the update. In a terminal: sudo apt install {file}	Система не смогла установить обновление. В терминале: sudo apt install {file}
 The archive is not complete.	Архив неполный.
 Barre could not replace its files: {error}	Barre не смог заменить свои файлы: {error}
-Move Barre to Applications, open it again, then update.	Переместите Barre в «Программы», откройте снова и обновите.
-Barre could not replace its app: {error}	Barre не смог заменить приложение: {error}
-The disk image could not be read.	Не удалось прочитать образ диска.
 C, Ctrl N	C, Ctrl N
 Spam	Спам
 Show only unread	Только непрочитанные

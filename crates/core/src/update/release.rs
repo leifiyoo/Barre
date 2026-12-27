@@ -31,12 +31,7 @@ impl fmt::Display for Version {
 }
 
 /// The endings of the files that Barre can install, one per kind of package.
-const ENDINGS: [&str; 4] = [
-    "-setup.exe",
-    "-macos-arm64.dmg",
-    "-linux-amd64.deb",
-    "-linux-x86_64.tar.gz",
-];
+const ENDINGS: [&str; 3] = ["-setup.exe", "-linux-amd64.deb", "-linux-x86_64.tar.gz"];
 /// More than there are kinds, so that a new one does not stop old versions.
 const MOST_FILES: usize = 12;
 

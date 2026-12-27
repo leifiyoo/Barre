@@ -11,7 +11,7 @@ mod composer;
 mod demo;
 mod drag;
 mod frame;
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 mod install;
 mod keys;
 mod layout;
@@ -70,7 +70,7 @@ fn main() -> ExitCode {
         }
     };
     // Left behind by a Barre that ended, see `updates::Updater::when_quitting`.
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     if args.update_quietly {
         updates::quietly();
         return ExitCode::SUCCESS;

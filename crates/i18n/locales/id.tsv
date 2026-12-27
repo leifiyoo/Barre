@@ -131,9 +131,6 @@ The update needs your password.	Pembaruan memerlukan kata sandi Anda.
 The system could not install the update. In a terminal: sudo apt install {file}	Sistem tidak dapat memasang pembaruan. Di terminal: sudo apt install {file}
 The archive is not complete.	Arsipnya tidak lengkap.
 Barre could not replace its files: {error}	Barre tidak dapat mengganti berkasnya: {error}
-Move Barre to Applications, open it again, then update.	Pindahkan Barre ke Applications, buka lagi, lalu perbarui.
-Barre could not replace its app: {error}	Barre tidak dapat mengganti aplikasinya: {error}
-The disk image could not be read.	Image disk tidak dapat dibaca.
 C, Ctrl N	C, Ctrl N
 Spam	Spam
 Show only unread	Tampilkan yang belum dibaca saja

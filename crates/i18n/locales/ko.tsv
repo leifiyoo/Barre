@@ -131,9 +131,6 @@ The update needs your password.	업데이트하려면 암호가 필요합니다.
 The system could not install the update. In a terminal: sudo apt install {file}	시스템이 업데이트를 설치하지 못했습니다. 터미널에서: sudo apt install {file}
 The archive is not complete.	압축 파일이 완전하지 않습니다.
 Barre could not replace its files: {error}	Barre가 파일을 교체하지 못했습니다: {error}
-Move Barre to Applications, open it again, then update.	Barre를 응용 프로그램 폴더로 옮기고 다시 연 뒤 업데이트하세요.
-Barre could not replace its app: {error}	Barre가 앱을 교체하지 못했습니다: {error}
-The disk image could not be read.	디스크 이미지를 읽을 수 없습니다.
 C, Ctrl N	C, Ctrl N
 Spam	스팸
 Show only unread	읽지 않은 메일만 보기

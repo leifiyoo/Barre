@@ -131,9 +131,6 @@ The update needs your password.	Uppdateringen kräver ditt lösenord.
 The system could not install the update. In a terminal: sudo apt install {file}	Systemet kunde inte installera uppdateringen. I en terminal: sudo apt install {file}
 The archive is not complete.	Arkivet är inte komplett.
 Barre could not replace its files: {error}	Barre kunde inte byta ut sina filer: {error}
-Move Barre to Applications, open it again, then update.	Flytta Barre till Program, öppna det igen och uppdatera sedan.
-Barre could not replace its app: {error}	Barre kunde inte byta ut sin app: {error}
-The disk image could not be read.	Det gick inte att läsa skivavbildningen.
 C, Ctrl N	C, Ctrl N
 Spam	Skräppost
 Show only unread	Visa bara olästa

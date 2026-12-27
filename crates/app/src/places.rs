@@ -36,7 +36,7 @@ pub fn log() -> Option<PathBuf> {
 }
 
 /// Holds the files of a newer version while Barre installs it, and nothing else.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 pub fn update() -> Option<PathBuf> {
     Some(data()?.join("update"))
 }

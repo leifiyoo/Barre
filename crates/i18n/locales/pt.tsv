@@ -131,9 +131,6 @@ The update needs your password.	A atualização precisa da sua senha.
 The system could not install the update. In a terminal: sudo apt install {file}	O sistema não conseguiu instalar a atualização. Em um terminal: sudo apt install {file}
 The archive is not complete.	O arquivo compactado está incompleto.
 Barre could not replace its files: {error}	O Barre não conseguiu substituir os próprios arquivos: {error}
-Move Barre to Applications, open it again, then update.	Mova o Barre para Aplicativos, abra-o de novo e atualize.
-Barre could not replace its app: {error}	O Barre não conseguiu substituir o aplicativo: {error}
-The disk image could not be read.	Não foi possível ler a imagem de disco.
 C, Ctrl N	C, Ctrl N
 Spam	Spam
 Show only unread	Mostrar só os não lidos

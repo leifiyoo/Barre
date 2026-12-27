@@ -131,9 +131,6 @@ The update needs your password.	अपडेट के लिए आपका �
 The system could not install the update. In a terminal: sudo apt install {file}	सिस्टम अपडेट इंस्टॉल नहीं कर सका। टर्मिनल में: sudo apt install {file}
 The archive is not complete.	आर्काइव अधूरा है।
 Barre could not replace its files: {error}	Barre अपनी फ़ाइलें नहीं बदल सका: {error}
-Move Barre to Applications, open it again, then update.	Barre को Applications में ले जाएँ, फिर खोलें और अपडेट करें।
-Barre could not replace its app: {error}	Barre अपना ऐप नहीं बदल सका: {error}
-The disk image could not be read.	डिस्क इमेज पढ़ी नहीं जा सकी।
 C, Ctrl N	C, Ctrl N
 Spam	स्पैम
 Show only unread	केवल अनपढ़े दिखाएँ
