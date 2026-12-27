@@ -37,6 +37,7 @@ mod unsaved_tests;
 
 use barre_core::mime::{Address, Attachment, Draft, DraftFile, to_html};
 use barre_core::protocol::{Outgoing, Ticket};
+use barre_i18n::{key, t};
 use gpui::{
     AnyWindowHandle, AppContext, Context, Entity, EventEmitter, SharedString, Subscription, Task,
     Window,
@@ -50,7 +51,7 @@ pub use unsaved::Unsaved;
 use crate::model::Model;
 
 const CLOSED_TOO_EARLY: &str =
-    "You closed the mail before its files were attached. The draft does not have them.";
+    key("You closed the mail before its files were attached. The draft does not have them.");
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Phase {
@@ -162,10 +163,10 @@ impl Composer {
         let bcc = field(format_recipients(&draft.bcc));
         let subject = field(draft.subject.clone());
         subject.update(cx, |subject, cx| {
-            subject.set_placeholder("Subject", window, cx);
+            subject.set_placeholder(t("Subject"), window, cx);
         });
         to.update(cx, |to, cx| {
-            to.set_placeholder("Name or address", window, cx);
+            to.set_placeholder(t("Name or address"), window, cx);
         });
         let written = match original::split(&draft.text, &start.original) {
             Some(written) => written.to_owned(),
@@ -176,7 +177,7 @@ impl Composer {
         };
         let text = cx.new(|cx| {
             TextareaState::new(window, cx)
-                .placeholder("Write your mail")
+                .placeholder(t("Write your mail"))
                 .default_value(written)
         });
         spelling::check(&subject, &text, cx);
@@ -302,10 +303,10 @@ impl Composer {
         };
         let (to, cc, bcc) = (people(&self.to), people(&self.cc), people(&self.bcc));
         if to.is_empty() && cc.is_empty() && bcc.is_empty() {
-            error.get_or_insert_with(|| "Add a recipient.".into());
+            error.get_or_insert_with(|| t("Add a recipient.").into());
         }
         if self.from.email.is_empty() {
-            error = Some("Choose the address to send from.".into());
+            error = Some(t("Choose the address to send from.").into());
         }
         let old = &self.start.mail;
         let text = self.whole_text(cx);

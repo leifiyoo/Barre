@@ -1,4 +1,5 @@
 use barre_core::protocol::{ServerAddress, Servers};
+use barre_i18n::t;
 
 /// What the user typed about one server.
 pub struct Typed<'a> {
@@ -33,15 +34,20 @@ fn read_server(name: &str, typed: &Typed) -> Result<ServerAddress, String> {
                 .all(|c| c.is_alphanumeric() || c == '-' || c == '_')
     };
     if !host.trim_end_matches('.').split('.').all(part) {
-        return Err(format!(
-            "The {name} server needs a name like mail.example.com."
-        ));
+        return Err(match name {
+            "incoming" => t("The incoming server needs a name like mail.example.com."),
+            _ => t("The outgoing server needs a name like mail.example.com."),
+        }
+        .to_owned());
     }
     let port = typed.port.trim().parse::<u16>().ok();
     let port = port.filter(|port| *port > 0);
     Ok(ServerAddress {
         host: host.to_owned(),
-        port: port.ok_or_else(|| format!("The {name} port is a number up to 65535."))?,
+        port: port.ok_or_else(|| match name {
+            "incoming" => t("The incoming port is a number up to 65535."),
+            _ => t("The outgoing port is a number up to 65535."),
+        })?,
         start_tls: typed.start_tls,
         user: None,
     })

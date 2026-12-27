@@ -1,6 +1,7 @@
 //! Which files the list shows.
 
 use barre_core::protocol::AttachmentRow;
+use barre_i18n::key;
 
 /// What the list of files can be narrowed to.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -13,10 +14,10 @@ pub enum Kind {
 }
 
 pub(super) const KINDS: [(Kind, &str); 4] = [
-    (Kind::All, "All"),
-    (Kind::Images, "Images"),
-    (Kind::Documents, "Docs"),
-    (Kind::Other, "Other"),
+    (Kind::All, key("All")),
+    (Kind::Images, key("Images")),
+    (Kind::Documents, key("Docs")),
+    (Kind::Other, key("Other")),
 ];
 
 const IMAGES: [&str; 9] = [

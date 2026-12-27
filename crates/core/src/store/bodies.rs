@@ -123,7 +123,8 @@ impl Store {
     /// Notes that the message is stored, and what the list and the search show
     /// of its text.
     pub fn set_body(&mut self, id: MessageId, message: &Message) -> Result<(), StoreError> {
-        let words: Vec<_> = message.text.split_whitespace().take(60).collect();
+        let new = barre_mime::new_text(&message.text);
+        let words: Vec<_> = new.split_whitespace().take(60).collect();
         let step = self.db.transaction()?;
         let known = step
             .prepare_cached("UPDATE message SET preview = ?2, attachments = ?3 WHERE id = ?1")?

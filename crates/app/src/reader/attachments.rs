@@ -1,3 +1,4 @@
+use barre_i18n::{t, tf, tn};
 use std::path::PathBuf;
 
 use barre_core::mime::{Attachment, Block, ImageRef, Risk, name_risk, safe_file_name};
@@ -109,7 +110,7 @@ impl ReaderPane {
             .chain(others.iter().map(|(file, _)| *file));
         let listed: Vec<Attachment> = listed.cloned().collect();
         let save_all = (listed.len() > 1).then(|| {
-            let button = plain_button("save-all", "Save all")
+            let button = plain_button("save-all", t("Save all"))
                 .debug_selector(|| "save-all".into())
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.save_all(id, &listed, window, cx);
@@ -138,7 +139,7 @@ impl ReaderPane {
         let documents: Vec<_> = documents
             .into_iter()
             .map(|(file, pages, count)| {
-                let note = (count > 1).then(|| format!("{count} pages"));
+                let note = (count > 1).then(|| tn(count as usize, "{n} page", "{n} pages"));
                 v_flex()
                     .w_full()
                     .gap_2()
@@ -185,7 +186,7 @@ impl ReaderPane {
             (icon_of(&file.mime), look.ink_secondary)
         };
         let detail = if risky {
-            format!("Program, {}", size_label(file.size))
+            tf("Program, {size}", &[("size", &size_label(file.size))])
         } else {
             size_label(file.size)
         };
@@ -200,8 +201,14 @@ impl ReaderPane {
         by_keyboard(h_flex().id(("attachment", u64::from(part))), &look)
             .role(Role::Button)
             .aria_label(match risky {
-                true => format!("Save {name}, {detail}"),
-                false => format!("Open {name}, {detail}"),
+                true => tf(
+                    "Save {name}, {detail}",
+                    &[("name", &name), ("detail", &detail)],
+                ),
+                false => tf(
+                    "Open {name}, {detail}",
+                    &[("name", &name), ("detail", &detail)],
+                ),
             })
             .cursor_pointer()
             .hover(|row| row.bg(look.hover))
@@ -242,14 +249,18 @@ impl ReaderPane {
                     .child(detail),
             )
             .child(
-                icon_button(("save", u64::from(file.part)), IconName::Download, "Save")
-                    .small()
-                    .text_color(look.ink_secondary)
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        // Else the row would open it as well.
-                        cx.stop_propagation();
-                        this.save(id, &clicked, window, cx);
-                    })),
+                icon_button(
+                    ("save", u64::from(file.part)),
+                    IconName::Download,
+                    t("Save"),
+                )
+                .small()
+                .text_color(look.ink_secondary)
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    // Else the row would open it as well.
+                    cx.stop_propagation();
+                    this.save(id, &clicked, window, cx);
+                })),
             )
     }
 
@@ -270,11 +281,11 @@ impl ReaderPane {
             let (this, name) = (this.clone(), name.clone());
             dialog
                 .confirm()
-                .title(format!("Save {name}?"))
-                .description(
+                .title(tf("Save {name}?", &[("name", &name)]))
+                .description(t(
                     "Opening this kind of file can run a program. Save it only if you expected it.",
-                )
-                .ok_text("Save")
+                ))
+                .ok_text(t("Save"))
                 .ok_variant(ButtonVariant::Danger)
                 .on_ok(move |_, _, cx| {
                     // Fails only when the window is gone.

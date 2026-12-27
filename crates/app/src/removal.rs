@@ -1,5 +1,6 @@
 //! What the uninstaller calls before it deletes the program.
 
+use barre_i18n::{key, t, tf};
 use std::path::Path;
 use std::time::{Duration, Instant};
 use std::{fs, io, thread};
@@ -16,8 +17,10 @@ use crate::shell::APP_ID;
 /// A mail that is being sent may take a while.
 const QUITTING: Duration = Duration::from_secs(30);
 
-const QUESTION: &str = "Also delete your accounts, mail and settings from this computer?\n\n\
-Mail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.";
+const QUESTION: &str = key(
+    "Also delete your accounts, mail and settings from this computer?\n\n\
+Mail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.",
+);
 
 /// Takes Barre out of Windows. The mail stays unless the user says otherwise after
 /// `ask`, so that a later installation finds it. The error is a sentence for the
@@ -25,11 +28,11 @@ Mail on the server stays. Drafts and mail in the outbox that are not on the serv
 pub fn uninstall(ask: bool) -> Result<(), String> {
     // Two at once would write what the other one deletes.
     let _alone = alone()?;
-    let data = places::places().ok_or("The system names no folder for its data.")?;
+    let data = places::places().ok_or(t("The system names no folder for its data."))?;
     delete_copies(&data.data)?;
     let entries = remove_entries();
     // Last, because the uninstaller ends this program if nobody answers.
-    if ask && process::ask("Barre", QUESTION) {
+    if ask && process::ask("Barre", t(QUESTION)) {
         // The uninstaller only writes down what went wrong here.
         delete_data(&data.data, &SystemSecrets::new())
             .inspect_err(|error| process::tell("Barre", error))?;
@@ -44,26 +47,29 @@ fn alone() -> Result<instance::Instance, String> {
         match instance::start("Barre", ask::QUIT, |_| {}) {
             instance::Start::First(alone) => return Ok(alone),
             _ if Instant::now() < end => thread::sleep(Duration::from_millis(250)),
-            _ => return Err("Barre is still running. Close it first.".into()),
+            _ => return Err(t("Barre is still running. Close it first.").into()),
         }
     }
 }
 
 fn remove_entries() -> Result<(), String> {
     let left = [
-        mail_app::unregister().is_err().then_some("the mail app"),
+        mail_app::unregister().is_err().then_some(t("the mail app")),
         autostart::disable()
             .is_err()
-            .then_some("the start at sign-in"),
+            .then_some(t("the start at sign-in")),
         notify::forget(APP_ID)
             .is_err()
-            .then_some("the notifications"),
-        (!sandbox::forget_container()).then_some("the sandbox"),
+            .then_some(t("the notifications")),
+        (!sandbox::forget_container()).then_some(t("the sandbox")),
     ];
     let left: Vec<_> = left.into_iter().flatten().collect();
     match left.as_slice() {
         [] => Ok(()),
-        left => Err(format!("The system kept the entry of {}.", left.join(", "))),
+        left => Err(tf(
+            "The system kept the entry of {what}.",
+            &[("what", &left.join(", "))],
+        )),
     }
 }
 
@@ -77,7 +83,10 @@ fn delete_copies(data: &Path) -> Result<(), String> {
 }
 
 fn failed(error: io::Error) -> String {
-    format!("A folder of Barre could not be deleted: {error}")
+    tf(
+        "A folder of Barre could not be deleted: {error}",
+        &[("error", &error.to_string())],
+    )
 }
 
 fn delete_data(data: &Path, secrets: &dyn SecretStore) -> Result<(), String> {

@@ -1,3 +1,4 @@
+use barre_i18n::{t, tf, translate};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Context, Entity, ExternalPaths, FontWeight, InteractiveElement, IntoElement, ParentElement,
@@ -49,7 +50,7 @@ impl Composer {
         let choice = self.own.len() > 1;
         if !choice && !self.from.email.is_empty() {
             let address = div().flex_1().min_w_0().truncate();
-            let row = self.row("From", cx);
+            let row = self.row(t("From"), cx);
             return self
                 .small
                 .then(|| row.child(address.child(self.from.email.clone())));
@@ -60,11 +61,11 @@ impl Composer {
             .ghost()
             .small()
             .label(match self.from.email.is_empty() {
-                true => "Choose".to_owned(),
+                true => t("Choose").to_owned(),
                 false => self.from.email.clone(),
             })
             .dropdown_caret(true)
-            .accessibility_label(format!("From {}", self.from.email))
+            .accessibility_label(tf("From {address}", &[("address", &self.from.email)]))
             .ml(px(-8.0));
         let menu = dropdown("from", button, gpui::Anchor::TopLeft, move |menu, _, _| {
             own.iter().fold(menu, |menu, address| {
@@ -81,7 +82,7 @@ impl Composer {
                 )
             })
         });
-        Some(self.row("From", cx).child(menu))
+        Some(self.row(t("From"), cx).child(menu))
     }
 
     /// Whom the mail goes to, and the way to Cc and Bcc.
@@ -89,15 +90,15 @@ impl Composer {
         let look = *cx.look();
         let copies = self.copies;
         let to = self
-            .row("To", cx)
-            .child(self.input("To", &self.to))
+            .row(t("To"), cx)
+            .child(self.input(t("To"), &self.to))
             .when(!copies, |row| {
                 row.child(
                     Button::new("copies")
                         .ghost()
                         .small()
-                        .label("Cc")
-                        .accessibility_label("Add Cc and Bcc")
+                        .label(t("Cc"))
+                        .accessibility_label(t("Add Cc and Bcc"))
                         // Lines the word up with the text below it.
                         .mr(px(-8.0))
                         .on_click(cx.listener(|this, _, window, cx| {
@@ -107,7 +108,7 @@ impl Composer {
                         })),
                 )
             });
-        let [cc, bcc] = [("Cc", &self.cc), ("Bcc", &self.bcc)].map(|(label, field)| {
+        let [cc, bcc] = [(t("Cc"), &self.cc), (t("Bcc"), &self.bcc)].map(|(label, field)| {
             let row = self.row(label, cx).child(self.input(label, field));
             self.with_people(row, field, cx)
         });
@@ -121,7 +122,8 @@ impl Composer {
 
     pub(super) fn error_line(&self, cx: &Context<Self>) -> Option<impl IntoElement + use<>> {
         let look = *cx.look();
-        self.error.clone().map(|error| {
+        self.error.as_ref().map(|error| {
+            let error = gpui::SharedString::from(translate(error).into_owned());
             div()
                 .id("error")
                 .role(Role::Alert)
@@ -145,7 +147,7 @@ impl Composer {
                     .ml(px(-6.0))
                     .gap_1()
                     .child(
-                        icon_button("attach", IconName::Plus, "Attach files")
+                        icon_button("attach", IconName::Plus, t("Attach files"))
                             .text_color(look.ink_secondary)
                             .on_click(cx.listener(|this, _, _, cx| this.choose_files(cx))),
                     )
@@ -179,7 +181,7 @@ impl Composer {
                 Textarea::new(&self.text)
                     .context_menu(area_menu(&self.text))
                     .appearance(false)
-                    .aria_label("Message")
+                    .aria_label(t("Message"))
                     .map(|field| match self.small {
                         true => field,
                         false => field.h_full(),
@@ -202,7 +204,7 @@ impl Composer {
                     Input::new(&self.subject)
                         .context_menu(field_menu(&self.subject))
                         .appearance(false)
-                        .aria_label("Subject")
+                        .aria_label(t("Subject"))
                         .px_0()
                         .mt_4()
                         .h(look.size(40.0))
@@ -271,10 +273,10 @@ impl Composer {
     /// "Discard draft" and "Close", which keeps it.
     pub(super) fn close_button(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let ink = cx.look().ink_secondary;
-        let discard = icon_button("discard-draft", IconName::Trash, "Discard draft")
+        let discard = icon_button("discard-draft", IconName::Trash, t("Discard draft"))
             .text_color(ink)
             .on_click(cx.listener(|this, _, _, cx| this.ask_discard(cx)));
-        let close = icon_button("close-composer", IconName::Close, "Close")
+        let close = icon_button("close-composer", IconName::Close, t("Close"))
             .text_color(ink)
             .on_click(cx.listener(|this, _, _, cx| this.close(cx)));
         h_flex().flex_none().child(discard).child(close)

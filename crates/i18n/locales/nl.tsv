@@ -1,0 +1,887 @@
+New mail	Nieuwe e-mail
+Reply	Beantwoorden
+Reply all	Allen beantwoorden
+Forward	Doorsturen
+Print or save as PDF	Afdrukken of opslaan als pdf
+Ctrl P	Ctrl P
+Archive	Archiveren
+Delete	Verwijderen
+Del	Del
+Move to spam	Naar spam verplaatsen
+Pin	Vastzetten
+Mark as read or unread	Gelezen of ongelezen markeren
+Look for new mail	E-mail ophalen
+Settings	Instellingen
+Ctrl ,	Ctrl ,
+Newsletters	Nieuwsbrieven
+Play the opening animation	Startanimatie opnieuw bekijken
+Lock	Vergrendelen
+Ctrl L	Ctrl L
+Remind me today, 18:00	Herinner me vandaag om 18:00
+Remind me tomorrow	Herinner me morgen
+Remind me Saturday	Herinner me zaterdag
+Remind me Monday	Herinner me maandag
+Search mail for "{words}"	Zoek “{words}” in e-mail
+Mail	E-mail
+People	Personen
+Folders	Mappen
+Move	Verplaatsen
+Links	Links
+Not spam	Geen spam
+Actions	Acties
+Link	Link
+No subject	Geen onderwerp
+Move to {name}	Verplaatsen naar {name}
+All inboxes	Alle postvakken
+Pinned	Vastgezet
+Drafts	Concepten
+Sent	Verzonden
+Trash	Prullenbak
+Attachments	Bijlagen
+Reminders	Herinneringen
+Search mail, people, folders and actions	Zoek e-mails, personen, mappen en acties
+Attachments can have 18 MB together. Most servers refuse more.	Bijlagen mogen samen 18 MB zijn. De meeste servers weigeren meer.
+"{name}" is a folder. Attach the files in it.	“{name}” is een map. Voeg de bestanden erin toe.
+"{name}" could not be read.	“{name}” kon niet worden gelezen.
+More room	Geen ruimte meer
+Send to more than 10 people?	Naar meer dan 10 personen sturen?
+They all see each other's addresses. Bcc hides them.	Iedereen ziet elkaars adres. Bcc verbergt ze.
+Send without a subject?	Zonder onderwerp verzenden?
+Send without an attachment?	Zonder bijlage verzenden?
+Your text mentions one.	Je tekst noemt er een.
+Send without subject and attachment?	Zonder onderwerp en bijlage verzenden?
+Your text mentions an attachment.	Je tekst noemt een bijlage.
+From	Van
+Choose	Kiezen
+From {address}	Van {address}
+To	Aan
+Cc	Cc
+Add Cc and Bcc	Cc en Bcc toevoegen
+Bcc	Bcc
+Attach files	Bestanden bijvoegen
+Message	Bericht
+Subject	Onderwerp
+Discard draft	Concept verwijderen
+Close	Sluiten
+Attach	Bijvoegen
+Show {name} larger	Vergroot {name}
+Remove	Verwijderen
+Name of the file	Bestandsnaam
+Rename {name}	Naam van {name} wijzigen
+Rename	Naam wijzigen
+Write with AI	Schrijven met AI
+What should it write or change?	Wat moet ze schrijven of aanpassen?
+What the AI should write	Wat de AI moet schrijven
+Write	Schrijven
+Close the writing help	Schrijfhulp sluiten
+Use this text	Deze tekst gebruiken
+Choose a time that is still to come.	Kies een tijd die nog moet komen.
+Send in 1 hour	Over 1 uur verzenden
+Send today at 18:00	Vandaag om 18:00 verzenden
+Send tomorrow at 8:00	Morgen om 8:00 verzenden
+Send Monday at 8:00	Maandag om 8:00 verzenden
+Write the day as 2026-12-31 or 31.12.2026.	Schrijf de dag zo: 2026-12-31 of 31.12.2026.
+Write the time as 14:30.	Schrijf de tijd zo: 14:30.
+Choose a time…	Tijd kiezen…
+Barre must be running then	Barre moet dan open zijn
+Day	Dag
+Time	Tijd
+Not later	Niet later
+Barre must be running then.	Barre moet dan open zijn.
+Bold (Ctrl B)	Vet (Ctrl B)
+Italic (Ctrl I)	Cursief (Ctrl I)
+List	Lijst
+You closed the mail before its files were attached. The draft does not have them.	Je sloot de e-mail voordat de bestanden waren bijgevoegd. Het concept is zonder ze.
+Name or address	Naam of adres
+Write your mail	Schrijf je e-mail
+Add a recipient.	Voeg een ontvanger toe.
+Choose the address to send from.	Kies het afzenderadres.
+Schedule	Inplannen
+Scheduled	Ingepland
+Send	Verzenden
+More ways to send	Andere manieren om te verzenden
+Send later or remind me	Later verzenden of herinneren
+Send later	Later verzenden
+Remind me if no reply	Herinner me zonder antwoord
+Show original message	Naar het oorspronkelijke bericht
+Image	Afbeelding
+Image {n}	Afbeelding {n}
+This picture cannot be pasted. Attach it as a file.	Die afbeelding kon niet worden geplakt. Voeg haar als bestand toe.
+The picture could not be read.	De afbeelding kon niet worden gelezen.
+"{entry}" is not a mail address.	“{entry}” is geen e-mailadres.
+Don't remind me	Geen herinnering
+After 1 day	Na 1 dag
+1 day	1 dag
+After 3 days	Na 3 dagen
+3 days	3 dagen
+After 1 week	Na 1 week
+1 week	1 week
+Reminds you in {after} if nobody replies	Herinnert je over {after} als niemand antwoordt
+Discard this draft?	Dit concept verwijderen?
+It is deleted, also at your mail provider.	Het wordt verwijderd, ook bij je provider.
+Discard	Weggooien
+The files are still being attached. Send again in a moment.	De bestanden worden nog toegevoegd. Verzend zo meteen opnieuw.
+Send anyway	Toch verzenden
+Snippets	Sjablonen
+People you wrote to	Personen aan wie je schreef
+The draft was not saved. {reason}	Het concept is niet opgeslagen. {reason}
+1 mail	1 e-mail
+Barre is updated. Close it and open it again.	Barre is bijgewerkt. Sluit Barre en open het opnieuw.
+The update needs your password.	De update heeft je wachtwoord nodig.
+The system could not install the update. In a terminal: sudo apt install {file}	Het systeem kon de update niet installeren. In een terminal: sudo apt install {file}
+The archive is not complete.	Het archief is niet compleet.
+Barre could not replace its files: {error}	Barre kon zijn bestanden niet vervangen: {error}
+Move Barre to Applications, open it again, then update.	Verplaats Barre naar Apps, open het opnieuw en werk dan bij.
+Barre could not replace its app: {error}	Barre kon zijn app niet vervangen: {error}
+The disk image could not be read.	De schijfkopie kon niet worden gelezen.
+C, Ctrl N	C, Ctrl N
+Spam	Spam
+Show only unread	Alleen ongelezen tonen
+Shift U	Shift U
+Next message	Volgend bericht
+Previous message	Vorig bericht
+Select more	Selectie uitbreiden
+Shift J or K	Shift J of K
+Select all	Alles selecteren
+Ctrl A	Ctrl A
+Undo	Ongedaan maken
+Z, Ctrl Z	Z, Ctrl Z
+Scroll the mail	Door de e-mail scrollen
+Space, Shift Space	Spatie, Shift Spatie
+Search mail	E-mail zoeken
+Search everything	Alles doorzoeken
+Ctrl K	Ctrl K
+Find in this mail	In deze e-mail zoeken
+Ctrl F	Ctrl F
+Zoom the mail	In e-mail zoomen
+Ctrl wheel, Ctrl 0	Ctrl wiel, Ctrl 0
+Ctrl Enter	Ctrl Enter
+Bold, while writing	Vet, tijdens het schrijven
+Ctrl B	Ctrl B
+Italic, while writing	Cursief, tijdens het schrijven
+Ctrl I	Ctrl I
+Snippet, while writing	Sjabloon, tijdens het schrijven
+; and its name	; en de naam
+Esc, Ctrl W, mouse back	Esc, Ctrl W, terugknop van de muis
+Check for Updates…	Controleren op updates…
+Play Opening Animation	Startanimatie opnieuw bekijken
+Quit Barre	Barre afsluiten
+No unread mail	Geen ongelezen e-mail
+Nothing found	Niets gevonden
+Your inbox is empty	Je postvak IN is leeg
+Nothing pinned	Niets vastgezet
+No drafts	Geen concepten
+Nothing sent yet	Nog niets verzonden
+Nothing archived	Niets in het archief
+The trash is empty	De prullenbak is leeg
+No reminders	Geen herinneringen
+No mail here	Geen e-mail hier
+You can also type from: subject: is:unread larger:10mb	Je kunt ook typen: from: subject: is:unread larger:10mb
+Loading mail	E-mail laden
+All	Alle
+Images	Afbeeldingen
+Docs	Documenten
+Other	Overige
+Search files or senders	Zoek bestanden of afzenders
+Kind	Type
+(No subject)	(Geen onderwerp)
+{name}, {size}, from {from}, {subject}, {date}	{name}, {size}, van {from}, {subject}, {date}
+No attachments	Geen bijlagen
+Only mail that is stored on this computer is listed.	Alleen e-mails die op deze computer staan worden getoond.
+Close search	Zoeken sluiten
+{title}, offline. Choose a folder	{title}, offline. Map kiezen
+{title}. Choose a folder	{title}. Map kiezen
+Offline	Offline
+Looking for new mail	E-mail ophalen
+Unread	Ongelezen
+Show all mail	Alle e-mail tonen
+Mark as read	Als gelezen markeren
+Mark as unread	Als ongelezen markeren
+Unpin	Losmaken
+Unmute conversation	Gesprek weer met geluid
+Mute conversation	Gesprek dempen
+Messages	Berichten
+No answer	Geen antwoord
+No answer yet	Nog geen antwoord
+Has attachments	Met bijlagen
+{n} messages	{n} bericht|{n} berichten
+Search the server	Op de server zoeken
+Searching the server	Zoeken op de server
+The server was searched too.	Ook op de server gezocht.
+Try again	Opnieuw proberen
+Set a passphrase	Wachtzin instellen
+Turn off the lock	Vergrendeling uitzetten
+Passphrase	Wachtzin
+Forgot passphrase	Wachtzin vergeten
+Barre is locked	Barre is vergrendeld
+Unlock	Ontgrendelen
+The passphrases do not match.	De wachtzinnen zijn verschillend.
+Repeat	Herhalen
+Repeat the passphrase	Herhaal de wachtzin
+If you forget it, Barre has to be reset. Your mail stays on the server.	Vergeet je hem, dan moet je Barre resetten. Je e-mail blijft op de server.
+Set passphrase	Wachtzin opslaan
+Turn off	Uitzetten
+Use at least {n} characters. A few words work well.	Gebruik minstens {n} tekens. Een paar woorden werken goed.
+Use letters, not only digits and signs.	Gebruik letters, niet alleen cijfers en tekens.
+This is too easy to guess. Try a few words.	Te makkelijk te raden. Probeer een paar woorden.
+Barre is already running but does not answer.	Barre is al open maar reageert niet.
+Barre could not start: {error}	Barre kon niet starten: {error}
+The system does not name a folder for its data.	Het systeem noemt geen map voor de gegevens.
+Barre could not open its window: {error}	Barre kon zijn venster niet openen: {error}
+Wrong passphrase.	Verkeerde wachtzin.
+Too many wrong tries. This passphrase was not checked.	Te veel foute pogingen. Deze wachtzin is niet gecontroleerd.
+Outbox	Postvak UIT
+Move to	Verplaatsen naar
+Save all	Alles opslaan
+Program, {size}	Programma, {size}
+Save {name}, {detail}	{name} opslaan, {detail}
+Open {name}, {detail}	{name} openen, {detail}
+Save	Opslaan
+Save {name}?	{name} opslaan?
+Opening this kind of file can run a program. Save it only if you expected it.	Dit soort bestand openen kan een programma starten. Sla het alleen op als je het verwachtte.
+Downloads	Downloads
+{n} pages	{n} pagina|{n} pagina’s
+This message may not come from the address it shows.	Dit bericht komt misschien niet van het getoonde adres.
+Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Geopend uit een bestand. Het staat niet in je postvak en niemand heeft de afzender gecontroleerd.
+Loading images tells the sender that you read this.	Afbeeldingen laden vertelt de afzender dat je het las.
+The sender also sees your IP address	De afzender ziet ook je IP-adres
+First message from this sender.	Eerste e-mail van deze afzender.
+Replies go to {address}, not to the sender.	Antwoorden gaan naar {address}, niet naar de afzender.
+Copied	Gekopieerd
+Copy	Kopiëren
+Code {code}	Code {code}
+Retry	Opnieuw
+Not sent. {reason}	Niet verzonden. {reason}
+Will be sent {at}. Barre has to be running then.	Wordt {at} verzonden. Barre moet dan open zijn.
+Waiting to be sent.	Wacht op verzending.
+Edit	Bewerken
+Cancel sending	Verzending annuleren
+Dismiss	Sluiten
+No answer yet.	Nog geen antwoord.
+Load images	Afbeeldingen laden
+Load images. {address}.	Afbeeldingen laden. {address}.
+Hide quoted text	Geciteerde tekst verbergen
+Show quoted text	Geciteerde tekst tonen
+Picture	Afbeelding
+Draft	Concept
+Older messages of the conversation	Oudere berichten in het gesprek
+Newer messages of the conversation	Nieuwere berichten in het gesprek
+Unread, 	Ongelezen, 
+{n} older messages	{n} eerder bericht|{n} eerdere berichten
+Find	Zoeken
+Not found	Niet gevonden
+{n} more	Nog {n}
+Reply to	Antwoorden aan
+Date	Datum
+Back to the list	Terug naar de lijst
+More	Meer
+Print or save as PDF…	Afdrukken of opslaan als pdf…
+Edit as new mail	Als nieuwe e-mail bewerken
+Save as file…	Als bestand opslaan…
+Show design	Opmaak tonen
+Show as text	Als tekst tonen
+Trust sender	Afzender vertrouwen
+Block sender	Afzender blokkeren
+To {to}	Aan {to}
+Event without a title	Gebeurtenis zonder titel
+Cancelled	Geannuleerd
+Repeats. This is the first date.	Herhaalt zich. Dit is de eerste datum.
+Accept	Accepteren
+You accepted.	Je hebt geaccepteerd.
+Maybe	Misschien
+You answered maybe.	Je hebt misschien geantwoord.
+Decline	Afwijzen
+You declined.	Je hebt afgewezen.
+, all day	, hele dag
+Unsubscribing…	Uitschrijven…
+Unsubscribe on the web	Uitschrijven op het web
+Unsubscribe	Uitschrijven
+Send a mail to unsubscribe?	Een e-mail sturen om je uit te schrijven?
+It goes to {to} and shows them your address.	Die gaat naar {to} en laat hen je adres zien.
+The text of the link names another site.	De linktekst noemt een andere website.
+The address imitates another one with similar letters.	Het adres bootst een ander na met gelijkende letters.
+The link leads to a number instead of a name.	De link gaat naar een nummer in plaats van een naam.
+Barre does not open this link	Barre opent deze link niet
+It does not lead to a web page.	Hij leidt niet naar een webpagina.
+Open {host}?	{host} openen?
+Open	Openen
+Filter mail from sender…	E-mail van de afzender filteren…
+All mail from sender	Alle e-mail van de afzender
+Write a mail	E-mail schrijven
+Copy address	Adres kopiëren
+Open link	Link openen
+Copy link	Link kopiëren
+Save as…	Opslaan als…
+Copy all text	Alle tekst kopiëren
+Loading this message…	Bericht laden…
+{name}, page {page} of {count}	{name}, pagina {page} van {count}
+Show page 2	Pagina 2 tonen
+Show all {n} pages	De eerste {n} pagina tonen|Alle {n} pagina’s tonen
+The PDF could not be saved there.	De pdf kon daar niet worden opgeslagen.
+Printing could not start.	Het afdrukken kon niet starten.
+Page {n}	Pagina {n}
+Print page {n}	Pagina {n} afdrukken
+1 page	1 pagina
+{chosen} of {all} pages	{chosen} van {all} pagina’s
+, the first {n} are shown	, de eerste {n} worden getoond
+Save PDF	Pdf opslaan
+Print…	Afdrukken…
+Cancel	Annuleren
+Print preview	Afdrukvoorbeeld
+Reply to {who}	{who} beantwoorden
+Reply to {who} and {more} more	{who} en {more} anderen beantwoorden
+Continue writing	Verder schrijven
+Opening {names} can run a program. Save only if you expected it.	{names} openen kan een programma starten. Sla alleen op als je het verwachtte.
+Save here	Hier opslaan
+Save all {n} files?	{n} bestand opslaan?|Alle {n} bestanden opslaan?
+Summarize	Samenvatten
+Ask about this mail	Deze e-mail iets vragen
+Close the summary	Samenvatting sluiten
+Summary	Samenvatting
+Reading the mail	E-mail lezen
+Looking for the answer	Antwoord zoeken
+Ask	Vragen
+The system names no folder for its data.	Het systeem noemt geen map voor de gegevens.
+Barre is still running. Close it first.	Barre is nog open. Sluit het eerst.
+the mail app	de e-mailapp
+the start at sign-in	starten bij aanmelden
+the notifications	meldingen
+the sandbox	de sandbox
+The system kept the entry of {what}.	Het systeem heeft de vermelding voor {what} bewaard.
+A folder of Barre could not be deleted: {error}	Een map van Barre kon niet worden verwijderd: {error}
+Add account	Account toevoegen
+Last month	Afgelopen maand
+Last year	Afgelopen jaar
+Everything	Alles
+Remove {address}?	{address} verwijderen?
+Mail on this computer	E-mail op deze computer
+Open iCloud	iCloud openen
+Hide My Email	Verberg mijn e-mailadres
+Name	Naam
+Your name in mail	Je naam in e-mails
+Other addresses	Andere adressen
+Signature	Handtekening
+**bold**, *italic*, [text](https://…) or HTML code	**vet**, *cursief*, [tekst](https://…) of HTML-code
+Remove account	Account verwijderen
+Signed out	Afgemeld
+Removes its mail and sign-in from this computer.	Verwijdert de e-mail en aanmelding van deze computer.
+Your mail stays at your provider.	Je e-mail blijft bij je provider.
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	De e-mail bij de provider blijft. {n} concept of niet verzonden e-mail bestaat alleen hier en gaat verloren.|De e-mail bij de provider blijft. {n} concepten of niet verzonden e-mails bestaan alleen hier en gaan verloren.
+API key from Claude, OpenAI or Gemini	API-sleutel van Claude, OpenAI of Gemini
+Connect	Koppelen
+Connect with this key	Koppelen met deze sleutel
+Your subscription	Je abonnement
+Continue with ChatGPT	Doorgaan met ChatGPT
+Your subscription, through Claude Code	Je abonnement, via Claude Code
+On this computer	Op deze computer
+Disconnect	Ontkoppelen
+Model	Model
+Manage usage	Verbruik beheren
+Usage	Verbruik
+Filters, snippets, signatures and settings. No passwords, no mail.	Filters, sjablonen, handtekeningen en instellingen. Geen wachtwoorden, geen e-mail.
+Saved. On the other computer, add your accounts, then load this file.	Opgeslagen. Voeg op de andere computer je accounts toe en laad daarna dit bestand.
+The file could not be written.	Het bestand kon niet worden geschreven.
+The file could not be read.	Het bestand kon niet worden gelezen.
+Loaded.	Geladen.
+ Add {missing}, then load the file again.	 Voeg {missing} toe en laad het bestand opnieuw.
+ One filter was left out, its folder is not here.	 Eén filter is overgeslagen, de map ervan is hier niet.
+Documents	Documenten
+Load	Laden
+Save…	Opslaan…
+Load…	Laden…
+Settings file	Instellingenbestand
+ {n} filters were left out, their folders are not here.	 {n} filter is overgeslagen, de map ervan is hier niet.| {n} filters zijn overgeslagen, hun mappen zijn hier niet.
+Sender	Afzender
+Recipient	Ontvanger
+Words such as invoice	Woorden zoals factuur
+Inbox	Postvak IN
+Folder that is gone	Map is weg
+If a new mail has	Als nieuwe e-mail heeft
+Then	Dan
+Add	Toevoegen
+New filter	Nieuw filter
+Write new mail with	Nieuwe e-mails schrijven met
+Loading 1 logo…	1 logo laden…
+{host}, port {port}	{host}, poort {port}
+Accepted certificates	Vertrouwde certificaten
+Remove this certificate?	Dit certificaat verwijderen?
+Lock with a passphrase	Vergrendelen met wachtzin
+Reset…	Resetten…
+Starts over on this computer. Mail at your provider stays.	Begint opnieuw op deze computer. E-mail bij je provider blijft.
+Reset Barre	Barre resetten
+Reset Barre?	Barre resetten?
+Reset	Resetten
+Language	Taal
+Play	Lezen
+Opening animation	Startanimatie
+Log folder	Logmap
+Licenses of the libraries	Licenties van bibliotheken
+Show	Tonen
+Logos and websites	Logo’s en websites
+Licenses	Licenties
+Loading {n} logos…	{n} logo laden…|{n} logo’s laden…
+Choose a PNG, JPEG or GIF picture of at most 200 KB.	Kies een PNG-, JPEG- of GIF-afbeelding van maximaal 200 KB.
+Use	Gebruiken
+Change	Wijzigen
+Choose…	Kiezen…
+Signature logo	Logo van handtekening
+Windows did not take Barre as a mail app.	Windows accepteerde Barre niet als e-mailapp.
+Choose in Windows	Kiezen in Windows
+App for mail links and .eml files	App voor e-maillinks en .eml-bestanden
+Accounts	Accounts
+General	Algemeen
+AI	AI
+Privacy	Privacy
+About	Over
+Back to mail	Terug naar e-mail
+Sections	Onderdelen
+All accounts	Alle accounts
+Looking through your mail…	Je e-mail doorzoeken…
+No newsletters. Mail that offers to unsubscribe shows up here.	Geen nieuwsbrieven. E-mails waarbij je je kunt uitschrijven verschijnen hier.
+Nothing is sent until you click. Senders can take some days to stop.	Er gaat niets weg tot je klikt. Afzenders doen er soms een paar dagen over.
+latest {date}	laatste op {date}
+{n} mails	{n} e-mail|{n} e-mails
+Notifications	Meldingen
+Senders	Afzenders
+Filters	Filters
+Security	Beveiliging
+Shortcuts	Sneltoetsen
+Move to another computer	Verhuizen naar een andere computer
+Start over	Opnieuw beginnen
+Theme	Thema
+System	Systeem
+Light	Licht
+Dark	Donker
+Text size	Tekstgrootte
+Small	Klein
+Normal	Standaard
+Large	Groot
+Largest	Extra groot
+Density	Dichtheid
+Comfortable	Ruim
+Compact	Compact
+Motion	Animaties
+Reduced	Beperkt
+Full	Volledig
+Glass	Glas
+At once	Direct
+After 2 seconds	Na 2 seconden
+After 5 seconds	Na 5 seconden
+By hand	Handmatig
+Group conversations	Gesprekken groeperen
+Undo send	Verzenden ongedaan maken
+Off	Uit
+5 seconds	5 seconden
+10 seconds	10 seconden
+30 seconds	30 seconden
+Show sender, subject and text	Afzender, onderwerp en tekst tonen
+Sound	Geluid
+Keep running when closed	Blijven draaien na sluiten
+Stays next to the clock.	Blijft naast de klok.
+Stays in the Dock.	Blijft in het Dock.
+Start with Windows	Starten met Windows
+Start at sign-in	Starten bij aanmelden
+Remote images	Externe afbeeldingen
+The sender then knows you read it.	De afzender weet dan dat je het las.
+Always load	Altijd laden
+Never load	Nooit laden
+Company logos	Bedrijfslogo’s
+Only for mail your provider has checked.	Alleen voor e-mail die je provider heeft gecontroleerd.
+Well-known	Bekende
+Never	Nooit
+Remove tracking from links	Tracking uit links verwijderen
+Ask before opening links	Vragen voor je een link opent
+Risky: the text names another address.	Riskant: de tekst noemt een ander adres.
+Always	Altijd
+Risky only	Alleen als het riskant is
+Lock after	Vergrendelen na
+1 minute	1 minuut
+5 minutes	5 minuten
+15 minutes	15 minuten
+1 hour	1 uur
+Hide from screen capture	Verbergen op schermafbeeldingen
+Blocked	Geblokkeerd
+Images load	Afbeeldingen geladen
+No blocked or trusted senders	Geen geblokkeerde of vertrouwde afzenders
+Give the snippet a name.	Geef het sjabloon een naam.
+Use one word as the name.	Gebruik één woord als naam.
+Write the text of the snippet.	Schrijf de tekst van het sjabloon.
+There is already a snippet named {name}.	Er bestaat al een sjabloon met de naam {name}.
+Thank you for your mail.	Bedankt voor je e-mail.
+Edit {name}	{name} bewerken
+While writing, type	Typ tijdens het schrijven
+and it turns into	en het wordt
+Text	Tekst
+New snippet	Nieuw sjabloon
+Open System Settings	Systeeminstellingen openen
+Notifications are off	Meldingen staan uit
+macOS does not let Barre show them.	macOS laat Barre ze niet tonen.
+Barre does not start at sign-in	Barre start niet bij aanmelden
+Move Barre to Applications and open it again.	Verplaats Barre naar Apps en open het opnieuw.
+macOS has it turned off.	macOS heeft dit uitgezet.
+Version	Versie
+Updates	Updates
+Checking for updates…	Controleren op updates…
+Barre is up to date	Barre is up-to-date
+Barre {version} is out	Barre {version} is uit
+Downloading Barre {version}…	Barre {version} downloaden…
+Barre {version} is ready	Barre {version} staat klaar
+Check for updates	Controleren op updates
+Download	Downloaden
+What's new	Wat is nieuw
+Restart to update	Herstarten om bij te werken
+Barre did not find the mail servers of {domain}. Enter them above.	Barre vond de mailservers van {domain} niet. Vul ze hierboven in.
+Sign in with Google	Inloggen met Google
+Sign in with Microsoft	Inloggen met Microsoft
+Application (client) ID	Applicatie-ID (client)
+How to get the ID	Zo kom je aan het ID
+A client ID looks like 00000000-0000-0000-0000-000000000000.	Een client-ID ziet eruit als 00000000-0000-0000-0000-000000000000.
+Use an app password	Een app-wachtwoord gebruiken
+Use a password	Een wachtwoord gebruiken
+Change client ID	Client-ID wijzigen
+Open the page again	Pagina opnieuw openen
+Continue in your browser.	Ga verder in je browser.
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	Niemand staat garant voor {host}. Voor je eigen server is dat normaal. Vertrouw hem alleen als het certificaat deze vingerafdruk heeft.
+Trust this server?	Deze server vertrouwen?
+Trust it	Vertrouwen
+Enter an address like name@example.com.	Vul een adres in zoals name@example.com.
+You already added this account.	Je hebt dat account al toegevoegd.
+Enter your password.	Vul je wachtwoord in.
+Back	Terug
+The incoming server needs a name like mail.example.com.	De inkomende server heeft een naam nodig zoals mail.example.com.
+The outgoing server needs a name like mail.example.com.	De uitgaande server heeft een naam nodig zoals mail.example.com.
+The incoming port is a number up to 65535.	De inkomende poort is een getal tot 65535.
+The outgoing port is a number up to 65535.	De uitgaande poort is een getal tot 65535.
+Incoming	Inkomend
+Outgoing	Uitgaand
+{name} security	Beveiliging: {name}
+{name} server	Server: {name}
+{name} port	Poort: {name}
+User name	Gebruikersnaam
+Your email address	Je e-mailadres
+Continue	Doorgaan
+Add your email	Voeg je adres toe
+Your mail goes straight from your provider to you.	Je e-mail gaat rechtstreeks van je provider naar jou.
+Not now	Niet nu
+Open mail links with Barre?	E-maillinks met Barre openen?
+A click on an email address then writes a mail here.	Een klik op een e-mailadres schrijft het bericht dan hier.
+Protect Barre with a passphrase	Bescherm Barre met een wachtzin
+Sign in	Inloggen
+Server settings	Serverinstellingen
+To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Om de mailservers te vinden vraagt Barre {domain} en een openbare lijst van Mozilla. Zij zien het domein, niet je adres.
+Delete this mail for good?	Deze e-mail voorgoed verwijderen?
+Also deleted at your mail provider. There is no undo.	Hij wordt ook bij je provider verwijderd. Dit kan niet ongedaan worden.
+You can take them back from there.	Daar kun je ze terughalen.
+Move to trash	Naar de prullenbak
+Delete {n} mails for good?	{n} e-mail voorgoed verwijderen?|{n} e-mails voorgoed verwijderen?
+Move {n} mails to the trash?	{n} e-mail naar de prullenbak?|{n} e-mails naar de prullenbak?
+Your mail cannot be opened. {reason}	Je e-mail kon niet worden geopend. {reason}
+Your mail cannot be opened	Je e-mail kon niet worden geopend
+{reason} The mail is in the drafts.	{reason} De e-mail staat in concepten.
+Not scheduled any more. The mail is in the drafts.	Niet meer ingepland. De e-mail staat in concepten.
+This document cannot be shown here.	Dit document kan hier niet worden getoond.
+Barre Mail	Barre Mail
+It is locked. Open it with the icon by the clock.	Het is vergrendeld. Open het via het pictogram naast de klok.
+Quit it with the icon by the clock.	Sluit het af via het pictogram naast de klok.
+It is locked. Open it from the Dock.	Het is vergrendeld. Open het via het Dock.
+Quit it with Cmd Q.	Sluit het af met Cmd Q.
+Barre is still running	Barre draait nog
+Quit Barre?	Barre afsluiten?
+Quit	Afsluiten
+A scheduled mail is only sent while Barre runs.	Een ingeplande e-mail wordt alleen verzonden als Barre draait.
+{n} scheduled mails are only sent while Barre runs.	{n} ingeplande e-mail wordt alleen verzonden als Barre draait.|{n} ingeplande e-mails worden alleen verzonden als Barre draait.
+Later	Later
+Restart	Herstarten
+, {n} unread	, {n} ongelezen
+Mark all as read	Alles als gelezen markeren
+Empty trash	Prullenbak legen
+Empty spam	Spam legen
+Rename folder	Map hernoemen
+Delete folder	Map verwijderen
+New folder	Nieuwe map
+Create	Maken
+Folder name	Naam van de map
+Delete the folder {name}?	Map {name} verwijderen?
+Empty the trash?	Prullenbak legen?
+Empty the spam folder?	Spammap legen?
+{name}, {n} unread	{name}, {n} ongelezen
+Update to {version}	Bijwerken naar {version}
+Search	Zoeken
+Today, 18:00	Vandaag, 18:00
+Tomorrow, 8:00	Morgen, 8:00
+Saturday, 8:00	Zaterdag, 8:00
+Monday, 8:00	Maandag, 8:00
+Back to inbox	Terug naar Postvak IN
+Remind me	Herinner me
+{name} needs you to sign in again.	{name}: log opnieuw in.
+{name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} ontvangt geen e-mail. Deze versie van Barre kan niet via de browser inloggen.
+{name} is full. {reason}	{name} is vol. {reason}
+{name} is paused. Its server shows another certificate.	{name} is gepauzeerd. De server toont een ander certificaat.
+Set up sign-in	Inloggen instellen
+Sign in again	Opnieuw inloggen
+Compare	Vergelijken
+A message was not sent.	Eén bericht is niet verzonden.
+New certificate for {name}	Nieuw certificaat voor {name}
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host} toont een ander certificaat. Mogelijk zit iemand tussen jou en de server. Vertrouw het alleen als je provider het nieuwe bevestigt.
+Until now	Tot nu toe
+Now	Nu
+Trust the new one	Het nieuwe vertrouwen
+{n} messages were not sent.	{n} bericht is niet verzonden.|{n} berichten zijn niet verzonden.
+Learn spelling	Aan woordenboek toevoegen
+Cut	Knippen
+Paste	Plakken
+This copy of Barre is updated by hand.	Deze kopie van Barre werk je handmatig bij.
+Barre could not check for updates. Try again later.	Barre kon niet op updates controleren. Probeer het later opnieuw.
+The update could not be downloaded.	De update kon niet worden gedownload.
+The installer did not start.	Het installatieprogramma startte niet.
+There is no installer for invented mail.	Voor de verzonnen e-mail is er geen installatieprogramma.
+Your mail.	Jouw e-mail.
+Nobody else’s.	Van niemand anders.
+Welcome to Barre	Welkom bij Barre
+Get started	Aan de slag
+A mail that you sent has no answer.	Op een e-mail die je stuurde is niet geantwoord.
+{n} new messages	{n} nieuw bericht|{n} nieuwe berichten
+Unread mail	Ongelezen e-mail
+Open Barre	Barre openen
+This is not a settings file of Barre.	Dit is geen instellingenbestand van Barre.
+This file comes from a newer Barre. Update Barre first.	Dit bestand komt van een nieuwere Barre. Werk Barre eerst bij.
+The settings could not be written.	De instellingen konden niet worden geschreven.
+The servers of this account belong to somebody else.	De servers van dit account zijn van iemand anders.
+The sign-in could not be saved on this computer.	De aanmelding kon niet op deze computer worden opgeslagen.
+This account is already here.	Dat account is er al.
+This computer has no random numbers.	Deze computer heeft geen willekeurige getallen.
+Connect an AI in the settings first.	Koppel eerst een AI in de instellingen.
+It is no longer in the message.	Het staat niet meer in het bericht.
+Barre is still busy with other files. Try again in a moment.	Barre werkt nog aan andere bestanden. Probeer het zo opnieuw.
+This mail is not on this computer. Open it and try again.	Deze e-mail staat niet op deze computer. Open hem en probeer opnieuw.
+Saved {}.	{} opgeslagen.
+Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} opgeslagen. Deze schijf kan het niet als download markeren, dus je computer waarschuwt je niet.
+{} was not saved. {}	{} is niet opgeslagen. {}
+No file was saved. {}	Geen bestand opgeslagen. {}
+A file was not saved. {}	Eén bestand is niet opgeslagen. {}
+Saved {} of {}. {}	{} van {} opgeslagen. {}
+Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} opgeslagen. Deze schijf kan ze niet als downloads markeren, dus je computer waarschuwt je niet.
+{} files	{} bestanden
+The message is not on this computer.	Het bericht staat niet op deze computer.
+The file was not opened. {}	Het bestand is niet geopend. {}
+Barre does not open programs.	Barre opent geen programma’s.
+{} was not opened. {}	{} is niet geopend. {}
+App password	App-wachtwoord
+The sign-in would end within the hour. Try again.	De aanmelding zou binnen een uur verlopen. Probeer opnieuw.
+The sign-in has expired.	De aanmelding is verlopen.
+You signed in as {}. Try again and choose {} in the browser.	Je logde in met {}. Probeer opnieuw en kies {} in de browser.
+Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft liet je binnen, maar de mailserver niet. Open op outlook.com Instellingen, E-mail, Doorsturen en IMAP, en zet IMAP aan.
+{} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} liet je binnen, maar de mailserver niet. Mogelijk staat IMAP of SMTP voor dit account uit.
+{} could not be told that you signed out. You can remove Barre in the settings of your account there.	{} kon niet worden gemeld dat je bent uitgelogd. Je kunt Barre in je accountinstellingen verwijderen.
+Moved	Verplaatst
+Archived	Gearchiveerd
+Deleted	Verwijderd
+Moved to trash	Naar de prullenbak verplaatst
+It is in the trash already. Delete it there.	Hij staat al in de prullenbak. Verwijder hem daar.
+Folders can only be changed while the account is connected.	Mappen kun je alleen wijzigen als het account verbonden is.
+This account has no archive folder.	Dit account heeft geen archiefmap.
+This account has no trash folder, so nothing was deleted.	Dit account heeft geen prullenbak, dus er is niets verwijderd.
+This account has no spam folder.	Dit account heeft geen spammap.
+A message cannot move to a folder of another account.	Een bericht kan niet naar een map van een ander account.
+This mail is already on its way.	Die e-mail is al onderweg.
+The certificate of the mail server has changed.	Het certificaat van de mailserver is gewijzigd.
+Moved to spam	Naar spam verplaatst
+The mail is on its way already.	De e-mail is al onderweg.
+Add an account to keep drafts.	Voeg een account toe om concepten te bewaren.
+Snoozed	Uitgesteld
+The draft was not saved. {}	Het concept is niet opgeslagen. {}
+Not searched, because {}: {}.	Niet gezocht, omdat {}: {}.
+An attachment is not on this computer. Open the message it comes from and try again.	Een bijlage staat niet op deze computer. Open het oorspronkelijke bericht en probeer opnieuw.
+The mail on this computer cannot be opened.	De e-mail op deze computer kon niet worden geopend.
+Barre is locked.	Barre is vergrendeld.
+This message is not on this computer yet, and the mail server cannot be reached.	Dit bericht staat nog niet op deze computer en de mailserver is niet bereikbaar.
+This message is no longer on the server.	Dit bericht staat niet meer op de server.
+Add an account first.	Voeg eerst een account toe.
+This file could not be read.	Dat bestand kon niet worden gelezen.
+This file is too large for a mail.	Dat bestand is te groot voor een e-mail.
+The mail was sent. This account has no folder for sent mail, so there is no copy.	De e-mail is verzonden. Dit account heeft geen map voor verzonden e-mail, dus er is geen kopie.
+Barre can no longer read this mail on this computer.	Barre kan deze e-mail op deze computer niet meer lezen.
+The images could not be loaded.	De afbeeldingen konden niet worden geladen.
+This message has too many files to show them all here.	Dit bericht heeft te veel bestanden om hier allemaal te tonen.
+This message cannot be printed.	Dit bericht kan niet worden afgedrukt.
+No connection to {}.	Geen verbinding met {}.
+This message is no longer on this computer.	Dit bericht staat niet meer op deze computer.
+This invitation asks for no answer.	Deze uitnodiging vraagt geen antwoord.
+This is your own address.	Dat is je eigen adres.
+This account has no spam folder, so the mail stays where it is.	Dit account heeft geen spammap, dus de e-mail blijft waar hij is.
+Sender blocked	Afzender geblokkeerd
+Only mail in an inbox can be snoozed.	Alleen e-mail uit Postvak IN kan worden uitgesteld.
+The system does not allow it, or the file is in use.	Het systeem staat het niet toe, of het bestand is in gebruik.
+The disk is full.	De schijf is vol.
+This folder does not exist.	Die map bestaat niet.
+The system could not mark it as a download.	Het systeem kon het niet als download markeren.
+The disk did not take it.	De schijf accepteerde het niet.
+A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Een e-mail aan {} vraagt om je te verwijderen. Je vindt hem bij Verzonden. Het kan een paar dagen duren.
+You are still subscribed. The mail could not be sent.	Je bent nog ingeschreven. De e-mail kon niet weg.
+This message names no way to unsubscribe from here.	Dit bericht biedt geen manier om je van hieruit uit te schrijven.
+Barre is still leaving other lists. Try again in a moment.	Barre schrijft je nog uit van andere lijsten. Probeer het zo opnieuw.
+Unsubscribed from {}. It can take a few days.	Uitgeschreven bij {}. Het kan een paar dagen duren.
+Unsubscribed. It can take a few days.	Uitgeschreven. Het kan een paar dagen duren.
+You are still subscribed. {}	Je bent nog ingeschreven. {}
+Too many wrong passphrases.	Te veel foute wachtzinnen.
+E-mail password	E-mailwachtwoord
+Create e-mail password	Een e-mailwachtwoord maken
+It needs its own e-mail password, not your Telekom password.	Er is een eigen e-mailwachtwoord nodig, niet dat van Telekom.
+Switch on IMAP in Zoho Mail first. Free accounts may not have it.	Zet eerst IMAP aan in Zoho Mail. Gratis accounts hebben dat misschien niet.
+Bridge password	Bridge-wachtwoord
+Get Proton Mail Bridge	Proton Mail Bridge ophalen
+Start Proton Mail Bridge first. It shows the password to use here.	Start eerst Proton Mail Bridge. Daar staat het wachtwoord dat je hier gebruikt.
+Microsoft takes no passwords from mail apps, not even app passwords. Sign in with Microsoft instead.	Microsoft weigert wachtwoorden van e-mailapps, ook app-wachtwoorden. Log in met Microsoft.
+Password	Wachtwoord
+Create app password	Een app-wachtwoord maken
+Switch on IMAP	IMAP aanzetten
+On Google's page, create an app password. Paste it here.	Maak op de pagina van Google een app-wachtwoord. Plak het hier.
+On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste the new one here.	Open op de pagina van Apple Aanmelding en beveiliging, dan App-specifieke wachtwoorden. Plak het nieuwe hier.
+On the account page, choose Create app password. Paste it here.	Kies op de accountpagina App-wachtwoord maken. Plak het hier.
+On the account page, choose Generate app password. Paste it here.	Kies op de accountpagina App-wachtwoord genereren. Plak het hier.
+On Fastmail's page, choose New app password. Paste it here.	Kies op de pagina van Fastmail Nieuw app-wachtwoord. Plak het hier.
+Switch on IMAP on its website first.	Zet eerst IMAP aan op hun website.
+{} took this password for receiving, but not for sending.	{} nam dat wachtwoord aan om te ontvangen, maar niet om te verzenden.
+The mail server did not accept the user name or password. Some providers want an app password here.	De mailserver weigerde de gebruikersnaam of het wachtwoord. Sommige providers willen hier een app-wachtwoord.
+{} did not accept this password. {}	{} weigerde dat wachtwoord. {}
+Check it.	Controleer het.
+It takes no passwords from mail apps. Sign in with Microsoft.	Hij weigert wachtwoorden van e-mailapps. Log in met Microsoft.
+It wants an app password, not the one for its website.	Hij wil een app-wachtwoord, niet dat van de website.
+Barre could not start the process that reads messages: {}.	Barre kon het proces dat berichten leest niet starten: {}.
+Barre could not start the process that reads messages.	Barre kon het proces dat berichten leest niet starten.
+This message could not be read. It may be damaged.	Dat bericht kon niet worden gelezen. Het is misschien beschadigd.
+Reading this message took too long.	Het lezen van dat bericht duurde te lang.
+This file is too large.	Dat bestand is te groot.
+The system keyring is not available. Unlock it or sign in again, then retry.	De sleutelhanger van het systeem is niet beschikbaar. Ontgrendel hem of log opnieuw in en probeer het dan.
+The key for the mail database is missing from the system keyring. The database was left as it is.	De sleutel van de e-maildatabase ontbreekt in de sleutelhanger. De database is gelaten zoals hij was.
+The key for the mail database in the system keyring is damaged or from a newer version of Barre. Nothing was changed.	De sleutel van de e-maildatabase is beschadigd of komt van een nieuwere Barre. Er is niets veranderd.
+The system did not provide random numbers for a new key.	Het systeem gaf geen willekeurige getallen voor een nieuwe sleutel.
+The mail database cannot be read. It is damaged or belongs to another key. Delete all data, and Barre gets your mail from the server again.	De e-maildatabase kon niet worden gelezen. Hij is beschadigd of hoort bij een andere sleutel. Verwijder alle gegevens en Barre haalt je e-mail opnieuw van de server.
+The mail database is from a newer version of Barre. Install that version again.	De e-maildatabase komt van een nieuwere Barre. Installeer die versie weer.
+Another Barre window is still opening the mail database. Try again.	Een ander venster van Barre opent de e-maildatabase nog. Probeer opnieuw.
+The mail database cannot be opened: {}	De e-maildatabase kon niet worden geopend: {}
+The disk is full. Barre needs more room to store mail.	De schijf is vol. Barre heeft ruimte nodig om e-mail op te slaan.
+A stored message is damaged.	Een opgeslagen bericht is beschadigd.
+The mail database reported an error: {}	De e-maildatabase meldde een fout: {}
+This message is larger than 50 MB and cannot be shown.	Dat bericht is groter dan 50 MB en kan niet worden getoond.
+A mail on this computer cannot be read, so it was not uploaded to the mail server.	Een e-mail op deze computer is onleesbaar en is daarom niet naar de server gestuurd.
+The folder is gone.	De map bestaat niet meer.
+A stored message cannot be read.	Een opgeslagen bericht kon niet worden gelezen.
+Barre stopped in the middle of this.	Barre stopte halverwege.
+The connection was lost at the last moment. Barre cannot tell whether this mail was sent.	De verbinding viel op het laatste moment weg. Barre weet niet of de e-mail is verzonden.
+The update server did not answer.	De updateserver antwoordde niet.
+This version is no longer offered.	Deze versie wordt niet meer aangeboden.
+The update is not signed by the makers of Barre, so it was not used.	De update is niet ondertekend door de makers van Barre en is daarom niet gebruikt.
+The update server sent something that Barre cannot read.	De updateserver stuurde iets wat Barre niet kan lezen.
+The update could not be saved: {}	De update kon niet worden opgeslagen: {}
+This key does not work.	Die sleutel werkt niet.
+Barre knows keys from Claude, OpenAI, Gemini and OpenRouter. This is none of them.	Barre kent sleutels van Claude, OpenAI, Gemini en OpenRouter. Deze is van geen van hen.
+The sign-in has ended. Connect the AI again in the settings.	De aanmelding is beëindigd. Koppel de AI opnieuw in de instellingen.
+ChatGPT does not let this account be used in other apps.	ChatGPT staat niet toe dat dit account in andere apps wordt gebruikt.
+You may not use this model. Choose another one in the settings.	Je hebt geen toegang tot dat model. Kies een ander in de instellingen.
+There is no credit left on this account.	Er is geen tegoed meer op dit account.
+Your AI limit is reached. Try again {}.	Je AI-limiet is bereikt. Probeer opnieuw {}.
+Your ChatGPT limit is reached. Check Settings > Usage in ChatGPT.	Je ChatGPT-limiet is bereikt. Kijk in ChatGPT bij Instellingen > Verbruik.
+Too many requests. Try again later.	Te veel verzoeken. Probeer het later.
+The AI is busy. Try again in a minute.	De AI is bezet. Probeer het over een minuut.
+The text is too long for this AI.	De tekst is te lang voor deze AI.
+The AI could not answer. Try again later.	De AI kon niet antwoorden. Probeer het later.
+The AI declined to answer.	De AI weigerde te antwoorden.
+The AI cannot be reached.	De AI was niet bereikbaar.
+The AI gave an answer that Barre does not understand.	De AI gaf een antwoord dat Barre niet begrijpt.
+Ollama is not running on this computer.	Ollama draait niet op deze computer.
+There is no model yet. Get one in Ollama first.	Nog geen model. Download er een in Ollama.
+Install Claude Code and sign in there first.	Installeer eerst Claude Code en log in.
+Sign in to Claude Code first.	Log eerst in bij Claude Code.
+The mail server cannot be reached.	De mailserver was niet bereikbaar.
+The certificate of the mail server is not trusted.	Het certificaat van de mailserver wordt niet vertrouwd.
+The mail server does not offer a secure connection.	De mailserver biedt geen beveiligde verbinding.
+The mail server did not accept the user name or password.	De mailserver weigerde de gebruikersnaam of het wachtwoord.
+The mail server is busy and accepts no more connections right now.	De mailserver is bezet en neemt nu geen verbindingen meer aan.
+The sign-in has expired. Sign in again.	De aanmelding is verlopen. Log opnieuw in.
+This version of Barre cannot sign in to this service.	Deze versie van Barre kan niet inloggen bij deze dienst.
+The mail server sent something that Barre does not understand.	De mailserver stuurde iets wat Barre niet begrijpt.
+This message is too large.	Dat bericht is te groot.
+The mail server did not answer in time.	De mailserver antwoordde niet op tijd.
+The mail server refused: {}	De mailserver weigerde: {}
+The mailbox is full: {}	Het postvak is vol: {}
+A folder name cannot contain "{}".	Een mapnaam mag “{}” niet bevatten.
+The sign-in was cancelled in the browser.	De aanmelding is in de browser geannuleerd.
+Barre needs access to your mail. Sign in again and leave the box for mail ticked.	Barre heeft toegang tot je e-mail nodig. Log opnieuw in en laat het vakje voor e-mail aangevinkt.
+Nobody finished the sign-in in the browser within 5 minutes.	Niemand rondde de aanmelding in de browser binnen 5 minuten af.
+The sign-in service cannot be reached.	De aanmelddienst was niet bereikbaar.
+The sign-in service did not accept the request.	De aanmelddienst weigerde het verzoek.
+This build of Barre has no sign-in for this service.	Deze versie van Barre heeft geen aanmelding voor deze dienst.
+This computer does not let Barre wait for the browser.	Deze computer laat Barre niet op de browser wachten.
+The mail server cannot take this mail now: {}	De mailserver kan deze e-mail nu niet aannemen: {}
+The mail server refused this mail: {}	De mailserver weigerde deze e-mail: {}
+The mail server refused the address {}: {}	De mailserver weigerde het adres {}: {}
+This mail has {}, but the mail server takes only {}.	Deze e-mail is {}, maar de server neemt alleen {} aan.
+The connection was lost at the last moment. The mail may have been sent.	De verbinding viel op het laatste moment weg. De e-mail is misschien verzonden.
+Barre stopped before this mail was sent.	Barre stopte voordat deze e-mail weg was.
+The server cannot be reached.	De server was niet bereikbaar.
+The server refused the request.	De server weigerde het verzoek.
+The connection broke off.	De verbinding werd verbroken.
+The answer is too large.	Het antwoord is te groot.
+The address is not allowed, because it is not encrypted or not on the internet.	Het adres is niet toegestaan, omdat het niet versleuteld is of niet op internet staat.
+This message could not be written.	Dat bericht kon niet worden geschreven.
+This picture is too large to show.	Die afbeelding is te groot om te tonen.
+Barre cannot show this kind of picture.	Barre kan dit soort afbeelding niet tonen.
+This picture is damaged.	Die afbeelding is beschadigd.
+This message is too large to show.	Dat bericht is te groot om te tonen.
+This message is damaged.	Dat bericht is beschadigd.
+This file is not in the message.	Dat bestand staat niet in het bericht.
+The rest of this message is too long to show.	De rest van dit bericht is te lang om te tonen.
+This message is too long to draw.	Dat bericht duurt te lang om te tekenen.
+This message has nothing to draw.	Dat bericht heeft niets om te tekenen.
+The parts of this message lie on top of each other.	Delen van dit bericht overlappen.
+This document has a password.	Dit document is met een wachtwoord beveiligd.
+This document is damaged.	Dit document is beschadigd.
+Barre cannot show this kind of file.	Barre kan dit soort bestand niet tonen.
+Sound could not be played.	Het geluid kon niet worden gelezen.
+Windows could not open the print dialog.	Windows kon het afdrukvenster niet openen.
+The printer did not take the message.	De printer accepteerde het bericht niet.
+Windows refused to start it: {}	Windows weigerde het te starten: {}
+thanks	bedankt
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%a %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a %-d %b %Y, %-H:%M
+Mon	ma
+Tue	di
+Wed	wo
+Thu	do
+Fri	vr
+Sat	za
+Sun	zo
+Jan	jan
+Feb	feb
+Mar	mrt
+Apr	apr
+May	mei
+Jun	jun
+Jul	jul
+Aug	aug
+Sep	sep
+Oct	okt
+Nov	nov
+Dec	dec
+All mail in it is deleted for good, also at your mail provider. There is no undo.	Alle mail erin wordt definitief verwijderd, ook bij je mailprovider. Dit kun je niet ongedaan maken.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	Ook je accounts, mail en instellingen van deze computer verwijderen?\n\nMail op de server blijft staan. Concepten en mail in Postvak UIT die nog niet op de server staan, gaan verloren.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Wordt ook bij je mailprovider verwijderd, met de mail die alleen daarin staat. Dit kun je niet ongedaan maken.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre maakt dan geen verbinding meer met {host}, tenzij deze computer het certificaat vertrouwt. Verwijder het account en voeg het opnieuw toe om het weer te accepteren.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Bedrijfslogo’s: Simple Icons (CC0). De namen en logo’s zijn handelsmerken van hun eigenaren.\n\nBekende websites: Majestic Million van Majestic, https://majestic.com/reports/majestic-million, onder CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), ingekort en op naam gesorteerd.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook accepteert geen app-wachtwoorden. Meld je aan met je eigen gratis Microsoft-client-ID. Die maak je maar één keer.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Verwijdert je accounts en instellingen van deze computer. Je mail blijft bij je provider: voeg je accounts opnieuw toe om die terug te krijgen. Niet-verzonden mail en concepten die alleen hier staan, gaan verloren.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Verwijdert je accounts, instellingen en opgeslagen mail van deze computer. Je mail blijft bij je provider. Niet-verzonden mail en concepten die alleen hier staan, gaan verloren.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Zonder de wachtwoordzin kan Barre niet openen wat het op deze computer heeft opgeslagen. Resetten verwijdert dat. Je mail blijft bij je provider. Niet-verzonden mail en concepten die alleen hier staan, gaan verloren.
+{name}, being created	{name}, wordt gemaakt
+{name}, needs attention	{name}, vraagt aandacht
+Show the first {n} pages	Eerste {n} pagina tonen|Eerste {n} pagina’s tonen
+Try again in {n} seconds.	Probeer het over {n} seconde opnieuw.|Probeer het over {n} seconden opnieuw.
+later	later
+at {time}	om {time}
+on {date} at {time}	op {date} om {time}
+System language	Systeemtaal

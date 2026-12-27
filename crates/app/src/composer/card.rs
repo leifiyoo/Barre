@@ -1,5 +1,6 @@
 //! The answer as a card at the foot of the message, where the line to answer was.
 
+use barre_i18n::t;
 use gpui::{Context, InteractiveElement, IntoElement, ParentElement, Styled, div, px};
 use gpui_component::{h_flex, v_flex};
 
@@ -26,7 +27,7 @@ impl Composer {
         let buttons = h_flex()
             .flex_none()
             .child(
-                icon_button("grow-composer", IconName::Expand, "More room")
+                icon_button("grow-composer", IconName::Expand, t("More room"))
                     .text_color(look.ink_secondary)
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(ComposerEvent::Grown))),
             )

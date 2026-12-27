@@ -1,6 +1,7 @@
 //! When a snoozed mail comes back, and where the user asks for it.
 
 use barre_core::protocol::{Command, View};
+use barre_i18n::t;
 use gpui::{Context, Entity, Window};
 use gpui_component::menu::PopupMenu;
 use jiff::civil::{Weekday, time};
@@ -30,10 +31,10 @@ impl Choice {
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::LaterToday => "Today, 18:00",
-            Self::Tomorrow => "Tomorrow, 8:00",
-            Self::Saturday => "Saturday, 8:00",
-            Self::Monday => "Monday, 8:00",
+            Self::LaterToday => t("Today, 18:00"),
+            Self::Tomorrow => t("Tomorrow, 8:00"),
+            Self::Saturday => t("Saturday, 8:00"),
+            Self::Monday => t("Monday, 8:00"),
         }
     }
 
@@ -99,7 +100,7 @@ pub fn menu_items(
     let (asleep, awake) = (model.view == View::Snoozed, model.can_snooze());
     if asleep {
         return menu.item(
-            menu_item("Back to inbox", Some(IconName::Clock)).action(Box::new(keys::Unsnooze)),
+            menu_item(t("Back to inbox"), Some(IconName::Clock)).action(Box::new(keys::Unsnooze)),
         );
     }
     if !awake {
@@ -107,7 +108,7 @@ pub fn menu_items(
     }
     menu.submenu_with_icon(
         Some(menu_icon(IconName::Clock)),
-        "Remind me",
+        t("Remind me"),
         window,
         cx,
         |menu, _, _| {

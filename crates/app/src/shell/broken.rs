@@ -2,6 +2,7 @@
 //! edge would leave an empty Barre that looks as if all mail were gone.
 
 use barre_core::protocol::Command;
+use barre_i18n::{key, t, tf, translate};
 use gpui::{
     AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Role,
     StatefulInteractiveElement, Styled, Window, div,
@@ -15,9 +16,11 @@ use crate::settings::ask_delete_all;
 use crate::theme::ActiveLook;
 use crate::ui::{primary_button, title};
 
-const LOST: &str = "Removes your accounts and settings from this computer. Your mail stays at your \
+const LOST: &str = key(
+    "Removes your accounts and settings from this computer. Your mail stays at your \
                     provider: add your accounts again to get it back. Unsent mail and drafts \
-                    saved only here are lost.";
+                    saved only here are lost.",
+);
 
 impl Shell {
     pub(super) fn cannot_open(
@@ -45,29 +48,32 @@ impl Shell {
 
     pub(super) fn broken(reason: &str, trying: bool, cx: &Context<Self>) -> AnyElement {
         let look = *cx.look();
-        let again = primary_button("open-again", "Try again")
+        let again = primary_button("open-again", t("Try again"))
             .loading(trying)
             .on_click(cx.listener(|this, _, _, cx| this.open_again(cx)));
         let delete = Button::new("delete-broken")
             .ghost()
             .small()
-            .label("Reset Barre")
+            .label(t("Reset Barre"))
             .text_color(look.negative)
             .disabled(trying)
             .on_click(cx.listener(|this, _, window, cx| {
-                ask_delete_all(&this.model, LOST, window, cx);
+                ask_delete_all(&this.model, t(LOST), window, cx);
             }));
         let text = v_flex()
             .id("cannot-open")
             .role(Role::Alert)
-            .aria_label(format!("Your mail cannot be opened. {reason}"))
+            .aria_label(tf(
+                "Your mail cannot be opened. {reason}",
+                &[("reason", reason)],
+            ))
             .gap_2()
             .text_center()
-            .child(title("Your mail cannot be opened", look.text_title()))
+            .child(title(t("Your mail cannot be opened"), look.text_title()))
             .child(
                 div()
                     .text_color(look.ink_secondary)
-                    .child(reason.to_owned()),
+                    .child(translate(reason).into_owned()),
             );
         v_flex()
             .size_full()

@@ -110,6 +110,9 @@ boxes and lines.
 - macOS is asked once, when there is an account. If notifications or the start at sign-in
   are turned off in System Settings, the settings of Barre say so and open that page. A
   Barre opened from the disk image or a download says to move it to Applications first.
+- Notifications on macOS are only ever shown by Barre, under its icon. If macOS refuses
+  them, there are none, and the settings say so.
+- A preview and a notification show what is new in a mail, never the quoted one.
 - "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens a preview
   of the sheets. With more than one, a click on a sheet leaves it out. "Save PDF" asks
   where to, writes a PDF whose text can be marked and searched, and opens it. Windows
@@ -304,7 +307,8 @@ A new user sees the opening once, over the whole screen. "Opening animation" und
 
 One question per step, centered, 400 wide.
 
-Each step has the mark, a title and, where it helps, one gray line.
+Each step has the mark, a title and, where it helps, one gray line. At the top right
+of every step a quiet button names the language and opens the list of all of them.
 
 1. "Add your email", "Your mail goes straight from your provider to you." and
    "Continue".
@@ -351,7 +355,7 @@ snippet show only after "Add".
 | Section | Rows (default) |
 | --- | --- |
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature (text with marks, or HTML code) with a logo (PNG, JPEG or GIF up to 200 KB), remove |
-| General | theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
+| General | language (system language), theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links. Senders: blocked and trusted in one list, each with a button to remove it. Filters: "If a new mail has" sender, recipient, subject, "Then" move to inbox, archive, trash or a folder, mark as read, pin. "Filter mail from sender…" in the menu of a mail opens that form with the address filled in. Snippets: ";name" and its text. Both forms unfold |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once. A short line then says that it worked, or that a mail went to the list, and the sender comes back with a short error if it could not be told. A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | AI | one AI (none), its model |
@@ -529,6 +533,16 @@ so does letting go after a drag. With reduced motion the page jumps by notches.
 Everything works by keyboard. Text contrast at least 4.5:1. Text size and
 reduced motion are settings. A contrast theme of Windows replaces our colors. Links in a message are opened by keyboard through
 the command search. Every text has a role and a name for screen readers.
+
+## Languages
+
+English, German, Spanish, French, Italian, Portuguese, Dutch, Polish, Swedish,
+Turkish, Russian, Ukrainian, Hindi, Indonesian, Japanese, Korean and Chinese
+(simplified and traditional). Barre starts in the language of the system, English if
+it has none of these. A choice takes effect at once. Each language is listed by its
+own name. Arabic and Hebrew wait until the layout can be mirrored.
+
+The large words of the opening are sized to their longer line.
 
 ## Copy
 

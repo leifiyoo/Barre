@@ -1,6 +1,7 @@
 //! What a right click in a text field offers. The menu of Windows that the library
 //! opens there looks like no other and keeps the pointer of the text.
 
+use barre_i18n::t;
 use std::rc::Rc;
 
 use gpui::{Action, App, Entity, Focusable, Window};
@@ -82,16 +83,16 @@ impl Offer {
                             .action(Box::new(CorrectSpelling { replacement })),
                     )
                 });
-                menu.item(menu_item("Learn spelling", None).action(Box::new(LearnSpelling)))
+                menu.item(menu_item(t("Learn spelling"), None).action(Box::new(LearnSpelling)))
                     .separator()
             }
             None => menu,
         };
-        menu.item(line("Cut", self.edit && self.copy, Box::new(Cut)))
-            .item(line("Copy", self.copy, Box::new(Copy)))
-            .item(line("Paste", self.edit, Box::new(Paste)))
+        menu.item(line(t("Cut"), self.edit && self.copy, Box::new(Cut)))
+            .item(line(t("Copy"), self.copy, Box::new(Copy)))
+            .item(line(t("Paste"), self.edit, Box::new(Paste)))
             .separator()
-            .item(line("Select all", true, Box::new(SelectAll)))
+            .item(line(t("Select all"), true, Box::new(SelectAll)))
     }
 }
 

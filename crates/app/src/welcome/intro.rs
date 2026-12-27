@@ -1,6 +1,7 @@
 //! The window of the opening. It lies over the whole screen, and in the end the
 //! card becomes the window of Barre.
 
+use barre_i18n::t;
 use std::time::{Duration, Instant};
 
 use gpui::{
@@ -206,7 +207,7 @@ impl Render for Intro {
         div()
             .id("intro")
             .role(Role::Dialog)
-            .aria_label("Welcome to Barre")
+            .aria_label(t("Welcome to Barre"))
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                 if matches!(event.keystroke.key.as_str(), "escape" | "enter" | "space") {
@@ -254,7 +255,7 @@ impl Intro {
                 .active(|button| button.bg(rgb(0xDCE6FF)))
                 .text_color(rgb(NIGHT))
                 .text_size(px(18.0))
-                .child("Get started")
+                .child(t("Get started"))
                 .on_click(cx.listener(|this, _, window, cx| this.leave(window, cx))),
         )
     }

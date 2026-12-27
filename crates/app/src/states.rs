@@ -1,6 +1,7 @@
 //! What is wrong with an account or a message, and what to do about it.
 
 use barre_core::protocol::{Account, AccountState, Command, Service, View};
+use barre_i18n::{t, tf, tn, translate};
 use gpui::{
     AnyElement, App, Div, Entity, InteractiveElement, IntoElement, ParentElement, Role,
     SharedString, StatefulInteractiveElement, Styled, Window, div, px,
@@ -20,13 +21,20 @@ fn trouble(account: &Account) -> Option<String> {
     let name = one_line(&account.name);
     match &account.state {
         AccountState::Ready | AccountState::FirstSync => None,
-        AccountState::SignInExpired => Some(format!("{name} needs you to sign in again.")),
-        AccountState::NotOffered => Some(format!(
-            "{name} gets no mail. This version of Barre cannot sign in there with the browser."
+        AccountState::SignInExpired => {
+            Some(tf("{name} needs you to sign in again.", &[("name", &name)]))
+        }
+        AccountState::NotOffered => Some(tf(
+            "{name} gets no mail. This version of Barre cannot sign in there with the browser.",
+            &[("name", &name)],
         )),
-        AccountState::MailboxFull(reason) => Some(format!("{name} is full. {}", one_line(reason))),
-        AccountState::CertificateChanged { .. } => Some(format!(
-            "{name} is paused. Its server shows another certificate."
+        AccountState::MailboxFull(reason) => Some(tf(
+            "{name} is full. {reason}",
+            &[("name", &name), ("reason", &translate(&one_line(reason)))],
+        )),
+        AccountState::CertificateChanged { .. } => Some(tf(
+            "{name} is paused. Its server shows another certificate.",
+            &[("name", &name)],
         )),
     }
 }
@@ -77,10 +85,10 @@ pub fn banners(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
                 // Microsoft takes no passwords, so the way on is a client of one's own.
                 let label = match account.state {
                     AccountState::NotOffered if account.service == Some(Service::Microsoft) => {
-                        "Set up sign-in"
+                        t("Set up sign-in")
                     }
-                    AccountState::NotOffered => "Use a password",
-                    _ => "Sign in again",
+                    AccountState::NotOffered => t("Use a password"),
+                    _ => t("Sign in again"),
                 };
                 Some(
                     plain_button("sign-in-again", label).on_click(move |_, window, cx| {
@@ -92,7 +100,7 @@ pub fn banners(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
                 let (model, account) = (model.clone(), account.clone());
                 let (host, old, new) = (host.clone(), *old, *new);
                 Some(
-                    plain_button("compare", "Compare").on_click(move |_, window, cx| {
+                    plain_button("compare", t("Compare")).on_click(move |_, window, cx| {
                         compare(&model, &account, &host, [old, new], window, cx);
                     }),
                 )
@@ -103,15 +111,19 @@ pub fn banners(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
     }
     if !data.failures.is_empty() && data.view != View::Outbox {
         let model = model.clone();
-        let button = plain_button("show-outbox", "Show").on_click(move |_, _, cx| {
+        let button = plain_button("show-outbox", t("Show")).on_click(move |_, _, cx| {
             model.update(cx, |model, cx| {
                 model.show(View::Outbox);
                 cx.notify();
             });
         });
         let text = match data.failures.len() {
-            1 => "A message was not sent.".to_owned(),
-            count => format!("{count} messages were not sent."),
+            1 => t("A message was not sent.").to_owned(),
+            count => tn(
+                count,
+                "{n} message was not sent.",
+                "{n} messages were not sent.",
+            ),
         };
         all.push(notice(text, cx).child(button).into_any_element());
     }
@@ -128,11 +140,13 @@ fn compare(
     cx: &mut App,
 ) {
     let (model, id) = (model.clone(), account.id);
-    let title = format!("New certificate for {}", one_line(&account.name));
-    let text = format!(
-        "{} shows another certificate. Someone may be between you and the server. \
-         Trust it only if the provider confirms the new one.",
-        one_line(host)
+    let title = tf(
+        "New certificate for {name}",
+        &[("name", &one_line(&account.name))],
+    );
+    let text = tf(
+        "{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.",
+        &[("host", &one_line(host))],
     );
     window.open_alert_dialog(cx, move |dialog, _, cx| {
         let look = cx.look();
@@ -153,10 +167,10 @@ fn compare(
                     .gap_3()
                     .text_size(look.text())
                     .child(text.clone())
-                    .child(part("Until now", &old))
-                    .child(part("Now", &new)),
+                    .child(part(t("Until now"), &old))
+                    .child(part(t("Now"), &new)),
             )
-            .ok_text("Trust the new one")
+            .ok_text(t("Trust the new one"))
             .ok_variant(ButtonVariant::Danger)
             .on_ok(move |_, _, cx| {
                 model.read(cx).send(Command::TrustCertificate(id, new));

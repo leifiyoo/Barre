@@ -1,0 +1,887 @@
+New mail	Новое письмо
+Reply	Ответить
+Reply all	Ответить всем
+Forward	Переслать
+Print or save as PDF	Печать или сохранить в PDF
+Ctrl P	Ctrl P
+Archive	В архив
+Delete	Удалить
+Del	Del
+Move to spam	В спам
+Pin	Закрепить сверху
+Mark as read or unread	Отметить прочитанным или непрочитанным
+Look for new mail	Проверить почту
+Settings	Настройки
+Ctrl ,	Ctrl ,
+Newsletters	Рассылки
+Play the opening animation	Посмотреть заставку снова
+Lock	Заблокировать
+Ctrl L	Ctrl L
+Remind me today, 18:00	Напомнить сегодня в 18:00
+Remind me tomorrow	Напомнить завтра
+Remind me Saturday	Напомнить в субботу
+Remind me Monday	Напомнить в понедельник
+Search mail for "{words}"	Искать «{words}» в письмах
+Mail	Почта
+People	Люди
+Folders	Папки
+Move	Переместить
+Links	Ссылки
+Not spam	Не спам
+Actions	Действия
+Link	Ссылка
+No subject	Без темы
+Move to {name}	Переместить в {name}
+All inboxes	Все входящие
+Pinned	Закреплённые
+Drafts	Черновики
+Sent	Отправленные
+Trash	Корзина
+Attachments	Вложения
+Reminders	Напоминания
+Search mail, people, folders and actions	Поиск писем, людей, папок и действий
+Attachments can have 18 MB together. Most servers refuse more.	Вложения могут занимать до 18 МБ вместе. Большинство серверов не принимают больше.
+"{name}" is a folder. Attach the files in it.	«{name}» — это папка. Прикрепите файлы из неё.
+"{name}" could not be read.	Не удалось прочитать «{name}».
+More room	Нет места
+Send to more than 10 people?	Отправить более чем 10 людям?
+They all see each other's addresses. Bcc hides them.	Все увидят адреса друг друга. Скрытая копия их прячет.
+Send without a subject?	Отправить без темы?
+Send without an attachment?	Отправить без вложения?
+Your text mentions one.	В вашем тексте оно упоминается.
+Send without subject and attachment?	Отправить без темы и вложения?
+Your text mentions an attachment.	В тексте упоминается вложение.
+From	От
+Choose	Выбрать
+From {address}	От {address}
+To	Кому
+Cc	Копия
+Add Cc and Bcc	Добавить копию и скрытую копию
+Bcc	Скрытая копия
+Attach files	Прикрепить файлы
+Message	Сообщение
+Subject	Тема
+Discard draft	Удалить черновик
+Close	Закрыть
+Attach	Прикрепить
+Show {name} larger	Увеличить {name}
+Remove	Убрать
+Name of the file	Имя файла
+Rename {name}	Переименовать {name}
+Rename	Переименовать
+Write with AI	Написать с ИИ
+What should it write or change?	Что написать или изменить?
+What the AI should write	Что должен написать ИИ
+Write	Написать
+Close the writing help	Закрыть помощника
+Use this text	Использовать этот текст
+Choose a time that is still to come.	Выберите время в будущем.
+Send in 1 hour	Отправить через час
+Send today at 18:00	Отправить сегодня в 18:00
+Send tomorrow at 8:00	Отправить завтра в 8:00
+Send Monday at 8:00	Отправить в понедельник в 8:00
+Write the day as 2026-12-31 or 31.12.2026.	Введите дату так: 2026-12-31 или 31.12.2026.
+Write the time as 14:30.	Введите время так: 14:30.
+Choose a time…	Выбрать время…
+Barre must be running then	В это время Barre должен быть открыт
+Day	День
+Time	Время
+Not later	Не позже
+Barre must be running then.	В это время Barre должен быть открыт.
+Bold (Ctrl B)	Жирный (Ctrl B)
+Italic (Ctrl I)	Курсив (Ctrl I)
+List	Список
+You closed the mail before its files were attached. The draft does not have them.	Вы закрыли письмо до того, как файлы прикрепились. В черновике их нет.
+Name or address	Имя или адрес
+Write your mail	Напишите письмо
+Add a recipient.	Добавьте получателя.
+Choose the address to send from.	Выберите адрес отправителя.
+Schedule	Запланировать
+Scheduled	Запланировано
+Send	Отправить
+More ways to send	Другие способы отправки
+Send later or remind me	Отправить позже или напоминание
+Send later	Отправить позже
+Remind me if no reply	Напомнить, если не ответят
+Show original message	Перейти к исходному письму
+Image	Изображение
+Image {n}	Изображение {n}
+This picture cannot be pasted. Attach it as a file.	Не удалось вставить изображение. Прикрепите его файлом.
+The picture could not be read.	Не удалось прочитать изображение.
+"{entry}" is not a mail address.	«{entry}» — не адрес почты.
+Don't remind me	Без напоминания
+After 1 day	Через 1 день
+1 day	1 день
+After 3 days	Через 3 дня
+3 days	3 дня
+After 1 week	Через 1 неделю
+1 week	1 неделя
+Reminds you in {after} if nobody replies	Напомнит через {after}, если никто не ответит
+Discard this draft?	Удалить черновик?
+It is deleted, also at your mail provider.	Он будет удалён и у вашего провайдера.
+Discard	Удалить
+The files are still being attached. Send again in a moment.	Файлы ещё добавляются. Отправьте через мгновение.
+Send anyway	Всё равно отправить
+Snippets	Шаблоны
+People you wrote to	Кому вы писали
+The draft was not saved. {reason}	Черновик не сохранён. {reason}
+1 mail	1 письмо
+Barre is updated. Close it and open it again.	Barre обновлён. Закройте и откройте его снова.
+The update needs your password.	Для обновления нужен ваш пароль.
+The system could not install the update. In a terminal: sudo apt install {file}	Система не смогла установить обновление. В терминале: sudo apt install {file}
+The archive is not complete.	Архив неполный.
+Barre could not replace its files: {error}	Barre не смог заменить свои файлы: {error}
+Move Barre to Applications, open it again, then update.	Переместите Barre в «Программы», откройте снова и обновите.
+Barre could not replace its app: {error}	Barre не смог заменить приложение: {error}
+The disk image could not be read.	Не удалось прочитать образ диска.
+C, Ctrl N	C, Ctrl N
+Spam	Спам
+Show only unread	Только непрочитанные
+Shift U	Shift U
+Next message	Следующее письмо
+Previous message	Предыдущее письмо
+Select more	Расширить выделение
+Shift J or K	Shift J или K
+Select all	Выделить всё
+Ctrl A	Ctrl A
+Undo	Отменить
+Z, Ctrl Z	Z, Ctrl Z
+Scroll the mail	Прокрутить письмо
+Space, Shift Space	Пробел, Shift Пробел
+Search mail	Искать письма
+Search everything	Искать везде
+Ctrl K	Ctrl K
+Find in this mail	Найти в этом письме
+Ctrl F	Ctrl F
+Zoom the mail	Масштаб письма
+Ctrl wheel, Ctrl 0	Ctrl колесо, Ctrl 0
+Ctrl Enter	Ctrl Enter
+Bold, while writing	Жирный при наборе
+Ctrl B	Ctrl B
+Italic, while writing	Курсив при наборе
+Ctrl I	Ctrl I
+Snippet, while writing	Шаблон при наборе
+; and its name	; и его имя
+Esc, Ctrl W, mouse back	Esc, Ctrl W, кнопка «назад» на мыши
+Check for Updates…	Проверить обновления…
+Play Opening Animation	Посмотреть заставку снова
+Quit Barre	Выйти из Barre
+No unread mail	Нет непрочитанных писем
+Nothing found	Ничего не найдено
+Your inbox is empty	Во входящих пусто
+Nothing pinned	Ничего не закреплено
+No drafts	Нет черновиков
+Nothing sent yet	Пока ничего не отправлено
+Nothing archived	В архиве пусто
+The trash is empty	Корзина пуста
+No reminders	Нет напоминаний
+No mail here	Здесь нет писем
+You can also type from: subject: is:unread larger:10mb	Можно также набрать: from: subject: is:unread larger:10mb
+Loading mail	Загрузка писем
+All	Все
+Images	Картинки
+Docs	Документы
+Other	Прочее
+Search files or senders	Поиск файлов и отправителей
+Kind	Тип
+(No subject)	(Без темы)
+{name}, {size}, from {from}, {subject}, {date}	{name}, {size}, от {from}, {subject}, {date}
+No attachments	Нет вложений
+Only mail that is stored on this computer is listed.	Показаны только письма, сохранённые на этом компьютере.
+Close search	Закрыть поиск
+{title}, offline. Choose a folder	{title}, нет сети. Выбрать папку
+{title}. Choose a folder	{title}. Выбрать папку
+Offline	Нет сети
+Looking for new mail	Проверка почты
+Unread	Непрочитанные
+Show all mail	Показать все письма
+Mark as read	Отметить прочитанным
+Mark as unread	Отметить непрочитанным
+Unpin	Открепить
+Unmute conversation	Включить звук переписки
+Mute conversation	Отключить звук переписки
+Messages	Письма
+No answer	Без ответа
+No answer yet	Ответа пока нет
+Has attachments	С вложениями
+{n} messages	{n} письмо|{n} письма|{n} писем
+Search the server	Искать на сервере
+Searching the server	Поиск на сервере
+The server was searched too.	Искали и на сервере.
+Try again	Повторить
+Set a passphrase	Задать кодовую фразу
+Turn off the lock	Отключить блокировку
+Passphrase	Кодовая фраза
+Forgot passphrase	Забыта кодовая фраза
+Barre is locked	Barre заблокирован
+Unlock	Разблокировать
+The passphrases do not match.	Кодовые фразы не совпадают.
+Repeat	Повтор
+Repeat the passphrase	Повторите кодовую фразу
+If you forget it, Barre has to be reset. Your mail stays on the server.	Если забудете её, придётся сбросить Barre. Письма остаются на сервере.
+Set passphrase	Сохранить фразу
+Turn off	Отключить
+Use at least {n} characters. A few words work well.	Не менее {n} символов. Подойдут несколько слов.
+Use letters, not only digits and signs.	Используйте буквы, а не только цифры и знаки.
+This is too easy to guess. Try a few words.	Слишком легко угадать. Попробуйте несколько слов.
+Barre is already running but does not answer.	Barre уже открыт, но не отвечает.
+Barre could not start: {error}	Barre не удалось запустить: {error}
+The system does not name a folder for its data.	Система не называет папку для его данных.
+Barre could not open its window: {error}	Barre не смог открыть окно: {error}
+Wrong passphrase.	Неверная кодовая фраза.
+Too many wrong tries. This passphrase was not checked.	Слишком много неверных попыток. Эту фразу не проверяли.
+Outbox	Исходящие
+Move to	Переместить в
+Save all	Сохранить всё
+Program, {size}	Программа, {size}
+Save {name}, {detail}	Сохранить {name}, {detail}
+Open {name}, {detail}	Открыть {name}, {detail}
+Save	Сохранить
+Save {name}?	Сохранить {name}?
+Opening this kind of file can run a program. Save it only if you expected it.	Открытие такого файла может запустить программу. Сохраняйте, только если ждали его.
+Downloads	Загрузки
+{n} pages	{n} страница|{n} страницы|{n} страниц
+This message may not come from the address it shows.	Это письмо, возможно, пришло не с показанного адреса.
+Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Открыто из файла. Его нет в вашей почте, отправителя никто не проверял.
+Loading images tells the sender that you read this.	Загрузив картинки, вы сообщите отправителю, что прочли письмо.
+The sender also sees your IP address	Отправитель увидит и ваш IP-адрес
+First message from this sender.	Первое письмо от этого отправителя.
+Replies go to {address}, not to the sender.	Ответы уходят на {address}, а не отправителю.
+Copied	Скопировано
+Copy	Копировать
+Code {code}	Код {code}
+Retry	Повторить
+Not sent. {reason}	Не отправлено. {reason}
+Will be sent {at}. Barre has to be running then.	Отправится {at}. В это время Barre должен быть открыт.
+Waiting to be sent.	Ожидает отправки.
+Edit	Изменить
+Cancel sending	Отменить отправку
+Dismiss	Скрыть
+No answer yet.	Ответа пока нет.
+Load images	Загрузить картинки
+Load images. {address}.	Загрузить картинки. {address}.
+Hide quoted text	Скрыть цитату
+Show quoted text	Показать цитату
+Picture	Картинка
+Draft	Черновик
+Older messages of the conversation	Более ранние письма переписки
+Newer messages of the conversation	Более поздние письма переписки
+Unread, 	Непрочитано, 
+{n} older messages	{n} предыдущее письмо|{n} предыдущих письма|{n} предыдущих писем
+Find	Найти
+Not found	Не найдено
+{n} more	Ещё {n}
+Reply to	Отвечать на
+Date	Дата
+Back to the list	Назад к списку
+More	Ещё
+Print or save as PDF…	Печать или сохранить в PDF…
+Edit as new mail	Изменить как новое письмо
+Save as file…	Сохранить в файл…
+Show design	Показать оформление
+Show as text	Показать как текст
+Trust sender	Доверять отправителю
+Block sender	Заблокировать отправителя
+To {to}	Кому: {to}
+Event without a title	Событие без названия
+Cancelled	Отменено
+Repeats. This is the first date.	Повторяется. Это первая дата.
+Accept	Принять
+You accepted.	Вы приняли.
+Maybe	Возможно
+You answered maybe.	Вы ответили «возможно».
+Decline	Отклонить
+You declined.	Вы отклонили.
+, all day	, весь день
+Unsubscribing…	Отписка…
+Unsubscribe on the web	Отписаться на сайте
+Unsubscribe	Отписаться
+Send a mail to unsubscribe?	Отправить письмо, чтобы отписаться?
+It goes to {to} and shows them your address.	Оно уйдёт на {to} и покажет ваш адрес.
+The text of the link names another site.	Текст ссылки называет другой сайт.
+The address imitates another one with similar letters.	Адрес похожими буквами подделывает другой.
+The link leads to a number instead of a name.	Ссылка ведёт на число вместо имени.
+Barre does not open this link	Barre не открывает эту ссылку
+It does not lead to a web page.	Она ведёт не на веб-страницу.
+Open {host}?	Открыть {host}?
+Open	Открыть
+Filter mail from sender…	Фильтровать письма отправителя…
+All mail from sender	Все письма отправителя
+Write a mail	Написать письмо
+Copy address	Копировать адрес
+Open link	Открыть ссылку
+Copy link	Копировать ссылку
+Save as…	Сохранить как…
+Copy all text	Копировать весь текст
+Loading this message…	Загрузка письма…
+{name}, page {page} of {count}	{name}, страница {page} из {count}
+Show page 2	Показать страницу 2
+Show all {n} pages	Показать первую {n} страницу|Показать все {n} страницы|Показать все {n} страниц
+The PDF could not be saved there.	Не удалось сохранить PDF туда.
+Printing could not start.	Не удалось начать печать.
+Page {n}	Страница {n}
+Print page {n}	Напечатать страницу {n}
+1 page	1 страница
+{chosen} of {all} pages	{chosen} из {all} страниц
+, the first {n} are shown	, показаны первые {n}
+Save PDF	Сохранить PDF
+Print…	Печать…
+Cancel	Отмена
+Print preview	Предпросмотр печати
+Reply to {who}	Ответить {who}
+Reply to {who} and {more} more	Ответить {who} и ещё {more}
+Continue writing	Продолжить
+Opening {names} can run a program. Save only if you expected it.	Открытие {names} может запустить программу. Сохраняйте, только если ждали.
+Save here	Сохранить здесь
+Save all {n} files?	Сохранить {n} файл?|Сохранить все {n} файла?|Сохранить все {n} файлов?
+Summarize	Кратко
+Ask about this mail	Спросить о письме
+Close the summary	Закрыть сводку
+Summary	Сводка
+Reading the mail	Читаю письмо
+Looking for the answer	Ищу ответ
+Ask	Спросить
+The system names no folder for its data.	Система не называет папку для его данных.
+Barre is still running. Close it first.	Barre ещё открыт. Сначала закройте его.
+the mail app	почтовое приложение
+the start at sign-in	запуск при входе
+the notifications	уведомления
+the sandbox	песочница
+The system kept the entry of {what}.	Система оставила запись: {what}.
+A folder of Barre could not be deleted: {error}	Не удалось удалить папку Barre: {error}
+Add account	Добавить аккаунт
+Last month	Последний месяц
+Last year	Последний год
+Everything	Всё
+Remove {address}?	Убрать {address}?
+Mail on this computer	Письма на этом компьютере
+Open iCloud	Открыть iCloud
+Hide My Email	Скрыть мой адрес
+Name	Имя
+Your name in mail	Ваше имя в письмах
+Other addresses	Другие адреса
+Signature	Подпись
+**bold**, *italic*, [text](https://…) or HTML code	**жирный**, *курсив*, [текст](https://…) или HTML-код
+Remove account	Убрать аккаунт
+Signed out	Выход выполнен
+Removes its mail and sign-in from this computer.	Удаляет письма и вход с этого компьютера.
+Your mail stays at your provider.	Письма остаются у провайдера.
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	Письма у провайдера остаются. {n} черновик или неотправленное письмо есть только здесь и пропадёт.|Письма у провайдера остаются. {n} черновика или неотправленных письма есть только здесь и пропадут.|Письма у провайдера остаются. {n} черновиков или неотправленных писем есть только здесь и пропадут.
+API key from Claude, OpenAI or Gemini	API-ключ Claude, OpenAI или Gemini
+Connect	Подключить
+Connect with this key	Подключить с этим ключом
+Your subscription	Ваша подписка
+Continue with ChatGPT	Продолжить с ChatGPT
+Your subscription, through Claude Code	Ваша подписка через Claude Code
+On this computer	На этом компьютере
+Disconnect	Отключить
+Model	Модель
+Manage usage	Управление расходом
+Usage	Расход
+Filters, snippets, signatures and settings. No passwords, no mail.	Фильтры, шаблоны, подписи и настройки. Без паролей и писем.
+Saved. On the other computer, add your accounts, then load this file.	Сохранено. На другом компьютере добавьте аккаунты и загрузите этот файл.
+The file could not be written.	Не удалось записать файл.
+The file could not be read.	Не удалось прочитать файл.
+Loaded.	Загружено.
+ Add {missing}, then load the file again.	 Добавьте {missing} и загрузите файл снова.
+ One filter was left out, its folder is not here.	 Один фильтр пропущен: его папки здесь нет.
+Documents	Документы
+Load	Загрузить
+Save…	Сохранить…
+Load…	Загрузить…
+Settings file	Файл настроек
+ {n} filters were left out, their folders are not here.	 {n} фильтр пропущен: его папки здесь нет.| {n} фильтра пропущены: их папок здесь нет.| {n} фильтров пропущено: их папок здесь нет.
+Sender	Отправитель
+Recipient	Получатель
+Words such as invoice	Слова вроде «счёт»
+Inbox	Входящие
+Folder that is gone	Папки нет
+If a new mail has	Если в новом письме
+Then	То
+Add	Добавить
+New filter	Новый фильтр
+Write new mail with	Писать новые письма от
+Loading 1 logo…	Загрузка 1 логотипа…
+{host}, port {port}	{host}, порт {port}
+Accepted certificates	Доверенные сертификаты
+Remove this certificate?	Удалить этот сертификат?
+Lock with a passphrase	Блокировка кодовой фразой
+Reset…	Сбросить…
+Starts over on this computer. Mail at your provider stays.	Начинает заново на этом компьютере. Письма у провайдера остаются.
+Reset Barre	Сбросить Barre
+Reset Barre?	Сбросить Barre?
+Reset	Сбросить
+Language	Язык
+Play	Чтение
+Opening animation	Заставка
+Log folder	Папка журналов
+Licenses of the libraries	Лицензии библиотек
+Show	Показать
+Logos and websites	Логотипы и сайты
+Licenses	Лицензии
+Loading {n} logos…	Загрузка {n} логотипа…|Загрузка {n} логотипов…|Загрузка {n} логотипов…
+Choose a PNG, JPEG or GIF picture of at most 200 KB.	Выберите PNG, JPEG или GIF размером до 200 КБ.
+Use	Использовать
+Change	Изменить
+Choose…	Выбрать…
+Signature logo	Логотип подписи
+Windows did not take Barre as a mail app.	Windows не приняла Barre как почтовое приложение.
+Choose in Windows	Выбрать в Windows
+App for mail links and .eml files	Приложение для почтовых ссылок и файлов .eml
+Accounts	Аккаунты
+General	Общие
+AI	ИИ
+Privacy	Приватность
+About	О программе
+Back to mail	Назад к письмам
+Sections	Разделы
+All accounts	Все аккаунты
+Looking through your mail…	Просматриваю почту…
+No newsletters. Mail that offers to unsubscribe shows up here.	Рассылок нет. Здесь появятся письма, от которых можно отписаться.
+Nothing is sent until you click. Senders can take some days to stop.	Ничего не отправляется без вашего нажатия. Отправителям может понадобиться несколько дней.
+latest {date}	последнее {date}
+{n} mails	{n} письмо|{n} письма|{n} писем
+Notifications	Уведомления
+Senders	Отправители
+Filters	Фильтры
+Security	Безопасность
+Shortcuts	Горячие клавиши
+Move to another computer	Перенос на другой компьютер
+Start over	Начать заново
+Theme	Тема
+System	Системная
+Light	Светлая
+Dark	Тёмная
+Text size	Размер текста
+Small	Мелкий
+Normal	Обычный
+Large	Крупный
+Largest	Очень крупный
+Density	Плотность
+Comfortable	Свободная
+Compact	Компактная
+Motion	Анимации
+Reduced	Меньше
+Full	Все
+Glass	Стекло
+At once	Сразу
+After 2 seconds	Через 2 секунды
+After 5 seconds	Через 5 секунд
+By hand	Вручную
+Group conversations	Группировать переписки
+Undo send	Отмена отправки
+Off	Выкл.
+5 seconds	5 секунд
+10 seconds	10 секунд
+30 seconds	30 секунд
+Show sender, subject and text	Показывать отправителя, тему и текст
+Sound	Звук
+Keep running when closed	Работать после закрытия
+Stays next to the clock.	Остаётся возле часов.
+Stays in the Dock.	Остаётся в Dock.
+Start with Windows	Запускать вместе с Windows
+Start at sign-in	Запускать при входе
+Remote images	Внешние картинки
+The sender then knows you read it.	Отправитель узнает, что вы прочли письмо.
+Always load	Всегда загружать
+Never load	Никогда не загружать
+Company logos	Логотипы компаний
+Only for mail your provider has checked.	Только для писем, проверенных провайдером.
+Well-known	Известные
+Never	Никогда
+Remove tracking from links	Убирать отслеживание из ссылок
+Ask before opening links	Спрашивать перед открытием ссылки
+Risky: the text names another address.	Опасно: в тексте другой адрес.
+Always	Всегда
+Risky only	Только при риске
+Lock after	Блокировать через
+1 minute	1 минуту
+5 minutes	5 минут
+15 minutes	15 минут
+1 hour	1 час
+Hide from screen capture	Скрывать на снимках экрана
+Blocked	Заблокированные
+Images load	Картинки загружаются
+No blocked or trusted senders	Нет заблокированных и доверенных отправителей
+Give the snippet a name.	Дайте шаблону имя.
+Use one word as the name.	Имя — одним словом.
+Write the text of the snippet.	Напишите текст шаблона.
+There is already a snippet named {name}.	Шаблон с именем {name} уже есть.
+Thank you for your mail.	Спасибо за письмо.
+Edit {name}	Изменить {name}
+While writing, type	При наборе напишите
+and it turns into	и получится
+Text	Текст
+New snippet	Новый шаблон
+Open System Settings	Открыть настройки системы
+Notifications are off	Уведомления отключены
+macOS does not let Barre show them.	macOS не даёт Barre показывать их.
+Barre does not start at sign-in	Barre не запускается при входе
+Move Barre to Applications and open it again.	Переместите Barre в «Программы» и откройте снова.
+macOS has it turned off.	macOS отключила это.
+Version	Версия
+Updates	Обновления
+Checking for updates…	Проверка обновлений…
+Barre is up to date	Barre обновлён до последней версии
+Barre {version} is out	Вышел Barre {version}
+Downloading Barre {version}…	Скачивается Barre {version}…
+Barre {version} is ready	Barre {version} готов
+Check for updates	Проверить обновления
+Download	Скачать
+What's new	Что нового
+Restart to update	Перезапустить для обновления
+Barre did not find the mail servers of {domain}. Enter them above.	Barre не нашёл почтовые серверы для {domain}. Введите их выше.
+Sign in with Google	Войти через Google
+Sign in with Microsoft	Войти через Microsoft
+Application (client) ID	Идентификатор приложения (клиента)
+How to get the ID	Как получить идентификатор
+A client ID looks like 00000000-0000-0000-0000-000000000000.	Идентификатор клиента выглядит так: 00000000-0000-0000-0000-000000000000.
+Use an app password	Использовать пароль приложения
+Use a password	Использовать пароль
+Change client ID	Сменить идентификатор клиента
+Open the page again	Открыть страницу снова
+Continue in your browser.	Продолжите в браузере.
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	За {host} никто не ручается. Для своего сервера это нормально. Доверяйте, только если у сертификата такой отпечаток.
+Trust this server?	Доверять этому серверу?
+Trust it	Доверять
+Enter an address like name@example.com.	Введите адрес вида name@example.com.
+You already added this account.	Этот аккаунт уже добавлен.
+Enter your password.	Введите пароль.
+Back	Назад
+The incoming server needs a name like mail.example.com.	Серверу входящих нужно имя вида mail.example.com.
+The outgoing server needs a name like mail.example.com.	Серверу исходящих нужно имя вида mail.example.com.
+The incoming port is a number up to 65535.	Порт входящих — число до 65535.
+The outgoing port is a number up to 65535.	Порт исходящих — число до 65535.
+Incoming	Входящие
+Outgoing	Исходящие
+{name} security	Защита: {name}
+{name} server	Сервер: {name}
+{name} port	Порт: {name}
+User name	Имя пользователя
+Your email address	Ваш адрес почты
+Continue	Далее
+Add your email	Добавьте свой адрес
+Your mail goes straight from your provider to you.	Письма идут прямо от провайдера к вам.
+Not now	Не сейчас
+Open mail links with Barre?	Открывать почтовые ссылки в Barre?
+A click on an email address then writes a mail here.	Щелчок по адресу будет открывать письмо здесь.
+Protect Barre with a passphrase	Защитите Barre кодовой фразой
+Sign in	Войти
+Server settings	Настройки сервера
+To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Чтобы найти серверы, Barre спрашивает {domain} и открытый список Mozilla. Они видят домен, но не ваш адрес.
+Delete this mail for good?	Удалить письмо навсегда?
+Also deleted at your mail provider. There is no undo.	Оно удалится и у провайдера. Это нельзя отменить.
+You can take them back from there.	Оттуда их можно вернуть.
+Move to trash	В корзину
+Delete {n} mails for good?	Удалить {n} письмо навсегда?|Удалить {n} письма навсегда?|Удалить {n} писем навсегда?
+Move {n} mails to the trash?	Переместить {n} письмо в корзину?|Переместить {n} письма в корзину?|Переместить {n} писем в корзину?
+Your mail cannot be opened. {reason}	Не удалось открыть почту. {reason}
+Your mail cannot be opened	Не удалось открыть почту
+{reason} The mail is in the drafts.	{reason} Письмо в черновиках.
+Not scheduled any more. The mail is in the drafts.	Больше не запланировано. Письмо в черновиках.
+This document cannot be shown here.	Этот документ здесь не показать.
+Barre Mail	Barre Mail
+It is locked. Open it with the icon by the clock.	Он заблокирован. Откройте значком возле часов.
+Quit it with the icon by the clock.	Выйдите значком возле часов.
+It is locked. Open it from the Dock.	Он заблокирован. Откройте из Dock.
+Quit it with Cmd Q.	Выйдите через Cmd Q.
+Barre is still running	Barre продолжает работать
+Quit Barre?	Выйти из Barre?
+Quit	Выйти
+A scheduled mail is only sent while Barre runs.	Запланированное письмо уйдёт, только если Barre работает.
+{n} scheduled mails are only sent while Barre runs.	{n} запланированное письмо уйдёт, только если Barre работает.|{n} запланированных письма уйдут, только если Barre работает.|{n} запланированных писем уйдут, только если Barre работает.
+Later	Позже
+Restart	Перезапустить
+, {n} unread	, {n} непрочитанных
+Mark all as read	Отметить всё прочитанным
+Empty trash	Очистить корзину
+Empty spam	Очистить спам
+Rename folder	Переименовать папку
+Delete folder	Удалить папку
+New folder	Новая папка
+Create	Создать
+Folder name	Имя папки
+Delete the folder {name}?	Удалить папку {name}?
+Empty the trash?	Очистить корзину?
+Empty the spam folder?	Очистить папку спама?
+{name}, {n} unread	{name}, {n} непрочитанных
+Update to {version}	Обновить до {version}
+Search	Поиск
+Today, 18:00	Сегодня, 18:00
+Tomorrow, 8:00	Завтра, 8:00
+Saturday, 8:00	Суббота, 8:00
+Monday, 8:00	Понедельник, 8:00
+Back to inbox	Вернуть во входящие
+Remind me	Напомнить
+{name} needs you to sign in again.	{name}: войдите снова.
+{name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} не получает письма. Эта версия Barre не может войти через браузер.
+{name} is full. {reason}	{name} заполнен. {reason}
+{name} is paused. Its server shows another certificate.	{name} приостановлен. Сервер показывает другой сертификат.
+Set up sign-in	Настроить вход
+Sign in again	Войти снова
+Compare	Сравнить
+A message was not sent.	Одно письмо не отправлено.
+New certificate for {name}	Новый сертификат для {name}
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host} показывает другой сертификат. Возможно, кто-то встал между вами и сервером. Доверяйте, только если провайдер подтвердит новый.
+Until now	Было
+Now	Теперь
+Trust the new one	Доверять новому
+{n} messages were not sent.	{n} письмо не отправлено.|{n} письма не отправлены.|{n} писем не отправлено.
+Learn spelling	Добавить в словарь
+Cut	Вырезать
+Paste	Вставить
+This copy of Barre is updated by hand.	Эту копию Barre нужно обновлять вручную.
+Barre could not check for updates. Try again later.	Barre не смог проверить обновления. Повторите позже.
+The update could not be downloaded.	Не удалось скачать обновление.
+The installer did not start.	Установщик не запустился.
+There is no installer for invented mail.	Для выдуманной почты установщика нет.
+Your mail.	Ваши письма.
+Nobody else’s.	И ничьи больше.
+Welcome to Barre	Добро пожаловать в Barre
+Get started	Начать
+A mail that you sent has no answer.	На ваше письмо не ответили.
+{n} new messages	{n} новое письмо|{n} новых письма|{n} новых писем
+Unread mail	Непрочитанные письма
+Open Barre	Открыть Barre
+This is not a settings file of Barre.	Это не файл настроек Barre.
+This file comes from a newer Barre. Update Barre first.	Файл из более новой версии Barre. Сначала обновите Barre.
+The settings could not be written.	Не удалось записать настройки.
+The servers of this account belong to somebody else.	Серверы этого аккаунта принадлежат кому-то другому.
+The sign-in could not be saved on this computer.	Не удалось сохранить вход на этом компьютере.
+This account is already here.	Этот аккаунт уже есть.
+This computer has no random numbers.	На этом компьютере нет случайных чисел.
+Connect an AI in the settings first.	Сначала подключите ИИ в настройках.
+It is no longer in the message.	Его больше нет в письме.
+Barre is still busy with other files. Try again in a moment.	Barre ещё занят другими файлами. Повторите через мгновение.
+This mail is not on this computer. Open it and try again.	Этого письма нет на компьютере. Откройте его и повторите.
+Saved {}.	{} сохранён.
+Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} сохранён. Этот диск не может пометить файл как скачанный, поэтому компьютер не предупредит.
+{} was not saved. {}	{} не сохранён. {}
+No file was saved. {}	Ни один файл не сохранён. {}
+A file was not saved. {}	Один файл не сохранён. {}
+Saved {} of {}. {}	Сохранено {} из {}. {}
+Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	Сохранено: {}. Этот диск не может пометить их как скачанные, поэтому компьютер не предупредит.
+{} files	Файлов: {}
+The message is not on this computer.	Письма нет на этом компьютере.
+The file was not opened. {}	Файл не открыт. {}
+Barre does not open programs.	Barre не открывает программы.
+{} was not opened. {}	{} не открыт. {}
+App password	Пароль приложения
+The sign-in would end within the hour. Try again.	Вход истёк бы в течение часа. Повторите.
+The sign-in has expired.	Вход истёк.
+You signed in as {}. Try again and choose {} in the browser.	Вы вошли как {}. Повторите и выберите в браузере {}.
+Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft впустила вас, а почтовый сервер — нет. На outlook.com откройте «Параметры», «Почта», «Пересылка и IMAP» и включите IMAP.
+{} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} впустил вас, а почтовый сервер — нет. Возможно, для аккаунта выключен IMAP или SMTP.
+{} could not be told that you signed out. You can remove Barre in the settings of your account there.	Не удалось сообщить {} о выходе. Barre можно убрать в настройках аккаунта.
+Moved	Перемещено
+Archived	В архиве
+Deleted	Удалено
+Moved to trash	Перемещено в корзину
+It is in the trash already. Delete it there.	Уже в корзине. Удалите там.
+Folders can only be changed while the account is connected.	Папки можно менять, только когда аккаунт подключён.
+This account has no archive folder.	У этого аккаунта нет папки архива.
+This account has no trash folder, so nothing was deleted.	У этого аккаунта нет корзины, поэтому ничего не удалено.
+This account has no spam folder.	У этого аккаунта нет папки спама.
+A message cannot move to a folder of another account.	Письмо нельзя переместить в папку другого аккаунта.
+This mail is already on its way.	Это письмо уже в пути.
+The certificate of the mail server has changed.	Сертификат почтового сервера изменился.
+Moved to spam	Перемещено в спам
+The mail is on its way already.	Письмо уже в пути.
+Add an account to keep drafts.	Добавьте аккаунт, чтобы хранить черновики.
+Snoozed	Отложено
+The draft was not saved. {}	Черновик не сохранён. {}
+Not searched, because {}: {}.	Поиска нет, потому что {}: {}.
+An attachment is not on this computer. Open the message it comes from and try again.	Одного вложения нет на компьютере. Откройте исходное письмо и повторите.
+The mail on this computer cannot be opened.	Не удалось открыть почту на этом компьютере.
+Barre is locked.	Barre заблокирован.
+This message is not on this computer yet, and the mail server cannot be reached.	Письма ещё нет на компьютере, а почтовый сервер недоступен.
+This message is no longer on the server.	Этого письма больше нет на сервере.
+Add an account first.	Сначала добавьте аккаунт.
+This file could not be read.	Не удалось прочитать файл.
+This file is too large for a mail.	Файл слишком большой для письма.
+The mail was sent. This account has no folder for sent mail, so there is no copy.	Письмо ушло. У аккаунта нет папки отправленных, копии нет.
+Barre can no longer read this mail on this computer.	Barre больше не может прочитать это письмо на компьютере.
+The images could not be loaded.	Не удалось загрузить картинки.
+This message has too many files to show them all here.	В письме слишком много файлов, чтобы показать все.
+This message cannot be printed.	Это письмо нельзя напечатать.
+No connection to {}.	Нет связи с {}.
+This message is no longer on this computer.	Этого письма больше нет на компьютере.
+This invitation asks for no answer.	Это приглашение не требует ответа.
+This is your own address.	Это ваш собственный адрес.
+This account has no spam folder, so the mail stays where it is.	У аккаунта нет папки спама, письмо остаётся на месте.
+Sender blocked	Отправитель заблокирован
+Only mail in an inbox can be snoozed.	Отложить можно только письма из входящих.
+The system does not allow it, or the file is in use.	Система не разрешает, или файл занят.
+The disk is full.	Диск заполнен.
+This folder does not exist.	Такой папки нет.
+The system could not mark it as a download.	Система не смогла пометить файл как скачанный.
+The disk did not take it.	Диск не принял его.
+A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Письмо на {} с просьбой отписать вас. Оно в «Отправленных». Это может занять несколько дней.
+You are still subscribed. The mail could not be sent.	Вы всё ещё подписаны. Письмо не ушло.
+This message names no way to unsubscribe from here.	В этом письме нет способа отписаться отсюда.
+Barre is still leaving other lists. Try again in a moment.	Barre ещё отписывает от других списков. Повторите через мгновение.
+Unsubscribed from {}. It can take a few days.	Вы отписаны от {}. Это может занять несколько дней.
+Unsubscribed. It can take a few days.	Вы отписаны. Это может занять несколько дней.
+You are still subscribed. {}	Вы всё ещё подписаны. {}
+Too many wrong passphrases.	Слишком много неверных фраз.
+E-mail password	Пароль почты
+Create e-mail password	Создать пароль почты
+It needs its own e-mail password, not your Telekom password.	Нужен отдельный пароль почты, а не пароль Telekom.
+Switch on IMAP in Zoho Mail first. Free accounts may not have it.	Сначала включите IMAP в Zoho Mail. В бесплатных аккаунтах его может не быть.
+Bridge password	Пароль Bridge
+Get Proton Mail Bridge	Получить Proton Mail Bridge
+Start Proton Mail Bridge first. It shows the password to use here.	Сначала запустите Proton Mail Bridge. Он покажет пароль для этого поля.
+Microsoft takes no passwords from mail apps, not even app passwords. Sign in with Microsoft instead.	Microsoft отклоняет пароли почтовых приложений, даже пароли приложений. Войдите через Microsoft.
+Password	Пароль
+Create app password	Создать пароль приложения
+Switch on IMAP	Включить IMAP
+On Google's page, create an app password. Paste it here.	На странице Google создайте пароль приложения. Вставьте его сюда.
+On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste the new one here.	На странице Apple откройте «Вход и безопасность», затем «Пароли приложений». Вставьте новый сюда.
+On the account page, choose Create app password. Paste it here.	На странице аккаунта выберите «Создать пароль приложения». Вставьте его сюда.
+On the account page, choose Generate app password. Paste it here.	На странице аккаунта выберите «Сгенерировать пароль приложения». Вставьте его сюда.
+On Fastmail's page, choose New app password. Paste it here.	На странице Fastmail выберите «Новый пароль приложения». Вставьте его сюда.
+Switch on IMAP on its website first.	Сначала включите IMAP на их сайте.
+{} took this password for receiving, but not for sending.	{} принял пароль для получения, но не для отправки.
+The mail server did not accept the user name or password. Some providers want an app password here.	Почтовый сервер отклонил имя пользователя или пароль. Некоторые провайдеры требуют здесь пароль приложения.
+{} did not accept this password. {}	{} отклонил этот пароль. {}
+Check it.	Проверьте его.
+It takes no passwords from mail apps. Sign in with Microsoft.	Он отклоняет пароли почтовых приложений. Войдите через Microsoft.
+It wants an app password, not the one for its website.	Нужен пароль приложения, а не пароль сайта.
+Barre could not start the process that reads messages: {}.	Barre не смог запустить процесс чтения писем: {}.
+Barre could not start the process that reads messages.	Barre не смог запустить процесс чтения писем.
+This message could not be read. It may be damaged.	Не удалось прочитать письмо. Возможно, оно повреждено.
+Reading this message took too long.	Чтение письма заняло слишком много времени.
+This file is too large.	Файл слишком большой.
+The system keyring is not available. Unlock it or sign in again, then retry.	Связка ключей системы недоступна. Разблокируйте её или войдите снова и повторите.
+The key for the mail database is missing from the system keyring. The database was left as it is.	В связке ключей нет ключа базы писем. База не изменена.
+The key for the mail database in the system keyring is damaged or from a newer version of Barre. Nothing was changed.	Ключ базы писем в связке повреждён или из более новой версии Barre. Ничего не изменено.
+The system did not provide random numbers for a new key.	Система не дала случайных чисел для нового ключа.
+The mail database cannot be read. It is damaged or belongs to another key. Delete all data, and Barre gets your mail from the server again.	Не удалось прочитать базу писем. Она повреждена или принадлежит другому ключу. Удалите все данные, и Barre снова получит письма с сервера.
+The mail database is from a newer version of Barre. Install that version again.	База писем из более новой версии Barre. Установите эту версию снова.
+Another Barre window is still opening the mail database. Try again.	Другое окно Barre ещё открывает базу писем. Повторите.
+The mail database cannot be opened: {}	Не удалось открыть базу писем: {}
+The disk is full. Barre needs more room to store mail.	Диск заполнен. Barre нужно место для писем.
+A stored message is damaged.	Сохранённое письмо повреждено.
+The mail database reported an error: {}	База писем сообщила об ошибке: {}
+This message is larger than 50 MB and cannot be shown.	Письмо больше 50 МБ, его нельзя показать.
+A mail on this computer cannot be read, so it was not uploaded to the mail server.	Одно письмо на компьютере не читается, поэтому его не отправили на сервер.
+The folder is gone.	Папки больше нет.
+A stored message cannot be read.	Не удалось прочитать сохранённое письмо.
+Barre stopped in the middle of this.	Barre остановился на полпути.
+The connection was lost at the last moment. Barre cannot tell whether this mail was sent.	Связь прервалась в последний момент. Barre не знает, ушло ли письмо.
+The update server did not answer.	Сервер обновлений не ответил.
+This version is no longer offered.	Эта версия больше не предлагается.
+The update is not signed by the makers of Barre, so it was not used.	Обновление не подписано авторами Barre, поэтому не использовано.
+The update server sent something that Barre cannot read.	Сервер обновлений прислал то, что Barre не может прочитать.
+The update could not be saved: {}	Не удалось сохранить обновление: {}
+This key does not work.	Этот ключ не работает.
+Barre knows keys from Claude, OpenAI, Gemini and OpenRouter. This is none of them.	Barre знает ключи Claude, OpenAI, Gemini и OpenRouter. Этот не от них.
+The sign-in has ended. Connect the AI again in the settings.	Вход завершён. Подключите ИИ снова в настройках.
+ChatGPT does not let this account be used in other apps.	ChatGPT не разрешает использовать этот аккаунт в других приложениях.
+You may not use this model. Choose another one in the settings.	У вас нет доступа к этой модели. Выберите другую в настройках.
+There is no credit left on this account.	На этом аккаунте кончились средства.
+Your AI limit is reached. Try again {}.	Лимит ИИ исчерпан. Повторите {}.
+Your ChatGPT limit is reached. Check Settings > Usage in ChatGPT.	Лимит ChatGPT исчерпан. Смотрите «Настройки > Расход» в ChatGPT.
+Too many requests. Try again later.	Слишком много запросов. Повторите позже.
+The AI is busy. Try again in a minute.	ИИ занят. Повторите через минуту.
+The text is too long for this AI.	Текст слишком длинный для этого ИИ.
+The AI could not answer. Try again later.	ИИ не смог ответить. Повторите позже.
+The AI declined to answer.	ИИ отказался отвечать.
+The AI cannot be reached.	Не удалось связаться с ИИ.
+The AI gave an answer that Barre does not understand.	ИИ дал ответ, который Barre не понимает.
+Ollama is not running on this computer.	Ollama не запущена на этом компьютере.
+There is no model yet. Get one in Ollama first.	Моделей пока нет. Скачайте одну в Ollama.
+Install Claude Code and sign in there first.	Сначала установите Claude Code и войдите.
+Sign in to Claude Code first.	Сначала войдите в Claude Code.
+The mail server cannot be reached.	Почтовый сервер недоступен.
+The certificate of the mail server is not trusted.	Сертификат почтового сервера не является доверенным.
+The mail server does not offer a secure connection.	Почтовый сервер не предлагает защищённое соединение.
+The mail server did not accept the user name or password.	Почтовый сервер отклонил имя пользователя или пароль.
+The mail server is busy and accepts no more connections right now.	Почтовый сервер занят и пока не принимает подключения.
+The sign-in has expired. Sign in again.	Вход истёк. Войдите снова.
+This version of Barre cannot sign in to this service.	Эта версия Barre не может войти в этот сервис.
+The mail server sent something that Barre does not understand.	Почтовый сервер прислал то, что Barre не понимает.
+This message is too large.	Это письмо слишком большое.
+The mail server did not answer in time.	Почтовый сервер не ответил вовремя.
+The mail server refused: {}	Почтовый сервер отказал: {}
+The mailbox is full: {}	Ящик переполнен: {}
+A folder name cannot contain "{}".	Имя папки не может содержать «{}».
+The sign-in was cancelled in the browser.	Вход отменён в браузере.
+Barre needs access to your mail. Sign in again and leave the box for mail ticked.	Barre нужен доступ к вашей почте. Войдите снова и оставьте флажок почты.
+Nobody finished the sign-in in the browser within 5 minutes.	Никто не завершил вход в браузере за 5 минут.
+The sign-in service cannot be reached.	Служба входа недоступна.
+The sign-in service did not accept the request.	Служба входа отклонила запрос.
+This build of Barre has no sign-in for this service.	В этой версии Barre нет входа для этой службы.
+This computer does not let Barre wait for the browser.	Этот компьютер не даёт Barre ждать браузер.
+The mail server cannot take this mail now: {}	Почтовый сервер сейчас не может принять письмо: {}
+The mail server refused this mail: {}	Почтовый сервер отклонил письмо: {}
+The mail server refused the address {}: {}	Почтовый сервер отклонил адрес {}: {}
+This mail has {}, but the mail server takes only {}.	Письмо весит {}, а сервер принимает только {}.
+The connection was lost at the last moment. The mail may have been sent.	Связь прервалась в последний момент. Письмо могло уйти.
+Barre stopped before this mail was sent.	Barre остановился до того, как письмо ушло.
+The server cannot be reached.	Сервер недоступен.
+The server refused the request.	Сервер отклонил запрос.
+The connection broke off.	Соединение оборвалось.
+The answer is too large.	Ответ слишком большой.
+The address is not allowed, because it is not encrypted or not on the internet.	Адрес запрещён: он не зашифрован или не в интернете.
+This message could not be written.	Не удалось написать письмо.
+This picture is too large to show.	Изображение слишком большое для показа.
+Barre cannot show this kind of picture.	Barre не может показать изображение такого типа.
+This picture is damaged.	Изображение повреждено.
+This message is too large to show.	Письмо слишком большое для показа.
+This message is damaged.	Письмо повреждено.
+This file is not in the message.	Этого файла нет в письме.
+The rest of this message is too long to show.	Остаток письма слишком длинный для показа.
+This message is too long to draw.	Письмо слишком долго отрисовывается.
+This message has nothing to draw.	В письме нечего отрисовать.
+The parts of this message lie on top of each other.	Части письма накладываются друг на друга.
+This document has a password.	Документ защищён паролем.
+This document is damaged.	Документ повреждён.
+Barre cannot show this kind of file.	Barre не может показать файл такого типа.
+Sound could not be played.	Не удалось прочитать звук.
+Windows could not open the print dialog.	Windows не смогла открыть окно печати.
+The printer did not take the message.	Принтер не принял письмо.
+Windows refused to start it: {}	Windows отказалась запустить: {}
+thanks	спасибо
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%a, %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a, %-d %b %Y, %-H:%M
+Mon	пн
+Tue	вт
+Wed	ср
+Thu	чт
+Fri	пт
+Sat	сб
+Sun	вс
+Jan	янв.
+Feb	февр.
+Mar	мар.
+Apr	апр.
+May	мая
+Jun	июн.
+Jul	июл.
+Aug	авг.
+Sep	сент.
+Oct	окт.
+Nov	нояб.
+Dec	дек.
+All mail in it is deleted for good, also at your mail provider. There is no undo.	Все письма в ней будут удалены навсегда, в том числе у почтового провайдера. Это нельзя отменить.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	Удалить с этого компьютера также учётные записи, письма и настройки?\n\nПочта на сервере останется. Черновики и исходящие письма, которых ещё нет на сервере, будут потеряны.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Будет удалена и у почтового провайдера вместе с письмами, которые есть только в ней. Это нельзя отменить.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	После этого Barre не будет подключаться к {host}, если этот компьютер не доверяет его сертификату. Чтобы снова принять его, удалите учётную запись и добавьте заново.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Логотипы компаний: Simple Icons (CC0). Названия и логотипы являются товарными знаками их владельцев.\n\nИзвестные сайты: Majestic Million от Majestic, https://majestic.com/reports/majestic-million, по лицензии CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), сокращён и отсортирован по названию.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook не принимает пароли приложений. Войдите с собственным бесплатным идентификатором клиента Microsoft. Он создаётся один раз.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Удаляет учётные записи и настройки с этого компьютера. Почта остаётся у провайдера: добавьте учётные записи снова, чтобы вернуть её. Неотправленные письма и черновики, сохранённые только здесь, будут потеряны.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Удаляет с этого компьютера учётные записи, настройки и сохранённую почту. Почта остаётся у провайдера. Неотправленные письма и черновики, сохранённые только здесь, будут потеряны.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Без парольной фразы Barre не может открыть то, что сохранил на этом компьютере. Сброс удалит это. Почта остаётся у провайдера. Неотправленные письма и черновики, сохранённые только здесь, будут потеряны.
+{name}, being created	{name}, создаётся
+{name}, needs attention	{name}, требует внимания
+Show the first {n} pages	Показать первую {n} страницу|Показать первые {n} страницы|Показать первые {n} страниц
+Try again in {n} seconds.	Повторите попытку через {n} секунду.|Повторите попытку через {n} секунды.|Повторите попытку через {n} секунд.
+later	позже
+at {time}	в {time}
+on {date} at {time}	{date} в {time}
+System language	Язык системы

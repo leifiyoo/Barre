@@ -1,3 +1,4 @@
+use barre_i18n::{t, tf};
 use std::path::PathBuf;
 
 use barre_core::mime::{DraftFile, safe_file_name};
@@ -24,7 +25,7 @@ impl Composer {
             files: true,
             directories: false,
             multiple: true,
-            prompt: Some("Attach".into()),
+            prompt: Some(t("Attach").into()),
         });
         self.choosing = Some(cx.spawn(async move |this, cx| {
             let chosen = choice.await;
@@ -112,7 +113,7 @@ impl Composer {
                         let small_view = div().id(("see-file", place));
                         by_keyboard(small_view, &look)
                             .role(Role::Button)
-                            .aria_label(format!("Show {name} larger"))
+                            .aria_label(tf("Show {name} larger", &[("name", &name)]))
                             .debug_selector(move || format!("see-file-{place}"))
                             .size(look.size(40.0))
                             .flex_none()
@@ -152,7 +153,7 @@ impl Composer {
                             .child(size_label(size)),
                     )
                     .child(
-                        icon_button(("remove-file", place), IconName::Close, "Remove")
+                        icon_button(("remove-file", place), IconName::Close, t("Remove"))
                             .small()
                             .text_color(look.ink_secondary)
                             .on_click(cx.listener(move |this, _, _, cx| {
@@ -180,7 +181,7 @@ impl Composer {
         if let Some(renaming) = self.renaming.as_ref().filter(|one| one.place == place) {
             return div()
                 .w(look.size(280.0))
-                .child(field(&renaming.field, "Name of the file", cx))
+                .child(field(&renaming.field, t("Name of the file"), cx))
                 .into_any_element();
         }
         let label = div().id(("file-name", place));
@@ -189,13 +190,13 @@ impl Composer {
             .tab_index(0)
             .focus_visible(|label| label.underline())
             .role(Role::Button)
-            .aria_label(format!("Rename {name}"))
+            .aria_label(tf("Rename {name}", &[("name", &name)]))
             .debug_selector(move || format!("file-name-{place}"))
             .min_w_0()
             .truncate()
             .cursor_text()
             .font_weight(FontWeight::MEDIUM)
-            .tooltip(|window, cx| Tooltip::new("Rename").build(window, cx))
+            .tooltip(|window, cx| Tooltip::new(t("Rename")).build(window, cx))
             .child(name)
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.start_rename(place, window, cx);

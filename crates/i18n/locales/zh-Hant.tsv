@@ -1,0 +1,887 @@
+New mail	新郵件
+Reply	回覆
+Reply all	全部回覆
+Forward	轉發
+Print or save as PDF	列印或存為 PDF
+Ctrl P	Ctrl P
+Archive	歸檔
+Delete	刪除
+Del	Del
+Move to spam	移到垃圾郵件
+Pin	置頂
+Mark as read or unread	標為已讀或未讀
+Look for new mail	收取郵件
+Settings	設定
+Ctrl ,	Ctrl ,
+Newsletters	電子報
+Play the opening animation	再看一遍開場動畫
+Lock	鎖定
+Ctrl L	Ctrl L
+Remind me today, 18:00	今天 18:00 提醒我
+Remind me tomorrow	明天提醒我
+Remind me Saturday	週六提醒我
+Remind me Monday	週一提醒我
+Search mail for "{words}"	在郵件中搜尋「{words}」
+Mail	郵件
+People	聯絡人
+Folders	資料夾
+Move	移動
+Links	連結
+Not spam	不是垃圾郵件
+Actions	操作
+Link	連結
+No subject	無主題
+Move to {name}	移到 {name}
+All inboxes	所有收件匣
+Pinned	已置頂
+Drafts	草稿
+Sent	寄件備份
+Trash	垃圾桶
+Attachments	附件
+Reminders	提醒
+Search mail, people, folders and actions	搜尋郵件、聯絡人、資料夾和操作
+Attachments can have 18 MB together. Most servers refuse more.	附件總大小最多 18 MB。多數伺服器不接受更大的。
+"{name}" is a folder. Attach the files in it.	「{name}」是一個資料夾。請新增其中的檔案。
+"{name}" could not be read.	無法讀取「{name}」。
+More room	空間不足
+Send to more than 10 people?	發給超過 10 個人嗎？
+They all see each other's addresses. Bcc hides them.	所有人都能看到彼此的地址。密件副本可以隱藏。
+Send without a subject?	不寫主題就傳送嗎？
+Send without an attachment?	不帶附件就傳送嗎？
+Your text mentions one.	內文裡提到了附件。
+Send without subject and attachment?	不寫主題和附件就傳送嗎？
+Your text mentions an attachment.	內文裡提到了附件。
+From	寄件者
+Choose	選擇
+From {address}	來自 {address}
+To	收件者
+Cc	副本
+Add Cc and Bcc	新增副本和密件副本
+Bcc	密件副本
+Attach files	新增附件
+Message	內文
+Subject	主題
+Discard draft	丟棄草稿
+Close	關閉
+Attach	新增
+Show {name} larger	放大 {name}
+Remove	移除
+Name of the file	檔名
+Rename {name}	重新命名 {name}
+Rename	重新命名
+Write with AI	用 AI 寫
+What should it write or change?	要寫什麼或改什麼？
+What the AI should write	AI 應該寫的內容
+Write	撰寫
+Close the writing help	關閉寫作幫助
+Use this text	使用這段文字
+Choose a time that is still to come.	請選擇還沒過去的時間。
+Send in 1 hour	1 小時後傳送
+Send today at 18:00	今天 18:00 傳送
+Send tomorrow at 8:00	明天 8:00 傳送
+Send Monday at 8:00	週一 8:00 傳送
+Write the day as 2026-12-31 or 31.12.2026.	日期這樣寫：2026-12-31 或 31.12.2026。
+Write the time as 14:30.	時間這樣寫：14:30。
+Choose a time…	選擇時間…
+Barre must be running then	屆時 Barre 需要處於開啟狀態
+Day	日期
+Time	時間
+Not later	不要更晚
+Barre must be running then.	屆時 Barre 需要處於開啟狀態。
+Bold (Ctrl B)	粗體 (Ctrl B)
+Italic (Ctrl I)	斜體 (Ctrl I)
+List	列表
+You closed the mail before its files were attached. The draft does not have them.	檔案新增完成前你關閉了郵件。草稿裡沒有這些檔案。
+Name or address	姓名或地址
+Write your mail	寫郵件
+Add a recipient.	請新增收件者。
+Choose the address to send from.	請選擇寄件地址。
+Schedule	定時傳送
+Scheduled	已定時
+Send	傳送
+More ways to send	其他傳送方式
+Send later or remind me	稍後傳送或提醒
+Send later	稍後傳送
+Remind me if no reply	沒有回覆時提醒我
+Show original message	檢視原郵件
+Image	圖片
+Image {n}	圖片 {n}
+This picture cannot be pasted. Attach it as a file.	無法貼上該圖片。請作為檔案新增。
+The picture could not be read.	無法讀取圖片。
+"{entry}" is not a mail address.	「{entry}」不是郵箱地址。
+Don't remind me	不提醒
+After 1 day	1 天后
+1 day	1 天
+After 3 days	3 天后
+3 days	3 天
+After 1 week	1 周後
+1 week	1 周
+Reminds you in {after} if nobody replies	若無人回覆，{after}後提醒你
+Discard this draft?	丟棄這份草稿嗎？
+It is deleted, also at your mail provider.	服務供應商那裡的也會刪除。
+Discard	丟棄
+The files are still being attached. Send again in a moment.	檔案還在新增中。請稍後再傳送。
+Send anyway	仍然傳送
+Snippets	範本
+People you wrote to	你寫過信的人
+The draft was not saved. {reason}	草稿未能儲存。{reason}
+1 mail	1 封郵件
+Barre is updated. Close it and open it again.	Barre 已更新。請關閉後重新開啟。
+The update needs your password.	更新需要你的密碼。
+The system could not install the update. In a terminal: sudo apt install {file}	系統無法安裝更新。請在終端執行：sudo apt install {file}
+The archive is not complete.	壓縮包不完整。
+Barre could not replace its files: {error}	Barre 無法替換自己的檔案：{error}
+Move Barre to Applications, open it again, then update.	請把 Barre 移到「應用程式」，重新開啟後再更新。
+Barre could not replace its app: {error}	Barre 無法替換應用：{error}
+The disk image could not be read.	無法讀取磁碟映像。
+C, Ctrl N	C, Ctrl N
+Spam	垃圾郵件
+Show only unread	只看未讀
+Shift U	Shift U
+Next message	下一封
+Previous message	上一封
+Select more	擴大選擇
+Shift J or K	Shift J 或 K
+Select all	全選
+Ctrl A	Ctrl A
+Undo	復原
+Z, Ctrl Z	Z, Ctrl Z
+Scroll the mail	滾動郵件
+Space, Shift Space	空格、Shift 空格
+Search mail	搜尋郵件
+Search everything	到處搜尋
+Ctrl K	Ctrl K
+Find in this mail	在本郵件中查詢
+Ctrl F	Ctrl F
+Zoom the mail	縮放郵件
+Ctrl wheel, Ctrl 0	Ctrl 滾輪、Ctrl 0
+Ctrl Enter	Ctrl Enter
+Bold, while writing	撰寫時加粗
+Ctrl B	Ctrl B
+Italic, while writing	撰寫時斜體
+Ctrl I	Ctrl I
+Snippet, while writing	撰寫時插入範本
+; and its name	; 加範本名
+Esc, Ctrl W, mouse back	Esc、Ctrl W、滑鼠後退鍵
+Check for Updates…	檢查更新…
+Play Opening Animation	再看一遍開場動畫
+Quit Barre	退出 Barre
+No unread mail	沒有未讀郵件
+Nothing found	沒有找到內容
+Your inbox is empty	收件匣是空的
+Nothing pinned	沒有置頂內容
+No drafts	沒有草稿
+Nothing sent yet	還沒有傳送過郵件
+Nothing archived	歸檔裡沒有內容
+The trash is empty	垃圾桶是空的
+No reminders	沒有提醒
+No mail here	這裡沒有郵件
+You can also type from: subject: is:unread larger:10mb	也可以輸入：from: subject: is:unread larger:10mb
+Loading mail	正在載入郵件
+All	全部
+Images	圖片
+Docs	文件
+Other	其他
+Search files or senders	搜尋檔案或寄件者
+Kind	型別
+(No subject)	（無主題）
+{name}, {size}, from {from}, {subject}, {date}	{name}，{size}，來自 {from}，{subject}，{date}
+No attachments	沒有附件
+Only mail that is stored on this computer is listed.	只列出儲存在本機的郵件。
+Close search	關閉搜尋
+{title}, offline. Choose a folder	{title}，離線。選擇資料夾
+{title}. Choose a folder	{title}。選擇資料夾
+Offline	離線
+Looking for new mail	正在收取郵件
+Unread	未讀
+Show all mail	顯示所有郵件
+Mark as read	標為已讀
+Mark as unread	標為未讀
+Unpin	取消置頂
+Unmute conversation	取消靜音會話
+Mute conversation	靜音會話
+Messages	郵件
+No answer	無回覆
+No answer yet	還沒有回覆
+Has attachments	帶附件
+{n} messages	{n} 封郵件
+Search the server	在伺服器上搜尋
+Searching the server	正在伺服器上搜尋
+The server was searched too.	已在伺服器上一併搜尋。
+Try again	重試
+Set a passphrase	設定密語
+Turn off the lock	關閉鎖定
+Passphrase	密語
+Forgot passphrase	忘記密語
+Barre is locked	Barre 已鎖定
+Unlock	解鎖
+The passphrases do not match.	兩次密語不一致。
+Repeat	確認
+Repeat the passphrase	再次輸入密語
+If you forget it, Barre has to be reset. Your mail stays on the server.	忘記密語就只能重設 Barre。郵件仍儲存在伺服器上。
+Set passphrase	儲存密語
+Turn off	關閉
+Use at least {n} characters. A few words work well.	至少使用 {n} 個字元。幾個詞組合起來就很好。
+Use letters, not only digits and signs.	請使用字母或漢字，不要只用數字和符號。
+This is too easy to guess. Try a few words.	太容易猜到了。試試幾個詞。
+Barre is already running but does not answer.	Barre 已經開啟，但沒有響應。
+Barre could not start: {error}	Barre 無法啟動：{error}
+The system does not name a folder for its data.	系統沒有給出存放資料的資料夾。
+Barre could not open its window: {error}	Barre 無法開啟視窗：{error}
+Wrong passphrase.	密語錯誤。
+Too many wrong tries. This passphrase was not checked.	錯誤次數太多。這個密語沒有被核對。
+Outbox	寄件匣
+Move to	移到
+Save all	全部儲存
+Program, {size}	程式，{size}
+Save {name}, {detail}	儲存 {name}，{detail}
+Open {name}, {detail}	開啟 {name}，{detail}
+Save	儲存
+Save {name}?	儲存 {name} 嗎？
+Opening this kind of file can run a program. Save it only if you expected it.	開啟這類檔案可能會執行程式。只有在你本來就在等它時才儲存。
+Downloads	下載
+{n} pages	{n} 頁
+This message may not come from the address it shows.	這封郵件可能並非來自顯示的地址。
+Opened from a file. It is not in your mailbox, and nobody checked who sent it.	從檔案開啟。它不在你的郵箱裡，寄件者也未經核實。
+Loading images tells the sender that you read this.	載入圖片會讓寄件者知道你已閱讀。
+The sender also sees your IP address	寄件者還能看到你的 IP 地址
+First message from this sender.	這是該寄件者的第一封郵件。
+Replies go to {address}, not to the sender.	回覆會發給 {address}，而不是寄件者。
+Copied	已複製
+Copy	複製
+Code {code}	驗證碼 {code}
+Retry	重試
+Not sent. {reason}	未傳送。{reason}
+Will be sent {at}. Barre has to be running then.	將於{at}傳送。屆時 Barre 需要處於開啟狀態。
+Waiting to be sent.	等待傳送。
+Edit	編輯
+Cancel sending	取消傳送
+Dismiss	忽略
+No answer yet.	還沒有回覆。
+Load images	載入圖片
+Load images. {address}.	載入圖片。{address}。
+Hide quoted text	隱藏引用內容
+Show quoted text	顯示引用內容
+Picture	圖片
+Draft	草稿
+Older messages of the conversation	會話中更早的郵件
+Newer messages of the conversation	會話中更新的郵件
+Unread, 	未讀，
+{n} older messages	之前的 {n} 封郵件
+Find	查詢
+Not found	未找到
+{n} more	另外 {n} 個
+Reply to	回覆給
+Date	日期
+Back to the list	返回列表
+More	更多
+Print or save as PDF…	列印或存為 PDF…
+Edit as new mail	作為新郵件編輯
+Save as file…	存為檔案…
+Show design	顯示排版
+Show as text	顯示為純文字
+Trust sender	信任寄件者
+Block sender	遮蔽寄件者
+To {to}	收件者 {to}
+Event without a title	無標題日程
+Cancelled	已取消
+Repeats. This is the first date.	重複日程。這是第一次的日期。
+Accept	接受
+You accepted.	你已接受。
+Maybe	暫定
+You answered maybe.	你回覆了暫定。
+Decline	拒絕
+You declined.	你已拒絕。
+, all day	，全天
+Unsubscribing…	正在退訂…
+Unsubscribe on the web	在網頁上退訂
+Unsubscribe	退訂
+Send a mail to unsubscribe?	傳送郵件來退訂嗎？
+It goes to {to} and shows them your address.	郵件會發給 {to}，對方會看到你的地址。
+The text of the link names another site.	連結文字寫的是另一個網站。
+The address imitates another one with similar letters.	該地址用形似的字母冒充另一個地址。
+The link leads to a number instead of a name.	連結指向的是數字地址，不是名稱。
+Barre does not open this link	Barre 不會開啟這個連結
+It does not lead to a web page.	它指向的不是網頁。
+Open {host}?	開啟 {host} 嗎？
+Open	開啟
+Filter mail from sender…	為該寄件者設定過濾…
+All mail from sender	該寄件者的所有郵件
+Write a mail	寫郵件
+Copy address	複製地址
+Open link	開啟連結
+Copy link	複製連結
+Save as…	另存為…
+Copy all text	複製全部文字
+Loading this message…	正在載入郵件…
+{name}, page {page} of {count}	{name}，第 {page} 頁，共 {count} 頁
+Show page 2	顯示第 2 頁
+Show all {n} pages	顯示前 {n} 頁
+The PDF could not be saved there.	無法把 PDF 儲存到那裡。
+Printing could not start.	無法開始列印。
+Page {n}	第 {n} 頁
+Print page {n}	列印第 {n} 頁
+1 page	1 頁
+{chosen} of {all} pages	{all} 頁中的 {chosen} 頁
+, the first {n} are shown	，僅顯示前 {n} 頁
+Save PDF	儲存 PDF
+Print…	列印…
+Cancel	取消
+Print preview	列印預覽
+Reply to {who}	回覆 {who}
+Reply to {who} and {more} more	回覆 {who} 及另外 {more} 人
+Continue writing	繼續撰寫
+Opening {names} can run a program. Save only if you expected it.	開啟 {names} 可能會執行程式。只有在你本來就在等它時才儲存。
+Save here	儲存到這裡
+Save all {n} files?	儲存 {n} 個檔案嗎？
+Summarize	總結
+Ask about this mail	向這封郵件提問
+Close the summary	關閉摘要
+Summary	摘要
+Reading the mail	正在閱讀郵件
+Looking for the answer	正在尋找答案
+Ask	提問
+The system names no folder for its data.	系統沒有給出存放資料的資料夾。
+Barre is still running. Close it first.	Barre 還開著。請先關閉它。
+the mail app	郵件應用
+the start at sign-in	登入時啟動
+the notifications	通知
+the sandbox	沙盒
+The system kept the entry of {what}.	系統保留了 {what} 的記錄。
+A folder of Barre could not be deleted: {error}	無法刪除 Barre 的資料夾：{error}
+Add account	新增帳號
+Last month	最近一個月
+Last year	最近一年
+Everything	全部
+Remove {address}?	移除 {address} 嗎？
+Mail on this computer	本機上的郵件
+Open iCloud	開啟 iCloud
+Hide My Email	隱藏郵件地址
+Name	名稱
+Your name in mail	郵件中顯示的名字
+Other addresses	其他地址
+Signature	簽名
+**bold**, *italic*, [text](https://…) or HTML code	**粗體**、*斜體*、[文字](https://…) 或 HTML 程式碼
+Remove account	移除帳號
+Signed out	已退出登入
+Removes its mail and sign-in from this computer.	從本機刪除郵件和登入資訊。
+Your mail stays at your provider.	郵件仍儲存在服務供應商那裡。
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	服務供應商上的郵件會保留。有 {n} 封草稿或未傳送郵件只在本機，將會遺失。
+API key from Claude, OpenAI or Gemini	Claude、OpenAI 或 Gemini 的 API 金鑰
+Connect	連線
+Connect with this key	用此金鑰連線
+Your subscription	你的訂閱
+Continue with ChatGPT	使用 ChatGPT 繼續
+Your subscription, through Claude Code	透過 Claude Code 使用你的訂閱
+On this computer	在本機上
+Disconnect	斷開連線
+Model	模型
+Manage usage	管理用量
+Usage	用量
+Filters, snippets, signatures and settings. No passwords, no mail.	過濾器、範本、簽名和設定。不含密碼和郵件。
+Saved. On the other computer, add your accounts, then load this file.	已儲存。請在另一台電腦上新增帳號，然後載入這個檔案。
+The file could not be written.	無法寫入檔案。
+The file could not be read.	無法讀取檔案。
+Loaded.	已載入。
+ Add {missing}, then load the file again.	 請新增 {missing}，然後重新載入檔案。
+ One filter was left out, its folder is not here.	 有一個過濾器被跳過，因為這裡沒有它的資料夾。
+Documents	文件
+Load	載入
+Save…	儲存…
+Load…	載入…
+Settings file	設定檔案
+ {n} filters were left out, their folders are not here.	 有 {n} 個過濾器被跳過，因為這裡沒有它們的資料夾。
+Sender	寄件者
+Recipient	收件者
+Words such as invoice	比如「發票」之類的詞
+Inbox	收件匣
+Folder that is gone	資料夾不存在了
+If a new mail has	如果新郵件符合
+Then	則
+Add	新增
+New filter	新建過濾器
+Write new mail with	新郵件使用的寄件地址
+Loading 1 logo…	正在載入 1 個標誌…
+{host}, port {port}	{host}，埠 {port}
+Accepted certificates	已信任的憑證
+Remove this certificate?	移除這個憑證嗎？
+Lock with a passphrase	用密語鎖定
+Reset…	重設…
+Starts over on this computer. Mail at your provider stays.	在本機上從頭開始。服務供應商上的郵件會保留。
+Reset Barre	重設 Barre
+Reset Barre?	重設 Barre 嗎？
+Reset	重設
+Language	語言
+Play	閱讀
+Opening animation	開場動畫
+Log folder	日誌資料夾
+Licenses of the libraries	庫的許可證
+Show	檢視
+Logos and websites	標誌和網站
+Licenses	許可證
+Loading {n} logos…	正在載入 {n} 個標誌…
+Choose a PNG, JPEG or GIF picture of at most 200 KB.	請選擇不超過 200 KB 的 PNG、JPEG 或 GIF 圖片。
+Use	使用
+Change	更改
+Choose…	選擇…
+Signature logo	簽名標誌
+Windows did not take Barre as a mail app.	Windows 沒有接受 Barre 作為郵件應用。
+Choose in Windows	在 Windows 中選擇
+App for mail links and .eml files	郵件連結和 .eml 檔案的預設應用
+Accounts	帳號
+General	通用
+AI	AI
+Privacy	隱私
+About	關於
+Back to mail	返回郵件
+Sections	分類
+All accounts	所有帳號
+Looking through your mail…	正在檢視你的郵件…
+No newsletters. Mail that offers to unsubscribe shows up here.	沒有電子報。可以退訂的郵件會顯示在這裡。
+Nothing is sent until you click. Senders can take some days to stop.	你點選之前不會傳送任何內容。寄件方可能需要幾天才會停止。
+latest {date}	最近一封 {date}
+{n} mails	{n} 封郵件
+Notifications	通知
+Senders	寄件者
+Filters	過濾器
+Security	安全
+Shortcuts	快捷鍵
+Move to another computer	遷移到另一台電腦
+Start over	重新開始
+Theme	主題
+System	跟隨系統
+Light	淺色
+Dark	深色
+Text size	文字大小
+Small	小
+Normal	預設
+Large	大
+Largest	特大
+Density	顯示密度
+Comfortable	寬鬆
+Compact	緊湊
+Motion	動畫
+Reduced	減弱
+Full	完整
+Glass	玻璃效果
+At once	立即
+After 2 seconds	2 秒後
+After 5 seconds	5 秒後
+By hand	手動
+Group conversations	按會話歸組
+Undo send	復原傳送
+Off	關閉
+5 seconds	5 秒
+10 seconds	10 秒
+30 seconds	30 秒
+Show sender, subject and text	顯示寄件者、主題和內文
+Sound	聲音
+Keep running when closed	關閉視窗後繼續執行
+Stays next to the clock.	駐留在時鐘旁。
+Stays in the Dock.	駐留在程式塢。
+Start with Windows	隨 Windows 啟動
+Start at sign-in	登入時啟動
+Remote images	遠端圖片
+The sender then knows you read it.	這樣寄件者會知道你已閱讀。
+Always load	總是載入
+Never load	從不載入
+Company logos	公司標誌
+Only for mail your provider has checked.	僅限經服務供應商驗證的郵件。
+Well-known	知名的
+Never	從不
+Remove tracking from links	移除連結中的跟蹤
+Ask before opening links	開啟連結前先詢問
+Risky: the text names another address.	有風險：文字寫的是另一個地址。
+Always	總是
+Risky only	僅在有風險時
+Lock after	多久後鎖定
+1 minute	1 分鐘
+5 minutes	5 分鐘
+15 minutes	15 分鐘
+1 hour	1 小時
+Hide from screen capture	截圖時隱藏
+Blocked	已遮蔽
+Images load	圖片已載入
+No blocked or trusted senders	沒有遮蔽或信任的寄件者
+Give the snippet a name.	請給範本起名。
+Use one word as the name.	名稱只用一個詞。
+Write the text of the snippet.	請寫範本內容。
+There is already a snippet named {name}.	已經有名為 {name} 的範本。
+Thank you for your mail.	感謝您的來信。
+Edit {name}	編輯 {name}
+While writing, type	撰寫時輸入
+and it turns into	就會變成
+Text	文字
+New snippet	新建範本
+Open System Settings	開啟「系統設定」
+Notifications are off	通知已關閉
+macOS does not let Barre show them.	macOS 不允許 Barre 顯示通知。
+Barre does not start at sign-in	Barre 登入時不會啟動
+Move Barre to Applications and open it again.	請把 Barre 移到「應用程式」後重新開啟。
+macOS has it turned off.	macOS 已將其關閉。
+Version	版本
+Updates	更新
+Checking for updates…	正在檢查更新…
+Barre is up to date	Barre 已是最新版本
+Barre {version} is out	Barre {version} 已釋出
+Downloading Barre {version}…	正在下載 Barre {version}…
+Barre {version} is ready	Barre {version} 已就緒
+Check for updates	檢查更新
+Download	下載
+What's new	新功能
+Restart to update	重啟以更新
+Barre did not find the mail servers of {domain}. Enter them above.	Barre 沒有找到 {domain} 的郵件伺服器。請在上方填寫。
+Sign in with Google	使用 Google 登入
+Sign in with Microsoft	使用 Microsoft 登入
+Application (client) ID	應用（用戶端）ID
+How to get the ID	如何獲取 ID
+A client ID looks like 00000000-0000-0000-0000-000000000000.	用戶端 ID 的格式是 00000000-0000-0000-0000-000000000000。
+Use an app password	使用應用程式密碼
+Use a password	使用密碼
+Change client ID	更改用戶端 ID
+Open the page again	重新開啟頁面
+Continue in your browser.	請在瀏覽器中繼續。
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	沒有機構為 {host} 擔保。自己的伺服器出現這種情況很正常。只有憑證指紋一致時才信任它。
+Trust this server?	信任這台伺服器嗎？
+Trust it	信任
+Enter an address like name@example.com.	請輸入類似 name@example.com 的地址。
+You already added this account.	這個帳號已經新增過了。
+Enter your password.	請輸入密碼。
+Back	返回
+The incoming server needs a name like mail.example.com.	收件伺服器需要類似 mail.example.com 的名稱。
+The outgoing server needs a name like mail.example.com.	寄件伺服器需要類似 mail.example.com 的名稱。
+The incoming port is a number up to 65535.	收件埠是不超過 65535 的數字。
+The outgoing port is a number up to 65535.	寄件埠是不超過 65535 的數字。
+Incoming	收件
+Outgoing	寄件
+{name} security	安全性：{name}
+{name} server	伺服器：{name}
+{name} port	埠：{name}
+User name	使用者名稱
+Your email address	你的郵箱地址
+Continue	繼續
+Add your email	新增你的地址
+Your mail goes straight from your provider to you.	郵件直接從服務供應商傳到你這裡。
+Not now	暫不
+Open mail links with Barre?	用 Barre 開啟郵件連結嗎？
+A click on an email address then writes a mail here.	點選郵箱地址就會在這裡寫郵件。
+Protect Barre with a passphrase	用密語保護 Barre
+Sign in	登入
+Server settings	伺服器設定
+To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	為了查詢郵件伺服器，Barre 會詢問 {domain} 和 Mozilla 的公開列表。它們只能看到域名，看不到你的地址。
+Delete this mail for good?	永久刪除這封郵件嗎？
+Also deleted at your mail provider. There is no undo.	服務供應商那裡的也會刪除。無法復原。
+You can take them back from there.	可以從那裡找回。
+Move to trash	移到垃圾桶
+Delete {n} mails for good?	永久刪除 {n} 封郵件嗎？
+Move {n} mails to the trash?	把 {n} 封郵件移到垃圾桶嗎？
+Your mail cannot be opened. {reason}	無法開啟你的郵件。{reason}
+Your mail cannot be opened	無法開啟你的郵件
+{reason} The mail is in the drafts.	{reason}郵件在草稿裡。
+Not scheduled any more. The mail is in the drafts.	已取消定時。郵件在草稿裡。
+This document cannot be shown here.	這裡無法顯示該文件。
+Barre Mail	Barre Mail
+It is locked. Open it with the icon by the clock.	已鎖定。請用時鐘旁的圖示開啟。
+Quit it with the icon by the clock.	請用時鐘旁的圖示退出。
+It is locked. Open it from the Dock.	已鎖定。請從程式塢開啟。
+Quit it with Cmd Q.	請按 Cmd Q 退出。
+Barre is still running	Barre 仍在執行
+Quit Barre?	退出 Barre 嗎？
+Quit	退出
+A scheduled mail is only sent while Barre runs.	只有 Barre 在執行時，定時郵件才會發出。
+{n} scheduled mails are only sent while Barre runs.	只有 Barre 在執行時，{n} 封定時郵件才會發出。
+Later	稍後
+Restart	重啟
+, {n} unread	，{n} 封未讀
+Mark all as read	全部標為已讀
+Empty trash	清空垃圾桶
+Empty spam	清空垃圾郵件
+Rename folder	重新命名資料夾
+Delete folder	刪除資料夾
+New folder	新建資料夾
+Create	建立
+Folder name	資料夾名稱
+Delete the folder {name}?	刪除資料夾 {name} 嗎？
+Empty the trash?	清空垃圾桶嗎？
+Empty the spam folder?	清空垃圾郵件資料夾嗎？
+{name}, {n} unread	{name}，{n} 封未讀
+Update to {version}	更新到 {version}
+Search	搜尋
+Today, 18:00	今天 18:00
+Tomorrow, 8:00	明天 8:00
+Saturday, 8:00	週六 8:00
+Monday, 8:00	週一 8:00
+Back to inbox	移回收件匣
+Remind me	提醒我
+{name} needs you to sign in again.	{name}：請重新登入。
+{name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} 收不到郵件。這個版本的 Barre 無法透過瀏覽器登入。
+{name} is full. {reason}	{name} 已滿。{reason}
+{name} is paused. Its server shows another certificate.	{name} 已暫停。它的伺服器出示了另一個憑證。
+Set up sign-in	設定登入
+Sign in again	重新登入
+Compare	比較
+A message was not sent.	有一封郵件未傳送。
+New certificate for {name}	{name} 的新憑證
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host} 出示了另一個憑證。可能有人插在你和伺服器之間。只有服務供應商確認新憑證時才信任它。
+Until now	原來的
+Now	現在的
+Trust the new one	信任新憑證
+{n} messages were not sent.	{n} 封郵件未傳送。
+Learn spelling	新增到詞典
+Cut	剪下
+Paste	貼上
+This copy of Barre is updated by hand.	這個 Barre 副本需要手動更新。
+Barre could not check for updates. Try again later.	Barre 無法檢查更新。請稍後再試。
+The update could not be downloaded.	無法下載更新。
+The installer did not start.	安裝程式沒有啟動。
+There is no installer for invented mail.	虛構郵件沒有安裝程式。
+Your mail.	你的郵件。
+Nobody else’s.	只屬於你。
+Welcome to Barre	歡迎使用 Barre
+Get started	開始
+A mail that you sent has no answer.	你傳送的一封郵件還沒有回覆。
+{n} new messages	{n} 封新郵件
+Unread mail	未讀郵件
+Open Barre	開啟 Barre
+This is not a settings file of Barre.	這不是 Barre 的設定檔案。
+This file comes from a newer Barre. Update Barre first.	這個檔案來自更新版本的 Barre。請先更新 Barre。
+The settings could not be written.	無法寫入設定。
+The servers of this account belong to somebody else.	該帳號的伺服器屬於別人。
+The sign-in could not be saved on this computer.	無法在本機儲存登入資訊。
+This account is already here.	這個帳號已經存在。
+This computer has no random numbers.	這台電腦沒有隨機數。
+Connect an AI in the settings first.	請先在設定中連線一個 AI。
+It is no longer in the message.	它已經不在郵件裡了。
+Barre is still busy with other files. Try again in a moment.	Barre 還在處理其他檔案。請稍後再試。
+This mail is not on this computer. Open it and try again.	這封郵件不在本機上。請開啟後再試。
+Saved {}.	已儲存 {}。
+Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	已儲存 {}。此磁碟無法將其標記為下載檔案，因此電腦不會提醒你。
+{} was not saved. {}	{} 未儲存。{}
+No file was saved. {}	沒有儲存任何檔案。{}
+A file was not saved. {}	有一個檔案未儲存。{}
+Saved {} of {}. {}	已儲存 {}/{} 個。{}
+Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	已儲存 {} 個。此磁碟無法將它們標記為下載檔案，因此電腦不會提醒你。
+{} files	{} 個檔案
+The message is not on this computer.	郵件不在本機上。
+The file was not opened. {}	檔案未開啟。{}
+Barre does not open programs.	Barre 不開啟程式。
+{} was not opened. {}	{} 未開啟。{}
+App password	應用程式密碼
+The sign-in would end within the hour. Try again.	該登入會在一小時內過期。請重試。
+The sign-in has expired.	登入已過期。
+You signed in as {}. Try again and choose {} in the browser.	你用 {} 登入了。請重試，並在瀏覽器中選擇 {}。
+Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft 允許了登入，但郵件伺服器沒有。請在 outlook.com 開啟「設定 > 郵件 > 轉發和 IMAP」，啟用 IMAP。
+{} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} 允許了登入，但郵件伺服器沒有。該帳號可能關閉了 IMAP 或 SMTP。
+{} could not be told that you signed out. You can remove Barre in the settings of your account there.	無法告知 {} 你已退出登入。可以在帳號設定中移除 Barre。
+Moved	已移動
+Archived	已歸檔
+Deleted	已刪除
+Moved to trash	已移到垃圾桶
+It is in the trash already. Delete it there.	已經在垃圾桶裡了。請在那裡刪除。
+Folders can only be changed while the account is connected.	只有帳號連線時才能更改資料夾。
+This account has no archive folder.	該帳號沒有歸檔資料夾。
+This account has no trash folder, so nothing was deleted.	該帳號沒有垃圾桶，因此沒有刪除任何內容。
+This account has no spam folder.	該帳號沒有垃圾郵件資料夾。
+A message cannot move to a folder of another account.	郵件不能移到其他帳號的資料夾。
+This mail is already on its way.	那封郵件已經在傳送中。
+The certificate of the mail server has changed.	郵件伺服器的憑證變了。
+Moved to spam	已移到垃圾郵件
+The mail is on its way already.	郵件已經在傳送中。
+Add an account to keep drafts.	請新增帳號以儲存草稿。
+Snoozed	已推遲
+The draft was not saved. {}	草稿未能儲存。{}
+Not searched, because {}: {}.	無法搜尋，因為{}：{}。
+An attachment is not on this computer. Open the message it comes from and try again.	有一個附件不在本機上。請開啟原郵件後再試。
+The mail on this computer cannot be opened.	無法開啟本機上的郵件。
+Barre is locked.	Barre 已鎖定。
+This message is not on this computer yet, and the mail server cannot be reached.	這封郵件還不在本機上，且無法連線郵件伺服器。
+This message is no longer on the server.	這封郵件已不在伺服器上。
+Add an account first.	請先新增帳號。
+This file could not be read.	無法讀取該檔案。
+This file is too large for a mail.	該檔案太大，無法放進郵件。
+The mail was sent. This account has no folder for sent mail, so there is no copy.	郵件已發出。該帳號沒有寄件備份資料夾，因此沒有副本。
+Barre can no longer read this mail on this computer.	Barre 在本機上已無法讀取這封郵件。
+The images could not be loaded.	無法載入圖片。
+This message has too many files to show them all here.	這封郵件的檔案太多，無法全部顯示。
+This message cannot be printed.	這封郵件無法列印。
+No connection to {}.	無法連線 {}。
+This message is no longer on this computer.	這封郵件已不在本機上。
+This invitation asks for no answer.	這個邀請不需要回復。
+This is your own address.	這是你自己的地址。
+This account has no spam folder, so the mail stays where it is.	該帳號沒有垃圾郵件資料夾，郵件保持原位。
+Sender blocked	已遮蔽寄件者
+Only mail in an inbox can be snoozed.	只有收件匣裡的郵件可以推遲。
+The system does not allow it, or the file is in use.	系統不允許，或檔案正在使用中。
+The disk is full.	磁碟已滿。
+This folder does not exist.	沒有那個資料夾。
+The system could not mark it as a download.	系統無法將其標記為下載檔案。
+The disk did not take it.	磁碟沒有接受它。
+A mail to {} asks to take you off. You find it in Sent. It can take a few days.	已向 {} 傳送退訂郵件，可在「寄件備份」中檢視。可能需要幾天。
+You are still subscribed. The mail could not be sent.	你仍在訂閱中。郵件沒有發出。
+This message names no way to unsubscribe from here.	這封郵件沒有可從這裡退訂的方式。
+Barre is still leaving other lists. Try again in a moment.	Barre 還在退訂其他列表。請稍後再試。
+Unsubscribed from {}. It can take a few days.	已退訂 {}。可能需要幾天。
+Unsubscribed. It can take a few days.	已退訂。可能需要幾天。
+You are still subscribed. {}	你仍在訂閱中。{}
+Too many wrong passphrases.	錯誤密語次數太多。
+E-mail password	郵箱密碼
+Create e-mail password	建立郵箱密碼
+It needs its own e-mail password, not your Telekom password.	需要單獨的郵箱密碼，不是 Telekom 的密碼。
+Switch on IMAP in Zoho Mail first. Free accounts may not have it.	請先在 Zoho Mail 中啟用 IMAP。免費帳號可能沒有此功能。
+Bridge password	Bridge 密碼
+Get Proton Mail Bridge	獲取 Proton Mail Bridge
+Start Proton Mail Bridge first. It shows the password to use here.	請先啟動 Proton Mail Bridge。它會顯示在這裡要用的密碼。
+Microsoft takes no passwords from mail apps, not even app passwords. Sign in with Microsoft instead.	Microsoft 拒絕郵件應用的密碼，應用程式密碼也不行。請使用 Microsoft 登入。
+Password	密碼
+Create app password	建立應用程式密碼
+Switch on IMAP	啟用 IMAP
+On Google's page, create an app password. Paste it here.	在 Google 頁面上建立應用程式密碼，然後貼上到這裡。
+On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste the new one here.	在 Apple 頁面開啟「登入和安全」，再開啟「App 專用密碼」。把新密碼貼上到這裡。
+On the account page, choose Create app password. Paste it here.	在帳號頁面選擇「建立應用密碼」，然後貼上到這裡。
+On the account page, choose Generate app password. Paste it here.	在帳號頁面選擇「生成應用密碼」，然後貼上到這裡。
+On Fastmail's page, choose New app password. Paste it here.	在 Fastmail 頁面選擇「新建應用密碼」，然後貼上到這裡。
+Switch on IMAP on its website first.	請先在其網站上啟用 IMAP。
+{} took this password for receiving, but not for sending.	{} 接受了這個密碼收信，但不能發信。
+The mail server did not accept the user name or password. Some providers want an app password here.	郵件伺服器拒絕了使用者名稱或密碼。有些服務供應商在這裡要求應用程式密碼。
+{} did not accept this password. {}	{} 拒絕了這個密碼。{}
+Check it.	請檢查密碼。
+It takes no passwords from mail apps. Sign in with Microsoft.	它拒絕郵件應用的密碼。請使用 Microsoft 登入。
+It wants an app password, not the one for its website.	它需要應用程式密碼，而不是網站密碼。
+Barre could not start the process that reads messages: {}.	Barre 無法啟動讀取郵件的程序：{}。
+Barre could not start the process that reads messages.	Barre 無法啟動讀取郵件的程序。
+This message could not be read. It may be damaged.	無法讀取該郵件。它可能已損壞。
+Reading this message took too long.	讀取該郵件耗時過長。
+This file is too large.	該檔案太大。
+The system keyring is not available. Unlock it or sign in again, then retry.	系統鑰匙串不可用。請解鎖或重新登入後再試。
+The key for the mail database is missing from the system keyring. The database was left as it is.	鑰匙串中缺少郵件資料庫的金鑰。資料庫保持原樣。
+The key for the mail database in the system keyring is damaged or from a newer version of Barre. Nothing was changed.	鑰匙串中的郵件資料庫金鑰已損壞，或來自更新版本的 Barre。沒有做任何更改。
+The system did not provide random numbers for a new key.	系統沒有為新金鑰提供隨機數。
+The mail database cannot be read. It is damaged or belongs to another key. Delete all data, and Barre gets your mail from the server again.	無法讀取郵件資料庫。它已損壞或屬於另一個金鑰。刪除所有資料後，Barre 會從伺服器重新獲取郵件。
+The mail database is from a newer version of Barre. Install that version again.	郵件資料庫來自更新版本的 Barre。請重新安裝該版本。
+Another Barre window is still opening the mail database. Try again.	另一個 Barre 視窗仍在開啟郵件資料庫。請重試。
+The mail database cannot be opened: {}	無法開啟郵件資料庫：{}
+The disk is full. Barre needs more room to store mail.	磁碟已滿。Barre 需要空間來儲存郵件。
+A stored message is damaged.	有一封已儲存的郵件損壞了。
+The mail database reported an error: {}	郵件資料庫報告錯誤：{}
+This message is larger than 50 MB and cannot be shown.	該郵件超過 50 MB，無法顯示。
+A mail on this computer cannot be read, so it was not uploaded to the mail server.	本機上有一封郵件無法讀取，所以沒有傳送到伺服器。
+The folder is gone.	該資料夾已不存在。
+A stored message cannot be read.	無法讀取一封已儲存的郵件。
+Barre stopped in the middle of this.	Barre 中途停止了。
+The connection was lost at the last moment. Barre cannot tell whether this mail was sent.	最後一刻連線中斷。Barre 不知道郵件是否已發出。
+The update server did not answer.	更新伺服器沒有響應。
+This version is no longer offered.	該版本已不再提供。
+The update is not signed by the makers of Barre, so it was not used.	更新沒有 Barre 作者的簽名，因此未使用。
+The update server sent something that Barre cannot read.	更新伺服器發來了 Barre 無法讀取的內容。
+The update could not be saved: {}	無法儲存更新：{}
+This key does not work.	該金鑰無效。
+Barre knows keys from Claude, OpenAI, Gemini and OpenRouter. This is none of them.	Barre 識別 Claude、OpenAI、Gemini 和 OpenRouter 的金鑰。這個不屬於其中任何一家。
+The sign-in has ended. Connect the AI again in the settings.	登入已結束。請在設定中重新連線 AI。
+ChatGPT does not let this account be used in other apps.	ChatGPT 不允許在其他應用中使用這個帳號。
+You may not use this model. Choose another one in the settings.	你無權使用該模型。請在設定中另選一個。
+There is no credit left on this account.	該帳號已沒有餘額。
+Your AI limit is reached. Try again {}.	已達到 AI 用量上限。請{}再試。
+Your ChatGPT limit is reached. Check Settings > Usage in ChatGPT.	已達到 ChatGPT 用量上限。請檢視 ChatGPT 的「設定 > 用量」。
+Too many requests. Try again later.	請求太多。請稍後再試。
+The AI is busy. Try again in a minute.	AI 正忙。請一分鐘後再試。
+The text is too long for this AI.	對這個 AI 來說文字太長了。
+The AI could not answer. Try again later.	AI 無法回答。請稍後再試。
+The AI declined to answer.	AI 拒絕回答。
+The AI cannot be reached.	無法連線 AI。
+The AI gave an answer that Barre does not understand.	AI 給出了 Barre 無法理解的回答。
+Ollama is not running on this computer.	本機沒有執行 Ollama。
+There is no model yet. Get one in Ollama first.	還沒有模型。請在 Ollama 中下載一個。
+Install Claude Code and sign in there first.	請先安裝 Claude Code 並登入。
+Sign in to Claude Code first.	請先登入 Claude Code。
+The mail server cannot be reached.	無法連線郵件伺服器。
+The certificate of the mail server is not trusted.	郵件伺服器的憑證不受信任。
+The mail server does not offer a secure connection.	郵件伺服器不提供安全連線。
+The mail server did not accept the user name or password.	郵件伺服器拒絕了使用者名稱或密碼。
+The mail server is busy and accepts no more connections right now.	郵件伺服器繁忙，暫時不接受更多連線。
+The sign-in has expired. Sign in again.	登入已過期。請重新登入。
+This version of Barre cannot sign in to this service.	這個版本的 Barre 無法登入該服務。
+The mail server sent something that Barre does not understand.	郵件伺服器發來了 Barre 無法理解的內容。
+This message is too large.	該郵件太大。
+The mail server did not answer in time.	郵件伺服器沒有及時響應。
+The mail server refused: {}	郵件伺服器拒絕了：{}
+The mailbox is full: {}	郵箱已滿：{}
+A folder name cannot contain "{}".	資料夾名稱不能包含「{}」。
+The sign-in was cancelled in the browser.	登入在瀏覽器中被取消。
+Barre needs access to your mail. Sign in again and leave the box for mail ticked.	Barre 需要訪問你的郵件。請重新登入，並保持勾選郵件許可權。
+Nobody finished the sign-in in the browser within 5 minutes.	5 分鐘內沒有人在瀏覽器中完成登入。
+The sign-in service cannot be reached.	無法連線登入服務。
+The sign-in service did not accept the request.	登入服務拒絕了請求。
+This build of Barre has no sign-in for this service.	這個版本的 Barre 沒有該服務的登入方式。
+This computer does not let Barre wait for the browser.	這台電腦不允許 Barre 等待瀏覽器。
+The mail server cannot take this mail now: {}	郵件伺服器現在無法接收這封郵件：{}
+The mail server refused this mail: {}	郵件伺服器拒絕了這封郵件：{}
+The mail server refused the address {}: {}	郵件伺服器拒絕了地址 {}：{}
+This mail has {}, but the mail server takes only {}.	這封郵件有 {}，但伺服器最多隻接受 {}。
+The connection was lost at the last moment. The mail may have been sent.	最後一刻連線中斷。郵件可能已經發出。
+Barre stopped before this mail was sent.	郵件發出前 Barre 停止了。
+The server cannot be reached.	無法連線伺服器。
+The server refused the request.	伺服器拒絕了請求。
+The connection broke off.	連線被中斷。
+The answer is too large.	返回內容太大。
+The address is not allowed, because it is not encrypted or not on the internet.	該地址未加密或不在網際網路上，因此不被允許。
+This message could not be written.	無法寫出該郵件。
+This picture is too large to show.	該圖片太大，無法顯示。
+Barre cannot show this kind of picture.	Barre 無法顯示這種圖片。
+This picture is damaged.	該圖片已損壞。
+This message is too large to show.	該郵件太大，無法顯示。
+This message is damaged.	該郵件已損壞。
+This file is not in the message.	郵件裡沒有那個檔案。
+The rest of this message is too long to show.	郵件其餘部分太長，無法顯示。
+This message is too long to draw.	該郵件繪製耗時過長。
+This message has nothing to draw.	該郵件沒有可繪製的內容。
+The parts of this message lie on top of each other.	郵件的部分內容重疊。
+This document has a password.	該文件受密碼保護。
+This document is damaged.	該文件已損壞。
+Barre cannot show this kind of file.	Barre 無法顯示這種檔案。
+Sound could not be played.	無法讀取聲音。
+Windows could not open the print dialog.	Windows 無法開啟列印視窗。
+The printer did not take the message.	印表機沒有接收這封郵件。
+Windows refused to start it: {}	Windows 拒絕啟動：{}
+thanks	謝謝
+%a	%a
+%-d %b	%-m月%-d日
+%-d %b %Y	%Y年%-m月%-d日
+%a %-H:%M	%a %-H:%M
+%a, %-d %b %Y	%Y年%-m月%-d日%a
+%a, %-d %b %Y, %-H:%M	%Y年%-m月%-d日%a %-H:%M
+Mon	週一
+Tue	週二
+Wed	週三
+Thu	週四
+Fri	週五
+Sat	週六
+Sun	週日
+Jan	1月
+Feb	2月
+Mar	3月
+Apr	4月
+May	5月
+Jun	6月
+Jul	7月
+Aug	8月
+Sep	9月
+Oct	10月
+Nov	11月
+Dec	12月
+All mail in it is deleted for good, also at your mail provider. There is no undo.	其中的所有郵件會被永久刪除，郵件服務供應商處的也會刪除。此操作無法復原。
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	同時從這台電腦刪除你的帳號、郵件和設定嗎？\n\n伺服器上的郵件會保留。尚未上傳到伺服器的草稿和寄件匣郵件將遺失。
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	郵件服務供應商處也會刪除，只存在於其中的郵件一併刪除。此操作無法復原。
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	之後 Barre 將不再連線 {host}，除非這台電腦信任其憑證。要重新接受該憑證，請移除帳號後再新增一次。
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	公司標誌：Simple Icons (CC0)。名稱和標誌是其所有者的商標。\n\n知名網站：Majestic 的 Majestic Million，https://majestic.com/reports/majestic-million，依據 CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) 使用，經精簡併按名稱排序。
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook 不接受應用程式密碼。請使用你自己的免費 Microsoft 用戶端 ID 登入。只需建立一次。
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	從這台電腦移除你的帳號和設定。郵件仍儲存在服務供應商處：重新新增帳號即可找回。未傳送的郵件和僅儲存在本機的草稿將遺失。
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	從這台電腦移除你的帳號、設定和已儲存的郵件。郵件仍儲存在服務供應商處。未傳送的郵件和僅儲存在本機的草稿將遺失。
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	沒有密語，Barre 無法開啟它儲存在這台電腦上的內容。重設會將其刪除。郵件仍儲存在服務供應商處。未傳送的郵件和僅儲存在本機的草稿將遺失。
+{name}, being created	{name}，正在建立
+{name}, needs attention	{name}，需要處理
+Show the first {n} pages	顯示前 {n} 頁
+Try again in {n} seconds.	請在 {n} 秒後重試。
+later	稍後
+at {time}	在 {time}
+on {date} at {time}	在 {date} {time}
+System language	系統語言

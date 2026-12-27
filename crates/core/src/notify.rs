@@ -1,5 +1,6 @@
 //! What a notification says.
 
+use barre_i18n::{t, tn};
 use barre_mime::is_bidi_control;
 
 use crate::protocol::{MessageId, Row};
@@ -46,8 +47,8 @@ pub fn announcements(new: &[Row], details: bool) -> Vec<Announcement> {
         return new.iter().map(one).collect();
     }
     let (text, open) = match new {
-        [one] => ("1 new message".into(), Some(one.id)),
-        all => (format!("{} new messages", all.len()), None),
+        [one] => (tn(1, "{n} new message", "{n} new messages"), Some(one.id)),
+        all => (tn(all.len(), "{n} new message", "{n} new messages"), None),
     };
     vec![Announcement {
         title: "Barre".into(),
@@ -62,10 +63,10 @@ pub fn announcements(new: &[Row], details: bool) -> Vec<Announcement> {
 pub fn unanswered(id: MessageId, subject: &str, details: bool) -> Announcement {
     let subject = short(subject);
     Announcement {
-        title: "No answer yet".into(),
+        title: t("No answer yet").into(),
         text: match details && !subject.is_empty() {
             true => subject,
-            false => "A mail that you sent has no answer.".into(),
+            false => t("A mail that you sent has no answer.").into(),
         },
         detail: String::new(),
         open: Some(id),

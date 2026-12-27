@@ -1,5 +1,6 @@
 //! Prints the open message on Windows, or saves it as a PDF whose text is text.
 
+use barre_i18n::{t, tf, translate};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -32,7 +33,10 @@ fn people(all: &[Address]) -> String {
         })
         .collect();
     if all.len() > MOST_NAMES {
-        names.push(format!("{} more", all.len() - MOST_NAMES));
+        names.push(tf(
+            "{n} more",
+            &[("n", &(all.len() - MOST_NAMES).to_string())],
+        ));
     }
     names.join(", ")
 }
@@ -43,15 +47,15 @@ fn head(opened: &Opened) -> Vec<(String, String)> {
         .date
         .map(|date| long_date(date, &TimeZone::system()));
     let subject = match headers.subject.trim() {
-        "" => "(No subject)".into(),
+        "" => t("(No subject)").into(),
         subject => one_line(subject),
     };
     let lines = [
         ("", subject),
-        ("From", people(&headers.from)),
-        ("To", people(&headers.to)),
-        ("Cc", people(&headers.cc)),
-        ("Date", date.unwrap_or_default()),
+        (t("From"), people(&headers.from)),
+        (t("To"), people(&headers.to)),
+        (t("Cc"), people(&headers.cc)),
+        (t("Date"), date.unwrap_or_default()),
     ];
     let lines = lines.into_iter().filter(|(_, value)| !value.is_empty());
     lines.map(|(label, value)| (label.into(), value)).collect()
@@ -196,7 +200,7 @@ impl ReaderPane {
                     let write = cx.background_spawn(async move { std::fs::write(path, file) });
                     write
                         .await
-                        .map_err(|_| "The PDF could not be saved there.".to_owned())
+                        .map_err(|_| t("The PDF could not be saved there.").to_owned())
                 }
                 Some(Err(sentence)) => Err(sentence),
                 None => return,
@@ -238,7 +242,7 @@ impl ReaderPane {
             let _ = done.try_send(put_on_paper(owner, &name, &pictures, &left_out));
         });
         if started.is_err() {
-            return self.print_failed("Printing could not start.".into(), cx);
+            return self.print_failed(t("Printing could not start.").into(), cx);
         }
         self.printing = Some(cx.spawn(async move |this, cx| {
             let printed = printed.recv().await.unwrap_or(Ok(()));
@@ -254,7 +258,7 @@ impl ReaderPane {
 
     fn print_failed(&mut self, sentence: String, cx: &mut Context<Self>) {
         self.model.update(cx, |model, cx| {
-            model.error = Some(sentence);
+            model.error = Some(translate(&sentence).into_owned());
             model.news = None;
             cx.notify();
         });

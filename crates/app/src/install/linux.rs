@@ -1,6 +1,7 @@
 //! Linux has two packages: the `.deb`, which the system installs, and the
 //! archive, whose files Barre replaces itself.
 
+use barre_i18n::{t, tf};
 use std::env;
 use std::fs;
 use std::io;
@@ -68,7 +69,7 @@ impl Package {
             return Ok(());
         }
         restart::after_us(self.program.as_os_str(), &[])
-            .map_err(|_| "Barre is updated. Close it and open it again.".into())
+            .map_err(|_| t("Barre is updated. Close it and open it again.").into())
     }
 }
 
@@ -81,10 +82,10 @@ fn with_password(deb: &Path) -> Result<(), String> {
     match status.map(|status| status.code()) {
         Ok(Some(0)) => Ok(()),
         // What pkexec answers if nobody gives a password.
-        Ok(Some(126 | 127)) => Err("The update needs your password.".into()),
-        _ => Err(format!(
-            "The system could not install the update. In a terminal: sudo apt install {}",
-            deb.display()
+        Ok(Some(126 | 127)) => Err(t("The update needs your password.").into()),
+        _ => Err(tf(
+            "The system could not install the update. In a terminal: sudo apt install {file}",
+            &[("file", &deb.display().to_string())],
         )),
     }
 }
@@ -104,13 +105,18 @@ fn unpack(archive: &Path, folder: &Path) -> Result<(), String> {
             .arg("--strip-components=1")
             .status()?;
         if !status.success() || !new.join("lib/barre/barre").is_file() {
-            return Err(io::Error::other("The archive is not complete."));
+            return Err(io::Error::other(t("The archive is not complete.")));
         }
         move_over(&new, folder)
     })();
     // The next update removes it as well.
     let _ = remove(&new);
-    done.map_err(|error| format!("Barre could not replace its files: {error}"))
+    done.map_err(|error| {
+        tf(
+            "Barre could not replace its files: {error}",
+            &[("error", &error.to_string())],
+        )
+    })
 }
 
 /// Renames each file of `from` to the same place in `to`.

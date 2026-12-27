@@ -1,10 +1,11 @@
 //! The card: colors, grain and large words.
 
+use barre_i18n::{key, t};
 use std::sync::Arc;
 
 use gpui::{
     Bounds, BoxShadow, IntoElement, ParentElement, Pixels, RenderImage, SharedString, Styled,
-    Window, black, canvas, div, point, px, rgb, size,
+    TextRun, Window, black, canvas, div, font, point, px, rgb, size,
 };
 
 use super::clock::{BUTTON, OPEN, TURN, ease, mix};
@@ -18,9 +19,12 @@ use crate::ui::glow::Glow;
 pub const PAPER: u32 = 0xFFFAF2;
 
 /// The two lines that stay, and when they come.
-const LAST: [(&str, f32); 2] = [("Your mail.", OPEN + 0.72), ("Nobody else’s.", TURN)];
-/// The wider one, for letters of size 1.
-const WIDEST: f32 = 8.7;
+const LAST: [(&str, f32); 2] = [
+    (key("Your mail."), OPEN + 0.72),
+    (key("Nobody else’s."), TURN),
+];
+/// The space between two words, for letters of size 1.
+const GAP: f32 = 0.26;
 /// How high a line is for its letters, with room for all that reaches below.
 const LINE: f32 = 1.3;
 /// How many pixels the colors are computed in, before they are stretched.
@@ -64,12 +68,39 @@ impl Moment {
         self.card.size.width < px(820.0)
     }
 
-    fn letters(&self) -> f32 {
+    /// As large as the longer line allows. `widest` is its width for letters of
+    /// size 1, which differs from language to language.
+    fn letters(&self, widest: f32) -> f32 {
         let beside = if self.narrow() { 0.0 } else { BESIDE };
         let wide = self.card.size.width.as_f32() - self.edge() * 2.0 - beside;
         let high = self.card.size.height.as_f32();
-        (wide / WIDEST).min(high * 0.17).max(12.0)
+        (wide / widest).min(high * 0.17).max(12.0)
     }
+}
+
+/// The width of the longer line for letters of size 1.
+fn widest(window: &Window) -> f32 {
+    const SIZE: f32 = 100.0;
+    let width = |word: &str| {
+        let run = TextRun {
+            len: word.len(),
+            font: font(fonts::LOUD),
+            color: black(),
+            background_color: None,
+            underline: None,
+            strikethrough: None,
+        };
+        let word = SharedString::from(word.to_owned());
+        let shaped = window
+            .text_system()
+            .shape_line(word, px(SIZE), &[run], None);
+        shaped.width.as_f32() / SIZE
+    };
+    let lines = LAST.into_iter().map(|(text, _)| {
+        let words = t(text).split(' ').map(width);
+        words.map(|word| word + GAP).sum::<f32>() - GAP
+    });
+    lines.fold(1.0, f32::max)
 }
 
 /// A line that rises word by word from behind its lower edge.
@@ -88,7 +119,7 @@ fn line(text: &'static str, letters: f32, time: f32, from: f32) -> impl IntoElem
     div()
         .h(px(tall))
         .flex()
-        .gap(px(letters * 0.26))
+        .gap(px(letters * GAP))
         .line_height(px(tall))
         .whitespace_nowrap()
         .children(words)
@@ -155,7 +186,7 @@ impl Pictures {
             .child(
                 place(now.card)
                     .overflow_hidden()
-                    .child(words(now))
+                    .child(words(now, window))
                     .child(button),
             )
     }
@@ -204,18 +235,19 @@ fn shadow(part: f32) -> BoxShadow {
     }
 }
 
-fn words(now: &Moment) -> impl IntoElement + use<> {
-    let (time, letters, edge) = (now.time, now.letters(), now.edge());
+fn words(now: &Moment, window: &Window) -> impl IntoElement + use<> {
+    let (time, edge) = (now.time, now.edge());
+    let letters = now.letters(widest(window));
     let last = LAST
         .into_iter()
         .zip([0.0, 1.0 - LINE])
         .map(|((text, from), close)| {
             div()
                 .mt(px(close * letters))
-                .child(line(text, letters, time, from))
+                .child(line(t(text), letters, time, from))
         });
     // The letters stand on the edge, not their lines.
-    let below = edge - letters * 0.26 + if now.narrow() { 72.0 } else { 0.0 };
+    let below = edge - letters * GAP + if now.narrow() { 72.0 } else { 0.0 };
     div()
         .absolute()
         .size_full()

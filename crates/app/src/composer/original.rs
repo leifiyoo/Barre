@@ -1,6 +1,7 @@
 //! The message that is answered. It goes along with the mail, but nobody wants to
 //! read it again while writing.
 
+use barre_i18n::t;
 use gpui::{App, Context, InteractiveElement, IntoElement, ParentElement, Styled, Window, px};
 use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::{Icon, Sizable, h_flex};
@@ -45,7 +46,7 @@ impl Composer {
                         .ghost()
                         .small()
                         .icon(Icon::new(IconName::More))
-                        .label("Show original message")
+                        .label(t("Show original message"))
                         .text_color(look.ink_secondary)
                         .ml(px(-8.0))
                         .on_click(

@@ -1,5 +1,6 @@
 use barre_core::mime::{Block, ImageRef, login_code};
 use barre_core::protocol::{Command, Opened, RemoteImages};
+use barre_i18n::{key, t, tf, translate};
 use gpui::{
     AnyElement, ClipboardItem, Context, InteractiveElement, IntoElement, ParentElement, Styled,
     div, px,
@@ -15,20 +16,20 @@ use crate::states::notice;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::plain_button;
 
-const FORGED: &str = "This message may not come from the address it shows.";
+const FORGED: &str = key("This message may not come from the address it shows.");
 const FROM_FILE: &str =
-    "Opened from a file. It is not in your mailbox, and nobody checked who sent it.";
-const BLOCKED: &str = "Loading images tells the sender that you read this.";
+    key("Opened from a file. It is not in your mailbox, and nobody checked who sent it.");
+const BLOCKED: &str = key("Loading images tells the sender that you read this.");
 /// The rest of what it costs, on the button.
-const ADDRESS: &str = "The sender also sees your IP address";
+const ADDRESS: &str = key("The sender also sees your IP address");
 
 /// What the reader should know about the sender. One warning at most: the
 /// worst.
 pub fn sender_warning(opened: &Opened) -> Option<&'static str> {
     if opened.message.headers.auth.failed() {
-        Some(FORGED)
+        Some(t(FORGED))
     } else if !opened.known_sender {
-        Some("First message from this sender.")
+        Some(t("First message from this sender."))
     } else {
         None
     }
@@ -66,11 +67,11 @@ impl ReaderPane {
         let mut rows = Vec::new();
         // Anybody can write a file, so there is nothing to say about its sender.
         let warning = match self.shows_file(cx) {
-            true => Some(FROM_FILE),
+            true => Some(t(FROM_FILE)),
             false => sender_warning(opened),
         };
         if let Some(warning) = warning {
-            let serious = warning == FORGED;
+            let serious = warning == t(FORGED);
             let color = if serious {
                 look.negative
             } else {
@@ -97,7 +98,10 @@ impl ReaderPane {
             .then(|| replies_elsewhere(&opened.message.headers))
             .flatten();
         if let Some(address) = elsewhere {
-            let text = format!("Replies go to {address}, not to the sender.");
+            let text = tf(
+                "Replies go to {address}, not to the sender.",
+                &[("address", address)],
+            );
             rows.push(notice(text, cx).into_any_element());
         }
         let code = (!opened.draft)
@@ -105,10 +109,10 @@ impl ReaderPane {
             .flatten();
         if let Some(code) = code {
             let label = match self.copied {
-                true => "Copied",
-                false => "Copy",
+                true => t("Copied"),
+                false => t("Copy"),
             };
-            let text = format!("Code {code}");
+            let text = tf("Code {code}", &[("code", &code)]);
             rows.push(
                 row()
                     .debug_selector(|| "login-code".into())
@@ -137,13 +141,16 @@ impl ReaderPane {
             .and_then(|id| Some((id, model.failures.get(&id)?)));
         if let Some((id, reason)) = failed {
             let retry =
-                plain_button("retry", "Retry").on_click(cx.listener(move |this, _, _, cx| {
+                plain_button("retry", t("Retry")).on_click(cx.listener(move |this, _, _, cx| {
                     this.model.update(cx, |model, cx| {
                         model.retry(id);
                         cx.notify();
                     });
                 }));
-            let text = format!("Not sent. {}", crate::list::one_line(reason));
+            let text = tf(
+                "Not sent. {reason}",
+                &[("reason", &translate(&crate::list::one_line(reason)))],
+            );
             rows.push(notice(text, cx).child(retry).into_any_element());
         }
         let planned = model
@@ -153,9 +160,12 @@ impl ReaderPane {
         if let Some((id, at)) = planned {
             let text = if at > jiff::Timestamp::now().as_second() {
                 let at = long_date(at, &TimeZone::system());
-                format!("Will be sent {at}. Barre has to be running then.")
+                tf(
+                    "Will be sent {at}. Barre has to be running then.",
+                    &[("at", &at)],
+                )
             } else {
-                "Waiting to be sent.".to_owned()
+                t("Waiting to be sent.").to_owned()
             };
             let button = |name: &'static str, label: &'static str, edit: bool| {
                 plain_button(name, label).on_click(cx.listener(move |this, _, _, cx| {
@@ -171,13 +181,13 @@ impl ReaderPane {
                             .text_color(look.ink_secondary),
                     )
                     .child(div().flex_1().min_w(look.size(140.0)).child(text))
-                    .child(button("edit-scheduled", "Edit", true))
-                    .child(button("cancel-scheduled", "Cancel sending", false))
+                    .child(button("edit-scheduled", t("Edit"), true))
+                    .child(button("cancel-scheduled", t("Cancel sending"), false))
                     .into_any_element(),
             );
         }
         if let Some(id) = model.unanswered() {
-            let dismiss = plain_button("dismiss-reminder", "Dismiss").on_click(cx.listener(
+            let dismiss = plain_button("dismiss-reminder", t("Dismiss")).on_click(cx.listener(
                 move |this, _, _, cx| {
                     this.model.update(cx, |model, cx| {
                         model.send(Command::DismissReminder(vec![id]));
@@ -186,7 +196,7 @@ impl ReaderPane {
                 },
             ));
             rows.push(
-                notice("No answer yet.", cx)
+                notice(t("No answer yet."), cx)
                     .child(dismiss)
                     .into_any_element(),
             );
@@ -206,11 +216,14 @@ impl ReaderPane {
                             .flex_none()
                             .text_color(look.ink_secondary),
                     )
-                    .child(div().flex_1().min_w(look.size(140.0)).child(BLOCKED))
+                    .child(div().flex_1().min_w(look.size(140.0)).child(t(BLOCKED)))
                     .child(
-                        plain_button("load-images", "Load images")
-                            .tooltip(ADDRESS)
-                            .accessibility_label(format!("Load images. {ADDRESS}."))
+                        plain_button("load-images", t("Load images"))
+                            .tooltip(t(ADDRESS))
+                            .accessibility_label(tf(
+                                "Load images. {address}.",
+                                &[("address", t(ADDRESS))],
+                            ))
                             .on_click(cx.listener(|this, _, _, cx| this.load_images(cx))),
                     )
                     .into_any_element(),

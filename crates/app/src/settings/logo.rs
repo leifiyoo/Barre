@@ -1,5 +1,6 @@
 //! The logo under the signature of an account.
 
+use barre_i18n::{key, t};
 use std::io::Read;
 use std::path::Path;
 
@@ -14,7 +15,7 @@ use super::page::row;
 use crate::theme::ActiveLook;
 use crate::ui::plain_button;
 
-const NO_LOGO: &str = "Choose a PNG, JPEG or GIF picture of at most 200 KB.";
+const NO_LOGO: &str = key("Choose a PNG, JPEG or GIF picture of at most 200 KB.");
 
 /// The picture of the file, or `None` if it can not be a logo.
 fn read(path: &Path) -> Option<Vec<u8>> {
@@ -35,7 +36,7 @@ impl AccountForm {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some("Use".into()),
+            prompt: Some(t("Use").into()),
         });
         self.choosing = Some(cx.spawn(async move |this, cx| {
             let chosen = choice.await;
@@ -62,7 +63,7 @@ impl AccountForm {
 
     /// `None` is a file that can not be used.
     fn set_logo(&mut self, picture: Option<Vec<u8>>, cx: &mut Context<Self>) {
-        self.logo_error = picture.is_none().then_some(NO_LOGO);
+        self.logo_error = picture.is_none().then_some(t(NO_LOGO));
         if picture.is_some() {
             self.logo = picture;
             self.save(cx);
@@ -72,21 +73,21 @@ impl AccountForm {
 
     pub(super) fn logo_rows(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let title = if self.logo.is_some() {
-            "Change"
+            t("Change")
         } else {
-            "Choose…"
+            t("Choose…")
         };
         let choose = plain_button("choose-logo", title)
             .on_click(cx.listener(|this, _, _, cx| this.choose_logo(cx)));
         let remove = self.logo.is_some().then(|| {
-            plain_button("remove-logo", "Remove").on_click(cx.listener(|this, _, _, cx| {
+            plain_button("remove-logo", t("Remove")).on_click(cx.listener(|this, _, _, cx| {
                 this.logo = None;
                 this.logo_error = None;
                 this.save(cx);
             }))
         });
         let buttons = h_flex().gap_2().child(choose).children(remove);
-        let mut rows = vec![row("Signature logo", buttons, cx).into_any_element()];
+        let mut rows = vec![row(t("Signature logo"), buttons, cx).into_any_element()];
         rows.extend(self.logo_error.map(|error| {
             let error = div().pb_2().text_color(cx.look().negative).child(error);
             error.into_any_element()

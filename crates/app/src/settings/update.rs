@@ -1,6 +1,7 @@
 //! The version of Barre, and the button that looks for a newer one.
 
 use barre_core::update::{Tag, Version};
+use barre_i18n::{t, tf, translate};
 use gpui::{AnyElement, App, Entity, IntoElement, ParentElement, Styled};
 use gpui_component::Disableable;
 use gpui_component::button::Button;
@@ -21,16 +22,22 @@ pub fn part(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
         |tag| tag.to_string(),
     );
     let ours = page::quiet(ours, cx);
-    let version = page::row("Version", ours, cx).into_any_element();
+    let version = page::row(t("Version"), ours, cx).into_any_element();
     let update = &model.read(cx).update;
     let title = match update {
-        Update::Unchecked | Update::Failed(_) => "Updates".to_owned(),
-        Update::Checking => "Checking for updates…".to_owned(),
-        Update::Current => "Barre is up to date".to_owned(),
-        Update::Out(tag) => format!("Barre {tag} is out"),
-        Update::Downloading(version) => format!("Downloading Barre {version}…"),
+        Update::Unchecked | Update::Failed(_) => t("Updates").to_owned(),
+        Update::Checking => t("Checking for updates…").to_owned(),
+        Update::Current => t("Barre is up to date").to_owned(),
+        Update::Out(tag) => tf("Barre {version} is out", &[("version", &tag.to_string())]),
+        Update::Downloading(version) => tf(
+            "Downloading Barre {version}…",
+            &[("version", &version.to_string())],
+        ),
         Update::Ready(version) | Update::Installing(version) | Update::NotInstalled(version, _) => {
-            format!("Barre {version} is ready")
+            tf(
+                "Barre {version} is ready",
+                &[("version", &version.to_string())],
+            )
         }
     };
     let buttons = match update.ready() {
@@ -43,8 +50,10 @@ pub fn part(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
     };
     let mut all = vec![version, page::row(title, buttons, cx).into_any_element()];
     let why = match update {
-        Update::Failed(why) => page::quiet(why.clone(), cx),
-        Update::NotInstalled(_, why) => page::quiet(why.clone(), cx).text_color(cx.look().negative),
+        Update::Failed(why) => page::quiet(translate(why).into_owned(), cx),
+        Update::NotInstalled(_, why) => {
+            page::quiet(translate(why).into_owned(), cx).text_color(cx.look().negative)
+        }
         _ => return all,
     };
     all.push(why.pb_3().into_any_element());
@@ -53,27 +62,27 @@ pub fn part(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
 
 fn look(update: &Update) -> Button {
     let busy = matches!(update, Update::Checking | Update::Downloading(_));
-    plain_button("check-for-updates", "Check for updates")
+    plain_button("check-for-updates", t("Check for updates"))
         .loading(busy)
         .disabled(busy)
         .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::CheckForUpdates), cx))
 }
 
 fn download(page: String) -> Button {
-    let button = plain_button("download-update", "Download");
+    let button = plain_button("download-update", t("Download"));
     button.on_click(move |_, _, cx| cx.open_url(&page))
 }
 
 /// Opens the page of the release in the browser.
 fn whats_new(version: Version) -> Option<Button> {
     let page = updates::notes(version)?;
-    let button = plain_button("whats-new", "What\'s new");
+    let button = plain_button("whats-new", t("What\'s new"));
     Some(button.on_click(move |_, _, cx| cx.open_url(&page)))
 }
 
 fn restart(update: &Update) -> Button {
     let busy = matches!(update, Update::Installing(_));
-    plain_button("install-update", "Restart to update")
+    plain_button("install-update", t("Restart to update"))
         .loading(busy)
         .disabled(busy)
         .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::InstallUpdate), cx))

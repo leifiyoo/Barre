@@ -1,5 +1,6 @@
 use barre_core::mime::is_bidi_control;
 use barre_core::protocol::{Density, Row};
+use barre_i18n::{t, tn};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, App, Div, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
@@ -125,7 +126,7 @@ fn sender(row: &Row) -> Div {
 /// The subject, and how the mail begins as far as there is room.
 fn words(row: &Row, narrow: f32, look: &Look) -> impl Iterator<Item = Div> + use<> {
     let subject = match row.subject.trim() {
-        "" => "(No subject)",
+        "" => t("(No subject)"),
         subject => subject,
     };
     let alone = narrow >= 1.0;
@@ -174,7 +175,7 @@ fn marks(row: &Row, window: &mut Window, cx: &mut App) -> Vec<AnyElement> {
         marks.push(icon(IconName::Paperclip).into_any_element());
     }
     if row.unanswered {
-        let words = quiet("No answer".into(), &look).flex_none();
+        let words = quiet(t("No answer").into(), &look).flex_none();
         marks.push(words.into_any_element());
     }
     if dot > 0.01 {
@@ -203,23 +204,23 @@ fn date_for_ear(row: &Row, _: &App) -> String {
 
 /// What a screen reader says for a row.
 fn spoken(row: &Row, date: &str) -> String {
-    let count = format!("{} messages", row.count);
+    let count = tn(row.count as usize, "{n} message", "{n} messages");
     let mut words = Vec::new();
     if row.unread {
-        words.push("Unread");
+        words.push(t("Unread"));
     }
     if row.flagged {
-        words.push("Pinned");
+        words.push(t("Pinned"));
     }
     if row.unanswered {
-        words.push("No answer yet");
+        words.push(t("No answer yet"));
     }
     words.extend([row.from.as_str(), row.subject.as_str(), date]);
     if row.count > 1 {
         words.push(&count);
     }
     if row.attachments {
-        words.push("Has attachments");
+        words.push(t("Has attachments"));
     }
     words.join(", ")
 }

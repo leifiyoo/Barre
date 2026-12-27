@@ -3,6 +3,7 @@
 //! difference.
 
 use barre_core::update::{Source, Tag, Version};
+use barre_i18n::t;
 
 use crate::demo::DemoState;
 
@@ -141,7 +142,7 @@ impl Updater for Invented {
     }
 
     fn restart(&self) -> Result<(), String> {
-        Err("There is no installer for invented mail.".into())
+        Err(t("There is no installer for invented mail.").into())
     }
 
     fn when_quitting(&self) {}

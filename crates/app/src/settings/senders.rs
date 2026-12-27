@@ -1,6 +1,7 @@
 //! The senders whose images load by themselves, and the blocked ones.
 
 use barre_core::protocol::Settings;
+use barre_i18n::t;
 use gpui::{AnyElement, App, Entity, InteractiveElement, ParentElement, Styled, div};
 use gpui_component::{Sizable, h_flex};
 
@@ -17,11 +18,13 @@ pub fn list(model: &Entity<Model>, cx: &App) -> AnyElement {
     let trusted: List = |all| &mut all.trusted_senders;
     let blocked: List = |all| &mut all.blocked_senders;
     let all: Vec<_> = (settings.blocked_senders.iter())
-        .map(|one| (one.clone(), "Blocked", blocked))
-        .chain((settings.trusted_senders.iter()).map(|one| (one.clone(), "Images load", trusted)))
+        .map(|one| (one.clone(), t("Blocked"), blocked))
+        .chain(
+            (settings.trusted_senders.iter()).map(|one| (one.clone(), t("Images load"), trusted)),
+        )
         .collect();
     if all.is_empty() {
-        let none = quiet("No blocked or trusted senders", cx).py_3();
+        let none = quiet(t("No blocked or trusted senders"), cx).py_3();
         return group([none], cx);
     }
     let rows = all
@@ -29,7 +32,7 @@ pub fn list(model: &Entity<Model>, cx: &App) -> AnyElement {
         .enumerate()
         .map(|(place, (address, what, list))| {
             let (model, gone) = (model.clone(), address.clone());
-            let remove = icon_button(("remove-sender", place), IconName::Close, "Remove")
+            let remove = icon_button(("remove-sender", place), IconName::Close, t("Remove"))
                 .small()
                 .on_click(move |_, _, cx| {
                     change(&model, cx, |settings| {

@@ -13,6 +13,7 @@ publish = false
 
 [workspace.dependencies]
 barre-glass = { path = "crates/glass" }
+barre-i18n = { path = "crates/i18n" }
 barre-core = { path = "crates/core" }
 barre-mime = { path = "crates/mime" }
 barre-page = { path = "crates/page" }

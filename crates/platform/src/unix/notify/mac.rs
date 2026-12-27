@@ -1,7 +1,9 @@
 //! Through Notification Center, so that they carry the name and the icon of Barre
-//! and macOS asks for Barre. A Barre that does not run from its package, as with
-//! `cargo run`, cannot use it and goes through `osascript`.
+//! and macOS asks for Barre. If it says no, nothing is shown: any other way would
+//! carry the icon of another program, and go around the choice of the user. A
+//! Barre that does not run from its package, as with `cargo run`, shows none.
 
+use barre_i18n::t;
 use std::collections::VecDeque;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -34,8 +36,8 @@ const ITSELF: &str = "com.apple.UNNotificationDefaultActionIdentifier";
 
 /// What to run for the notifications that are up.
 static CLICKS: Mutex<VecDeque<(String, Clicked)>> = Mutex::new(VecDeque::new());
-/// Notification Center refused Barre as such, which is not the same as the user
-/// saying no.
+/// The question came back with an error, so macOS does not take Barre at all or
+/// the user said no earlier.
 static REFUSED: AtomicBool = AtomicBool::new(false);
 
 define_class!(
@@ -132,9 +134,8 @@ impl Desk {
 
     pub fn show(&mut self, notice: Notice) {
         self.ask();
-        match center() {
-            Some(center) if !REFUSED.load(Ordering::Relaxed) => self.post(&center, notice),
-            _ => script(notice),
+        if let Some(center) = center() {
+            self.post(&center, notice);
         }
     }
 
@@ -179,13 +180,13 @@ impl Desk {
 }
 
 /// The buttons under a notification of mail.
-fn offer(center: &UNUserNotificationCenter, buttons: &[(&str, &str)]) {
+fn offer(center: &UNUserNotificationCenter, buttons: &[(&'static str, &str)]) {
     let actions: Vec<_> = buttons
         .iter()
         .map(|(says, value)| {
             UNNotificationAction::actionWithIdentifier_title_options(
                 &NSString::from_str(value),
-                &NSString::from_str(says),
+                &NSString::from_str(t(says)),
                 UNNotificationActionOptions::empty(),
             )
         })
@@ -206,23 +207,7 @@ fn body(notice: &Notice) -> String {
     }
 }
 
-/// The texts go in as arguments, never as part of the script, so nothing in a
-/// subject can run.
-fn script(notice: Notice) {
-    let text = body(&notice);
-    let sound = if notice.sound {
-        " sound name \"default\""
-    } else {
-        ""
-    };
-    let show = format!("display notification (item 2 of argv) with title (item 1 of argv){sound}");
-    let mut command = Command::new("/usr/bin/osascript");
-    command.args(["-e", "on run argv", "-e", &show, "-e", "end run", "--"]);
-    // Waits, so that no dead process stays behind.
-    let _ = command.args([notice.title, text]).status();
-}
-
-/// True if the user said no. Waits a moment for the answer of the system.
+/// True if macOS does not let Barre show them. Waits a moment for its answer.
 pub fn blocked() -> bool {
     let Some(center) = center() else {
         return false;
@@ -231,8 +216,12 @@ pub fn blocked() -> bool {
     let answered = RcBlock::new(move |settings: std::ptr::NonNull<UNNotificationSettings>| {
         // SAFETY: the system passes settings that live through the call.
         let settings = unsafe { settings.as_ref() };
+        let status = settings.authorizationStatus();
+        let refused = REFUSED.load(Ordering::Relaxed);
+        let no = status == UNAuthorizationStatus::Denied
+            || (refused && status != UNAuthorizationStatus::Authorized);
         // Fails only if nobody waits any more.
-        let _ = told.send(settings.authorizationStatus() == UNAuthorizationStatus::Denied);
+        let _ = told.send(no);
     });
     center.getNotificationSettingsWithCompletionHandler(&answered);
     said.recv_timeout(Duration::from_secs(2)).unwrap_or(false)

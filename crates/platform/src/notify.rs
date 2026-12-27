@@ -1,5 +1,6 @@
 //! Notifications of Windows.
 
+use barre_i18n::t;
 use std::collections::VecDeque;
 use std::io;
 use std::sync::mpsc::{self, Sender};
@@ -190,7 +191,7 @@ fn content(notice: &Notice) -> windows::core::Result<XmlDocument> {
         let actions = xml.CreateElement(h!("actions"))?;
         for (label, argument) in notice.buttons {
             let button = xml.CreateElement(h!("action"))?;
-            button.SetAttribute(h!("content"), &HSTRING::from(*label))?;
+            button.SetAttribute(h!("content"), &HSTRING::from(t(label)))?;
             button.SetAttribute(h!("arguments"), &HSTRING::from(*argument))?;
             actions.AppendChild(&button)?;
         }

@@ -1,3 +1,4 @@
+use barre_i18n::t;
 use std::cell::Cell;
 use std::ops::Range;
 use std::rc::Rc;
@@ -151,8 +152,8 @@ impl ReaderPane {
 
     pub(super) fn quote_button(&self, cx: &Context<Self>) -> Div {
         let label = match self.quote_open {
-            true => "Hide quoted text",
-            false => "Show quoted text",
+            true => t("Hide quoted text"),
+            false => t("Show quoted text"),
         };
         let button = quiet_button("quoted", label)
             .debug_selector(|| "quoted".into())
@@ -317,8 +318,8 @@ impl ReaderPane {
     fn image(&self, image: &ImageRef, drawing: &mut Drawing, cx: &mut Context<Self>) -> AnyElement {
         let look = drawing.look;
         let (key, description) = match image {
-            ImageRef::Inline { part } => (format!("part:{part}"), "Picture"),
-            ImageRef::Remote { url, alt } if alt.trim().is_empty() => (url.clone(), "Picture"),
+            ImageRef::Inline { part } => (format!("part:{part}"), t("Picture")),
+            ImageRef::Remote { url, alt } if alt.trim().is_empty() => (url.clone(), t("Picture")),
             ImageRef::Remote { url, alt } => (url.clone(), alt.as_str()),
         };
         let order = drawing.number();

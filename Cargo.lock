@@ -819,6 +819,7 @@ dependencies = [
  "async-channel 2.5.0",
  "barre-core",
  "barre-glass",
+ "barre-i18n",
  "barre-platform",
  "barre-sound",
  "embed-resource",
@@ -840,6 +841,7 @@ version = "0.1.0"
 dependencies = [
  "argon2",
  "async-channel 2.5.0",
+ "barre-i18n",
  "barre-mime",
  "barre-net",
  "barre-page",
@@ -881,6 +883,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "barre-i18n"
+version = "0.1.0"
+dependencies = [
+ "sys-locale",
+]
+
+[[package]]
 name = "barre-mime"
 version = "0.1.0"
 dependencies = [
@@ -904,6 +913,7 @@ version = "0.1.0"
 dependencies = [
  "async-channel 2.5.0",
  "async-imap",
+ "barre-i18n",
  "base64 0.22.1",
  "jiff 1.1.1",
  "lettre",
@@ -952,6 +962,7 @@ dependencies = [
 name = "barre-platform"
 version = "0.1.0"
 dependencies = [
+ "barre-i18n",
  "block2 0.6.2",
  "core-foundation",
  "landlock",

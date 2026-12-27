@@ -2,6 +2,7 @@
 //! versions, downloads them and installs them. It believes only a list signed
 //! with the key of `packaging/update.pub`, see `packaging/build.ps1`.
 
+use barre_i18n::{key, t};
 use std::path::PathBuf;
 use std::process::{self, Command};
 
@@ -13,7 +14,7 @@ use super::{Newer, Updater};
 /// version.
 const NEWER: i32 = 10;
 
-const NO_ANSWER: &str = "Barre could not check for updates. Try again later.";
+const NO_ANSWER: &str = key("Barre could not check for updates. Try again later.");
 
 pub struct Bach {
     uninstaller: PathBuf,
@@ -50,7 +51,7 @@ impl Bach {
 impl Updater for Bach {
     fn check(&self) -> Result<Option<Newer>, String> {
         let done = self.command(&["--check-update", "--json"]).output();
-        let done = done.map_err(|_| NO_ANSWER)?;
+        let done = done.map_err(|_| t(NO_ANSWER))?;
         let found = read(done.status.code(), &done.stdout)?;
         Ok(found.map(Newer::Install))
     }
@@ -59,13 +60,13 @@ impl Updater for Bach {
         let status = self.command(&["--download-update"]).status();
         match status.map(|status| status.code()) {
             Ok(Some(NEWER | 0)) => Ok(()),
-            _ => Err("The update could not be downloaded.".into()),
+            _ => Err(t("The update could not be downloaded.").into()),
         }
     }
 
     fn restart(&self) -> Result<(), String> {
         self.after_us(&["--apply-update"], &["--launch"])
-            .map_err(|_| "The installer did not start.".into())
+            .map_err(|_| t("The installer did not start.").into())
     }
 
     fn when_quitting(&self) {
@@ -86,9 +87,9 @@ fn read(code: Option<i32>, answer: &[u8]) -> Result<Option<Version>, String> {
             latest
                 .and_then(Version::parse)
                 .map(Some)
-                .ok_or_else(|| NO_ANSWER.into())
+                .ok_or_else(|| t(NO_ANSWER).into())
         }
-        _ => Err(NO_ANSWER.into()),
+        _ => Err(t(NO_ANSWER).into()),
     }
 }
 

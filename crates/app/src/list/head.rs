@@ -1,3 +1,4 @@
+use barre_i18n::{t, tf};
 use std::time::Duration;
 
 use barre_core::protocol::View;
@@ -54,11 +55,11 @@ impl ListPane {
                     Input::new(&search.input)
                         .context_menu(field_menu(&search.input))
                         .appearance(false)
-                        .aria_label("Search mail")
+                        .aria_label(t("Search mail"))
                         .prefix(Icon::new(IconName::Search).size(look.size(16.0))),
                 )
                 .child(
-                    icon_button("close-search", IconName::Close, "Close search")
+                    icon_button("close-search", IconName::Close, t("Close search"))
                         .small()
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.end_search(window, cx);
@@ -70,8 +71,8 @@ impl ListPane {
         let model = self.model.read(cx);
         let title = model.title();
         let spoken = match model.offline {
-            true => format!("{title}, offline. Choose a folder"),
-            false => format!("{title}. Choose a folder"),
+            true => tf("{title}, offline. Choose a folder", &[("title", &title)]),
+            false => tf("{title}. Choose a folder", &[("title", &title)]),
         };
         let title_chars = title.chars().count();
         let wanted = Wanted {
@@ -119,7 +120,7 @@ impl ListPane {
                 .text_size(look.text_small())
                 .text_color(look.ink_secondary)
                 .child(Icon::new(IconName::Offline).size(look.size(14.0)))
-                .children((!head.offline_icon).then_some("Offline"))
+                .children((!head.offline_icon).then_some(t("Offline")))
         });
         let refresh = (!head.no_refresh).then(|| self.refresh_button(cx));
         bar.justify_between()
@@ -165,8 +166,8 @@ impl ListPane {
             .active(clear)
             .foreground(look.ink);
         let name = match turns {
-            true => "Looking for new mail",
-            false => "Look for new mail",
+            true => t("Looking for new mail"),
+            false => t("Look for new mail"),
         };
         div().debug_selector(|| "refresh".into()).child(
             floating("refresh-glass").child(
@@ -193,7 +194,7 @@ impl ListPane {
             search.input.update(cx, |input, cx| input.focus(window, cx));
             return;
         }
-        let input = cx.new(|cx| InputState::new(window, cx).placeholder("Search mail"));
+        let input = cx.new(|cx| InputState::new(window, cx).placeholder(t("Search mail")));
         input.update(cx, |input, cx| input.focus(window, cx));
         let typing = cx.subscribe(&input, |this, input, event, cx| {
             if matches!(event, InputEvent::Change) {
@@ -254,8 +255,8 @@ impl ListPane {
 /// a pencil alone could also mean "edit". Only where `icon` is set is there no room for it.
 fn write_button(icon: bool, cx: &gpui::App) -> impl IntoElement + use<> {
     let button = match icon {
-        true => bar_button("write", IconName::Write, "New mail", cx).size(rems(HEIGHT / 16.0)),
-        false => glass_button("write", "New mail", cx)
+        true => bar_button("write", IconName::Write, t("New mail"), cx).size(rems(HEIGHT / 16.0)),
+        false => glass_button("write", t("New mail"), cx)
             .icon(Icon::new(IconName::Write))
             .h(rems(HEIGHT / 16.0)),
     };

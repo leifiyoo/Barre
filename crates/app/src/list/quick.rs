@@ -2,6 +2,7 @@
 //! With the keyboard they are one letter away, so only the pointer gets them.
 
 use barre_core::protocol::{Command, Flag, MessageId, Row};
+use barre_i18n::t;
 use gpui::{App, Entity, InteractiveElement, IntoElement, ParentElement, Styled, div, px};
 use gpui_component::h_flex;
 
@@ -34,12 +35,12 @@ pub(super) fn quick(
             .child(button)
     };
     let flag = match row.flagged {
-        true => button("Unpin", IconName::FlagFill, Model::flag_line),
-        false => button("Pin", IconName::Flag, Model::flag_line),
+        true => button(t("Unpin"), IconName::FlagFill, Model::flag_line),
+        false => button(t("Pin"), IconName::Flag, Model::flag_line),
     };
     let buttons = h_flex()
         .gap_0p5()
-        .child(button("Archive", IconName::Archive, |model, id, _| {
+        .child(button(t("Archive"), IconName::Archive, |model, id, _| {
             model.move_line(id, Command::Archive);
         }))
         .child(flag)
@@ -62,27 +63,28 @@ pub(super) fn quick(
 /// In the trash it deletes for good, so it asks, as the key does.
 fn delete_button(model: &Entity<Model>, id: MessageId) -> impl IntoElement + use<> {
     let model = model.clone();
-    let button = icon_button("Delete", IconName::Trash, "Delete").on_click(move |_, window, cx| {
-        cx.stop_propagation();
-        let data = model.read(cx);
-        let marked = data.selection.contains(id);
-        let ids = match marked {
-            true => data.whole(&data.targets()),
-            false => data.whole(&[id]),
-        };
-        let gone = !data.trashes_in_view().is_empty();
-        let delete: fn(&mut Model, Vec<MessageId>) = match marked {
-            true => |model, ids| model.leave_with(ids, Command::Delete),
-            false => |model, ids| model.send(Command::Delete(ids)),
-        };
-        if gone || (marked && ids.len() > MANY) {
-            return ask_delete(&model, ids, gone, delete, window, cx);
-        }
-        model.update(cx, |model, cx| {
-            delete(model, ids);
-            cx.notify();
+    let button =
+        icon_button(t("Delete"), IconName::Trash, t("Delete")).on_click(move |_, window, cx| {
+            cx.stop_propagation();
+            let data = model.read(cx);
+            let marked = data.selection.contains(id);
+            let ids = match marked {
+                true => data.whole(&data.targets()),
+                false => data.whole(&[id]),
+            };
+            let gone = !data.trashes_in_view().is_empty();
+            let delete: fn(&mut Model, Vec<MessageId>) = match marked {
+                true => |model, ids| model.leave_with(ids, Command::Delete),
+                false => |model, ids| model.send(Command::Delete(ids)),
+            };
+            if gone || (marked && ids.len() > MANY) {
+                return ask_delete(&model, ids, gone, delete, window, cx);
+            }
+            model.update(cx, |model, cx| {
+                delete(model, ids);
+                cx.notify();
+            });
         });
-    });
     div().debug_selector(|| "quick-Delete".into()).child(button)
 }
 

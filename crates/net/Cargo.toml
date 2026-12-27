@@ -10,6 +10,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+barre-i18n.workspace = true
 async-channel = "2.5.0"
 async-imap = { version = "0.12.0", default-features = false, features = ["runtime-tokio"] }
 base64 = "0.22"

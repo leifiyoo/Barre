@@ -32,6 +32,16 @@ pub fn segments(
     segments.into_any_element()
 }
 
+/// How long a word is, in Latin letters. The signs of Chinese, Japanese and
+/// Korean are almost twice as wide.
+pub fn letters(name: &str) -> f32 {
+    let each = name.chars().map(|one| match one >= '\u{2E80}' {
+        true => 1.8,
+        false => 1.0,
+    });
+    each.sum()
+}
+
 type Set = dyn Fn(usize, &mut App);
 
 #[derive(IntoElement)]
@@ -52,8 +62,8 @@ impl RenderOnce for Segments {
             set,
         } = self;
         // All are as wide as the longest, so the thumb only has to slide.
-        let longest = options.iter().map(|name| name.chars().count()).max();
-        let width = look.size(longest.unwrap_or(1) as f32 * 7.6 + 28.0).as_f32();
+        let longest = options.iter().map(|name| letters(name)).fold(1.0, f32::max);
+        let width = look.size(longest * 7.6 + 28.0).as_f32();
         let width = whole(width, window);
         let height = whole(look.size(HEIGHT).as_f32(), window);
         let zoom = height / 32.0;

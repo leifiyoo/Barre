@@ -2,6 +2,7 @@
 //! takes it, and it never gets into a mail by itself.
 
 use barre_core::protocol::{Asked, Command, Question, Ticket};
+use barre_i18n::{t, translate};
 use gpui::{
     AnyElement, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement, Role,
     StatefulInteractiveElement, Styled, Subscription, Window, div, px, relative,
@@ -33,7 +34,7 @@ impl Composer {
         if self.model.read(cx).settings.ai.is_none() || self.help.is_some() {
             return None;
         }
-        let button = icon_button("help", IconName::Sparkles, "Write with AI")
+        let button = icon_button("help", IconName::Sparkles, t("Write with AI"))
             .debug_selector(|| "help".into())
             .text_color(cx.look().accent)
             .on_click(cx.listener(|this, _, window, cx| this.open_help(window, cx)));
@@ -41,8 +42,9 @@ impl Composer {
     }
 
     fn open_help(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let wish =
-            cx.new(|cx| InputState::new(window, cx).placeholder("What should it write or change?"));
+        let wish = cx.new(|cx| {
+            InputState::new(window, cx).placeholder(t("What should it write or change?"))
+        });
         wish.update(cx, |wish, cx| wish.focus(window, cx));
         self.help = Some(Help {
             _enter: cx.subscribe(&wish, |this, _, event, cx| {
@@ -105,7 +107,8 @@ impl Composer {
             && help.asked == Some(ticket)
         {
             help.asked = None;
-            help.answer = Some(answer.clone());
+            let said = answer.clone();
+            help.answer = Some(said.map_err(|reason| translate(&reason).into_owned()));
             cx.notify();
         }
     }
@@ -137,18 +140,18 @@ impl Composer {
                     Input::new(&help.wish)
                         .context_menu(field_menu(&help.wish))
                         .appearance(false)
-                        .aria_label("What the AI should write")
+                        .aria_label(t("What the AI should write"))
                         .px_0(),
                 ),
             )
             .child(
-                plain_button("ask", "Write")
+                plain_button("ask", t("Write"))
                     .debug_selector(|| "ask".into())
                     .loading(waits)
                     .on_click(cx.listener(|this, _, _, cx| this.ask(cx))),
             )
             .child(
-                icon_button("close-help", IconName::Close, "Close the writing help")
+                icon_button("close-help", IconName::Close, t("Close the writing help"))
                     .small()
                     .text_color(look.ink_secondary)
                     .on_click(cx.listener(|this, _, _, cx| {
@@ -175,7 +178,7 @@ impl Composer {
                         ),
                 ))
                 .child(
-                    plain_button("use-answer", "Use this text")
+                    plain_button("use-answer", t("Use this text"))
                         .debug_selector(|| "use-answer".into())
                         .on_click(cx.listener(|this, _, window, cx| this.use_answer(window, cx))),
                 ),

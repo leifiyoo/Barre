@@ -1,0 +1,887 @@
+New mail	Nytt mejl
+Reply	Svara
+Reply all	Svara alla
+Forward	Vidarebefordra
+Print or save as PDF	Skriv ut eller spara som PDF
+Ctrl P	Ctrl P
+Archive	Arkivera
+Delete	Ta bort
+Del	Del
+Move to spam	Flytta till skräppost
+Pin	Fäst överst
+Mark as read or unread	Markera som läst eller oläst
+Look for new mail	Hämta e-post
+Settings	Inställningar
+Ctrl ,	Ctrl ,
+Newsletters	Nyhetsbrev
+Play the opening animation	Se startanimationen igen
+Lock	Lås
+Ctrl L	Ctrl L
+Remind me today, 18:00	Påminn mig i dag kl. 18:00
+Remind me tomorrow	Påminn mig i morgon
+Remind me Saturday	Påminn mig på lördag
+Remind me Monday	Påminn mig på måndag
+Search mail for "{words}"	Sök efter ”{words}” i e-posten
+Mail	E-post
+People	Personer
+Folders	Mappar
+Move	Flytta
+Links	Länkar
+Not spam	Inte skräppost
+Actions	Åtgärder
+Link	Länk
+No subject	Inget ämne
+Move to {name}	Flytta till {name}
+All inboxes	Alla inkorgar
+Pinned	Fästa
+Drafts	Utkast
+Sent	Skickat
+Trash	Papperskorgen
+Attachments	Bilagor
+Reminders	Påminnelser
+Search mail, people, folders and actions	Sök mejl, personer, mappar och åtgärder
+Attachments can have 18 MB together. Most servers refuse more.	Bilagorna får vara 18 MB tillsammans. De flesta servrar vägrar mer.
+"{name}" is a folder. Attach the files in it.	”{name}” är en mapp. Bifoga filerna i den.
+"{name}" could not be read.	Det gick inte att läsa ”{name}”.
+More room	Inget utrymme kvar
+Send to more than 10 people?	Skicka till fler än 10 personer?
+They all see each other's addresses. Bcc hides them.	Alla ser varandras adresser. Hemlig kopia döljer dem.
+Send without a subject?	Skicka utan ämne?
+Send without an attachment?	Skicka utan bilaga?
+Your text mentions one.	Din text nämner en.
+Send without subject and attachment?	Skicka utan ämne och bilaga?
+Your text mentions an attachment.	Din text nämner en bilaga.
+From	Från
+Choose	Välj
+From {address}	Från {address}
+To	Till
+Cc	Kopia
+Add Cc and Bcc	Lägg till Kopia och Hemlig kopia
+Bcc	Hemlig kopia
+Attach files	Bifoga filer
+Message	Meddelande
+Subject	Ämne
+Discard draft	Släng utkastet
+Close	Stäng
+Attach	Bifoga
+Show {name} larger	Förstora {name}
+Remove	Ta bort
+Name of the file	Filnamn
+Rename {name}	Byt namn på {name}
+Rename	Byt namn
+Write with AI	Skriv med AI
+What should it write or change?	Vad ska den skriva eller ändra?
+What the AI should write	Vad AI:n ska skriva
+Write	Skriv
+Close the writing help	Stäng skrivhjälpen
+Use this text	Använd texten
+Choose a time that is still to come.	Välj en tid som inte har passerat.
+Send in 1 hour	Skicka om 1 timme
+Send today at 18:00	Skicka i dag kl. 18:00
+Send tomorrow at 8:00	Skicka i morgon kl. 8:00
+Send Monday at 8:00	Skicka på måndag kl. 8:00
+Write the day as 2026-12-31 or 31.12.2026.	Skriv dagen så här: 2026-12-31 eller 31.12.2026.
+Write the time as 14:30.	Skriv tiden så här: 14:30.
+Choose a time…	Välj en tid…
+Barre must be running then	Barre måste vara öppet då
+Day	Dag
+Time	Tid
+Not later	Inte senare
+Barre must be running then.	Barre måste vara öppet då.
+Bold (Ctrl B)	Fet (Ctrl B)
+Italic (Ctrl I)	Kursiv (Ctrl I)
+List	Lista
+You closed the mail before its files were attached. The draft does not have them.	Du stängde mejlet innan filerna var bifogade. Utkastet är utan dem.
+Name or address	Namn eller adress
+Write your mail	Skriv ditt mejl
+Add a recipient.	Lägg till en mottagare.
+Choose the address to send from.	Välj adressen att skicka från.
+Schedule	Schemalägg
+Scheduled	Schemalagt
+Send	Skicka
+More ways to send	Fler sätt att skicka
+Send later or remind me	Skicka senare eller påminnelse
+Send later	Skicka senare
+Remind me if no reply	Påminn mig utan svar
+Show original message	Gå till ursprungsmeddelandet
+Image	Bild
+Image {n}	Bild {n}
+This picture cannot be pasted. Attach it as a file.	Det gick inte att klistra in bilden. Bifoga den som fil.
+The picture could not be read.	Det gick inte att läsa bilden.
+"{entry}" is not a mail address.	”{entry}” är ingen e-postadress.
+Don't remind me	Ingen påminnelse
+After 1 day	Efter 1 dag
+1 day	1 dag
+After 3 days	Efter 3 dagar
+3 days	3 dagar
+After 1 week	Efter 1 vecka
+1 week	1 vecka
+Reminds you in {after} if nobody replies	Påminner dig om {after} om ingen svarar
+Discard this draft?	Släng utkastet?
+It is deleted, also at your mail provider.	Det tas bort, även hos din leverantör.
+Discard	Släng
+The files are still being attached. Send again in a moment.	Filerna läggs fortfarande till. Skicka igen om en stund.
+Send anyway	Skicka ändå
+Snippets	Mallar
+People you wrote to	Personer du skrivit till
+The draft was not saved. {reason}	Utkastet sparades inte. {reason}
+1 mail	1 mejl
+Barre is updated. Close it and open it again.	Barre har uppdaterats. Stäng det och öppna det igen.
+The update needs your password.	Uppdateringen kräver ditt lösenord.
+The system could not install the update. In a terminal: sudo apt install {file}	Systemet kunde inte installera uppdateringen. I en terminal: sudo apt install {file}
+The archive is not complete.	Arkivet är inte komplett.
+Barre could not replace its files: {error}	Barre kunde inte byta ut sina filer: {error}
+Move Barre to Applications, open it again, then update.	Flytta Barre till Program, öppna det igen och uppdatera sedan.
+Barre could not replace its app: {error}	Barre kunde inte byta ut sin app: {error}
+The disk image could not be read.	Det gick inte att läsa skivavbildningen.
+C, Ctrl N	C, Ctrl N
+Spam	Skräppost
+Show only unread	Visa bara olästa
+Shift U	Shift U
+Next message	Nästa meddelande
+Previous message	Föregående meddelande
+Select more	Utöka markeringen
+Shift J or K	Shift J eller K
+Select all	Markera allt
+Ctrl A	Ctrl A
+Undo	Ångra
+Z, Ctrl Z	Z, Ctrl Z
+Scroll the mail	Bläddra i mejlet
+Space, Shift Space	Blanksteg, Shift Blanksteg
+Search mail	Sök i e-posten
+Search everything	Sök överallt
+Ctrl K	Ctrl K
+Find in this mail	Sök i det här mejlet
+Ctrl F	Ctrl F
+Zoom the mail	Zooma mejlet
+Ctrl wheel, Ctrl 0	Ctrl hjul, Ctrl 0
+Ctrl Enter	Ctrl Enter
+Bold, while writing	Fet medan du skriver
+Ctrl B	Ctrl B
+Italic, while writing	Kursiv medan du skriver
+Ctrl I	Ctrl I
+Snippet, while writing	Mall medan du skriver
+; and its name	; och dess namn
+Esc, Ctrl W, mouse back	Esc, Ctrl W, musens bakåtknapp
+Check for Updates…	Sök efter uppdateringar…
+Play Opening Animation	Se startanimationen igen
+Quit Barre	Avsluta Barre
+No unread mail	Inga olästa mejl
+Nothing found	Inget hittades
+Your inbox is empty	Inkorgen är tom
+Nothing pinned	Inget fäst
+No drafts	Inga utkast
+Nothing sent yet	Inget skickat än
+Nothing archived	Inget i arkivet
+The trash is empty	Papperskorgen är tom
+No reminders	Inga påminnelser
+No mail here	Inga mejl här
+You can also type from: subject: is:unread larger:10mb	Du kan också skriva: from: subject: is:unread larger:10mb
+Loading mail	Laddar e-post
+All	Alla
+Images	Bilder
+Docs	Dokument
+Other	Övrigt
+Search files or senders	Sök filer eller avsändare
+Kind	Typ
+(No subject)	(Inget ämne)
+{name}, {size}, from {from}, {subject}, {date}	{name}, {size}, från {from}, {subject}, {date}
+No attachments	Inga bilagor
+Only mail that is stored on this computer is listed.	Bara mejl sparade på den här datorn visas.
+Close search	Stäng sökningen
+{title}, offline. Choose a folder	{title}, offline. Välj mapp
+{title}. Choose a folder	{title}. Välj mapp
+Offline	Offline
+Looking for new mail	Hämtar e-post
+Unread	Oläst
+Show all mail	Visa all e-post
+Mark as read	Markera som läst
+Mark as unread	Markera som oläst
+Unpin	Lossa
+Unmute conversation	Slå på ljudet för konversationen
+Mute conversation	Tysta konversationen
+Messages	Meddelanden
+No answer	Inget svar
+No answer yet	Inget svar än
+Has attachments	Med bilagor
+{n} messages	{n} meddelande|{n} meddelanden
+Search the server	Sök på servern
+Searching the server	Söker på servern
+The server was searched too.	Sökte även på servern.
+Try again	Försök igen
+Set a passphrase	Ange lösenfras
+Turn off the lock	Stäng av låset
+Passphrase	Lösenfras
+Forgot passphrase	Glömt lösenfrasen
+Barre is locked	Barre är låst
+Unlock	Lås upp
+The passphrases do not match.	Lösenfraserna är olika.
+Repeat	Upprepa
+Repeat the passphrase	Upprepa lösenfrasen
+If you forget it, Barre has to be reset. Your mail stays on the server.	Glömmer du den måste du återställa Barre. Din e-post finns kvar på servern.
+Set passphrase	Spara lösenfras
+Turn off	Stäng av
+Use at least {n} characters. A few words work well.	Använd minst {n} tecken. Några ord fungerar bra.
+Use letters, not only digits and signs.	Använd bokstäver, inte bara siffror och tecken.
+This is too easy to guess. Try a few words.	För lätt att gissa. Prova några ord.
+Barre is already running but does not answer.	Barre är redan öppet men svarar inte.
+Barre could not start: {error}	Barre kunde inte starta: {error}
+The system does not name a folder for its data.	Systemet anger ingen mapp för dess data.
+Barre could not open its window: {error}	Barre kunde inte öppna fönstret: {error}
+Wrong passphrase.	Fel lösenfras.
+Too many wrong tries. This passphrase was not checked.	För många felaktiga försök. Den här lösenfrasen kontrollerades inte.
+Outbox	Utkorg
+Move to	Flytta till
+Save all	Spara alla
+Program, {size}	Program, {size}
+Save {name}, {detail}	Spara {name}, {detail}
+Open {name}, {detail}	Öppna {name}, {detail}
+Save	Spara
+Save {name}?	Spara {name}?
+Opening this kind of file can run a program. Save it only if you expected it.	Att öppna den här filtypen kan köra ett program. Spara bara om du väntade dig den.
+Downloads	Hämtade filer
+{n} pages	{n} sida|{n} sidor
+This message may not come from the address it shows.	Meddelandet kanske inte kommer från adressen som visas.
+Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Öppnat från en fil. Det finns inte i din e-post och ingen har kontrollerat avsändaren.
+Loading images tells the sender that you read this.	Laddar du bilder får avsändaren veta att du läst.
+The sender also sees your IP address	Avsändaren ser även din IP-adress
+First message from this sender.	Första mejlet från den här avsändaren.
+Replies go to {address}, not to the sender.	Svar går till {address}, inte till avsändaren.
+Copied	Kopierat
+Copy	Kopiera
+Code {code}	Kod {code}
+Retry	Försök igen
+Not sent. {reason}	Inte skickat. {reason}
+Will be sent {at}. Barre has to be running then.	Skickas {at}. Barre måste vara öppet då.
+Waiting to be sent.	Väntar på att skickas.
+Edit	Redigera
+Cancel sending	Avbryt sändning
+Dismiss	Stäng
+No answer yet.	Inget svar än.
+Load images	Ladda bilder
+Load images. {address}.	Ladda bilder. {address}.
+Hide quoted text	Dölj citerad text
+Show quoted text	Visa citerad text
+Picture	Bild
+Draft	Utkast
+Older messages of the conversation	Äldre meddelanden i konversationen
+Newer messages of the conversation	Nyare meddelanden i konversationen
+Unread, 	Oläst, 
+{n} older messages	{n} tidigare meddelande|{n} tidigare meddelanden
+Find	Sök
+Not found	Hittades inte
+{n} more	Ytterligare {n}
+Reply to	Svara till
+Date	Datum
+Back to the list	Tillbaka till listan
+More	Mer
+Print or save as PDF…	Skriv ut eller spara som PDF…
+Edit as new mail	Redigera som nytt mejl
+Save as file…	Spara som fil…
+Show design	Visa layout
+Show as text	Visa som text
+Trust sender	Lita på avsändaren
+Block sender	Blockera avsändaren
+To {to}	Till {to}
+Event without a title	Händelse utan titel
+Cancelled	Inställd
+Repeats. This is the first date.	Upprepas. Det här är första datumet.
+Accept	Acceptera
+You accepted.	Du har accepterat.
+Maybe	Kanske
+You answered maybe.	Du har svarat kanske.
+Decline	Tacka nej
+You declined.	Du har tackat nej.
+, all day	, hela dagen
+Unsubscribing…	Avprenumererar…
+Unsubscribe on the web	Avprenumerera på webben
+Unsubscribe	Avprenumerera
+Send a mail to unsubscribe?	Skicka ett mejl för att avprenumerera?
+It goes to {to} and shows them your address.	Det går till {to} och visar din adress.
+The text of the link names another site.	Länktexten nämner en annan webbplats.
+The address imitates another one with similar letters.	Adressen härmar en annan med liknande bokstäver.
+The link leads to a number instead of a name.	Länken går till ett nummer i stället för ett namn.
+Barre does not open this link	Barre öppnar inte den här länken
+It does not lead to a web page.	Den leder inte till en webbsida.
+Open {host}?	Öppna {host}?
+Open	Öppna
+Filter mail from sender…	Filtrera e-post från avsändaren…
+All mail from sender	All e-post från avsändaren
+Write a mail	Skriv mejl
+Copy address	Kopiera adress
+Open link	Öppna länk
+Copy link	Kopiera länk
+Save as…	Spara som…
+Copy all text	Kopiera all text
+Loading this message…	Laddar meddelandet…
+{name}, page {page} of {count}	{name}, sida {page} av {count}
+Show page 2	Visa sida 2
+Show all {n} pages	Visa den första {n} sidan|Visa alla {n} sidor
+The PDF could not be saved there.	PDF:en kunde inte sparas där.
+Printing could not start.	Utskriften kunde inte starta.
+Page {n}	Sida {n}
+Print page {n}	Skriv ut sida {n}
+1 page	1 sida
+{chosen} of {all} pages	{chosen} av {all} sidor
+, the first {n} are shown	, de första {n} visas
+Save PDF	Spara PDF
+Print…	Skriv ut…
+Cancel	Avbryt
+Print preview	Förhandsgranskning
+Reply to {who}	Svara {who}
+Reply to {who} and {more} more	Svara {who} och {more} till
+Continue writing	Fortsätt skriva
+Opening {names} can run a program. Save only if you expected it.	Att öppna {names} kan köra ett program. Spara bara om du väntade dig det.
+Save here	Spara här
+Save all {n} files?	Spara {n} fil?|Spara alla {n} filer?
+Summarize	Sammanfatta
+Ask about this mail	Fråga mejlet
+Close the summary	Stäng sammanfattningen
+Summary	Sammanfattning
+Reading the mail	Läser mejlet
+Looking for the answer	Letar efter svaret
+Ask	Fråga
+The system names no folder for its data.	Systemet anger ingen mapp för dess data.
+Barre is still running. Close it first.	Barre är fortfarande öppet. Stäng det först.
+the mail app	e-postappen
+the start at sign-in	start vid inloggning
+the notifications	aviseringar
+the sandbox	sandlådan
+The system kept the entry of {what}.	Systemet behöll posten för {what}.
+A folder of Barre could not be deleted: {error}	En av Barres mappar kunde inte tas bort: {error}
+Add account	Lägg till konto
+Last month	Senaste månaden
+Last year	Senaste året
+Everything	Allt
+Remove {address}?	Ta bort {address}?
+Mail on this computer	E-post på den här datorn
+Open iCloud	Öppna iCloud
+Hide My Email	Dölj min e-postadress
+Name	Namn
+Your name in mail	Ditt namn i mejl
+Other addresses	Andra adresser
+Signature	Signatur
+**bold**, *italic*, [text](https://…) or HTML code	**fet**, *kursiv*, [text](https://…) eller HTML-kod
+Remove account	Ta bort konto
+Signed out	Utloggad
+Removes its mail and sign-in from this computer.	Tar bort e-posten och inloggningen från den här datorn.
+Your mail stays at your provider.	Din e-post finns kvar hos leverantören.
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	E-posten hos leverantören finns kvar. {n} utkast eller osänt mejl finns bara här och går förlorat.|E-posten hos leverantören finns kvar. {n} utkast eller osända mejl finns bara här och går förlorade.
+API key from Claude, OpenAI or Gemini	API-nyckel för Claude, OpenAI eller Gemini
+Connect	Anslut
+Connect with this key	Anslut med den här nyckeln
+Your subscription	Ditt abonnemang
+Continue with ChatGPT	Fortsätt med ChatGPT
+Your subscription, through Claude Code	Ditt abonnemang via Claude Code
+On this computer	På den här datorn
+Disconnect	Koppla från
+Model	Modell
+Manage usage	Hantera användning
+Usage	Användning
+Filters, snippets, signatures and settings. No passwords, no mail.	Filter, mallar, signaturer och inställningar. Inga lösenord och ingen e-post.
+Saved. On the other computer, add your accounts, then load this file.	Sparat. Lägg till dina konton på den andra datorn och läs in filen.
+The file could not be written.	Filen kunde inte skrivas.
+The file could not be read.	Filen kunde inte läsas.
+Loaded.	Inläst.
+ Add {missing}, then load the file again.	 Lägg till {missing} och läs in filen igen.
+ One filter was left out, its folder is not here.	 Ett filter hoppades över, dess mapp finns inte här.
+Documents	Dokument
+Load	Läs in
+Save…	Spara…
+Load…	Läs in…
+Settings file	Inställningsfil
+ {n} filters were left out, their folders are not here.	 {n} filter hoppades över, dess mapp finns inte här.| {n} filter hoppades över, deras mappar finns inte här.
+Sender	Avsändare
+Recipient	Mottagare
+Words such as invoice	Ord som faktura
+Inbox	Inkorgen
+Folder that is gone	Mappen är borta
+If a new mail has	Om ny e-post har
+Then	Så
+Add	Lägg till
+New filter	Nytt filter
+Write new mail with	Skriv nya mejl med
+Loading 1 logo…	Laddar 1 logotyp…
+{host}, port {port}	{host}, port {port}
+Accepted certificates	Betrodda certifikat
+Remove this certificate?	Ta bort certifikatet?
+Lock with a passphrase	Lås med lösenfras
+Reset…	Återställ…
+Starts over on this computer. Mail at your provider stays.	Börjar om på den här datorn. E-posten hos leverantören finns kvar.
+Reset Barre	Återställ Barre
+Reset Barre?	Återställa Barre?
+Reset	Återställ
+Language	Språk
+Play	Läsning
+Opening animation	Startanimation
+Log folder	Loggmapp
+Licenses of the libraries	Bibliotekens licenser
+Show	Visa
+Logos and websites	Logotyper och webbplatser
+Licenses	Licenser
+Loading {n} logos…	Laddar {n} logotyp…|Laddar {n} logotyper…
+Choose a PNG, JPEG or GIF picture of at most 200 KB.	Välj en PNG-, JPEG- eller GIF-bild på högst 200 KB.
+Use	Använd
+Change	Ändra
+Choose…	Välj…
+Signature logo	Signaturens logotyp
+Windows did not take Barre as a mail app.	Windows tog inte emot Barre som e-postapp.
+Choose in Windows	Välj i Windows
+App for mail links and .eml files	App för e-postlänkar och .eml-filer
+Accounts	Konton
+General	Allmänt
+AI	AI
+Privacy	Integritet
+About	Om
+Back to mail	Tillbaka till e-posten
+Sections	Avsnitt
+All accounts	Alla konton
+Looking through your mail…	Går igenom din e-post…
+No newsletters. Mail that offers to unsubscribe shows up here.	Inga nyhetsbrev. Mejl som går att avprenumerera på visas här.
+Nothing is sent until you click. Senders can take some days to stop.	Inget skickas förrän du klickar. Avsändare kan behöva några dagar.
+latest {date}	senast {date}
+{n} mails	{n} mejl|{n} mejl
+Notifications	Aviseringar
+Senders	Avsändare
+Filters	Filter
+Security	Säkerhet
+Shortcuts	Kortkommandon
+Move to another computer	Flytta till en annan dator
+Start over	Börja om
+Theme	Tema
+System	System
+Light	Ljust
+Dark	Mörkt
+Text size	Textstorlek
+Small	Liten
+Normal	Standard
+Large	Stor
+Largest	Mycket stor
+Density	Täthet
+Comfortable	Luftig
+Compact	Kompakt
+Motion	Animationer
+Reduced	Minskade
+Full	Fulla
+Glass	Glas
+At once	Direkt
+After 2 seconds	Efter 2 sekunder
+After 5 seconds	Efter 5 sekunder
+By hand	Manuellt
+Group conversations	Gruppera konversationer
+Undo send	Ångra sändning
+Off	Av
+5 seconds	5 sekunder
+10 seconds	10 sekunder
+30 seconds	30 sekunder
+Show sender, subject and text	Visa avsändare, ämne och text
+Sound	Ljud
+Keep running when closed	Fortsätt köra när fönstret stängs
+Stays next to the clock.	Stannar bredvid klockan.
+Stays in the Dock.	Stannar i Dock.
+Start with Windows	Starta med Windows
+Start at sign-in	Starta vid inloggning
+Remote images	Fjärrbilder
+The sender then knows you read it.	Avsändaren får då veta att du läst.
+Always load	Ladda alltid
+Never load	Ladda aldrig
+Company logos	Företagslogotyper
+Only for mail your provider has checked.	Bara för e-post som leverantören har verifierat.
+Well-known	Kända
+Never	Aldrig
+Remove tracking from links	Ta bort spårning från länkar
+Ask before opening links	Fråga innan en länk öppnas
+Risky: the text names another address.	Riskabelt: texten nämner en annan adress.
+Always	Alltid
+Risky only	Bara om det är riskabelt
+Lock after	Lås efter
+1 minute	1 minut
+5 minutes	5 minuter
+15 minutes	15 minuter
+1 hour	1 timme
+Hide from screen capture	Dölj i skärmbilder
+Blocked	Blockerade
+Images load	Bilder laddas
+No blocked or trusted senders	Inga blockerade eller betrodda avsändare
+Give the snippet a name.	Ge mallen ett namn.
+Use one word as the name.	Använd ett enda ord som namn.
+Write the text of the snippet.	Skriv mallens text.
+There is already a snippet named {name}.	Det finns redan en mall som heter {name}.
+Thank you for your mail.	Tack för ditt mejl.
+Edit {name}	Redigera {name}
+While writing, type	Skriv medan du skriver
+and it turns into	så blir det
+Text	Text
+New snippet	Ny mall
+Open System Settings	Öppna Systeminställningar
+Notifications are off	Aviseringar är avstängda
+macOS does not let Barre show them.	macOS låter inte Barre visa dem.
+Barre does not start at sign-in	Barre startar inte vid inloggning
+Move Barre to Applications and open it again.	Flytta Barre till Program och öppna det igen.
+macOS has it turned off.	macOS har stängt av det.
+Version	Version
+Updates	Uppdateringar
+Checking for updates…	Söker efter uppdateringar…
+Barre is up to date	Barre är uppdaterat
+Barre {version} is out	Barre {version} har kommit
+Downloading Barre {version}…	Hämtar Barre {version}…
+Barre {version} is ready	Barre {version} är redo
+Check for updates	Sök efter uppdateringar
+Download	Hämta
+What's new	Nyheter
+Restart to update	Starta om för att uppdatera
+Barre did not find the mail servers of {domain}. Enter them above.	Barre hittade inte e-postservrarna för {domain}. Fyll i dem ovan.
+Sign in with Google	Logga in med Google
+Sign in with Microsoft	Logga in med Microsoft
+Application (client) ID	Program-ID (klient)
+How to get the ID	Så får du ID:t
+A client ID looks like 00000000-0000-0000-0000-000000000000.	Ett klient-ID ser ut som 00000000-0000-0000-0000-000000000000.
+Use an app password	Använd ett applösenord
+Use a password	Använd ett lösenord
+Change client ID	Byt klient-ID
+Open the page again	Öppna sidan igen
+Continue in your browser.	Fortsätt i webbläsaren.
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	Ingen går i god för {host}. Det är normalt för en egen server. Lita på den bara om certifikatet har det här fingeravtrycket.
+Trust this server?	Lita på den här servern?
+Trust it	Lita på
+Enter an address like name@example.com.	Ange en adress som name@example.com.
+You already added this account.	Du har redan lagt till kontot.
+Enter your password.	Ange ditt lösenord.
+Back	Tillbaka
+The incoming server needs a name like mail.example.com.	Servern för inkommande behöver ett namn som mail.example.com.
+The outgoing server needs a name like mail.example.com.	Servern för utgående behöver ett namn som mail.example.com.
+The incoming port is a number up to 65535.	Inkommande port är ett tal upp till 65535.
+The outgoing port is a number up to 65535.	Utgående port är ett tal upp till 65535.
+Incoming	Inkommande
+Outgoing	Utgående
+{name} security	Säkerhet: {name}
+{name} server	Server: {name}
+{name} port	Port: {name}
+User name	Användarnamn
+Your email address	Din e-postadress
+Continue	Fortsätt
+Add your email	Lägg till din adress
+Your mail goes straight from your provider to you.	E-posten går direkt från din leverantör till dig.
+Not now	Inte nu
+Open mail links with Barre?	Öppna e-postlänkar med Barre?
+A click on an email address then writes a mail here.	Ett klick på en e-postadress skriver då mejlet här.
+Protect Barre with a passphrase	Skydda Barre med en lösenfras
+Sign in	Logga in
+Server settings	Serverinställningar
+To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	För att hitta e-postservrarna frågar Barre {domain} och en öppen lista från Mozilla. De ser domänen, inte din adress.
+Delete this mail for good?	Ta bort mejlet för gott?
+Also deleted at your mail provider. There is no undo.	Det tas även bort hos leverantören. Det går inte att ångra.
+You can take them back from there.	Du kan hämta tillbaka dem därifrån.
+Move to trash	Flytta till papperskorgen
+Delete {n} mails for good?	Ta bort {n} mejl för gott?|Ta bort {n} mejl för gott?
+Move {n} mails to the trash?	Flytta {n} mejl till papperskorgen?|Flytta {n} mejl till papperskorgen?
+Your mail cannot be opened. {reason}	Din e-post kunde inte öppnas. {reason}
+Your mail cannot be opened	Din e-post kunde inte öppnas
+{reason} The mail is in the drafts.	{reason} Mejlet ligger i utkast.
+Not scheduled any more. The mail is in the drafts.	Inte längre schemalagt. Mejlet ligger i utkast.
+This document cannot be shown here.	Dokumentet kan inte visas här.
+Barre Mail	Barre Mail
+It is locked. Open it with the icon by the clock.	Det är låst. Öppna det med ikonen bredvid klockan.
+Quit it with the icon by the clock.	Avsluta det med ikonen bredvid klockan.
+It is locked. Open it from the Dock.	Det är låst. Öppna det från Dock.
+Quit it with Cmd Q.	Avsluta det med Cmd Q.
+Barre is still running	Barre körs fortfarande
+Quit Barre?	Avsluta Barre?
+Quit	Avsluta
+A scheduled mail is only sent while Barre runs.	Ett schemalagt mejl skickas bara om Barre körs.
+{n} scheduled mails are only sent while Barre runs.	{n} schemalagt mejl skickas bara om Barre körs.|{n} schemalagda mejl skickas bara om Barre körs.
+Later	Senare
+Restart	Starta om
+, {n} unread	, {n} olästa
+Mark all as read	Markera alla som lästa
+Empty trash	Töm papperskorgen
+Empty spam	Töm skräpposten
+Rename folder	Byt namn på mappen
+Delete folder	Ta bort mappen
+New folder	Ny mapp
+Create	Skapa
+Folder name	Mappens namn
+Delete the folder {name}?	Ta bort mappen {name}?
+Empty the trash?	Tömma papperskorgen?
+Empty the spam folder?	Tömma skräppostmappen?
+{name}, {n} unread	{name}, {n} olästa
+Update to {version}	Uppdatera till {version}
+Search	Sök
+Today, 18:00	I dag, 18:00
+Tomorrow, 8:00	I morgon, 8:00
+Saturday, 8:00	Lördag, 8:00
+Monday, 8:00	Måndag, 8:00
+Back to inbox	Tillbaka till inkorgen
+Remind me	Påminn mig
+{name} needs you to sign in again.	{name}: logga in igen.
+{name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} tar inte emot e-post. Den här versionen av Barre kan inte logga in via webbläsaren.
+{name} is full. {reason}	{name} är full. {reason}
+{name} is paused. Its server shows another certificate.	{name} är pausat. Servern visar ett annat certifikat.
+Set up sign-in	Ställ in inloggning
+Sign in again	Logga in igen
+Compare	Jämför
+A message was not sent.	Ett meddelande skickades inte.
+New certificate for {name}	Nytt certifikat för {name}
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host} visar ett annat certifikat. Någon kan ha kommit emellan dig och servern. Lita bara på det om leverantören bekräftar det nya.
+Until now	Hittills
+Now	Nu
+Trust the new one	Lita på det nya
+{n} messages were not sent.	{n} meddelande skickades inte.|{n} meddelanden skickades inte.
+Learn spelling	Lägg till i ordlistan
+Cut	Klipp ut
+Paste	Klistra in
+This copy of Barre is updated by hand.	Den här kopian av Barre uppdateras för hand.
+Barre could not check for updates. Try again later.	Barre kunde inte söka efter uppdateringar. Försök senare.
+The update could not be downloaded.	Uppdateringen kunde inte hämtas.
+The installer did not start.	Installationsprogrammet startade inte.
+There is no installer for invented mail.	Det finns inget installationsprogram för den påhittade e-posten.
+Your mail.	Din e-post.
+Nobody else’s.	Ingen annans.
+Welcome to Barre	Välkommen till Barre
+Get started	Kom igång
+A mail that you sent has no answer.	Ett mejl du skickade har inte fått svar.
+{n} new messages	{n} nytt meddelande|{n} nya meddelanden
+Unread mail	Olästa mejl
+Open Barre	Öppna Barre
+This is not a settings file of Barre.	Det här är ingen inställningsfil från Barre.
+This file comes from a newer Barre. Update Barre first.	Filen kommer från ett nyare Barre. Uppdatera Barre först.
+The settings could not be written.	Inställningarna kunde inte skrivas.
+The servers of this account belong to somebody else.	Kontots servrar tillhör någon annan.
+The sign-in could not be saved on this computer.	Inloggningen kunde inte sparas på den här datorn.
+This account is already here.	Det kontot finns redan.
+This computer has no random numbers.	Den här datorn har inga slumptal.
+Connect an AI in the settings first.	Anslut en AI i inställningarna först.
+It is no longer in the message.	Det finns inte längre i meddelandet.
+Barre is still busy with other files. Try again in a moment.	Barre arbetar fortfarande med andra filer. Försök igen om en stund.
+This mail is not on this computer. Open it and try again.	Mejlet finns inte på den här datorn. Öppna det och försök igen.
+Saved {}.	{} sparad.
+Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} sparad. Disken kan inte märka filen som hämtad, så datorn varnar dig inte.
+{} was not saved. {}	{} sparades inte. {}
+No file was saved. {}	Ingen fil sparades. {}
+A file was not saved. {}	En fil sparades inte. {}
+Saved {} of {}. {}	{} av {} sparade. {}
+Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} sparade. Disken kan inte märka dem som hämtade, så datorn varnar dig inte.
+{} files	{} filer
+The message is not on this computer.	Meddelandet finns inte på den här datorn.
+The file was not opened. {}	Filen öppnades inte. {}
+Barre does not open programs.	Barre öppnar inte program.
+{} was not opened. {}	{} öppnades inte. {}
+App password	Applösenord
+The sign-in would end within the hour. Try again.	Inloggningen skulle gå ut inom en timme. Försök igen.
+The sign-in has expired.	Inloggningen har gått ut.
+You signed in as {}. Try again and choose {} in the browser.	Du loggade in med {}. Försök igen och välj {} i webbläsaren.
+Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft släppte in dig, men inte e-postservern. Öppna Inställningar, E-post, Vidarebefordran och IMAP på outlook.com och slå på IMAP.
+{} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} släppte in dig, men inte e-postservern. IMAP eller SMTP kan vara avstängt för kontot.
+{} could not be told that you signed out. You can remove Barre in the settings of your account there.	{} kunde inte få veta att du loggat ut. Du kan ta bort Barre i kontots inställningar.
+Moved	Flyttat
+Archived	Arkiverat
+Deleted	Borttaget
+Moved to trash	Flyttat till papperskorgen
+It is in the trash already. Delete it there.	Det ligger redan i papperskorgen. Ta bort det där.
+Folders can only be changed while the account is connected.	Mappar kan bara ändras när kontot är anslutet.
+This account has no archive folder.	Kontot har ingen arkivmapp.
+This account has no trash folder, so nothing was deleted.	Kontot har ingen papperskorg, så inget togs bort.
+This account has no spam folder.	Kontot har ingen skräppostmapp.
+A message cannot move to a folder of another account.	Ett meddelande kan inte flyttas till en mapp i ett annat konto.
+This mail is already on its way.	Det mejlet är redan på väg.
+The certificate of the mail server has changed.	E-postserverns certifikat har ändrats.
+Moved to spam	Flyttat till skräppost
+The mail is on its way already.	Mejlet är redan på väg.
+Add an account to keep drafts.	Lägg till ett konto för att spara utkast.
+Snoozed	Uppskjutet
+The draft was not saved. {}	Utkastet sparades inte. {}
+Not searched, because {}: {}.	Ingen sökning, eftersom {}: {}.
+An attachment is not on this computer. Open the message it comes from and try again.	En bilaga finns inte på den här datorn. Öppna ursprungsmeddelandet och försök igen.
+The mail on this computer cannot be opened.	E-posten på den här datorn kunde inte öppnas.
+Barre is locked.	Barre är låst.
+This message is not on this computer yet, and the mail server cannot be reached.	Meddelandet finns inte på den här datorn än och e-postservern går inte att nå.
+This message is no longer on the server.	Meddelandet finns inte längre på servern.
+Add an account first.	Lägg till ett konto först.
+This file could not be read.	Filen kunde inte läsas.
+This file is too large for a mail.	Filen är för stor för ett mejl.
+The mail was sent. This account has no folder for sent mail, so there is no copy.	Mejlet är skickat. Kontot har ingen mapp för skickat, så det finns ingen kopia.
+Barre can no longer read this mail on this computer.	Barre kan inte längre läsa mejlet på den här datorn.
+The images could not be loaded.	Bilderna kunde inte laddas.
+This message has too many files to show them all here.	Meddelandet har för många filer för att visa alla här.
+This message cannot be printed.	Meddelandet kan inte skrivas ut.
+No connection to {}.	Ingen anslutning till {}.
+This message is no longer on this computer.	Meddelandet finns inte längre på den här datorn.
+This invitation asks for no answer.	Inbjudan vill inte ha något svar.
+This is your own address.	Det är din egen adress.
+This account has no spam folder, so the mail stays where it is.	Kontot har ingen skräppostmapp, så mejlet ligger kvar.
+Sender blocked	Avsändaren blockerad
+Only mail in an inbox can be snoozed.	Bara e-post i inkorgen kan skjutas upp.
+The system does not allow it, or the file is in use.	Systemet tillåter det inte, eller filen används.
+The disk is full.	Disken är full.
+This folder does not exist.	Mappen finns inte.
+The system could not mark it as a download.	Systemet kunde inte märka filen som hämtad.
+The disk did not take it.	Disken tog inte emot den.
+A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Ett mejl till {} ber dem ta bort dig. Du hittar det i Skickat. Det kan ta några dagar.
+You are still subscribed. The mail could not be sent.	Du prenumererar fortfarande. Mejlet kunde inte skickas.
+This message names no way to unsubscribe from here.	Meddelandet har inget sätt att avprenumerera härifrån.
+Barre is still leaving other lists. Try again in a moment.	Barre avprenumererar fortfarande från andra listor. Försök igen om en stund.
+Unsubscribed from {}. It can take a few days.	Avprenumererad från {}. Det kan ta några dagar.
+Unsubscribed. It can take a few days.	Avprenumererad. Det kan ta några dagar.
+You are still subscribed. {}	Du prenumererar fortfarande. {}
+Too many wrong passphrases.	För många felaktiga lösenfraser.
+E-mail password	E-postlösenord
+Create e-mail password	Skapa ett e-postlösenord
+It needs its own e-mail password, not your Telekom password.	Det behövs ett eget e-postlösenord, inte det från Telekom.
+Switch on IMAP in Zoho Mail first. Free accounts may not have it.	Slå på IMAP i Zoho Mail först. Gratiskonton kanske inte har det.
+Bridge password	Bridge-lösenord
+Get Proton Mail Bridge	Hämta Proton Mail Bridge
+Start Proton Mail Bridge first. It shows the password to use here.	Starta Proton Mail Bridge först. Där visas lösenordet att använda här.
+Microsoft takes no passwords from mail apps, not even app passwords. Sign in with Microsoft instead.	Microsoft vägrar lösenord från e-postappar, även applösenord. Logga in med Microsoft.
+Password	Lösenord
+Create app password	Skapa ett applösenord
+Switch on IMAP	Slå på IMAP
+On Google's page, create an app password. Paste it here.	Skapa ett applösenord på Googles sida. Klistra in det här.
+On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste the new one here.	Öppna Inloggning och säkerhet på Apples sida och sedan Appspecifika lösenord. Klistra in det nya här.
+On the account page, choose Create app password. Paste it here.	Välj Skapa applösenord på kontosidan. Klistra in det här.
+On the account page, choose Generate app password. Paste it here.	Välj Generera applösenord på kontosidan. Klistra in det här.
+On Fastmail's page, choose New app password. Paste it here.	Välj Nytt applösenord på Fastmails sida. Klistra in det här.
+Switch on IMAP on its website first.	Slå på IMAP på deras webbplats först.
+{} took this password for receiving, but not for sending.	{} tog emot lösenordet för att hämta men inte för att skicka.
+The mail server did not accept the user name or password. Some providers want an app password here.	E-postservern vägrade användarnamnet eller lösenordet. Vissa leverantörer vill ha ett applösenord här.
+{} did not accept this password. {}	{} vägrade lösenordet. {}
+Check it.	Kontrollera det.
+It takes no passwords from mail apps. Sign in with Microsoft.	Den vägrar lösenord från e-postappar. Logga in med Microsoft.
+It wants an app password, not the one for its website.	Den vill ha ett applösenord, inte det från webbplatsen.
+Barre could not start the process that reads messages: {}.	Barre kunde inte starta processen som läser meddelanden: {}.
+Barre could not start the process that reads messages.	Barre kunde inte starta processen som läser meddelanden.
+This message could not be read. It may be damaged.	Meddelandet kunde inte läsas. Det kan vara skadat.
+Reading this message took too long.	Det tog för lång tid att läsa meddelandet.
+This file is too large.	Filen är för stor.
+The system keyring is not available. Unlock it or sign in again, then retry.	Systemets nyckelring är inte tillgänglig. Lås upp den eller logga in igen och försök på nytt.
+The key for the mail database is missing from the system keyring. The database was left as it is.	Nyckeln till e-postdatabasen saknas i nyckelringen. Databasen lämnades orörd.
+The key for the mail database in the system keyring is damaged or from a newer version of Barre. Nothing was changed.	Nyckeln till e-postdatabasen är skadad eller kommer från ett nyare Barre. Inget ändrades.
+The system did not provide random numbers for a new key.	Systemet gav inga slumptal till en ny nyckel.
+The mail database cannot be read. It is damaged or belongs to another key. Delete all data, and Barre gets your mail from the server again.	E-postdatabasen kunde inte läsas. Den är skadad eller hör till en annan nyckel. Ta bort alla data så hämtar Barre din e-post från servern igen.
+The mail database is from a newer version of Barre. Install that version again.	E-postdatabasen kommer från ett nyare Barre. Installera den versionen igen.
+Another Barre window is still opening the mail database. Try again.	Ett annat Barre-fönster öppnar fortfarande e-postdatabasen. Försök igen.
+The mail database cannot be opened: {}	E-postdatabasen kunde inte öppnas: {}
+The disk is full. Barre needs more room to store mail.	Disken är full. Barre behöver plats för e-posten.
+A stored message is damaged.	Ett sparat meddelande är skadat.
+The mail database reported an error: {}	E-postdatabasen rapporterade ett fel: {}
+This message is larger than 50 MB and cannot be shown.	Meddelandet är större än 50 MB och kan inte visas.
+A mail on this computer cannot be read, so it was not uploaded to the mail server.	Ett mejl på den här datorn går inte att läsa, så det skickades inte till servern.
+The folder is gone.	Mappen finns inte längre.
+A stored message cannot be read.	Ett sparat meddelande kunde inte läsas.
+Barre stopped in the middle of this.	Barre avbröts mitt i.
+The connection was lost at the last moment. Barre cannot tell whether this mail was sent.	Anslutningen bröts i sista stund. Barre vet inte om mejlet gick iväg.
+The update server did not answer.	Uppdateringsservern svarade inte.
+This version is no longer offered.	Versionen erbjuds inte längre.
+The update is not signed by the makers of Barre, so it was not used.	Uppdateringen är inte signerad av Barres upphovspersoner och användes därför inte.
+The update server sent something that Barre cannot read.	Uppdateringsservern skickade något Barre inte kan läsa.
+The update could not be saved: {}	Uppdateringen kunde inte sparas: {}
+This key does not work.	Nyckeln fungerar inte.
+Barre knows keys from Claude, OpenAI, Gemini and OpenRouter. This is none of them.	Barre känner till nycklar från Claude, OpenAI, Gemini och OpenRouter. Den här är inte från någon av dem.
+The sign-in has ended. Connect the AI again in the settings.	Inloggningen har tagit slut. Anslut AI:n igen i inställningarna.
+ChatGPT does not let this account be used in other apps.	ChatGPT tillåter inte att kontot används i andra appar.
+You may not use this model. Choose another one in the settings.	Du har inte tillgång till modellen. Välj en annan i inställningarna.
+There is no credit left on this account.	Det finns ingen kredit kvar på kontot.
+Your AI limit is reached. Try again {}.	Du har nått AI-gränsen. Försök igen {}.
+Your ChatGPT limit is reached. Check Settings > Usage in ChatGPT.	Du har nått ChatGPT-gränsen. Se Inställningar > Användning i ChatGPT.
+Too many requests. Try again later.	För många förfrågningar. Försök senare.
+The AI is busy. Try again in a minute.	AI:n är upptagen. Försök om en minut.
+The text is too long for this AI.	Texten är för lång för den här AI:n.
+The AI could not answer. Try again later.	AI:n kunde inte svara. Försök senare.
+The AI declined to answer.	AI:n vägrade svara.
+The AI cannot be reached.	AI:n gick inte att nå.
+The AI gave an answer that Barre does not understand.	AI:n gav ett svar som Barre inte förstår.
+Ollama is not running on this computer.	Ollama körs inte på den här datorn.
+There is no model yet. Get one in Ollama first.	Ingen modell än. Hämta en i Ollama.
+Install Claude Code and sign in there first.	Installera Claude Code och logga in först.
+Sign in to Claude Code first.	Logga in i Claude Code först.
+The mail server cannot be reached.	E-postservern gick inte att nå.
+The certificate of the mail server is not trusted.	E-postserverns certifikat är inte betrott.
+The mail server does not offer a secure connection.	E-postservern erbjuder ingen säker anslutning.
+The mail server did not accept the user name or password.	E-postservern vägrade användarnamnet eller lösenordet.
+The mail server is busy and accepts no more connections right now.	E-postservern är upptagen och tar inte emot fler anslutningar just nu.
+The sign-in has expired. Sign in again.	Inloggningen har gått ut. Logga in igen.
+This version of Barre cannot sign in to this service.	Den här versionen av Barre kan inte logga in på tjänsten.
+The mail server sent something that Barre does not understand.	E-postservern skickade något Barre inte förstår.
+This message is too large.	Meddelandet är för stort.
+The mail server did not answer in time.	E-postservern svarade inte i tid.
+The mail server refused: {}	E-postservern vägrade: {}
+The mailbox is full: {}	Brevlådan är full: {}
+A folder name cannot contain "{}".	Ett mappnamn får inte innehålla ”{}”.
+The sign-in was cancelled in the browser.	Inloggningen avbröts i webbläsaren.
+Barre needs access to your mail. Sign in again and leave the box for mail ticked.	Barre behöver åtkomst till din e-post. Logga in igen och låt rutan för e-post vara ikryssad.
+Nobody finished the sign-in in the browser within 5 minutes.	Ingen slutförde inloggningen i webbläsaren inom 5 minuter.
+The sign-in service cannot be reached.	Inloggningstjänsten gick inte att nå.
+The sign-in service did not accept the request.	Inloggningstjänsten vägrade förfrågan.
+This build of Barre has no sign-in for this service.	Den här versionen av Barre har ingen inloggning för tjänsten.
+This computer does not let Barre wait for the browser.	Datorn låter inte Barre vänta på webbläsaren.
+The mail server cannot take this mail now: {}	E-postservern kan inte ta emot mejlet just nu: {}
+The mail server refused this mail: {}	E-postservern vägrade mejlet: {}
+The mail server refused the address {}: {}	E-postservern vägrade adressen {}: {}
+This mail has {}, but the mail server takes only {}.	Mejlet är {}, men servern tar bara emot {}.
+The connection was lost at the last moment. The mail may have been sent.	Anslutningen bröts i sista stund. Mejlet kan ha gått iväg.
+Barre stopped before this mail was sent.	Barre avslutades innan mejlet gick iväg.
+The server cannot be reached.	Servern gick inte att nå.
+The server refused the request.	Servern vägrade förfrågan.
+The connection broke off.	Anslutningen bröts.
+The answer is too large.	Svaret är för stort.
+The address is not allowed, because it is not encrypted or not on the internet.	Adressen är inte tillåten eftersom den inte är krypterad eller inte finns på internet.
+This message could not be written.	Meddelandet kunde inte skrivas.
+This picture is too large to show.	Bilden är för stor för att visas.
+Barre cannot show this kind of picture.	Barre kan inte visa den här bildtypen.
+This picture is damaged.	Bilden är skadad.
+This message is too large to show.	Meddelandet är för stort för att visas.
+This message is damaged.	Meddelandet är skadat.
+This file is not in the message.	Filen finns inte i meddelandet.
+The rest of this message is too long to show.	Resten av meddelandet är för långt för att visas.
+This message is too long to draw.	Meddelandet tar för lång tid att rita.
+This message has nothing to draw.	Meddelandet har inget att rita.
+The parts of this message lie on top of each other.	Delar av meddelandet överlappar.
+This document has a password.	Dokumentet är lösenordsskyddat.
+This document is damaged.	Dokumentet är skadat.
+Barre cannot show this kind of file.	Barre kan inte visa den här filtypen.
+Sound could not be played.	Ljudet kunde inte läsas.
+Windows could not open the print dialog.	Windows kunde inte öppna utskriftsfönstret.
+The printer did not take the message.	Skrivaren tog inte emot meddelandet.
+Windows refused to start it: {}	Windows vägrade starta den: {}
+thanks	tack
+%a	%a
+%-d %b	%-d %b
+%-d %b %Y	%-d %b %Y
+%a %-H:%M	%a %H:%M
+%a, %-d %b %Y	%a %-d %b %Y
+%a, %-d %b %Y, %-H:%M	%a %-d %b %Y %H:%M
+Mon	mån
+Tue	tis
+Wed	ons
+Thu	tors
+Fri	fre
+Sat	lör
+Sun	sön
+Jan	jan.
+Feb	feb.
+Mar	mars
+Apr	apr.
+May	maj
+Jun	juni
+Jul	juli
+Aug	aug.
+Sep	sep.
+Oct	okt.
+Nov	nov.
+Dec	dec.
+All mail in it is deleted for good, also at your mail provider. There is no undo.	All e-post i den tas bort för gott, även hos din e-postleverantör. Det går inte att ångra.
+Also delete your accounts, mail and settings from this computer?\n\nMail on the server stays. Drafts and mail in the outbox that are not on the server yet are lost.	Ta även bort konton, e-post och inställningar från den här datorn?\n\nE-post på servern finns kvar. Utkast och e-post i utkorgen som ännu inte finns på servern går förlorade.
+Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Tas även bort hos din e-postleverantör, med den e-post som bara finns i den. Det går inte att ångra.
+Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre ansluter sedan inte längre till {host}, om inte den här datorn litar på certifikatet. Ta bort kontot och lägg till det igen för att godkänna det på nytt.
+Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Företagslogotyper: Simple Icons (CC0). Namnen och logotyperna är varumärken som tillhör sina ägare.\n\nKända webbplatser: Majestic Million från Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), förkortad och sorterad efter namn.
+Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook tar inte emot applösenord. Logga in med ett eget kostnadsfritt klient-ID från Microsoft. Du skapar det bara en gång.
+Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Tar bort konton och inställningar från den här datorn. E-posten finns kvar hos leverantören: lägg till kontona igen för att få tillbaka den. Oskickad e-post och utkast som bara finns här går förlorade.
+Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Tar bort konton, inställningar och sparad e-post från den här datorn. E-posten finns kvar hos leverantören. Oskickad e-post och utkast som bara finns här går förlorade.
+Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Utan lösenfrasen kan Barre inte öppna det som sparats på den här datorn. Återställningen tar bort det. E-posten finns kvar hos leverantören. Oskickad e-post och utkast som bara finns här går förlorade.
+{name}, being created	{name}, skapas
+{name}, needs attention	{name}, kräver uppmärksamhet
+Show the first {n} pages	Visa den första {n} sidan|Visa de första {n} sidorna
+Try again in {n} seconds.	Försök igen om {n} sekund.|Försök igen om {n} sekunder.
+later	senare
+at {time}	kl. {time}
+on {date} at {time}	{date} kl. {time}
+System language	Systemspråk

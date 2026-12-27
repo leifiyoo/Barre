@@ -1,6 +1,7 @@
 //! Bold, italic, list and link. The marks stay in the text, faint, and
 //! `barre_mime::to_html` turns them into formatting.
 
+use barre_i18n::t;
 use std::ops::Range;
 
 use gpui::{Context, IntoElement, ParentElement, Styled, Window};
@@ -44,10 +45,15 @@ impl Composer {
 
     pub(super) fn mark_buttons(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let all = [
-            (Mark::Bold, "bold", IconName::Bold, "Bold (Ctrl B)"),
-            (Mark::Italic, "italic", IconName::Italic, "Italic (Ctrl I)"),
-            (Mark::List, "list", IconName::List, "List"),
-            (Mark::Link, "link", IconName::Link, "Link"),
+            (Mark::Bold, "bold", IconName::Bold, t("Bold (Ctrl B)")),
+            (
+                Mark::Italic,
+                "italic",
+                IconName::Italic,
+                t("Italic (Ctrl I)"),
+            ),
+            (Mark::List, "list", IconName::List, t("List")),
+            (Mark::Link, "link", IconName::Link, t("Link")),
         ];
         h_flex().gap_1().children(all.map(|(mark, id, icon, name)| {
             icon_button(id, icon, crate::keys::named(name))

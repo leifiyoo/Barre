@@ -15,6 +15,7 @@ use barre_core::protocol::{
 };
 use barre_core::providers::Provider;
 use barre_core::secrecy::SecretString;
+use barre_i18n::t;
 use gpui::{AppContext, Context, Entity, EventEmitter, FocusHandle, Subscription, Window};
 use gpui_component::input::{InputEvent, InputState};
 
@@ -84,7 +85,7 @@ impl Setup {
         let own = model.read(cx).settings.microsoft_client_id.clone();
         let client = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("Application (client) ID")
+                .placeholder(t("Application (client) ID"))
                 .default_value(own)
         });
         Self {
@@ -152,9 +153,9 @@ impl Setup {
                 let address = self.address.read(cx).value().trim().to_owned();
                 let known = self.model.read(cx).account_of(&address).is_some();
                 if !is_address(&address) {
-                    self.error = Some("Enter an address like name@example.com.".into());
+                    self.error = Some(t("Enter an address like name@example.com.").into());
                 } else if known {
-                    self.error = Some("You already added this account.".into());
+                    self.error = Some(t("You already added this account.").into());
                 } else {
                     self.provider = Provider::of(&address);
                     self.know(self.provider.service());
@@ -174,7 +175,7 @@ impl Setup {
     }
 
     fn new_password_field(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let name = self.provider.password_name();
+        let name = t(self.provider.password_name());
         self.password = cx.new(|cx| InputState::new(window, cx).masked(true).placeholder(name));
         self._password =
             Some(
@@ -194,7 +195,7 @@ impl Setup {
     fn with_password(&mut self, cx: &mut Context<Self>) {
         let password = self.password.read(cx).value();
         if password.is_empty() {
-            self.error = Some("Enter your password.".into());
+            self.error = Some(t("Enter your password.").into());
             return;
         }
         let servers = self.servers.as_ref().map(|form| form.read(cx).read(cx));

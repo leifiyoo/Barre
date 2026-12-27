@@ -1,6 +1,7 @@
 //! The AI: how it is connected, what it was asked, and what it said.
 
 use barre_core::protocol::{AiLogin, Asked, Command, Question};
+use barre_i18n::translate;
 
 use super::Model;
 
@@ -15,7 +16,7 @@ impl From<Result<String, String>> for Said {
     fn from(answer: Result<String, String>) -> Self {
         match answer {
             Ok(text) => Self::Here(text),
-            Err(reason) => Self::Failed(reason),
+            Err(reason) => Self::Failed(translate(&reason).into_owned()),
         }
     }
 }
@@ -178,7 +179,7 @@ impl Model {
 
     pub(super) fn ai_refused(&mut self, reason: String) {
         if let Some(connecting) = &mut self.connecting {
-            connecting.refused = Some(reason);
+            connecting.refused = Some(translate(&reason).into_owned());
         }
     }
 }

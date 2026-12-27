@@ -1,5 +1,6 @@
 //! The dot that says there is unread mail.
 
+use barre_i18n::t;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx,
@@ -8,7 +9,7 @@ use windows::Win32::System::Com::{
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::{ITaskbarList3, TaskbarList};
 use windows::Win32::UI::WindowsAndMessaging::{HICON, LoadIconW};
-use windows::core::{PCWSTR, w};
+use windows::core::{HSTRING, PCWSTR};
 
 /// The icons of the program, as `build.rs` of the app numbers them.
 #[derive(Clone, Copy)]
@@ -50,11 +51,11 @@ fn overlay(window: HWND, unread: bool) -> windows::core::Result<()> {
     unsafe { taskbar.HrInit() }?;
     let dot = unread.then(|| picture(Picture::Dot)).flatten();
     let says = if dot.is_some() {
-        w!("Unread mail")
+        HSTRING::from(t("Unread mail"))
     } else {
-        PCWSTR::null()
+        HSTRING::new()
     };
     // SAFETY: the icon is shared and never destroyed, and no icon takes the old
     // one away.
-    unsafe { taskbar.SetOverlayIcon(window, dot.unwrap_or_default(), says) }
+    unsafe { taskbar.SetOverlayIcon(window, dot.unwrap_or_default(), &says) }
 }

@@ -1,6 +1,7 @@
 //! What each step shows.
 
 use barre_core::providers::Provider;
+use barre_i18n::{t, tf};
 use gpui::{AnyElement, Context, IntoElement, Styled};
 use gpui_component::Icon;
 use gpui_component::button::Button;
@@ -19,13 +20,13 @@ impl Setup {
     ) -> (String, Option<&'static str>, Vec<AnyElement>) {
         match &self.step {
             Step::Address => {
-                let field = field(&self.address, "Your email address", cx);
-                let next = wide_button("continue", "Continue")
+                let field = field(&self.address, t("Your email address"), cx);
+                let next = wide_button("continue", t("Continue"))
                     .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)));
                 let parts = vec![field.into_any_element(), next.into_any_element()];
                 (
-                    "Add your email".to_owned(),
-                    Some("Your mail goes straight from your provider to you."),
+                    t("Add your email").to_owned(),
+                    Some(t("Your mail goes straight from your provider to you.")),
                     parts,
                 )
             }
@@ -34,26 +35,26 @@ impl Setup {
                 (title, None, self.sign_in_step(cx))
             }
             Step::MailApp => {
-                let yes = wide_button("use-barre", "Choose in Windows").on_click(cx.listener(
+                let yes = wide_button("use-barre", t("Choose in Windows")).on_click(cx.listener(
                     |this, _, _, cx| {
                         choose_mail_app(&this.model, cx);
                         cx.emit(SetupDone);
                     },
                 ));
-                let no = Self::quiet_button("no-mail-app", "Not now")
+                let no = Self::quiet_button("no-mail-app", t("Not now"))
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(SetupDone)));
                 let parts = vec![yes.into_any_element(), no.into_any_element()];
                 (
-                    "Open mail links with Barre?".to_owned(),
-                    Some("A click on an email address then writes a mail here."),
+                    t("Open mail links with Barre?").to_owned(),
+                    Some(t("A click on an email address then writes a mail here.")),
                     parts,
                 )
             }
             Step::Passphrase(form) => {
-                let later = Self::quiet_button("not-now", "Not now")
+                let later = Self::quiet_button("not-now", t("Not now"))
                     .on_click(cx.listener(|this, _, _, cx| this.offer_mail_app(cx)));
                 let parts = vec![form.clone().into_any_element(), later.into_any_element()];
-                ("Protect Barre with a passphrase".to_owned(), None, parts)
+                (t("Protect Barre with a passphrase").to_owned(), None, parts)
             }
         }
     }
@@ -69,24 +70,24 @@ impl Setup {
         if let Some(service) = self.browser {
             return self.browser_step(service, cx);
         }
-        let main = wide_button("sign-in", "Sign in")
+        let main = wide_button("sign-in", t("Sign in"))
             .loading(self.waiting)
             .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)))
             .into_any_element();
-        let name = self.provider.password_name();
+        let name = t(self.provider.password_name());
         let field = field(&self.password, name, cx).into_any_element();
         let mut parts = vec![field];
         let before = self.provider.before_sign_in();
-        parts.extend(before.map(|text| quiet(text, cx).text_center().into_any_element()));
+        parts.extend(before.map(|text| quiet(t(text), cx).text_center().into_any_element()));
         parts.extend(self.servers.clone().map(IntoElement::into_any_element));
         parts.push(main);
         if let Some((label, page)) = self.provider.password_page() {
-            let open = Self::quiet_button("password-page", label)
+            let open = Self::quiet_button("password-page", t(label))
                 .icon(Icon::new(IconName::External))
                 .on_click(move |_, _, cx| open_link(page, cx));
             parts.push(open.into_any_element());
         } else if self.servers.is_none() && self.again.is_none() {
-            let open = Self::quiet_button("servers", "Server settings").on_click(cx.listener(
+            let open = Self::quiet_button("servers", t("Server settings")).on_click(cx.listener(
                 |this, _, window, cx| {
                     this.show_servers(window, cx);
                     cx.notify();
@@ -99,9 +100,9 @@ impl Setup {
             }
             let domain = self.address.read(cx).value();
             let domain = domain.rsplit('@').next().unwrap_or_default().trim();
-            let who = format!(
-                "To find the mail servers, Barre asks {domain} and a public list by Mozilla. \
-                 They see the domain, not your address."
+            let who = tf(
+                "To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.",
+                &[("domain", domain)],
             );
             parts.push(quiet(who, cx).text_center().into_any_element());
         }

@@ -1,5 +1,6 @@
 use barre_core::protocol::Command;
 use barre_core::secrecy::SecretString;
+use barre_i18n::t;
 use gpui::{
     AppContext, Context, Entity, EventEmitter, InteractiveElement, IntoElement, ParentElement,
     Render, Role, StatefulInteractiveElement, Styled, Subscription, Window, div,
@@ -17,7 +18,7 @@ fn check(first: &str, again: &str) -> Result<(), String> {
     if let Some(weakness) = weakness(first) {
         Err(weakness)
     } else if first != again {
-        Err("The passphrases do not match.".into())
+        Err(t("The passphrases do not match.").into())
     } else {
         Ok(())
     }
@@ -41,12 +42,12 @@ impl PassphraseForm {
         let first = cx.new(|cx| {
             InputState::new(window, cx)
                 .masked(true)
-                .placeholder("Passphrase")
+                .placeholder(t("Passphrase"))
         });
         let again = cx.new(|cx| {
             InputState::new(window, cx)
                 .masked(true)
-                .placeholder("Repeat")
+                .placeholder(t("Repeat"))
         });
         first.update(cx, |field, cx| field.focus(window, cx));
         Self {
@@ -100,16 +101,14 @@ impl Render for PassphraseForm {
             .w_full()
             .gap_3()
             .text_size(look.text())
-            .child(field(&self.first, "Passphrase", cx))
-            .child(field(&self.again, "Repeat the passphrase", cx))
+            .child(field(&self.first, t("Passphrase"), cx))
+            .child(field(&self.again, t("Repeat the passphrase"), cx))
             .children(error)
+            .child(div().text_color(look.ink_secondary).child(t(
+                "If you forget it, Barre has to be reset. Your mail stays on the server.",
+            )))
             .child(
-                div().text_color(look.ink_secondary).child(
-                    "If you forget it, Barre has to be reset. Your mail stays on the server.",
-                ),
-            )
-            .child(
-                wide_button("set-passphrase", "Set passphrase")
+                wide_button("set-passphrase", t("Set passphrase"))
                     .on_click(cx.listener(|this, _, _, cx| this.set(cx))),
             )
     }

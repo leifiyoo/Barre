@@ -1,10 +1,11 @@
+use barre_i18n::{key, t, tf};
 use std::path::{Path, PathBuf};
 
 use barre_core::mime::DraftFile;
 
 /// Most servers refuse mail over 25 MB, and sending turns 3 bytes into 4.
 pub const MOST_BYTES: u64 = 18 * 1024 * 1024;
-pub const TOO_LARGE: &str = "Attachments can have 18 MB together. Most servers refuse more.";
+pub const TOO_LARGE: &str = key("Attachments can have 18 MB together. Most servers refuse more.");
 
 /// Reads files to attach. `used` is the size of those already there. Runs off
 /// the UI thread.
@@ -17,12 +18,15 @@ pub fn read_files(paths: &[PathBuf], mut used: u64) -> Result<Vec<DraftFile>, St
         );
         let about = std::fs::metadata(path).map_err(|_| unreadable(&name))?;
         if about.is_dir() {
-            return Err(format!("\"{name}\" is a folder. Attach the files in it."));
+            return Err(tf(
+                "\"{name}\" is a folder. Attach the files in it.",
+                &[("name", &name)],
+            ));
         }
         // Before reading, so that a huge file never gets into memory.
         used = used.saturating_add(about.len());
         if used > MOST_BYTES {
-            return Err(TOO_LARGE.into());
+            return Err(t(TOO_LARGE).into());
         }
         let bytes = std::fs::read(path).map_err(|_| unreadable(&name))?;
         files.push(DraftFile {
@@ -35,7 +39,7 @@ pub fn read_files(paths: &[PathBuf], mut used: u64) -> Result<Vec<DraftFile>, St
 }
 
 fn unreadable(name: &str) -> String {
-    format!("\"{name}\" could not be read.")
+    tf("\"{name}\" could not be read.", &[("name", name)])
 }
 
 /// The type by the ending. The receiver decides for itself anyway.

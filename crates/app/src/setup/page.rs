@@ -1,9 +1,10 @@
 //! How the screen looks around its steps.
 
+use barre_i18n::t;
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Context, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Role,
-    ScrollHandle, StatefulInteractiveElement, Styled, Window, div,
+    AnyElement, Context, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render,
+    Role, ScrollHandle, StatefulInteractiveElement, Styled, Window, div,
 };
 use gpui_component::tooltip::Tooltip;
 use gpui_component::{Icon, h_flex, v_flex};
@@ -12,7 +13,7 @@ use super::{Setup, Step};
 use crate::keys::ShowWelcome;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{Fade, glide, icon_button, title};
+use crate::ui::{Fade, glide, icon_button, language_picker, quiet_button, spoken_name, title};
 
 impl Render for Setup {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -52,10 +53,12 @@ impl Render for Setup {
                     .px_3()
                     .when(can_go_back, |row| {
                         row.child(
-                            icon_button("setup-back", IconName::Back, "Back")
+                            icon_button("setup-back", IconName::Back, t("Back"))
                                 .on_click(cx.listener(|this, _, _, cx| this.back(cx))),
                         )
-                    }),
+                    })
+                    .child(div().flex_1())
+                    .child(self.language()),
             )
             .child(
                 v_flex()
@@ -77,7 +80,8 @@ impl Render for Setup {
                                     .debug_selector(|| "setup-mark".into())
                                     .cursor_pointer()
                                     .tooltip(|window, cx| {
-                                        Tooltip::new("Play the opening animation").build(window, cx)
+                                        Tooltip::new(t("Play the opening animation"))
+                                            .build(window, cx)
                                     })
                                     .on_click(|_, window, cx| {
                                         window.dispatch_action(Box::new(ShowWelcome), cx);
@@ -115,5 +119,18 @@ impl Render for Setup {
             .relative()
             .child(page)
             .child(glide("setup-glide", &scroll).fade(Fade::into_color(look.canvas)))
+    }
+}
+
+impl Setup {
+    /// In the corner of every step, under its own name so that it is found in
+    /// any language.
+    fn language(&self) -> AnyElement {
+        let name = spoken_name();
+        let spoken = format!("{}: {name}", t("Language"));
+        let button = quiet_button("setup-language", name)
+            .dropdown_caret(true)
+            .accessibility_label(spoken);
+        language_picker(button, gpui::Anchor::TopRight, self.model.clone())
     }
 }

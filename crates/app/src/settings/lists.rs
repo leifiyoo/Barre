@@ -1,6 +1,7 @@
 //! The parts of settings pages that are not a plain row.
 
 use barre_core::protocol::{Command, PinnedCertificate};
+use barre_i18n::{key, t, tf, tn};
 use gpui::{
     AnyElement, App, Entity, InteractiveElement, IntoElement, ParentElement, Styled, Window, div,
     px,
@@ -14,7 +15,7 @@ use crate::lock::{ask_passphrase, ask_to_remove};
 use crate::model::Model;
 use crate::places;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{gliding, icon_button, plain_button, switch};
+use crate::ui::{gliding, icon_button, language_name, language_picker, plain_button, switch};
 
 /// A SHA-256 the way browsers show it, in two halves for two lines.
 pub fn fingerprint(sha256: &[u8; 32]) -> String {
@@ -35,7 +36,7 @@ pub fn default_account(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
     let chosen = ids.iter().position(|id| Some(*id) == chosen).unwrap_or(0);
     let model = model.clone();
     let value = picker(
-        "Write new mail with",
+        t("Write new mail with"),
         names.collect(),
         chosen,
         move |place, cx| {
@@ -44,7 +45,7 @@ pub fn default_account(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
             });
         },
     );
-    Some(row("Write new mail with", value, cx).into_any_element())
+    Some(row(t("Write new mail with"), value, cx).into_any_element())
 }
 
 pub fn notify_accounts(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
@@ -66,8 +67,8 @@ pub fn notify_accounts(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
 pub fn logos_loading(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
     let text = match model.read(cx).logos_loading {
         0 => return None,
-        1 => "Loading 1 logo…".to_owned(),
-        left => format!("Loading {left} logos…"),
+        1 => t("Loading 1 logo…").to_owned(),
+        left => tn(left, "Loading {n} logo…", "Loading {n} logos…"),
     };
     Some(quiet(text, cx).pt_2().px_4().into_any_element())
 }
@@ -80,20 +81,23 @@ pub fn certificates(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
     let all = pinned.into_iter().enumerate().map(|(place, pin)| {
         let PinnedCertificate { host, port, sha256 } = pin.clone();
         let model = model.clone();
-        let remove = icon_button(("remove-pin", place), IconName::Close, "Remove")
+        let remove = icon_button(("remove-pin", place), IconName::Close, t("Remove"))
             .small()
             .on_click(move |_, window, cx| ask_remove_pin(&model, &pin, window, cx));
         v_flex()
             .pb_3()
             .child(row(
-                format!("{host}, port {port}"),
+                tf(
+                    "{host}, port {port}",
+                    &[("host", &host.to_string()), ("port", &port.to_string())],
+                ),
                 div().debug_selector(|| "remove-pin".into()).child(remove),
                 cx,
             ))
             .child(quiet(fingerprint(&sha256), cx).text_size(cx.look().size(12.0)))
     });
     let list = v_flex()
-        .child(heading("Accepted certificates", cx))
+        .child(heading(t("Accepted certificates"), cx))
         .child(group(all, cx));
     Some(list.into_any_element())
 }
@@ -109,13 +113,13 @@ fn ask_remove_pin(
         let (model, pin) = (model.clone(), pin.clone());
         dialog
             .confirm()
-            .title("Remove this certificate?")
-            .description(format!(
-                "Barre then no longer connects to {}, unless its certificate is trusted by \
+            .title(t("Remove this certificate?"))
+            .description(tf(
+                "Barre then no longer connects to {host}, unless its certificate is trusted by \
                  this computer. To accept one again, remove the account and add it again.",
-                pin.host
+                &[("host", &pin.host)],
             ))
-            .ok_text("Remove")
+            .ok_text(t("Remove"))
             .on_ok(move |_, _, cx| {
                 change(&model, cx, |settings| {
                     settings.pinned_certificates.retain(|one| *one != pin);
@@ -128,26 +132,28 @@ fn ask_remove_pin(
 pub fn app_lock(model: &Entity<Model>, cx: &App) -> AnyElement {
     let on = model.read(cx).settings.app_lock;
     let model = model.clone();
-    let value = switch("Lock with a passphrase", on, move |on, window, cx| {
+    let value = switch(t("Lock with a passphrase"), on, move |on, window, cx| {
         if on {
             ask_passphrase(&model, window, cx);
         } else {
             ask_to_remove(&model, window, cx);
         }
     });
-    row("Lock with a passphrase", value, cx).into_any_element()
+    row(t("Lock with a passphrase"), value, cx).into_any_element()
 }
 
 /// At the end of "About", away from what is changed often.
 pub fn reset(model: &Entity<Model>, cx: &App) -> AnyElement {
     let model = model.clone();
-    let button = plain_button("delete-all", "Reset…").on_click(move |_, window, cx| {
-        let text = "Removes your accounts, settings and saved mail from this computer. Your mail \
-                    stays at your provider. Unsent mail and drafts saved only here are lost.";
+    let button = plain_button("delete-all", t("Reset…")).on_click(move |_, window, cx| {
+        let text = t(
+            "Removes your accounts, settings and saved mail from this computer. Your mail \
+                      stays at your provider. Unsent mail and drafts saved only here are lost.",
+        );
         ask_delete_all(&model, text, window, cx);
     });
-    let note = "Starts over on this computer. Mail at your provider stays.";
-    row_with_note("Reset Barre", note, button, cx).into_any_element()
+    let note = t("Starts over on this computer. Mail at your provider stays.");
+    row_with_note(t("Reset Barre"), note, button, cx).into_any_element()
 }
 
 pub fn ask_delete_all(
@@ -161,9 +167,9 @@ pub fn ask_delete_all(
         let model = model.clone();
         dialog
             .confirm()
-            .title("Reset Barre?")
+            .title(t("Reset Barre?"))
             .description(text)
-            .ok_text("Reset")
+            .ok_text(t("Reset"))
             .ok_variant(ButtonVariant::Danger)
             .on_ok(move |_, _, cx| {
                 model.read(cx).send(Command::DeleteAllData);
@@ -175,7 +181,7 @@ pub fn ask_delete_all(
 pub fn shortcuts(cx: &App) -> AnyElement {
     let look = cx.look();
     let all = SHORTCUTS.iter().map(|(name, keys)| {
-        let keys = keys.split(' ').map(|key| {
+        let keys = t(keys).split(' ').map(|key| {
             let key = crate::keys::named(key);
             div()
                 .min_w(look.size(22.0))
@@ -186,41 +192,52 @@ pub fn shortcuts(cx: &App) -> AnyElement {
                 .text_center()
                 .child(key)
         });
-        row(*name, h_flex().gap_1().children(keys), cx).min_h(look.size(40.0))
+        row(t(name), h_flex().gap_1().children(keys), cx).min_h(look.size(40.0))
     });
     group(all, cx)
 }
 
+pub fn language(model: &Entity<Model>, cx: &App) -> AnyElement {
+    let name = language_name(&model.read(cx).settings.language);
+    let button = plain_button("language-pick", name.clone())
+        .dropdown_caret(true)
+        .accessibility_label(format!("{}: {name}", t("Language")));
+    let value = language_picker(button, gpui::Anchor::TopRight, model.clone());
+    row(t("Language"), value, cx).into_any_element()
+}
+
 pub fn welcome(cx: &App) -> AnyElement {
-    let show = plain_button("show-welcome", "Play")
+    let show = plain_button("show-welcome", t("Play"))
         .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::ShowWelcome), cx));
-    row("Opening animation", show, cx).into_any_element()
+    row(t("Opening animation"), show, cx).into_any_element()
 }
 
 /// `None` if there is no log, as in the demo.
 pub fn log_folder(cx: &App) -> Option<AnyElement> {
     let folder = places::log().filter(|folder| folder.is_dir())?;
-    let open =
-        plain_button("log-folder", "Open").on_click(move |_, _, cx| cx.open_with_system(&folder));
-    Some(row("Log folder", open, cx).into_any_element())
+    let open = plain_button("log-folder", t("Open"))
+        .on_click(move |_, _, cx| cx.open_with_system(&folder));
+    Some(row(t("Log folder"), open, cx).into_any_element())
 }
 
 /// `None` if Barre was not installed.
 pub fn libraries(cx: &App) -> Option<AnyElement> {
     let file = places::licenses()?;
     let open =
-        plain_button("libraries", "Open").on_click(move |_, _, cx| cx.open_with_system(&file));
-    Some(row("Licenses of the libraries", open, cx).into_any_element())
+        plain_button("libraries", t("Open")).on_click(move |_, _, cx| cx.open_with_system(&file));
+    Some(row(t("Licenses of the libraries"), open, cx).into_any_element())
 }
 
 /// The list of websites asks for its name to be given.
-const DATA_NOTICE: &str = "Company logos: Simple Icons (CC0). The names and logos are \
+const DATA_NOTICE: &str = key(
+    "Company logos: Simple Icons (CC0). The names and logos are \
     trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, \
     https://majestic.com/reports/majestic-million, under CC BY 3.0 \
-    (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.";
+    (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.",
+);
 
 pub fn licenses(cx: &App) -> AnyElement {
-    let show = plain_button("licenses", "Show").on_click(|_, window, cx| {
+    let show = plain_button("licenses", t("Show")).on_click(|_, window, cx| {
         window.open_dialog(cx, |dialog, _, cx| {
             let look = cx.look();
             let parts = [
@@ -243,23 +260,26 @@ pub fn licenses(cx: &App) -> AnyElement {
                     include_str!("../../../glass/LICENSE-GLASS-HQ"),
                 ),
                 ("Glass: IPR", include_str!("../../../glass/LICENSE-IPR")),
-                ("Logos and websites", DATA_NOTICE),
+                (t("Logos and websites"), t(DATA_NOTICE)),
             ];
             let parts = parts.map(|(name, text)| {
                 v_flex()
                     .child(heading(name, cx))
                     .child(quiet(text, cx).text_size(look.text_small()))
             });
-            dialog.title("Licenses").w(look.size(560.0)).child(gliding(
-                "license-glide",
-                div()
-                    .id("license-text")
-                    .max_h(look.size(360.0))
-                    .children(parts),
-            ))
+            dialog
+                .title(t("Licenses"))
+                .w(look.size(560.0))
+                .child(gliding(
+                    "license-glide",
+                    div()
+                        .id("license-text")
+                        .max_h(look.size(360.0))
+                        .children(parts),
+                ))
         });
     });
-    row("Licenses", show, cx).into_any_element()
+    row(t("Licenses"), show, cx).into_any_element()
 }
 
 #[cfg(test)]

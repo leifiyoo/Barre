@@ -1,5 +1,6 @@
 //! Every action and its key. The list in the settings comes from here too.
 
+use barre_i18n::{key, t};
 use gpui::{App, KeyBinding, actions};
 
 actions!(
@@ -53,36 +54,36 @@ const LETTERS: &str = "Mail && !Input";
 
 /// The shortcuts as the settings show them.
 pub const SHORTCUTS: [(&str, &str); 30] = [
-    ("New mail", "C, Ctrl N"),
-    ("Reply", "R"),
-    ("Reply all", "A"),
-    ("Forward", "F"),
-    ("Print or save as PDF", "Ctrl P"),
-    ("Archive", "E"),
-    ("Delete", "Del"),
-    ("Spam", "!"),
-    ("Pin", "S"),
-    ("Mark as read or unread", "U"),
-    ("Show only unread", "Shift U"),
-    ("Next message", "J"),
-    ("Previous message", "K"),
-    ("Select more", "Shift J or K"),
-    ("Select all", "Ctrl A"),
-    ("Undo", "Z, Ctrl Z"),
-    ("Scroll the mail", "Space, Shift Space"),
-    ("Look for new mail", "F5"),
-    ("Search mail", "/"),
-    ("Search everything", "Ctrl K"),
-    ("Find in this mail", "Ctrl F"),
-    ("Zoom the mail", "Ctrl wheel, Ctrl 0"),
-    ("Send", "Ctrl Enter"),
-    ("Bold, while writing", "Ctrl B"),
-    ("Italic, while writing", "Ctrl I"),
-    ("Snippet, while writing", "; and its name"),
-    ("Folders", "Ctrl B"),
-    ("Settings", "Ctrl ,"),
-    ("Lock", "Ctrl L"),
-    ("Close", "Esc, Ctrl W, mouse back"),
+    (key("New mail"), key("C, Ctrl N")),
+    (key("Reply"), "R"),
+    (key("Reply all"), "A"),
+    (key("Forward"), "F"),
+    (key("Print or save as PDF"), key("Ctrl P")),
+    (key("Archive"), "E"),
+    (key("Delete"), key("Del")),
+    (key("Spam"), "!"),
+    (key("Pin"), "S"),
+    (key("Mark as read or unread"), "U"),
+    (key("Show only unread"), key("Shift U")),
+    (key("Next message"), "J"),
+    (key("Previous message"), "K"),
+    (key("Select more"), key("Shift J or K")),
+    (key("Select all"), key("Ctrl A")),
+    (key("Undo"), key("Z, Ctrl Z")),
+    (key("Scroll the mail"), key("Space, Shift Space")),
+    (key("Look for new mail"), "F5"),
+    (key("Search mail"), "/"),
+    (key("Search everything"), key("Ctrl K")),
+    (key("Find in this mail"), key("Ctrl F")),
+    (key("Zoom the mail"), key("Ctrl wheel, Ctrl 0")),
+    (key("Send"), key("Ctrl Enter")),
+    (key("Bold, while writing"), key("Ctrl B")),
+    (key("Italic, while writing"), key("Ctrl I")),
+    (key("Snippet, while writing"), key("; and its name")),
+    (key("Folders"), key("Ctrl B")),
+    (key("Settings"), key("Ctrl ,")),
+    (key("Lock"), key("Ctrl L")),
+    (key("Close"), key("Esc, Ctrl W, mouse back")),
 ];
 
 /// Puts the marked mail away until later.
@@ -141,25 +142,33 @@ pub fn named(keys: &str) -> String {
     }
 }
 
+/// The menu of a Mac, which has to offer the way out. Made again when the
+/// language changes.
+pub fn menus(cx: &mut App) {
+    if !cfg!(target_os = "macos") {
+        return;
+    }
+    cx.set_menus(vec![gpui::Menu {
+        name: "Barre".into(),
+        items: vec![
+            gpui::MenuItem::action(t("Check for Updates…"), CheckForUpdates),
+            gpui::MenuItem::action(t("Play Opening Animation"), ShowWelcome),
+            gpui::MenuItem::separator(),
+            gpui::MenuItem::action(t("Quit Barre"), Quit),
+        ],
+        disabled: false,
+    }]);
+}
+
 pub fn bind(cx: &mut App) {
     let letters = Some(LETTERS);
     if cfg!(target_os = "linux") {
         cx.bind_keys([KeyBinding::new("ctrl-q", Quit, None)]);
     }
-    // The menu of a Mac, which has to offer the way out.
     if cfg!(target_os = "macos") {
         cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);
-        cx.set_menus(vec![gpui::Menu {
-            name: "Barre".into(),
-            items: vec![
-                gpui::MenuItem::action("Check for Updates…", CheckForUpdates),
-                gpui::MenuItem::action("Play Opening Animation", ShowWelcome),
-                gpui::MenuItem::separator(),
-                gpui::MenuItem::action("Quit Barre", Quit),
-            ],
-            disabled: false,
-        }]);
     }
+    menus(cx);
     cx.bind_keys([
         // Bound again, so that menus name the key that people know, not Shift+Insert.
         KeyBinding::new(secondary!("v"), gpui_component::input::Paste, Some("Input")),

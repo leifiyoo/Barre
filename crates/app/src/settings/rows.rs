@@ -2,6 +2,7 @@ use barre_core::protocol::{
     ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, RemoteImages, SenderPictures,
     Settings, TextSize, ThemeChoice, UndoSend,
 };
+use barre_i18n::key;
 
 /// A setting with a title on the left and its value on the right.
 pub struct Row {
@@ -26,10 +27,10 @@ pub enum Control {
 }
 
 macro_rules! switch {
-    ($title:literal, $field:ident) => {
+    ($title:expr, $field:ident) => {
         switch!($title, $field, "")
     };
-    ($title:literal, $field:ident, $note:literal) => {
+    ($title:expr, $field:ident, $note:expr) => {
         Row {
             title: $title,
             note: $note,
@@ -42,10 +43,10 @@ macro_rules! switch {
 }
 
 macro_rules! pick {
-    ($title:literal, $field:ident, [$($label:literal => $value:expr),+ $(,)?]) => {
+    ($title:expr, $field:ident, [$($label:expr => $value:expr),+ $(,)?]) => {
         pick!($title, $field, "", [$($label => $value),+])
     };
-    ($title:literal, $field:ident, $note:literal, [$($label:literal => $value:expr),+ $(,)?]) => {
+    ($title:expr, $field:ident, $note:expr, [$($label:expr => $value:expr),+ $(,)?]) => {
         Row {
             title: $title,
             note: $note,
@@ -66,95 +67,95 @@ macro_rules! pick {
 }
 
 pub const APPEARANCE: &[Row] = &[
-    pick!("Theme", theme, [
-        "System" => ThemeChoice::System,
-        "Light" => ThemeChoice::Light,
-        "Dark" => ThemeChoice::Dark,
+    pick!(key("Theme"), theme, [
+        key("System") => ThemeChoice::System,
+        key("Light") => ThemeChoice::Light,
+        key("Dark") => ThemeChoice::Dark,
     ]),
-    pick!("Text size", text_size, [
-        "Small" => TextSize::Small,
-        "Normal" => TextSize::Normal,
-        "Large" => TextSize::Large,
-        "Largest" => TextSize::Largest,
+    pick!(key("Text size"), text_size, [
+        key("Small") => TextSize::Small,
+        key("Normal") => TextSize::Normal,
+        key("Large") => TextSize::Large,
+        key("Largest") => TextSize::Largest,
     ]),
-    pick!("Density", density, [
-        "Comfortable" => Density::Comfortable,
-        "Compact" => Density::Compact,
+    pick!(key("Density"), density, [
+        key("Comfortable") => Density::Comfortable,
+        key("Compact") => Density::Compact,
     ]),
-    pick!("Motion", reduce_motion, [
-        "System" => MotionChoice::System,
-        "Reduced" => MotionChoice::Reduced,
-        "Full" => MotionChoice::Full,
+    pick!(key("Motion"), reduce_motion, [
+        key("System") => MotionChoice::System,
+        key("Reduced") => MotionChoice::Reduced,
+        key("Full") => MotionChoice::Full,
     ]),
-    switch!("Glass", glass),
+    switch!(key("Glass"), glass),
 ];
 
 pub const MAIL: &[Row] = &[
-    pick!("Mark as read", mark_read, [
-        "At once" => MarkRead::AtOnce,
-        "After 2 seconds" => MarkRead::AfterTwoSeconds,
-        "After 5 seconds" => MarkRead::AfterFiveSeconds,
-        "By hand" => MarkRead::Never,
+    pick!(key("Mark as read"), mark_read, [
+        key("At once") => MarkRead::AtOnce,
+        key("After 2 seconds") => MarkRead::AfterTwoSeconds,
+        key("After 5 seconds") => MarkRead::AfterFiveSeconds,
+        key("By hand") => MarkRead::Never,
     ]),
-    switch!("Group conversations", conversations),
-    pick!("Undo send", undo_send, [
-        "Off" => UndoSend::Off,
-        "5 seconds" => UndoSend::FiveSeconds,
-        "10 seconds" => UndoSend::TenSeconds,
-        "30 seconds" => UndoSend::ThirtySeconds,
+    switch!(key("Group conversations"), conversations),
+    pick!(key("Undo send"), undo_send, [
+        key("Off") => UndoSend::Off,
+        key("5 seconds") => UndoSend::FiveSeconds,
+        key("10 seconds") => UndoSend::TenSeconds,
+        key("30 seconds") => UndoSend::ThirtySeconds,
     ]),
 ];
 
 pub const NOTIFICATIONS: &[Row] = &[
-    switch!("Show sender, subject and text", notification_details),
-    switch!("Sound", sound),
+    switch!(key("Show sender, subject and text"), notification_details),
+    switch!(key("Sound"), sound),
     #[cfg(not(target_os = "macos"))]
     switch!(
-        "Keep running when closed",
+        key("Keep running when closed"),
         keep_running,
-        "Stays next to the clock."
+        key("Stays next to the clock.")
     ),
     #[cfg(target_os = "macos")]
     switch!(
-        "Keep running when closed",
+        key("Keep running when closed"),
         keep_running,
-        "Stays in the Dock."
+        key("Stays in the Dock.")
     ),
     #[cfg(windows)]
-    switch!("Start with Windows", start_with_windows),
+    switch!(key("Start with Windows"), start_with_windows),
     #[cfg(not(windows))]
-    switch!("Start at sign-in", start_with_windows),
+    switch!(key("Start at sign-in"), start_with_windows),
 ];
 
 pub const PRIVACY: &[Row] = &[
-    pick!("Remote images", remote_images, "The sender then knows you read it.", [
-        "Ask" => RemoteImages::Ask,
-        "Always load" => RemoteImages::Always,
-        "Never load" => RemoteImages::Never,
+    pick!(key("Remote images"), remote_images, key("The sender then knows you read it."), [
+        key("Ask") => RemoteImages::Ask,
+        key("Always load") => RemoteImages::Always,
+        key("Never load") => RemoteImages::Never,
     ]),
-    pick!("Company logos", sender_pictures, "Only for mail your provider has checked.", [
-        "Well-known" => SenderPictures::WellKnown,
-        "All" => SenderPictures::All,
-        "Never" => SenderPictures::Never,
+    pick!(key("Company logos"), sender_pictures, key("Only for mail your provider has checked."), [
+        key("Well-known") => SenderPictures::WellKnown,
+        key("All") => SenderPictures::All,
+        key("Never") => SenderPictures::Never,
     ]),
-    switch!("Remove tracking from links", strip_tracking),
-    pick!("Ask before opening links", confirm_links, "Risky: the text names another address.", [
-        "Always" => ConfirmLinks::Always,
-        "Risky only" => ConfirmLinks::Suspicious,
-        "Never" => ConfirmLinks::Never,
+    switch!(key("Remove tracking from links"), strip_tracking),
+    pick!(key("Ask before opening links"), confirm_links, key("Risky: the text names another address."), [
+        key("Always") => ConfirmLinks::Always,
+        key("Risky only") => ConfirmLinks::Suspicious,
+        key("Never") => ConfirmLinks::Never,
     ]),
 ];
 
 /// The app lock itself needs a passphrase, so it is not in the table.
 pub const SECURITY: &[Row] = &[
-    pick!("Lock after", lock_after, [
-        "1 minute" => LockAfter::OneMinute,
-        "5 minutes" => LockAfter::FiveMinutes,
-        "15 minutes" => LockAfter::FifteenMinutes,
-        "1 hour" => LockAfter::OneHour,
+    pick!(key("Lock after"), lock_after, [
+        key("1 minute") => LockAfter::OneMinute,
+        key("5 minutes") => LockAfter::FiveMinutes,
+        key("15 minutes") => LockAfter::FifteenMinutes,
+        key("1 hour") => LockAfter::OneHour,
     ]),
     #[cfg(windows)]
-    switch!("Hide from screen capture", hide_from_capture),
+    switch!(key("Hide from screen capture"), hide_from_capture),
 ];
 
 #[cfg(test)]

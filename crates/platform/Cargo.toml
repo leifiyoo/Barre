@@ -18,6 +18,7 @@ undocumented_unsafe_blocks = "deny"
 multiple_unsafe_ops_per_block = "deny"
 
 [dependencies]
+barre-i18n.workspace = true
 raw-window-handle = "0.6.2"
 thiserror = "2.0.23"
 

@@ -1,4 +1,5 @@
 use barre_core::mime::{Address, is_bidi_control};
+use barre_i18n::tf;
 
 /// Reads what the user typed into "To": addresses with or without a name, with
 /// commas, semicolons or line breaks between them. An entry that is no address
@@ -77,7 +78,7 @@ fn split(text: &str) -> Vec<String> {
 
 /// What to say about an entry that is no address.
 pub fn not_an_address(entry: &str) -> String {
-    format!("\"{entry}\" is not a mail address.")
+    tf("\"{entry}\" is not a mail address.", &[("entry", entry)])
 }
 
 fn parse(entry: &str) -> Result<Address, String> {

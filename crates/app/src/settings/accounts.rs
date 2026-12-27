@@ -1,5 +1,6 @@
 use barre_core::protocol::{Account, AccountId, Command, KeepOffline};
 use barre_core::providers::Provider;
+use barre_i18n::{key, t, tf, tn};
 use gpui::{
     AppContext, Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
     Subscription, Task, Window, div, px,
@@ -19,9 +20,9 @@ use crate::ui::plain_button;
 const HIDE_MY_EMAIL: &str = "https://www.icloud.com/icloudplus";
 
 const KEEP: [(&str, KeepOffline); 3] = [
-    ("Last month", KeepOffline::Month),
-    ("Last year", KeepOffline::Year),
-    ("Everything", KeepOffline::Everything),
+    (key("Last month"), KeepOffline::Month),
+    (key("Last year"), KeepOffline::Year),
+    (key("Everything"), KeepOffline::Everything),
 ];
 
 /// The settings of one account. Every change is applied while typing.
@@ -132,9 +133,9 @@ impl AccountForm {
             let model = model.clone();
             dialog
                 .confirm()
-                .title(format!("Remove {address}?"))
+                .title(tf("Remove {address}?", &[("address", &address)]))
                 .description(lost.clone())
-                .ok_text("Remove")
+                .ok_text(t("Remove"))
                 .ok_variant(ButtonVariant::Danger)
                 .on_ok(move |_, _, cx| {
                     model.read(cx).send(Command::RemoveAccount(id));
@@ -161,8 +162,8 @@ impl Render for AccountForm {
         let this = cx.entity().downgrade();
         let kept = KEEP.iter().position(|(_, keep)| *keep == self.keep_offline);
         let keep = picker(
-            "Mail on this computer",
-            KEEP.iter().map(|(name, _)| (*name).into()).collect(),
+            t("Mail on this computer"),
+            KEEP.iter().map(|(name, _)| t(name).into()).collect(),
             kept.unwrap_or(0),
             move |place, cx| {
                 // Fails only when the page is gone.
@@ -179,34 +180,34 @@ impl Render for AccountForm {
             error.into_any_element()
         });
         let icloud = at_apple.then(|| {
-            let open = plain_button("hide-my-email", "Open iCloud")
+            let open = plain_button("hide-my-email", t("Open iCloud"))
                 .on_click(|_, _, cx| cx.open_url(HIDE_MY_EMAIL));
-            row("Hide My Email", open, cx).into_any_element()
+            row(t("Hide My Email"), open, cx).into_any_element()
         });
         let named = |name: &'static str, state| row(name, field(state, name), cx);
         let mut rows = vec![
-            named("Name", &self.name).into_any_element(),
-            named("Your name in mail", &self.sender_name).into_any_element(),
-            named("Other addresses", &self.aliases).into_any_element(),
+            named(t("Name"), &self.name).into_any_element(),
+            named(t("Your name in mail"), &self.sender_name).into_any_element(),
+            named(t("Other addresses"), &self.aliases).into_any_element(),
         ];
         rows.extend(error);
-        rows.push(row("Mail on this computer", keep, cx).into_any_element());
+        rows.push(row(t("Mail on this computer"), keep, cx).into_any_element());
         rows.extend(icloud);
         let signature = Textarea::new(&self.signature)
             .context_menu(area_menu(&self.signature))
-            .aria_label("Signature")
+            .aria_label(t("Signature"))
             .border_color(look.edge())
             .bg(look.fill());
         v_flex()
             .w_full()
             .child(group(rows, cx))
-            .child(heading("Signature", cx))
+            .child(heading(t("Signature"), cx))
             .child(signature)
-            .child(quiet("**bold**, *italic*, [text](https://…) or HTML code", cx).pt_2())
+            .child(quiet(t("**bold**, *italic*, [text](https://…) or HTML code"), cx).pt_2())
             .child(div().pt_3().child(group(self.logo_rows(cx), cx)))
             .child(
                 h_flex().pt_8().child(
-                    plain_button("remove-account", "Remove account")
+                    plain_button("remove-account", t("Remove account"))
                         .text_color(look.negative)
                         .rounded(px(999.0))
                         .on_click(cx.listener(move |this, _, window, cx| {
@@ -215,7 +216,7 @@ impl Render for AccountForm {
                 ),
             )
             .child(div().h_4())
-            .children((!self.is_signed_in(cx)).then(|| quiet("Signed out", cx)))
+            .children((!self.is_signed_in(cx)).then(|| quiet(t("Signed out"), cx)))
     }
 }
 
@@ -229,19 +230,16 @@ impl AccountForm {
 
 /// What goes with an account. Some mails can be on this computer only.
 fn what_is_lost(only_here: u32) -> SharedString {
-    const REMOVED: &str = "Removes its mail and sign-in from this computer.";
-    match only_here {
-        0 => format!("{REMOVED} Your mail stays at your provider."),
-        1 => format!(
-            "{REMOVED} Mail at your provider stays. One draft or unsent mail is only here and \
-             will be lost."
+    let removed = t("Removes its mail and sign-in from this computer.");
+    let rest = match only_here {
+        0 => t("Your mail stays at your provider.").to_owned(),
+        some => tn(
+            some as usize,
+            "Mail at your provider stays. {n} draft or unsent mail is only here and will be lost.",
+            "Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.",
         ),
-        some => format!(
-            "{REMOVED} Mail at your provider stays. {some} drafts or unsent mails are only here \
-             and will be lost."
-        ),
-    }
-    .into()
+    };
+    format!("{removed} {rest}").into()
 }
 
 #[cfg(test)]

@@ -1,5 +1,6 @@
 //! Choosing when a mail goes out.
 
+use barre_i18n::{key, t};
 use gpui::{
     AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription, WeakEntity,
     Window, div,
@@ -14,7 +15,7 @@ use super::Composer;
 use crate::theme::ActiveLook;
 use crate::ui::{field, quiet_button, submenu_item};
 
-const PAST: &str = "Choose a time that is still to come.";
+const PAST: &str = key("Choose a time that is still to come.");
 const MORNING: i8 = 8;
 const EVENING: i8 = 18;
 
@@ -34,20 +35,23 @@ fn presets(now: &ZonedDateTime) -> Vec<(&'static str, i64)> {
         time.ok().map(|time| time.timestamp().as_second())
     };
     let today = now.date();
-    let mut all = vec![("Send in 1 hour", Some(now.timestamp().as_second() + 3600))];
+    let mut all = vec![(
+        t("Send in 1 hour"),
+        Some(now.timestamp().as_second() + 3600),
+    )];
     // Not if the hour above is about as late.
     if now.hour() < EVENING - 1 {
-        all.push(("Send today at 18:00", at(today, EVENING)));
+        all.push((t("Send today at 18:00"), at(today, EVENING)));
     }
     let tomorrow = today.tomorrow().ok();
     all.push((
-        "Send tomorrow at 8:00",
+        t("Send tomorrow at 8:00"),
         tomorrow.and_then(|day| at(day, MORNING)),
     ));
     let monday = today.nth_weekday(1, Weekday::Monday).ok();
     if monday != tomorrow {
         all.push((
-            "Send Monday at 8:00",
+            t("Send Monday at 8:00"),
             monday.and_then(|day| at(day, MORNING)),
         ));
     }
@@ -62,16 +66,17 @@ fn chosen(day: &str, time: &str, now: &ZonedDateTime) -> Result<i64, &'static st
     let day = day
         .parse::<Date>()
         .or_else(|_| Date::strptime("%d.%m.%Y", day))
-        .map_err(|_| "Write the day as 2026-12-31 or 31.12.2026.")?;
-    let time = Time::strptime("%H:%M", time.trim()).map_err(|_| "Write the time as 14:30.")?;
+        .map_err(|_| t(t("Write the day as 2026-12-31 or 31.12.2026.")))?;
+    let time =
+        Time::strptime("%H:%M", time.trim()).map_err(|_| t(t("Write the time as 14:30.")))?;
     let at = day
         .to_datetime(time)
         .to_zoned_datetime(now.time_zone().clone())
-        .map_err(|_| PAST)?;
+        .map_err(|_| t(PAST))?;
     let at = at.timestamp().as_second();
     match at > now.timestamp().as_second() {
         true => Ok(at),
-        false => Err(PAST),
+        false => Err(t(PAST)),
     }
 }
 
@@ -86,12 +91,12 @@ pub(super) fn menu(menu: PopupMenu, this: WeakEntity<Composer>) -> PopupMenu {
         }))
     });
     menu.item(
-        submenu_item("Choose a time…").on_click(move |_, window, cx| {
+        submenu_item(t("Choose a time…")).on_click(move |_, window, cx| {
             let _ = this.update(cx, |this, cx| this.choose_time(window, cx));
         }),
     )
     .separator()
-    .item(PopupMenuItem::label("Barre must be running then"))
+    .item(PopupMenuItem::label(t("Barre must be running then")))
 }
 
 impl Composer {
@@ -145,20 +150,22 @@ impl Composer {
                         .w_full()
                         .flex_wrap()
                         .gap_2()
-                        .child(input(&plan.day, "Day", 140.0))
-                        .child(input(&plan.time, "Time", 88.0))
-                        .child(quiet_button("send-now", "Not later").on_click(cx.listener(
-                            |this, _, _, cx| {
-                                this.plan = None;
-                                this.error = None;
-                                cx.notify();
-                            },
-                        ))),
+                        .child(input(&plan.day, t("Day"), 140.0))
+                        .child(input(&plan.time, t("Time"), 88.0))
+                        .child(
+                            quiet_button("send-now", t("Not later")).on_click(cx.listener(
+                                |this, _, _, cx| {
+                                    this.plan = None;
+                                    this.error = None;
+                                    cx.notify();
+                                },
+                            )),
+                        ),
                 )
                 .child(
                     div()
                         .text_color(look.ink_secondary)
-                        .child("Barre must be running then."),
+                        .child(t("Barre must be running then.")),
                 ),
         )
     }

@@ -1,3 +1,4 @@
+use barre_i18n::t;
 use std::ops::Range;
 use std::rc::Rc;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -247,7 +248,7 @@ impl Render for ListPane {
                 div()
                     .id("messages")
                     .role(Role::List)
-                    .aria_label("Messages")
+                    .aria_label(t("Messages"))
                     .relative()
                     .flex_1()
                     .min_h_0()

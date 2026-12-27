@@ -1,3 +1,4 @@
+use barre_i18n::t;
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
@@ -42,9 +43,9 @@ impl Desk {
         // Many desktops read the text as markup.
         let body: Vec<String> = lines.map(|line| escape(line)).collect();
         // "default" is the click on the notification itself.
-        let mut actions = vec!["default", "Open"];
+        let mut actions = vec!["default", t("Open")];
         for (label, argument) in notice.buttons {
-            actions.extend([*argument, *label]);
+            actions.extend([*argument, t(label)]);
         }
         let mut hints = HashMap::new();
         hints.insert("desktop-entry", Value::from("barre"));

@@ -1,6 +1,7 @@
 //! macOS has one package, a disk image with the app. Barre copies the app out of
 //! it and swaps it with itself.
 
+use barre_i18n::{t, tf};
 use std::env;
 use std::ffi::OsStr;
 use std::fs;
@@ -48,10 +49,14 @@ impl Package {
     pub fn install(&self, image: &Path, relaunch: bool) -> Result<(), String> {
         // macOS runs a freshly downloaded app from a copy that cannot change.
         if self.app.to_string_lossy().contains("/AppTranslocation/") {
-            return Err("Move Barre to Applications, open it again, then update.".into());
+            return Err(t("Move Barre to Applications, open it again, then update.").into());
         }
-        swap(image, &self.app)
-            .map_err(|error| format!("Barre could not replace its app: {error}"))?;
+        swap(image, &self.app).map_err(|error| {
+            tf(
+                "Barre could not replace its app: {error}",
+                &[("error", &error.to_string())],
+            )
+        })?;
         if !relaunch {
             return Ok(());
         }
@@ -59,7 +64,7 @@ impl Package {
             "/usr/bin/open".as_ref(),
             &["-n".as_ref(), self.app.as_ref()],
         )
-        .map_err(|_| "Barre is updated. Close it and open it again.".into())
+        .map_err(|_| t("Barre is updated. Close it and open it again.").into())
     }
 }
 
@@ -104,7 +109,7 @@ fn run(command: &mut Command) -> io::Result<()> {
     let status = command.stdout(Stdio::null()).status()?;
     match status.success() {
         true => Ok(()),
-        false => Err(io::Error::other("The disk image could not be read.")),
+        false => Err(io::Error::other(t("The disk image could not be read."))),
     }
 }
 

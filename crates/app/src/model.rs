@@ -1,5 +1,6 @@
 //! What the engine reported last, as plain data for the views.
 
+use barre_i18n::{t, translate};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -291,7 +292,7 @@ impl Model {
             Event::NewMail(_) => {}
             Event::LogosLoading(left) => self.logos_loading = left,
             Event::Refreshed => self.refreshing = false,
-            Event::Undoable { what, .. } => self.undoable = Some(what),
+            Event::Undoable { what, .. } => self.undoable = Some(translate(&what).into_owned()),
             Event::Lists(lists) => self.lists = Some(lists),
             Event::Left(id) => {
                 self.leaving.remove(&id);
@@ -339,8 +340,8 @@ impl Model {
             | Notice::NotSaved { .. } => {}
             Notice::UnlockFailed { wait, checked } => {
                 let reason = match checked {
-                    true => "Wrong passphrase.",
-                    false => "Too many wrong tries. This passphrase was not checked.",
+                    true => t("Wrong passphrase."),
+                    false => t("Too many wrong tries. This passphrase was not checked."),
                 };
                 self.unlock_failed = Some(UnlockFailed {
                     reason: reason.into(),
@@ -348,21 +349,22 @@ impl Model {
                 });
             }
             Notice::CannotUnlock(reason) => {
+                let reason = translate(&reason).into_owned();
                 self.unlock_failed = Some(UnlockFailed { reason, wait: 0 });
             }
             Notice::NotOpened { id, reason } => {
                 if self.open == Some(id) && self.opened.is_none() {
-                    self.not_opened = Some(reason);
+                    self.not_opened = Some(translate(&reason).into_owned());
                 }
             }
             Notice::Error(sentence) => {
                 // Perhaps a folder was refused. It must not wait for ever.
                 self.making.clear();
-                self.error = Some(sentence);
+                self.error = Some(translate(&sentence).into_owned());
                 self.news = None;
             }
             Notice::Done(sentence) => {
-                self.news = Some(sentence);
+                self.news = Some(translate(&sentence).into_owned());
                 self.error = None;
             }
         }
@@ -444,15 +446,15 @@ impl Model {
     /// The name above the list.
     pub fn title(&self) -> String {
         match &self.view {
-            View::AllInboxes => "All inboxes".into(),
-            View::Flagged => "Pinned".into(),
-            View::AllDrafts => "Drafts".into(),
-            View::AllSent => "Sent".into(),
-            View::AllArchived => "Archive".into(),
-            View::AllTrash => "Trash".into(),
-            View::Outbox => "Outbox".into(),
-            View::Attachments => "Attachments".into(),
-            View::Snoozed => "Reminders".into(),
+            View::AllInboxes => t("All inboxes").into(),
+            View::Flagged => t("Pinned").into(),
+            View::AllDrafts => t("Drafts").into(),
+            View::AllSent => t("Sent").into(),
+            View::AllArchived => t("Archive").into(),
+            View::AllTrash => t("Trash").into(),
+            View::Outbox => t("Outbox").into(),
+            View::Attachments => t("Attachments").into(),
+            View::Snoozed => t("Reminders").into(),
             View::Search(words) => one_line(words),
             View::Folder(id) => self
                 .folder(*id)

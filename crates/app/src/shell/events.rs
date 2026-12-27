@@ -1,3 +1,4 @@
+use barre_i18n::{t, translate};
 use std::sync::Arc;
 
 use barre_core::mime::{Bitmap, Page as Drawn, PageLink, Place};
@@ -122,13 +123,13 @@ impl Shell {
             Event::NewMail(new) => self.tell_of(new.clone(), window, cx),
             Event::Notice(Notice::Sent(Some(ticket))) => self.sent(*ticket, cx),
             Event::Notice(Notice::NotSent { ticket, reason }) => {
-                self.not_sent(*ticket, reason, cx);
+                self.not_sent(*ticket, &translate(reason), cx);
             }
             Event::Notice(Notice::TakenBack(ticket)) => self.taken_back(*ticket, window, cx),
             Event::Notice(Notice::Unscheduled(id)) => self.unscheduled(*id, window, cx),
             Event::Notice(Notice::Saved(ticket)) => self.draft_answered(*ticket, None, cx),
             Event::Notice(Notice::NotSaved { ticket, reason }) => {
-                self.draft_answered(*ticket, Some(reason), cx);
+                self.draft_answered(*ticket, Some(&translate(reason)), cx);
             }
             Event::Answer(Asked::Text(ticket), answer) => self.helped(*ticket, answer, cx),
             Event::DraftFound(to, found) => {
@@ -172,7 +173,7 @@ impl Shell {
                 } => {
                     let sheet = match (sheet, ready) {
                         (Ok(sheet), Some(Ready::Picture(picture))) => Ok((picture, sheet.pages)),
-                        (Ok(_), _) => Err("This document cannot be shown here.".into()),
+                        (Ok(_), _) => Err(t("This document cannot be shown here.").into()),
                         (Err(reason), _) => Err(reason),
                     };
                     model.add_sheet(id, part, number, sheet);
@@ -199,7 +200,7 @@ impl Shell {
             self.notices.ask();
         }
         if settings_changed {
-            self.follow_settings(cx);
+            self.follow_settings(window, cx);
             self.restyle(window, cx);
         }
         if locks {

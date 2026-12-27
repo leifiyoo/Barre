@@ -1,4 +1,5 @@
 use barre_core::protocol::{MessageId, Row};
+use barre_i18n::{t, tn};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
@@ -36,7 +37,7 @@ pub(super) fn topic(subject: &str) -> &str {
 /// What a line says first. A draft must not pass for a mail that went out.
 fn who(row: &Row) -> String {
     match row.draft {
-        true => "Draft".to_owned(),
+        true => t("Draft").to_owned(),
         false => one_line(&row.from),
     }
 }
@@ -81,7 +82,7 @@ impl ReaderPane {
         };
         let look = *cx.look();
         let more = (hidden > 0).then(|| {
-            let label = format!("{hidden} older messages");
+            let label = tn(hidden, "{n} older message", "{n} older messages");
             by_keyboard(
                 div()
                     .id("all-older")
@@ -127,8 +128,8 @@ impl ReaderPane {
                 .id(name)
                 .role(Role::List)
                 .aria_label(match name {
-                    "older" => "Older messages of the conversation",
-                    _ => "Newer messages of the conversation",
+                    "older" => t("Older messages of the conversation"),
+                    _ => t("Newer messages of the conversation"),
                 })
                 .w_full()
                 // The text of a line stands below the text around it.
@@ -145,7 +146,7 @@ impl ReaderPane {
         let date = short_date(row.date, now(), &TimeZone::system());
         let from = who(row);
         let draft = row.draft;
-        let state = if row.unread { "Unread, " } else { "" };
+        let state = if row.unread { t("Unread, ") } else { "" };
         let line = h_flex()
             .id(("folded", id.0 as u64))
             .role(Role::Button)

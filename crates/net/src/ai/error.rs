@@ -1,5 +1,6 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use barre_i18n::{t, tf, translate};
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use serde::Deserialize;
@@ -208,13 +209,17 @@ fn when(until: Option<u64>) -> String {
         .filter(|until| until.saturating_add(60) >= now())
         .and_then(local);
     let (Some(then), Some(today)) = (until, local(now())) else {
-        return "later".to_owned();
+        return t("later").to_owned();
     };
-    let format = match then.date() == today.date() {
-        true => "at %-H:%M",
-        false => "on %-d %b at %-H:%M",
-    };
-    then.strftime(format).to_string()
+    // Translated here: the sentence around it is translated where it is shown.
+    let time = then.strftime("%-H:%M").to_string();
+    if then.date() == today.date() {
+        return tf("at {time}", &[("time", &time)]);
+    }
+    let month = then.strftime("%b").to_string();
+    let pattern = t("%-d %b").replace("%b", &translate(&month));
+    let date = jiff::fmt::strtime::format(pattern.as_bytes(), &then).unwrap_or_default();
+    tf("on {date} at {time}", &[("date", &date), ("time", &time)])
 }
 
 fn now() -> u64 {

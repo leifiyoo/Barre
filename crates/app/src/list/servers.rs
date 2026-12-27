@@ -1,4 +1,5 @@
 use barre_core::protocol::View;
+use barre_i18n::t;
 use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div};
 use gpui_component::v_flex;
 
@@ -33,18 +34,18 @@ impl ListPane {
             }))
         };
         Some(match searched {
-            None => button("Search the server").into_any_element(),
-            Some(Servers::Asked) => button("Searching the server")
+            None => button(t("Search the server")).into_any_element(),
+            Some(Servers::Asked) => button(t("Searching the server"))
                 .loading(true)
                 .into_any_element(),
             Some(Servers::Answered(None)) => {
-                quiet("The server was searched too.".into()).into_any_element()
+                quiet(t("The server was searched too.").into()).into_any_element()
             }
             Some(Servers::Answered(Some(problem))) => v_flex()
                 .items_center()
                 .gap_2()
                 .child(quiet(problem))
-                .child(button("Try again"))
+                .child(button(t("Try again")))
                 .into_any_element(),
         })
     }

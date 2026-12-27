@@ -1,5 +1,6 @@
 //! Keeps what is being written in the drafts.
 
+use barre_i18n::t;
 use std::time::Duration;
 
 use barre_core::protocol::{Command, Ticket};
@@ -48,9 +49,9 @@ impl Composer {
                     let this = this.clone();
                     dialog
                         .confirm()
-                        .title("Discard this draft?")
-                        .description("It is deleted, also at your mail provider.")
-                        .ok_text("Discard")
+                        .title(t("Discard this draft?"))
+                        .description(t("It is deleted, also at your mail provider."))
+                        .ok_text(t("Discard"))
                         .ok_variant(ButtonVariant::Danger)
                         .on_ok(move |_, _, cx| {
                             // Fails only when the composer is gone.

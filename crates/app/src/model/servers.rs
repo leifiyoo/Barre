@@ -1,6 +1,7 @@
 //! Looking for more mail on the servers.
 
 use barre_core::protocol::{Command, View};
+use barre_i18n::translate;
 
 use super::Model;
 
@@ -35,7 +36,7 @@ impl Model {
         if let Some((asked, servers)) = &mut self.servers
             && asked == words
         {
-            *servers = Servers::Answered(problem);
+            *servers = Servers::Answered(problem.map(|problem| translate(&problem).into_owned()));
         }
     }
 }

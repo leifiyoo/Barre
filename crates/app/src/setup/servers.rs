@@ -1,4 +1,5 @@
 use barre_core::protocol::Servers;
+use barre_i18n::{key, t, tf};
 use gpui::{AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, Window, div};
 use gpui_component::input::InputState;
 use gpui_component::{h_flex, v_flex};
@@ -21,7 +22,7 @@ pub struct ServerForm {
     user: Entity<InputState>,
 }
 
-const NAMES: [&str; 2] = ["Incoming", "Outgoing"];
+const NAMES: [&str; 2] = [key("Incoming"), key("Outgoing")];
 
 impl ServerForm {
     /// Starts with the names most providers use.
@@ -57,11 +58,11 @@ impl Render for ServerForm {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = *cx.look();
         let mut rows = Vec::new();
-        for (place, name) in NAMES.into_iter().enumerate() {
+        for (place, name) in NAMES.into_iter().map(t).enumerate() {
             let this = cx.entity().downgrade();
             let server = &self.servers[place];
             let security = picker(
-                format!("{name} security"),
+                tf("{name} security", &[("name", name)]),
                 vec!["TLS".into(), "STARTTLS".into()],
                 usize::from(server.start_tls),
                 move |chosen, cx| {
@@ -79,21 +80,21 @@ impl Render for ServerForm {
                         .gap_2()
                         .child(div().flex_1().min_w_0().child(field(
                             &server.host,
-                            format!("{name} server"),
+                            tf("{name} server", &[("name", name)]),
                             cx,
                         )))
                         .child(div().w(look.size(80.0)).child(field(
                             &server.port,
-                            format!("{name} port"),
+                            tf("{name} port", &[("name", name)]),
                             cx,
                         )))
                         .child(div().w(look.size(112.0)).child(security)),
                 ),
             );
         }
-        rows.push(v_flex().w_full().gap_1().child("User name").child(field(
+        rows.push(v_flex().w_full().gap_1().child(t("User name")).child(field(
             &self.user,
-            "User name",
+            t("User name"),
             cx,
         )));
         v_flex().w_full().gap_3().children(rows)

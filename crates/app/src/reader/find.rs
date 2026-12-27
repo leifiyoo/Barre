@@ -1,6 +1,7 @@
 //! Ctrl F looks for a word in the open mail. A small field appears above it and
 //! leaves with Esc.
 
+use barre_i18n::t;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -114,7 +115,7 @@ impl ReaderPane {
             window.focus(&input.focus_handle(cx), cx);
             return;
         }
-        let input = cx.new(|cx| InputState::new(window, cx).placeholder("Find"));
+        let input = cx.new(|cx| InputState::new(window, cx).placeholder(t("Find")));
         let events = cx.subscribe_in(&input, window, |this, _, event, _, cx| match event {
             InputEvent::PressEnter { shift, .. } => this.find_next(!shift, cx),
             InputEvent::Change => {
@@ -173,10 +174,10 @@ impl ReaderPane {
         let total = find.total.get();
         let count = match () {
             () if find.needle(cx).is_empty() => String::new(),
-            () if total == 0 => "Not found".into(),
+            () if total == 0 => t("Not found").into(),
             () => format!("{}/{total}", find.current.min(total - 1) + 1),
         };
-        let close = icon_button("close-find", IconName::Close, "Close")
+        let close = icon_button("close-find", IconName::Close, t("Close"))
             .small()
             .text_color(look.ink_secondary)
             .rounded(concentric(ROUND, EDGE))
@@ -187,7 +188,7 @@ impl ReaderPane {
             .id("find")
             .debug_selector(|| "find".into())
             .role(Role::Group)
-            .aria_label("Find in this mail")
+            .aria_label(t("Find in this mail"))
             .occlude()
             .p(px(EDGE))
             .gap_2()

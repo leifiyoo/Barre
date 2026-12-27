@@ -1,5 +1,6 @@
 //! The dialogs that turn the app lock on and off.
 
+use barre_i18n::t;
 use gpui::{App, AppContext, Entity, EventEmitter, ParentElement, Render, Window};
 use gpui_component::WindowExt;
 
@@ -11,13 +12,13 @@ use crate::theme::ActiveLook;
 /// Opens the form for a new passphrase.
 pub fn ask_passphrase(model: &Entity<Model>, window: &mut Window, cx: &mut App) {
     let form = cx.new(|cx| PassphraseForm::new(model.clone(), window, cx));
-    open::<_, PassphraseSet>("Set a passphrase", form, window, cx);
+    open::<_, PassphraseSet>(t("Set a passphrase"), form, window, cx);
 }
 
 /// Opens the form that asks for the passphrase and then turns the lock off.
 pub fn ask_to_remove(model: &Entity<Model>, window: &mut Window, cx: &mut App) {
     let form = cx.new(|cx| RemoveForm::new(model.clone(), window, cx));
-    open::<_, PassphraseRemoved>("Turn off the lock", form, window, cx);
+    open::<_, PassphraseRemoved>(t("Turn off the lock"), form, window, cx);
 }
 
 /// Closes again when the form says it is done.

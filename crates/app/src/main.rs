@@ -36,6 +36,7 @@ mod updates;
 mod welcome;
 mod window_place;
 
+use barre_i18n::{t, tf};
 use std::io;
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -74,6 +75,7 @@ fn main() -> ExitCode {
         updates::quietly();
         return ExitCode::SUCCESS;
     }
+    barre_i18n::follow_system();
     if args.uninstall {
         return match removal::uninstall(args.ask) {
             Ok(()) => ExitCode::SUCCESS,
@@ -97,7 +99,7 @@ fn main() -> ExitCode {
             instance::Start::First(alone) => Some(alone),
             instance::Start::HandedOver => return ExitCode::SUCCESS,
             instance::Start::NoAnswer => {
-                tell("Barre is already running but does not answer.");
+                tell(t("Barre is already running but does not answer."));
                 return ExitCode::FAILURE;
             }
         }
@@ -166,7 +168,10 @@ fn start(
     let engine = match engine(&args, strict) {
         Ok(engine) => engine,
         Err(error) => {
-            tell(&format!("Barre could not start: {error}"));
+            tell(&tf(
+                "Barre could not start: {error}",
+                &[("error", &error.to_string())],
+            ));
             failed.store(true, Ordering::Relaxed);
             cx.quit();
             return;
@@ -189,7 +194,7 @@ fn engine(args: &Args, strict: bool) -> io::Result<Arc<dyn Engine>> {
         let engine = DemoEngine::new(args.state, list::now(), worker);
         return Ok(Arc::new(engine));
     }
-    let missing = || io::Error::other("The system does not name a folder for its data.");
+    let missing = || io::Error::other(t("The system does not name a folder for its data."));
     let places = places::places().ok_or_else(missing)?;
     // Other users of this computer have no business here.
     #[cfg(unix)]

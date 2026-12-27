@@ -3,6 +3,7 @@
 
 use barre_core::mime::{Answer, Invite, When};
 use barre_core::protocol::{Command, MessageId, Opened};
+use barre_i18n::{key, t};
 use gpui::{
     AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Styled, div,
     px,
@@ -12,16 +13,17 @@ use jiff::tz::TimeZone;
 use jiff::{Timestamp, ZonedDateTime};
 
 use super::ReaderPane;
+use crate::list::write_date as write;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::plain_button;
 
-const UNTITLED: &str = "Event without a title";
-const CANCELLED: &str = "Cancelled";
-const REPEATS: &str = "Repeats. This is the first date.";
+const UNTITLED: &str = key("Event without a title");
+const CANCELLED: &str = key("Cancelled");
+const REPEATS: &str = key("Repeats. This is the first date.");
 const ANSWERS: [(Answer, &str, &str); 3] = [
-    (Answer::Accept, "Accept", "You accepted."),
-    (Answer::Maybe, "Maybe", "You answered maybe."),
-    (Answer::Decline, "Decline", "You declined."),
+    (Answer::Accept, key("Accept"), key("You accepted.")),
+    (Answer::Maybe, key("Maybe"), key("You answered maybe.")),
+    (Answer::Decline, key("Decline"), key("You declined.")),
 ];
 
 /// `Thu, 31 Dec 2026, 14:00 – 15:30`, or the days of one that takes them whole.
@@ -38,15 +40,19 @@ fn time_of(invite: &Invite, here: &TimeZone) -> Option<String> {
     let start = zoned(invite.start)?;
     let end = invite.end.and_then(zoned);
     let whole = matches!(invite.start, When::Day(_));
-    let day = "%a, %-d %b %Y";
-    let full = if whole { day } else { "%a, %-d %b %Y, %-H:%M" };
-    let mut text = start.strftime(full).to_string();
+    let day = key("%a, %-d %b %Y");
+    let full = if whole {
+        day
+    } else {
+        key("%a, %-d %b %Y, %-H:%M")
+    };
+    let mut text = write(full, &start);
     match end {
         Some(end) if end.date() != start.date() => {
-            text = format!("{text} – {}", end.strftime(full));
+            text = format!("{text} – {}", write(full, &end));
         }
         Some(end) if !whole => text = format!("{text} – {}", end.strftime("%-H:%M")),
-        _ if whole => text.push_str(", all day"),
+        _ if whole => text.push_str(t(", all day")),
         _ => {}
     }
     if !invite.zone.is_empty() {
@@ -61,7 +67,7 @@ impl ReaderPane {
         let time = time_of(invite, &TimeZone::system())?;
         let look = *cx.look();
         let title = match invite.title.as_str() {
-            "" => UNTITLED,
+            "" => t(UNTITLED),
             title => title,
         };
         let answer = self.answers(invite, cx);
@@ -77,11 +83,11 @@ impl ReaderPane {
             )
             .child(div().child(time))
             .children((!invite.location.is_empty()).then(|| quiet(invite.location.clone())))
-            .children(invite.repeats.then(|| quiet(REPEATS.into())))
+            .children(invite.repeats.then(|| quiet(t(REPEATS).into())))
             .children(
                 invite
                     .cancelled
-                    .then(|| div().text_color(look.negative).child(CANCELLED)),
+                    .then(|| div().text_color(look.negative).child(t(CANCELLED))),
             )
             .children(answer);
         Some(
@@ -132,8 +138,8 @@ impl ReaderPane {
             );
         }
         let buttons = ANSWERS.iter().map(|(answer, name, told)| {
-            let (answer, told) = (*answer, *told);
-            let button = plain_button(*name, *name).on_click(
+            let (answer, told) = (*answer, t(told));
+            let button = plain_button(*name, t(name)).on_click(
                 cx.listener(move |this, _, _, cx| this.answer_invite(id, answer, told, cx)),
             );
             let name = *name;
