@@ -1,0 +1,845 @@
+New mail	नया ईमेल
+Reply	जवाब दें
+Reply all	सभी को जवाब दें
+Forward	आगे भेजें
+Print or save as PDF	प्रिंट करें या PDF के रूप में सहेजें
+Ctrl P	Ctrl P
+Archive	संग्रह करें
+Delete	हटाएँ
+Del	Del
+Move to spam	स्पैम में डालें
+Pin	ऊपर पिन करें
+Mark as read or unread	पढ़ा या अनपढ़ा चिह्नित करें
+Look for new mail	मेल जाँचें
+Settings	सेटिंग
+Ctrl ,	Ctrl ,
+Newsletters	न्यूज़लेटर
+Play the opening animation	शुरुआती एनिमेशन फिर देखें
+Lock	लॉक करें
+Ctrl L	Ctrl L
+Remind me today, 18:00	आज 18:00 बजे याद दिलाएँ
+Remind me tomorrow	कल याद दिलाएँ
+Remind me Saturday	शनिवार को याद दिलाएँ
+Remind me Monday	सोमवार को याद दिलाएँ
+Search mail for "{words}"	मेल में “{words}” खोजें
+Mail	मेल
+People	लोग
+Folders	फ़ोल्डर
+Move	ले जाएँ
+Links	लिंक
+Not spam	स्पैम नहीं
+Actions	कार्रवाइयाँ
+Link	लिंक
+No subject	कोई विषय नहीं
+Move to {name}	{name} में ले जाएँ
+All inboxes	सभी इनबॉक्स
+Pinned	पिन किए गए
+Drafts	ड्राफ़्ट
+Sent	भेजे गए
+Trash	ट्रैश
+Attachments	अटैचमेंट
+Reminders	रिमाइंडर
+Search mail, people, folders and actions	मेल, लोग, फ़ोल्डर और कार्रवाइयाँ खोजें
+Attachments can have 18 MB together. Most servers refuse more.	अटैचमेंट कुल 18 MB तक हो सकते हैं। ज़्यादातर सर्वर इससे बड़े नहीं लेते।
+"{name}" is a folder. Attach the files in it.	“{name}” एक फ़ोल्डर है। उसमें मौजूद फ़ाइलें जोड़ें।
+"{name}" could not be read.	“{name}” पढ़ी नहीं जा सकी।
+More room	जगह नहीं बची
+Send to more than 10 people?	10 से ज़्यादा लोगों को भेजें?
+They all see each other's addresses. Bcc hides them.	सब एक-दूसरे के पते देखते हैं। Bcc उन्हें छिपाता है।
+Send without a subject?	बिना विषय के भेजें?
+Send without an attachment?	बिना अटैचमेंट के भेजें?
+Your text mentions one.	आपके लेख में एक का ज़िक्र है।
+Send without subject and attachment?	बिना विषय और अटैचमेंट के भेजें?
+Your text mentions an attachment.	आपके लेख में अटैचमेंट का ज़िक्र है।
+From	प्रेषक
+Choose	चुनें
+From {address}	{address} से
+To	प्रति
+Cc	Cc
+Add Cc and Bcc	Cc और Bcc जोड़ें
+Bcc	Bcc
+Attach files	फ़ाइलें जोड़ें
+Message	संदेश
+Subject	विषय
+Discard draft	ड्राफ़्ट हटाएँ
+Close	बंद करें
+Attach	जोड़ें
+Show {name} larger	{name} बड़ा करें
+Remove	हटाएँ
+Name of the file	फ़ाइल का नाम
+Rename {name}	{name} का नाम बदलें
+Rename	नाम बदलें
+Write with AI	AI से लिखें
+What should it write or change?	वह क्या लिखे या बदले?
+What the AI should write	AI को क्या लिखना है
+Write	लिखें
+Close the writing help	लिखने की मदद बंद करें
+Use this text	यह लेख इस्तेमाल करें
+Choose a time that is still to come.	आगे का कोई समय चुनें।
+Send in 1 hour	1 घंटे में भेजें
+Send today at 18:00	आज 18:00 बजे भेजें
+Send tomorrow at 8:00	कल 8:00 बजे भेजें
+Send Monday at 8:00	सोमवार 8:00 बजे भेजें
+Write the day as 2026-12-31 or 31.12.2026.	दिन ऐसे लिखें: 2026-12-31 या 31.12.2026।
+Write the time as 14:30.	समय ऐसे लिखें: 14:30।
+Choose a time…	समय चुनें…
+Barre must be running then	तब Barre खुला होना चाहिए
+Day	दिन
+Time	समय
+Not later	इससे देर नहीं
+Barre must be running then.	तब Barre खुला होना चाहिए।
+Bold (Ctrl B)	बोल्ड (Ctrl B)
+Italic (Ctrl I)	इटैलिक (Ctrl I)
+List	सूची
+You closed the mail before its files were attached. The draft does not have them.	फ़ाइलें जुड़ने से पहले आपने ईमेल बंद कर दिया। ड्राफ़्ट में वे नहीं हैं।
+Name or address	नाम या पता
+Write your mail	अपना ईमेल लिखें
+Add a recipient.	कोई प्राप्तकर्ता जोड़ें।
+Choose the address to send from.	भेजने का पता चुनें।
+Schedule	शेड्यूल करें
+Scheduled	शेड्यूल किया गया
+Send	भेजें
+More ways to send	भेजने के और तरीके
+Send later or remind me	बाद में भेजें या रिमाइंडर
+Send later	बाद में भेजें
+Remind me if no reply	जवाब न आने पर याद दिलाएँ
+Show original message	मूल संदेश पर जाएँ
+Image	चित्र
+Image {n}	चित्र {n}
+This picture cannot be pasted. Attach it as a file.	वह चित्र चिपकाया नहीं जा सका। उसे फ़ाइल की तरह जोड़ें।
+The picture could not be read.	चित्र पढ़ा नहीं जा सका।
+"{entry}" is not a mail address.	“{entry}” ईमेल पता नहीं है।
+Don't remind me	कोई रिमाइंडर नहीं
+After 1 day	1 दिन बाद
+1 day	1 दिन
+After 3 days	3 दिन बाद
+3 days	3 दिन
+After 1 week	1 हफ़्ते बाद
+1 week	1 हफ़्ता
+Reminds you in {after} if nobody replies	कोई जवाब न दे तो {after} में याद दिलाएगा
+Discard this draft?	यह ड्राफ़्ट हटाएँ?
+It is deleted, also at your mail provider.	यह आपके प्रदाता पर भी हट जाएगा।
+Discard	हटाएँ
+The files are still being attached. Send again in a moment.	फ़ाइलें अभी जुड़ रही हैं। थोड़ी देर में फिर भेजें।
+Send anyway	फिर भी भेजें
+Snippets	टेम्पलेट
+People you wrote to	जिन्हें आपने लिखा है
+The draft was not saved. {reason}	ड्राफ़्ट सहेजा नहीं गया। {reason}
+1 mail	1 ईमेल
+Barre is updated. Close it and open it again.	Barre अपडेट हो गया है। इसे बंद करके फिर खोलें।
+The update needs your password.	अपडेट के लिए आपका पासवर्ड चाहिए।
+The system could not install the update. In a terminal: sudo apt install {file}	सिस्टम अपडेट इंस्टॉल नहीं कर सका। टर्मिनल में: sudo apt install {file}
+The archive is not complete.	आर्काइव अधूरा है।
+Barre could not replace its files: {error}	Barre अपनी फ़ाइलें नहीं बदल सका: {error}
+Move Barre to Applications, open it again, then update.	Barre को Applications में ले जाएँ, फिर खोलें और अपडेट करें।
+Barre could not replace its app: {error}	Barre अपना ऐप नहीं बदल सका: {error}
+The disk image could not be read.	डिस्क इमेज पढ़ी नहीं जा सकी।
+C, Ctrl N	C, Ctrl N
+Spam	स्पैम
+Show only unread	केवल अनपढ़े दिखाएँ
+Shift U	Shift U
+Next message	अगला संदेश
+Previous message	पिछला संदेश
+Select more	चयन बढ़ाएँ
+Shift J or K	Shift J या K
+Select all	सभी चुनें
+Ctrl A	Ctrl A
+Undo	पूर्ववत करें
+Z, Ctrl Z	Z, Ctrl Z
+Scroll the mail	मेल स्क्रॉल करें
+Space, Shift Space	Space, Shift Space
+Search mail	मेल खोजें
+Search everything	हर जगह खोजें
+Ctrl K	Ctrl K
+Find in this mail	इस ईमेल में खोजें
+Ctrl F	Ctrl F
+Zoom the mail	ईमेल ज़ूम करें
+Ctrl wheel, Ctrl 0	Ctrl व्हील, Ctrl 0
+Ctrl Enter	Ctrl Enter
+Bold, while writing	लिखते समय बोल्ड
+Ctrl B	Ctrl B
+Italic, while writing	लिखते समय इटैलिक
+Ctrl I	Ctrl I
+Snippet, while writing	लिखते समय टेम्पलेट
+; and its name	; और उसका नाम
+Esc, Ctrl W, mouse back	Esc, Ctrl W, माउस का वापस बटन
+Check for Updates…	अपडेट खोजें…
+Play Opening Animation	शुरुआती एनिमेशन फिर देखें
+Quit Barre	Barre बंद करें
+No unread mail	कोई अनपढ़ा ईमेल नहीं
+Nothing found	कुछ नहीं मिला
+Your inbox is empty	आपका इनबॉक्स खाली है
+Nothing pinned	कुछ पिन नहीं है
+No drafts	कोई ड्राफ़्ट नहीं
+Nothing sent yet	अभी कुछ नहीं भेजा
+Nothing archived	संग्रह में कुछ नहीं
+The trash is empty	ट्रैश खाली है
+No reminders	कोई रिमाइंडर नहीं
+No mail here	यहाँ कोई ईमेल नहीं
+You can also type from: subject: is:unread larger:10mb	आप यह भी लिख सकते हैं: from: subject: is:unread larger:10mb
+Loading mail	मेल लोड हो रहा है
+All	सभी
+Images	चित्र
+Docs	दस्तावेज़
+Other	अन्य
+Search files or senders	फ़ाइलें या प्रेषक खोजें
+Kind	प्रकार
+(No subject)	(कोई विषय नहीं)
+{name}, {size}, from {from}, {subject}, {date}	{name}, {size}, {from} से, {subject}, {date}
+No attachments	कोई अटैचमेंट नहीं
+Only mail that is stored on this computer is listed.	केवल इस कंप्यूटर पर सहेजे ईमेल दिखाए जाते हैं।
+Close search	खोज बंद करें
+{title}, offline. Choose a folder	{title}, ऑफ़लाइन। फ़ोल्डर चुनें
+{title}. Choose a folder	{title}। फ़ोल्डर चुनें
+Offline	ऑफ़लाइन
+Looking for new mail	मेल जाँचा जा रहा है
+Unread	अनपढ़े
+Show all mail	सारा मेल दिखाएँ
+Mark as read	पढ़ा चिह्नित करें
+Mark as unread	अनपढ़ा चिह्नित करें
+Unpin	अनपिन करें
+Unmute conversation	बातचीत अनम्यूट करें
+Mute conversation	बातचीत म्यूट करें
+Messages	संदेश
+No answer	कोई जवाब नहीं
+No answer yet	अभी कोई जवाब नहीं
+Has attachments	अटैचमेंट वाले
+{n} messages	{n} संदेश|{n} संदेश
+Search the server	सर्वर पर खोजें
+Searching the server	सर्वर पर खोज जारी
+The server was searched too.	सर्वर पर भी खोजा गया।
+Try again	फिर कोशिश करें
+Set a passphrase	पासफ़्रेज़ सेट करें
+Turn off the lock	लॉक बंद करें
+Passphrase	पासफ़्रेज़
+Forgot passphrase	पासफ़्रेज़ भूल गए
+Barre is locked	Barre लॉक है
+Unlock	अनलॉक करें
+The passphrases do not match.	दोनों पासफ़्रेज़ अलग हैं।
+Repeat	दोहराएँ
+Repeat the passphrase	पासफ़्रेज़ दोहराएँ
+If you forget it, Barre has to be reset. Your mail stays on the server.	भूल गए तो Barre रीसेट करना होगा। आपका मेल सर्वर पर रहता है।
+Set passphrase	पासफ़्रेज़ सहेजें
+Turn off	बंद करें
+Use at least {n} characters. A few words work well.	कम से कम {n} अक्षर रखें। कुछ शब्द अच्छे रहते हैं।
+Use letters, not only digits and signs.	सिर्फ़ अंक और चिह्न नहीं, अक्षर भी रखें।
+This is too easy to guess. Try a few words.	इसका अंदाज़ा बहुत आसान है। कुछ शब्द आज़माएँ।
+Barre is already running but does not answer.	Barre पहले से खुला है पर जवाब नहीं दे रहा।
+Barre could not start: {error}	Barre शुरू नहीं हो सका: {error}
+The system does not name a folder for its data.	सिस्टम उसके डेटा के लिए कोई फ़ोल्डर नहीं बता रहा।
+Barre could not open its window: {error}	Barre अपनी विंडो नहीं खोल सका: {error}
+Wrong passphrase.	गलत पासफ़्रेज़।
+Too many wrong tries. This passphrase was not checked.	बहुत सारी गलत कोशिशें। इस पासफ़्रेज़ को जाँचा नहीं गया।
+Outbox	आउटबॉक्स
+Move to	यहाँ ले जाएँ
+Save all	सभी सहेजें
+Program, {size}	प्रोग्राम, {size}
+Save {name}, {detail}	{name} सहेजें, {detail}
+Open {name}, {detail}	{name} खोलें, {detail}
+Save	सहेजें
+Save {name}?	{name} सहेजें?
+Opening this kind of file can run a program. Save it only if you expected it.	ऐसी फ़ाइल खोलने से प्रोग्राम चल सकता है। तभी सहेजें जब आप इसका इंतज़ार कर रहे थे।
+Downloads	डाउनलोड
+{n} pages	{n} पृष्ठ|{n} पृष्ठ
+This message may not come from the address it shows.	हो सकता है यह संदेश दिखाए गए पते से न आया हो।
+Opened from a file. It is not in your mailbox, and nobody checked who sent it.	फ़ाइल से खोला गया। यह आपके मेल में नहीं है और प्रेषक की जाँच नहीं हुई।
+Loading images tells the sender that you read this.	चित्र लोड करने से प्रेषक को पता चलता है कि आपने पढ़ा।
+The sender also sees your IP address	प्रेषक आपका IP पता भी देखता है
+First message from this sender.	इस प्रेषक का पहला ईमेल।
+Replies go to {address}, not to the sender.	जवाब प्रेषक को नहीं, {address} को जाते हैं।
+Copied	कॉपी हुआ
+Copy	कॉपी करें
+Code {code}	कोड {code}
+Retry	फिर कोशिश करें
+Not sent. {reason}	नहीं भेजा गया। {reason}
+Will be sent {at}. Barre has to be running then.	{at} को भेजा जाएगा। तब Barre खुला होना चाहिए।
+Waiting to be sent.	भेजे जाने का इंतज़ार।
+Edit	बदलें
+Cancel sending	भेजना रद्द करें
+Dismiss	हटाएँ
+No answer yet.	अभी कोई जवाब नहीं।
+Load images	चित्र लोड करें
+Load images. {address}.	चित्र लोड करें। {address}।
+Hide quoted text	उद्धृत लेख छिपाएँ
+Show quoted text	उद्धृत लेख दिखाएँ
+Picture	चित्र
+Draft	ड्राफ़्ट
+Older messages of the conversation	बातचीत के पुराने संदेश
+Newer messages of the conversation	बातचीत के नए संदेश
+Unread, 	अनपढ़ा, 
+{n} older messages	{n} पिछला संदेश|{n} पिछले संदेश
+Find	खोजें
+Not found	नहीं मिला
+{n} more	{n} और
+Reply to	जवाब का पता
+Date	तारीख
+Back to the list	सूची पर लौटें
+More	और
+Print or save as PDF…	प्रिंट करें या PDF के रूप में सहेजें…
+Edit as new mail	नए ईमेल की तरह बदलें
+Save as file…	फ़ाइल के रूप में सहेजें…
+Show design	लेआउट दिखाएँ
+Show as text	सादे लेख में दिखाएँ
+Trust sender	प्रेषक पर भरोसा करें
+Block sender	प्रेषक को ब्लॉक करें
+To {to}	प्रति {to}
+Event without a title	बिना शीर्षक का कार्यक्रम
+Cancelled	रद्द
+Repeats. This is the first date.	दोहराता है। यह पहली तारीख है।
+Accept	स्वीकार करें
+You accepted.	आपने स्वीकार किया।
+Maybe	शायद
+You answered maybe.	आपने शायद कहा।
+Decline	अस्वीकार करें
+You declined.	आपने अस्वीकार किया।
+, all day	, पूरा दिन
+Unsubscribing…	सदस्यता रद्द हो रही है…
+Unsubscribe on the web	वेब पर सदस्यता रद्द करें
+Unsubscribe	सदस्यता रद्द करें
+Send a mail to unsubscribe?	सदस्यता रद्द करने के लिए ईमेल भेजें?
+It goes to {to} and shows them your address.	यह {to} को जाता है और आपका पता दिखाता है।
+The text of the link names another site.	लिंक का लेख किसी और वेबसाइट का नाम लेता है।
+The address imitates another one with similar letters.	पता मिलते-जुलते अक्षरों से किसी और की नकल करता है।
+The link leads to a number instead of a name.	लिंक नाम की जगह एक संख्या पर जाता है।
+Barre does not open this link	Barre यह लिंक नहीं खोलता
+It does not lead to a web page.	यह किसी वेब पेज पर नहीं ले जाता।
+Open {host}?	{host} खोलें?
+Open	खोलें
+Filter mail from sender…	प्रेषक का मेल फ़िल्टर करें…
+All mail from sender	प्रेषक का सारा मेल
+Write a mail	ईमेल लिखें
+Copy address	पता कॉपी करें
+Open link	लिंक खोलें
+Copy link	लिंक कॉपी करें
+Save as…	इस रूप में सहेजें…
+Copy all text	सारा लेख कॉपी करें
+Loading this message…	संदेश लोड हो रहा है…
+{name}, page {page} of {count}	{name}, पृष्ठ {page}/{count}
+Show page 2	पृष्ठ 2 दिखाएँ
+Show all {n} pages	पहला {n} पृष्ठ दिखाएँ|सभी {n} पृष्ठ दिखाएँ
+The PDF could not be saved there.	PDF वहाँ सहेजा नहीं जा सका।
+Printing could not start.	प्रिंट शुरू नहीं हो सका।
+Page {n}	पृष्ठ {n}
+Print page {n}	पृष्ठ {n} प्रिंट करें
+1 page	1 पृष्ठ
+{chosen} of {all} pages	{all} में से {chosen} पृष्ठ
+, the first {n} are shown	, पहले {n} दिखाए गए हैं
+Save PDF	PDF सहेजें
+Print…	प्रिंट करें…
+Cancel	रद्द करें
+Print preview	प्रिंट पूर्वावलोकन
+Reply to {who}	{who} को जवाब दें
+Reply to {who} and {more} more	{who} और {more} अन्य को जवाब दें
+Continue writing	लिखना जारी रखें
+Opening {names} can run a program. Save only if you expected it.	{names} खोलने से प्रोग्राम चल सकता है। तभी सहेजें जब आप इनका इंतज़ार कर रहे थे।
+Save here	यहाँ सहेजें
+Save all {n} files?	{n} फ़ाइल सहेजें?|सभी {n} फ़ाइलें सहेजें?
+Summarize	सारांश दें
+Ask about this mail	इस ईमेल से पूछें
+Close the summary	सारांश बंद करें
+Summary	सारांश
+Reading the mail	ईमेल पढ़ा जा रहा है
+Looking for the answer	जवाब खोजा जा रहा है
+Ask	पूछें
+The system names no folder for its data.	सिस्टम उसके डेटा के लिए कोई फ़ोल्डर नहीं बता रहा।
+Barre is still running. Close it first.	Barre अभी खुला है। पहले उसे बंद करें।
+the mail app	मेल ऐप
+the start at sign-in	साइन-इन पर शुरू होना
+the notifications	सूचनाएँ
+the sandbox	सैंडबॉक्स
+The system kept the entry of {what}.	सिस्टम ने {what} की प्रविष्टि रखी है।
+A folder of Barre could not be deleted: {error}	Barre का एक फ़ोल्डर हटाया नहीं जा सका: {error}
+Add account	खाता जोड़ें
+Last month	पिछला महीना
+Last year	पिछला साल
+Everything	सब
+Remove {address}?	{address} हटाएँ?
+Mail on this computer	इस कंप्यूटर पर मेल
+Open iCloud	iCloud खोलें
+Hide My Email	मेरा ईमेल छिपाएँ
+Name	नाम
+Your name in mail	ईमेल में आपका नाम
+Other addresses	अन्य पते
+Signature	हस्ताक्षर
+**bold**, *italic*, [text](https://…) or HTML code	**बोल्ड**, *इटैलिक*, [लेख](https://…) या HTML कोड
+Remove account	खाता हटाएँ
+Signed out	साइन आउट हो गया
+Removes its mail and sign-in from this computer.	इस कंप्यूटर से मेल और साइन-इन हटाता है।
+Your mail stays at your provider.	आपका मेल प्रदाता के पास रहता है।
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	प्रदाता पर मेल रहता है। {n} ड्राफ़्ट या बिना भेजा ईमेल केवल यहाँ है और खो जाएगा।|प्रदाता पर मेल रहता है। {n} ड्राफ़्ट या बिना भेजे ईमेल केवल यहाँ हैं और खो जाएँगे।
+API key from Claude, OpenAI or Gemini	Claude, OpenAI या Gemini API कुंजी
+Connect	जोड़ें
+Connect with this key	इस कुंजी से जोड़ें
+Your subscription	आपकी सदस्यता
+Continue with ChatGPT	ChatGPT के साथ जारी रखें
+Your subscription, through Claude Code	आपकी सदस्यता, Claude Code के ज़रिए
+On this computer	इस कंप्यूटर पर
+Disconnect	डिस्कनेक्ट करें
+Model	मॉडल
+Manage usage	उपयोग प्रबंधित करें
+Usage	उपयोग
+Filters, snippets, signatures and settings. No passwords, no mail.	फ़िल्टर, टेम्पलेट, हस्ताक्षर और सेटिंग। कोई पासवर्ड नहीं, कोई मेल नहीं।
+Saved. On the other computer, add your accounts, then load this file.	सहेजा गया। दूसरे कंप्यूटर पर अपने खाते जोड़ें, फिर यह फ़ाइल लोड करें।
+The file could not be written.	फ़ाइल लिखी नहीं जा सकी।
+The file could not be read.	फ़ाइल पढ़ी नहीं जा सकी।
+Loaded.	लोड हो गया।
+ Add {missing}, then load the file again.	 {missing} जोड़ें, फिर फ़ाइल दोबारा लोड करें।
+ One filter was left out, its folder is not here.	 एक फ़िल्टर छोड़ा गया, उसका फ़ोल्डर यहाँ नहीं है।
+Documents	दस्तावेज़
+Load	लोड करें
+Save…	सहेजें…
+Load…	लोड करें…
+Settings file	सेटिंग फ़ाइल
+ {n} filters were left out, their folders are not here.	 {n} फ़िल्टर छोड़ा गया, उसका फ़ोल्डर यहाँ नहीं है।| {n} फ़िल्टर छोड़े गए, उनके फ़ोल्डर यहाँ नहीं हैं।
+Sender	प्रेषक
+Recipient	प्राप्तकर्ता
+Words such as invoice	बिल जैसे शब्द
+Inbox	इनबॉक्स
+Folder that is gone	फ़ोल्डर गायब है
+If a new mail has	अगर नए मेल में हो
+Then	तो
+Add	जोड़ें
+New filter	नया फ़िल्टर
+Write new mail with	नए ईमेल इससे लिखें
+Loading 1 logo…	1 लोगो लोड हो रहा है…
+{host}, port {port}	{host}, पोर्ट {port}
+Accepted certificates	भरोसेमंद प्रमाणपत्र
+Remove this certificate?	यह प्रमाणपत्र हटाएँ?
+Lock with a passphrase	पासफ़्रेज़ से लॉक करें
+Reset…	रीसेट करें…
+Starts over on this computer. Mail at your provider stays.	इस कंप्यूटर पर शुरू से करता है। प्रदाता पर मेल रहता है।
+Reset Barre	Barre रीसेट करें
+Reset Barre?	Barre रीसेट करें?
+Reset	रीसेट करें
+Language	भाषा
+Play	पढ़ना
+Opening animation	शुरुआती एनिमेशन
+Log folder	लॉग फ़ोल्डर
+Licenses of the libraries	लाइब्रेरी लाइसेंस
+Show	दिखाएँ
+Logos and websites	लोगो और वेबसाइटें
+Licenses	लाइसेंस
+Loading {n} logos…	{n} लोगो लोड हो रहा है…|{n} लोगो लोड हो रहे हैं…
+Choose a PNG, JPEG or GIF picture of at most 200 KB.	200 KB तक का PNG, JPEG या GIF चित्र चुनें।
+Use	इस्तेमाल करें
+Change	बदलें
+Choose…	चुनें…
+Signature logo	हस्ताक्षर का लोगो
+Windows did not take Barre as a mail app.	Windows ने Barre को मेल ऐप के रूप में नहीं लिया।
+Choose in Windows	Windows में चुनें
+App for mail links and .eml files	ईमेल लिंक और .eml फ़ाइलों के लिए ऐप
+Accounts	खाते
+General	सामान्य
+AI	AI
+Privacy	निजता
+About	परिचय
+Back to mail	मेल पर लौटें
+Sections	खंड
+All accounts	सभी खाते
+Looking through your mail…	आपका मेल देखा जा रहा है…
+No newsletters. Mail that offers to unsubscribe shows up here.	कोई न्यूज़लेटर नहीं। सदस्यता रद्द करने का विकल्प देने वाले ईमेल यहाँ दिखते हैं।
+Nothing is sent until you click. Senders can take some days to stop.	आपके क्लिक के बिना कुछ नहीं भेजा जाता। प्रेषकों को रुकने में कुछ दिन लग सकते हैं।
+latest {date}	आख़िरी {date}
+{n} mails	{n} ईमेल|{n} ईमेल
+Notifications	सूचनाएँ
+Senders	प्रेषक
+Filters	फ़िल्टर
+Security	सुरक्षा
+Shortcuts	शॉर्टकट
+Move to another computer	दूसरे कंप्यूटर पर ले जाएँ
+Start over	शुरू से करें
+Theme	थीम
+System	सिस्टम
+Light	हल्की
+Dark	गहरी
+Text size	लेख का आकार
+Small	छोटा
+Normal	सामान्य
+Large	बड़ा
+Largest	बहुत बड़ा
+Density	घनत्व
+Comfortable	खुला
+Compact	सघन
+Motion	एनिमेशन
+Reduced	कम
+Full	पूरे
+Glass	काँच
+At once	तुरंत
+After 2 seconds	2 सेकंड बाद
+After 5 seconds	5 सेकंड बाद
+By hand	खुद से
+Group conversations	बातचीत समूह में रखें
+Undo send	भेजना पूर्ववत करें
+Off	बंद
+5 seconds	5 सेकंड
+10 seconds	10 सेकंड
+30 seconds	30 सेकंड
+Show sender, subject and text	प्रेषक, विषय और लेख दिखाएँ
+Sound	आवाज़
+Keep running when closed	बंद करने पर भी चलता रहे
+Stays next to the clock.	घड़ी के पास रहता है।
+Stays in the Dock.	Dock में रहता है।
+Start with Windows	Windows के साथ शुरू करें
+Start at sign-in	साइन-इन पर शुरू करें
+Remote images	बाहरी चित्र
+The sender then knows you read it.	तब प्रेषक को पता चलता है कि आपने पढ़ा।
+Always load	हमेशा लोड करें
+Never load	कभी लोड न करें
+Company logos	कंपनी के लोगो
+Only for mail your provider has checked.	केवल प्रदाता से जाँचे मेल के लिए।
+Well-known	जाने-पहचाने
+Never	कभी नहीं
+Remove tracking from links	लिंक से ट्रैकिंग हटाएँ
+Ask before opening links	लिंक खोलने से पहले पूछें
+Risky: the text names another address.	जोखिम भरा: लेख किसी और पते का नाम लेता है।
+Always	हमेशा
+Risky only	केवल जोखिम होने पर
+Lock after	इतने समय बाद लॉक करें
+1 minute	1 मिनट
+5 minutes	5 मिनट
+15 minutes	15 मिनट
+1 hour	1 घंटा
+Hide from screen capture	स्क्रीनशॉट में छिपाएँ
+Blocked	ब्लॉक किए गए
+Images load	चित्र लोड होते हैं
+No blocked or trusted senders	कोई ब्लॉक या भरोसेमंद प्रेषक नहीं
+Give the snippet a name.	टेम्पलेट को नाम दें।
+Use one word as the name.	नाम के लिए एक ही शब्द रखें।
+Write the text of the snippet.	टेम्पलेट का लेख लिखें।
+There is already a snippet named {name}.	{name} नाम का टेम्पलेट पहले से है।
+Thank you for your mail.	आपके ईमेल के लिए धन्यवाद।
+Edit {name}	{name} बदलें
+While writing, type	लिखते समय टाइप करें
+and it turns into	और यह बन जाता है
+Text	लेख
+New snippet	नया टेम्पलेट
+Open System Settings	System Settings खोलें
+Notifications are off	सूचनाएँ बंद हैं
+macOS does not let Barre show them.	macOS Barre को इन्हें दिखाने नहीं देता।
+Barre does not start at sign-in	Barre साइन-इन पर शुरू नहीं होता
+Move Barre to Applications and open it again.	Barre को Applications में ले जाकर फिर खोलें।
+macOS has it turned off.	macOS ने इसे बंद कर दिया है।
+Version	संस्करण
+Updates	अपडेट
+Checking for updates…	अपडेट खोजे जा रहे हैं…
+Barre is up to date	Barre अप टू डेट है
+Barre {version} is out	Barre {version} आ गया है
+Downloading Barre {version}…	Barre {version} डाउनलोड हो रहा है…
+Barre {version} is ready	Barre {version} तैयार है
+Check for updates	अपडेट खोजें
+Download	डाउनलोड करें
+What's new	क्या नया है
+Restart to update	अपडेट के लिए फिर शुरू करें
+Barre did not find the mail servers of {domain}. Enter them above.	Barre को {domain} के मेल सर्वर नहीं मिले। उन्हें ऊपर भरें।
+Sign in with Google	Google से साइन इन करें
+Sign in with Microsoft	Microsoft से साइन इन करें
+Application (client) ID	एप्लिकेशन (क्लाइंट) ID
+How to get the ID	ID कैसे पाएँ
+A client ID looks like 00000000-0000-0000-0000-000000000000.	क्लाइंट ID ऐसी दिखती है: 00000000-0000-0000-0000-000000000000।
+Use an app password	ऐप पासवर्ड इस्तेमाल करें
+Use a password	पासवर्ड इस्तेमाल करें
+Change client ID	क्लाइंट ID बदलें
+Open the page again	पेज फिर खोलें
+Continue in your browser.	ब्राउज़र में आगे बढ़ें।
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	{host} की कोई ज़मानत नहीं देता। आपके अपने सर्वर के लिए यह सामान्य है। भरोसा तभी करें जब प्रमाणपत्र की यही पहचान हो।
+Trust this server?	इस सर्वर पर भरोसा करें?
+Trust it	भरोसा करें
+Enter an address like name@example.com.	name@example.com जैसा पता लिखें।
+You already added this account.	वह खाता आप पहले जोड़ चुके हैं।
+Enter your password.	अपना पासवर्ड लिखें।
+Back	वापस
+The incoming server needs a name like mail.example.com.	आने वाले सर्वर का नाम mail.example.com जैसा होना चाहिए।
+The outgoing server needs a name like mail.example.com.	जाने वाले सर्वर का नाम mail.example.com जैसा होना चाहिए।
+The incoming port is a number up to 65535.	आने वाला पोर्ट 65535 तक की संख्या है।
+The outgoing port is a number up to 65535.	जाने वाला पोर्ट 65535 तक की संख्या है।
+Incoming	आने वाला
+Outgoing	जाने वाला
+{name} security	सुरक्षा: {name}
+{name} server	सर्वर: {name}
+{name} port	पोर्ट: {name}
+User name	यूज़रनेम
+Your email address	आपका ईमेल पता
+Continue	जारी रखें
+Add your email	अपना पता जोड़ें
+Your mail goes straight from your provider to you.	आपका मेल सीधे प्रदाता से आप तक आता है।
+Not now	अभी नहीं
+Open mail links with Barre?	ईमेल लिंक Barre से खोलें?
+A click on an email address then writes a mail here.	ईमेल पते पर क्लिक से संदेश यहीं लिखा जाएगा।
+Protect Barre with a passphrase	पासफ़्रेज़ से Barre को सुरक्षित करें
+Sign in	साइन इन करें
+Server settings	सर्वर सेटिंग
+To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	मेल सर्वर ढूँढने के लिए Barre {domain} और Mozilla की सार्वजनिक सूची से पूछता है। वे डोमेन देखते हैं, आपका पता नहीं।
+Delete this mail for good?	यह ईमेल हमेशा के लिए हटाएँ?
+Also deleted at your mail provider. There is no undo.	यह प्रदाता पर भी हट जाएगा। इसे वापस नहीं लाया जा सकता।
+You can take them back from there.	आप उन्हें वहाँ से वापस ला सकते हैं।
+Move to trash	ट्रैश में डालें
+Delete {n} mails for good?	{n} ईमेल हमेशा के लिए हटाएँ?|{n} ईमेल हमेशा के लिए हटाएँ?
+Move {n} mails to the trash?	{n} ईमेल ट्रैश में डालें?|{n} ईमेल ट्रैश में डालें?
+Your mail cannot be opened. {reason}	आपका मेल नहीं खुल सका। {reason}
+Your mail cannot be opened	आपका मेल नहीं खुल सका
+{reason} The mail is in the drafts.	{reason} ईमेल ड्राफ़्ट में है।
+Not scheduled any more. The mail is in the drafts.	अब शेड्यूल नहीं। ईमेल ड्राफ़्ट में है।
+This document cannot be shown here.	यह दस्तावेज़ यहाँ नहीं दिखाया जा सकता।
+Barre Mail	Barre Mail
+It is locked. Open it with the icon by the clock.	यह लॉक है। घड़ी के पास वाले आइकन से खोलें।
+Quit it with the icon by the clock.	घड़ी के पास वाले आइकन से बंद करें।
+It is locked. Open it from the Dock.	यह लॉक है। Dock से खोलें।
+Quit it with Cmd Q.	Cmd Q से बंद करें।
+Barre is still running	Barre अब भी चल रहा है
+Quit Barre?	Barre बंद करें?
+Quit	बंद करें
+A scheduled mail is only sent while Barre runs.	शेड्यूल किया ईमेल तभी जाता है जब Barre चल रहा हो।
+{n} scheduled mails are only sent while Barre runs.	{n} शेड्यूल किया ईमेल तभी जाता है जब Barre चल रहा हो।|{n} शेड्यूल किए ईमेल तभी जाते हैं जब Barre चल रहा हो।
+Later	बाद में
+Restart	फिर शुरू करें
+, {n} unread	, {n} अनपढ़े
+Mark all as read	सभी को पढ़ा चिह्नित करें
+Empty trash	ट्रैश खाली करें
+Empty spam	स्पैम खाली करें
+Rename folder	फ़ोल्डर का नाम बदलें
+Delete folder	फ़ोल्डर हटाएँ
+New folder	नया फ़ोल्डर
+Create	बनाएँ
+Folder name	फ़ोल्डर का नाम
+Delete the folder {name}?	{name} फ़ोल्डर हटाएँ?
+Empty the trash?	ट्रैश खाली करें?
+Empty the spam folder?	स्पैम फ़ोल्डर खाली करें?
+{name}, {n} unread	{name}, {n} अनपढ़े
+Update to {version}	{version} पर अपडेट करें
+Search	खोजें
+Today, 18:00	आज, 18:00
+Tomorrow, 8:00	कल, 8:00
+Saturday, 8:00	शनिवार, 8:00
+Monday, 8:00	सोमवार, 8:00
+Back to inbox	इनबॉक्स में वापस रखें
+Remind me	याद दिलाएँ
+{name} needs you to sign in again.	{name}: दोबारा साइन इन करें।
+{name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} को मेल नहीं मिल रहा। Barre का यह संस्करण ब्राउज़र से साइन इन नहीं कर सकता।
+{name} is full. {reason}	{name} भर गया है। {reason}
+{name} is paused. Its server shows another certificate.	{name} रुका हुआ है। उसका सर्वर अलग प्रमाणपत्र दिखा रहा है।
+Set up sign-in	साइन-इन सेट करें
+Sign in again	दोबारा साइन इन करें
+Compare	तुलना करें
+A message was not sent.	एक संदेश नहीं भेजा गया।
+New certificate for {name}	{name} के लिए नया प्रमाणपत्र
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host} अलग प्रमाणपत्र दिखा रहा है। हो सकता है कोई आपके और सर्वर के बीच आ गया हो। तभी भरोसा करें जब प्रदाता नए की पुष्टि करे।
+Until now	अब तक
+Now	अभी
+Trust the new one	नए पर भरोसा करें
+{n} messages were not sent.	{n} संदेश नहीं भेजा गया।|{n} संदेश नहीं भेजे गए।
+Learn spelling	शब्दकोश में जोड़ें
+Cut	काटें
+Paste	चिपकाएँ
+This copy of Barre is updated by hand.	Barre की इस प्रति को हाथ से अपडेट करना होता है।
+Barre could not check for updates. Try again later.	Barre अपडेट नहीं खोज सका। बाद में फिर कोशिश करें।
+The update could not be downloaded.	अपडेट डाउनलोड नहीं हो सका।
+The installer did not start.	इंस्टॉलर शुरू नहीं हुआ।
+There is no installer for invented mail.	बनावटी मेल के लिए कोई इंस्टॉलर नहीं है।
+Your mail.	आपका मेल।
+Nobody else’s.	किसी और का नहीं।
+Welcome to Barre	Barre में आपका स्वागत है
+Get started	शुरू करें
+A mail that you sent has no answer.	आपके भेजे एक ईमेल का जवाब नहीं आया।
+{n} new messages	{n} नया संदेश|{n} नए संदेश
+Unread mail	अनपढ़ा ईमेल
+Open Barre	Barre खोलें
+This is not a settings file of Barre.	यह Barre की सेटिंग फ़ाइल नहीं है।
+This file comes from a newer Barre. Update Barre first.	यह फ़ाइल Barre के नए संस्करण की है। पहले Barre अपडेट करें।
+The settings could not be written.	सेटिंग लिखी नहीं जा सकीं।
+The servers of this account belong to somebody else.	इस खाते के सर्वर किसी और के हैं।
+The sign-in could not be saved on this computer.	साइन-इन इस कंप्यूटर पर सहेजा नहीं जा सका।
+This account is already here.	वह खाता पहले से है।
+This computer has no random numbers.	इस कंप्यूटर पर रैंडम संख्याएँ नहीं हैं।
+Connect an AI in the settings first.	पहले सेटिंग में कोई AI जोड़ें।
+It is no longer in the message.	वह अब संदेश में नहीं है।
+Barre is still busy with other files. Try again in a moment.	Barre अभी दूसरी फ़ाइलों में व्यस्त है। थोड़ी देर में कोशिश करें।
+This mail is not on this computer. Open it and try again.	यह ईमेल इस कंप्यूटर पर नहीं है। इसे खोलकर फिर कोशिश करें।
+Saved {}.	{} सहेजा गया।
+Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} सहेजा गया। यह डिस्क इसे डाउनलोड के रूप में चिह्नित नहीं कर सकती, इसलिए आपका कंप्यूटर आपको चेतावनी नहीं देगा।
+{} was not saved. {}	{} सहेजा नहीं गया। {}
+No file was saved. {}	कोई फ़ाइल सहेजी नहीं गई। {}
+A file was not saved. {}	एक फ़ाइल सहेजी नहीं गई। {}
+Saved {} of {}. {}	{} में से {} सहेजी गईं। {}
+Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} सहेजी गईं। यह डिस्क इन्हें डाउनलोड के रूप में चिह्नित नहीं कर सकती, इसलिए आपका कंप्यूटर आपको चेतावनी नहीं देगा।
+{} files	{} फ़ाइलें
+The message is not on this computer.	संदेश इस कंप्यूटर पर नहीं है।
+The file was not opened. {}	फ़ाइल नहीं खोली गई। {}
+Barre does not open programs.	Barre प्रोग्राम नहीं खोलता।
+{} was not opened. {}	{} नहीं खोला गया। {}
+App password	ऐप पासवर्ड
+The sign-in would end within the hour. Try again.	साइन-इन एक घंटे में ख़त्म हो जाता। फिर कोशिश करें।
+The sign-in has expired.	साइन-इन की अवधि ख़त्म हो गई।
+You signed in as {}. Try again and choose {} in the browser.	आपने {} से साइन इन किया। फिर कोशिश करें और ब्राउज़र में {} चुनें।
+Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft ने आने दिया, पर मेल सर्वर ने नहीं। outlook.com पर Settings, Mail, Forwarding and IMAP खोलें और IMAP चालू करें।
+{} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} ने आने दिया, पर मेल सर्वर ने नहीं। इस खाते में IMAP या SMTP बंद हो सकता है।
+{} could not be told that you signed out. You can remove Barre in the settings of your account there.	{} को बताया नहीं जा सका कि आपने साइन आउट किया। आप खाते की सेटिंग में Barre हटा सकते हैं।
+Moved	ले जाया गया
+Archived	संग्रह में डाला गया
+Deleted	हटाया गया
+Moved to trash	ट्रैश में डाला गया
+It is in the trash already. Delete it there.	यह पहले से ट्रैश में है। वहाँ से हटाएँ।
+Folders can only be changed while the account is connected.	फ़ोल्डर तभी बदले जा सकते हैं जब खाता जुड़ा हो।
+This account has no archive folder.	इस खाते में संग्रह फ़ोल्डर नहीं है।
+This account has no trash folder, so nothing was deleted.	इस खाते में ट्रैश नहीं है, इसलिए कुछ नहीं हटाया गया।
+This account has no spam folder.	इस खाते में स्पैम फ़ोल्डर नहीं है।
+A message cannot move to a folder of another account.	संदेश दूसरे खाते के फ़ोल्डर में नहीं जा सकता।
+This mail is already on its way.	वह ईमेल रास्ते में है।
+The certificate of the mail server has changed.	मेल सर्वर का प्रमाणपत्र बदल गया है।
+Moved to spam	स्पैम में डाला गया
+The mail is on its way already.	ईमेल रास्ते में है।
+Add an account to keep drafts.	ड्राफ़्ट रखने के लिए कोई खाता जोड़ें।
+Snoozed	टाला गया
+The draft was not saved. {}	ड्राफ़्ट सहेजा नहीं गया। {}
+Not searched, because {}: {}.	खोज नहीं हुई, क्योंकि {}: {}।
+An attachment is not on this computer. Open the message it comes from and try again.	एक अटैचमेंट इस कंप्यूटर पर नहीं है। मूल संदेश खोलकर फिर कोशिश करें।
+The mail on this computer cannot be opened.	इस कंप्यूटर का मेल नहीं खुल सका।
+Barre is locked.	Barre लॉक है।
+This message is not on this computer yet, and the mail server cannot be reached.	यह संदेश अभी इस कंप्यूटर पर नहीं है और मेल सर्वर तक पहुँच नहीं है।
+This message is no longer on the server.	यह संदेश अब सर्वर पर नहीं है।
+Add an account first.	पहले कोई खाता जोड़ें।
+This file could not be read.	वह फ़ाइल पढ़ी नहीं जा सकी।
+This file is too large for a mail.	वह फ़ाइल ईमेल के लिए बहुत बड़ी है।
+The mail was sent. This account has no folder for sent mail, so there is no copy.	ईमेल चला गया। इस खाते में भेजे गए का फ़ोल्डर नहीं है, इसलिए कोई प्रति नहीं है।
+Barre can no longer read this mail on this computer.	Barre अब इस कंप्यूटर पर यह ईमेल नहीं पढ़ सकता।
+The images could not be loaded.	चित्र लोड नहीं हो सके।
+This message has too many files to show them all here.	इस संदेश में इतनी फ़ाइलें हैं कि सब यहाँ नहीं दिखाई जा सकतीं।
+This message cannot be printed.	यह संदेश प्रिंट नहीं हो सकता।
+No connection to {}.	{} से कोई कनेक्शन नहीं।
+This message is no longer on this computer.	यह संदेश अब इस कंप्यूटर पर नहीं है।
+This invitation asks for no answer.	इस निमंत्रण को जवाब नहीं चाहिए।
+This is your own address.	वह आपका अपना पता है।
+This account has no spam folder, so the mail stays where it is.	इस खाते में स्पैम फ़ोल्डर नहीं है, इसलिए ईमेल वहीं रहता है।
+Sender blocked	प्रेषक ब्लॉक किया गया
+Only mail in an inbox can be snoozed.	केवल इनबॉक्स के मेल टाले जा सकते हैं।
+The system does not allow it, or the file is in use.	सिस्टम अनुमति नहीं देता, या फ़ाइल इस्तेमाल में है।
+The disk is full.	डिस्क भरी है।
+This folder does not exist.	वह फ़ोल्डर नहीं है।
+The system could not mark it as a download.	सिस्टम इसे डाउनलोड के रूप में चिह्नित नहीं कर सका।
+The disk did not take it.	डिस्क ने इसे नहीं लिया।
+A mail to {} asks to take you off. You find it in Sent. It can take a few days.	{} को आपको हटाने के लिए ईमेल गया है। वह भेजे गए में है। कुछ दिन लग सकते हैं।
+You are still subscribed. The mail could not be sent.	आप अब भी सदस्य हैं। ईमेल नहीं जा सका।
+This message names no way to unsubscribe from here.	इस संदेश से यहाँ से सदस्यता रद्द करने का कोई तरीका नहीं।
+Barre is still leaving other lists. Try again in a moment.	Barre अभी दूसरी सूचियों से सदस्यता रद्द कर रहा है। थोड़ी देर में कोशिश करें।
+Unsubscribed from {}. It can take a few days.	{} की सदस्यता रद्द हुई। कुछ दिन लग सकते हैं।
+Unsubscribed. It can take a few days.	सदस्यता रद्द हुई। कुछ दिन लग सकते हैं।
+You are still subscribed. {}	आप अब भी सदस्य हैं। {}
+Too many wrong passphrases.	बहुत सारे गलत पासफ़्रेज़।
+E-mail password	ईमेल पासवर्ड
+Create e-mail password	ईमेल पासवर्ड बनाएँ
+It needs its own e-mail password, not your Telekom password.	Telekom वाला नहीं, अलग ईमेल पासवर्ड चाहिए।
+Switch on IMAP in Zoho Mail first. Free accounts may not have it.	पहले Zoho Mail में IMAP चालू करें। मुफ़्त खातों में शायद यह न हो।
+Bridge password	Bridge पासवर्ड
+Get Proton Mail Bridge	Proton Mail Bridge पाएँ
+Start Proton Mail Bridge first. It shows the password to use here.	पहले Proton Mail Bridge शुरू करें। वह यहाँ इस्तेमाल का पासवर्ड दिखाता है।
+Microsoft takes no passwords from mail apps, not even app passwords. Sign in with Microsoft instead.	Microsoft मेल ऐप के पासवर्ड, ऐप पासवर्ड भी, नहीं मानता। Microsoft से साइन इन करें।
+Password	पासवर्ड
+Create app password	ऐप पासवर्ड बनाएँ
+Switch on IMAP	IMAP चालू करें
+On Google's page, create an app password. Paste it here.	Google के पेज पर ऐप पासवर्ड बनाएँ। उसे यहाँ चिपकाएँ।
+On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste the new one here.	Apple के पेज पर Sign-In and Security, फिर App-Specific Passwords खोलें। नया यहाँ चिपकाएँ।
+On the account page, choose Create app password. Paste it here.	खाते के पेज पर Create app password चुनें। उसे यहाँ चिपकाएँ।
+On the account page, choose Generate app password. Paste it here.	खाते के पेज पर Generate app password चुनें। उसे यहाँ चिपकाएँ।
+On Fastmail's page, choose New app password. Paste it here.	Fastmail के पेज पर New app password चुनें। उसे यहाँ चिपकाएँ।
+Switch on IMAP on its website first.	पहले उनकी वेबसाइट पर IMAP चालू करें।
+{} took this password for receiving, but not for sending.	{} ने पाने के लिए पासवर्ड माना, भेजने के लिए नहीं।
+The mail server did not accept the user name or password. Some providers want an app password here.	मेल सर्वर ने यूज़रनेम या पासवर्ड नहीं माना। कुछ प्रदाता यहाँ ऐप पासवर्ड माँगते हैं।
+{} did not accept this password. {}	{} ने वह पासवर्ड नहीं माना। {}
+Check it.	उसे जाँचें।
+It takes no passwords from mail apps. Sign in with Microsoft.	यह मेल ऐप के पासवर्ड नहीं मानता। Microsoft से साइन इन करें।
+It wants an app password, not the one for its website.	इसे वेबसाइट का नहीं, ऐप पासवर्ड चाहिए।
+Barre could not start the process that reads messages: {}.	Barre संदेश पढ़ने वाली प्रक्रिया शुरू नहीं कर सका: {}।
+Barre could not start the process that reads messages.	Barre संदेश पढ़ने वाली प्रक्रिया शुरू नहीं कर सका।
+This message could not be read. It may be damaged.	वह संदेश पढ़ा नहीं जा सका। हो सकता है वह ख़राब हो।
+Reading this message took too long.	वह संदेश पढ़ने में बहुत देर लगी।
+This file is too large.	वह फ़ाइल बहुत बड़ी है।
+The system keyring is not available. Unlock it or sign in again, then retry.	सिस्टम की कीरिंग उपलब्ध नहीं है। उसे अनलॉक करें या दोबारा साइन इन करके कोशिश करें।
+The key for the mail database is missing from the system keyring. The database was left as it is.	मेल डेटाबेस की कुंजी कीरिंग में नहीं है। डेटाबेस को वैसा ही छोड़ा गया।
+The key for the mail database in the system keyring is damaged or from a newer version of Barre. Nothing was changed.	कीरिंग में मेल डेटाबेस की कुंजी ख़राब है या Barre के नए संस्करण की है। कुछ नहीं बदला।
+The system did not provide random numbers for a new key.	सिस्टम ने नई कुंजी के लिए रैंडम संख्याएँ नहीं दीं।
+The mail database cannot be read. It is damaged or belongs to another key. Delete all data, and Barre gets your mail from the server again.	मेल डेटाबेस पढ़ा नहीं जा सका। वह ख़राब है या किसी और कुंजी का है। सारा डेटा हटाएँ, Barre आपका मेल सर्वर से फिर ले आएगा।
+The mail database is from a newer version of Barre. Install that version again.	मेल डेटाबेस Barre के नए संस्करण का है। वही संस्करण फिर इंस्टॉल करें।
+Another Barre window is still opening the mail database. Try again.	Barre की दूसरी विंडो अभी मेल डेटाबेस खोल रही है। फिर कोशिश करें।
+The mail database cannot be opened: {}	मेल डेटाबेस नहीं खुल सका: {}
+The disk is full. Barre needs more room to store mail.	डिस्क भरी है। Barre को मेल रखने की जगह चाहिए।
+A stored message is damaged.	एक सहेजा संदेश ख़राब है।
+The mail database reported an error: {}	मेल डेटाबेस ने त्रुटि बताई: {}
+This message is larger than 50 MB and cannot be shown.	वह संदेश 50 MB से बड़ा है और दिखाया नहीं जा सकता।
+A mail on this computer cannot be read, so it was not uploaded to the mail server.	इस कंप्यूटर का एक ईमेल पढ़ा नहीं जा सकता, इसलिए वह सर्वर पर नहीं भेजा गया।
+The folder is gone.	फ़ोल्डर अब मौजूद नहीं है।
+A stored message cannot be read.	एक सहेजा संदेश पढ़ा नहीं जा सका।
+Barre stopped in the middle of this.	Barre बीच में रुक गया।
+The connection was lost at the last moment. Barre cannot tell whether this mail was sent.	आख़िरी पल में कनेक्शन टूट गया। Barre नहीं जानता कि ईमेल गया या नहीं।
+The update server did not answer.	अपडेट सर्वर ने जवाब नहीं दिया।
+This version is no longer offered.	यह संस्करण अब नहीं दिया जाता।
+The update is not signed by the makers of Barre, so it was not used.	अपडेट पर Barre के लेखकों के हस्ताक्षर नहीं हैं, इसलिए इस्तेमाल नहीं किया गया।
+The update server sent something that Barre cannot read.	अपडेट सर्वर ने कुछ ऐसा भेजा जो Barre पढ़ नहीं सकता।
+The update could not be saved: {}	अपडेट सहेजा नहीं जा सका: {}
+This key does not work.	वह कुंजी काम नहीं करती।
+Barre knows keys from Claude, OpenAI, Gemini and OpenRouter. This is none of them.	Barre Claude, OpenAI, Gemini और OpenRouter की कुंजियाँ जानता है। यह उनमें से किसी की नहीं।
+The sign-in has ended. Connect the AI again in the settings.	साइन-इन ख़त्म हो गया। सेटिंग में AI फिर जोड़ें।
+ChatGPT does not let this account be used in other apps.	ChatGPT इस खाते को दूसरे ऐप में इस्तेमाल नहीं करने देता।
+You may not use this model. Choose another one in the settings.	आपको इस मॉडल की पहुँच नहीं है। सेटिंग में दूसरा चुनें।
+There is no credit left on this account.	इस खाते में क्रेडिट नहीं बचा।
+Your AI limit is reached. Try again {}.	आपकी AI सीमा पूरी हो गई। {} फिर कोशिश करें।
+Your ChatGPT limit is reached. Check Settings > Usage in ChatGPT.	आपकी ChatGPT सीमा पूरी हो गई। ChatGPT में Settings > Usage देखें।
+Too many requests. Try again later.	बहुत सारे अनुरोध। बाद में कोशिश करें।
+The AI is busy. Try again in a minute.	AI व्यस्त है। एक मिनट में कोशिश करें।
+The text is too long for this AI.	लेख इस AI के लिए बहुत लंबा है।
+The AI could not answer. Try again later.	AI जवाब नहीं दे सका। बाद में कोशिश करें।
+The AI declined to answer.	AI ने जवाब देने से मना किया।
+The AI cannot be reached.	AI तक पहुँच नहीं हो सकी।
+The AI gave an answer that Barre does not understand.	AI ने ऐसा जवाब दिया जो Barre नहीं समझता।
+Ollama is not running on this computer.	इस कंप्यूटर पर Ollama नहीं चल रहा।
+There is no model yet. Get one in Ollama first.	अभी कोई मॉडल नहीं। Ollama में एक डाउनलोड करें।
+Install Claude Code and sign in there first.	पहले Claude Code इंस्टॉल करके साइन इन करें।
+Sign in to Claude Code first.	पहले Claude Code में साइन इन करें।
+The mail server cannot be reached.	मेल सर्वर तक पहुँच नहीं हो सकी।
+The certificate of the mail server is not trusted.	मेल सर्वर का प्रमाणपत्र भरोसेमंद नहीं है।
+The mail server does not offer a secure connection.	मेल सर्वर सुरक्षित कनेक्शन नहीं देता।
+The mail server did not accept the user name or password.	मेल सर्वर ने यूज़रनेम या पासवर्ड नहीं माना।
+The mail server is busy and accepts no more connections right now.	मेल सर्वर व्यस्त है और अभी और कनेक्शन नहीं ले रहा।
+The sign-in has expired. Sign in again.	साइन-इन की अवधि ख़त्म हो गई। दोबारा साइन इन करें।
+This version of Barre cannot sign in to this service.	Barre का यह संस्करण इस सेवा में साइन इन नहीं कर सकता।
+The mail server sent something that Barre does not understand.	मेल सर्वर ने कुछ ऐसा भेजा जो Barre नहीं समझता।
+This message is too large.	वह संदेश बहुत बड़ा है।
+The mail server did not answer in time.	मेल सर्वर ने समय पर जवाब नहीं दिया।
+The mail server refused: {}	मेल सर्वर ने मना किया: {}
+The mailbox is full: {}	मेलबॉक्स भर गया है: {}
+A folder name cannot contain "{}".	फ़ोल्डर के नाम में “{}” नहीं हो सकता।
+The sign-in was cancelled in the browser.	ब्राउज़र में साइन-इन रद्द हुआ।
+Barre needs access to your mail. Sign in again and leave the box for mail ticked.	Barre को आपके मेल की पहुँच चाहिए। दोबारा साइन इन करें और मेल वाला बॉक्स चुना रहने दें।
+Nobody finished the sign-in in the browser within 5 minutes.	5 मिनट में किसी ने ब्राउज़र में साइन-इन पूरा नहीं किया।
+The sign-in service cannot be reached.	साइन-इन सेवा तक पहुँच नहीं हो सकी।
+The sign-in service did not accept the request.	साइन-इन सेवा ने अनुरोध नहीं माना।
+This build of Barre has no sign-in for this service.	Barre के इस संस्करण में इस सेवा का साइन-इन नहीं है।
+This computer does not let Barre wait for the browser.	यह कंप्यूटर Barre को ब्राउज़र का इंतज़ार नहीं करने देता।
+The mail server cannot take this mail now: {}	मेल सर्वर अभी यह ईमेल नहीं ले सकता: {}
+The mail server refused this mail: {}	मेल सर्वर ने यह ईमेल नहीं लिया: {}
+The mail server refused the address {}: {}	मेल सर्वर ने पता {} नहीं माना: {}
+This mail has {}, but the mail server takes only {}.	यह ईमेल {} का है, पर सर्वर केवल {} लेता है।
+The connection was lost at the last moment. The mail may have been sent.	आख़िरी पल में कनेक्शन टूट गया। ईमेल शायद चला गया हो।
+Barre stopped before this mail was sent.	ईमेल जाने से पहले Barre रुक गया।
+The server cannot be reached.	सर्वर तक पहुँच नहीं हो सकी।
+The server refused the request.	सर्वर ने अनुरोध नहीं माना।
+The connection broke off.	कनेक्शन कट गया।
+The answer is too large.	जवाब बहुत बड़ा है।
+The address is not allowed, because it is not encrypted or not on the internet.	पते की अनुमति नहीं है, क्योंकि वह एन्क्रिप्टेड नहीं या इंटरनेट पर नहीं है।
+This message could not be written.	वह संदेश लिखा नहीं जा सका।
+This picture is too large to show.	वह चित्र दिखाने के लिए बहुत बड़ा है।
+Barre cannot show this kind of picture.	Barre इस तरह का चित्र नहीं दिखा सकता।
+This picture is damaged.	वह चित्र ख़राब है।
+This message is too large to show.	वह संदेश दिखाने के लिए बहुत बड़ा है।
+This message is damaged.	वह संदेश ख़राब है।
+This file is not in the message.	वह फ़ाइल संदेश में नहीं है।
+The rest of this message is too long to show.	इस संदेश का बाकी हिस्सा दिखाने के लिए बहुत लंबा है।
+This message is too long to draw.	उस संदेश को बनाने में बहुत देर लगती है।
+This message has nothing to draw.	उस संदेश में बनाने को कुछ नहीं है।
+The parts of this message lie on top of each other.	इस संदेश के हिस्से एक-दूसरे पर चढ़ते हैं।
+This document has a password.	यह दस्तावेज़ पासवर्ड से सुरक्षित है।
+This document is damaged.	यह दस्तावेज़ ख़राब है।
+Barre cannot show this kind of file.	Barre इस तरह की फ़ाइल नहीं दिखा सकता।
+Sound could not be played.	आवाज़ पढ़ी नहीं जा सकी।
+Windows could not open the print dialog.	Windows प्रिंट विंडो नहीं खोल सका।
+The printer did not take the message.	प्रिंटर ने संदेश नहीं लिया।
+Windows refused to start it: {}	Windows ने इसे शुरू करने से मना किया: {}
+thanks	धन्यवाद

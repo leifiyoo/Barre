@@ -1,0 +1,845 @@
+New mail	Новий лист
+Reply	Відповісти
+Reply all	Відповісти всім
+Forward	Переслати
+Print or save as PDF	Друк або збереження в PDF
+Ctrl P	Ctrl P
+Archive	В архів
+Delete	Видалити
+Del	Del
+Move to spam	У спам
+Pin	Закріпити вгорі
+Mark as read or unread	Позначити прочитаним або непрочитаним
+Look for new mail	Перевірити пошту
+Settings	Налаштування
+Ctrl ,	Ctrl ,
+Newsletters	Розсилки
+Play the opening animation	Переглянути заставку знову
+Lock	Заблокувати
+Ctrl L	Ctrl L
+Remind me today, 18:00	Нагадати сьогодні о 18:00
+Remind me tomorrow	Нагадати завтра
+Remind me Saturday	Нагадати в суботу
+Remind me Monday	Нагадати в понеділок
+Search mail for "{words}"	Шукати «{words}» у листах
+Mail	Пошта
+People	Люди
+Folders	Теки
+Move	Перемістити
+Links	Посилання
+Not spam	Не спам
+Actions	Дії
+Link	Посилання
+No subject	Без теми
+Move to {name}	Перемістити в {name}
+All inboxes	Усі вхідні
+Pinned	Закріплені
+Drafts	Чернетки
+Sent	Надіслані
+Trash	Кошик
+Attachments	Вкладення
+Reminders	Нагадування
+Search mail, people, folders and actions	Пошук листів, людей, тек і дій
+Attachments can have 18 MB together. Most servers refuse more.	Вкладення можуть займати до 18 МБ разом. Більшість серверів не приймають більше.
+"{name}" is a folder. Attach the files in it.	«{name}» — це тека. Додайте файли з неї.
+"{name}" could not be read.	Не вдалося прочитати «{name}».
+More room	Немає місця
+Send to more than 10 people?	Надіслати понад 10 людям?
+They all see each other's addresses. Bcc hides them.	Усі бачать адреси одне одного. Прихована копія їх ховає.
+Send without a subject?	Надіслати без теми?
+Send without an attachment?	Надіслати без вкладення?
+Your text mentions one.	У вашому тексті воно згадується.
+Send without subject and attachment?	Надіслати без теми та вкладення?
+Your text mentions an attachment.	У тексті згадується вкладення.
+From	Від
+Choose	Вибрати
+From {address}	Від {address}
+To	Кому
+Cc	Копія
+Add Cc and Bcc	Додати копію та приховану копію
+Bcc	Прихована копія
+Attach files	Прикріпити файли
+Message	Повідомлення
+Subject	Тема
+Discard draft	Видалити чернетку
+Close	Закрити
+Attach	Прикріпити
+Show {name} larger	Збільшити {name}
+Remove	Прибрати
+Name of the file	Назва файлу
+Rename {name}	Перейменувати {name}
+Rename	Перейменувати
+Write with AI	Написати зі ШІ
+What should it write or change?	Що написати чи змінити?
+What the AI should write	Що має написати ШІ
+Write	Написати
+Close the writing help	Закрити помічника
+Use this text	Використати цей текст
+Choose a time that is still to come.	Виберіть час у майбутньому.
+Send in 1 hour	Надіслати за годину
+Send today at 18:00	Надіслати сьогодні о 18:00
+Send tomorrow at 8:00	Надіслати завтра о 8:00
+Send Monday at 8:00	Надіслати в понеділок о 8:00
+Write the day as 2026-12-31 or 31.12.2026.	Введіть дату так: 2026-12-31 або 31.12.2026.
+Write the time as 14:30.	Введіть час так: 14:30.
+Choose a time…	Вибрати час…
+Barre must be running then	У цей час Barre має бути відкритий
+Day	День
+Time	Час
+Not later	Не пізніше
+Barre must be running then.	У цей час Barre має бути відкритий.
+Bold (Ctrl B)	Жирний (Ctrl B)
+Italic (Ctrl I)	Курсив (Ctrl I)
+List	Список
+You closed the mail before its files were attached. The draft does not have them.	Ви закрили лист до того, як файли прикріпилися. У чернетці їх немає.
+Name or address	Ім’я або адреса
+Write your mail	Напишіть лист
+Add a recipient.	Додайте одержувача.
+Choose the address to send from.	Виберіть адресу відправника.
+Schedule	Запланувати
+Scheduled	Заплановано
+Send	Надіслати
+More ways to send	Інші способи надсилання
+Send later or remind me	Надіслати пізніше або нагадування
+Send later	Надіслати пізніше
+Remind me if no reply	Нагадати, якщо не відповідять
+Show original message	Перейти до початкового листа
+Image	Зображення
+Image {n}	Зображення {n}
+This picture cannot be pasted. Attach it as a file.	Не вдалося вставити зображення. Прикріпіть його файлом.
+The picture could not be read.	Не вдалося прочитати зображення.
+"{entry}" is not a mail address.	«{entry}» — не адреса пошти.
+Don't remind me	Без нагадування
+After 1 day	Через 1 день
+1 day	1 день
+After 3 days	Через 3 дні
+3 days	3 дні
+After 1 week	Через 1 тиждень
+1 week	1 тиждень
+Reminds you in {after} if nobody replies	Нагадає через {after}, якщо ніхто не відповість
+Discard this draft?	Видалити чернетку?
+It is deleted, also at your mail provider.	Її буде видалено й у вашого провайдера.
+Discard	Видалити
+The files are still being attached. Send again in a moment.	Файли ще додаються. Надішліть за мить.
+Send anyway	Усе одно надіслати
+Snippets	Шаблони
+People you wrote to	Кому ви писали
+The draft was not saved. {reason}	Чернетку не збережено. {reason}
+1 mail	1 лист
+Barre is updated. Close it and open it again.	Barre оновлено. Закрийте та відкрийте його знову.
+The update needs your password.	Для оновлення потрібен ваш пароль.
+The system could not install the update. In a terminal: sudo apt install {file}	Система не змогла встановити оновлення. У терміналі: sudo apt install {file}
+The archive is not complete.	Архів неповний.
+Barre could not replace its files: {error}	Barre не зміг замінити свої файли: {error}
+Move Barre to Applications, open it again, then update.	Перемістіть Barre у «Програми», відкрийте знову та оновіть.
+Barre could not replace its app: {error}	Barre не зміг замінити застосунок: {error}
+The disk image could not be read.	Не вдалося прочитати образ диска.
+C, Ctrl N	C, Ctrl N
+Spam	Спам
+Show only unread	Лише непрочитані
+Shift U	Shift U
+Next message	Наступний лист
+Previous message	Попередній лист
+Select more	Розширити виділення
+Shift J or K	Shift J або K
+Select all	Виділити все
+Ctrl A	Ctrl A
+Undo	Скасувати
+Z, Ctrl Z	Z, Ctrl Z
+Scroll the mail	Прокрутити лист
+Space, Shift Space	Пробіл, Shift Пробіл
+Search mail	Шукати листи
+Search everything	Шукати всюди
+Ctrl K	Ctrl K
+Find in this mail	Знайти в цьому листі
+Ctrl F	Ctrl F
+Zoom the mail	Масштаб листа
+Ctrl wheel, Ctrl 0	Ctrl коліщатко, Ctrl 0
+Ctrl Enter	Ctrl Enter
+Bold, while writing	Жирний під час набору
+Ctrl B	Ctrl B
+Italic, while writing	Курсив під час набору
+Ctrl I	Ctrl I
+Snippet, while writing	Шаблон під час набору
+; and its name	; і його назва
+Esc, Ctrl W, mouse back	Esc, Ctrl W, кнопка «назад» на миші
+Check for Updates…	Перевірити оновлення…
+Play Opening Animation	Переглянути заставку знову
+Quit Barre	Вийти з Barre
+No unread mail	Немає непрочитаних листів
+Nothing found	Нічого не знайдено
+Your inbox is empty	У вхідних порожньо
+Nothing pinned	Нічого не закріплено
+No drafts	Немає чернеток
+Nothing sent yet	Ще нічого не надіслано
+Nothing archived	В архіві порожньо
+The trash is empty	Кошик порожній
+No reminders	Немає нагадувань
+No mail here	Тут немає листів
+You can also type from: subject: is:unread larger:10mb	Можна також набрати: from: subject: is:unread larger:10mb
+Loading mail	Завантаження листів
+All	Усі
+Images	Зображення
+Docs	Документи
+Other	Інше
+Search files or senders	Пошук файлів і відправників
+Kind	Тип
+(No subject)	(Без теми)
+{name}, {size}, from {from}, {subject}, {date}	{name}, {size}, від {from}, {subject}, {date}
+No attachments	Немає вкладень
+Only mail that is stored on this computer is listed.	Показано лише листи, збережені на цьому комп’ютері.
+Close search	Закрити пошук
+{title}, offline. Choose a folder	{title}, немає мережі. Вибрати теку
+{title}. Choose a folder	{title}. Вибрати теку
+Offline	Немає мережі
+Looking for new mail	Перевірка пошти
+Unread	Непрочитані
+Show all mail	Показати всі листи
+Mark as read	Позначити прочитаним
+Mark as unread	Позначити непрочитаним
+Unpin	Відкріпити
+Unmute conversation	Увімкнути звук розмови
+Mute conversation	Вимкнути звук розмови
+Messages	Листи
+No answer	Без відповіді
+No answer yet	Відповіді ще немає
+Has attachments	З вкладеннями
+{n} messages	{n} лист|{n} листи|{n} листів
+Search the server	Шукати на сервері
+Searching the server	Пошук на сервері
+The server was searched too.	Шукали й на сервері.
+Try again	Повторити
+Set a passphrase	Задати кодову фразу
+Turn off the lock	Вимкнути блокування
+Passphrase	Кодова фраза
+Forgot passphrase	Забуто кодову фразу
+Barre is locked	Barre заблоковано
+Unlock	Розблокувати
+The passphrases do not match.	Кодові фрази не збігаються.
+Repeat	Повтор
+Repeat the passphrase	Повторіть кодову фразу
+If you forget it, Barre has to be reset. Your mail stays on the server.	Якщо забудете її, доведеться скинути Barre. Листи залишаються на сервері.
+Set passphrase	Зберегти фразу
+Turn off	Вимкнути
+Use at least {n} characters. A few words work well.	Щонайменше {n} символів. Підійдуть кілька слів.
+Use letters, not only digits and signs.	Використовуйте літери, а не лише цифри та знаки.
+This is too easy to guess. Try a few words.	Надто легко вгадати. Спробуйте кілька слів.
+Barre is already running but does not answer.	Barre вже відкрито, але він не відповідає.
+Barre could not start: {error}	Не вдалося запустити Barre: {error}
+The system does not name a folder for its data.	Система не називає теку для його даних.
+Barre could not open its window: {error}	Barre не зміг відкрити вікно: {error}
+Wrong passphrase.	Неправильна кодова фраза.
+Too many wrong tries. This passphrase was not checked.	Забагато невдалих спроб. Цю фразу не перевіряли.
+Outbox	Вихідні
+Move to	Перемістити в
+Save all	Зберегти все
+Program, {size}	Програма, {size}
+Save {name}, {detail}	Зберегти {name}, {detail}
+Open {name}, {detail}	Відкрити {name}, {detail}
+Save	Зберегти
+Save {name}?	Зберегти {name}?
+Opening this kind of file can run a program. Save it only if you expected it.	Відкриття такого файлу може запустити програму. Зберігайте, лише якщо чекали на нього.
+Downloads	Завантаження
+{n} pages	{n} сторінка|{n} сторінки|{n} сторінок
+This message may not come from the address it shows.	Цей лист, можливо, надійшов не з показаної адреси.
+Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Відкрито з файлу. Його немає у вашій пошті, відправника ніхто не перевіряв.
+Loading images tells the sender that you read this.	Завантаживши зображення, ви повідомите відправнику, що прочитали лист.
+The sender also sees your IP address	Відправник побачить і вашу IP-адресу
+First message from this sender.	Перший лист від цього відправника.
+Replies go to {address}, not to the sender.	Відповіді йдуть на {address}, а не відправнику.
+Copied	Скопійовано
+Copy	Копіювати
+Code {code}	Код {code}
+Retry	Повторити
+Not sent. {reason}	Не надіслано. {reason}
+Will be sent {at}. Barre has to be running then.	Надішлеться {at}. У цей час Barre має бути відкритий.
+Waiting to be sent.	Очікує надсилання.
+Edit	Змінити
+Cancel sending	Скасувати надсилання
+Dismiss	Сховати
+No answer yet.	Відповіді ще немає.
+Load images	Завантажити зображення
+Load images. {address}.	Завантажити зображення. {address}.
+Hide quoted text	Сховати цитату
+Show quoted text	Показати цитату
+Picture	Зображення
+Draft	Чернетка
+Older messages of the conversation	Давніші листи розмови
+Newer messages of the conversation	Новіші листи розмови
+Unread, 	Непрочитаний, 
+{n} older messages	{n} попередній лист|{n} попередні листи|{n} попередніх листів
+Find	Знайти
+Not found	Не знайдено
+{n} more	Ще {n}
+Reply to	Відповідати на
+Date	Дата
+Back to the list	Назад до списку
+More	Ще
+Print or save as PDF…	Друк або збереження в PDF…
+Edit as new mail	Редагувати як новий лист
+Save as file…	Зберегти у файл…
+Show design	Показати оформлення
+Show as text	Показати як текст
+Trust sender	Довіряти відправнику
+Block sender	Заблокувати відправника
+To {to}	Кому: {to}
+Event without a title	Подія без назви
+Cancelled	Скасовано
+Repeats. This is the first date.	Повторюється. Це перша дата.
+Accept	Прийняти
+You accepted.	Ви прийняли.
+Maybe	Можливо
+You answered maybe.	Ви відповіли «можливо».
+Decline	Відхилити
+You declined.	Ви відхилили.
+, all day	, увесь день
+Unsubscribing…	Відписка…
+Unsubscribe on the web	Відписатися на сайті
+Unsubscribe	Відписатися
+Send a mail to unsubscribe?	Надіслати лист, щоб відписатися?
+It goes to {to} and shows them your address.	Він піде на {to} і покаже вашу адресу.
+The text of the link names another site.	Текст посилання називає інший сайт.
+The address imitates another one with similar letters.	Адреса схожими літерами підробляє іншу.
+The link leads to a number instead of a name.	Посилання веде на число замість назви.
+Barre does not open this link	Barre не відкриває це посилання
+It does not lead to a web page.	Воно веде не на вебсторінку.
+Open {host}?	Відкрити {host}?
+Open	Відкрити
+Filter mail from sender…	Фільтрувати листи відправника…
+All mail from sender	Усі листи відправника
+Write a mail	Написати лист
+Copy address	Копіювати адресу
+Open link	Відкрити посилання
+Copy link	Копіювати посилання
+Save as…	Зберегти як…
+Copy all text	Копіювати весь текст
+Loading this message…	Завантаження листа…
+{name}, page {page} of {count}	{name}, сторінка {page} з {count}
+Show page 2	Показати сторінку 2
+Show all {n} pages	Показати першу {n} сторінку|Показати всі {n} сторінки|Показати всі {n} сторінок
+The PDF could not be saved there.	Не вдалося зберегти PDF туди.
+Printing could not start.	Не вдалося почати друк.
+Page {n}	Сторінка {n}
+Print page {n}	Надрукувати сторінку {n}
+1 page	1 сторінка
+{chosen} of {all} pages	{chosen} з {all} сторінок
+, the first {n} are shown	, показано перші {n}
+Save PDF	Зберегти PDF
+Print…	Друк…
+Cancel	Скасувати
+Print preview	Перегляд перед друком
+Reply to {who}	Відповісти {who}
+Reply to {who} and {more} more	Відповісти {who} та ще {more}
+Continue writing	Писати далі
+Opening {names} can run a program. Save only if you expected it.	Відкриття {names} може запустити програму. Зберігайте, лише якщо чекали.
+Save here	Зберегти тут
+Save all {n} files?	Зберегти {n} файл?|Зберегти всі {n} файли?|Зберегти всі {n} файлів?
+Summarize	Коротко
+Ask about this mail	Запитати про лист
+Close the summary	Закрити підсумок
+Summary	Підсумок
+Reading the mail	Читаю лист
+Looking for the answer	Шукаю відповідь
+Ask	Запитати
+The system names no folder for its data.	Система не називає теку для його даних.
+Barre is still running. Close it first.	Barre ще відкритий. Спочатку закрийте його.
+the mail app	поштовий застосунок
+the start at sign-in	запуск під час входу
+the notifications	сповіщення
+the sandbox	пісочниця
+The system kept the entry of {what}.	Система залишила запис: {what}.
+A folder of Barre could not be deleted: {error}	Не вдалося видалити теку Barre: {error}
+Add account	Додати обліковий запис
+Last month	Останній місяць
+Last year	Останній рік
+Everything	Усе
+Remove {address}?	Прибрати {address}?
+Mail on this computer	Листи на цьому комп’ютері
+Open iCloud	Відкрити iCloud
+Hide My Email	Приховати мою адресу
+Name	Ім’я
+Your name in mail	Ваше ім’я в листах
+Other addresses	Інші адреси
+Signature	Підпис
+**bold**, *italic*, [text](https://…) or HTML code	**жирний**, *курсив*, [текст](https://…) або HTML-код
+Remove account	Прибрати обліковий запис
+Signed out	Ви вийшли
+Removes its mail and sign-in from this computer.	Видаляє листи та вхід із цього комп’ютера.
+Your mail stays at your provider.	Листи залишаються у провайдера.
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	Листи у провайдера залишаються. {n} чернетка або ненадісланий лист є лише тут і зникне.|Листи у провайдера залишаються. {n} чернетки або ненадіслані листи є лише тут і зникнуть.|Листи у провайдера залишаються. {n} чернеток або ненадісланих листів є лише тут і зникнуть.
+API key from Claude, OpenAI or Gemini	API-ключ Claude, OpenAI або Gemini
+Connect	Під’єднати
+Connect with this key	Під’єднати з цим ключем
+Your subscription	Ваша підписка
+Continue with ChatGPT	Продовжити з ChatGPT
+Your subscription, through Claude Code	Ваша підписка через Claude Code
+On this computer	На цьому комп’ютері
+Disconnect	Від’єднати
+Model	Модель
+Manage usage	Керувати витратами
+Usage	Витрати
+Filters, snippets, signatures and settings. No passwords, no mail.	Фільтри, шаблони, підписи та налаштування. Без паролів і листів.
+Saved. On the other computer, add your accounts, then load this file.	Збережено. На іншому комп’ютері додайте облікові записи та завантажте цей файл.
+The file could not be written.	Не вдалося записати файл.
+The file could not be read.	Не вдалося прочитати файл.
+Loaded.	Завантажено.
+ Add {missing}, then load the file again.	 Додайте {missing} і завантажте файл знову.
+ One filter was left out, its folder is not here.	 Один фільтр пропущено: його теки тут немає.
+Documents	Документи
+Load	Завантажити
+Save…	Зберегти…
+Load…	Завантажити…
+Settings file	Файл налаштувань
+ {n} filters were left out, their folders are not here.	 {n} фільтр пропущено: його теки тут немає.| {n} фільтри пропущено: їхніх тек тут немає.| {n} фільтрів пропущено: їхніх тек тут немає.
+Sender	Відправник
+Recipient	Одержувач
+Words such as invoice	Слова на кшталт «рахунок»
+Inbox	Вхідні
+Folder that is gone	Теки немає
+If a new mail has	Якщо в новому листі
+Then	То
+Add	Додати
+New filter	Новий фільтр
+Write new mail with	Писати нові листи від
+Loading 1 logo…	Завантаження 1 логотипа…
+{host}, port {port}	{host}, порт {port}
+Accepted certificates	Довірені сертифікати
+Remove this certificate?	Видалити цей сертифікат?
+Lock with a passphrase	Блокування кодовою фразою
+Reset…	Скинути…
+Starts over on this computer. Mail at your provider stays.	Починає спочатку на цьому комп’ютері. Листи у провайдера залишаються.
+Reset Barre	Скинути Barre
+Reset Barre?	Скинути Barre?
+Reset	Скинути
+Language	Мова
+Play	Читання
+Opening animation	Заставка
+Log folder	Тека журналів
+Licenses of the libraries	Ліцензії бібліотек
+Show	Показати
+Logos and websites	Логотипи та сайти
+Licenses	Ліцензії
+Loading {n} logos…	Завантаження {n} логотипа…|Завантаження {n} логотипів…|Завантаження {n} логотипів…
+Choose a PNG, JPEG or GIF picture of at most 200 KB.	Виберіть PNG, JPEG або GIF до 200 КБ.
+Use	Використати
+Change	Змінити
+Choose…	Вибрати…
+Signature logo	Логотип підпису
+Windows did not take Barre as a mail app.	Windows не прийняла Barre як поштовий застосунок.
+Choose in Windows	Вибрати у Windows
+App for mail links and .eml files	Застосунок для поштових посилань і файлів .eml
+Accounts	Облікові записи
+General	Загальні
+AI	ШІ
+Privacy	Приватність
+About	Про програму
+Back to mail	Назад до листів
+Sections	Розділи
+All accounts	Усі облікові записи
+Looking through your mail…	Переглядаю пошту…
+No newsletters. Mail that offers to unsubscribe shows up here.	Розсилок немає. Тут з’являться листи, від яких можна відписатися.
+Nothing is sent until you click. Senders can take some days to stop.	Нічого не надсилається без вашого натискання. Відправникам може знадобитися кілька днів.
+latest {date}	останній {date}
+{n} mails	{n} лист|{n} листи|{n} листів
+Notifications	Сповіщення
+Senders	Відправники
+Filters	Фільтри
+Security	Безпека
+Shortcuts	Гарячі клавіші
+Move to another computer	Перенесення на інший комп’ютер
+Start over	Почати спочатку
+Theme	Тема
+System	Системна
+Light	Світла
+Dark	Темна
+Text size	Розмір тексту
+Small	Дрібний
+Normal	Звичайний
+Large	Великий
+Largest	Дуже великий
+Density	Щільність
+Comfortable	Вільна
+Compact	Компактна
+Motion	Анімації
+Reduced	Менше
+Full	Усі
+Glass	Скло
+At once	Одразу
+After 2 seconds	Через 2 секунди
+After 5 seconds	Через 5 секунд
+By hand	Вручну
+Group conversations	Групувати розмови
+Undo send	Скасування надсилання
+Off	Вимк.
+5 seconds	5 секунд
+10 seconds	10 секунд
+30 seconds	30 секунд
+Show sender, subject and text	Показувати відправника, тему й текст
+Sound	Звук
+Keep running when closed	Працювати після закриття
+Stays next to the clock.	Залишається біля годинника.
+Stays in the Dock.	Залишається в Dock.
+Start with Windows	Запускати разом із Windows
+Start at sign-in	Запускати під час входу
+Remote images	Зовнішні зображення
+The sender then knows you read it.	Відправник дізнається, що ви прочитали лист.
+Always load	Завжди завантажувати
+Never load	Ніколи не завантажувати
+Company logos	Логотипи компаній
+Only for mail your provider has checked.	Лише для листів, перевірених провайдером.
+Well-known	Відомі
+Never	Ніколи
+Remove tracking from links	Прибирати стеження з посилань
+Ask before opening links	Питати перед відкриттям посилання
+Risky: the text names another address.	Небезпечно: у тексті інша адреса.
+Always	Завжди
+Risky only	Лише за ризику
+Lock after	Блокувати через
+1 minute	1 хвилину
+5 minutes	5 хвилин
+15 minutes	15 хвилин
+1 hour	1 годину
+Hide from screen capture	Приховувати на знімках екрана
+Blocked	Заблоковані
+Images load	Зображення завантажуються
+No blocked or trusted senders	Немає заблокованих і довірених відправників
+Give the snippet a name.	Дайте шаблону назву.
+Use one word as the name.	Назва — одним словом.
+Write the text of the snippet.	Напишіть текст шаблону.
+There is already a snippet named {name}.	Шаблон із назвою {name} вже є.
+Thank you for your mail.	Дякую за лист.
+Edit {name}	Редагувати {name}
+While writing, type	Під час набору напишіть
+and it turns into	і отримаєте
+Text	Текст
+New snippet	Новий шаблон
+Open System Settings	Відкрити налаштування системи
+Notifications are off	Сповіщення вимкнено
+macOS does not let Barre show them.	macOS не дає Barre показувати їх.
+Barre does not start at sign-in	Barre не запускається під час входу
+Move Barre to Applications and open it again.	Перемістіть Barre у «Програми» та відкрийте знову.
+macOS has it turned off.	macOS це вимкнула.
+Version	Версія
+Updates	Оновлення
+Checking for updates…	Перевірка оновлень…
+Barre is up to date	Barre актуальний
+Barre {version} is out	Вийшов Barre {version}
+Downloading Barre {version}…	Завантажується Barre {version}…
+Barre {version} is ready	Barre {version} готовий
+Check for updates	Перевірити оновлення
+Download	Завантажити
+What's new	Що нового
+Restart to update	Перезапустити для оновлення
+Barre did not find the mail servers of {domain}. Enter them above.	Barre не знайшов поштові сервери для {domain}. Введіть їх вище.
+Sign in with Google	Увійти через Google
+Sign in with Microsoft	Увійти через Microsoft
+Application (client) ID	Ідентифікатор застосунку (клієнта)
+How to get the ID	Як отримати ідентифікатор
+A client ID looks like 00000000-0000-0000-0000-000000000000.	Ідентифікатор клієнта виглядає так: 00000000-0000-0000-0000-000000000000.
+Use an app password	Використати пароль застосунку
+Use a password	Використати пароль
+Change client ID	Змінити ідентифікатор клієнта
+Open the page again	Відкрити сторінку знову
+Continue in your browser.	Продовжте в браузері.
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	За {host} ніхто не ручається. Для власного сервера це нормально. Довіряйте, лише якщо сертифікат має такий відбиток.
+Trust this server?	Довіряти цьому серверу?
+Trust it	Довіряти
+Enter an address like name@example.com.	Введіть адресу на зразок name@example.com.
+You already added this account.	Цей обліковий запис уже додано.
+Enter your password.	Введіть пароль.
+Back	Назад
+The incoming server needs a name like mail.example.com.	Серверу вхідних потрібна назва на зразок mail.example.com.
+The outgoing server needs a name like mail.example.com.	Серверу вихідних потрібна назва на зразок mail.example.com.
+The incoming port is a number up to 65535.	Порт вхідних — число до 65535.
+The outgoing port is a number up to 65535.	Порт вихідних — число до 65535.
+Incoming	Вхідні
+Outgoing	Вихідні
+{name} security	Захист: {name}
+{name} server	Сервер: {name}
+{name} port	Порт: {name}
+User name	Ім’я користувача
+Your email address	Ваша адреса пошти
+Continue	Далі
+Add your email	Додайте свою адресу
+Your mail goes straight from your provider to you.	Листи йдуть прямо від провайдера до вас.
+Not now	Не зараз
+Open mail links with Barre?	Відкривати поштові посилання в Barre?
+A click on an email address then writes a mail here.	Клацання на адресі відкриватиме лист тут.
+Protect Barre with a passphrase	Захистіть Barre кодовою фразою
+Sign in	Увійти
+Server settings	Налаштування сервера
+To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Щоб знайти сервери, Barre питає {domain} і відкритий список Mozilla. Вони бачать домен, але не вашу адресу.
+Delete this mail for good?	Видалити лист назавжди?
+Also deleted at your mail provider. There is no undo.	Він видалиться й у провайдера. Це не можна скасувати.
+You can take them back from there.	Звідти їх можна повернути.
+Move to trash	У кошик
+Delete {n} mails for good?	Видалити {n} лист назавжди?|Видалити {n} листи назавжди?|Видалити {n} листів назавжди?
+Move {n} mails to the trash?	Перемістити {n} лист у кошик?|Перемістити {n} листи в кошик?|Перемістити {n} листів у кошик?
+Your mail cannot be opened. {reason}	Не вдалося відкрити пошту. {reason}
+Your mail cannot be opened	Не вдалося відкрити пошту
+{reason} The mail is in the drafts.	{reason} Лист у чернетках.
+Not scheduled any more. The mail is in the drafts.	Більше не заплановано. Лист у чернетках.
+This document cannot be shown here.	Цей документ тут не показати.
+Barre Mail	Barre Mail
+It is locked. Open it with the icon by the clock.	Він заблокований. Відкрийте значком біля годинника.
+Quit it with the icon by the clock.	Вийдіть значком біля годинника.
+It is locked. Open it from the Dock.	Він заблокований. Відкрийте з Dock.
+Quit it with Cmd Q.	Вийдіть через Cmd Q.
+Barre is still running	Barre продовжує працювати
+Quit Barre?	Вийти з Barre?
+Quit	Вийти
+A scheduled mail is only sent while Barre runs.	Запланований лист піде, лише якщо Barre працює.
+{n} scheduled mails are only sent while Barre runs.	{n} запланований лист піде, лише якщо Barre працює.|{n} заплановані листи підуть, лише якщо Barre працює.|{n} запланованих листів підуть, лише якщо Barre працює.
+Later	Пізніше
+Restart	Перезапустити
+, {n} unread	, {n} непрочитаних
+Mark all as read	Позначити все прочитаним
+Empty trash	Очистити кошик
+Empty spam	Очистити спам
+Rename folder	Перейменувати теку
+Delete folder	Видалити теку
+New folder	Нова тека
+Create	Створити
+Folder name	Назва теки
+Delete the folder {name}?	Видалити теку {name}?
+Empty the trash?	Очистити кошик?
+Empty the spam folder?	Очистити теку спаму?
+{name}, {n} unread	{name}, {n} непрочитаних
+Update to {version}	Оновити до {version}
+Search	Пошук
+Today, 18:00	Сьогодні, 18:00
+Tomorrow, 8:00	Завтра, 8:00
+Saturday, 8:00	Субота, 8:00
+Monday, 8:00	Понеділок, 8:00
+Back to inbox	Повернути у вхідні
+Remind me	Нагадати
+{name} needs you to sign in again.	{name}: увійдіть знову.
+{name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} не отримує листи. Ця версія Barre не може увійти через браузер.
+{name} is full. {reason}	{name} заповнений. {reason}
+{name} is paused. Its server shows another certificate.	{name} призупинено. Сервер показує інший сертифікат.
+Set up sign-in	Налаштувати вхід
+Sign in again	Увійти знову
+Compare	Порівняти
+A message was not sent.	Один лист не надіслано.
+New certificate for {name}	Новий сертифікат для {name}
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host} показує інший сертифікат. Можливо, хтось став між вами та сервером. Довіряйте, лише якщо провайдер підтвердить новий.
+Until now	Було
+Now	Тепер
+Trust the new one	Довіряти новому
+{n} messages were not sent.	{n} лист не надіслано.|{n} листи не надіслано.|{n} листів не надіслано.
+Learn spelling	Додати до словника
+Cut	Вирізати
+Paste	Вставити
+This copy of Barre is updated by hand.	Цю копію Barre треба оновлювати вручну.
+Barre could not check for updates. Try again later.	Barre не зміг перевірити оновлення. Спробуйте пізніше.
+The update could not be downloaded.	Не вдалося завантажити оновлення.
+The installer did not start.	Інсталятор не запустився.
+There is no installer for invented mail.	Для вигаданої пошти інсталятора немає.
+Your mail.	Ваші листи.
+Nobody else’s.	І нічиї більше.
+Welcome to Barre	Вітаємо в Barre
+Get started	Почати
+A mail that you sent has no answer.	На ваш лист не відповіли.
+{n} new messages	{n} новий лист|{n} нові листи|{n} нових листів
+Unread mail	Непрочитані листи
+Open Barre	Відкрити Barre
+This is not a settings file of Barre.	Це не файл налаштувань Barre.
+This file comes from a newer Barre. Update Barre first.	Файл із новішої версії Barre. Спочатку оновіть Barre.
+The settings could not be written.	Не вдалося записати налаштування.
+The servers of this account belong to somebody else.	Сервери цього облікового запису належать комусь іншому.
+The sign-in could not be saved on this computer.	Не вдалося зберегти вхід на цьому комп’ютері.
+This account is already here.	Цей обліковий запис уже є.
+This computer has no random numbers.	На цьому комп’ютері немає випадкових чисел.
+Connect an AI in the settings first.	Спочатку під’єднайте ШІ в налаштуваннях.
+It is no longer in the message.	Його вже немає в листі.
+Barre is still busy with other files. Try again in a moment.	Barre ще зайнятий іншими файлами. Повторіть за мить.
+This mail is not on this computer. Open it and try again.	Цього листа немає на комп’ютері. Відкрийте його та повторіть.
+Saved {}.	{} збережено.
+Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} збережено. Цей диск не може позначити файл як завантажений, тому комп’ютер не попередить.
+{} was not saved. {}	{} не збережено. {}
+No file was saved. {}	Жодного файлу не збережено. {}
+A file was not saved. {}	Один файл не збережено. {}
+Saved {} of {}. {}	Збережено {} з {}. {}
+Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	Збережено: {}. Цей диск не може позначити їх як завантажені, тому комп’ютер не попередить.
+{} files	Файлів: {}
+The message is not on this computer.	Листа немає на цьому комп’ютері.
+The file was not opened. {}	Файл не відкрито. {}
+Barre does not open programs.	Barre не відкриває програми.
+{} was not opened. {}	{} не відкрито. {}
+App password	Пароль застосунку
+The sign-in would end within the hour. Try again.	Вхід сплив би протягом години. Повторіть.
+The sign-in has expired.	Вхід сплив.
+You signed in as {}. Try again and choose {} in the browser.	Ви увійшли як {}. Повторіть і виберіть у браузері {}.
+Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft впустила вас, а поштовий сервер — ні. На outlook.com відкрийте «Налаштування», «Пошта», «Пересилання та IMAP» і ввімкніть IMAP.
+{} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} впустив вас, а поштовий сервер — ні. Можливо, для облікового запису вимкнено IMAP або SMTP.
+{} could not be told that you signed out. You can remove Barre in the settings of your account there.	Не вдалося повідомити {} про вихід. Barre можна прибрати в налаштуваннях облікового запису.
+Moved	Переміщено
+Archived	В архіві
+Deleted	Видалено
+Moved to trash	Переміщено в кошик
+It is in the trash already. Delete it there.	Уже в кошику. Видаліть там.
+Folders can only be changed while the account is connected.	Теки можна змінювати, лише коли обліковий запис під’єднано.
+This account has no archive folder.	У цього облікового запису немає теки архіву.
+This account has no trash folder, so nothing was deleted.	У цього облікового запису немає кошика, тому нічого не видалено.
+This account has no spam folder.	У цього облікового запису немає теки спаму.
+A message cannot move to a folder of another account.	Лист не можна перемістити в теку іншого облікового запису.
+This mail is already on its way.	Цей лист уже в дорозі.
+The certificate of the mail server has changed.	Сертифікат поштового сервера змінився.
+Moved to spam	Переміщено в спам
+The mail is on its way already.	Лист уже в дорозі.
+Add an account to keep drafts.	Додайте обліковий запис, щоб зберігати чернетки.
+Snoozed	Відкладено
+The draft was not saved. {}	Чернетку не збережено. {}
+Not searched, because {}: {}.	Пошуку немає, бо {}: {}.
+An attachment is not on this computer. Open the message it comes from and try again.	Одного вкладення немає на комп’ютері. Відкрийте початковий лист і повторіть.
+The mail on this computer cannot be opened.	Не вдалося відкрити пошту на цьому комп’ютері.
+Barre is locked.	Barre заблоковано.
+This message is not on this computer yet, and the mail server cannot be reached.	Листа ще немає на комп’ютері, а поштовий сервер недоступний.
+This message is no longer on the server.	Цього листа більше немає на сервері.
+Add an account first.	Спочатку додайте обліковий запис.
+This file could not be read.	Не вдалося прочитати файл.
+This file is too large for a mail.	Файл завеликий для листа.
+The mail was sent. This account has no folder for sent mail, so there is no copy.	Лист пішов. У облікового запису немає теки надісланих, тож копії немає.
+Barre can no longer read this mail on this computer.	Barre більше не може прочитати цей лист на комп’ютері.
+The images could not be loaded.	Не вдалося завантажити зображення.
+This message has too many files to show them all here.	У листі забагато файлів, щоб показати всі.
+This message cannot be printed.	Цей лист не можна надрукувати.
+No connection to {}.	Немає зв’язку з {}.
+This message is no longer on this computer.	Цього листа більше немає на комп’ютері.
+This invitation asks for no answer.	Це запрошення не потребує відповіді.
+This is your own address.	Це ваша власна адреса.
+This account has no spam folder, so the mail stays where it is.	У облікового запису немає теки спаму, лист залишається на місці.
+Sender blocked	Відправника заблоковано
+Only mail in an inbox can be snoozed.	Відкласти можна лише листи з вхідних.
+The system does not allow it, or the file is in use.	Система не дозволяє, або файл зайнятий.
+The disk is full.	Диск заповнений.
+This folder does not exist.	Такої теки немає.
+The system could not mark it as a download.	Система не змогла позначити файл як завантажений.
+The disk did not take it.	Диск не прийняв його.
+A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Лист на {} з проханням відписати вас. Він у «Надісланих». Це може тривати кілька днів.
+You are still subscribed. The mail could not be sent.	Ви досі підписані. Лист не пішов.
+This message names no way to unsubscribe from here.	У цьому листі немає способу відписатися звідси.
+Barre is still leaving other lists. Try again in a moment.	Barre ще відписує від інших списків. Повторіть за мить.
+Unsubscribed from {}. It can take a few days.	Ви відписалися від {}. Це може тривати кілька днів.
+Unsubscribed. It can take a few days.	Ви відписалися. Це може тривати кілька днів.
+You are still subscribed. {}	Ви досі підписані. {}
+Too many wrong passphrases.	Забагато невірних фраз.
+E-mail password	Пароль пошти
+Create e-mail password	Створити пароль пошти
+It needs its own e-mail password, not your Telekom password.	Потрібен окремий пароль пошти, а не пароль Telekom.
+Switch on IMAP in Zoho Mail first. Free accounts may not have it.	Спочатку ввімкніть IMAP у Zoho Mail. У безплатних облікових записах його може не бути.
+Bridge password	Пароль Bridge
+Get Proton Mail Bridge	Отримати Proton Mail Bridge
+Start Proton Mail Bridge first. It shows the password to use here.	Спочатку запустіть Proton Mail Bridge. Він покаже пароль для цього поля.
+Microsoft takes no passwords from mail apps, not even app passwords. Sign in with Microsoft instead.	Microsoft відхиляє паролі поштових застосунків, навіть паролі застосунків. Увійдіть через Microsoft.
+Password	Пароль
+Create app password	Створити пароль застосунку
+Switch on IMAP	Увімкнути IMAP
+On Google's page, create an app password. Paste it here.	На сторінці Google створіть пароль застосунку. Вставте його сюди.
+On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste the new one here.	На сторінці Apple відкрийте «Вхід і безпека», потім «Паролі для застосунків». Вставте новий сюди.
+On the account page, choose Create app password. Paste it here.	На сторінці облікового запису виберіть «Створити пароль застосунку». Вставте його сюди.
+On the account page, choose Generate app password. Paste it here.	На сторінці облікового запису виберіть «Згенерувати пароль застосунку». Вставте його сюди.
+On Fastmail's page, choose New app password. Paste it here.	На сторінці Fastmail виберіть «Новий пароль застосунку». Вставте його сюди.
+Switch on IMAP on its website first.	Спочатку ввімкніть IMAP на їхньому сайті.
+{} took this password for receiving, but not for sending.	{} прийняв пароль для отримання, але не для надсилання.
+The mail server did not accept the user name or password. Some providers want an app password here.	Поштовий сервер відхилив ім’я користувача або пароль. Деякі провайдери вимагають тут пароль застосунку.
+{} did not accept this password. {}	{} відхилив цей пароль. {}
+Check it.	Перевірте його.
+It takes no passwords from mail apps. Sign in with Microsoft.	Він відхиляє паролі поштових застосунків. Увійдіть через Microsoft.
+It wants an app password, not the one for its website.	Потрібен пароль застосунку, а не пароль сайту.
+Barre could not start the process that reads messages: {}.	Barre не зміг запустити процес читання листів: {}.
+Barre could not start the process that reads messages.	Barre не зміг запустити процес читання листів.
+This message could not be read. It may be damaged.	Не вдалося прочитати лист. Можливо, він пошкоджений.
+Reading this message took too long.	Читання листа тривало надто довго.
+This file is too large.	Файл завеликий.
+The system keyring is not available. Unlock it or sign in again, then retry.	Сховище ключів системи недоступне. Розблокуйте його або увійдіть знову та повторіть.
+The key for the mail database is missing from the system keyring. The database was left as it is.	У сховищі ключів немає ключа бази листів. Базу не змінено.
+The key for the mail database in the system keyring is damaged or from a newer version of Barre. Nothing was changed.	Ключ бази листів у сховищі пошкоджений або з новішої версії Barre. Нічого не змінено.
+The system did not provide random numbers for a new key.	Система не дала випадкових чисел для нового ключа.
+The mail database cannot be read. It is damaged or belongs to another key. Delete all data, and Barre gets your mail from the server again.	Не вдалося прочитати базу листів. Вона пошкоджена або належить іншому ключу. Видаліть усі дані, і Barre знову отримає листи з сервера.
+The mail database is from a newer version of Barre. Install that version again.	База листів із новішої версії Barre. Встановіть цю версію знову.
+Another Barre window is still opening the mail database. Try again.	Інше вікно Barre ще відкриває базу листів. Повторіть.
+The mail database cannot be opened: {}	Не вдалося відкрити базу листів: {}
+The disk is full. Barre needs more room to store mail.	Диск заповнений. Barre потрібне місце для листів.
+A stored message is damaged.	Збережений лист пошкоджений.
+The mail database reported an error: {}	База листів повідомила про помилку: {}
+This message is larger than 50 MB and cannot be shown.	Лист понад 50 МБ, його не можна показати.
+A mail on this computer cannot be read, so it was not uploaded to the mail server.	Один лист на комп’ютері не читається, тому його не надіслано на сервер.
+The folder is gone.	Теки більше немає.
+A stored message cannot be read.	Не вдалося прочитати збережений лист.
+Barre stopped in the middle of this.	Barre зупинився на півдорозі.
+The connection was lost at the last moment. Barre cannot tell whether this mail was sent.	Зв’язок перервався в останню мить. Barre не знає, чи пішов лист.
+The update server did not answer.	Сервер оновлень не відповів.
+This version is no longer offered.	Ця версія більше не пропонується.
+The update is not signed by the makers of Barre, so it was not used.	Оновлення не підписане авторами Barre, тому не використане.
+The update server sent something that Barre cannot read.	Сервер оновлень надіслав те, чого Barre не може прочитати.
+The update could not be saved: {}	Не вдалося зберегти оновлення: {}
+This key does not work.	Цей ключ не працює.
+Barre knows keys from Claude, OpenAI, Gemini and OpenRouter. This is none of them.	Barre знає ключі Claude, OpenAI, Gemini та OpenRouter. Цей не від них.
+The sign-in has ended. Connect the AI again in the settings.	Вхід завершено. Під’єднайте ШІ знову в налаштуваннях.
+ChatGPT does not let this account be used in other apps.	ChatGPT не дозволяє використовувати цей обліковий запис в інших застосунках.
+You may not use this model. Choose another one in the settings.	У вас немає доступу до цієї моделі. Виберіть іншу в налаштуваннях.
+There is no credit left on this account.	На цьому обліковому записі скінчилися кошти.
+Your AI limit is reached. Try again {}.	Ліміт ШІ вичерпано. Повторіть {}.
+Your ChatGPT limit is reached. Check Settings > Usage in ChatGPT.	Ліміт ChatGPT вичерпано. Дивіться «Налаштування > Витрати» в ChatGPT.
+Too many requests. Try again later.	Забагато запитів. Повторіть пізніше.
+The AI is busy. Try again in a minute.	ШІ зайнятий. Повторіть за хвилину.
+The text is too long for this AI.	Текст задовгий для цього ШІ.
+The AI could not answer. Try again later.	ШІ не зміг відповісти. Повторіть пізніше.
+The AI declined to answer.	ШІ відмовився відповідати.
+The AI cannot be reached.	Не вдалося зв’язатися зі ШІ.
+The AI gave an answer that Barre does not understand.	ШІ дав відповідь, якої Barre не розуміє.
+Ollama is not running on this computer.	Ollama не запущена на цьому комп’ютері.
+There is no model yet. Get one in Ollama first.	Моделей ще немає. Завантажте одну в Ollama.
+Install Claude Code and sign in there first.	Спочатку встановіть Claude Code та увійдіть.
+Sign in to Claude Code first.	Спочатку увійдіть у Claude Code.
+The mail server cannot be reached.	Поштовий сервер недоступний.
+The certificate of the mail server is not trusted.	Сертифікат поштового сервера не є довіреним.
+The mail server does not offer a secure connection.	Поштовий сервер не пропонує захищене з’єднання.
+The mail server did not accept the user name or password.	Поштовий сервер відхилив ім’я користувача або пароль.
+The mail server is busy and accepts no more connections right now.	Поштовий сервер зайнятий і поки не приймає з’єднання.
+The sign-in has expired. Sign in again.	Вхід сплив. Увійдіть знову.
+This version of Barre cannot sign in to this service.	Ця версія Barre не може увійти в цю службу.
+The mail server sent something that Barre does not understand.	Поштовий сервер надіслав те, чого Barre не розуміє.
+This message is too large.	Цей лист завеликий.
+The mail server did not answer in time.	Поштовий сервер не відповів вчасно.
+The mail server refused: {}	Поштовий сервер відмовив: {}
+The mailbox is full: {}	Скринька переповнена: {}
+A folder name cannot contain "{}".	Назва теки не може містити «{}».
+The sign-in was cancelled in the browser.	Вхід скасовано в браузері.
+Barre needs access to your mail. Sign in again and leave the box for mail ticked.	Barre потрібен доступ до вашої пошти. Увійдіть знову та залиште прапорець пошти.
+Nobody finished the sign-in in the browser within 5 minutes.	Ніхто не завершив вхід у браузері за 5 хвилин.
+The sign-in service cannot be reached.	Служба входу недоступна.
+The sign-in service did not accept the request.	Служба входу відхилила запит.
+This build of Barre has no sign-in for this service.	У цій версії Barre немає входу для цієї служби.
+This computer does not let Barre wait for the browser.	Цей комп’ютер не дає Barre чекати на браузер.
+The mail server cannot take this mail now: {}	Поштовий сервер зараз не може прийняти лист: {}
+The mail server refused this mail: {}	Поштовий сервер відхилив лист: {}
+The mail server refused the address {}: {}	Поштовий сервер відхилив адресу {}: {}
+This mail has {}, but the mail server takes only {}.	Лист важить {}, а сервер приймає лише {}.
+The connection was lost at the last moment. The mail may have been sent.	Зв’язок перервався в останню мить. Лист міг піти.
+Barre stopped before this mail was sent.	Barre зупинився до того, як лист пішов.
+The server cannot be reached.	Сервер недоступний.
+The server refused the request.	Сервер відхилив запит.
+The connection broke off.	З’єднання обірвалося.
+The answer is too large.	Відповідь завелика.
+The address is not allowed, because it is not encrypted or not on the internet.	Адреса заборонена: вона не зашифрована або не в інтернеті.
+This message could not be written.	Не вдалося написати лист.
+This picture is too large to show.	Зображення завелике для показу.
+Barre cannot show this kind of picture.	Barre не може показати зображення такого типу.
+This picture is damaged.	Зображення пошкоджене.
+This message is too large to show.	Лист завеликий для показу.
+This message is damaged.	Лист пошкоджений.
+This file is not in the message.	Цього файлу немає в листі.
+The rest of this message is too long to show.	Решта листа задовга для показу.
+This message is too long to draw.	Лист надто довго відмальовується.
+This message has nothing to draw.	У листі нічого відмальовувати.
+The parts of this message lie on top of each other.	Частини листа накладаються одна на одну.
+This document has a password.	Документ захищений паролем.
+This document is damaged.	Документ пошкоджений.
+Barre cannot show this kind of file.	Barre не може показати файл такого типу.
+Sound could not be played.	Не вдалося прочитати звук.
+Windows could not open the print dialog.	Windows не змогла відкрити вікно друку.
+The printer did not take the message.	Принтер не прийняв лист.
+Windows refused to start it: {}	Windows відмовилася запустити: {}
+thanks	дякую
