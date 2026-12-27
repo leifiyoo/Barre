@@ -16,8 +16,8 @@ use super::fit::{Head, Wanted};
 use crate::keys;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::field_menu;
 use crate::ui::{bar_button, by_keyboard, floating, floating_bar, glass_button, icon_button};
+use crate::ui::{drag_area, field_menu};
 
 /// Of what floats over the list.
 pub(super) const HEIGHT: f32 = 40.0;
@@ -128,6 +128,7 @@ impl ListPane {
                     .min_w_0()
                     .child(floating("title-bar").max_w_full().child(button.min_w_0())),
             )
+            .child(drag_area("list-top").flex_1().h_full())
             .child(
                 h_flex()
                     .flex_none()

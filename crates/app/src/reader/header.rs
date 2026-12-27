@@ -25,7 +25,8 @@ use crate::moving;
 use crate::snooze;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::{
-    avatar, bar_button, dropdown, floating, floating_bar, menu_item, pressable, short_host, title,
+    avatar, bar_button, drag_area, dropdown, floating, floating_bar, menu_item, pressable,
+    short_host, title,
 };
 
 /// The names of `people`, at most five of them.
@@ -121,7 +122,7 @@ impl ReaderPane {
             .h(look.size(BAR))
             .px_3()
             .children(back)
-            .child(div().flex_1())
+            .child(drag_area("reader-top").flex_1().h_full())
             .child(actions)
     }
 

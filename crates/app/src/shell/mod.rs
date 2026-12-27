@@ -47,7 +47,7 @@ use crate::args::{Args, Screen};
 use crate::ask::Ask;
 use crate::composer::{Kind, Start};
 use crate::keys;
-use crate::layout::{GAP, Panes, panes, sheet_round, sidebar_width};
+use crate::layout::{GAP, Panes, lights, panes, sheet_round, sidebar_width};
 use crate::list::ListPane;
 use crate::lock::{AutoLock, LockScreen};
 use crate::model::Model;
@@ -319,7 +319,10 @@ impl Shell {
                     .w(reader)
                     .p(px(GAP))
                     .map(|place| match alone {
+                        // It covers the sidebar, and with it the room for the
+                        // buttons of macOS.
                         true => place
+                            .pt(lights(window).max(px(GAP)))
                             // Below it the list leaves, so it is glass only when it
                             // is alone.
                             .when(!covered, |place| place.bg(look.frame))

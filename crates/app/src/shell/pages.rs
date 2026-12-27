@@ -9,12 +9,14 @@ use gpui_component::WindowExt;
 use super::Shell;
 use crate::command::{Chosen, CommandSearch, Target};
 use crate::keys;
+use crate::layout::lights;
 use crate::lock::LockScreen;
 use crate::lock::ask_passphrase;
 use crate::reader::click_link;
 use crate::settings::{Section, SettingsEvent, SettingsPane};
 use crate::setup::{Setup, SetupDone};
 use crate::theme::ActiveLook;
+use crate::ui::drag_area;
 
 /// What fills the window. Settings and setup replace the three panes.
 pub enum Page {
@@ -47,7 +49,17 @@ impl Shell {
             .size_full()
             .overflow_hidden()
             .bg(cx.look().canvas)
+            .pt(lights(window))
+            .relative()
             .child(alone)
+            .child(
+                drag_area("page-top")
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .right_0()
+                    .h(lights(window)),
+            )
             .into_any_element()
     }
 

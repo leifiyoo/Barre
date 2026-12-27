@@ -22,6 +22,7 @@ mod scene;
 mod segments;
 mod shine;
 mod switch;
+mod window_drag;
 
 pub use avatar::{Faces, avatar};
 pub use bits::{
@@ -40,3 +41,4 @@ pub use scene::{Scene, scene};
 pub use segments::segments;
 pub use shine::shine;
 pub use switch::switch;
+pub use window_drag::drag_area;

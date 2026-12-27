@@ -32,13 +32,13 @@ pub use lists::{ask_delete_all, fingerprint};
 pub use mail_app::choose as choose_mail_app;
 pub use page::{change, picker, quiet};
 
-use crate::layout::{GAP, has_names, sheet_round, sidebar_width};
+use crate::layout::{GAP, has_names, lights, sheet_round, sidebar_width};
 use crate::model::Model;
 use crate::motion;
 use crate::shell::pages::sheet;
 use crate::sidebar::{SPACE, pill, place};
 use crate::theme::{ActiveLook, IconName};
-use crate::ui::{Fade, glide, icon_button};
+use crate::ui::{Fade, drag_area, glide, icon_button};
 use accounts::AccountForm;
 use ai::AiPane;
 use filters::FiltersForm;
@@ -187,8 +187,17 @@ impl SettingsPane {
             .flex_none()
             .w(sidebar_width(window, cx))
             .px_3()
-            .pt(px(GAP) + look.size(8.0))
+            .pt((px(GAP) + look.size(8.0)).max(lights(window) + px(GAP)))
             .gap_6()
+            .relative()
+            .child(
+                drag_area("settings-top")
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .right_0()
+                    .h(lights(window)),
+            )
             .child(back)
             .child(
                 v_flex()

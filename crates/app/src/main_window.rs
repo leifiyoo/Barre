@@ -6,7 +6,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_channel::Receiver;
 use barre_core::protocol::Engine;
-use gpui::{App, AppContext, PlatformDisplay, Task, TitlebarOptions, WindowOptions, px, size};
+use gpui::{
+    App, AppContext, PlatformDisplay, Task, TitlebarOptions, WindowOptions, point, px, size,
+};
 use gpui_component::Root;
 
 use crate::args::{Args, Screen};
@@ -14,9 +16,6 @@ use crate::ask::Ask;
 use crate::shell::Shell;
 use crate::welcome::open_intro_first;
 use crate::{frame, places, tell, theme, window_place};
-
-/// The title bar of macOS, which GPUI puts on top of the size it is asked for.
-const BAR: f32 = if cfg!(target_os = "macos") { 32.0 } else { 0.0 };
 
 /// `first` if Barre never ran on this computer.
 pub fn start(
@@ -64,10 +63,14 @@ pub fn start(
         window_bounds: Some(bounds),
         display_id: at.and(display).map(|display| display.id()),
         window_min_size: Some(size(px(window_place::SMALLEST), px(window_place::SMALLEST))),
+        // macOS draws no grey bar: the app reaches to the top, with the three
+        // buttons of the window on it, and moves the window itself.
         titlebar: Some(TitlebarOptions {
             title: Some("Barre".into()),
-            ..Default::default()
+            appears_transparent: cfg!(target_os = "macos"),
+            traffic_light_position: Some(point(px(14.0), px(14.0))),
         }),
+        app_owns_titlebar_drag: cfg!(target_os = "macos"),
         ..Default::default()
     };
     let opens = move |cx: &mut App| {
@@ -94,11 +97,9 @@ pub fn start(
 }
 
 fn screen(display: &dyn PlatformDisplay) -> window_place::Screen {
-    let mut free = display.visible_bounds();
-    free.size.height -= px(BAR);
     window_place::Screen {
         all: display.bounds(),
-        free,
+        free: display.visible_bounds(),
     }
 }
 

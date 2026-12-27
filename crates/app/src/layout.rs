@@ -4,8 +4,12 @@ use gpui::{App, Pixels, Window, px};
 
 use crate::theme::ActiveLook;
 
-/// The sidebar with icons alone.
-const RAIL: f32 = 60.0;
+/// The sidebar with icons alone. On macOS the three buttons of the window fit in.
+const RAIL: f32 = if cfg!(target_os = "macos") {
+    84.0
+} else {
+    60.0
+};
 /// The sidebar with icons and names.
 const SIDEBAR: f32 = 208.0;
 /// From this width on the names have room.
@@ -26,6 +30,17 @@ const WINDOW_ROUND: f32 = 8.0;
 pub fn sheet_round() -> Pixels {
     crate::theme::concentric(WINDOW_ROUND, GAP)
 }
+/// macOS lays the buttons of the window over the app, in the top left.
+const LIGHTS: f32 = if cfg!(target_os = "macos") { 32.0 } else { 0.0 };
+
+/// The room those buttons need. Fullscreen hides them.
+pub fn lights(window: &Window) -> Pixels {
+    match window.is_fullscreen() {
+        true => px(0.0),
+        false => px(LIGHTS),
+    }
+}
+
 /// The line above the list and the message.
 pub const BAR: f32 = 56.0;
 /// Sender, address and the whole date side by side.
