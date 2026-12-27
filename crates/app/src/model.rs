@@ -22,11 +22,13 @@ mod aim;
 mod forget;
 mod reading;
 mod servers;
+mod tile;
 mod unread;
 
 pub use ai::{AiWay, Connecting, Said, Summary};
 pub use reading::{Design, Document, Sheet};
 pub use servers::Servers;
+pub use tile::Tile;
 
 pub struct Model {
     engine: Arc<dyn Engine>,

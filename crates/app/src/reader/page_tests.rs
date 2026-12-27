@@ -13,10 +13,9 @@ use crate::model::{Design, Sheet};
 use crate::shell::tests::open;
 
 pub fn sheet(warning: Option<LinkWarning>) -> Sheet {
-    let pixels = image::RgbaImage::new(300, 100);
-    let tile = gpui::RenderImage::new(vec![image::Frame::new(pixels)]);
+    let tile = crate::model::Tile::new(300, 100, &[0; 300 * 100 * 4]).expect("fits");
     Sheet {
-        tiles: vec![Arc::new(tile)],
+        tiles: vec![tile],
         width: 600.0,
         height: 200.0,
         links: vec![PageLink {
@@ -152,9 +151,9 @@ fn a_page_gives_way_to_text_and_leaves_with_its_message(cx: &mut TestAppContext)
         model.close();
         assert!(matches!(model.design, Design::None) && !model.as_text);
         assert_eq!(model.take_unused_pictures().len(), 1);
-        // The answer for a message that is closed.
+        // The answer for a message that is closed never was a picture.
         model.add_page(id, Some(sheet(None)));
-        assert_eq!(model.take_unused_pictures().len(), 1);
+        assert_eq!(model.take_unused_pictures().len(), 0);
     });
 }
 

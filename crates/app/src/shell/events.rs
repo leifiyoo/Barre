@@ -13,7 +13,7 @@ use crate::args::Screen;
 use crate::capture;
 use crate::demo::SHOP;
 use crate::keys;
-use crate::model::Sheet;
+use crate::model::{Sheet, Tile};
 use crate::reader::open_link;
 use crate::settings::Section;
 use crate::theme;
@@ -274,8 +274,9 @@ pub(crate) enum Ready {
     Page(Sheet),
 }
 
-/// Lower than what every graphics card can hold.
-const TILE_ROWS: usize = 1024;
+/// Lower than what every graphics card can hold, and short, so that little more than
+/// what is on screen is unpacked.
+const TILE_ROWS: usize = 512;
 
 /// `None` if the size does not match the pixels.
 fn to_sheet(page: &Drawn) -> Option<Sheet> {
@@ -289,13 +290,9 @@ fn to_sheet(page: &Drawn) -> Option<Sheet> {
     if whole == 0 || whole != rgba.len() {
         return None;
     }
-    let tiles = rgba.chunks(row * TILE_ROWS).map(|part| {
-        to_image(&Bitmap {
-            width: *width,
-            height: u32::try_from(part.len() / row).ok()?,
-            rgba: part.to_vec(),
-        })
-    });
+    let tiles = rgba
+        .chunks(row * TILE_ROWS)
+        .map(|part| Tile::new(*width, u32::try_from(part.len() / row).ok()?, part));
     Some(Sheet {
         tiles: tiles.collect::<Option<_>>()?,
         width: page.width,
@@ -408,12 +405,12 @@ mod tests {
             missing: Vec::new(),
             lines: Vec::new(),
         };
-        let rows = |page| -> Option<Vec<i32>> {
+        let rows = |page| -> Option<Vec<u32>> {
             let tiles = to_sheet(&page)?.tiles;
-            Some(tiles.iter().map(|tile| tile.size(0).height.0).collect())
+            Some(tiles.iter().map(Tile::height).collect())
         };
-        assert_eq!(rows(page(2_050, 2_050 * 8)), Some(vec![1_024, 1_024, 2]));
-        assert_eq!(rows(page(2_050, 2_050 * 8 - 1)), None);
+        assert_eq!(rows(page(1_026, 1_026 * 8)), Some(vec![512, 512, 2]));
+        assert_eq!(rows(page(1_026, 1_026 * 8 - 1)), None);
         assert_eq!(rows(page(0, 0)), None);
     }
 }

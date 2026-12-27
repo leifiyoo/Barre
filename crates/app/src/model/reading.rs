@@ -7,7 +7,7 @@ use barre_core::mime::{PageLine, PageLink};
 use barre_core::protocol::MessageId;
 use gpui::RenderImage;
 
-use super::Model;
+use super::{Model, Tile};
 
 /// What there is of the design of the open message.
 #[derive(Default)]
@@ -23,7 +23,7 @@ pub enum Design {
 /// A drawn message.
 pub struct Sheet {
     /// From top to bottom, because one picture has a largest size.
-    pub tiles: Vec<Arc<RenderImage>>,
+    pub tiles: Vec<Tile>,
     pub width: f32,
     pub height: f32,
     pub links: Vec<PageLink>,
@@ -114,13 +114,13 @@ impl Model {
             self.set_design(sheet.map_or(Design::None, |sheet| Design::Drawn(Rc::new(sheet))));
         } else {
             self.unused
-                .extend(sheet.into_iter().flat_map(|it| it.tiles));
+                .extend(sheet.iter().flat_map(|it| &it.tiles).filter_map(Tile::rest));
         }
     }
 
     pub(super) fn set_design(&mut self, design: Design) {
         if let Design::Drawn(old) = std::mem::replace(&mut self.design, design) {
-            self.unused.extend(old.tiles.iter().cloned());
+            self.unused.extend(old.tiles.iter().filter_map(Tile::rest));
         }
     }
 

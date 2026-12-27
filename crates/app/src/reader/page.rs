@@ -19,7 +19,7 @@ use gpui_component::v_flex;
 use super::menu::{Pointed, Thing};
 use super::page_text::{Found, Frame, PageText};
 use super::{ReaderPane, find, links, marked, matches, quoted};
-use crate::model::{Design, Sheet};
+use crate::model::{Design, Sheet, Tile};
 use crate::motion;
 use crate::theme::ActiveLook;
 
@@ -235,20 +235,31 @@ fn area(
 }
 
 fn paint(sheet: &Sheet, bounds: Bounds<Pixels>, window: &mut Window) {
-    let rows: u32 = sheet.tiles.iter().map(|tile| rows_of(tile)).sum();
+    let rows: u32 = sheet.tiles.iter().map(Tile::height).sum();
     let zoom = bounds.size.height.as_f32() / rows.max(1) as f32;
+    let seen = window.content_mask().bounds;
     let mut above = 0;
     let last = sheet.tiles.len().saturating_sub(1);
     for (place, tile) in sheet.tiles.iter().enumerate() {
         let top = px(above as f32 * zoom);
-        above += rows_of(tile);
+        above += tile.height();
         let part = Bounds {
             origin: bounds.origin + point(px(0.0), top),
-            size: size(bounds.size.width, px(rows_of(tile) as f32 * zoom)),
+            size: size(bounds.size.width, px(tile.height() as f32 * zoom)),
         };
-        if !part.intersects(&window.content_mask().bounds) {
+        if !part.intersects(&seen) {
+            // A screen further on it can go, so that scrolling back does not wait.
+            if !part.intersects(&seen.dilate(seen.size.height))
+                && let Some(picture) = tile.rest()
+            {
+                // Fails only if it was never on the graphics card.
+                let _ = window.drop_image(picture);
+            }
             continue;
         }
+        let Some(picture) = tile.picture() else {
+            continue;
+        };
         let round = |on: bool| if on { RADIUS } else { px(0.0) };
         let corners = Corners {
             top_left: round(place == 0),
@@ -257,10 +268,6 @@ fn paint(sheet: &Sheet, bounds: Bounds<Pixels>, window: &mut Window) {
             bottom_right: round(place == last),
         };
         // Fails if the graphics card has no room. The rest of the page still shows.
-        let _ = window.paint_image(part, part, corners, tile.clone(), 0, false);
+        let _ = window.paint_image(part, part, corners, picture, 0, false);
     }
-}
-
-fn rows_of(tile: &gpui::RenderImage) -> u32 {
-    tile.size(0).height.0.max(0).unsigned_abs()
 }
