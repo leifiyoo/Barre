@@ -138,6 +138,11 @@ fn mix(one: u32, other: u32, percent: u32) -> u32 {
     channel(16) | channel(8) | channel(0)
 }
 
+/// The blue of the app's icon, behind its mark.
+pub fn brand() -> gpui::Hsla {
+    gpui::rgb(0x0088ff).into()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

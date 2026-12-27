@@ -15,10 +15,10 @@ use gpui_component::{Icon, h_flex, v_flex};
 
 use super::{manage, unread_label};
 use crate::drag::{self, Goal};
-use crate::layout::{BAR, GAP, has_names, sidebar_width};
+use crate::layout::{BAR, GAP, has_names, lights, sidebar_width};
 use crate::model::Model;
-use crate::theme::{ActiveLook, IconName};
-use crate::ui::{RightClick, by_keyboard};
+use crate::theme::{self, ActiveLook, IconName};
+use crate::ui::{RightClick, by_keyboard, drag_area};
 use crate::{keys, motion};
 
 const HEIGHT: f32 = 36.0;
@@ -116,9 +116,10 @@ pub fn rail(
         .flex_none()
         .px_3()
         .pb_3()
-        // The first item stands beside the title of the list.
-        .pt(px(GAP) + look.size((BAR - HEIGHT) / 2.0))
         .gap(px(SPACE))
+        // Under the buttons of the window, where macOS has them on the app.
+        .child(drag_area("rail-lights").flex_none().h(lights(window)))
+        .child(brand(named, lights(window) > px(0.0), cx))
         .child(
             v_flex()
                 .relative()
@@ -129,6 +130,43 @@ pub fn rail(
         .child(div().flex_1())
         .children(update)
         .children(tools)
+}
+
+/// The mark and the name, in the line of the list's title. Under the buttons of
+/// macOS it sits closer to them.
+fn brand(named: bool, lowered: bool, cx: &App) -> impl IntoElement + use<> {
+    let look = *cx.look();
+    let tile = div()
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .size(look.size(26.0))
+        .rounded(look.size(7.0))
+        .bg(theme::brand())
+        .child(
+            Icon::new(IconName::Mark)
+                .size(look.size(19.0))
+                .text_color(gpui::white()),
+        );
+    let room = if lowered { HEIGHT } else { BAR };
+    drag_area("brand")
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap_2p5()
+        .h(px(GAP) + look.size(room))
+        .pt(px(GAP))
+        .map(|row| match named {
+            true => row.px_2().child(tile).child(
+                div()
+                    .text_size(look.size(18.0))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(look.ink)
+                    .child("Barre"),
+            ),
+            false => row.justify_center().child(tile),
+        })
 }
 
 /// The place that is marked. The folder of one account counts as the place for
