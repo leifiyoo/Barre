@@ -33,6 +33,14 @@ pub(super) fn topic(subject: &str) -> &str {
     rest
 }
 
+/// What a line says first. A draft must not pass for a mail that went out.
+fn who(row: &Row) -> String {
+    match row.draft {
+        true => "Draft".to_owned(),
+        false => one_line(&row.from),
+    }
+}
+
 /// The messages before and after the open one.
 fn around(rows: &[Row], open: Option<MessageId>) -> (&[Row], &[Row]) {
     let place = rows.iter().position(|row| Some(row.id) == open);
@@ -135,7 +143,8 @@ impl ReaderPane {
         let look = *cx.look();
         let id = row.id;
         let date = short_date(row.date, now(), &TimeZone::system());
-        let from = one_line(&row.from);
+        let from = who(row);
+        let draft = row.draft;
         let state = if row.unread { "Unread, " } else { "" };
         let line = h_flex()
             .id(("folded", id.0 as u64))
@@ -165,6 +174,7 @@ impl ReaderPane {
                     .max_w_1_3()
                     .truncate()
                     .when(row.unread, |name| name.font_weight(FontWeight::SEMIBOLD))
+                    .when(draft, |name| name.text_color(look.accent))
                     .child(from),
             )
             .child(
