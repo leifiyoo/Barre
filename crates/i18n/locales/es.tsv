@@ -1,0 +1,845 @@
+New mail	Nuevo correo
+Reply	Responder
+Reply all	Responder a todos
+Forward	Reenviar
+Print or save as PDF	Imprimir o guardar como PDF
+Ctrl P	Ctrl P
+Archive	Archivar
+Delete	Eliminar
+Del	Del
+Move to spam	Mover a spam
+Pin	Fijar
+Mark as read or unread	Marcar como leído o no leído
+Look for new mail	Buscar correo nuevo
+Settings	Ajustes
+Ctrl ,	Ctrl ,
+Newsletters	Boletines
+Play the opening animation	Ver la animación de inicio
+Lock	Bloquear
+Ctrl L	Ctrl L
+Remind me today, 18:00	Recordar hoy a las 18:00
+Remind me tomorrow	Recordar mañana
+Remind me Saturday	Recordar el sábado
+Remind me Monday	Recordar el lunes
+Search mail for "{words}"	Buscar correos con «{words}»
+Mail	Correo
+People	Personas
+Folders	Carpetas
+Move	Mover
+Links	Enlaces
+Not spam	No es spam
+Actions	Acciones
+Link	Enlace
+No subject	Sin asunto
+Move to {name}	Mover a {name}
+All inboxes	Todas las bandejas
+Pinned	Fijados
+Drafts	Borradores
+Sent	Enviados
+Trash	Papelera
+Attachments	Adjuntos
+Reminders	Recordatorios
+Search mail, people, folders and actions	Buscar correos, personas, carpetas y acciones
+Attachments can have 18 MB together. Most servers refuse more.	Los adjuntos pueden ocupar 18 MB en total. La mayoría de los servidores rechazan más.
+"{name}" is a folder. Attach the files in it.	«{name}» es una carpeta. Adjunta los archivos que contiene.
+"{name}" could not be read.	No se pudo leer «{name}».
+More room	Más espacio
+Send to more than 10 people?	¿Enviar a más de 10 personas?
+They all see each other's addresses. Bcc hides them.	Todos ven las direcciones de los demás. Cco las oculta.
+Send without a subject?	¿Enviar sin asunto?
+Send without an attachment?	¿Enviar sin adjunto?
+Your text mentions one.	Tu texto menciona uno.
+Send without subject and attachment?	¿Enviar sin asunto ni adjunto?
+Your text mentions an attachment.	Tu texto menciona un adjunto.
+From	De
+Choose	Elegir
+From {address}	De {address}
+To	Para
+Cc	Cc
+Add Cc and Bcc	Añadir Cc y Cco
+Bcc	Cco
+Attach files	Adjuntar archivos
+Message	Mensaje
+Subject	Asunto
+Discard draft	Descartar borrador
+Close	Cerrar
+Attach	Adjuntar
+Show {name} larger	Ver {name} en grande
+Remove	Quitar
+Name of the file	Nombre del archivo
+Rename {name}	Cambiar nombre de {name}
+Rename	Cambiar nombre
+Write with AI	Escribir con IA
+What should it write or change?	¿Qué debe escribir o cambiar?
+What the AI should write	Lo que debe escribir la IA
+Write	Escribir
+Close the writing help	Cerrar la ayuda de escritura
+Use this text	Usar este texto
+Choose a time that is still to come.	Elige una hora que aún no haya pasado.
+Send in 1 hour	Enviar en 1 hora
+Send today at 18:00	Enviar hoy a las 18:00
+Send tomorrow at 8:00	Enviar mañana a las 8:00
+Send Monday at 8:00	Enviar el lunes a las 8:00
+Write the day as 2026-12-31 or 31.12.2026.	Escribe el día como 2026-12-31 o 31.12.2026.
+Write the time as 14:30.	Escribe la hora como 14:30.
+Choose a time…	Elegir hora…
+Barre must be running then	Barre tiene que estar abierto entonces
+Day	Día
+Time	Hora
+Not later	No más tarde
+Barre must be running then.	Barre tiene que estar abierto entonces.
+Bold (Ctrl B)	Negrita (Ctrl B)
+Italic (Ctrl I)	Cursiva (Ctrl I)
+List	Lista
+You closed the mail before its files were attached. The draft does not have them.	Cerraste el correo antes de que se adjuntaran los archivos. El borrador no los tiene.
+Name or address	Nombre o dirección
+Write your mail	Escribe tu correo
+Add a recipient.	Añade un destinatario.
+Choose the address to send from.	Elige la dirección de envío.
+Schedule	Programar
+Scheduled	Programado
+Send	Enviar
+More ways to send	Más formas de enviar
+Send later or remind me	Enviar más tarde o recordar
+Send later	Enviar más tarde
+Remind me if no reply	Recordar si nadie responde
+Show original message	Ver mensaje original
+Image	Imagen
+Image {n}	Imagen {n}
+This picture cannot be pasted. Attach it as a file.	Esta imagen no se puede pegar. Adjúntala como archivo.
+The picture could not be read.	No se pudo leer la imagen.
+"{entry}" is not a mail address.	«{entry}» no es una dirección de correo.
+Don't remind me	No recordar
+After 1 day	Tras 1 día
+1 day	1 día
+After 3 days	Tras 3 días
+3 days	3 días
+After 1 week	Tras 1 semana
+1 week	1 semana
+Reminds you in {after} if nobody replies	Te avisa en {after} si nadie responde
+Discard this draft?	¿Descartar este borrador?
+It is deleted, also at your mail provider.	Se elimina, también en tu proveedor de correo.
+Discard	Descartar
+The files are still being attached. Send again in a moment.	Los archivos aún se están adjuntando. Vuelve a enviar en un momento.
+Send anyway	Enviar igualmente
+Snippets	Fragmentos
+People you wrote to	Personas a las que escribiste
+The draft was not saved. {reason}	No se guardó el borrador. {reason}
+1 mail	1 correo
+Barre is updated. Close it and open it again.	Barre se ha actualizado. Ciérralo y ábrelo de nuevo.
+The update needs your password.	La actualización necesita tu contraseña.
+The system could not install the update. In a terminal: sudo apt install {file}	El sistema no pudo instalar la actualización. En una terminal: sudo apt install {file}
+The archive is not complete.	El archivo comprimido no está completo.
+Barre could not replace its files: {error}	Barre no pudo reemplazar sus archivos: {error}
+Move Barre to Applications, open it again, then update.	Mueve Barre a Aplicaciones, ábrelo de nuevo y actualiza.
+Barre could not replace its app: {error}	Barre no pudo reemplazar su app: {error}
+The disk image could not be read.	No se pudo leer la imagen de disco.
+C, Ctrl N	C, Ctrl N
+Spam	Spam
+Show only unread	Mostrar solo no leídos
+Shift U	Shift U
+Next message	Mensaje siguiente
+Previous message	Mensaje anterior
+Select more	Seleccionar más
+Shift J or K	Shift J o K
+Select all	Seleccionar todo
+Ctrl A	Ctrl A
+Undo	Deshacer
+Z, Ctrl Z	Z, Ctrl Z
+Scroll the mail	Desplazar el correo
+Space, Shift Space	Espacio, Shift Espacio
+Search mail	Buscar correo
+Search everything	Buscar en todo
+Ctrl K	Ctrl K
+Find in this mail	Buscar en este correo
+Ctrl F	Ctrl F
+Zoom the mail	Ampliar el correo
+Ctrl wheel, Ctrl 0	Ctrl rueda, Ctrl 0
+Ctrl Enter	Ctrl Enter
+Bold, while writing	Negrita, al escribir
+Ctrl B	Ctrl B
+Italic, while writing	Cursiva, al escribir
+Ctrl I	Ctrl I
+Snippet, while writing	Fragmento, al escribir
+; and its name	; y su nombre
+Esc, Ctrl W, mouse back	Esc, Ctrl W, botón atrás del ratón
+Check for Updates…	Buscar actualizaciones…
+Play Opening Animation	Ver animación de inicio
+Quit Barre	Salir de Barre
+No unread mail	No hay correo sin leer
+Nothing found	No se encontró nada
+Your inbox is empty	Tu bandeja está vacía
+Nothing pinned	Nada fijado
+No drafts	Sin borradores
+Nothing sent yet	Aún no has enviado nada
+Nothing archived	Nada archivado
+The trash is empty	La papelera está vacía
+No reminders	Sin recordatorios
+No mail here	Aquí no hay correo
+You can also type from: subject: is:unread larger:10mb	También puedes escribir: from: subject: is:unread larger:10mb
+Loading mail	Cargando correo
+All	Todo
+Images	Imágenes
+Docs	Docs
+Other	Otros
+Search files or senders	Buscar archivos o remitentes
+Kind	Tipo
+(No subject)	(Sin asunto)
+{name}, {size}, from {from}, {subject}, {date}	{name}, {size}, de {from}, {subject}, {date}
+No attachments	Sin adjuntos
+Only mail that is stored on this computer is listed.	Solo aparece el correo guardado en este equipo.
+Close search	Cerrar búsqueda
+{title}, offline. Choose a folder	{title}, sin conexión. Elegir carpeta
+{title}. Choose a folder	{title}. Elegir carpeta
+Offline	Sin conexión
+Looking for new mail	Buscando correo nuevo
+Unread	Sin leer
+Show all mail	Mostrar todo el correo
+Mark as read	Marcar como leído
+Mark as unread	Marcar como no leído
+Unpin	Desfijar
+Unmute conversation	Reactivar conversación
+Mute conversation	Silenciar conversación
+Messages	Mensajes
+No answer	Sin respuesta
+No answer yet	Aún sin respuesta
+Has attachments	Tiene adjuntos
+{n} messages	{n} mensaje|{n} mensajes
+Search the server	Buscar en el servidor
+Searching the server	Buscando en el servidor
+The server was searched too.	También se buscó en el servidor.
+Try again	Reintentar
+Set a passphrase	Crear una frase de paso
+Turn off the lock	Desactivar el bloqueo
+Passphrase	Frase de paso
+Forgot passphrase	Olvidé la frase de paso
+Barre is locked	Barre está bloqueado
+Unlock	Desbloquear
+The passphrases do not match.	Las frases de paso no coinciden.
+Repeat	Repetir
+Repeat the passphrase	Repite la frase de paso
+If you forget it, Barre has to be reset. Your mail stays on the server.	Si la olvidas, habrá que restablecer Barre. Tu correo sigue en el servidor.
+Set passphrase	Guardar frase de paso
+Turn off	Desactivar
+Use at least {n} characters. A few words work well.	Usa al menos {n} caracteres. Unas cuantas palabras funcionan bien.
+Use letters, not only digits and signs.	Usa letras, no solo números y signos.
+This is too easy to guess. Try a few words.	Es demasiado fácil de adivinar. Prueba con varias palabras.
+Barre is already running but does not answer.	Barre ya está abierto, pero no responde.
+Barre could not start: {error}	Barre no pudo arrancar: {error}
+The system does not name a folder for its data.	El sistema no indica una carpeta para sus datos.
+Barre could not open its window: {error}	Barre no pudo abrir su ventana: {error}
+Wrong passphrase.	Frase de paso incorrecta.
+Too many wrong tries. This passphrase was not checked.	Demasiados intentos fallidos. Esta frase de paso no se comprobó.
+Outbox	Bandeja de salida
+Move to	Mover a
+Save all	Guardar todo
+Program, {size}	Programa, {size}
+Save {name}, {detail}	Guardar {name}, {detail}
+Open {name}, {detail}	Abrir {name}, {detail}
+Save	Guardar
+Save {name}?	¿Guardar {name}?
+Opening this kind of file can run a program. Save it only if you expected it.	Abrir este tipo de archivo puede ejecutar un programa. Guárdalo solo si lo esperabas.
+Downloads	Descargas
+{n} pages	{n} página|{n} páginas
+This message may not come from the address it shows.	Puede que este mensaje no venga de la dirección que muestra.
+Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Abierto desde un archivo. No está en tu buzón y nadie comprobó quién lo envió.
+Loading images tells the sender that you read this.	Cargar las imágenes le dice al remitente que lo has leído.
+The sender also sees your IP address	El remitente también ve tu dirección IP
+First message from this sender.	Primer mensaje de este remitente.
+Replies go to {address}, not to the sender.	Las respuestas van a {address}, no al remitente.
+Copied	Copiado
+Copy	Copiar
+Code {code}	Código {code}
+Retry	Reintentar
+Not sent. {reason}	No enviado. {reason}
+Will be sent {at}. Barre has to be running then.	Se enviará {at}. Barre tiene que estar abierto.
+Waiting to be sent.	Esperando para enviarse.
+Edit	Editar
+Cancel sending	Cancelar envío
+Dismiss	Descartar
+No answer yet.	Aún sin respuesta.
+Load images	Cargar imágenes
+Load images. {address}.	Cargar imágenes. {address}.
+Hide quoted text	Ocultar texto citado
+Show quoted text	Mostrar texto citado
+Picture	Imagen
+Draft	Borrador
+Older messages of the conversation	Mensajes anteriores de la conversación
+Newer messages of the conversation	Mensajes posteriores de la conversación
+Unread, 	No leído, 
+{n} older messages	{n} mensaje anterior|{n} mensajes anteriores
+Find	Buscar
+Not found	No encontrado
+{n} more	{n} más
+Reply to	Responder a
+Date	Fecha
+Back to the list	Volver a la lista
+More	Más
+Print or save as PDF…	Imprimir o guardar como PDF…
+Edit as new mail	Editar como correo nuevo
+Save as file…	Guardar como archivo…
+Show design	Ver diseño
+Show as text	Ver como texto
+Trust sender	Confiar en el remitente
+Block sender	Bloquear remitente
+To {to}	Para {to}
+Event without a title	Evento sin título
+Cancelled	Cancelado
+Repeats. This is the first date.	Se repite. Esta es la primera fecha.
+Accept	Aceptar
+You accepted.	Aceptaste.
+Maybe	Quizá
+You answered maybe.	Respondiste quizá.
+Decline	Rechazar
+You declined.	Rechazaste.
+, all day	, todo el día
+Unsubscribing…	Cancelando suscripción…
+Unsubscribe on the web	Cancelar en la web
+Unsubscribe	Cancelar suscripción
+Send a mail to unsubscribe?	¿Enviar un correo para darte de baja?
+It goes to {to} and shows them your address.	Va a {to} y le muestra tu dirección.
+The text of the link names another site.	El texto del enlace nombra otro sitio.
+The address imitates another one with similar letters.	La dirección imita a otra con letras parecidas.
+The link leads to a number instead of a name.	El enlace lleva a un número en vez de a un nombre.
+Barre does not open this link	Barre no abre este enlace
+It does not lead to a web page.	No lleva a una página web.
+Open {host}?	¿Abrir {host}?
+Open	Abrir
+Filter mail from sender…	Filtrar correo de este remitente…
+All mail from sender	Todo el correo del remitente
+Write a mail	Escribir un correo
+Copy address	Copiar dirección
+Open link	Abrir enlace
+Copy link	Copiar enlace
+Save as…	Guardar como…
+Copy all text	Copiar todo el texto
+Loading this message…	Cargando este mensaje…
+{name}, page {page} of {count}	{name}, página {page} de {count}
+Show page 2	Ver página 2
+Show all {n} pages	Ver la primera {n} página|Ver las {n} páginas
+The PDF could not be saved there.	No se pudo guardar el PDF ahí.
+Printing could not start.	No se pudo iniciar la impresión.
+Page {n}	Página {n}
+Print page {n}	Imprimir página {n}
+1 page	1 página
+{chosen} of {all} pages	{chosen} de {all} páginas
+, the first {n} are shown	, se muestran las primeras {n}
+Save PDF	Guardar PDF
+Print…	Imprimir…
+Cancel	Cancelar
+Print preview	Vista previa
+Reply to {who}	Responder a {who}
+Reply to {who} and {more} more	Responder a {who} y {more} más
+Continue writing	Seguir escribiendo
+Opening {names} can run a program. Save only if you expected it.	Abrir {names} puede ejecutar un programa. Guarda solo si lo esperabas.
+Save here	Guardar aquí
+Save all {n} files?	¿Guardar {n} archivo?|¿Guardar los {n} archivos?
+Summarize	Resumir
+Ask about this mail	Preguntar sobre este correo
+Close the summary	Cerrar el resumen
+Summary	Resumen
+Reading the mail	Leyendo el correo
+Looking for the answer	Buscando la respuesta
+Ask	Preguntar
+The system names no folder for its data.	El sistema no indica una carpeta para sus datos.
+Barre is still running. Close it first.	Barre sigue abierto. Ciérralo primero.
+the mail app	la app de correo
+the start at sign-in	el inicio al entrar en la sesión
+the notifications	las notificaciones
+the sandbox	el entorno aislado
+The system kept the entry of {what}.	El sistema conservó la entrada de {what}.
+A folder of Barre could not be deleted: {error}	No se pudo eliminar una carpeta de Barre: {error}
+Add account	Añadir cuenta
+Last month	Último mes
+Last year	Último año
+Everything	Todo
+Remove {address}?	¿Quitar {address}?
+Mail on this computer	Correo en este equipo
+Open iCloud	Abrir iCloud
+Hide My Email	Ocultar mi correo
+Name	Nombre
+Your name in mail	Tu nombre en los correos
+Other addresses	Otras direcciones
+Signature	Firma
+**bold**, *italic*, [text](https://…) or HTML code	**negrita**, *cursiva*, [texto](https://…) o código HTML
+Remove account	Quitar cuenta
+Signed out	Sesión cerrada
+Removes its mail and sign-in from this computer.	Quita su correo y su inicio de sesión de este equipo.
+Your mail stays at your provider.	Tu correo sigue en tu proveedor.
+Mail at your provider stays. {n} drafts or unsent mails are only here and will be lost.	El correo sigue en tu proveedor. {n} borrador o correo sin enviar solo está aquí y se perderá.|El correo sigue en tu proveedor. {n} borradores o correos sin enviar solo están aquí y se perderán.
+API key from Claude, OpenAI or Gemini	Clave API de Claude, OpenAI o Gemini
+Connect	Conectar
+Connect with this key	Conectar con esta clave
+Your subscription	Tu suscripción
+Continue with ChatGPT	Continuar con ChatGPT
+Your subscription, through Claude Code	Tu suscripción, a través de Claude Code
+On this computer	En este equipo
+Disconnect	Desconectar
+Model	Modelo
+Manage usage	Gestionar uso
+Usage	Uso
+Filters, snippets, signatures and settings. No passwords, no mail.	Filtros, fragmentos, firmas y ajustes. Sin contraseñas ni correos.
+Saved. On the other computer, add your accounts, then load this file.	Guardado. En el otro equipo, añade tus cuentas y luego carga este archivo.
+The file could not be written.	No se pudo escribir el archivo.
+The file could not be read.	No se pudo leer el archivo.
+Loaded.	Cargado.
+ Add {missing}, then load the file again.	 Añade {missing} y vuelve a cargar el archivo.
+ One filter was left out, its folder is not here.	 Se omitió un filtro porque su carpeta no está aquí.
+Documents	Documentos
+Load	Cargar
+Save…	Guardar…
+Load…	Cargar…
+Settings file	Archivo de ajustes
+ {n} filters were left out, their folders are not here.	 Se omitió {n} filtro porque su carpeta no está aquí.| Se omitieron {n} filtros porque sus carpetas no están aquí.
+Sender	Remitente
+Recipient	Destinatario
+Words such as invoice	Palabras como factura
+Inbox	Bandeja de entrada
+Folder that is gone	Carpeta que ya no existe
+If a new mail has	Si un correo nuevo tiene
+Then	Entonces
+Add	Añadir
+New filter	Nuevo filtro
+Write new mail with	Escribir correo nuevo con
+Loading 1 logo…	Cargando 1 logotipo…
+{host}, port {port}	{host}, puerto {port}
+Accepted certificates	Certificados aceptados
+Remove this certificate?	¿Quitar este certificado?
+Lock with a passphrase	Bloquear con frase de paso
+Reset…	Restablecer…
+Starts over on this computer. Mail at your provider stays.	Empieza de cero en este equipo. El correo de tu proveedor se queda.
+Reset Barre	Restablecer Barre
+Reset Barre?	¿Restablecer Barre?
+Reset	Restablecer
+Language	Idioma
+Play	Reproducir
+Opening animation	Animación de inicio
+Log folder	Carpeta de registros
+Licenses of the libraries	Licencias de las bibliotecas
+Show	Mostrar
+Logos and websites	Logotipos y sitios web
+Licenses	Licencias
+Loading {n} logos…	Cargando {n} logotipo…|Cargando {n} logotipos…
+Choose a PNG, JPEG or GIF picture of at most 200 KB.	Elige una imagen PNG, JPEG o GIF de 200 KB como máximo.
+Use	Usar
+Change	Cambiar
+Choose…	Elegir…
+Signature logo	Logotipo de la firma
+Windows did not take Barre as a mail app.	Windows no aceptó Barre como app de correo.
+Choose in Windows	Elegir en Windows
+App for mail links and .eml files	App para enlaces de correo y archivos .eml
+Accounts	Cuentas
+General	General
+AI	IA
+Privacy	Privacidad
+About	Acerca de
+Back to mail	Volver al correo
+Sections	Secciones
+All accounts	Todas las cuentas
+Looking through your mail…	Revisando tu correo…
+No newsletters. Mail that offers to unsubscribe shows up here.	Sin boletines. Aquí aparece el correo que permite darse de baja.
+Nothing is sent until you click. Senders can take some days to stop.	No se envía nada hasta que hagas clic. Los remitentes pueden tardar unos días en parar.
+latest {date}	último {date}
+{n} mails	{n} correo|{n} correos
+Notifications	Notificaciones
+Senders	Remitentes
+Filters	Filtros
+Security	Seguridad
+Shortcuts	Atajos
+Move to another computer	Pasar a otro equipo
+Start over	Empezar de cero
+Theme	Tema
+System	Sistema
+Light	Claro
+Dark	Oscuro
+Text size	Tamaño del texto
+Small	Pequeño
+Normal	Normal
+Large	Grande
+Largest	Muy grande
+Density	Densidad
+Comfortable	Cómoda
+Compact	Compacta
+Motion	Movimiento
+Reduced	Reducido
+Full	Completo
+Glass	Cristal
+At once	Al instante
+After 2 seconds	Tras 2 segundos
+After 5 seconds	Tras 5 segundos
+By hand	A mano
+Group conversations	Agrupar conversaciones
+Undo send	Deshacer envío
+Off	No
+5 seconds	5 segundos
+10 seconds	10 segundos
+30 seconds	30 segundos
+Show sender, subject and text	Mostrar remitente, asunto y texto
+Sound	Sonido
+Keep running when closed	Seguir abierto al cerrar
+Stays next to the clock.	Se queda junto al reloj.
+Stays in the Dock.	Se queda en el Dock.
+Start with Windows	Iniciar con Windows
+Start at sign-in	Iniciar al entrar en la sesión
+Remote images	Imágenes remotas
+The sender then knows you read it.	Así el remitente sabe que lo has leído.
+Always load	Cargar siempre
+Never load	No cargar nunca
+Company logos	Logotipos de empresas
+Only for mail your provider has checked.	Solo en correo que tu proveedor ha comprobado.
+Well-known	Conocidas
+Never	Nunca
+Remove tracking from links	Quitar el rastreo de los enlaces
+Ask before opening links	Preguntar antes de abrir enlaces
+Risky: the text names another address.	Arriesgado: el texto nombra otra dirección.
+Always	Siempre
+Risky only	Solo arriesgados
+Lock after	Bloquear tras
+1 minute	1 minuto
+5 minutes	5 minutos
+15 minutes	15 minutos
+1 hour	1 hora
+Hide from screen capture	Ocultar en capturas de pantalla
+Blocked	Bloqueado
+Images load	Carga imágenes
+No blocked or trusted senders	No hay remitentes bloqueados ni de confianza
+Give the snippet a name.	Pon un nombre al fragmento.
+Use one word as the name.	Usa una sola palabra como nombre.
+Write the text of the snippet.	Escribe el texto del fragmento.
+There is already a snippet named {name}.	Ya hay un fragmento llamado {name}.
+Thank you for your mail.	Gracias por tu correo.
+Edit {name}	Editar {name}
+While writing, type	Al escribir, teclea
+and it turns into	y se convierte en
+Text	Texto
+New snippet	Nuevo fragmento
+Open System Settings	Abrir Ajustes del Sistema
+Notifications are off	Las notificaciones están desactivadas
+macOS does not let Barre show them.	macOS no permite que Barre las muestre.
+Barre does not start at sign-in	Barre no se inicia al entrar en la sesión
+Move Barre to Applications and open it again.	Mueve Barre a Aplicaciones y ábrelo de nuevo.
+macOS has it turned off.	macOS lo tiene desactivado.
+Version	Versión
+Updates	Actualizaciones
+Checking for updates…	Buscando actualizaciones…
+Barre is up to date	Barre está al día
+Barre {version} is out	Ya salió Barre {version}
+Downloading Barre {version}…	Descargando Barre {version}…
+Barre {version} is ready	Barre {version} está listo
+Check for updates	Buscar actualizaciones
+Download	Descargar
+What's new	Novedades
+Restart to update	Reiniciar para actualizar
+Barre did not find the mail servers of {domain}. Enter them above.	Barre no encontró los servidores de correo de {domain}. Escríbelos arriba.
+Sign in with Google	Iniciar sesión con Google
+Sign in with Microsoft	Iniciar sesión con Microsoft
+Application (client) ID	ID de aplicación (cliente)
+How to get the ID	Cómo obtener el ID
+A client ID looks like 00000000-0000-0000-0000-000000000000.	Un ID de cliente es así: 00000000-0000-0000-0000-000000000000.
+Use an app password	Usar una contraseña de app
+Use a password	Usar una contraseña
+Change client ID	Cambiar ID de cliente
+Open the page again	Abrir la página de nuevo
+Continue in your browser.	Continúa en tu navegador.
+Nobody vouches for {host}. That is normal for a server of your own. Trust it only if its certificate has this fingerprint.	Nadie avala {host}. Es normal en un servidor propio. Confía en él solo si su certificado tiene esta huella.
+Trust this server?	¿Confiar en este servidor?
+Trust it	Confiar
+Enter an address like name@example.com.	Escribe una dirección como name@example.com.
+You already added this account.	Ya añadiste esta cuenta.
+Enter your password.	Escribe tu contraseña.
+Back	Atrás
+The incoming server needs a name like mail.example.com.	El servidor de entrada necesita un nombre como mail.example.com.
+The outgoing server needs a name like mail.example.com.	El servidor de salida necesita un nombre como mail.example.com.
+The incoming port is a number up to 65535.	El puerto de entrada es un número hasta 65535.
+The outgoing port is a number up to 65535.	El puerto de salida es un número hasta 65535.
+Incoming	Entrada
+Outgoing	Salida
+{name} security	Seguridad: {name}
+{name} server	Servidor: {name}
+{name} port	Puerto: {name}
+User name	Usuario
+Your email address	Tu dirección de correo
+Continue	Continuar
+Add your email	Añade tu correo
+Your mail goes straight from your provider to you.	Tu correo llega directo de tu proveedor a ti.
+Not now	Ahora no
+Open mail links with Barre?	¿Abrir los enlaces de correo con Barre?
+A click on an email address then writes a mail here.	Al hacer clic en una dirección, escribirás el correo aquí.
+Protect Barre with a passphrase	Protege Barre con una frase de paso
+Sign in	Iniciar sesión
+Server settings	Ajustes del servidor
+To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Para encontrar los servidores de correo, Barre consulta {domain} y una lista pública de Mozilla. Ven el dominio, no tu dirección.
+Delete this mail for good?	¿Eliminar este correo para siempre?
+Also deleted at your mail provider. There is no undo.	También se elimina en tu proveedor. No se puede deshacer.
+You can take them back from there.	Puedes recuperarlos desde ahí.
+Move to trash	Mover a la papelera
+Delete {n} mails for good?	¿Eliminar {n} correo para siempre?|¿Eliminar {n} correos para siempre?
+Move {n} mails to the trash?	¿Mover {n} correo a la papelera?|¿Mover {n} correos a la papelera?
+Your mail cannot be opened. {reason}	No se puede abrir tu correo. {reason}
+Your mail cannot be opened	No se puede abrir tu correo
+{reason} The mail is in the drafts.	{reason} El correo está en borradores.
+Not scheduled any more. The mail is in the drafts.	Ya no está programado. El correo está en borradores.
+This document cannot be shown here.	Este documento no se puede mostrar aquí.
+Barre Mail	Barre Mail
+It is locked. Open it with the icon by the clock.	Está bloqueado. Ábrelo con el icono junto al reloj.
+Quit it with the icon by the clock.	Ciérralo con el icono junto al reloj.
+It is locked. Open it from the Dock.	Está bloqueado. Ábrelo desde el Dock.
+Quit it with Cmd Q.	Ciérralo con Cmd Q.
+Barre is still running	Barre sigue abierto
+Quit Barre?	¿Salir de Barre?
+Quit	Salir
+A scheduled mail is only sent while Barre runs.	Un correo programado solo se envía mientras Barre está abierto.
+{n} scheduled mails are only sent while Barre runs.	{n} correo programado solo se envía mientras Barre está abierto.|{n} correos programados solo se envían mientras Barre está abierto.
+Later	Más tarde
+Restart	Reiniciar
+, {n} unread	, {n} sin leer
+Mark all as read	Marcar todo como leído
+Empty trash	Vaciar papelera
+Empty spam	Vaciar spam
+Rename folder	Cambiar nombre de carpeta
+Delete folder	Eliminar carpeta
+New folder	Nueva carpeta
+Create	Crear
+Folder name	Nombre de carpeta
+Delete the folder {name}?	¿Eliminar la carpeta {name}?
+Empty the trash?	¿Vaciar la papelera?
+Empty the spam folder?	¿Vaciar la carpeta de spam?
+{name}, {n} unread	{name}, {n} sin leer
+Update to {version}	Actualizar a {version}
+Search	Buscar
+Today, 18:00	Hoy, 18:00
+Tomorrow, 8:00	Mañana, 8:00
+Saturday, 8:00	Sábado, 8:00
+Monday, 8:00	Lunes, 8:00
+Back to inbox	Volver a la bandeja
+Remind me	Recordar
+{name} needs you to sign in again.	{name} necesita que inicies sesión de nuevo.
+{name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} no recibe correo. Esta versión de Barre no puede iniciar sesión allí con el navegador.
+{name} is full. {reason}	{name} está lleno. {reason}
+{name} is paused. Its server shows another certificate.	{name} está en pausa. Su servidor muestra otro certificado.
+Set up sign-in	Configurar inicio de sesión
+Sign in again	Iniciar sesión de nuevo
+Compare	Comparar
+A message was not sent.	No se envió un mensaje.
+New certificate for {name}	Nuevo certificado de {name}
+{host} shows another certificate. Someone may be between you and the server. Trust it only if the provider confirms the new one.	{host} muestra otro certificado. Puede que haya alguien entre tú y el servidor. Confía solo si el proveedor confirma el nuevo.
+Until now	Hasta ahora
+Now	Ahora
+Trust the new one	Confiar en el nuevo
+{n} messages were not sent.	No se envió {n} mensaje.|No se enviaron {n} mensajes.
+Learn spelling	Aprender ortografía
+Cut	Cortar
+Paste	Pegar
+This copy of Barre is updated by hand.	Esta copia de Barre se actualiza a mano.
+Barre could not check for updates. Try again later.	Barre no pudo buscar actualizaciones. Inténtalo más tarde.
+The update could not be downloaded.	No se pudo descargar la actualización.
+The installer did not start.	El instalador no se inició.
+There is no installer for invented mail.	No hay instalador para correo inventado.
+Your mail.	Tu correo.
+Nobody else’s.	De nadie más.
+Welcome to Barre	Te damos la bienvenida a Barre
+Get started	Empezar
+A mail that you sent has no answer.	Un correo que enviaste no tiene respuesta.
+{n} new messages	{n} mensaje nuevo|{n} mensajes nuevos
+Unread mail	Correo sin leer
+Open Barre	Abrir Barre
+This is not a settings file of Barre.	Este no es un archivo de ajustes de Barre.
+This file comes from a newer Barre. Update Barre first.	Este archivo viene de un Barre más nuevo. Actualiza Barre primero.
+The settings could not be written.	No se pudieron escribir los ajustes.
+The servers of this account belong to somebody else.	Los servidores de esta cuenta son de otra persona.
+The sign-in could not be saved on this computer.	No se pudo guardar el inicio de sesión en este equipo.
+This account is already here.	Esta cuenta ya está aquí.
+This computer has no random numbers.	Este equipo no tiene números aleatorios.
+Connect an AI in the settings first.	Primero conecta una IA en los ajustes.
+It is no longer in the message.	Ya no está en el mensaje.
+Barre is still busy with other files. Try again in a moment.	Barre sigue ocupado con otros archivos. Inténtalo en un momento.
+This mail is not on this computer. Open it and try again.	Este correo no está en este equipo. Ábrelo e inténtalo de nuevo.
+Saved {}.	{} guardado.
+Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} guardado. Este disco no puede marcarlo como descarga, así que tu equipo no te avisará.
+{} was not saved. {}	{} no se guardó. {}
+No file was saved. {}	No se guardó ningún archivo. {}
+A file was not saved. {}	Un archivo no se guardó. {}
+Saved {} of {}. {}	Se guardaron {} de {}. {}
+Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} guardados. Este disco no puede marcarlos como descargas, así que tu equipo no te avisará.
+{} files	{} archivos
+The message is not on this computer.	El mensaje no está en este equipo.
+The file was not opened. {}	El archivo no se abrió. {}
+Barre does not open programs.	Barre no abre programas.
+{} was not opened. {}	{} no se abrió. {}
+App password	Contraseña de app
+The sign-in would end within the hour. Try again.	La sesión terminaría dentro de una hora. Inténtalo de nuevo.
+The sign-in has expired.	La sesión ha caducado.
+You signed in as {}. Try again and choose {} in the browser.	Iniciaste sesión como {}. Inténtalo de nuevo y elige {} en el navegador.
+Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft te dejó entrar, pero su servidor de correo no. En outlook.com abre Configuración, Correo, Reenvío e IMAP y activa IMAP.
+{} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} te dejó entrar, pero su servidor de correo no. Puede que IMAP o SMTP estén desactivados en esta cuenta.
+{} could not be told that you signed out. You can remove Barre in the settings of your account there.	No se pudo avisar a {} de que cerraste sesión. Puedes quitar Barre en los ajustes de tu cuenta allí.
+Moved	Movido
+Archived	Archivado
+Deleted	Eliminado
+Moved to trash	Movido a la papelera
+It is in the trash already. Delete it there.	Ya está en la papelera. Elimínalo allí.
+Folders can only be changed while the account is connected.	Las carpetas solo se pueden cambiar con la cuenta conectada.
+This account has no archive folder.	Esta cuenta no tiene carpeta de archivo.
+This account has no trash folder, so nothing was deleted.	Esta cuenta no tiene papelera, así que no se eliminó nada.
+This account has no spam folder.	Esta cuenta no tiene carpeta de spam.
+A message cannot move to a folder of another account.	Un mensaje no puede pasar a una carpeta de otra cuenta.
+This mail is already on its way.	Este correo ya está en camino.
+The certificate of the mail server has changed.	El certificado del servidor de correo ha cambiado.
+Moved to spam	Movido a spam
+The mail is on its way already.	El correo ya está en camino.
+Add an account to keep drafts.	Añade una cuenta para guardar borradores.
+Snoozed	Pospuesto
+The draft was not saved. {}	No se guardó el borrador. {}
+Not searched, because {}: {}.	No se buscó porque {}: {}.
+An attachment is not on this computer. Open the message it comes from and try again.	Un adjunto no está en este equipo. Abre el mensaje del que viene e inténtalo de nuevo.
+The mail on this computer cannot be opened.	No se puede abrir el correo de este equipo.
+Barre is locked.	Barre está bloqueado.
+This message is not on this computer yet, and the mail server cannot be reached.	Este mensaje aún no está en este equipo y no se puede conectar con el servidor.
+This message is no longer on the server.	Este mensaje ya no está en el servidor.
+Add an account first.	Añade primero una cuenta.
+This file could not be read.	No se pudo leer este archivo.
+This file is too large for a mail.	Este archivo es demasiado grande para un correo.
+The mail was sent. This account has no folder for sent mail, so there is no copy.	El correo se envió. Esta cuenta no tiene carpeta de enviados, así que no hay copia.
+Barre can no longer read this mail on this computer.	Barre ya no puede leer este correo en este equipo.
+The images could not be loaded.	No se pudieron cargar las imágenes.
+This message has too many files to show them all here.	Este mensaje tiene demasiados archivos para mostrarlos todos aquí.
+This message cannot be printed.	Este mensaje no se puede imprimir.
+No connection to {}.	Sin conexión con {}.
+This message is no longer on this computer.	Este mensaje ya no está en este equipo.
+This invitation asks for no answer.	Esta invitación no pide respuesta.
+This is your own address.	Esta es tu propia dirección.
+This account has no spam folder, so the mail stays where it is.	Esta cuenta no tiene carpeta de spam, así que el correo se queda donde está.
+Sender blocked	Remitente bloqueado
+Only mail in an inbox can be snoozed.	Solo se puede posponer el correo de la bandeja de entrada.
+The system does not allow it, or the file is in use.	El sistema no lo permite o el archivo está en uso.
+The disk is full.	El disco está lleno.
+This folder does not exist.	Esta carpeta no existe.
+The system could not mark it as a download.	El sistema no pudo marcarlo como descarga.
+The disk did not take it.	El disco no lo aceptó.
+A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Un correo a {} pide que te den de baja. Lo tienes en Enviados. Puede tardar unos días.
+You are still subscribed. The mail could not be sent.	Sigues suscrito. No se pudo enviar el correo.
+This message names no way to unsubscribe from here.	Este mensaje no indica cómo darse de baja desde aquí.
+Barre is still leaving other lists. Try again in a moment.	Barre aún está cancelando otras listas. Inténtalo en un momento.
+Unsubscribed from {}. It can take a few days.	Suscripción a {} cancelada. Puede tardar unos días.
+Unsubscribed. It can take a few days.	Suscripción cancelada. Puede tardar unos días.
+You are still subscribed. {}	Sigues suscrito. {}
+Too many wrong passphrases.	Demasiadas frases de paso incorrectas.
+E-mail password	Contraseña de correo
+Create e-mail password	Crear contraseña de correo
+It needs its own e-mail password, not your Telekom password.	Necesita su propia contraseña de correo, no la de Telekom.
+Switch on IMAP in Zoho Mail first. Free accounts may not have it.	Activa primero IMAP en Zoho Mail. Las cuentas gratuitas quizá no lo tengan.
+Bridge password	Contraseña de Bridge
+Get Proton Mail Bridge	Obtener Proton Mail Bridge
+Start Proton Mail Bridge first. It shows the password to use here.	Primero inicia Proton Mail Bridge. Muestra la contraseña que debes usar aquí.
+Microsoft takes no passwords from mail apps, not even app passwords. Sign in with Microsoft instead.	Microsoft no acepta contraseñas de apps de correo, ni siquiera contraseñas de app. Inicia sesión con Microsoft.
+Password	Contraseña
+Create app password	Crear contraseña de app
+Switch on IMAP	Activar IMAP
+On Google's page, create an app password. Paste it here.	En la página de Google, crea una contraseña de app. Pégala aquí.
+On Apple's page, open Sign-In and Security, then App-Specific Passwords. Paste the new one here.	En la página de Apple, abre Inicio de sesión y seguridad y luego Contraseñas de apps. Pega aquí la nueva.
+On the account page, choose Create app password. Paste it here.	En la página de la cuenta, elige Crear contraseña de app. Pégala aquí.
+On the account page, choose Generate app password. Paste it here.	En la página de la cuenta, elige Generar contraseña de app. Pégala aquí.
+On Fastmail's page, choose New app password. Paste it here.	En la página de Fastmail, elige Nueva contraseña de app. Pégala aquí.
+Switch on IMAP on its website first.	Activa primero IMAP en su sitio web.
+{} took this password for receiving, but not for sending.	{} aceptó esta contraseña para recibir, pero no para enviar.
+The mail server did not accept the user name or password. Some providers want an app password here.	El servidor de correo no aceptó el usuario o la contraseña. Algunos proveedores piden aquí una contraseña de app.
+{} did not accept this password. {}	{} no aceptó esta contraseña. {}
+Check it.	Compruébala.
+It takes no passwords from mail apps. Sign in with Microsoft.	No acepta contraseñas de apps de correo. Inicia sesión con Microsoft.
+It wants an app password, not the one for its website.	Pide una contraseña de app, no la de su sitio web.
+Barre could not start the process that reads messages: {}.	Barre no pudo iniciar el proceso que lee los mensajes: {}.
+Barre could not start the process that reads messages.	Barre no pudo iniciar el proceso que lee los mensajes.
+This message could not be read. It may be damaged.	No se pudo leer este mensaje. Puede que esté dañado.
+Reading this message took too long.	Leer este mensaje tardó demasiado.
+This file is too large.	Este archivo es demasiado grande.
+The system keyring is not available. Unlock it or sign in again, then retry.	El llavero del sistema no está disponible. Desbloquéalo o inicia sesión de nuevo y reintenta.
+The key for the mail database is missing from the system keyring. The database was left as it is.	Falta en el llavero la clave de la base de datos de correo. La base de datos se dejó como estaba.
+The key for the mail database in the system keyring is damaged or from a newer version of Barre. Nothing was changed.	La clave de la base de datos de correo del llavero está dañada o es de un Barre más nuevo. No se cambió nada.
+The system did not provide random numbers for a new key.	El sistema no dio números aleatorios para una clave nueva.
+The mail database cannot be read. It is damaged or belongs to another key. Delete all data, and Barre gets your mail from the server again.	No se puede leer la base de datos de correo. Está dañada o es de otra clave. Borra todos los datos y Barre volverá a traer tu correo del servidor.
+The mail database is from a newer version of Barre. Install that version again.	La base de datos de correo es de un Barre más nuevo. Instala de nuevo esa versión.
+Another Barre window is still opening the mail database. Try again.	Otra ventana de Barre aún está abriendo la base de datos. Inténtalo de nuevo.
+The mail database cannot be opened: {}	No se puede abrir la base de datos de correo: {}
+The disk is full. Barre needs more room to store mail.	El disco está lleno. Barre necesita más espacio para guardar correo.
+A stored message is damaged.	Un mensaje guardado está dañado.
+The mail database reported an error: {}	La base de datos de correo informó un error: {}
+This message is larger than 50 MB and cannot be shown.	Este mensaje pasa de 50 MB y no se puede mostrar.
+A mail on this computer cannot be read, so it was not uploaded to the mail server.	Un correo de este equipo no se puede leer, así que no se subió al servidor.
+The folder is gone.	La carpeta ya no existe.
+A stored message cannot be read.	No se puede leer un mensaje guardado.
+Barre stopped in the middle of this.	Barre se detuvo a mitad de esto.
+The connection was lost at the last moment. Barre cannot tell whether this mail was sent.	La conexión se perdió en el último momento. Barre no sabe si este correo se envió.
+The update server did not answer.	El servidor de actualizaciones no respondió.
+This version is no longer offered.	Esta versión ya no se ofrece.
+The update is not signed by the makers of Barre, so it was not used.	La actualización no está firmada por los creadores de Barre, así que no se usó.
+The update server sent something that Barre cannot read.	El servidor de actualizaciones envió algo que Barre no puede leer.
+The update could not be saved: {}	No se pudo guardar la actualización: {}
+This key does not work.	Esta clave no funciona.
+Barre knows keys from Claude, OpenAI, Gemini and OpenRouter. This is none of them.	Barre reconoce claves de Claude, OpenAI, Gemini y OpenRouter. Esta no es de ninguno.
+The sign-in has ended. Connect the AI again in the settings.	La sesión ha terminado. Vuelve a conectar la IA en los ajustes.
+ChatGPT does not let this account be used in other apps.	ChatGPT no permite usar esta cuenta en otras apps.
+You may not use this model. Choose another one in the settings.	No puedes usar este modelo. Elige otro en los ajustes.
+There is no credit left on this account.	No queda crédito en esta cuenta.
+Your AI limit is reached. Try again {}.	Alcanzaste tu límite de IA. Inténtalo de nuevo {}.
+Your ChatGPT limit is reached. Check Settings > Usage in ChatGPT.	Alcanzaste tu límite de ChatGPT. Mira Configuración > Uso en ChatGPT.
+Too many requests. Try again later.	Demasiadas solicitudes. Inténtalo más tarde.
+The AI is busy. Try again in a minute.	La IA está ocupada. Inténtalo en un minuto.
+The text is too long for this AI.	El texto es demasiado largo para esta IA.
+The AI could not answer. Try again later.	La IA no pudo responder. Inténtalo más tarde.
+The AI declined to answer.	La IA se negó a responder.
+The AI cannot be reached.	No se puede conectar con la IA.
+The AI gave an answer that Barre does not understand.	La IA dio una respuesta que Barre no entiende.
+Ollama is not running on this computer.	Ollama no está en marcha en este equipo.
+There is no model yet. Get one in Ollama first.	Aún no hay ningún modelo. Descarga uno en Ollama.
+Install Claude Code and sign in there first.	Instala primero Claude Code e inicia sesión allí.
+Sign in to Claude Code first.	Primero inicia sesión en Claude Code.
+The mail server cannot be reached.	No se puede conectar con el servidor de correo.
+The certificate of the mail server is not trusted.	El certificado del servidor de correo no es de confianza.
+The mail server does not offer a secure connection.	El servidor de correo no ofrece una conexión segura.
+The mail server did not accept the user name or password.	El servidor de correo no aceptó el usuario o la contraseña.
+The mail server is busy and accepts no more connections right now.	El servidor de correo está ocupado y no acepta más conexiones ahora.
+The sign-in has expired. Sign in again.	La sesión ha caducado. Inicia sesión de nuevo.
+This version of Barre cannot sign in to this service.	Esta versión de Barre no puede iniciar sesión en este servicio.
+The mail server sent something that Barre does not understand.	El servidor de correo envió algo que Barre no entiende.
+This message is too large.	Este mensaje es demasiado grande.
+The mail server did not answer in time.	El servidor de correo no respondió a tiempo.
+The mail server refused: {}	El servidor de correo rechazó: {}
+The mailbox is full: {}	El buzón está lleno: {}
+A folder name cannot contain "{}".	El nombre de una carpeta no puede contener «{}».
+The sign-in was cancelled in the browser.	Se canceló el inicio de sesión en el navegador.
+Barre needs access to your mail. Sign in again and leave the box for mail ticked.	Barre necesita acceder a tu correo. Vuelve a iniciar sesión y deja marcada la casilla del correo.
+Nobody finished the sign-in in the browser within 5 minutes.	Nadie terminó el inicio de sesión en el navegador en 5 minutos.
+The sign-in service cannot be reached.	No se puede conectar con el servicio de inicio de sesión.
+The sign-in service did not accept the request.	El servicio de inicio de sesión no aceptó la solicitud.
+This build of Barre has no sign-in for this service.	Esta compilación de Barre no tiene inicio de sesión para este servicio.
+This computer does not let Barre wait for the browser.	Este equipo no deja que Barre espere al navegador.
+The mail server cannot take this mail now: {}	El servidor de correo no puede aceptar este correo ahora: {}
+The mail server refused this mail: {}	El servidor de correo rechazó este correo: {}
+The mail server refused the address {}: {}	El servidor de correo rechazó la dirección {}: {}
+This mail has {}, but the mail server takes only {}.	Este correo tiene {}, pero el servidor solo admite {}.
+The connection was lost at the last moment. The mail may have been sent.	La conexión se perdió en el último momento. Puede que el correo se haya enviado.
+Barre stopped before this mail was sent.	Barre se detuvo antes de enviar este correo.
+The server cannot be reached.	No se puede conectar con el servidor.
+The server refused the request.	El servidor rechazó la solicitud.
+The connection broke off.	Se cortó la conexión.
+The answer is too large.	La respuesta es demasiado grande.
+The address is not allowed, because it is not encrypted or not on the internet.	La dirección no está permitida porque no está cifrada o no está en internet.
+This message could not be written.	No se pudo escribir este mensaje.
+This picture is too large to show.	Esta imagen es demasiado grande para mostrarla.
+Barre cannot show this kind of picture.	Barre no puede mostrar este tipo de imagen.
+This picture is damaged.	Esta imagen está dañada.
+This message is too large to show.	Este mensaje es demasiado grande para mostrarlo.
+This message is damaged.	Este mensaje está dañado.
+This file is not in the message.	Este archivo no está en el mensaje.
+The rest of this message is too long to show.	El resto de este mensaje es demasiado largo para mostrarlo.
+This message is too long to draw.	Este mensaje es demasiado largo para dibujarlo.
+This message has nothing to draw.	Este mensaje no tiene nada que dibujar.
+The parts of this message lie on top of each other.	Partes de este mensaje se superponen.
+This document has a password.	Este documento tiene contraseña.
+This document is damaged.	Este documento está dañado.
+Barre cannot show this kind of file.	Barre no puede mostrar este tipo de archivo.
+Sound could not be played.	No se pudo reproducir el sonido.
+Windows could not open the print dialog.	Windows no pudo abrir el diálogo de impresión.
+The printer did not take the message.	La impresora no aceptó el mensaje.
+Windows refused to start it: {}	Windows no quiso iniciarlo: {}
+thanks	gracias

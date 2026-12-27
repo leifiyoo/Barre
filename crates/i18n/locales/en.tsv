@@ -316,7 +316,6 @@ Copy all text
 Loading this message…
 {name}, page {page} of {count}
 Show page 2
-Show the first page
 Show all {n} pages
 The PDF could not be saved there.
 Printing could not start.
@@ -640,8 +639,6 @@ Your mail.
 Nobody else’s.
 Welcome to Barre
 Get started
-wrong
-right
 A mail that you sent has no answer.
 {n} new messages
 Unread mail
