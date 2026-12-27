@@ -100,6 +100,8 @@ boxes and lines.
   that conversation. The mail still arrives unread. Only this computer knows of it.
 - A notification of one new mail has "Mark as read" and "Archive". They act without
   bringing up the window. A locked Barre does nothing.
+- macOS is asked once, when there is an account. If notifications or the start at sign-in
+  are turned off in System Settings, the settings of Barre say so and open that page.
 - "Print or save as PDF…" in the menu, on a right click and with Ctrl P opens a preview
   of the sheets. With more than one, a click on a sheet leaves it out. "Save PDF" asks
   where to, writes a PDF whose text can be marked and searched, and opens it. Windows
