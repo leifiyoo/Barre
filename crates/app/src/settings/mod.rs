@@ -14,6 +14,7 @@ mod pages;
 mod rows;
 mod senders;
 mod snippets;
+mod system;
 #[cfg(test)]
 mod tests;
 mod update;
@@ -89,6 +90,9 @@ pub struct SettingsPane {
     backup: Option<Task<()>>,
     /// What saving or loading the settings file did.
     backup_note: Option<String>,
+    /// What the system does not allow, as far as it was asked.
+    blocked: system::Blocked,
+    looking: Option<Task<()>>,
     _model: Subscription,
 }
 
@@ -97,7 +101,7 @@ impl EventEmitter<SettingsEvent> for SettingsPane {}
 impl SettingsPane {
     pub fn new(model: Entity<Model>, section: Section, cx: &mut Context<Self>) -> Self {
         ask_for_lists(&model, section, cx);
-        Self {
+        let mut pane = Self {
             _model: cx.observe(&model, |this, model, cx| {
                 // The open account may be gone.
                 let gone = this.account.as_ref().is_some_and(|form| {
@@ -118,13 +122,18 @@ impl SettingsPane {
             filter_from: None,
             backup: None,
             backup_note: None,
-        }
+            blocked: system::Blocked::default(),
+            looking: None,
+        };
+        pane.look_again(cx);
+        pane
     }
 
     pub fn show(&mut self, section: Section, cx: &mut Context<Self>) {
         self.section = section;
         self.account = None;
         ask_for_lists(&self.model, section, cx);
+        self.look_again(cx);
         cx.notify();
     }
 

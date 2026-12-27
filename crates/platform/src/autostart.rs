@@ -11,6 +11,13 @@ use crate::mail_app::unless_missing;
 const RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 const NAME: &str = "Barre";
 
+/// Only macOS says whether the user turned it off.
+pub fn blocked() -> bool {
+    false
+}
+
+pub fn open_settings() {}
+
 /// Starts `program` with `argument` at every sign-in.
 pub fn enable(program: &Path, argument: &str) -> io::Result<()> {
     write(RUN, program, argument)

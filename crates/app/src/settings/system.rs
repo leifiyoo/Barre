@@ -1,0 +1,68 @@
+//! What the system was told not to let Barre do, and the way to where that is
+//! changed. Only macOS says.
+
+use barre_core::protocol::Settings;
+use barre_platform::{autostart, notify};
+use gpui::{AnyElement, App, AppContext, Context, IntoElement};
+
+use super::{SettingsPane, page};
+use crate::ui::plain_button;
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct Blocked {
+    pub notifications: bool,
+    pub sign_in: bool,
+}
+
+impl SettingsPane {
+    /// Asks the system again. The user may just come from its settings.
+    pub fn look_again(&mut self, cx: &mut Context<Self>) {
+        // Invented mail asks the system nothing.
+        if !self.model.read(cx).real {
+            return;
+        }
+        let asked = cx.background_spawn(async {
+            Blocked {
+                notifications: notify::blocked(),
+                sign_in: autostart::blocked(),
+            }
+        });
+        self.looking = Some(cx.spawn(async move |this, cx| {
+            let blocked = asked.await;
+            // Fails only when the settings are closed.
+            let _ = this.update(cx, |this, cx| {
+                if std::mem::replace(&mut this.blocked, blocked) != blocked {
+                    cx.notify();
+                }
+            });
+        }));
+    }
+}
+
+/// Rows only for what is wanted and not allowed.
+pub fn rows(blocked: Blocked, settings: &Settings, cx: &App) -> Vec<AnyElement> {
+    let mut rows = Vec::new();
+    if blocked.notifications {
+        let open = plain_button("allow-notifications", "Open System Settings")
+            .on_click(|_, _, _| notify::open_settings());
+        let row = page::row_with_note(
+            "Notifications are off",
+            "macOS does not let Barre show them.",
+            open,
+            cx,
+        );
+        rows.push(row.into_any_element());
+    }
+    if blocked.sign_in && settings.start_with_windows {
+        let open = plain_button("allow-sign-in", "Open System Settings")
+            .on_click(|_, _, _| autostart::open_settings());
+        let row = page::row_with_note(
+            "Barre does not start at sign-in",
+            "macOS has it turned off.",
+            open,
+            cx,
+        );
+        rows.push(row.into_any_element());
+    }
+    rows
+}

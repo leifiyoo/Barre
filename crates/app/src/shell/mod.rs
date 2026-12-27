@@ -203,6 +203,9 @@ impl Shell {
                 cx.observe_window_activation(window, |this, window, cx| {
                     if window.is_window_active() {
                         this.follow_unread(true, window, cx);
+                        if let pages::Page::Settings(page, _) = &this.page {
+                            page.update(cx, |page, cx| page.look_again(cx));
+                        }
                     }
                 }),
             ],

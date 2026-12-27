@@ -14,7 +14,45 @@ pub fn enable(program: &Path, argument: &str) -> io::Result<()> {
     // An AppImage runs from a folder that is gone after it ends.
     let program = env::var_os("APPIMAGE").map_or_else(|| program.to_owned(), PathBuf::from);
     let program = program.to_str().ok_or(io::ErrorKind::InvalidFilename)?;
-    fs::write(file, entry(program, argument))
+    let entry = entry(program, argument);
+    // macOS tells the user of every new one, so it is only written if it changed.
+    if fs::read_to_string(&file).is_ok_and(|there| there == entry) {
+        return Ok(());
+    }
+    fs::write(file, entry)
+}
+
+/// True if the user turned the start at sign-in off in the settings of the
+/// system. Only macOS says.
+#[cfg(target_os = "macos")]
+pub fn blocked() -> bool {
+    use objc2_foundation::{NSString, NSURL};
+    use objc2_service_management::{SMAppService, SMAppServiceStatus};
+
+    let Ok(file) = file() else {
+        return false;
+    };
+    let Some(path) = file.to_str().filter(|_| file.exists()) else {
+        return false;
+    };
+    let url = NSURL::fileURLWithPath(&NSString::from_str(path));
+    // SAFETY: takes the address of a file and gives a number back.
+    let status = unsafe { SMAppService::statusForLegacyURL(&url) };
+    status == SMAppServiceStatus::RequiresApproval
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn blocked() -> bool {
+    false
+}
+
+/// Opens the page of the system where it is allowed. Only macOS has one.
+pub fn open_settings() {
+    #[cfg(target_os = "macos")]
+    {
+        // SAFETY: takes nothing and only opens System Settings.
+        unsafe { objc2_service_management::SMAppService::openSystemSettingsLoginItems() };
+    }
 }
 
 /// Fine if there was nothing to take back.
@@ -48,6 +86,7 @@ fn entry(program: &str, argument: &str) -> String {
          <key>Label</key><string>app.barre.Barre</string>\
          <key>ProgramArguments</key><array><string>{program}</string><string>{argument}</string></array>\
          <key>RunAtLoad</key><true/>\
+         <key>AssociatedBundleIdentifiers</key><string>app.barre.Barre</string>\
          </dict></plist>\n"
     )
 }

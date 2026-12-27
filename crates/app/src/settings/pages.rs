@@ -4,7 +4,9 @@
 use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, Window, div};
 use gpui_component::v_flex;
 
-use super::{Section, SettingsPane, lists, mail_app, newsletters, page, rows, senders, update};
+use super::{
+    Section, SettingsPane, lists, mail_app, newsletters, page, rows, senders, system, update,
+};
 use crate::theme::ActiveLook;
 
 impl SettingsPane {
@@ -20,6 +22,7 @@ impl SettingsPane {
                 parts.push(page::rows(rows::APPEARANCE, model, cx));
                 let mut all = lists::notify_accounts(model, cx);
                 all.extend(page::lines(rows::NOTIFICATIONS, model, cx));
+                all.extend(system::rows(self.blocked, &model.read(cx).settings, cx));
                 parts.push(titled("Notifications", page::group(all, cx), cx));
             }
             Section::Mail => {
