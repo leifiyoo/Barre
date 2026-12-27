@@ -11,6 +11,7 @@ What is different:
 - Where the glass is and what moves comes from `crates/glass-scene`, which all three
   renderers share.
 - `src/metal_renderer.rs` draws each pane at its place among the quads. The frame of the
-  window can be read for that. It keeps two frames instead of three, for memory.
+  window can be read for that. It keeps two frames instead of three and starts with smaller
+  buffers, for memory.
 
 When GPUI is updated, copy the new version here first and repeat these changes.

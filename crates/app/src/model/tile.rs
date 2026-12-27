@@ -43,7 +43,8 @@ impl Tile {
     pub fn picture(&self) -> Option<Arc<RenderImage>> {
         let mut shown = self.shown.borrow_mut();
         if shown.is_none() {
-            let mut bytes = unpack(&self.packed);
+            let size = self.width as usize * self.height as usize * 4;
+            let mut bytes = unpack(&self.packed, size);
             // GPUI wants blue first.
             for pixel in bytes.as_chunks_mut::<4>().0 {
                 pixel.swap(0, 2);
@@ -84,8 +85,9 @@ fn pack(rgba: &[u8]) -> Box<[u32]> {
     packed.into_boxed_slice()
 }
 
-fn unpack(packed: &[u32]) -> Vec<u8> {
-    let mut bytes = Vec::new();
+fn unpack(packed: &[u32], size: usize) -> Vec<u8> {
+    // Exactly, so that growing leaves no room unused.
+    let mut bytes = Vec::with_capacity(size);
     let mut words = packed.iter().copied();
     while let Some(head) = words.next() {
         let length = (head & !RUN) as usize;
@@ -118,7 +120,12 @@ mod tests {
             &[1, 1, 2, 3, 3, 3, 4, 5, 5],
             &[7],
         ] {
-            assert_eq!(unpack(&pack(&pixels(colors))), pixels(colors), "{colors:?}");
+            let size = colors.len() * 4;
+            assert_eq!(
+                unpack(&pack(&pixels(colors)), size),
+                pixels(colors),
+                "{colors:?}"
+            );
         }
     }
 

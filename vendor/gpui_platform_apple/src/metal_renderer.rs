@@ -69,7 +69,8 @@ pub struct InstanceBufferPool {
 impl Default for InstanceBufferPool {
     fn default() -> Self {
         Self {
-            buffer_size: 2 * 1024 * 1024,
+            // A frame of a mail client is small. It doubles when one is not.
+            buffer_size: 512 * 1024,
             buffers: Vec::new(),
         }
     }
