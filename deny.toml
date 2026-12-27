@@ -7,6 +7,13 @@ targets = [
 
 [advisories]
 unmaintained = "workspace"
+ignore = [
+    # zbus 5 has no fix, and GPUI, ashpd and secret-service still ask for it. A program
+    # of the same user can cut Barre off from the session bus with one message, and
+    # such a program has better ways to disturb it. zbus 6 is at a fixed version.
+    # Take this out once nothing needs zbus 5.
+    { id = "RUSTSEC-2026-0724", reason = "no fixed zbus 5, local denial of service only" },
+]
 
 [licenses]
 allow = [
