@@ -2,6 +2,8 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use gpui::{Entity, TestAppContext, VisualTestContext};
 
+use barre_core::update::Tag;
+
 use super::*;
 use crate::demo::DemoState;
 use crate::shell::tests::{model, open};
@@ -13,6 +15,7 @@ struct Fake {
     restarted: AtomicU32,
     quit: AtomicU32,
     cannot_install: bool,
+    by_hand: Option<Tag>,
     offline: AtomicBool,
     nothing_newer: AtomicBool,
 }
@@ -22,13 +25,17 @@ fn count(of: &AtomicU32) -> u32 {
 }
 
 impl Updater for Fake {
-    fn check(&self) -> Result<Option<Version>, String> {
+    fn check(&self) -> Result<Option<Newer>, String> {
         self.looked.fetch_add(1, Ordering::Relaxed);
         match self.offline.load(Ordering::Relaxed) {
             true => Err("The update server did not answer.".into()),
             false => {
                 let none = self.nothing_newer.load(Ordering::Relaxed);
-                Ok(Version::parse("9.1.0").filter(|_| !none))
+                let version = Version::parse("9.1.0").filter(|_| !none);
+                Ok(self
+                    .by_hand
+                    .map(Newer::ByHand)
+                    .or(version.map(Newer::Install)))
             }
         }
     }
@@ -131,7 +138,7 @@ fn the_card_can_wait_and_quitting_installs(cx: &mut TestAppContext) {
     let card = |cx: &mut VisualTestContext| cx.debug_bounds("update-card");
     assert!(card(cx).is_some());
     shell.update(cx, |shell, cx| {
-        shell.updates.later = Some(newest());
+        shell.updates.later = Some(newest().to_string());
         cx.notify();
     });
     cx.executor().advance_clock(Duration::from_secs(1));
@@ -171,4 +178,20 @@ fn a_failed_update_says_why_and_can_be_tried_again(cx: &mut TestAppContext) {
     cx.dispatch_action(keys::InstallUpdate);
     cx.run_until_parked();
     assert!(cx.windows().is_empty());
+}
+
+#[gpui::test]
+fn a_copy_that_cannot_install_says_where_to_get_it(cx: &mut TestAppContext) {
+    let tag = Tag::parse("v9.1.0-beta.2").unwrap();
+    let fake = Arc::new(Fake {
+        by_hand: Some(tag),
+        ..Fake::default()
+    });
+    let (shell, cx) = with(fake.clone(), cx);
+    ask(cx);
+    assert_eq!(update(&shell, cx), Update::Out(tag));
+    assert_eq!(count(&fake.downloaded), 0);
+    cx.dispatch_action(keys::InstallUpdate);
+    cx.run_until_parked();
+    assert_eq!(count(&fake.restarted), 0);
 }

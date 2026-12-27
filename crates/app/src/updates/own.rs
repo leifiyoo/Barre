@@ -7,7 +7,7 @@ use std::sync::{Mutex, PoisonError};
 
 use barre_core::update::{self, Source, Version, Web};
 
-use super::Updater;
+use super::{Newer, Updater};
 use crate::args::QUIETLY;
 use crate::install::Package;
 use crate::places;
@@ -58,14 +58,14 @@ impl Own {
 }
 
 impl Updater for Own {
-    fn check(&self) -> Result<Option<Version>, String> {
+    fn check(&self) -> Result<Option<Newer>, String> {
         let found = update::check(&self.web, &self.source, self.ours);
         let found = found.map_err(|error| error.to_string())?;
         if found.is_none() {
             // What brought this version is of no use any more.
             let _ = update::clear(&self.folder);
         }
-        Ok(found.map(|release| release.version))
+        Ok(found.map(|release| Newer::Install(release.version)))
     }
 
     fn download(&self) -> Result<(), String> {

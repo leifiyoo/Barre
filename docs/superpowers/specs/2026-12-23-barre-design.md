@@ -468,12 +468,14 @@ Decided in milestone 10:
   administrator rights. The mail stays in `%LOCALAPPDATA%\Barre`.
 - The C runtime is part of the programs. A clean Windows does not have it.
 - A build without a key in `packaging/update.pub`, or one that came in none of
-  the four packages, cannot update itself. The About page then offers
-  the downloads instead.
+  the four packages, cannot update itself. It only says that a newer one is out.
 - Since 2026-12-26 Barre updates without a switch and without asking, on the wish of
   the owner. It looks at the start, when the window closes or comes back, when it
   ends and every four hours, downloads in the background, shows a small card and
   installs on "Restart" or when it ends. Nothing is installed without a signature.
+- A copy that cannot install (a beta, no key, no package) still looks, betas too, and
+  opens the page of the release. "Updates by hand" was of no use to anyone. A build
+  knows its release from `BARRE_RELEASE`, because all betas have the same version.
 - Windows uses the updater of the Bach installer, which also runs while Barre is
   closed. It replaced our copy of Barre that ran the installer. macOS and Linux keep
   Barre's own: the app or the files of the archive are swapped, and `apt` installs

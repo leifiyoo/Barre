@@ -7,7 +7,7 @@ use std::process::{self, Command};
 
 use barre_core::update::Version;
 
-use super::Updater;
+use super::{Newer, Updater};
 
 /// What `--check-update` and `--download-update` end with if there is a newer
 /// version.
@@ -48,10 +48,11 @@ impl Bach {
 }
 
 impl Updater for Bach {
-    fn check(&self) -> Result<Option<Version>, String> {
+    fn check(&self) -> Result<Option<Newer>, String> {
         let done = self.command(&["--check-update", "--json"]).output();
         let done = done.map_err(|_| NO_ANSWER)?;
-        read(done.status.code(), &done.stdout)
+        let found = read(done.status.code(), &done.stdout)?;
+        Ok(found.map(Newer::Install))
     }
 
     fn download(&self) -> Result<(), String> {

@@ -38,7 +38,7 @@ pub fn rail(
     let named = has_names(window, cx);
     let data = model.read(cx);
     let unread = data.unread();
-    let update = data.update.ready();
+    let update = data.update.waiting();
     let inboxes = manage::Offers::all_inboxes(data);
     let places = [
         (View::AllInboxes, "Inbox", IconName::Tray, unread),

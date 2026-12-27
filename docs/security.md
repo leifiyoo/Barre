@@ -37,11 +37,14 @@ Barre connects only to:
 - while adding an account with a domain that Barre does not know: that domain
   and `autoconfig.thunderbird.net`, also if they redirect. They get the domain,
   not the address.
-- the update server, if this copy can update itself: at the start, when the window
+- GitHub, or the update server of this build: at the start, when the window
   is closed or comes back, when Barre ends and every four hours. On Windows the task
   of the installer also asks every four hours, unless its box was unticked. It learns
   the IP address and that this is Barre, nothing else. It may send Barre on to another
   server, at most 3 times and only over HTTPS. GitHub does that for each file.
+  A copy that cannot install an update (a beta, no key, no package) only reads the
+  list of releases from `api.github.com`. It takes nothing but the name of a tag
+  from it and makes the address of the page itself.
 - the sites of companies whose mail is in the list, for logos that do not come
   with Barre, unless you turn logos off. By default only sites from a list of the about 160,000 most linked ones
   and of senders you trust, because a stranger could make a site for a single mail

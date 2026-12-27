@@ -108,8 +108,6 @@ pub struct Model {
     pub summary: Option<Summary>,
     /// `None` if nothing is being connected.
     pub connecting: Option<Connecting>,
-    /// This build can look for a newer version.
-    pub updates: bool,
     pub update: Update,
 }
 
@@ -169,7 +167,6 @@ impl Model {
             unsaved: Unsaved::default(),
             summary: None,
             connecting: None,
-            updates: false,
             update: Update::Unchecked,
         }
     }

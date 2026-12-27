@@ -22,24 +22,35 @@ impl Shell {
         let look = *cx.look();
         let update = &self.model.read(cx).update;
         let busy = matches!(update, Update::Installing(_));
-        let version = match update {
-            Update::Ready(version) | Update::Installing(version) => Some(*version),
+        let page = match update {
+            Update::Out(tag) => Some(tag.page()),
+            _ => None,
+        };
+        let name = match update {
+            Update::Ready(_) | Update::Installing(_) | Update::Out(_) => update.waiting(),
             _ => None,
         };
         let hidden = self.lock.is_some() || self.curtain.is_some();
-        let wanted = version.filter(|version| !hidden && self.updates.later != Some(*version));
-        let (version, part) = motion::staying("update-card-here", wanted, window, cx)?;
-        let words = format!("Barre {version} is ready");
+        let wanted = name.filter(|name| !hidden && self.updates.later.as_ref() != Some(name));
+        let (name, part) = motion::staying("update-card-here", wanted, window, cx)?;
+        let is = if page.is_some() { "out" } else { "ready" };
+        let words = format!("Barre {name} is {is}");
         let later = quiet_button("update-later", "Later")
             .disabled(busy)
             .on_click(cx.listener(move |this, _, _, cx| {
-                this.updates.later = Some(version);
+                this.updates.later = Some(name.clone());
                 cx.notify();
             }));
-        let restart = primary_button("update-restart", "Restart")
-            .loading(busy)
-            .disabled(busy)
-            .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::InstallUpdate), cx));
+        let main = match page {
+            Some(page) => primary_button("update-download", "Download")
+                .on_click(move |_, _, cx| cx.open_url(&page)),
+            None => primary_button("update-restart", "Restart")
+                .loading(busy)
+                .disabled(busy)
+                .on_click(|_, window, cx| {
+                    window.dispatch_action(Box::new(keys::InstallUpdate), cx)
+                }),
+        };
         let card = h_flex()
             .id("update-card")
             .debug_selector(|| "update-card".into())
@@ -57,7 +68,7 @@ impl Shell {
             .text_size(look.text())
             .child(div().pl_3().pr_2().child(words))
             .child(later)
-            .child(restart);
+            .child(main);
         Some(
             div()
                 .absolute()

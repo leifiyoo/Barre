@@ -1,6 +1,6 @@
 //! The version of Barre, and the button that looks for a newer one.
 
-use barre_core::update::Version;
+use barre_core::update::{Tag, Version};
 use gpui::{AnyElement, App, Entity, IntoElement, ParentElement, Styled};
 use gpui_component::Disableable;
 use gpui_component::button::Button;
@@ -14,26 +14,27 @@ use crate::ui::plain_button;
 use crate::updates::{self, Update};
 
 pub fn part(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
-    let ours = page::quiet(env!("CARGO_PKG_VERSION"), cx);
+    // All betas have one version, so the release says more.
+    let release = option_env!("BARRE_RELEASE").and_then(Tag::parse);
+    let ours = release.map_or_else(
+        || env!("CARGO_PKG_VERSION").to_owned(),
+        |tag| tag.to_string(),
+    );
+    let ours = page::quiet(ours, cx);
     let version = page::row("Version", ours, cx).into_any_element();
-    // Without a key or a package there is nothing to look with.
-    if !model.read(cx).updates {
-        let open = plain_button("open-releases", "Open downloads")
-            .on_click(|_, _, cx| cx.open_url(updates::RELEASES));
-        let by_hand = page::row("Updates by hand", open, cx);
-        return vec![version, by_hand.into_any_element()];
-    }
     let update = &model.read(cx).update;
     let title = match update {
         Update::Unchecked | Update::Failed(_) => "Updates".to_owned(),
         Update::Checking => "Checking for updates…".to_owned(),
         Update::Current => "Barre is up to date".to_owned(),
+        Update::Out(tag) => format!("Barre {tag} is out"),
         Update::Downloading(version) => format!("Downloading Barre {version}…"),
         Update::Ready(version) | Update::Installing(version) | Update::NotInstalled(version, _) => {
             format!("Barre {version} is ready")
         }
     };
     let buttons = match update.ready() {
+        None if let Update::Out(tag) = update => h_flex().child(download(tag.page())),
         Some(version) => h_flex()
             .gap_2()
             .children(whats_new(version))
@@ -56,6 +57,11 @@ fn look(update: &Update) -> Button {
         .loading(busy)
         .disabled(busy)
         .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::CheckForUpdates), cx))
+}
+
+fn download(page: String) -> Button {
+    let button = plain_button("download-update", "Download");
+    button.on_click(move |_, _, cx| cx.open_url(&page))
 }
 
 /// Opens the page of the release in the browser.

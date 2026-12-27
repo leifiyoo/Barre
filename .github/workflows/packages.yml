@@ -29,6 +29,8 @@ env:
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
   TAG: ${{ inputs.tag }}
+  # Barre knows by this which release it is, betas too.
+  BARRE_RELEASE: ${{ inputs.tag }}
   # Empty means the releases of Barre and the key in packaging/update.pub.
   BARRE_UPDATE_ADDRESS: ${{ vars.BARRE_UPDATE_ADDRESS }}
   BARRE_UPDATE_KEY: ${{ vars.BARRE_UPDATE_KEY }}

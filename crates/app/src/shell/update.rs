@@ -15,7 +15,7 @@ use super::pages::Page;
 use crate::args::Args;
 use crate::keys;
 use crate::settings::Section;
-use crate::updates::{self, Invented, Update, Updater};
+use crate::updates::{self, Invented, Newer, Update, Updater};
 
 /// How often Barre sees whether it is time to look. The computer may have slept.
 const HOUR: Duration = Duration::from_secs(60 * 60);
@@ -23,12 +23,12 @@ const HOUR: Duration = Duration::from_secs(60 * 60);
 const EVERY: u32 = 4;
 
 pub struct Updates {
-    /// `None` if this copy cannot update itself.
+    /// `None` only if the version of this build cannot be read.
     updater: Option<Arc<dyn Updater>>,
     /// Since the last look.
     hours: u32,
     /// The user wants to hear of this one later.
-    later: Option<Version>,
+    later: Option<String>,
     /// Looks for a version or gets it. One of both at a time.
     work: Option<Task<()>>,
     /// Looks at the start and then every few hours.
@@ -61,10 +61,6 @@ impl Updates {
             work: None,
             _clock: clock,
         }
-    }
-
-    pub fn possible(&self) -> bool {
-        self.updater.is_some()
     }
 }
 
@@ -100,22 +96,23 @@ impl Shell {
         }
         // Asked for, so it is worth a word again.
         self.updates.later = None;
-        if update.ready().is_none() {
+        if update.waiting().is_none() {
             self.show_update(Update::Checking, cx);
         }
         self.look_for_update(cx);
     }
 
-    fn on_looked(&mut self, found: Result<Option<Version>, String>, cx: &mut Context<Self>) {
+    fn on_looked(&mut self, found: Result<Option<Newer>, String>, cx: &mut Context<Self>) {
         let shown = self.model.read(cx).update.clone();
         match found {
-            Ok(Some(version)) if shown.ready() == Some(version) => {}
-            Ok(Some(version)) => self.download_update(version, cx),
+            Ok(Some(Newer::Install(version))) if shown.ready() == Some(version) => {}
+            Ok(Some(Newer::Install(version))) => self.download_update(version, cx),
+            Ok(Some(Newer::ByHand(tag))) => self.show_update(Update::Out(tag), cx),
             Ok(None) => self.show_update(Update::Current, cx),
             Err(reason) => {
                 // Offline for a moment, such as after waking up.
                 self.updates.hours = EVERY - 1;
-                if shown.ready().is_none() {
+                if shown.waiting().is_none() {
                     self.show_update(Update::Failed(reason), cx);
                 }
             }

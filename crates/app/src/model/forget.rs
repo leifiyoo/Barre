@@ -10,7 +10,6 @@ impl Model {
             unused: std::mem::take(&mut self.unused),
             // A late answer must not match a new mail.
             tickets: self.tickets,
-            updates: self.updates,
             update: std::mem::take(&mut self.update),
             ..Self::new(self.engine.clone(), self.real)
         };
@@ -34,7 +33,6 @@ impl Model {
             scheduled: std::mem::take(&mut self.scheduled),
             // Nobody else has these. They are not shown until it is unlocked.
             unsaved: std::mem::take(&mut self.unsaved),
-            updates: self.updates,
             update: std::mem::take(&mut self.update),
             ..Self::new(engine, self.real)
         };

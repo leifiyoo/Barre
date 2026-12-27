@@ -28,8 +28,8 @@ stand-in. It is not audited, and version 1 has no end-to-end encryption.
 ## Try it
 
 [Releases](https://github.com/leifiyoo/Barre/releases) has test builds for Windows, macOS and
-Linux. Nobody signed them, so Windows and macOS ask before the first start. Barre gets
-each new release by itself and offers to restart. "Check for updates" under About looks at once.
+Linux. Nobody signed them, so Windows and macOS ask before the first start. Barre says
+when a newer one is out. A signed release is also downloaded and installed by itself.
 
 ## Build it
 

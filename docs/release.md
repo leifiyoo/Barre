@@ -76,7 +76,7 @@ Commit all of it.
 | macOS app | Barre swaps the app. It has to be in a folder that it can write to, such as Applications. |
 | Linux `.deb` | On "Restart" the system asks for the password and `apt` installs it. |
 | Linux archive | Barre replaces its files. |
-| Built by hand, or another system | No updates. |
+| A beta, a build by hand, no key or no package | "Barre X is out" with "Download", which opens the page of the release. |
 
 A copy that was installed without updates needs the next installer by hand once.
 

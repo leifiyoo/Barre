@@ -145,7 +145,6 @@ impl Shell {
         let asked = engine.clone();
         Faces::begin(Rc::new(move |site| asked.send(Command::Face(site))), cx);
         let updates = Updates::new(&args, cx);
-        model.update(cx, |model, _| model.updates = updates.possible());
         let (notices, clicks) = Notices::start(!args.demo && !cfg!(test));
         let real = !args.demo && !cfg!(test);
         let (background, choices) = Background::start(real, args.background);
