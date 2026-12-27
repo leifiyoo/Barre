@@ -122,7 +122,9 @@ codegen-units = 1
 strip = "symbols"
 
 # Without this patch the color of glass means nothing to the renderer.
+# The one of macOS has nothing to do with glass, see its CHANGES.md.
 [patch.crates-io]
 gpui_renderer_d3d11 = { path = "vendor/gpui_renderer_d3d11" }
 gpui_renderer_wgpu = { path = "vendor/gpui_renderer_wgpu" }
 gpui_platform_apple = { path = "vendor/gpui_platform_apple" }
+gpui_platform_macos = { path = "vendor/gpui_platform_macos" }
