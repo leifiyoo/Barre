@@ -11,7 +11,6 @@ fn the_domain_decides_whose_mailbox_it_is() {
         ("robin@me.com", Provider::ICloud),
         ("robin@mac.com", Provider::ICloud),
         ("robin@yahoo.com.br", Provider::Yahoo),
-        ("robin@yahoo.co.jp", Provider::Other),
         ("robin@aol.com", Provider::Aol),
         ("robin@fastmail.fm", Provider::Fastmail),
         ("robin@gmx.net", Provider::Gmx),
@@ -77,6 +76,8 @@ fn some_providers_want_only_the_name_before_the_at() {
     let name = || Some("robin.h".to_owned());
     assert_eq!(users("robin.h@me.com"), (name(), None));
     assert_eq!(users("robin.h@web.de"), (name(), name()));
+    assert_eq!(users("robin.h@uol.com.br"), (name(), name()));
+    assert_eq!(users("robin.h@libero.it"), (None, None));
     assert_eq!(users("robin.h@gmail.com"), (None, None));
 }
 
@@ -121,12 +122,36 @@ fn listed_providers_need_no_lookup_either() {
         ("R@Posteo.de", "Posteo", "posteo.de:993", "posteo.de:465"),
         (
             "r@arcor.de",
-            "Vodafone",
+            "Vodafone Deutschland, Arcor",
             "imap.vodafonemail.de:993",
             "smtp.vodafonemail.de:465",
         ),
         ("r@zoho.eu", "Zoho", "imap.zoho.eu:993", "smtp.zoho.eu:465"),
         ("r@pm.me", "Proton", "127.0.0.1:1143+", "127.0.0.1:1025+"),
+        (
+            "r@yahoo.co.jp",
+            "Yahoo! JAPAN",
+            "imap.mail.yahoo.co.jp:993",
+            "smtp.mail.yahoo.co.jp:465",
+        ),
+        (
+            "r@alice.it",
+            "TIM, Alice, Tin.it",
+            "in.alice.it:143+",
+            "out.alice.it:587+",
+        ),
+        (
+            "r@cfl.rr.com",
+            "Spectrum, Charter",
+            "mail.brighthouse.com:993",
+            "mail.brighthouse.com:587+",
+        ),
+        (
+            "r@nycap.rr.com",
+            "Spectrum, Charter",
+            "mail.twc.com:993",
+            "mail.twc.com:587+",
+        ),
     ] {
         let provider = Provider::of(address);
         assert_eq!(provider.name(), Some(name), "{address}");
@@ -153,10 +178,12 @@ fn a_refused_password_names_what_is_missing() {
     let text = Provider::of("r@t-online.de").password_refused();
     assert!(text.starts_with("T-Online") && text.contains("e-mail password"));
     assert!(
-        Provider::of("r@posteo.de")
+        Provider::of("r@libero.it")
             .password_refused()
             .contains("Check it.")
     );
+    let text = Provider::of("r@qq.com").password_refused();
+    assert!(text.starts_with("QQ Mail") && text.contains("app password"));
 }
 
 #[test]
