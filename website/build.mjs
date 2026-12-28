@@ -27,20 +27,20 @@ await rm(here('dist'), { recursive: true, force: true })
 await cp(here('static'), here('dist'), { recursive: true })
 await writeFile(here('dist/style.css'), css)
 await writeFile(here('dist/main.js'), js)
+await cp(here('src/bars'), here('dist/bars'), { recursive: true })
 
 const alternates = [['en', ''], ['de', 'de/'], ['x-default', '']]
 for (const words of [en, de]) {
   const { title, description, path } = words
   const root = path ? '../' : ''
-  const page = { title, description, path, root, alternates, home: true, sky: true, data: [program(words, release, site)] }
+  const page = { title, description, path, root, alternates, home: true, data: [program(words, release, site)] }
   await write(path, layout(page, words, home(words, release, root), site))
 }
 
 const guides = 'How to add your mail account to Barre'
-const lead = 'You create a password for Barre in your own account, once. Pick your provider.'
 await write('guides/', layout(
   { title: `${guides}: Gmail, iCloud, Outlook and more`, description: 'Short guides for Gmail, iCloud, Outlook, Yahoo, GMX, WEB.DE, Proton, Fastmail and your own IMAP server.', path: 'guides/', root: '../', data: [trail([['Barre', ''], ['Setup guides', 'guides/']], site)] },
-  en, article(guides, lead, guideList()), site))
+  en, article(guides, '', guideList()), site))
 
 for (const [id, [name, title, description]] of Object.entries(GUIDES)) {
   const path = `guides/${id}/`
