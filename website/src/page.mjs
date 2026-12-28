@@ -38,11 +38,11 @@ ${data.map(jsonLd).join('\n')}`
 }
 
 /** On top of every page. The mark leads to the front, except on the front. */
-const bar = ({ home, root }, words) => {
+const bar = ({ home, root }, { path, guides, privacy }) => {
   const mark = `<img src="${root}img/mark.svg" alt="" width="30" height="30">Barre`
-  const english = words.code === 'en' ? '' : ' hreflang="en"'
-  return `<header class="bar">${home ? `<span class="brand">${mark}</span>` : `<a class="brand" href="${root}">${mark}</a>`}
-<nav aria-label="Barre"><a href="${root}guides/"${english}>${words.guides}</a><a href="${root}privacy/"${english}>${words.privacy}</a><a href="${REPO}">GitHub</a></nav></header>`
+  const front = root + path
+  return `<header class="bar">${home ? `<span class="brand">${mark}</span>` : `<a class="brand" href="${front}">${mark}</a>`}
+<nav aria-label="Barre"><a href="${front}guides/">${guides}</a><a href="${front}privacy/">${privacy}</a><a href="${REPO}">GitHub</a></nav></header>`
 }
 
 /** A whole page. `page.root` leads from the page to the front, so the site works in any folder. */

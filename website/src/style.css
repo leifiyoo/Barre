@@ -38,7 +38,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .row { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 14px; border-radius: 8px; text-decoration: none; }
 a.row { transition: background-color .2s; }
 a.row:hover { background: #ffffff12; }
-.row > :last-child { flex: none; margin-inline-start: auto; color: var(--dim); text-align: end; }
+.row > :last-child { margin-inline-start: auto; color: var(--dim); text-align: end; }
 .row b, .facts dt { font-weight: 500; }
 .face { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--of); color: var(--on, #fff); }
 .face svg { width: 18px; height: 18px; }

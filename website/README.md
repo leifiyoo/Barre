@@ -1,21 +1,20 @@
 # Website
 
-Plain HTML and CSS, built by a small script. The front page shows Barre in front of slow light and
-exists in 42 languages. It needs Node 20 or newer and no
-packages.
+Plain HTML and CSS, built by a small script. Every page shows a window in front of slow light and
+exists in 42 languages. It needs Node 20 or newer and no packages.
 
 ```sh
 npm run build
 npx serve dist
 ```
 
-- `src/words.tsv` holds every word of the front page, one language per line. A new line is a new
-  page. The build stops when a cell is empty.
+- `src/words.tsv` holds every word of the front page, one language per line. A new line and a file
+  in `src/pages/` make a new language. The build stops when a word is missing.
 - `src/language.js` sends visitors of the English front page to the language of their device. It
   sends and stores nothing.
 - `src/silk.js` draws the light in WebGL. Without it, `static/img/silk.webp` stays.
-- `src/guides.mjs` and `src/privacy.mjs` are the short versions of `docs/providers/` and
-  `docs/privacy.md`, and link to them. Change both together.
+- `src/pages/` holds the words of the guides and the privacy page, one file per language. They
+  are the short versions of `docs/providers/` and `docs/privacy.md`. Change both together.
 - `npm run release` writes the newest release into `release.json`, for the download links.
 - `SITE_URL` sets the address for search engines. Default: `https://leifiyoo.github.io/Barre/`.
 
