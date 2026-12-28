@@ -38,13 +38,27 @@ a { color: inherit; text-underline-offset: .2em; }
 .text main { width: min(640px, 100% - 2 * var(--edge)); margin-inline: auto; padding-top: clamp(28px, 9svh, 96px); font-size: 18px; }
 .text h1 { margin-bottom: clamp(26px, 4.5svh, 44px); font-size: min(56px, max(4.2vw, min(34px, 8.4vw))); font-weight: 500; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
 .text :is(ol, ul, dl, dd) { margin: 0; padding: 0; list-style: none; }
-.names a { display: block; padding: 7px 0; font-size: clamp(22px, 2.1vw, 28px); line-height: 1.3; letter-spacing: -.02em; text-decoration: none; transition: color .2s; }
+.names { display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; font-size: clamp(19px, 1.7vw, 22px); letter-spacing: -.015em; }
+.names b { color: var(--dim); font-weight: 400; }
+.names ul { display: flex; flex-wrap: wrap; gap: 0 1.5em; padding-bottom: 12px; }
+.names .last { grid-column: 2; margin-top: 26px; }
+.names a { display: block; padding: 6px 0; line-height: 1.35; text-decoration: none; transition: color .2s; }
 .names a:hover { color: var(--dim); }
 .lead { font-size: clamp(22px, 2.1vw, 28px); line-height: 1.3; letter-spacing: -.02em; }
 .text h2 { margin: 48px 0 14px; font-size: clamp(22px, 2.1vw, 28px); font-weight: 500; line-height: 1.25; letter-spacing: -.02em; }
 .text ol { counter-reset: step; }
 .text ol li { display: grid; grid-template-columns: 1.2em 1fr; gap: 14px; margin-bottom: 16px; counter-increment: step; }
 .text ol li::before { content: counter(step); color: var(--dim); }
+.domains { display: flex; flex-wrap: wrap; gap: 0 1.2em; margin-bottom: 34px; color: var(--dim); }
+.text h1:has(+ .domains) { margin-bottom: 14px; }
+[dir=rtl] .domains { justify-content: flex-end; }
+.text small { display: block; margin-top: 4px; color: var(--dim); font-size: 16px; }
+.servers { display: grid; grid-template-columns: 4em 1fr; gap: 8px 0; }
+.text .servers dt { margin: 0; }
+.servers + .domains { margin-top: 30px; }
+.domains:has(+ .servers) { margin-bottom: 10px; }
+[dir=rtl] .text small { text-align: right; }
+.text ol bdi { font-weight: 500; }
 .text dt { margin-top: 24px; font-weight: 500; }
 .text dd { color: var(--dim); }
 .text code { font: 500 .88em/1.4 ui-monospace, monospace; color: var(--dim); overflow-wrap: anywhere; }

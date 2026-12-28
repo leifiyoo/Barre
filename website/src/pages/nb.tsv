@@ -1,12 +1,6 @@
 addMail	Legg til e-posten din
 add	Legg til {0} i Barre
 ownServer	Din egen server
-others	Andre leverandører
-appPassword	App-passord
-imapOn	IMAP slått på
-password	Passord
-emailPassword	E-postpassord
-paid	betalt
 paste	Skriv adressen din i Barre og lim inn passordet.
 twoStep	Slå på totrinnsbekreftelse i Google-kontoen din.
 nameIt	Opprett et app-passord og kall det Barre.
@@ -38,3 +32,10 @@ anySearch	Søk etter IMAP i hjelpen til leverandøren din. Barre fungerer med al
 anySwitch	Hvis det finnes en bryter for IMAP i innstillingene, slår du den på.
 anyApp	Hvis du logger på der i to trinn, oppretter du et app-passord.
 operator	Drives av
+turnOn	Slå på IMAP der.
+called	Der heter det {0}.
+plan	Der har bare betalte abonnementer IMAP.
+rules	Denne leverandøren har vilkår for e-postprogrammer. Les hjelpen deres først.
+servers	Servere
+enterServers	Hvis Barre ikke finner serverne, skriver du inn disse i serverinnstillingene.
+bridge	Installer Proton Mail Bridge og start det. Det viser deg passordet.

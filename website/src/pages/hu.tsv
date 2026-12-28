@@ -1,12 +1,6 @@
 addMail	Adja hozzá a levelezését
 add	{0} hozzáadása a Barre-hoz
 ownServer	Saját szerver
-others	Más szolgáltatók
-appPassword	Alkalmazásjelszó
-imapOn	Bekapcsolt IMAP
-password	Jelszó
-emailPassword	E-mail-jelszó
-paid	fizetős
 paste	A Barre-ban írja be a címét, és illessze be a jelszót.
 twoStep	Kapcsolja be a kétlépcsős azonosítást a Google-fiókjában.
 nameIt	Hozzon létre egy alkalmazásjelszót Barre néven.
@@ -38,3 +32,10 @@ anySearch	Keresse meg az IMAP-ot a szolgáltatója súgójában. A Barre minden 
 anySwitch	Ha a beállításokban van IMAP-kapcsoló, kapcsolja be.
 anyApp	Ha ott két lépésben jelentkezik be, hozzon létre egy alkalmazásjelszót.
 operator	Üzemeltető
+turnOn	Kapcsolja be ott az IMAP-ot.
+called	Ott ez a neve: {0}.
+plan	Ott csak a fizetős csomagokban van IMAP.
+rules	Ennek a szolgáltatónak feltételei vannak a levelezőprogramokra. Előbb olvassa el a súgóját.
+servers	Szerverek
+enterServers	Ha a Barre nem találja a szervereket, ezeket írja be a szerverbeállításokba.
+bridge	Telepítse a Proton Mail Bridge-et, és indítsa el. Megmutatja a jelszót.

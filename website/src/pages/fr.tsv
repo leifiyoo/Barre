@@ -1,12 +1,6 @@
 addMail	Ajoutez votre messagerie
 add	Ajouter {0} à Barre
 ownServer	Votre propre serveur
-others	Autres fournisseurs
-appPassword	Mot de passe d’application
-imapOn	IMAP activé
-password	Mot de passe
-emailPassword	Mot de passe e-mail
-paid	payant
 paste	Dans Barre, saisissez votre adresse et collez le mot de passe.
 twoStep	Activez la validation en deux étapes dans votre compte Google.
 nameIt	Créez un mot de passe d’application et nommez-le Barre.
@@ -38,3 +32,10 @@ anySearch	Cherchez IMAP dans l’aide de votre fournisseur. Barre fonctionne ave
 anySwitch	S’il y a un interrupteur IMAP dans les réglages, activez-le.
 anyApp	Si vous vous y connectez en deux étapes, créez un mot de passe d’application.
 operator	Exploitant
+turnOn	Activez-y IMAP.
+called	Il s’y appelle {0}.
+plan	IMAP y est réservé aux offres payantes.
+rules	Ce fournisseur pose des conditions aux applications de messagerie. Lisez d’abord son aide.
+servers	Serveurs
+enterServers	Si Barre ne trouve pas les serveurs, saisissez ceux-ci dans les réglages du serveur.
+bridge	Installez Proton Mail Bridge et lancez-le. Il vous montre le mot de passe.

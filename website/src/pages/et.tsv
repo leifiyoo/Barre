@@ -1,12 +1,6 @@
 addMail	Lisa oma e-post
 add	Lisa {0} Barresse
 ownServer	Sinu oma server
-others	Muud teenusepakkujad
-appPassword	Rakenduse parool
-imapOn	IMAP sisse lülitatud
-password	Parool
-emailPassword	E-posti parool
-paid	tasuline
 paste	Kirjuta Barres oma aadress ja kleebi parool.
 twoStep	Lülita Google’i kontol sisse kaheastmeline kinnitamine.
 nameIt	Loo rakenduse parool ja pane sellele nimeks Barre.
@@ -38,3 +32,10 @@ anySearch	Otsi oma teenusepakkuja abist sõna IMAP. Barre töötab iga teenusepa
 anySwitch	Kui seadetes on IMAP-i lüliti, lülita see sisse.
 anyApp	Kui logid seal sisse kahes etapis, loo rakenduse parool.
 operator	Haldaja
+turnOn	Lülita seal IMAP sisse.
+called	Seal on selle nimi {0}.
+plan	Seal on IMAP ainult tasulistes pakettides.
+rules	Sellel teenusel on meiliprogrammidele tingimused. Loe enne selle abilehte.
+servers	Serverid
+enterServers	Kui Barre servereid ei leia, sisesta need serveri seadetesse.
+bridge	Paigalda Proton Mail Bridge ja käivita see. See näitab sulle parooli.

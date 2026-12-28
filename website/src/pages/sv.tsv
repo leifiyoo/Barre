@@ -1,12 +1,6 @@
 addMail	Lägg till din e-post
 add	Lägg till {0} i Barre
 ownServer	Din egen server
-others	Andra leverantörer
-appPassword	Applösenord
-imapOn	IMAP aktiverat
-password	Lösenord
-emailPassword	E-postlösenord
-paid	betaltjänst
 paste	Skriv din adress i Barre och klistra in lösenordet.
 twoStep	Slå på tvåstegsverifiering i ditt Google-konto.
 nameIt	Skapa ett applösenord och kalla det Barre.
@@ -38,3 +32,10 @@ anySearch	Sök efter IMAP i din leverantörs hjälp. Barre fungerar med alla lev
 anySwitch	Om det finns en IMAP-knapp i inställningarna slår du på den.
 anyApp	Om du loggar in där i två steg skapar du ett applösenord.
 operator	Drivs av
+turnOn	Slå på IMAP där.
+called	Där heter det {0}.
+plan	Där har bara betalda abonnemang IMAP.
+rules	Den här leverantören har villkor för e-postprogram. Läs först deras hjälp.
+servers	Servrar
+enterServers	Om Barre inte hittar servrarna anger du dessa i serverinställningarna.
+bridge	Installera Proton Mail Bridge och starta det. Det visar lösenordet.

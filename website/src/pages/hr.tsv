@@ -1,12 +1,6 @@
 addMail	Dodajte svoju poštu
 add	Dodaj {0} u Barre
 ownServer	Vlastiti poslužitelj
-others	Drugi pružatelji
-appPassword	Lozinka aplikacije
-imapOn	Uključen IMAP
-password	Lozinka
-emailPassword	Lozinka e-pošte
-paid	plaća se
 paste	U Barreu upišite svoju adresu i zalijepite lozinku.
 twoStep	Uključite potvrdu u dva koraka na Google računu.
 nameIt	Izradite lozinku aplikacije i nazovite je Barre.
@@ -38,3 +32,10 @@ anySearch	Potražite IMAP u pomoći svog pružatelja. Barre radi sa svakim pruž
 anySwitch	Ako u postavkama postoji prekidač za IMAP, uključite ga.
 anyApp	Ako se ondje prijavljujete u dva koraka, izradite lozinku aplikacije.
 operator	Operater
+turnOn	Ondje uključite IMAP.
+called	Ondje se zove {0}.
+plan	Ondje samo plaćeni paketi imaju IMAP.
+rules	Ovaj davatelj ima uvjete za programe za e-poštu. Najprije pročitajte njegovu pomoć.
+servers	Poslužitelji
+enterServers	Ako Barre ne pronađe poslužitelje, upišite ove u postavke poslužitelja.
+bridge	Instalirajte Proton Mail Bridge i pokrenite ga. Pokazat će vam lozinku.

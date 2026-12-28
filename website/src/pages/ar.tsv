@@ -1,12 +1,6 @@
 addMail	أضف بريدك
 add	إضافة {0} إلى Barre
 ownServer	خادمك الخاص
-others	مزوّدون آخرون
-appPassword	كلمة مرور التطبيق
-imapOn	تفعيل IMAP
-password	كلمة المرور
-emailPassword	كلمة مرور البريد
-paid	مدفوع
 paste	في Barre، اكتب عنوانك والصق كلمة المرور.
 twoStep	فعّل التحقق بخطوتين في حسابك على Google.
 nameIt	أنشئ كلمة مرور للتطبيق وسمّها Barre.
@@ -38,3 +32,10 @@ anySearch	ابحث عن IMAP في صفحات المساعدة لدى مزوّد�
 anySwitch	إذا وُجد مفتاح لـ IMAP في الإعدادات، ففعّله.
 anyApp	إذا كنت تسجّل الدخول هناك بخطوتين، فأنشئ كلمة مرور للتطبيق.
 operator	المشغّل
+turnOn	فعّل IMAP هناك.
+called	اسمها هناك {0}.
+plan	لا يتوفر IMAP هناك إلا في الباقات المدفوعة.
+rules	لدى هذا المزوّد شروط لتطبيقات البريد. اقرأ صفحة المساعدة لديه أولًا.
+servers	الخوادم
+enterServers	إن لم يجد Barre الخوادم، فاكتب هذه في إعدادات الخادم.
+bridge	ثبّت Proton Mail Bridge وشغّله. سيعرض لك كلمة المرور.

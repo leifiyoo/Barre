@@ -1,12 +1,6 @@
 addMail	Add your mail
 add	Add {0} to Barre
 ownServer	Your own server
-others	Other providers
-appPassword	App password
-imapOn	IMAP switched on
-password	Password
-emailPassword	Email password
-paid	paid
 paste	In Barre, type your address and paste the password.
 twoStep	Turn on 2-Step Verification in your Google account.
 nameIt	Create an app password and name it Barre.
@@ -38,3 +32,10 @@ anySearch	Look for IMAP in the help of your provider. Barre works with every pro
 anySwitch	If IMAP has a switch in the settings, turn it on.
 anyApp	If you sign in there in two steps, create an app password.
 operator	Operator
+turnOn	Switch on IMAP there.
+called	It is called {0} there.
+plan	Only paid plans have IMAP there.
+rules	This provider has conditions for mail apps. Read its help first.
+servers	Servers
+enterServers	If Barre does not find the servers, enter these in Server settings.
+bridge	Install Proton Mail Bridge and start it. It shows you the password.

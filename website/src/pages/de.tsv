@@ -1,12 +1,6 @@
 addMail	E-Mail einrichten
 add	{0} in Barre einrichten
 ownServer	Eigener Server
-others	Andere Anbieter
-appPassword	App-Passwort
-imapOn	IMAP eingeschaltet
-password	Passwort
-emailPassword	E-Mail-Passwort
-paid	kostenpflichtig
 paste	Gib in Barre deine Adresse ein und füge das Passwort ein.
 twoStep	Schalte in deinem Google-Konto die Bestätigung in zwei Schritten ein.
 nameIt	Erstelle ein App-Passwort und nenne es Barre.
@@ -38,3 +32,10 @@ anySearch	Such in der Hilfe deines Anbieters nach IMAP. Barre funktioniert mit j
 anySwitch	Wenn es in den Einstellungen einen Schalter für IMAP gibt, schalte ihn ein.
 anyApp	Wenn du dich dort in zwei Schritten anmeldest, erstelle ein App-Passwort.
 operator	Betreiber
+turnOn	Schalte dort IMAP ein.
+called	Dort heißt es {0}.
+plan	IMAP gibt es dort nur in bezahlten Tarifen.
+rules	Dieser Anbieter hat Bedingungen für E-Mail-Programme. Lies zuerst seine Hilfe.
+servers	Server
+enterServers	Wenn Barre die Server nicht findet, trage diese in den Servereinstellungen ein.
+bridge	Installiere Proton Mail Bridge und starte es. Es zeigt dir das Passwort.

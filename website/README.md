@@ -14,7 +14,8 @@ npx serve dist
   sends and stores nothing.
 - `src/silk.js` draws the light in WebGL. Without it, `static/img/silk.webp` stays.
 - `src/pages/` holds the words of the guides, one file per language. The guides are the short
-  versions of `docs/providers/`. Change both together.
+  versions of `docs/providers/`. Change both together. Most guides come from
+  `crates/core/src/providers/listed.tsv`, the list that the app uses.
 - The privacy text is in `docs/privacy.md` and, for each other language, in `src/privacy/`.
   Change all of them together. The build stops if one lacks a part.
 - `npm run release` writes the newest release into `release.json`, for the download links.

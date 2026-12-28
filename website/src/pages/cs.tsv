@@ -1,12 +1,6 @@
 addMail	Přidejte svůj e-mail
 add	Přidat {0} do Barre
 ownServer	Vlastní server
-others	Další poskytovatelé
-appPassword	Heslo aplikace
-imapOn	Zapnutý IMAP
-password	Heslo
-emailPassword	E-mailové heslo
-paid	placené
 paste	V Barre napište svou adresu a vložte heslo.
 twoStep	Zapněte v účtu Google dvoufázové ověření.
 nameIt	Vytvořte heslo aplikace a pojmenujte ho Barre.
@@ -38,3 +32,10 @@ anySearch	Vyhledejte IMAP v nápovědě svého poskytovatele. Barre funguje s ka
 anySwitch	Pokud je v nastavení přepínač pro IMAP, zapněte ho.
 anyApp	Pokud se tam přihlašujete ve dvou krocích, vytvořte heslo aplikace.
 operator	Provozovatel
+turnOn	Zapněte tam IMAP.
+called	Tam se jmenuje {0}.
+plan	IMAP je tam jen v placených tarifech.
+rules	Tento poskytovatel má podmínky pro poštovní programy. Nejdřív si přečtěte jeho nápovědu.
+servers	Servery
+enterServers	Pokud Barre servery nenajde, zadejte tyto v nastavení serveru.
+bridge	Nainstalujte Proton Mail Bridge a spusťte ho. Ukáže vám heslo.
