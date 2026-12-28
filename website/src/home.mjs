@@ -11,7 +11,7 @@ const languages = (words, root) => `<details class="languages"><summary aria-lab
 <ul>${LANGUAGES.map((one) => `<li><a href="${root}${one.path}" lang="${one.code}" hreflang="${one.code}" dir="${one.dir}"${one === words ? ' aria-current="page"' : ''}>${one.name}</a></li>`).join('')}</ul></details>`
 
 const downloads = (words, release) => `<ul class="get" aria-label="${esc(words.download)}">
-${Object.entries(SYSTEMS).map(([id, [name, icon]]) => `<li><a href="${release.files[id].url}" data-system="${id}"${words[id] ? ` data-hint="${esc(words[id])}"` : ''} aria-label="${esc(words.download)}: ${name}">${icon}<span>${name}</span></a></li>`).join('\n')}
+${Object.entries(SYSTEMS).map(([id, [name, icon]]) => `<li><a href="${release.files[id].url}" data-system="${id}" aria-label="${esc(words.download)}: ${name}">${icon}<span>${name}</span></a></li>`).join('\n')}
 </ul>`
 
 export const home = (words, release, root) => `<div class="stage"><canvas aria-hidden="true"></canvas>
@@ -20,7 +20,6 @@ export const home = (words, release, root) => `<div class="stage"><canvas aria-h
 ${languages(words, root)}</header>
 <main><h1>${words.headline}</h1>
 ${downloads(words, release)}
-<p class="hint" role="status"></p>
 <img class="window" src="${root}${shot(words)}" alt="Barre: ${esc(words.inbox)}" width="1920" height="1248" fetchpriority="high"></main></div>`
 
 /** What search engines may show about the program. No ratings: there are none. */

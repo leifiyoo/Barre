@@ -1,4 +1,4 @@
-// The front page: the light, the visitor's own system, the hint after a download, the languages.
+// The front page: the light, the visitor's own system, the languages.
 import { silk } from './silk.js'
 
 silk(document.querySelector('canvas'))
@@ -7,11 +7,6 @@ const agent = `${navigator.userAgentData?.platform ?? ''} ${navigator.userAgent}
 const phone = /Android|iPhone|iPad/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1)
 const own = !phone && [['mac', /Mac/], ['windows', /Win/], ['deb', /Ubuntu|Debian/], ['tar', /Linux/]].find(([, name]) => name.test(agent))?.[0]
 document.querySelector(`.get [data-system="${own}"]`)?.classList.add('own')
-
-const hint = document.querySelector('.hint')
-for (const link of document.querySelectorAll('.get a')) {
-  link.addEventListener('click', () => { hint.textContent = link.dataset.hint ?? '' })
-}
 
 const menu = document.querySelector('.languages')
 for (const link of menu.querySelectorAll('a')) {
