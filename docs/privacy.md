@@ -55,3 +55,7 @@ passwords, no usage data.
   address, as with any website. Barre sends no version, no number of yours and
   nothing about your mail.
 - Every other connection Barre makes is listed in [security.md](security.md).
+
+Barre is free and comes without warranty. As far as the law allows, we accept no
+liability. The full terms are in the licenses, [MIT](../LICENSE-MIT) and
+[Apache-2.0](../LICENSE-APACHE).
