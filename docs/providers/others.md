@@ -11,7 +11,13 @@ Type your address into Barre. It knows the servers of these.
 | mailbox.org | Nothing. Use your password. [Help](https://kb.mailbox.org/en/private/e-mail/e-mail-configuration/) |
 | freenet, Posteo, mail.de, Vodafone and Arcor, 1&1 | Nothing. Use your password |
 
-If your provider refuses the password, look in its settings for "IMAP" or "app
-password".
+## Your provider is not here
 
-Any other provider with IMAP and SMTP works like [your own server](own-server.md).
+1. Look for IMAP in the help of your provider. Barre works with every provider that offers IMAP
+   and SMTP. Some only allow their own app, then no other app can read the mail.
+2. If IMAP has a switch in the settings, turn it on.
+3. If you sign in there in two steps, create an app password. It is usually under "Security".
+4. In Barre, type your address and your password or the app password. Barre finds the servers
+   by itself.
+5. If it does not, open "Server settings" and enter what the help of your provider says, see
+   [your own server](own-server.md).

@@ -1,0 +1,49 @@
+addMail	Adja hozzá a levelezését
+add	{0} hozzáadása a Barre-hoz
+ownServer	Saját szerver
+others	Más szolgáltatók
+appPassword	Alkalmazásjelszó
+imapOn	Bekapcsolt IMAP
+password	Jelszó
+emailPassword	E-mail-jelszó
+paid	fizetős
+paste	A Barre-ban írja be a címét, és illessze be a jelszót.
+twoStep	Kapcsolja be a kétlépcsős azonosítást a Google-fiókjában.
+nameIt	Hozzon létre egy alkalmazásjelszót Barre néven.
+createApp	Alkalmazásjelszó létrehozása
+open	{0} megnyitása
+signIn	Jelentkezzen be az Apple-fiókjába.
+appleCreate	A biztonsági beállításokban hozzon létre egy alkalmazásspecifikus jelszót.
+azure	Hozzon létre ingyenes Azure-fiókot. A Microsoft általában kártyát kér a személyazonosság ellenőrzéséhez.
+entra	A Microsoft Entrában regisztráljon egy alkalmazást bármely szervezet és személyes fiókok számára.
+redirect	A Hitelesítés részben adja hozzá ezt a mobil- és asztali alkalmazásokhoz: {0}
+permissions	Az API-engedélyek részben adja hozzá ezeket a Microsoft Graph delegált engedélyeket:
+outlookImap	Az outlook.com levelezési beállításaiban engedélyezze az IMAP-ot.
+outlookPaste	A Barre-ban írja be a címét, illessze be az alkalmazás ügyfél-azonosítóját, és jelentkezzen be.
+securityPage	Nyissa meg a fiókja biztonsági oldalát.
+mailSettings	Jelentkezzen be ide: {0}, és nyissa meg az e-mail-beállításokat.
+allowImap	A POP3/IMAP részben engedélyezze a hozzáférést.
+imapPaste	A Barre-ban írja be a címét és a(z) {0}-jelszavát. Kétlépcsős bejelentkezésnél használjon alkalmazásjelszót.
+typePassword	A Barre-ban írja be a címét és a jelszavát.
+findsServers	A Barre magától megtalálja a szervereket.
+ports	Ha mégsem, nyissa meg a Server settings részt. A szokásos port IMAP-hoz 993, SMTP-hez 465, mindkettő TLS-sel.
+more	Részletesebben
+noServer	A Barre-nak nincs szervere
+mail	A levelei
+mailText	Titkosítva a számítógépén. Soha nem haladnak át rajtunk.
+passwords	Jelszavak
+passwordsText	A számítógépén maradnak. Csak a szolgáltatója kapja meg őket.
+images	Képek
+imagesText	A Barre előbb megkérdezi, mert a feladó láthatja.
+logos	Logók
+logosText	Némelyik a cégek webhelyéről jön. Kikapcsolhatja őket.
+ai	MI
+aiText	Kikapcsolva, amíg nem csatlakoztat egyet. Csak akkor kap levelet, ha Ön rákattint.
+updates	Frissítések
+updatesText	A GitHubról jönnek. A leveleiről semmi nem kerül oda.
+liability	Felelősség
+liabilityText	A Barre ingyenes, és garancia nélkül érkezik. A törvény által megengedett mértékig nem vállalunk felelősséget.
+notListed	Hiányzik a szolgáltatója?
+anySearch	Keresse meg az IMAP-ot a szolgáltatója súgójában. A Barre minden olyan szolgáltatóval működik, amely IMAP-ot és SMTP-t kínál.
+anySwitch	Ha a beállításokban van IMAP-kapcsoló, kapcsolja be.
+anyApp	Ha ott két lépésben jelentkezik be, hozzon létre egy alkalmazásjelszót.

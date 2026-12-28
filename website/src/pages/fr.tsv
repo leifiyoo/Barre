@@ -1,0 +1,49 @@
+addMail	Ajoutez votre messagerie
+add	Ajouter {0} à Barre
+ownServer	Votre propre serveur
+others	Autres fournisseurs
+appPassword	Mot de passe d’application
+imapOn	IMAP activé
+password	Mot de passe
+emailPassword	Mot de passe e-mail
+paid	payant
+paste	Dans Barre, saisissez votre adresse et collez le mot de passe.
+twoStep	Activez la validation en deux étapes dans votre compte Google.
+nameIt	Créez un mot de passe d’application et nommez-le Barre.
+createApp	Créer un mot de passe d’application
+open	Ouvrir {0}
+signIn	Connectez-vous à votre compte Apple.
+appleCreate	Dans les réglages de sécurité, créez un mot de passe pour application.
+azure	Créez un compte Azure gratuit. Microsoft demande en général une carte pour vérifier votre identité.
+entra	Dans Microsoft Entra, inscrivez une application pour toute organisation et les comptes personnels.
+redirect	Sous Authentification, ajoutez {0} pour les applications mobiles et de bureau.
+permissions	Sous Autorisations d’API, ajoutez celles-ci de Microsoft Graph, déléguées :
+outlookImap	Sur outlook.com, autorisez IMAP dans les paramètres, sous Courrier.
+outlookPaste	Dans Barre, saisissez votre adresse, collez l’ID client de l’application et connectez-vous.
+securityPage	Ouvrez la page de sécurité de votre compte.
+mailSettings	Connectez-vous à {0} et ouvrez les réglages e-mail.
+allowImap	Sous POP3/IMAP, autorisez l’accès.
+imapPaste	Dans Barre, saisissez votre adresse et votre mot de passe {0}. Avec la connexion à deux facteurs, utilisez un mot de passe d’application.
+typePassword	Dans Barre, saisissez votre adresse et votre mot de passe.
+findsServers	Barre trouve les serveurs tout seul.
+ports	Sinon, ouvrez Réglages du serveur. Les ports habituels sont 993 pour IMAP et 465 pour SMTP, tous deux avec TLS.
+more	Plus en détail
+noServer	Barre n’a pas de serveur
+mail	Vos e-mails
+mailText	Chiffrés sur votre ordinateur. Ils ne passent jamais par nous.
+passwords	Mots de passe
+passwordsText	Restent sur votre ordinateur. Seul votre fournisseur les reçoit.
+images	Images
+imagesText	Barre demande d’abord, car l’expéditeur peut le voir.
+logos	Logos
+logosText	Certains viennent des sites des entreprises. Vous pouvez les désactiver.
+ai	IA
+aiText	Désactivée tant que vous n’en connectez pas une. Elle ne reçoit un e-mail que lorsque vous cliquez.
+updates	Mises à jour
+updatesText	Viennent de GitHub. Rien sur vos e-mails n’y est envoyé.
+liability	Responsabilité
+liabilityText	Barre est gratuit et fourni sans garantie. Dans la mesure permise par la loi, nous déclinons toute responsabilité.
+notListed	Votre fournisseur n’y est pas ?
+anySearch	Cherchez IMAP dans l’aide de votre fournisseur. Barre fonctionne avec tout fournisseur qui propose IMAP et SMTP.
+anySwitch	S’il y a un interrupteur IMAP dans les réglages, activez-le.
+anyApp	Si vous vous y connectez en deux étapes, créez un mot de passe d’application.

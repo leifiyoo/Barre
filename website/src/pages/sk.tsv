@@ -1,0 +1,49 @@
+addMail	Pridajte svoj e-mail
+add	Pridať {0} do Barre
+ownServer	Vlastný server
+others	Ďalší poskytovatelia
+appPassword	Heslo aplikácie
+imapOn	Zapnutý IMAP
+password	Heslo
+emailPassword	E-mailové heslo
+paid	platené
+paste	V Barre napíšte svoju adresu a vložte heslo.
+twoStep	Zapnite v účte Google dvojstupňové overenie.
+nameIt	Vytvorte heslo aplikácie a pomenujte ho Barre.
+createApp	Vytvoriť heslo aplikácie
+open	Otvoriť {0}
+signIn	Prihláste sa do svojho účtu Apple.
+appleCreate	V nastaveniach zabezpečenia vytvorte heslo pre konkrétnu aplikáciu.
+azure	Založte si bezplatný účet Azure. Microsoft zvyčajne žiada kartu, aby overil, kto ste.
+entra	V Microsoft Entra zaregistrujte aplikáciu pre ľubovoľnú organizáciu a osobné účty.
+redirect	V časti Overovanie pridajte {0} pre mobilné a desktopové aplikácie.
+permissions	V časti Povolenia rozhrania API pridajte tieto z Microsoft Graph, delegované:
+outlookImap	Na outlook.com povoľte IMAP v nastaveniach pošty.
+outlookPaste	V Barre napíšte svoju adresu, vložte ID klienta aplikácie a prihláste sa.
+securityPage	Otvorte stránku zabezpečenia svojho účtu.
+mailSettings	Prihláste sa do {0} a otvorte nastavenia e-mailu.
+allowImap	V časti POP3/IMAP povoľte prístup.
+imapPaste	V Barre napíšte svoju adresu a heslo k {0}. Pri dvojstupňovom prihlásení použite heslo aplikácie.
+typePassword	V Barre napíšte svoju adresu a heslo.
+findsServers	Barre nájde servery sám.
+ports	Ak nie, otvorte Server settings. Obvyklé porty sú 993 pre IMAP a 465 pre SMTP, oba s TLS.
+more	Podrobnejšie
+noServer	Barre nemá server
+mail	Vaša pošta
+mailText	Zašifrovaná vo vašom počítači. Nikdy neprechádza cez nás.
+passwords	Heslá
+passwordsText	Zostávajú vo vašom počítači. Dostane ich len váš poskytovateľ.
+images	Obrázky
+imagesText	Barre sa najprv opýta, pretože odosielateľ to môže vidieť.
+logos	Logá
+logosText	Niektoré pochádzajú z webov firiem. Môžete ich vypnúť.
+ai	AI
+aiText	Vypnutá, kým nejakú nepripojíte. E-mail dostane, len keď kliknete.
+updates	Aktualizácie
+updatesText	Pochádzajú z GitHubu. Nič o vašej pošte sa tam neposiela.
+liability	Zodpovednosť
+liabilityText	Barre je zadarmo a poskytuje sa bez záruky. V rozsahu povolenom zákonom nenesieme žiadnu zodpovednosť.
+notListed	Chýba váš poskytovateľ?
+anySearch	Vyhľadajte IMAP v pomocníkovi svojho poskytovateľa. Barre funguje s každým poskytovateľom, ktorý ponúka IMAP a SMTP.
+anySwitch	Ak je v nastaveniach prepínač pre IMAP, zapnite ho.
+anyApp	Ak sa tam prihlasujete v dvoch krokoch, vytvorte heslo aplikácie.

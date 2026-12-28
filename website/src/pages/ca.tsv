@@ -1,0 +1,49 @@
+addMail	Afegeix el teu correu
+add	Afegir {0} a Barre
+ownServer	El teu servidor
+others	Altres proveïdors
+appPassword	Contrasenya d’aplicació
+imapOn	IMAP activat
+password	Contrasenya
+emailPassword	Contrasenya de correu
+paid	de pagament
+paste	A Barre, escriu la teva adreça i enganxa la contrasenya.
+twoStep	Activa la verificació en dos passos al teu compte de Google.
+nameIt	Crea una contrasenya d’aplicació i anomena-la Barre.
+createApp	Crea una contrasenya d’aplicació
+open	Obre {0}
+signIn	Inicia la sessió al teu compte d’Apple.
+appleCreate	A la configuració de seguretat, crea una contrasenya específica d’app.
+azure	Crea un compte gratuït d’Azure. Microsoft sol demanar una targeta per comprovar qui ets.
+entra	A Microsoft Entra, registra una aplicació per a qualsevol organització i comptes personals.
+redirect	A Autenticació, afegeix {0} per a aplicacions mòbils i d’escriptori.
+permissions	A Permisos d’API, afegeix aquests de Microsoft Graph, delegats:
+outlookImap	A outlook.com, permet IMAP a la configuració del correu.
+outlookPaste	A Barre, escriu la teva adreça, enganxa l’ID de client de l’aplicació i inicia la sessió.
+securityPage	Obre la pàgina de seguretat del teu compte.
+mailSettings	Inicia la sessió a {0} i obre la configuració del correu.
+allowImap	A POP3/IMAP, permet l’accés.
+imapPaste	A Barre, escriu la teva adreça i la contrasenya de {0}. Amb l’inici de sessió en dos passos, fes servir una contrasenya d’aplicació.
+typePassword	A Barre, escriu la teva adreça i la contrasenya.
+findsServers	Barre troba els servidors tot sol.
+ports	Si no els troba, obre Server settings. Els ports habituals són 993 per a IMAP i 465 per a SMTP, tots dos amb TLS.
+more	Més detalls
+noServer	Barre no té servidor
+mail	El teu correu
+mailText	Xifrat al teu ordinador. No passa mai per nosaltres.
+passwords	Contrasenyes
+passwordsText	Es queden al teu ordinador. Només les rep el teu proveïdor.
+images	Imatges
+imagesText	Barre pregunta abans, perquè el remitent ho pot veure.
+logos	Logotips
+logosText	Alguns venen dels webs de les empreses. Els pots desactivar.
+ai	IA
+aiText	Desactivada fins que en connectis una. Només rep un correu quan hi fas clic.
+updates	Actualitzacions
+updatesText	Venen de GitHub. No s’hi envia res sobre el teu correu.
+liability	Responsabilitat
+liabilityText	Barre és gratuït i s’ofereix sense garantia. En la mesura que la llei ho permeti, no assumim cap responsabilitat.
+notListed	No hi ha el teu proveïdor?
+anySearch	Busca IMAP a l’ajuda del teu proveïdor. Barre funciona amb qualsevol proveïdor que ofereixi IMAP i SMTP.
+anySwitch	Si hi ha un interruptor d’IMAP a la configuració, activa’l.
+anyApp	Si hi inicies la sessió en dos passos, crea una contrasenya d’aplicació.

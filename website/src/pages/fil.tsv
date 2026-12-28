@@ -1,0 +1,49 @@
+addMail	Idagdag ang email mo
+add	Idagdag ang {0} sa Barre
+ownServer	Sarili mong server
+others	Iba pang provider
+appPassword	App password
+imapOn	Naka-on ang IMAP
+password	Password
+emailPassword	Password sa email
+paid	may bayad
+paste	Sa Barre, i-type ang address mo at i-paste ang password.
+twoStep	I-on ang 2-Step Verification sa Google account mo.
+nameIt	Gumawa ng app password at pangalanan itong Barre.
+createApp	Gumawa ng app password
+open	Buksan ang {0}
+signIn	Mag-sign in sa Apple account mo.
+appleCreate	Sa mga setting ng seguridad, gumawa ng password na para lang sa app.
+azure	Gumawa ng libreng Azure account. Karaniwang humihingi ang Microsoft ng card para tiyakin kung sino ka.
+entra	Sa Microsoft Entra, magrehistro ng app para sa anumang organisasyon at mga personal na account.
+redirect	Sa ilalim ng Authentication, idagdag ang {0} para sa mga mobile at desktop application.
+permissions	Sa ilalim ng API permissions, idagdag ang mga ito mula sa Microsoft Graph, delegated:
+outlookImap	Sa outlook.com, payagan ang IMAP sa mga setting ng Mail.
+outlookPaste	Sa Barre, i-type ang address mo, i-paste ang client ID ng app at mag-sign in.
+securityPage	Buksan ang pahina ng seguridad ng account mo.
+mailSettings	Mag-sign in sa {0} at buksan ang mga setting ng email.
+allowImap	Sa ilalim ng POP3/IMAP, payagan ang access.
+imapPaste	Sa Barre, i-type ang address mo at ang password mo sa {0}. Kung may two-factor sign-in, gumamit ng app password.
+typePassword	Sa Barre, i-type ang address at password mo.
+findsServers	Kusang hinahanap ng Barre ang mga server.
+ports	Kung hindi mahanap, buksan ang Server settings. Ang karaniwang port ay 993 para sa IMAP at 465 para sa SMTP, parehong may TLS.
+more	Mas detalyado
+noServer	Walang server ang Barre
+mail	Ang email mo
+mailText	Naka-encrypt sa computer mo. Hindi ito dumadaan sa amin.
+passwords	Mga password
+passwordsText	Nananatili sa computer mo. Ang provider mo lang ang nakakatanggap.
+images	Mga larawan
+imagesText	Nagtatanong muna ang Barre, dahil puwede itong makita ng nagpadala.
+logos	Mga logo
+logosText	Ang ilan ay galing sa mga website ng kompanya. Puwede mong i-off ang mga ito.
+ai	AI
+aiText	Naka-off hanggang magkonekta ka. Nakakatanggap lang ito ng email kapag nag-click ka.
+updates	Mga update
+updatesText	Galing sa GitHub. Walang ipinapadala roon tungkol sa email mo.
+liability	Pananagutan
+liabilityText	Libre ang Barre at walang kasamang garantiya. Hangga’t pinapayagan ng batas, wala kaming pananagutan.
+notListed	Wala rito ang provider mo?
+anySearch	Hanapin ang IMAP sa help ng provider mo. Gumagana ang Barre sa bawat provider na may IMAP at SMTP.
+anySwitch	Kung may switch para sa IMAP sa mga setting, i-on ito.
+anyApp	Kung dalawang hakbang ang pag-sign in mo roon, gumawa ng app password.

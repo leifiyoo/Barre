@@ -1,0 +1,49 @@
+addMail	Lisa oma e-post
+add	Lisa {0} Barresse
+ownServer	Sinu oma server
+others	Muud teenusepakkujad
+appPassword	Rakenduse parool
+imapOn	IMAP sisse lülitatud
+password	Parool
+emailPassword	E-posti parool
+paid	tasuline
+paste	Kirjuta Barres oma aadress ja kleebi parool.
+twoStep	Lülita Google’i kontol sisse kaheastmeline kinnitamine.
+nameIt	Loo rakenduse parool ja pane sellele nimeks Barre.
+createApp	Loo rakenduse parool
+open	Ava {0}
+signIn	Logi sisse oma Apple’i kontole.
+appleCreate	Loo turvaseadetes rakendusepõhine parool.
+azure	Loo tasuta Azure’i konto. Microsoft küsib tavaliselt kaarti, et kontrollida, kes sa oled.
+entra	Registreeri Microsoft Entras rakendus kõigile organisatsioonidele ja isiklikele kontodele.
+redirect	Lisa jaotises Authentication {0} mobiili- ja töölauarakenduste jaoks.
+permissions	Lisa jaotises API permissions need Microsoft Graphi delegeeritud õigused:
+outlookImap	Luba outlook.comi meiliseadetes IMAP.
+outlookPaste	Kirjuta Barres oma aadress, kleebi rakenduse kliendi ID ja logi sisse.
+securityPage	Ava oma konto turvaleht.
+mailSettings	Logi sisse teenusesse {0} ja ava meiliseaded.
+allowImap	Luba jaotises POP3/IMAP juurdepääs.
+imapPaste	Kirjuta Barres oma aadress ja teenuse {0} parool. Kaheastmelise sisselogimise korral kasuta rakenduse parooli.
+typePassword	Kirjuta Barres oma aadress ja parool.
+findsServers	Barre leiab serverid ise.
+ports	Kui ei leia, ava Server settings. Tavalised pordid on 993 (IMAP) ja 465 (SMTP), mõlemad TLS-iga.
+more	Täpsemalt
+noServer	Barrel pole serverit
+mail	Sinu e-post
+mailText	Krüptitult sinu arvutis. See ei liigu kunagi meie kaudu.
+passwords	Paroolid
+passwordsText	Jäävad sinu arvutisse. Need saab ainult sinu teenusepakkuja.
+images	Pildid
+imagesText	Barre küsib enne, sest saatja võib seda näha.
+logos	Logod
+logosText	Mõned tulevad ettevõtete veebisaitidelt. Saad need välja lülitada.
+ai	TI
+aiText	Väljas, kuni sa selle ühendad. See saab kirja ainult siis, kui klõpsad.
+updates	Uuendused
+updatesText	Tulevad GitHubist. Sinna ei saadeta midagi sinu e-posti kohta.
+liability	Vastutus
+liabilityText	Barre on tasuta ja ilma garantiita. Seadusega lubatud ulatuses me ei vastuta.
+notListed	Sinu teenusepakkujat pole siin?
+anySearch	Otsi oma teenusepakkuja abist sõna IMAP. Barre töötab iga teenusepakkujaga, kellel on IMAP ja SMTP.
+anySwitch	Kui seadetes on IMAP-i lüliti, lülita see sisse.
+anyApp	Kui logid seal sisse kahes etapis, loo rakenduse parool.

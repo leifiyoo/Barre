@@ -1,0 +1,49 @@
+addMail	Lisää sähköpostisi
+add	Lisää {0} Barreen
+ownServer	Oma palvelin
+others	Muut palvelut
+appPassword	Sovellussalasana
+imapOn	IMAP käytössä
+password	Salasana
+emailPassword	Sähköpostin salasana
+paid	maksullinen
+paste	Kirjoita Barreen osoitteesi ja liitä salasana.
+twoStep	Ota käyttöön kaksivaiheinen vahvistus Google-tililläsi.
+nameIt	Luo sovellussalasana ja anna sille nimeksi Barre.
+createApp	Luo sovellussalasana
+open	Avaa {0}
+signIn	Kirjaudu Apple-tilillesi.
+appleCreate	Luo appikohtainen salasana suojausasetuksissa.
+azure	Luo ilmainen Azure-tili. Microsoft pyytää yleensä korttia henkilöllisyytesi tarkistamiseen.
+entra	Rekisteröi Microsoft Entrassa sovellus kaikille organisaatioille ja henkilökohtaisille tileille.
+redirect	Lisää Todennus-kohdassa {0} mobiili- ja työpöytäsovelluksille.
+permissions	Lisää API-oikeudet-kohdassa nämä Microsoft Graphin delegoidut oikeudet:
+outlookImap	Salli IMAP outlook.comin sähköpostiasetuksissa.
+outlookPaste	Kirjoita Barreen osoitteesi, liitä sovelluksen asiakastunnus ja kirjaudu sisään.
+securityPage	Avaa tilisi turvallisuussivu.
+mailSettings	Kirjaudu palveluun {0} ja avaa sähköpostiasetukset.
+allowImap	Salli käyttö kohdassa POP3/IMAP.
+imapPaste	Kirjoita Barreen osoitteesi ja salasanasi palveluun {0}. Jos käytät kaksivaiheista kirjautumista, käytä sovellussalasanaa.
+typePassword	Kirjoita Barreen osoitteesi ja salasanasi.
+findsServers	Barre löytää palvelimet itse.
+ports	Jos ei löydä, avaa Server settings. Tavalliset portit ovat 993 (IMAP) ja 465 (SMTP), molemmat TLS-suojattuja.
+more	Tarkemmin
+noServer	Barrella ei ole palvelinta
+mail	Sähköpostisi
+mailText	Salattuna tietokoneellasi. Se ei koskaan kulje kauttamme.
+passwords	Salasanat
+passwordsText	Pysyvät tietokoneellasi. Vain palveluntarjoajasi saa ne.
+images	Kuvat
+imagesText	Barre kysyy ensin, koska lähettäjä voi nähdä sen.
+logos	Logot
+logosText	Osa tulee yritysten sivustoilta. Voit poistaa ne käytöstä.
+ai	Tekoäly
+aiText	Pois päältä, kunnes yhdistät sellaisen. Se saa viestin vain, kun napsautat.
+updates	Päivitykset
+updatesText	Tulevat GitHubista. Sähköpostistasi ei lähetetä sinne mitään.
+liability	Vastuu
+liabilityText	Barre on ilmainen, eikä sillä ole takuuta. Emme ota vastuuta siltä osin kuin laki sen sallii.
+notListed	Eikö palveluasi ole täällä?
+anySearch	Etsi IMAP palvelusi ohjeista. Barre toimii kaikkien palvelujen kanssa, joissa on IMAP ja SMTP.
+anySwitch	Jos asetuksissa on IMAP-kytkin, laita se päälle.
+anyApp	Jos kirjaudut sinne kahdessa vaiheessa, luo sovellussalasana.

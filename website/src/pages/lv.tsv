@@ -1,0 +1,49 @@
+addMail	Pievienojiet savu pastu
+add	Pievienot {0} programmai Barre
+ownServer	Savs serveris
+others	Citi pakalpojumi
+appPassword	Lietotnes parole
+imapOn	Ieslēgts IMAP
+password	Parole
+emailPassword	E-pasta parole
+paid	maksas
+paste	Programmā Barre ierakstiet savu adresi un ielīmējiet paroli.
+twoStep	Google kontā ieslēdziet divpakāpju verifikāciju.
+nameIt	Izveidojiet lietotnes paroli un nosauciet to par Barre.
+createApp	Izveidot lietotnes paroli
+open	Atvērt {0}
+signIn	Pierakstieties savā Apple kontā.
+appleCreate	Drošības iestatījumos izveidojiet lietotnei paredzētu paroli.
+azure	Izveidojiet bezmaksas Azure kontu. Microsoft parasti prasa karti, lai pārbaudītu, kas jūs esat.
+entra	Vietnē Microsoft Entra reģistrējiet lietotni jebkurai organizācijai un personīgajiem kontiem.
+redirect	Sadaļā “Authentication” pievienojiet {0} mobilajām un darbvirsmas lietotnēm.
+permissions	Sadaļā “API permissions” pievienojiet šīs Microsoft Graph deleģētās atļaujas:
+outlookImap	Vietnē outlook.com pasta iestatījumos atļaujiet IMAP.
+outlookPaste	Programmā Barre ierakstiet savu adresi, ielīmējiet lietotnes klienta ID un pierakstieties.
+securityPage	Atveriet sava konta drošības lapu.
+mailSettings	Pierakstieties {0} un atveriet e-pasta iestatījumus.
+allowImap	Sadaļā POP3/IMAP atļaujiet piekļuvi.
+imapPaste	Programmā Barre ierakstiet savu adresi un {0} paroli. Ja izmantojat divu faktoru pierakstīšanos, lietojiet lietotnes paroli.
+typePassword	Programmā Barre ierakstiet savu adresi un paroli.
+findsServers	Barre pati atrod serverus.
+ports	Ja neatrod, atveriet “Server settings”. Parastie porti ir 993 (IMAP) un 465 (SMTP), abi ar TLS.
+more	Sīkāk
+noServer	Barre nav servera
+mail	Jūsu pasts
+mailText	Šifrēts jūsu datorā. Tas nekad neiet caur mums.
+passwords	Paroles
+passwordsText	Paliek jūsu datorā. Tās saņem tikai jūsu pasta pakalpojums.
+images	Attēli
+imagesText	Barre vispirms pajautā, jo sūtītājs to var redzēt.
+logos	Logotipi
+logosText	Daži nāk no uzņēmumu vietnēm. Varat tos izslēgt.
+ai	MI
+aiText	Izslēgts, līdz to pievienojat. Vēstuli saņem tikai tad, kad noklikšķināt.
+updates	Atjauninājumi
+updatesText	Nāk no GitHub. Nekas par jūsu pastu turp netiek sūtīts.
+liability	Atbildība
+liabilityText	Barre ir bez maksas un tiek piedāvāta bez garantijas. Ciktāl to atļauj likums, mēs neuzņemamies nekādu atbildību.
+notListed	Jūsu pakalpojuma šeit nav?
+anySearch	Meklējiet IMAP sava pakalpojuma palīdzībā. Barre darbojas ar katru pakalpojumu, kas piedāvā IMAP un SMTP.
+anySwitch	Ja iestatījumos ir IMAP slēdzis, ieslēdziet to.
+anyApp	Ja tur pierakstāties divos soļos, izveidojiet lietotnes paroli.

@@ -1,0 +1,49 @@
+addMail	Thêm email của bạn
+add	Thêm {0} vào Barre
+ownServer	Máy chủ của riêng bạn
+others	Nhà cung cấp khác
+appPassword	Mật khẩu ứng dụng
+imapOn	Bật IMAP
+password	Mật khẩu
+emailPassword	Mật khẩu email
+paid	trả phí
+paste	Trong Barre, nhập địa chỉ của bạn và dán mật khẩu.
+twoStep	Bật Xác minh 2 bước trong tài khoản Google của bạn.
+nameIt	Tạo một mật khẩu ứng dụng và đặt tên là Barre.
+createApp	Tạo mật khẩu ứng dụng
+open	Mở {0}
+signIn	Đăng nhập vào tài khoản Apple của bạn.
+appleCreate	Trong phần cài đặt bảo mật, tạo mật khẩu dành riêng cho ứng dụng.
+azure	Tạo tài khoản Azure miễn phí. Microsoft thường yêu cầu thẻ để xác minh bạn là ai.
+entra	Trong Microsoft Entra, đăng ký một ứng dụng cho mọi tổ chức và tài khoản cá nhân.
+redirect	Trong phần Xác thực, thêm {0} cho ứng dụng di động và máy tính.
+permissions	Trong phần Quyền API, thêm các quyền được ủy quyền này của Microsoft Graph:
+outlookImap	Trên outlook.com, cho phép IMAP trong phần cài đặt Thư.
+outlookPaste	Trong Barre, nhập địa chỉ của bạn, dán ID ứng dụng khách rồi đăng nhập.
+securityPage	Mở trang bảo mật của tài khoản.
+mailSettings	Đăng nhập vào {0} và mở phần cài đặt email.
+allowImap	Trong phần POP3/IMAP, cho phép truy cập.
+imapPaste	Trong Barre, nhập địa chỉ và mật khẩu {0} của bạn. Nếu dùng đăng nhập hai yếu tố, hãy dùng mật khẩu ứng dụng.
+typePassword	Trong Barre, nhập địa chỉ và mật khẩu của bạn.
+findsServers	Barre tự tìm máy chủ.
+ports	Nếu không tìm thấy, mở Server settings. Cổng thường dùng là 993 cho IMAP và 465 cho SMTP, đều có TLS.
+more	Chi tiết hơn
+noServer	Barre không có máy chủ
+mail	Thư của bạn
+mailText	Được mã hóa trên máy tính của bạn. Không bao giờ đi qua chúng tôi.
+passwords	Mật khẩu
+passwordsText	Nằm lại trên máy tính của bạn. Chỉ nhà cung cấp của bạn nhận được.
+images	Hình ảnh
+imagesText	Barre hỏi trước, vì người gửi có thể biết.
+logos	Logo
+logosText	Một số đến từ trang web của các công ty. Bạn có thể tắt.
+ai	AI
+aiText	Tắt cho đến khi bạn kết nối. AI chỉ nhận thư khi bạn nhấp.
+updates	Cập nhật
+updatesText	Đến từ GitHub. Không có gì về thư của bạn được gửi tới đó.
+liability	Trách nhiệm
+liabilityText	Barre miễn phí và được cung cấp không kèm bảo hành. Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm.
+notListed	Không thấy nhà cung cấp của bạn?
+anySearch	Tìm IMAP trong phần trợ giúp của nhà cung cấp. Barre hoạt động với mọi nhà cung cấp có IMAP và SMTP.
+anySwitch	Nếu trong phần cài đặt có công tắc IMAP, hãy bật lên.
+anyApp	Nếu bạn đăng nhập ở đó bằng hai bước, hãy tạo mật khẩu ứng dụng.

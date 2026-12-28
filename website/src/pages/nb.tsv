@@ -1,0 +1,49 @@
+addMail	Legg til e-posten din
+add	Legg til {0} i Barre
+ownServer	Din egen server
+others	Andre leverandører
+appPassword	App-passord
+imapOn	IMAP slått på
+password	Passord
+emailPassword	E-postpassord
+paid	betalt
+paste	Skriv adressen din i Barre og lim inn passordet.
+twoStep	Slå på totrinnsbekreftelse i Google-kontoen din.
+nameIt	Opprett et app-passord og kall det Barre.
+createApp	Opprett app-passord
+open	Åpne {0}
+signIn	Logg på Apple-kontoen din.
+appleCreate	Opprett et appspesifikt passord i sikkerhetsinnstillingene.
+azure	Opprett en gratis Azure-konto. Microsoft ber vanligvis om et kort for å sjekke hvem du er.
+entra	Registrer en app i Microsoft Entra for alle organisasjoner og personlige kontoer.
+redirect	Legg til {0} for mobil- og skrivebordsprogrammer under Godkjenning.
+permissions	Legg til disse fra Microsoft Graph under API-tillatelser, delegerte:
+outlookImap	Tillat IMAP på outlook.com i innstillingene under E-post.
+outlookPaste	Skriv adressen din i Barre, lim inn appens klient-ID og logg på.
+securityPage	Åpne sikkerhetssiden for kontoen din.
+mailSettings	Logg på {0} og åpne e-postinnstillingene.
+allowImap	Tillat tilgang under POP3/IMAP.
+imapPaste	Skriv adressen din og passordet ditt for {0} i Barre. Bruk et app-passord hvis du har tofaktorpålogging.
+typePassword	Skriv adressen og passordet ditt i Barre.
+findsServers	Barre finner serverne selv.
+ports	Hvis ikke, åpne Server settings. De vanlige portene er 993 for IMAP og 465 for SMTP, begge med TLS.
+more	Mer utfyllende
+noServer	Barre har ingen server
+mail	E-posten din
+mailText	Kryptert på datamaskinen din. Den går aldri via oss.
+passwords	Passord
+passwordsText	Blir på datamaskinen din. Bare leverandøren din får dem.
+images	Bilder
+imagesText	Barre spør først, fordi avsenderen kan se det.
+logos	Logoer
+logosText	Noen kommer fra nettstedene til selskapene. Du kan slå dem av.
+ai	KI
+aiText	Av til du kobler til en. Den får en e-post bare når du klikker.
+updates	Oppdateringer
+updatesText	Kommer fra GitHub. Ingenting om e-posten din sendes dit.
+liability	Ansvar
+liabilityText	Barre er gratis og leveres uten garanti. Så langt loven tillater det, tar vi ikke noe ansvar.
+notListed	Mangler leverandøren din?
+anySearch	Søk etter IMAP i hjelpen til leverandøren din. Barre fungerer med alle leverandører som har IMAP og SMTP.
+anySwitch	Hvis det finnes en bryter for IMAP i innstillingene, slår du den på.
+anyApp	Hvis du logger på der i to trinn, oppretter du et app-passord.

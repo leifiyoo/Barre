@@ -1,0 +1,49 @@
+addMail	Dodajte svojo pošto
+add	Dodajte {0} v Barre
+ownServer	Lasten strežnik
+others	Drugi ponudniki
+appPassword	Geslo za aplikacijo
+imapOn	Vklopljen IMAP
+password	Geslo
+emailPassword	Geslo za e-pošto
+paid	plačljivo
+paste	V Barre vnesite svoj naslov in prilepite geslo.
+twoStep	V računu Google vklopite preverjanje v dveh korakih.
+nameIt	Ustvarite geslo za aplikacijo in ga poimenujte Barre.
+createApp	Ustvari geslo za aplikacijo
+open	Odpri {0}
+signIn	Prijavite se v svoj račun Apple.
+appleCreate	V varnostnih nastavitvah ustvarite geslo za določeno aplikacijo.
+azure	Odprite brezplačen račun Azure. Microsoft običajno zahteva kartico, da preveri, kdo ste.
+entra	V Microsoft Entra registrirajte aplikacijo za vse organizacije in osebne račune.
+redirect	V razdelku Preverjanje pristnosti dodajte {0} za mobilne in namizne aplikacije.
+permissions	V razdelku Dovoljenja API dodajte ta iz Microsoft Graph, delegirana:
+outlookImap	Na outlook.com dovolite IMAP v nastavitvah pošte.
+outlookPaste	V Barre vnesite svoj naslov, prilepite ID odjemalca aplikacije in se prijavite.
+securityPage	Odprite varnostno stran svojega računa.
+mailSettings	Prijavite se v {0} in odprite nastavitve e-pošte.
+allowImap	V razdelku POP3/IMAP dovolite dostop.
+imapPaste	V Barre vnesite svoj naslov in geslo za {0}. Pri dvostopenjski prijavi uporabite geslo za aplikacijo.
+typePassword	V Barre vnesite svoj naslov in geslo.
+findsServers	Barre sam najde strežnike.
+ports	Če jih ne najde, odprite Server settings. Običajna vrata so 993 za IMAP in 465 za SMTP, oboja s TLS.
+more	Podrobneje
+noServer	Barre nima strežnika
+mail	Vaša pošta
+mailText	Šifrirana v vašem računalniku. Nikoli ne gre prek nas.
+passwords	Gesla
+passwordsText	Ostanejo v vašem računalniku. Dobi jih samo vaš ponudnik.
+images	Slike
+imagesText	Barre najprej vpraša, ker lahko pošiljatelj to vidi.
+logos	Logotipi
+logosText	Nekateri prihajajo s spletnih mest podjetij. Lahko jih izklopite.
+ai	UI
+aiText	Izklopljena, dokler je ne povežete. Sporočilo dobi samo, ko kliknete.
+updates	Posodobitve
+updatesText	Prihajajo z GitHuba. O vaši pošti se tja ne pošlje nič.
+liability	Odgovornost
+liabilityText	Barre je brezplačen in na voljo brez jamstva. V obsegu, ki ga dovoljuje zakon, ne prevzemamo nobene odgovornosti.
+notListed	Vašega ponudnika ni tukaj?
+anySearch	Poiščite IMAP v pomoči svojega ponudnika. Barre deluje z vsakim ponudnikom, ki ponuja IMAP in SMTP.
+anySwitch	Če je v nastavitvah stikalo za IMAP, ga vklopite.
+anyApp	Če se tam prijavljate v dveh korakih, ustvarite geslo za aplikacijo.

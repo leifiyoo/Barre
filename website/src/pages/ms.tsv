@@ -1,0 +1,49 @@
+addMail	Tambah e-mel anda
+add	Tambah {0} ke Barre
+ownServer	Pelayan anda sendiri
+others	Penyedia lain
+appPassword	Kata laluan apl
+imapOn	IMAP dihidupkan
+password	Kata laluan
+emailPassword	Kata laluan e-mel
+paid	berbayar
+paste	Dalam Barre, taip alamat anda dan tampal kata laluan.
+twoStep	Hidupkan Pengesahan 2 Langkah dalam akaun Google anda.
+nameIt	Cipta kata laluan apl dan namakannya Barre.
+createApp	Cipta kata laluan apl
+open	Buka {0}
+signIn	Log masuk ke akaun Apple anda.
+appleCreate	Dalam tetapan keselamatan, cipta kata laluan khusus apl.
+azure	Cipta akaun Azure percuma. Microsoft biasanya meminta kad untuk mengesahkan siapa anda.
+entra	Dalam Microsoft Entra, daftarkan apl untuk mana-mana organisasi dan akaun peribadi.
+redirect	Di bawah Pengesahan, tambah {0} untuk aplikasi mudah alih dan desktop.
+permissions	Di bawah Kebenaran API, tambah yang berikut daripada Microsoft Graph, diwakilkan:
+outlookImap	Di outlook.com, benarkan IMAP dalam tetapan Mel.
+outlookPaste	Dalam Barre, taip alamat anda, tampal ID klien apl dan log masuk.
+securityPage	Buka halaman keselamatan akaun anda.
+mailSettings	Log masuk ke {0} dan buka tetapan e-mel.
+allowImap	Di bawah POP3/IMAP, benarkan akses.
+imapPaste	Dalam Barre, taip alamat dan kata laluan {0} anda. Dengan log masuk dua faktor, gunakan kata laluan apl.
+typePassword	Dalam Barre, taip alamat dan kata laluan anda.
+findsServers	Barre mencari pelayan dengan sendiri.
+ports	Jika tidak, buka Server settings. Port biasa ialah 993 untuk IMAP dan 465 untuk SMTP, kedua-duanya dengan TLS.
+more	Lebih terperinci
+noServer	Barre tiada pelayan
+mail	E-mel anda
+mailText	Disulitkan pada komputer anda. Ia tidak pernah melalui kami.
+passwords	Kata laluan
+passwordsText	Kekal pada komputer anda. Hanya penyedia anda menerimanya.
+images	Imej
+imagesText	Barre bertanya dahulu, kerana pengirim boleh melihatnya.
+logos	Logo
+logosText	Sesetengahnya datang dari laman web syarikat. Anda boleh mematikannya.
+ai	AI
+aiText	Dimatikan sehingga anda menyambungkannya. AI hanya menerima e-mel apabila anda klik.
+updates	Kemas kini
+updatesText	Datang dari GitHub. Tiada apa-apa tentang e-mel anda dihantar ke sana.
+liability	Liabiliti
+liabilityText	Barre percuma dan disediakan tanpa waranti. Setakat yang dibenarkan undang-undang, kami tidak menerima sebarang liabiliti.
+notListed	Penyedia anda tiada di sini?
+anySearch	Cari IMAP dalam bantuan penyedia anda. Barre berfungsi dengan setiap penyedia yang menawarkan IMAP dan SMTP.
+anySwitch	Jika ada suis IMAP dalam tetapan, hidupkannya.
+anyApp	Jika anda log masuk di sana dalam dua langkah, cipta kata laluan apl.

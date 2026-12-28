@@ -1,27 +1,18 @@
-// The front page: a stage for the bars and one row of links.
+// The front page: the program in front of slow light, and one row of downloads.
+import { SYSTEMS } from './icons.mjs'
 import { REPO, esc } from './page.mjs'
 
-/** The two real windows. The bars carry them, and without WebGL they show as they are. */
-const track = ({ shots, lang }, root) => `<div class="track">
-${['light', 'dark'].map((name, n) => `<img src="${root}img/${lang}/${name}.webp" alt="${esc(shots[n])}" width="2400" height="1560"${n ? ' fetchpriority="low"' : ''}>`).join('\n')}
-</div>`
+/** Languages that Barre itself speaks have their own screenshot. */
+const SHOTS = ['en', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'uk', 'zh-Hans', 'zh-Hant']
+export const shot = ({ code }) => `img/app/${SHOTS.includes(code) ? code.toLowerCase() : 'en'}.webp`
 
-const dock = (words, release, root) => `<div class="dock">
-<p class="note" role="status"></p>
-<nav class="get" aria-label="${words.download}"><span>${words.download}</span>
-${Object.entries(words.systems).map(([id, [name, hint]]) => `<a href="${release.files[id].url}" data-note="${esc(hint)}">${name}</a>`).join('\n')}
-</nav>
-<nav class="more" aria-label="${words.more}">
-<a href="${root}guides/">${words.links.guides}</a>
-<a href="${root}privacy/">${words.links.privacy}</a>
-<a href="${REPO}">${words.links.source}</a>
-<a href="${root}${words.path ? '' : 'de/'}" hreflang="${words.other[0]}" lang="${words.other[0]}">${words.other[1]}</a>
-</nav></div>`
+const downloads = (words, release) => `<ul class="get" aria-label="${esc(words.download)}">
+${Object.entries(SYSTEMS).map(([id, [name, icon]]) => `<li><a href="${release.files[id].url}" aria-label="${esc(words.download)}: ${name}">${icon}<span>${name}</span></a></li>`).join('\n')}
+</ul>`
 
-export const home = (words, release, root) => `<h1><img src="${root}img/mark.svg" alt="" width="40" height="40">Barre</h1>
-<canvas aria-hidden="true"></canvas>
-${track(words, root)}
-${dock(words, release, root)}`
+export const home = (words, release, root) => `<h1>${words.headline}</h1>
+${downloads(words, release)}
+<img class="window" src="${root}${shot(words)}" alt="Barre: ${esc(words.inbox)}" width="1920" height="1248" fetchpriority="high">`
 
 /** What search engines may show about the program. No ratings: there are none. */
 export const program = (words, release, site) => ({
@@ -30,14 +21,14 @@ export const program = (words, release, site) => ({
   name: 'Barre',
   description: words.description,
   url: site.url + words.path,
-  inLanguage: words.lang,
+  inLanguage: words.code,
   applicationCategory: 'CommunicationApplication',
   applicationSubCategory: 'Email client',
   operatingSystem: 'Windows 10, Windows 11, macOS, Linux',
   softwareVersion: release.version,
   dateModified: release.date,
   downloadUrl: `${site.url}${words.path}`,
-  screenshot: `${site.url}img/${words.lang}/light.webp`,
+  screenshot: site.url + shot(words),
   image: `${site.url}img/icon-512.png`,
   license: `${REPO}/blob/main/LICENSE-MIT`,
   isAccessibleForFree: true,

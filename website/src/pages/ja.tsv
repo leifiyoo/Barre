@@ -1,0 +1,49 @@
+addMail	メールを追加
+add	{0} を Barre に追加
+ownServer	自分のサーバー
+others	その他のプロバイダー
+appPassword	アプリパスワード
+imapOn	IMAP をオン
+password	パスワード
+emailPassword	メールパスワード
+paid	有料
+paste	Barre でアドレスを入力し、パスワードを貼り付けます。
+twoStep	Google アカウントで 2 段階認証プロセスをオンにします。
+nameIt	アプリパスワードを作成し、名前を Barre にします。
+createApp	アプリパスワードを作成
+open	{0} を開く
+signIn	Apple アカウントにサインインします。
+appleCreate	セキュリティ設定で、アプリ用パスワードを作成します。
+azure	無料の Azure アカウントを作成します。通常、本人確認のためにカードの登録を求められます。
+entra	Microsoft Entra で、すべての組織と個人アカウント向けのアプリを登録します。
+redirect	「認証」で、モバイルとデスクトップのアプリ用に {0} を追加します。
+permissions	「API のアクセス許可」で、Microsoft Graph の次の委任された権限を追加します：
+outlookImap	outlook.com のメール設定で IMAP を許可します。
+outlookPaste	Barre でアドレスを入力し、アプリのクライアント ID を貼り付けてサインインします。
+securityPage	アカウントのセキュリティページを開きます。
+mailSettings	{0} にサインインし、メール設定を開きます。
+allowImap	「POP3/IMAP」でアクセスを許可します。
+imapPaste	Barre でアドレスと {0} のパスワードを入力します。2 要素認証を使っている場合は、アプリパスワードを使います。
+typePassword	Barre でアドレスとパスワードを入力します。
+findsServers	サーバーは Barre が自動で見つけます。
+ports	見つからない場合は「サーバー設定」を開きます。一般的なポートは IMAP が 993、SMTP が 465 で、どちらも TLS です。
+more	さらに詳しく
+noServer	Barre にはサーバーがありません
+mail	メール
+mailText	お使いのコンピューターに暗号化して保存します。当方を経由することはありません。
+passwords	パスワード
+passwordsText	お使いのコンピューターに残ります。受け取るのはプロバイダーだけです。
+images	画像
+imagesText	送信者に知られることがあるため、読み込む前に確認します。
+logos	ロゴ
+logosText	一部は企業のウェブサイトから取得します。オフにできます。
+ai	AI
+aiText	接続するまでオフです。クリックしたときだけメールを受け取ります。
+updates	更新
+updatesText	GitHub から取得します。メールに関する情報は送りません。
+liability	責任
+liabilityText	Barre は無料で、無保証で提供されます。法律で認められる範囲で、当方は一切の責任を負いません。
+notListed	お使いのプロバイダーがない場合
+anySearch	プロバイダーのヘルプで IMAP を探します。Barre は IMAP と SMTP に対応したすべてのプロバイダーで使えます。
+anySwitch	設定に IMAP のスイッチがあれば、オンにします。
+anyApp	2 段階でサインインしている場合は、アプリパスワードを作成します。

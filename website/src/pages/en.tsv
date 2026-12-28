@@ -1,0 +1,49 @@
+addMail	Add your mail
+add	Add {0} to Barre
+ownServer	Your own server
+others	Other providers
+appPassword	App password
+imapOn	IMAP switched on
+password	Password
+emailPassword	Email password
+paid	paid
+paste	In Barre, type your address and paste the password.
+twoStep	Turn on 2-Step Verification in your Google account.
+nameIt	Create an app password and name it Barre.
+createApp	Create app password
+open	Open {0}
+signIn	Sign in to your Apple account.
+appleCreate	In the security settings, create an app-specific password.
+azure	Create a free Azure account. Microsoft usually asks for a card to check who you are.
+entra	In Microsoft Entra, register an app for any organization and personal accounts.
+redirect	Under Authentication, add {0} for mobile and desktop applications.
+permissions	Under API permissions, add these from Microsoft Graph, delegated:
+outlookImap	On outlook.com, allow IMAP in the settings under Mail.
+outlookPaste	In Barre, type your address, paste the client ID of the app and sign in.
+securityPage	Open the security page of your account.
+mailSettings	Sign in at {0} and open the email settings.
+allowImap	Under POP3/IMAP, allow the access.
+imapPaste	In Barre, type your address and your {0} password. With two-factor sign-in, use an app password.
+typePassword	In Barre, type your address and your password.
+findsServers	Barre finds the servers by itself.
+ports	If it does not, open Server settings. The usual ports are 993 for IMAP and 465 for SMTP, both with TLS.
+more	In more detail
+noServer	Barre has no server
+mail	Your mail
+mailText	Encrypted on your computer. It never passes through us.
+passwords	Passwords
+passwordsText	Stay on your computer. Only your provider gets them.
+images	Images
+imagesText	Barre asks first, because the sender can see it.
+logos	Logos
+logosText	Some come from company websites. You can turn them off.
+ai	AI
+aiText	Off until you connect one. It gets a mail only when you click.
+updates	Updates
+updatesText	Come from GitHub. Nothing about your mail goes there.
+liability	Liability
+liabilityText	Barre is free and comes without warranty. As far as the law allows, we accept no liability.
+notListed	Your provider is not here?
+anySearch	Look for IMAP in the help of your provider. Barre works with every provider that offers IMAP and SMTP.
+anySwitch	If IMAP has a switch in the settings, turn it on.
+anyApp	If you sign in there in two steps, create an app password.
