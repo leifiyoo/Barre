@@ -27,7 +27,7 @@ imapPaste	Sa Barre, i-type ang address mo at ang password mo sa {0}. Kung may tw
 typePassword	Sa Barre, i-type ang address at password mo.
 findsServers	Kusang hinahanap ng Barre ang mga server.
 ports	Kung hindi mahanap, buksan ang Server settings. Ang karaniwang port ay 993 para sa IMAP at 465 para sa SMTP, parehong may TLS.
-more	Buong teksto
+more	Mas detalyado
 noServer	Walang server ang Barre
 mail	Ang email mo
 mailText	Naka-encrypt sa computer mo. Hindi ito dumadaan sa amin.
@@ -43,3 +43,7 @@ updates	Mga update
 updatesText	Galing sa GitHub. Walang ipinapadala roon tungkol sa email mo.
 liability	Pananagutan
 liabilityText	Libre ang Barre at walang kasamang garantiya. Hangga’t pinapayagan ng batas, wala kaming pananagutan.
+notListed	Wala rito ang provider mo?
+anySearch	Hanapin ang IMAP sa help ng provider mo. Gumagana ang Barre sa bawat provider na may IMAP at SMTP.
+anySwitch	Kung may switch para sa IMAP sa mga setting, i-on ito.
+anyApp	Kung dalawang hakbang ang pag-sign in mo roon, gumawa ng app password.

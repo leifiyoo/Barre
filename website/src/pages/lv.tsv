@@ -27,7 +27,7 @@ imapPaste	Programmā Barre ierakstiet savu adresi un {0} paroli. Ja izmantojat d
 typePassword	Programmā Barre ierakstiet savu adresi un paroli.
 findsServers	Barre pati atrod serverus.
 ports	Ja neatrod, atveriet “Server settings”. Parastie porti ir 993 (IMAP) un 465 (SMTP), abi ar TLS.
-more	Pilns teksts
+more	Sīkāk
 noServer	Barre nav servera
 mail	Jūsu pasts
 mailText	Šifrēts jūsu datorā. Tas nekad neiet caur mums.
@@ -43,3 +43,7 @@ updates	Atjauninājumi
 updatesText	Nāk no GitHub. Nekas par jūsu pastu turp netiek sūtīts.
 liability	Atbildība
 liabilityText	Barre ir bez maksas un tiek piedāvāta bez garantijas. Ciktāl to atļauj likums, mēs neuzņemamies nekādu atbildību.
+notListed	Jūsu pakalpojuma šeit nav?
+anySearch	Meklējiet IMAP sava pakalpojuma palīdzībā. Barre darbojas ar katru pakalpojumu, kas piedāvā IMAP un SMTP.
+anySwitch	Ja iestatījumos ir IMAP slēdzis, ieslēdziet to.
+anyApp	Ja tur pierakstāties divos soļos, izveidojiet lietotnes paroli.

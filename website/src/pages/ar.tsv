@@ -27,7 +27,7 @@ imapPaste	في Barre، اكتب عنوانك وكلمة مرور {0}. مع تس�
 typePassword	في Barre، اكتب عنوانك وكلمة مرورك.
 findsServers	يجد Barre الخوادم بنفسه.
 ports	إن لم يجدها، فافتح Server settings. المنافذ المعتادة هي 993 لـ IMAP و465 لـ SMTP، وكلاهما مع TLS.
-more	النص الكامل
+more	بمزيد من التفصيل
 noServer	ليس لدى Barre خادم
 mail	بريدك
 mailText	مشفّر على حاسوبك. لا يمرّ بنا أبدًا.
@@ -43,3 +43,7 @@ updates	التحديثات
 updatesText	تأتي من GitHub. لا يُرسل إليه شيء عن بريدك.
 liability	المسؤولية
 liabilityText	Barre مجاني ويُقدَّم دون أي ضمان. لا نتحمّل أي مسؤولية في الحدود التي يسمح بها القانون.
+notListed	مزوّدك غير موجود هنا؟
+anySearch	ابحث عن IMAP في صفحات المساعدة لدى مزوّدك. يعمل Barre مع كل مزوّد يوفّر IMAP وSMTP.
+anySwitch	إذا وُجد مفتاح لـ IMAP في الإعدادات، ففعّله.
+anyApp	إذا كنت تسجّل الدخول هناك بخطوتين، فأنشئ كلمة مرور للتطبيق.

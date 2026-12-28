@@ -27,7 +27,7 @@ imapPaste	Barre でアドレスと {0} のパスワードを入力します。2 
 typePassword	Barre でアドレスとパスワードを入力します。
 findsServers	サーバーは Barre が自動で見つけます。
 ports	見つからない場合は「サーバー設定」を開きます。一般的なポートは IMAP が 993、SMTP が 465 で、どちらも TLS です。
-more	全文を読む
+more	さらに詳しく
 noServer	Barre にはサーバーがありません
 mail	メール
 mailText	お使いのコンピューターに暗号化して保存します。当方を経由することはありません。
@@ -43,3 +43,7 @@ updates	更新
 updatesText	GitHub から取得します。メールに関する情報は送りません。
 liability	責任
 liabilityText	Barre は無料で、無保証で提供されます。法律で認められる範囲で、当方は一切の責任を負いません。
+notListed	お使いのプロバイダーがない場合
+anySearch	プロバイダーのヘルプで IMAP を探します。Barre は IMAP と SMTP に対応したすべてのプロバイダーで使えます。
+anySwitch	設定に IMAP のスイッチがあれば、オンにします。
+anyApp	2 段階でサインインしている場合は、アプリパスワードを作成します。

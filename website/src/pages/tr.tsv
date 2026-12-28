@@ -27,7 +27,7 @@ imapPaste	Barre’da adresini ve {0} parolanı yaz. İki faktörlü girişte uyg
 typePassword	Barre’da adresini ve parolanı yaz.
 findsServers	Barre sunucuları kendisi bulur.
 ports	Bulamazsa Sunucu ayarları’nı aç. Yaygın portlar IMAP için 993, SMTP için 465’tir; ikisi de TLS ile.
-more	Tam metin
+more	Daha ayrıntılı
 noServer	Barre’ın sunucusu yok
 mail	E-postaların
 mailText	Bilgisayarında şifreli durur. Asla bizden geçmez.
@@ -43,3 +43,7 @@ updates	Güncellemeler
 updatesText	GitHub’dan gelir. E-postalarınla ilgili hiçbir şey oraya gitmez.
 liability	Sorumluluk
 liabilityText	Barre ücretsizdir ve garantisiz sunulur. Yasaların izin verdiği ölçüde sorumluluk kabul etmiyoruz.
+notListed	Sağlayıcın burada yok mu?
+anySearch	Sağlayıcının yardım sayfalarında IMAP’i ara. Barre, IMAP ve SMTP sunan her sağlayıcıyla çalışır.
+anySwitch	Ayarlarda IMAP için bir anahtar varsa aç.
+anyApp	Oraya iki adımda giriş yapıyorsan bir uygulama parolası oluştur.

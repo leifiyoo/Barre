@@ -27,7 +27,7 @@ imapPaste	在 Barre 中输入你的地址和 {0} 密码。如果使用双重验�
 typePassword	在 Barre 中输入你的地址和密码。
 findsServers	Barre 会自动找到服务器。
 ports	如果没有找到，请打开“服务器设置”。常用端口为 IMAP 993 和 SMTP 465，均使用 TLS。
-more	查看全文
+more	更详细
 noServer	Barre 没有服务器
 mail	你的邮件
 mailText	加密保存在你的电脑上，从不经过我们。
@@ -43,3 +43,7 @@ updates	更新
 updatesText	来自 GitHub，不会发送任何与你的邮件有关的信息。
 liability	责任
 liabilityText	Barre 免费提供，不附带任何保证。在法律允许的范围内，我们不承担任何责任。
+notListed	没有你的服务商？
+anySearch	在服务商的帮助中查找 IMAP。Barre 适用于所有提供 IMAP 和 SMTP 的服务商。
+anySwitch	如果设置中有 IMAP 开关，请打开。
+anyApp	如果你在那里使用两步登录，请创建应用专用密码。

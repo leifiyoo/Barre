@@ -27,7 +27,7 @@ imapPaste	Di Barre, ketik alamat dan kata sandi {0} Anda. Dengan login dua fakto
 typePassword	Di Barre, ketik alamat dan kata sandi Anda.
 findsServers	Barre menemukan servernya sendiri.
 ports	Jika tidak, buka Setelan server. Port yang umum adalah 993 untuk IMAP dan 465 untuk SMTP, keduanya dengan TLS.
-more	Teks lengkap
+more	Lebih rinci
 noServer	Barre tidak punya server
 mail	Email Anda
 mailText	Terenkripsi di komputer Anda. Tidak pernah melewati kami.
@@ -43,3 +43,7 @@ updates	Pembaruan
 updatesText	Berasal dari GitHub. Tidak ada apa pun tentang email Anda yang dikirim ke sana.
 liability	Tanggung jawab
 liabilityText	Barre gratis dan disediakan tanpa jaminan. Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian.
+notListed	Penyedia Anda tidak ada di sini?
+anySearch	Cari IMAP di bantuan penyedia Anda. Barre bekerja dengan setiap penyedia yang menawarkan IMAP dan SMTP.
+anySwitch	Jika ada tombol IMAP di pengaturan, aktifkan.
+anyApp	Jika Anda masuk dengan dua langkah di sana, buat kata sandi aplikasi.

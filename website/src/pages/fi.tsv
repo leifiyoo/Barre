@@ -27,7 +27,7 @@ imapPaste	Kirjoita Barreen osoitteesi ja salasanasi palveluun {0}. Jos käytät 
 typePassword	Kirjoita Barreen osoitteesi ja salasanasi.
 findsServers	Barre löytää palvelimet itse.
 ports	Jos ei löydä, avaa Server settings. Tavalliset portit ovat 993 (IMAP) ja 465 (SMTP), molemmat TLS-suojattuja.
-more	Koko teksti
+more	Tarkemmin
 noServer	Barrella ei ole palvelinta
 mail	Sähköpostisi
 mailText	Salattuna tietokoneellasi. Se ei koskaan kulje kauttamme.
@@ -43,3 +43,7 @@ updates	Päivitykset
 updatesText	Tulevat GitHubista. Sähköpostistasi ei lähetetä sinne mitään.
 liability	Vastuu
 liabilityText	Barre on ilmainen, eikä sillä ole takuuta. Emme ota vastuuta siltä osin kuin laki sen sallii.
+notListed	Eikö palveluasi ole täällä?
+anySearch	Etsi IMAP palvelusi ohjeista. Barre toimii kaikkien palvelujen kanssa, joissa on IMAP ja SMTP.
+anySwitch	Jos asetuksissa on IMAP-kytkin, laita se päälle.
+anyApp	Jos kirjaudut sinne kahdessa vaiheessa, luo sovellussalasana.

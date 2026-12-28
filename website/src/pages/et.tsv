@@ -27,7 +27,7 @@ imapPaste	Kirjuta Barres oma aadress ja teenuse {0} parool. Kaheastmelise sissel
 typePassword	Kirjuta Barres oma aadress ja parool.
 findsServers	Barre leiab serverid ise.
 ports	Kui ei leia, ava Server settings. Tavalised pordid on 993 (IMAP) ja 465 (SMTP), mõlemad TLS-iga.
-more	Kogu tekst
+more	Täpsemalt
 noServer	Barrel pole serverit
 mail	Sinu e-post
 mailText	Krüptitult sinu arvutis. See ei liigu kunagi meie kaudu.
@@ -43,3 +43,7 @@ updates	Uuendused
 updatesText	Tulevad GitHubist. Sinna ei saadeta midagi sinu e-posti kohta.
 liability	Vastutus
 liabilityText	Barre on tasuta ja ilma garantiita. Seadusega lubatud ulatuses me ei vastuta.
+notListed	Sinu teenusepakkujat pole siin?
+anySearch	Otsi oma teenusepakkuja abist sõna IMAP. Barre töötab iga teenusepakkujaga, kellel on IMAP ja SMTP.
+anySwitch	Kui seadetes on IMAP-i lüliti, lülita see sisse.
+anyApp	Kui logid seal sisse kahes etapis, loo rakenduse parool.

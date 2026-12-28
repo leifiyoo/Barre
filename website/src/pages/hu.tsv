@@ -27,7 +27,7 @@ imapPaste	A Barre-ban írja be a címét és a(z) {0}-jelszavát. Kétlépcsős 
 typePassword	A Barre-ban írja be a címét és a jelszavát.
 findsServers	A Barre magától megtalálja a szervereket.
 ports	Ha mégsem, nyissa meg a Server settings részt. A szokásos port IMAP-hoz 993, SMTP-hez 465, mindkettő TLS-sel.
-more	Teljes szöveg
+more	Részletesebben
 noServer	A Barre-nak nincs szervere
 mail	A levelei
 mailText	Titkosítva a számítógépén. Soha nem haladnak át rajtunk.
@@ -43,3 +43,7 @@ updates	Frissítések
 updatesText	A GitHubról jönnek. A leveleiről semmi nem kerül oda.
 liability	Felelősség
 liabilityText	A Barre ingyenes, és garancia nélkül érkezik. A törvény által megengedett mértékig nem vállalunk felelősséget.
+notListed	Hiányzik a szolgáltatója?
+anySearch	Keresse meg az IMAP-ot a szolgáltatója súgójában. A Barre minden olyan szolgáltatóval működik, amely IMAP-ot és SMTP-t kínál.
+anySwitch	Ha a beállításokban van IMAP-kapcsoló, kapcsolja be.
+anyApp	Ha ott két lépésben jelentkezik be, hozzon létre egy alkalmazásjelszót.

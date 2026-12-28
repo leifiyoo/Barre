@@ -27,7 +27,7 @@ imapPaste	În Barre, scrie adresa ta și parola {0}. Dacă ai conectare în doi 
 typePassword	În Barre, scrie adresa și parola ta.
 findsServers	Barre găsește singur serverele.
 ports	Dacă nu, deschide Server settings. Porturile obișnuite sunt 993 pentru IMAP și 465 pentru SMTP, ambele cu TLS.
-more	Textul complet
+more	Mai detaliat
 noServer	Barre nu are server
 mail	E-mailul tău
 mailText	Criptat pe computerul tău. Nu trece niciodată prin noi.
@@ -43,3 +43,7 @@ updates	Actualizări
 updatesText	Vin de pe GitHub. Nimic despre e-mailul tău nu ajunge acolo.
 liability	Răspundere
 liabilityText	Barre este gratuit și vine fără garanție. În măsura permisă de lege, nu ne asumăm nicio răspundere.
+notListed	Furnizorul tău nu e aici?
+anySearch	Caută IMAP în paginile de ajutor ale furnizorului. Barre merge cu orice furnizor care oferă IMAP și SMTP.
+anySwitch	Dacă există un comutator IMAP în setări, activează-l.
+anyApp	Dacă te conectezi acolo în doi pași, creează o parolă de aplicație.

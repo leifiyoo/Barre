@@ -27,7 +27,7 @@ imapPaste	Skriv din adress och ditt lösenord för {0} i Barre. Använd ett appl
 typePassword	Skriv din adress och ditt lösenord i Barre.
 findsServers	Barre hittar servrarna själv.
 ports	Om inte, öppna Serverinställningar. De vanliga portarna är 993 för IMAP och 465 för SMTP, båda med TLS.
-more	Hela texten
+more	Mer utförligt
 noServer	Barre har ingen server
 mail	Din e-post
 mailText	Krypterad på din dator. Den går aldrig via oss.
@@ -43,3 +43,7 @@ updates	Uppdateringar
 updatesText	Kommer från GitHub. Inget om din e-post skickas dit.
 liability	Ansvar
 liabilityText	Barre är gratis och levereras utan garanti. Så långt lagen tillåter tar vi inget ansvar.
+notListed	Saknas din leverantör?
+anySearch	Sök efter IMAP i din leverantörs hjälp. Barre fungerar med alla leverantörer som har IMAP och SMTP.
+anySwitch	Om det finns en IMAP-knapp i inställningarna slår du på den.
+anyApp	Om du loggar in där i två steg skapar du ett applösenord.

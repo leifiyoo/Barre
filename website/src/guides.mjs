@@ -67,6 +67,7 @@ export const GUIDES = {
       ['Zoho', t.imapOn, 'https://www.zoho.com/mail/help/imap-access.html'],
       ['mailbox.org, Posteo, freenet, mail.de, Vodafone, 1&amp;1', t.password],
     ],
+    steps: (t) => [t.anySearch, t.anySwitch, t.anyApp, `${t.typePassword} ${t.findsServers}`, t.ports],
   },
 }
 
@@ -83,7 +84,7 @@ export function guide(id, { text }) {
   const { steps, list, open = () => [] } = GUIDES[id]
   const links = [...open(text).map(([words, to]) => `<a href="${to}">${words}</a>`), `<a href="${REPO}/blob/main/docs/providers/${id}.md" hreflang="en">${text.more}</a>`]
   return `<h1>${nameOf(id, text)}</h1>
-${list ? `<dl>\n${list(text).map(entry).join('\n')}\n</dl>` : `<ol>\n${steps(text).map((step) => `<li><span>${step}</span></li>`).join('\n')}\n</ol>`}
+${list ? `<dl>\n${list(text).map(entry).join('\n')}\n</dl>\n<h2>${text.notListed}</h2>\n` : ''}<ol>\n${steps(text).map((step) => `<li><span>${step}</span></li>`).join('\n')}\n</ol>
 <p class="links">${links.join('\n')}</p>`
 }
 

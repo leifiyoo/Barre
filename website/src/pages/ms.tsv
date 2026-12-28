@@ -27,7 +27,7 @@ imapPaste	Dalam Barre, taip alamat dan kata laluan {0} anda. Dengan log masuk du
 typePassword	Dalam Barre, taip alamat dan kata laluan anda.
 findsServers	Barre mencari pelayan dengan sendiri.
 ports	Jika tidak, buka Server settings. Port biasa ialah 993 untuk IMAP dan 465 untuk SMTP, kedua-duanya dengan TLS.
-more	Teks penuh
+more	Lebih terperinci
 noServer	Barre tiada pelayan
 mail	E-mel anda
 mailText	Disulitkan pada komputer anda. Ia tidak pernah melalui kami.
@@ -43,3 +43,7 @@ updates	Kemas kini
 updatesText	Datang dari GitHub. Tiada apa-apa tentang e-mel anda dihantar ke sana.
 liability	Liabiliti
 liabilityText	Barre percuma dan disediakan tanpa waranti. Setakat yang dibenarkan undang-undang, kami tidak menerima sebarang liabiliti.
+notListed	Penyedia anda tiada di sini?
+anySearch	Cari IMAP dalam bantuan penyedia anda. Barre berfungsi dengan setiap penyedia yang menawarkan IMAP dan SMTP.
+anySwitch	Jika ada suis IMAP dalam tetapan, hidupkannya.
+anyApp	Jika anda log masuk di sana dalam dua langkah, cipta kata laluan apl.

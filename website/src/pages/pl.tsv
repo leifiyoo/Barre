@@ -27,7 +27,7 @@ imapPaste	W Barre wpisz swój adres i hasło do {0}. Przy logowaniu dwuskładnik
 typePassword	W Barre wpisz swój adres i hasło.
 findsServers	Barre sam znajdzie serwery.
 ports	Jeśli nie, otwórz Ustawienia serwera. Typowe porty to 993 dla IMAP i 465 dla SMTP, oba z TLS.
-more	Pełny tekst
+more	Bardziej szczegółowo
 noServer	Barre nie ma serwera
 mail	Twoja poczta
 mailText	Zaszyfrowana na Twoim komputerze. Nigdy nie przechodzi przez nas.
@@ -43,3 +43,7 @@ updates	Aktualizacje
 updatesText	Pochodzą z GitHuba. Nic o Twojej poczcie tam nie trafia.
 liability	Odpowiedzialność
 liabilityText	Barre jest darmowy i nie ma gwarancji. W zakresie dozwolonym przez prawo nie ponosimy odpowiedzialności.
+notListed	Nie ma Twojego dostawcy?
+anySearch	Poszukaj IMAP w pomocy swojego dostawcy. Barre działa z każdym dostawcą, który oferuje IMAP i SMTP.
+anySwitch	Jeśli w ustawieniach jest przełącznik IMAP, włącz go.
+anyApp	Jeśli logujesz się tam dwuetapowo, utwórz hasło aplikacji.

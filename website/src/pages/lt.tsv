@@ -27,7 +27,7 @@ imapPaste	Programoje „Barre“ įveskite savo adresą ir {0} slaptažodį. Jei
 typePassword	Programoje „Barre“ įveskite savo adresą ir slaptažodį.
 findsServers	„Barre“ pati suranda serverius.
 ports	Jei neranda, atidarykite „Server settings“. Įprasti prievadai: 993 IMAP ir 465 SMTP, abu su TLS.
-more	Visas tekstas
+more	Išsamiau
 noServer	„Barre“ neturi serverio
 mail	Jūsų paštas
 mailText	Užšifruotas jūsų kompiuteryje. Jis niekada nekeliauja per mus.
@@ -43,3 +43,7 @@ updates	Naujiniai
 updatesText	Ateina iš „GitHub“. Nieko apie jūsų paštą ten nesiunčiama.
 liability	Atsakomybė
 liabilityText	„Barre“ yra nemokama ir teikiama be garantijos. Kiek leidžia įstatymai, neprisiimame jokios atsakomybės.
+notListed	Nėra jūsų teikėjo?
+anySearch	Ieškokite IMAP savo teikėjo pagalbos puslapiuose. „Barre“ veikia su kiekvienu teikėju, kuris siūlo IMAP ir SMTP.
+anySwitch	Jei nustatymuose yra IMAP jungiklis, įjunkite jį.
+anyApp	Jei ten prisijungiate dviem veiksmais, sukurkite programos slaptažodį.

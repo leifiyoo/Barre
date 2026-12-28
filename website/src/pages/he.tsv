@@ -27,7 +27,7 @@ imapPaste	ב-Barre, מקלידים את הכתובת ואת הסיסמה של {0
 typePassword	ב-Barre, מקלידים את הכתובת ואת הסיסמה.
 findsServers	Barre מוצא את השרתים לבד.
 ports	אם לא, פותחים את Server settings. היציאות הרגילות הן 993 ל-IMAP ו-465 ל-SMTP, שתיהן עם TLS.
-more	הטקסט המלא
+more	בפירוט רב יותר
 noServer	ל-Barre אין שרת
 mail	הדואר שלך
 mailText	מוצפן במחשב שלך. הוא אף פעם לא עובר דרכנו.
@@ -43,3 +43,7 @@ updates	עדכונים
 updatesText	מגיעים מ-GitHub. שום דבר על הדואר שלך לא נשלח לשם.
 liability	אחריות
 liabilityText	Barre חינמי ומסופק ללא אחריות. ככל שהחוק מתיר, איננו נושאים באחריות כלשהי.
+notListed	הספק שלך לא מופיע כאן?
+anySearch	מחפשים IMAP בעזרה של הספק. Barre עובד עם כל ספק שמציע IMAP ו-SMTP.
+anySwitch	אם יש בהגדרות מתג ל-IMAP, מפעילים אותו.
+anyApp	אם הכניסה שם היא בשני שלבים, יוצרים סיסמת אפליקציה.
