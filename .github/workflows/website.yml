@@ -4,7 +4,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['website/**', 'docs/providers/**', 'docs/privacy.md', '.github/workflows/website.yml']
+    paths: ['website/**', '.github/workflows/website.yml']
   # A new release changes the downloads.
   workflow_run:
     workflows: [Packages, Release]
@@ -30,7 +30,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          npm ci --ignore-scripts
           npm run release
           npm run build
           touch dist/.nojekyll

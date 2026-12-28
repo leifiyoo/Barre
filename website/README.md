@@ -1,10 +1,10 @@
 # Website
 
 Plain HTML and CSS, built by a small script. The front page shows Barre in front of slow light and
-exists in 42 languages. It needs Node 20 or newer.
+exists in 42 languages. It needs Node 20 or newer and no
+packages.
 
 ```sh
-npm ci
 npm run build
 npx serve dist
 ```
@@ -14,7 +14,8 @@ npx serve dist
 - `src/language.js` sends visitors of the English front page to the language of their device. It
   sends and stores nothing.
 - `src/silk.js` draws the light in WebGL. Without it, `static/img/silk.webp` stays.
-- The guides and the privacy page come from `docs/`. Change them there.
+- `src/guides.mjs` and `src/privacy.mjs` are the short versions of `docs/providers/` and
+  `docs/privacy.md`, and link to them. Change both together.
 - `npm run release` writes the newest release into `release.json`, for the download links.
 - `SITE_URL` sets the address for search engines. Default: `https://leifiyoo.github.io/Barre/`.
 
@@ -27,4 +28,4 @@ A push to `main` builds the site into the branch `gh-pages`.
   app changes. `LANG` sets the language on Linux.
 - `static/img/silk.webp` and `share.jpg` are screenshots of the front page.
 
-The icons of the systems come from Simple Icons (CC0). Font: Funnel Sans, SIL Open Font License.
+The icons of systems and mail providers come from Simple Icons (CC0). Font: Funnel Sans, SIL Open Font License.
