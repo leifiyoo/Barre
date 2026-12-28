@@ -33,15 +33,6 @@ a { color: inherit; text-underline-offset: .2em; }
 .get .own, .get .own:hover { background: #ffffff26; color: #fff; }
 .window { width: min(1060px, 100%, 122svh); height: auto; border-radius: 14px 14px 0 0; -webkit-mask: linear-gradient(#000 60%, transparent 97%); mask: linear-gradient(#000 60%, transparent 97%); }
 
-.languages { position: relative; }
-.languages summary { display: flex; align-items: center; gap: 7px; padding: 6px 0; cursor: pointer; list-style: none; }
-.languages summary::-webkit-details-marker { display: none; }
-.languages summary svg { width: 19px; height: 19px; }
-.languages ul { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 4px; width: 510px; max-width: calc(100vw - 2 * var(--edge)); max-height: 72svh; overflow: auto; padding: 10px; list-style: none; border-radius: 20px; background: #0b1024; box-shadow: inset 0 0 0 1px #ffffff1f, 0 30px 80px #000a; }
-.languages li a { display: block; padding: 7px 12px; border-radius: 10px; text-decoration: none; text-align: start; }
-.languages li a:hover { background: #ffffff1a; }
-.languages [aria-current] { background: #fff; color: #070b1c; }
-.languages [aria-current]:hover { background: #fff; }
 
 /* Guides, privacy, not found */
 .skip { position: absolute; left: 16px; top: -80px; z-index: 9; padding: 10px 16px; border-radius: 10px; background: #fff; color: var(--night); }
@@ -67,14 +58,14 @@ a { color: inherit; text-underline-offset: .2em; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0 26px; }
 
 @media (max-width: 760px) {
-  .home .bar { flex-wrap: wrap; padding-top: 14px; }
-  .home .bar nav { order: 3; flex: 0 1 100%; flex-wrap: wrap; justify-content: center; gap: 22px; font-size: 15px; color: var(--quiet); }
-  .bar nav { gap: 16px; }
+  .bar { padding-block: 14px; }
+  .bar nav { flex-wrap: wrap; justify-content: flex-end; gap: 0 14px; font-size: 14px; }
   .stage main { padding-bottom: 60px; }
   .get a { gap: 6px; padding: 0 11px; font-size: 14px; }
   .get svg { width: 14px; height: 14px; }
   .window { align-self: flex-start; width: 780px; max-width: none; }
-  .languages ul { grid-template-columns: repeat(2, 1fr); }
+  [dir=rtl] .window { align-self: flex-end; }
 }
+@media (max-width: 420px) { .home .bar nav a:last-child { display: none; } }
 @media (max-width: 370px) { .get a { gap: 4px; padding: 0 7px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .get a { transition: none; } }
