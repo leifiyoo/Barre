@@ -3,7 +3,6 @@ add	Pridėti {0} prie „Barre“
 ownServer	Jūsų serveris
 others	Kiti teikėjai
 appPassword	Programos slaptažodis
-clientId	Kliento ID
 imapOn	Įjungtas IMAP
 password	Slaptažodis
 emailPassword	El. pašto slaptažodis
@@ -42,3 +41,5 @@ ai	DI
 aiText	Išjungtas, kol jo neprijungiate. Laišką gauna tik jums spustelėjus.
 updates	Naujiniai
 updatesText	Ateina iš „GitHub“. Nieko apie jūsų paštą ten nesiunčiama.
+liability	Atsakomybė
+liabilityText	„Barre“ yra nemokama ir teikiama be garantijos. Kiek leidžia įstatymai, neprisiimame jokios atsakomybės.

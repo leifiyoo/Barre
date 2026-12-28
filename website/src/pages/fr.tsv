@@ -3,7 +3,6 @@ add	Ajouter {0} à Barre
 ownServer	Votre propre serveur
 others	Autres fournisseurs
 appPassword	Mot de passe d’application
-clientId	ID client
 imapOn	IMAP activé
 password	Mot de passe
 emailPassword	Mot de passe e-mail
@@ -42,3 +41,5 @@ ai	IA
 aiText	Désactivée tant que vous n’en connectez pas une. Elle ne reçoit un e-mail que lorsque vous cliquez.
 updates	Mises à jour
 updatesText	Viennent de GitHub. Rien sur vos e-mails n’y est envoyé.
+liability	Responsabilité
+liabilityText	Barre est gratuit et fourni sans garantie. Dans la mesure permise par la loi, nous déclinons toute responsabilité.

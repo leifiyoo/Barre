@@ -3,7 +3,6 @@ add	將 {0} 加入 Barre
 ownServer	自己的伺服器
 others	其他服務商
 appPassword	應用程式密碼
-clientId	用戶端 ID
 imapOn	開啟 IMAP
 password	密碼
 emailPassword	電子郵件密碼
@@ -42,3 +41,5 @@ ai	AI
 aiText	在你連接之前保持關閉。只有你點按時，它才會收到郵件。
 updates	更新
 updatesText	來自 GitHub，不會傳送任何與你的郵件有關的資訊。
+liability	責任
+liabilityText	Barre 免費提供，不附帶任何保證。在法律允許的範圍內，我們不承擔任何責任。

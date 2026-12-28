@@ -3,7 +3,6 @@ add	Adaugă {0} în Barre
 ownServer	Propriul server
 others	Alți furnizori
 appPassword	Parolă de aplicație
-clientId	ID client
 imapOn	IMAP activat
 password	Parolă
 emailPassword	Parolă de e-mail
@@ -42,3 +41,5 @@ ai	IA
 aiText	Oprită până conectezi una. Primește un e-mail doar când dai clic.
 updates	Actualizări
 updatesText	Vin de pe GitHub. Nimic despre e-mailul tău nu ajunge acolo.
+liability	Răspundere
+liabilityText	Barre este gratuit și vine fără garanție. În măsura permisă de lege, nu ne asumăm nicio răspundere.

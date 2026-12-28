@@ -3,7 +3,6 @@ add	{0} hozzáadása a Barre-hoz
 ownServer	Saját szerver
 others	Más szolgáltatók
 appPassword	Alkalmazásjelszó
-clientId	Ügyfél-azonosító
 imapOn	Bekapcsolt IMAP
 password	Jelszó
 emailPassword	E-mail-jelszó
@@ -42,3 +41,5 @@ ai	MI
 aiText	Kikapcsolva, amíg nem csatlakoztat egyet. Csak akkor kap levelet, ha Ön rákattint.
 updates	Frissítések
 updatesText	A GitHubról jönnek. A leveleiről semmi nem kerül oda.
+liability	Felelősség
+liabilityText	A Barre ingyenes, és garancia nélkül érkezik. A törvény által megengedett mértékig nem vállalunk felelősséget.

@@ -3,7 +3,6 @@ add	Barre-এ {0} যোগ করুন
 ownServer	আপনার নিজের সার্ভার
 others	অন্যান্য সেবা
 appPassword	অ্যাপ পাসওয়ার্ড
-clientId	ক্লায়েন্ট ID
 imapOn	IMAP চালু
 password	পাসওয়ার্ড
 emailPassword	ইমেইল পাসওয়ার্ড
@@ -42,3 +41,5 @@ ai	AI
 aiText	আপনি যুক্ত না করা পর্যন্ত বন্ধ থাকে। শুধু ক্লিক করলেই ইমেইল পায়।
 updates	আপডেট
 updatesText	GitHub থেকে আসে। আপনার ইমেইল সম্পর্কে সেখানে কিছু যায় না।
+liability	দায়
+liabilityText	Barre বিনামূল্যের এবং কোনো ওয়ারেন্টি ছাড়া দেওয়া হয়। আইন যতটা অনুমতি দেয়, আমরা কোনো দায় নিই না।

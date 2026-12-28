@@ -3,7 +3,6 @@ add	Tambahkan {0} ke Barre
 ownServer	Server Anda sendiri
 others	Penyedia lain
 appPassword	Kata sandi aplikasi
-clientId	ID klien
 imapOn	IMAP aktif
 password	Kata sandi
 emailPassword	Kata sandi email
@@ -42,3 +41,5 @@ ai	AI
 aiText	Mati sampai Anda menghubungkannya. AI hanya menerima email saat Anda mengeklik.
 updates	Pembaruan
 updatesText	Berasal dari GitHub. Tidak ada apa pun tentang email Anda yang dikirim ke sana.
+liability	Tanggung jawab
+liabilityText	Barre gratis dan disediakan tanpa jaminan. Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian.

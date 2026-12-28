@@ -3,7 +3,6 @@ add	{0} を Barre に追加
 ownServer	自分のサーバー
 others	その他のプロバイダー
 appPassword	アプリパスワード
-clientId	クライアント ID
 imapOn	IMAP をオン
 password	パスワード
 emailPassword	メールパスワード
@@ -42,3 +41,5 @@ ai	AI
 aiText	接続するまでオフです。クリックしたときだけメールを受け取ります。
 updates	更新
 updatesText	GitHub から取得します。メールに関する情報は送りません。
+liability	責任
+liabilityText	Barre は無料で、無保証で提供されます。法律で認められる範囲で、当方は一切の責任を負いません。

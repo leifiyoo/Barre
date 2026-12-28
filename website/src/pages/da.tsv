@@ -3,7 +3,6 @@ add	Føj {0} til Barre
 ownServer	Din egen server
 others	Andre udbydere
 appPassword	App-adgangskode
-clientId	Klient-id
 imapOn	IMAP slået til
 password	Adgangskode
 emailPassword	Mailadgangskode
@@ -42,3 +41,5 @@ ai	AI
 aiText	Slået fra, indtil du forbinder en. Den får kun en mail, når du klikker.
 updates	Opdateringer
 updatesText	Kommer fra GitHub. Intet om din mail bliver sendt dertil.
+liability	Ansvar
+liabilityText	Barre er gratis og leveres uden garanti. Så vidt loven tillader det, påtager vi os intet ansvar.

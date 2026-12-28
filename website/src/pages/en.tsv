@@ -3,7 +3,6 @@ add	Add {0} to Barre
 ownServer	Your own server
 others	Other providers
 appPassword	App password
-clientId	Client ID
 imapOn	IMAP switched on
 password	Password
 emailPassword	Email password
@@ -42,3 +41,5 @@ ai	AI
 aiText	Off until you connect one. It gets a mail only when you click.
 updates	Updates
 updatesText	Come from GitHub. Nothing about your mail goes there.
+liability	Liability
+liabilityText	Barre is free and comes without warranty. As far as the law allows, we accept no liability.

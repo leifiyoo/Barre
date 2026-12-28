@@ -3,7 +3,6 @@ add	Thêm {0} vào Barre
 ownServer	Máy chủ của riêng bạn
 others	Nhà cung cấp khác
 appPassword	Mật khẩu ứng dụng
-clientId	ID ứng dụng khách
 imapOn	Bật IMAP
 password	Mật khẩu
 emailPassword	Mật khẩu email
@@ -42,3 +41,5 @@ ai	AI
 aiText	Tắt cho đến khi bạn kết nối. AI chỉ nhận thư khi bạn nhấp.
 updates	Cập nhật
 updatesText	Đến từ GitHub. Không có gì về thư của bạn được gửi tới đó.
+liability	Trách nhiệm
+liabilityText	Barre miễn phí và được cung cấp không kèm bảo hành. Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm.

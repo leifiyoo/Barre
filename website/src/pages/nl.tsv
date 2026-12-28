@@ -3,7 +3,6 @@ add	{0} toevoegen aan Barre
 ownServer	Je eigen server
 others	Andere providers
 appPassword	App-wachtwoord
-clientId	Client-ID
 imapOn	IMAP ingeschakeld
 password	Wachtwoord
 emailPassword	E-mailwachtwoord
@@ -42,3 +41,5 @@ ai	AI
 aiText	Uit tot je er een koppelt. Die krijgt een mail alleen als je klikt.
 updates	Updates
 updatesText	Komen van GitHub. Daar gaat niets over je mail heen.
+liability	Aansprakelijkheid
+liabilityText	Barre is gratis en komt zonder garantie. Voor zover de wet het toestaat, aanvaarden wij geen aansprakelijkheid.

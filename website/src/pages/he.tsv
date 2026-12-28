@@ -3,7 +3,6 @@ add	הוספת {0} ל-Barre
 ownServer	שרת משלך
 others	ספקים אחרים
 appPassword	סיסמת אפליקציה
-clientId	מזהה לקוח
 imapOn	IMAP מופעל
 password	סיסמה
 emailPassword	סיסמת דואר
@@ -42,3 +41,5 @@ ai	בינה מלאכותית
 aiText	כבויה עד שמחברים אותה. היא מקבלת הודעה רק כשלוחצים.
 updates	עדכונים
 updatesText	מגיעים מ-GitHub. שום דבר על הדואר שלך לא נשלח לשם.
+liability	אחריות
+liabilityText	Barre חינמי ומסופק ללא אחריות. ככל שהחוק מתיר, איננו נושאים באחריות כלשהי.

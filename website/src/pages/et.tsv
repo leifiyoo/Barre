@@ -3,7 +3,6 @@ add	Lisa {0} Barresse
 ownServer	Sinu oma server
 others	Muud teenusepakkujad
 appPassword	Rakenduse parool
-clientId	Kliendi ID
 imapOn	IMAP sisse lülitatud
 password	Parool
 emailPassword	E-posti parool
@@ -42,3 +41,5 @@ ai	TI
 aiText	Väljas, kuni sa selle ühendad. See saab kirja ainult siis, kui klõpsad.
 updates	Uuendused
 updatesText	Tulevad GitHubist. Sinna ei saadeta midagi sinu e-posti kohta.
+liability	Vastutus
+liabilityText	Barre on tasuta ja ilma garantiita. Seadusega lubatud ulatuses me ei vastuta.

@@ -3,7 +3,6 @@ add	{0} hesabını Barre’a ekle
 ownServer	Kendi sunucun
 others	Diğer sağlayıcılar
 appPassword	Uygulama parolası
-clientId	İstemci kimliği
 imapOn	IMAP açık
 password	Parola
 emailPassword	E-posta parolası
@@ -42,3 +41,5 @@ ai	Yapay zekâ
 aiText	Sen birini bağlayana kadar kapalıdır. Bir e-postayı yalnızca tıkladığında alır.
 updates	Güncellemeler
 updatesText	GitHub’dan gelir. E-postalarınla ilgili hiçbir şey oraya gitmez.
+liability	Sorumluluk
+liabilityText	Barre ücretsizdir ve garantisiz sunulur. Yasaların izin verdiği ölçüde sorumluluk kabul etmiyoruz.

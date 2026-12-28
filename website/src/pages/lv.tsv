@@ -3,7 +3,6 @@ add	Pievienot {0} programmai Barre
 ownServer	Savs serveris
 others	Citi pakalpojumi
 appPassword	Lietotnes parole
-clientId	Klienta ID
 imapOn	Ieslēgts IMAP
 password	Parole
 emailPassword	E-pasta parole
@@ -42,3 +41,5 @@ ai	MI
 aiText	Izslēgts, līdz to pievienojat. Vēstuli saņem tikai tad, kad noklikšķināt.
 updates	Atjauninājumi
 updatesText	Nāk no GitHub. Nekas par jūsu pastu turp netiek sūtīts.
+liability	Atbildība
+liabilityText	Barre ir bez maksas un tiek piedāvāta bez garantijas. Ciktāl to atļauj likums, mēs neuzņemamies nekādu atbildību.

@@ -3,7 +3,6 @@ add	Idagdag ang {0} sa Barre
 ownServer	Sarili mong server
 others	Iba pang provider
 appPassword	App password
-clientId	Client ID
 imapOn	Naka-on ang IMAP
 password	Password
 emailPassword	Password sa email
@@ -42,3 +41,5 @@ ai	AI
 aiText	Naka-off hanggang magkonekta ka. Nakakatanggap lang ito ng email kapag nag-click ka.
 updates	Mga update
 updatesText	Galing sa GitHub. Walang ipinapadala roon tungkol sa email mo.
+liability	Pananagutan
+liabilityText	Libre ang Barre at walang kasamang garantiya. Hangga’t pinapayagan ng batas, wala kaming pananagutan.

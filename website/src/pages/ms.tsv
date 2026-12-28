@@ -3,7 +3,6 @@ add	Tambah {0} ke Barre
 ownServer	Pelayan anda sendiri
 others	Penyedia lain
 appPassword	Kata laluan apl
-clientId	ID klien
 imapOn	IMAP dihidupkan
 password	Kata laluan
 emailPassword	Kata laluan e-mel
@@ -42,3 +41,5 @@ ai	AI
 aiText	Dimatikan sehingga anda menyambungkannya. AI hanya menerima e-mel apabila anda klik.
 updates	Kemas kini
 updatesText	Datang dari GitHub. Tiada apa-apa tentang e-mel anda dihantar ke sana.
+liability	Liabiliti
+liabilityText	Barre percuma dan disediakan tanpa waranti. Setakat yang dibenarkan undang-undang, kami tidak menerima sebarang liabiliti.

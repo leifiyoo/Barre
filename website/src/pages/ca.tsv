@@ -3,7 +3,6 @@ add	Afegir {0} a Barre
 ownServer	El teu servidor
 others	Altres proveïdors
 appPassword	Contrasenya d’aplicació
-clientId	ID de client
 imapOn	IMAP activat
 password	Contrasenya
 emailPassword	Contrasenya de correu
@@ -42,3 +41,5 @@ ai	IA
 aiText	Desactivada fins que en connectis una. Només rep un correu quan hi fas clic.
 updates	Actualitzacions
 updatesText	Venen de GitHub. No s’hi envia res sobre el teu correu.
+liability	Responsabilitat
+liabilityText	Barre és gratuït i s’ofereix sense garantia. En la mesura que la llei ho permeti, no assumim cap responsabilitat.

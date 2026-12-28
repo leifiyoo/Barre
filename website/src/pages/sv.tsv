@@ -3,7 +3,6 @@ add	Lägg till {0} i Barre
 ownServer	Din egen server
 others	Andra leverantörer
 appPassword	Applösenord
-clientId	Klient-ID
 imapOn	IMAP aktiverat
 password	Lösenord
 emailPassword	E-postlösenord
@@ -42,3 +41,5 @@ ai	AI
 aiText	Av tills du ansluter en. Den får ett mejl bara när du klickar.
 updates	Uppdateringar
 updatesText	Kommer från GitHub. Inget om din e-post skickas dit.
+liability	Ansvar
+liabilityText	Barre är gratis och levereras utan garanti. Så långt lagen tillåter tar vi inget ansvar.

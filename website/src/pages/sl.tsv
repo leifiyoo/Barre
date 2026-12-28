@@ -3,7 +3,6 @@ add	Dodajte {0} v Barre
 ownServer	Lasten strežnik
 others	Drugi ponudniki
 appPassword	Geslo za aplikacijo
-clientId	ID odjemalca
 imapOn	Vklopljen IMAP
 password	Geslo
 emailPassword	Geslo za e-pošto
@@ -42,3 +41,5 @@ ai	UI
 aiText	Izklopljena, dokler je ne povežete. Sporočilo dobi samo, ko kliknete.
 updates	Posodobitve
 updatesText	Prihajajo z GitHuba. O vaši pošti se tja ne pošlje nič.
+liability	Odgovornost
+liabilityText	Barre je brezplačen in na voljo brez jamstva. V obsegu, ki ga dovoljuje zakon, ne prevzemamo nobene odgovornosti.

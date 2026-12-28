@@ -3,7 +3,6 @@ add	{0} in Barre einrichten
 ownServer	Eigener Server
 others	Andere Anbieter
 appPassword	App-Passwort
-clientId	Client-ID
 imapOn	IMAP eingeschaltet
 password	Passwort
 emailPassword	E-Mail-Passwort
@@ -42,3 +41,5 @@ ai	KI
 aiText	Aus, bis du eine verbindest. Sie liest nur, wenn du klickst.
 updates	Updates
 updatesText	Kommen von GitHub. Über deine E-Mails erfährt GitHub nichts.
+liability	Haftung
+liabilityText	Barre ist kostenlos und kommt ohne Gewähr. Soweit das Gesetz es erlaubt, übernehmen wir keine Haftung.

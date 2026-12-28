@@ -3,7 +3,6 @@ add	إضافة {0} إلى Barre
 ownServer	خادمك الخاص
 others	مزوّدون آخرون
 appPassword	كلمة مرور التطبيق
-clientId	معرّف العميل
 imapOn	تفعيل IMAP
 password	كلمة المرور
 emailPassword	كلمة مرور البريد
@@ -42,3 +41,5 @@ ai	الذكاء الاصطناعي
 aiText	متوقف حتى تربطه. لا تصله رسالة إلا عندما تنقر.
 updates	التحديثات
 updatesText	تأتي من GitHub. لا يُرسل إليه شيء عن بريدك.
+liability	المسؤولية
+liabilityText	Barre مجاني ويُقدَّم دون أي ضمان. لا نتحمّل أي مسؤولية في الحدود التي يسمح بها القانون.

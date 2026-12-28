@@ -3,7 +3,6 @@ add	Dodaj {0} u Barre
 ownServer	Vlastiti poslužitelj
 others	Drugi pružatelji
 appPassword	Lozinka aplikacije
-clientId	ID klijenta
 imapOn	Uključen IMAP
 password	Lozinka
 emailPassword	Lozinka e-pošte
@@ -42,3 +41,5 @@ ai	AI
 aiText	Isključen dok ga ne povežete. Poruku dobiva samo kad kliknete.
 updates	Ažuriranja
 updatesText	Dolaze s GitHuba. Ništa o vašoj pošti ne ide onamo.
+liability	Odgovornost
+liabilityText	Barre je besplatan i dolazi bez jamstva. U mjeri u kojoj to zakon dopušta, ne preuzimamo nikakvu odgovornost.

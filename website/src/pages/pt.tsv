@@ -3,7 +3,6 @@ add	Adicionar {0} ao Barre
 ownServer	Seu próprio servidor
 others	Outros provedores
 appPassword	Senha de app
-clientId	ID do cliente
 imapOn	IMAP ativado
 password	Senha
 emailPassword	Senha de e-mail
@@ -42,3 +41,5 @@ ai	IA
 aiText	Desligada até você conectar uma. Só recebe um e-mail quando você clica.
 updates	Atualizações
 updatesText	Vêm do GitHub. Nada sobre seu e-mail vai para lá.
+liability	Responsabilidade
+liabilityText	O Barre é gratuito e vem sem garantia. Na medida permitida pela lei, não assumimos nenhuma responsabilidade.

@@ -3,7 +3,6 @@ add	{0} को Barre में जोड़ें
 ownServer	आपका अपना सर्वर
 others	अन्य सेवाएँ
 appPassword	ऐप पासवर्ड
-clientId	क्लाइंट ID
 imapOn	IMAP चालू
 password	पासवर्ड
 emailPassword	ईमेल पासवर्ड
@@ -42,3 +41,5 @@ ai	AI
 aiText	जब तक आप न जोड़ें, बंद रहता है। उसे मेल तभी मिलता है जब आप क्लिक करते हैं।
 updates	अपडेट
 updatesText	GitHub से आते हैं। आपके मेल के बारे में वहाँ कुछ नहीं जाता।
+liability	दायित्व
+liabilityText	Barre मुफ़्त है और बिना किसी वारंटी के मिलता है। जहाँ तक कानून अनुमति देता है, हम कोई दायित्व नहीं लेते।

@@ -3,7 +3,6 @@ add	Dodaj {0} do Barre
 ownServer	Własny serwer
 others	Inni dostawcy
 appPassword	Hasło aplikacji
-clientId	Identyfikator klienta
 imapOn	Włączony IMAP
 password	Hasło
 emailPassword	Hasło do poczty
@@ -42,3 +41,5 @@ ai	AI
 aiText	Wyłączona, dopóki jej nie połączysz. Dostaje wiadomość tylko wtedy, gdy klikniesz.
 updates	Aktualizacje
 updatesText	Pochodzą z GitHuba. Nic o Twojej poczcie tam nie trafia.
+liability	Odpowiedzialność
+liabilityText	Barre jest darmowy i nie ma gwarancji. W zakresie dozwolonym przez prawo nie ponosimy odpowiedzialności.

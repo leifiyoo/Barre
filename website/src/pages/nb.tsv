@@ -3,7 +3,6 @@ add	Legg til {0} i Barre
 ownServer	Din egen server
 others	Andre leverandører
 appPassword	App-passord
-clientId	Klient-ID
 imapOn	IMAP slått på
 password	Passord
 emailPassword	E-postpassord
@@ -42,3 +41,5 @@ ai	KI
 aiText	Av til du kobler til en. Den får en e-post bare når du klikker.
 updates	Oppdateringer
 updatesText	Kommer fra GitHub. Ingenting om e-posten din sendes dit.
+liability	Ansvar
+liabilityText	Barre er gratis og leveres uten garanti. Så langt loven tillater det, tar vi ikke noe ansvar.

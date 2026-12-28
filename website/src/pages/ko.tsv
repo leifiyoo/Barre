@@ -3,7 +3,6 @@ add	Barre에 {0} 추가
 ownServer	내 서버
 others	다른 서비스
 appPassword	앱 암호
-clientId	클라이언트 ID
 imapOn	IMAP 켜기
 password	비밀번호
 emailPassword	이메일 비밀번호
@@ -42,3 +41,5 @@ ai	AI
 aiText	연결하기 전에는 꺼져 있습니다. 클릭할 때만 메일을 받습니다.
 updates	업데이트
 updatesText	GitHub에서 받습니다. 메일에 관한 정보는 보내지 않습니다.
+liability	책임
+liabilityText	Barre는 무료이며 보증 없이 제공됩니다. 법이 허용하는 한도에서 저희는 책임을 지지 않습니다.
