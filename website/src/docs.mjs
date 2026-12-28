@@ -51,7 +51,7 @@ ${html}
 
 export const guideList = () =>
   `<ul class="guides">${Object.entries(GUIDES)
-    .map(([id, [name, title]]) => `<li><a href="${id}/"><strong>${name}</strong><span>${title}</span></a></li>`)
+    .map(([id, [name]]) => `<li><a href="${id}/">${name}</a></li>`)
     .join('')}</ul>`
 
 export const trail = (steps, site) => ({
