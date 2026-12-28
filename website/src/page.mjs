@@ -29,13 +29,13 @@ ${alternates.map(([code, to]) => `<link rel="alternate" hreflang="${code}" href=
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Barre">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f7a8d8">
+<meta name="theme-color" content="#1b1b7a">
 <link rel="icon" href="${page.root}favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="${page.root}img/icon-180.png">
 <link rel="preload" href="${page.root}fonts/special-gothic-expanded-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${page.root}style.css?${site.stamp}">
-${page.home ? `<link rel="modulepreload" href="${page.root}bars/shapes.js"><link rel="modulepreload" href="${page.root}bars/gl.js"><link rel="modulepreload" href="${page.root}bars/motion.js">
-<script>document.documentElement.className = 'live'</script>
+${page.home ? `${['world/flight.js', 'world/press.js', 'world/route.js', 'world/forms.js', 'world/shaders.js'].map((file) => `<link rel="modulepreload" href="${page.root}${file}">`).join('')}
+<link rel="preload" href="${page.root}world/glyphs.json" as="fetch" crossorigin>
 ` : ''}${data.map(jsonLd).join('\n')}`
 }
 

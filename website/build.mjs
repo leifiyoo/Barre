@@ -27,7 +27,7 @@ await rm(here('dist'), { recursive: true, force: true })
 await cp(here('static'), here('dist'), { recursive: true })
 await writeFile(here('dist/style.css'), css)
 await writeFile(here('dist/main.js'), js)
-await cp(here('src/bars'), here('dist/bars'), { recursive: true })
+await cp(here('src/world'), here('dist/world'), { recursive: true })
 
 const alternates = [['en', ''], ['de', 'de/'], ['x-default', '']]
 for (const words of [en, de]) {

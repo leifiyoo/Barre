@@ -4,10 +4,7 @@ export default {
   path: '',
   title: 'Barre: free email app for Windows, Mac and Linux',
   description: 'Free, open source email client for Windows, macOS and Linux. Works with Gmail, iCloud, Outlook, GMX and any IMAP account.',
-  shots: [
-    'Barre, an email app: the inbox with a list of mails, and an open mail from Mia Berger',
-    'The inbox of Barre in dark mode',
-  ],
+  shot: 'Barre, an email app: the inbox with a list of mails, and an open mail from Mia Berger',
   download: 'Download',
   systems: {
     windows: ['Windows', 'First start: click More info, then Run anyway.'],
@@ -15,6 +12,8 @@ export default {
     deb: ['Ubuntu', 'Install it with sudo apt install and the path of the file.'],
     tar: ['Linux', 'Unpack it and start bin/barre.'],
   },
+  caught: 'Letters caught',
+  world: 'An engraved sea with a giant snail, sinking pillar boxes and letters with wings',
   more: 'More',
   links: { guides: 'Guides', privacy: 'Privacy', source: 'GitHub', releases: 'All versions', security: 'Report a security problem', license: 'License' },
   other: ['de', 'Deutsch'],
