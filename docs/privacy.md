@@ -146,16 +146,41 @@ delete. For data at your mail provider, at GitHub or at an AI service, please as
 
 ## Liability
 
-Barre is free open source software and comes as it is, without warranty of any kind. We cannot
-promise that it has no errors, is always available or suits your purpose. Nobody independent has
-checked its security yet. You use Barre at your own risk. Please make sure that important
-mail is also stored somewhere else.
+Barre is free open source software. You get it as it is, without warranty of any kind, neither
+express nor implied. Nobody promises that it has no errors, is secure, is always available or
+suits a purpose. No independent body has checked its security. Nobody has a right to support,
+bug fixes, updates or the continued existence of Barre or this website.
 
-As far as the law allows, we accept no liability for damage from using Barre or this website,
-such as lost data. This does not limit liability that the law does not let anyone exclude, for
-example for intent. We are not responsible for the services and websites of others that Barre
-connects to or that we link to. The full terms are in the licenses, [MIT](../LICENSE-MIT) and
+You use Barre and this website only at your own risk. You alone are responsible for backups of
+your mail, for the security of your computer and your passwords, and for checking whether an
+important mail was really sent or received. Do not rely on Barre alone where a mistake could cause
+damage.
+
+As far as the law allows, all liability of the operator and of everyone who works on Barre is
+excluded, whatever the legal reason. This applies in particular to:
+
+- lost, damaged, late, wrongly sent or unsent mail, and lost data,
+- missed deadlines, lost profit, interrupted work and other indirect damage,
+- attacks, malware, forged mail and access by others,
+- wrong or incomplete answers of an AI, and errors in guides, translations and other content,
+- failures, changes, costs and rules of mail providers, GitHub, AI services and others,
+- websites of others that Barre or this website links to or connects to.
+
+Only liability that the law does not allow anyone to exclude remains, for example for intent,
+gross negligence, or injury to life, body or health. If one part of this section is not valid, the
+other parts still apply. The full terms are in the licenses, [MIT](../LICENSE-MIT) and
 [Apache-2.0](../LICENSE-APACHE).
+
+## Contact
+
+The operator of this website can be reached by mail, but only for important matters: privacy,
+legal matters and security problems. Requests about privacy are answered. All other messages are
+not answered. There is no support by mail, no help with setting up or using Barre, and no answer
+to advertising, offers or wishes.
+
+If you write, the operator receives your address and your message. Apple transports and stores
+them, because the address is at iCloud. They are used only to deal with your request. The address
+is at the very end of the [privacy page of the website](https://leifiyoo.github.io/Barre/privacy/).
 
 ## Changes and technical details
 

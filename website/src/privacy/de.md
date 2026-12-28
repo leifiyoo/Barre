@@ -83,9 +83,26 @@ Wir haben aus der App keine Daten über dich. Deshalb gibt es nichts, was wir di
 
 ## Haftung
 
-Barre ist kostenlose, quelloffene Software und wird so angeboten, wie sie ist, ohne jede Gewähr. Wir können nicht versprechen, dass sie fehlerfrei ist, immer funktioniert oder für deinen Zweck passt. Ihre Sicherheit wurde noch nicht von unabhängiger Seite geprüft. Du benutzt Barre auf eigene Gefahr. Bitte sorge dafür, dass wichtige E-Mails auch an einem anderen Ort gespeichert sind.
+Barre ist kostenlose, quelloffene Software. Du bekommst sie so, wie sie ist, ohne jede ausdrückliche oder stillschweigende Gewähr. Niemand verspricht, dass sie fehlerfrei oder sicher ist, immer funktioniert oder für einen bestimmten Zweck passt. Keine unabhängige Stelle hat ihre Sicherheit geprüft. Es gibt keinen Anspruch auf Support, Fehlerbehebung, Updates oder darauf, dass es Barre oder diese Website weiterhin gibt.
 
-Soweit das Gesetz es erlaubt, übernehmen wir keine Haftung für Schäden, die durch die Nutzung von Barre oder dieser Website entstehen, zum Beispiel durch verlorene Daten. Haftung, die sich gesetzlich nicht ausschließen lässt, etwa bei Vorsatz, bleibt davon unberührt. Für Dienste und Websites anderer, mit denen sich Barre verbindet oder auf die wir verlinken, sind wir nicht verantwortlich. Die vollständigen Bedingungen stehen in den Lizenzen [MIT](https://github.com/leifiyoo/Barre/blob/main/LICENSE-MIT) und [Apache-2.0](https://github.com/leifiyoo/Barre/blob/main/LICENSE-APACHE).
+Du benutzt Barre und diese Website ausschließlich auf eigene Gefahr. Du allein bist verantwortlich für Sicherungskopien deiner E-Mails, für die Sicherheit deines Computers und deiner Passwörter und dafür, zu prüfen, ob eine wichtige E-Mail wirklich gesendet oder empfangen wurde. Verlass dich nicht allein auf Barre, wenn ein Fehler Schaden anrichten könnte.
+
+Soweit das Gesetz es erlaubt, ist jede Haftung des Betreibers und aller, die an Barre mitarbeiten, ausgeschlossen, egal aus welchem Rechtsgrund. Das gilt insbesondere für:
+
+- verlorene, beschädigte, verspätete, falsch gesendete oder nicht gesendete E-Mails und verlorene Daten,
+- verpasste Fristen, entgangenen Gewinn, Arbeitsausfall und andere mittelbare Schäden,
+- Angriffe, Schadsoftware, gefälschte E-Mails und Zugriffe durch andere,
+- falsche oder unvollständige Antworten einer KI und Fehler in Anleitungen, Übersetzungen und anderen Inhalten,
+- Ausfälle, Änderungen, Kosten und Regeln von E-Mail-Anbietern, GitHub, KI-Diensten und anderen,
+- fremde Websites, auf die Barre oder diese Website verlinkt oder mit denen sie sich verbinden.
+
+Bestehen bleibt nur die Haftung, die sich gesetzlich nicht ausschließen lässt, zum Beispiel bei Vorsatz, grober Fahrlässigkeit oder Schäden an Leben, Körper oder Gesundheit. Ist ein Teil dieses Abschnitts unwirksam, gelten die anderen Teile trotzdem. Die vollständigen Bedingungen stehen in den Lizenzen [MIT](https://github.com/leifiyoo/Barre/blob/main/LICENSE-MIT) und [Apache-2.0](https://github.com/leifiyoo/Barre/blob/main/LICENSE-APACHE).
+
+## Kontakt
+
+Der Betreiber dieser Website ist per E-Mail erreichbar, aber nur für wichtige Anliegen: Datenschutz, rechtliche Fragen und Sicherheitsprobleme. Anfragen zum Datenschutz werden beantwortet. Alle anderen Nachrichten werden nicht beantwortet. Es gibt keinen Support per E-Mail, keine Hilfe beim Einrichten oder Benutzen von Barre und keine Antwort auf Werbung, Angebote oder Wünsche.
+
+Wenn du schreibst, bekommt der Betreiber deine Adresse und deine Nachricht. Apple überträgt und speichert sie, weil die Adresse bei iCloud liegt. Sie werden nur benutzt, um dein Anliegen zu bearbeiten. Die Adresse steht ganz am Ende dieser Seite.
 
 ## Änderungen und technische Details
 
