@@ -1,0 +1,11 @@
+{
+  "name": "barre-website",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "release": "node release.mjs"
+  },
+  "devDependencies": { "marked": "18.4.4" }
+}

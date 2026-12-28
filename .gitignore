@@ -1,5 +1,6 @@
 /target/
 /dist/
+/website/dist/
 node_modules/
 *.log
 .env
