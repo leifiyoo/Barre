@@ -1,0 +1,44 @@
+addMail	أضف بريدك
+add	إضافة {0} إلى Barre
+ownServer	خادمك الخاص
+others	مزوّدون آخرون
+appPassword	كلمة مرور التطبيق
+clientId	معرّف العميل
+imapOn	تفعيل IMAP
+password	كلمة المرور
+emailPassword	كلمة مرور البريد
+paid	مدفوع
+paste	في Barre، اكتب عنوانك والصق كلمة المرور.
+twoStep	فعّل التحقق بخطوتين في حسابك على Google.
+nameIt	أنشئ كلمة مرور للتطبيق وسمّها Barre.
+createApp	إنشاء كلمة مرور للتطبيق
+open	فتح {0}
+signIn	سجّل الدخول إلى حسابك في Apple.
+appleCreate	في إعدادات الأمان، أنشئ كلمة مرور خاصة بالتطبيق.
+azure	أنشئ حساب Azure مجانيًا. تطلب Microsoft عادةً بطاقة للتحقق من هويتك.
+entra	في Microsoft Entra، سجّل تطبيقًا لأي مؤسسة وللحسابات الشخصية.
+redirect	ضمن المصادقة، أضف {0} لتطبيقات الجوال وسطح المكتب.
+permissions	ضمن أذونات API، أضف هذه الأذونات المفوّضة من Microsoft Graph:
+outlookImap	في outlook.com، اسمح بـ IMAP في إعدادات البريد.
+outlookPaste	في Barre، اكتب عنوانك والصق معرّف العميل للتطبيق ثم سجّل الدخول.
+securityPage	افتح صفحة الأمان في حسابك.
+mailSettings	سجّل الدخول إلى {0} وافتح إعدادات البريد.
+allowImap	ضمن POP3/IMAP، اسمح بالوصول.
+imapPaste	في Barre، اكتب عنوانك وكلمة مرور {0}. مع تسجيل الدخول بخطوتين، استخدم كلمة مرور التطبيق.
+typePassword	في Barre، اكتب عنوانك وكلمة مرورك.
+findsServers	يجد Barre الخوادم بنفسه.
+ports	إن لم يجدها، فافتح Server settings. المنافذ المعتادة هي 993 لـ IMAP و465 لـ SMTP، وكلاهما مع TLS.
+more	النص الكامل
+noServer	ليس لدى Barre خادم
+mail	بريدك
+mailText	مشفّر على حاسوبك. لا يمرّ بنا أبدًا.
+passwords	كلمات المرور
+passwordsText	تبقى على حاسوبك. لا يحصل عليها إلا مزوّد بريدك.
+images	الصور
+imagesText	يسألك Barre أولًا، لأن المرسل قد يرى ذلك.
+logos	الشعارات
+logosText	يأتي بعضها من مواقع الشركات. يمكنك إيقافها.
+ai	الذكاء الاصطناعي
+aiText	متوقف حتى تربطه. لا تصله رسالة إلا عندما تنقر.
+updates	التحديثات
+updatesText	تأتي من GitHub. لا يُرسل إليه شيء عن بريدك.

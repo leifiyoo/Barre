@@ -1,0 +1,44 @@
+addMail	Adaugă-ți e-mailul
+add	Adaugă {0} în Barre
+ownServer	Propriul server
+others	Alți furnizori
+appPassword	Parolă de aplicație
+clientId	ID client
+imapOn	IMAP activat
+password	Parolă
+emailPassword	Parolă de e-mail
+paid	cu plată
+paste	În Barre, scrie adresa ta și lipește parola.
+twoStep	Activează verificarea în doi pași în contul Google.
+nameIt	Creează o parolă de aplicație și numește-o Barre.
+createApp	Creează o parolă de aplicație
+open	Deschide {0}
+signIn	Conectează-te la contul Apple.
+appleCreate	În setările de securitate, creează o parolă specifică aplicației.
+azure	Creează un cont Azure gratuit. Microsoft cere de obicei un card pentru a verifica cine ești.
+entra	În Microsoft Entra, înregistrează o aplicație pentru orice organizație și conturi personale.
+redirect	La Autentificare, adaugă {0} pentru aplicații mobile și desktop.
+permissions	La Permisiuni API, adaugă acestea din Microsoft Graph, delegate:
+outlookImap	Pe outlook.com, permite IMAP în setările de e-mail.
+outlookPaste	În Barre, scrie adresa ta, lipește ID-ul client al aplicației și conectează-te.
+securityPage	Deschide pagina de securitate a contului.
+mailSettings	Conectează-te la {0} și deschide setările de e-mail.
+allowImap	La POP3/IMAP, permite accesul.
+imapPaste	În Barre, scrie adresa ta și parola {0}. Dacă ai conectare în doi pași, folosește o parolă de aplicație.
+typePassword	În Barre, scrie adresa și parola ta.
+findsServers	Barre găsește singur serverele.
+ports	Dacă nu, deschide Server settings. Porturile obișnuite sunt 993 pentru IMAP și 465 pentru SMTP, ambele cu TLS.
+more	Textul complet
+noServer	Barre nu are server
+mail	E-mailul tău
+mailText	Criptat pe computerul tău. Nu trece niciodată prin noi.
+passwords	Parole
+passwordsText	Rămân pe computerul tău. Doar furnizorul tău le primește.
+images	Imagini
+imagesText	Barre întreabă mai întâi, pentru că expeditorul poate vedea asta.
+logos	Sigle
+logosText	Unele vin de pe site-urile companiilor. Le poți dezactiva.
+ai	IA
+aiText	Oprită până conectezi una. Primește un e-mail doar când dai clic.
+updates	Actualizări
+updatesText	Vin de pe GitHub. Nimic despre e-mailul tău nu ajunge acolo.

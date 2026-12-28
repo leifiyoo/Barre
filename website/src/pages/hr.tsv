@@ -1,0 +1,44 @@
+addMail	Dodajte svoju poštu
+add	Dodaj {0} u Barre
+ownServer	Vlastiti poslužitelj
+others	Drugi pružatelji
+appPassword	Lozinka aplikacije
+clientId	ID klijenta
+imapOn	Uključen IMAP
+password	Lozinka
+emailPassword	Lozinka e-pošte
+paid	plaća se
+paste	U Barreu upišite svoju adresu i zalijepite lozinku.
+twoStep	Uključite potvrdu u dva koraka na Google računu.
+nameIt	Izradite lozinku aplikacije i nazovite je Barre.
+createApp	Izradi lozinku aplikacije
+open	Otvori {0}
+signIn	Prijavite se na svoj Apple račun.
+appleCreate	U sigurnosnim postavkama izradite lozinku za određenu aplikaciju.
+azure	Otvorite besplatan Azure račun. Microsoft obično traži karticu kako bi provjerio tko ste.
+entra	U Microsoft Entri registrirajte aplikaciju za sve organizacije i osobne račune.
+redirect	Pod Provjera autentičnosti dodajte {0} za mobilne i stolne aplikacije.
+permissions	Pod API dozvole dodajte ove iz Microsoft Grapha, delegirane:
+outlookImap	Na outlook.com dopustite IMAP u postavkama pošte.
+outlookPaste	U Barreu upišite svoju adresu, zalijepite ID klijenta aplikacije i prijavite se.
+securityPage	Otvorite sigurnosnu stranicu svog računa.
+mailSettings	Prijavite se na {0} i otvorite postavke e-pošte.
+allowImap	Pod POP3/IMAP dopustite pristup.
+imapPaste	U Barreu upišite svoju adresu i lozinku za {0}. Uz prijavu u dva koraka koristite lozinku aplikacije.
+typePassword	U Barreu upišite svoju adresu i lozinku.
+findsServers	Barre sam pronalazi poslužitelje.
+ports	Ako ih ne pronađe, otvorite Server settings. Uobičajeni portovi su 993 za IMAP i 465 za SMTP, oba s TLS-om.
+more	Cijeli tekst
+noServer	Barre nema poslužitelj
+mail	Vaša pošta
+mailText	Šifrirana na vašem računalu. Nikad ne prolazi kroz nas.
+passwords	Lozinke
+passwordsText	Ostaju na vašem računalu. Dobiva ih samo vaš pružatelj.
+images	Slike
+imagesText	Barre prvo pita jer pošiljatelj to može vidjeti.
+logos	Logotipi
+logosText	Neki dolaze s web-stranica tvrtki. Možete ih isključiti.
+ai	AI
+aiText	Isključen dok ga ne povežete. Poruku dobiva samo kad kliknete.
+updates	Ažuriranja
+updatesText	Dolaze s GitHuba. Ništa o vašoj pošti ne ide onamo.

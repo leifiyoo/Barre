@@ -1,0 +1,44 @@
+addMail	Adicione seu e-mail
+add	Adicionar {0} ao Barre
+ownServer	Seu próprio servidor
+others	Outros provedores
+appPassword	Senha de app
+clientId	ID do cliente
+imapOn	IMAP ativado
+password	Senha
+emailPassword	Senha de e-mail
+paid	pago
+paste	No Barre, digite seu endereço e cole a senha.
+twoStep	Ative a verificação em duas etapas na sua conta do Google.
+nameIt	Crie uma senha de app com o nome Barre.
+createApp	Criar senha de app
+open	Abrir {0}
+signIn	Inicie sessão na sua conta Apple.
+appleCreate	Nos ajustes de segurança, crie uma senha específica de app.
+azure	Crie uma conta gratuita do Azure. A Microsoft costuma pedir um cartão para verificar quem você é.
+entra	No Microsoft Entra, registre um aplicativo para qualquer organização e contas pessoais.
+redirect	Em Autenticação, adicione {0} para aplicativos móveis e de desktop.
+permissions	Em Permissões de API, adicione estas do Microsoft Graph, delegadas:
+outlookImap	No outlook.com, permita o IMAP nas configurações de e-mail.
+outlookPaste	No Barre, digite seu endereço, cole o ID do cliente do aplicativo e entre.
+securityPage	Abra a página de segurança da sua conta.
+mailSettings	Entre em {0} e abra as configurações de e-mail.
+allowImap	Em POP3/IMAP, permita o acesso.
+imapPaste	No Barre, digite seu endereço e sua senha de {0}. Com a verificação em duas etapas, use uma senha de app.
+typePassword	No Barre, digite seu endereço e sua senha.
+findsServers	O Barre encontra os servidores sozinho.
+ports	Se não encontrar, abra Configurações do servidor. As portas comuns são 993 para IMAP e 465 para SMTP, ambas com TLS.
+more	Texto completo
+noServer	O Barre não tem servidor
+mail	Seu e-mail
+mailText	Criptografado no seu computador. Nunca passa por nós.
+passwords	Senhas
+passwordsText	Ficam no seu computador. Só o seu provedor as recebe.
+images	Imagens
+imagesText	O Barre pergunta antes, porque o remetente pode ver.
+logos	Logotipos
+logosText	Alguns vêm dos sites das empresas. Você pode desativá-los.
+ai	IA
+aiText	Desligada até você conectar uma. Só recebe um e-mail quando você clica.
+updates	Atualizações
+updatesText	Vêm do GitHub. Nada sobre seu e-mail vai para lá.

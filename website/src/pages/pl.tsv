@@ -1,0 +1,44 @@
+addMail	Dodaj swoją pocztę
+add	Dodaj {0} do Barre
+ownServer	Własny serwer
+others	Inni dostawcy
+appPassword	Hasło aplikacji
+clientId	Identyfikator klienta
+imapOn	Włączony IMAP
+password	Hasło
+emailPassword	Hasło do poczty
+paid	płatne
+paste	W Barre wpisz swój adres i wklej hasło.
+twoStep	Włącz weryfikację dwuetapową na koncie Google.
+nameIt	Utwórz hasło aplikacji i nazwij je Barre.
+createApp	Utwórz hasło aplikacji
+open	Otwórz {0}
+signIn	Zaloguj się na konto Apple.
+appleCreate	W ustawieniach bezpieczeństwa utwórz hasło dla aplikacji.
+azure	Załóż bezpłatne konto Azure. Microsoft zwykle prosi o kartę, aby sprawdzić, kim jesteś.
+entra	W Microsoft Entra zarejestruj aplikację dla dowolnej organizacji i kont osobistych.
+redirect	W sekcji Uwierzytelnianie dodaj {0} dla aplikacji mobilnych i klasycznych.
+permissions	W sekcji Uprawnienia interfejsu API dodaj te z Microsoft Graph, delegowane:
+outlookImap	Na outlook.com zezwól na IMAP w ustawieniach poczty.
+outlookPaste	W Barre wpisz swój adres, wklej identyfikator klienta aplikacji i zaloguj się.
+securityPage	Otwórz stronę bezpieczeństwa swojego konta.
+mailSettings	Zaloguj się do {0} i otwórz ustawienia poczty.
+allowImap	W sekcji POP3/IMAP zezwól na dostęp.
+imapPaste	W Barre wpisz swój adres i hasło do {0}. Przy logowaniu dwuskładnikowym użyj hasła aplikacji.
+typePassword	W Barre wpisz swój adres i hasło.
+findsServers	Barre sam znajdzie serwery.
+ports	Jeśli nie, otwórz Ustawienia serwera. Typowe porty to 993 dla IMAP i 465 dla SMTP, oba z TLS.
+more	Pełny tekst
+noServer	Barre nie ma serwera
+mail	Twoja poczta
+mailText	Zaszyfrowana na Twoim komputerze. Nigdy nie przechodzi przez nas.
+passwords	Hasła
+passwordsText	Zostają na Twoim komputerze. Dostaje je tylko Twój dostawca.
+images	Obrazy
+imagesText	Barre najpierw pyta, bo nadawca może to zobaczyć.
+logos	Logo
+logosText	Niektóre pochodzą ze stron firm. Możesz je wyłączyć.
+ai	AI
+aiText	Wyłączona, dopóki jej nie połączysz. Dostaje wiadomość tylko wtedy, gdy klikniesz.
+updates	Aktualizacje
+updatesText	Pochodzą z GitHuba. Nic o Twojej poczcie tam nie trafia.

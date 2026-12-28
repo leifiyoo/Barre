@@ -1,0 +1,44 @@
+addMail	Voeg je mail toe
+add	{0} toevoegen aan Barre
+ownServer	Je eigen server
+others	Andere providers
+appPassword	App-wachtwoord
+clientId	Client-ID
+imapOn	IMAP ingeschakeld
+password	Wachtwoord
+emailPassword	E-mailwachtwoord
+paid	betaald
+paste	Typ in Barre je adres en plak het wachtwoord.
+twoStep	Zet verificatie in twee stappen aan in je Google-account.
+nameIt	Maak een app-wachtwoord en noem het Barre.
+createApp	App-wachtwoord maken
+open	{0} openen
+signIn	Log in bij je Apple-account.
+appleCreate	Maak in de beveiligingsinstellingen een appspecifiek wachtwoord.
+azure	Maak een gratis Azure-account. Microsoft vraagt meestal een kaart om te controleren wie je bent.
+entra	Registreer in Microsoft Entra een app voor elke organisatie en persoonlijke accounts.
+redirect	Voeg onder Verificatie {0} toe voor mobiele en bureaubladtoepassingen.
+permissions	Voeg onder API-machtigingen deze van Microsoft Graph toe, gedelegeerd:
+outlookImap	Sta op outlook.com IMAP toe in de instellingen onder E-mail.
+outlookPaste	Typ in Barre je adres, plak de client-ID van de app en log in.
+securityPage	Open de beveiligingspagina van je account.
+mailSettings	Log in bij {0} en open de e-mailinstellingen.
+allowImap	Sta onder POP3/IMAP de toegang toe.
+imapPaste	Typ in Barre je adres en je wachtwoord van {0}. Met inloggen in twee stappen gebruik je een app-wachtwoord.
+typePassword	Typ in Barre je adres en je wachtwoord.
+findsServers	Barre vindt de servers zelf.
+ports	Zo niet, open Serverinstellingen. De gebruikelijke poorten zijn 993 voor IMAP en 465 voor SMTP, allebei met TLS.
+more	Volledige tekst
+noServer	Barre heeft geen server
+mail	Je mail
+mailText	Versleuteld op je computer. Hij gaat nooit via ons.
+passwords	Wachtwoorden
+passwordsText	Blijven op je computer. Alleen je provider krijgt ze.
+images	Afbeeldingen
+imagesText	Barre vraagt het eerst, omdat de afzender het kan zien.
+logos	Logo’s
+logosText	Sommige komen van websites van bedrijven. Je kunt ze uitzetten.
+ai	AI
+aiText	Uit tot je er een koppelt. Die krijgt een mail alleen als je klikt.
+updates	Updates
+updatesText	Komen van GitHub. Daar gaat niets over je mail heen.

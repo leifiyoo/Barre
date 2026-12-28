@@ -1,0 +1,44 @@
+addMail	Lägg till din e-post
+add	Lägg till {0} i Barre
+ownServer	Din egen server
+others	Andra leverantörer
+appPassword	Applösenord
+clientId	Klient-ID
+imapOn	IMAP aktiverat
+password	Lösenord
+emailPassword	E-postlösenord
+paid	betaltjänst
+paste	Skriv din adress i Barre och klistra in lösenordet.
+twoStep	Slå på tvåstegsverifiering i ditt Google-konto.
+nameIt	Skapa ett applösenord och kalla det Barre.
+createApp	Skapa applösenord
+open	Öppna {0}
+signIn	Logga in på ditt Apple-konto.
+appleCreate	Skapa ett appspecifikt lösenord i säkerhetsinställningarna.
+azure	Skapa ett gratis Azure-konto. Microsoft ber oftast om ett kort för att kontrollera vem du är.
+entra	Registrera en app i Microsoft Entra för alla organisationer och personliga konton.
+redirect	Lägg till {0} för mobil- och skrivbordsprogram under Autentisering.
+permissions	Lägg till dessa från Microsoft Graph under API-behörigheter, delegerade:
+outlookImap	Tillåt IMAP på outlook.com i inställningarna under E-post.
+outlookPaste	Skriv din adress i Barre, klistra in appens klient-ID och logga in.
+securityPage	Öppna säkerhetssidan för ditt konto.
+mailSettings	Logga in på {0} och öppna e-postinställningarna.
+allowImap	Tillåt åtkomst under POP3/IMAP.
+imapPaste	Skriv din adress och ditt lösenord för {0} i Barre. Använd ett applösenord om du har tvåfaktorsinloggning.
+typePassword	Skriv din adress och ditt lösenord i Barre.
+findsServers	Barre hittar servrarna själv.
+ports	Om inte, öppna Serverinställningar. De vanliga portarna är 993 för IMAP och 465 för SMTP, båda med TLS.
+more	Hela texten
+noServer	Barre har ingen server
+mail	Din e-post
+mailText	Krypterad på din dator. Den går aldrig via oss.
+passwords	Lösenord
+passwordsText	Stannar på din dator. Bara din leverantör får dem.
+images	Bilder
+imagesText	Barre frågar först, eftersom avsändaren kan se det.
+logos	Logotyper
+logosText	Vissa kommer från företagens webbplatser. Du kan stänga av dem.
+ai	AI
+aiText	Av tills du ansluter en. Den får ett mejl bara när du klickar.
+updates	Uppdateringar
+updatesText	Kommer från GitHub. Inget om din e-post skickas dit.

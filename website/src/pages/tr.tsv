@@ -1,0 +1,44 @@
+addMail	E-postanı ekle
+add	{0} hesabını Barre’a ekle
+ownServer	Kendi sunucun
+others	Diğer sağlayıcılar
+appPassword	Uygulama parolası
+clientId	İstemci kimliği
+imapOn	IMAP açık
+password	Parola
+emailPassword	E-posta parolası
+paid	ücretli
+paste	Barre’da adresini yaz ve parolayı yapıştır.
+twoStep	Google hesabında 2 Adımlı Doğrulama’yı aç.
+nameIt	Bir uygulama parolası oluştur ve adını Barre koy.
+createApp	Uygulama parolası oluştur
+open	{0} sayfasını aç
+signIn	Apple hesabına giriş yap.
+appleCreate	Güvenlik ayarlarında uygulamaya özel bir parola oluştur.
+azure	Ücretsiz bir Azure hesabı aç. Microsoft kim olduğunu doğrulamak için genellikle kart ister.
+entra	Microsoft Entra’da tüm kuruluşlar ve kişisel hesaplar için bir uygulama kaydet.
+redirect	Kimlik doğrulama altında, mobil ve masaüstü uygulamaları için {0} ekle.
+permissions	API izinleri altında Microsoft Graph’tan şunları temsilci izni olarak ekle:
+outlookImap	outlook.com’da Posta ayarlarından IMAP’e izin ver.
+outlookPaste	Barre’da adresini yaz, uygulamanın istemci kimliğini yapıştır ve giriş yap.
+securityPage	Hesabının güvenlik sayfasını aç.
+mailSettings	{0} hesabına giriş yap ve e-posta ayarlarını aç.
+allowImap	POP3/IMAP altında erişime izin ver.
+imapPaste	Barre’da adresini ve {0} parolanı yaz. İki faktörlü girişte uygulama parolası kullan.
+typePassword	Barre’da adresini ve parolanı yaz.
+findsServers	Barre sunucuları kendisi bulur.
+ports	Bulamazsa Sunucu ayarları’nı aç. Yaygın portlar IMAP için 993, SMTP için 465’tir; ikisi de TLS ile.
+more	Tam metin
+noServer	Barre’ın sunucusu yok
+mail	E-postaların
+mailText	Bilgisayarında şifreli durur. Asla bizden geçmez.
+passwords	Parolalar
+passwordsText	Bilgisayarında kalır. Yalnızca sağlayıcın alır.
+images	Görseller
+imagesText	Barre önce sorar, çünkü gönderen bunu görebilir.
+logos	Logolar
+logosText	Bazıları şirketlerin sitelerinden gelir. Kapatabilirsin.
+ai	Yapay zekâ
+aiText	Sen birini bağlayana kadar kapalıdır. Bir e-postayı yalnızca tıkladığında alır.
+updates	Güncellemeler
+updatesText	GitHub’dan gelir. E-postalarınla ilgili hiçbir şey oraya gitmez.

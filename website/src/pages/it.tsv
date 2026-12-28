@@ -1,0 +1,44 @@
+addMail	Aggiungi la tua posta
+add	Aggiungere {0} a Barre
+ownServer	Il tuo server
+others	Altri provider
+appPassword	Password per le app
+clientId	ID client
+imapOn	IMAP attivato
+password	Password
+emailPassword	Password e-mail
+paid	a pagamento
+paste	In Barre, scrivi il tuo indirizzo e incolla la password.
+twoStep	Attiva la verifica in due passaggi nel tuo account Google.
+nameIt	Crea una password per le app e chiamala Barre.
+createApp	Crea password per le app
+open	Apri {0}
+signIn	Accedi al tuo account Apple.
+appleCreate	Nelle impostazioni di sicurezza, crea una password specifica per l’app.
+azure	Crea un account Azure gratuito. Di solito Microsoft chiede una carta per verificare chi sei.
+entra	In Microsoft Entra, registra un’app per qualsiasi organizzazione e per gli account personali.
+redirect	In Autenticazione, aggiungi {0} per le applicazioni per dispositivi mobili e desktop.
+permissions	In Autorizzazioni API, aggiungi queste di Microsoft Graph, delegate:
+outlookImap	Su outlook.com, consenti IMAP nelle impostazioni della posta.
+outlookPaste	In Barre, scrivi il tuo indirizzo, incolla l’ID client dell’app e accedi.
+securityPage	Apri la pagina di sicurezza del tuo account.
+mailSettings	Accedi a {0} e apri le impostazioni e-mail.
+allowImap	In POP3/IMAP, consenti l’accesso.
+imapPaste	In Barre, scrivi il tuo indirizzo e la tua password di {0}. Con l’accesso a due fattori, usa una password per le app.
+typePassword	In Barre, scrivi il tuo indirizzo e la tua password.
+findsServers	Barre trova i server da solo.
+ports	Se non li trova, apri Impostazioni del server. Le porte abituali sono 993 per IMAP e 465 per SMTP, entrambe con TLS.
+more	Testo completo
+noServer	Barre non ha un server
+mail	La tua posta
+mailText	Cifrata sul tuo computer. Non passa mai da noi.
+passwords	Password
+passwordsText	Restano sul tuo computer. Le riceve solo il tuo provider.
+images	Immagini
+imagesText	Barre chiede prima, perché il mittente può vederlo.
+logos	Loghi
+logosText	Alcuni arrivano dai siti delle aziende. Puoi disattivarli.
+ai	IA
+aiText	Spenta finché non ne colleghi una. Riceve un’e-mail solo quando fai clic.
+updates	Aggiornamenti
+updatesText	Arrivano da GitHub. Nulla sulla tua posta va lì.

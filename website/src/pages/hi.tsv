@@ -1,0 +1,44 @@
+addMail	अपना मेल जोड़ें
+add	{0} को Barre में जोड़ें
+ownServer	आपका अपना सर्वर
+others	अन्य सेवाएँ
+appPassword	ऐप पासवर्ड
+clientId	क्लाइंट ID
+imapOn	IMAP चालू
+password	पासवर्ड
+emailPassword	ईमेल पासवर्ड
+paid	सशुल्क
+paste	Barre में अपना पता लिखें और पासवर्ड पेस्ट करें।
+twoStep	अपने Google खाते में 2-चरण सत्यापन चालू करें।
+nameIt	एक ऐप पासवर्ड बनाएँ और उसका नाम Barre रखें।
+createApp	ऐप पासवर्ड बनाएँ
+open	{0} खोलें
+signIn	अपने Apple खाते में साइन इन करें।
+appleCreate	सुरक्षा सेटिंग में ऐप के लिए अलग पासवर्ड बनाएँ।
+azure	मुफ़्त Azure खाता बनाएँ। आपकी पहचान जाँचने के लिए Microsoft आम तौर पर कार्ड माँगता है।
+entra	Microsoft Entra में किसी भी संगठन और निजी खातों के लिए एक ऐप रजिस्टर करें।
+redirect	Authentication में मोबाइल और डेस्कटॉप ऐप के लिए {0} जोड़ें।
+permissions	API permissions में Microsoft Graph से ये delegated अनुमतियाँ जोड़ें:
+outlookImap	outlook.com पर मेल की सेटिंग में IMAP की अनुमति दें।
+outlookPaste	Barre में अपना पता लिखें, ऐप की क्लाइंट ID पेस्ट करें और साइन इन करें।
+securityPage	अपने खाते का सुरक्षा पेज खोलें।
+mailSettings	{0} में साइन इन करें और ईमेल सेटिंग खोलें।
+allowImap	POP3/IMAP में एक्सेस की अनुमति दें।
+imapPaste	Barre में अपना पता और {0} का पासवर्ड लिखें। दो-चरणीय साइन-इन हो तो ऐप पासवर्ड इस्तेमाल करें।
+typePassword	Barre में अपना पता और पासवर्ड लिखें।
+findsServers	Barre सर्वर खुद ढूँढ लेता है।
+ports	अगर न मिले, तो सर्वर सेटिंग खोलें। आम पोर्ट IMAP के लिए 993 और SMTP के लिए 465 हैं, दोनों TLS के साथ।
+more	पूरा लेख
+noServer	Barre का कोई सर्वर नहीं है
+mail	आपका मेल
+mailText	आपके कंप्यूटर पर एन्क्रिप्टेड रहता है। हमसे होकर कभी नहीं जाता।
+passwords	पासवर्ड
+passwordsText	आपके कंप्यूटर पर रहते हैं। सिर्फ़ आपकी मेल सेवा को मिलते हैं।
+images	तस्वीरें
+imagesText	Barre पहले पूछता है, क्योंकि भेजने वाला इसे देख सकता है।
+logos	लोगो
+logosText	कुछ कंपनियों की वेबसाइट से आते हैं। आप इन्हें बंद कर सकते हैं।
+ai	AI
+aiText	जब तक आप न जोड़ें, बंद रहता है। उसे मेल तभी मिलता है जब आप क्लिक करते हैं।
+updates	अपडेट
+updatesText	GitHub से आते हैं। आपके मेल के बारे में वहाँ कुछ नहीं जाता।

@@ -1,0 +1,44 @@
+addMail	Tilføj din mail
+add	Føj {0} til Barre
+ownServer	Din egen server
+others	Andre udbydere
+appPassword	App-adgangskode
+clientId	Klient-id
+imapOn	IMAP slået til
+password	Adgangskode
+emailPassword	Mailadgangskode
+paid	betalt
+paste	Skriv din adresse i Barre, og indsæt adgangskoden.
+twoStep	Slå totrinsbekræftelse til på din Google-konto.
+nameIt	Opret en app-adgangskode, og kald den Barre.
+createApp	Opret app-adgangskode
+open	Åbn {0}
+signIn	Log ind på din Apple-konto.
+appleCreate	Opret en appspecifik adgangskode i sikkerhedsindstillingerne.
+azure	Opret en gratis Azure-konto. Microsoft beder som regel om et kort for at kontrollere, hvem du er.
+entra	Registrer en app i Microsoft Entra til alle organisationer og personlige konti.
+redirect	Tilføj {0} til mobil- og skrivebordsprogrammer under Godkendelse.
+permissions	Tilføj disse fra Microsoft Graph under API-tilladelser, delegerede:
+outlookImap	Tillad IMAP på outlook.com i indstillingerne under Mail.
+outlookPaste	Skriv din adresse i Barre, indsæt appens klient-id, og log ind.
+securityPage	Åbn sikkerhedssiden for din konto.
+mailSettings	Log ind på {0}, og åbn mailindstillingerne.
+allowImap	Tillad adgang under POP3/IMAP.
+imapPaste	Skriv din adresse og din adgangskode til {0} i Barre. Brug en app-adgangskode, hvis du har totrinslogin.
+typePassword	Skriv din adresse og din adgangskode i Barre.
+findsServers	Barre finder selv serverne.
+ports	Hvis ikke, så åbn Server settings. De almindelige porte er 993 til IMAP og 465 til SMTP, begge med TLS.
+more	Hele teksten
+noServer	Barre har ingen server
+mail	Din mail
+mailText	Krypteret på din computer. Den går aldrig gennem os.
+passwords	Adgangskoder
+passwordsText	Bliver på din computer. Kun din udbyder får dem.
+images	Billeder
+imagesText	Barre spørger først, fordi afsenderen kan se det.
+logos	Logoer
+logosText	Nogle kommer fra virksomhedernes websteder. Du kan slå dem fra.
+ai	AI
+aiText	Slået fra, indtil du forbinder en. Den får kun en mail, når du klikker.
+updates	Opdateringer
+updatesText	Kommer fra GitHub. Intet om din mail bliver sendt dertil.

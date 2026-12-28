@@ -1,0 +1,44 @@
+addMail	הוספת הדואר שלך
+add	הוספת {0} ל-Barre
+ownServer	שרת משלך
+others	ספקים אחרים
+appPassword	סיסמת אפליקציה
+clientId	מזהה לקוח
+imapOn	IMAP מופעל
+password	סיסמה
+emailPassword	סיסמת דואר
+paid	בתשלום
+paste	ב-Barre, מקלידים את הכתובת ומדביקים את הסיסמה.
+twoStep	מפעילים אימות דו-שלבי בחשבון Google.
+nameIt	יוצרים סיסמת אפליקציה בשם Barre.
+createApp	יצירת סיסמת אפליקציה
+open	פתיחת {0}
+signIn	נכנסים לחשבון Apple.
+appleCreate	בהגדרות האבטחה, יוצרים סיסמה ייעודית לאפליקציה.
+azure	פותחים חשבון Azure בחינם. בדרך כלל Microsoft מבקשת כרטיס כדי לאמת את הזהות.
+entra	ב-Microsoft Entra, רושמים אפליקציה לכל ארגון ולחשבונות אישיים.
+redirect	תחת Authentication, מוסיפים את {0} לאפליקציות לנייד ולמחשב.
+permissions	תחת API permissions, מוסיפים את ההרשאות המואצלות האלה מ-Microsoft Graph:
+outlookImap	ב-outlook.com, מאפשרים IMAP בהגדרות הדואר.
+outlookPaste	ב-Barre, מקלידים את הכתובת, מדביקים את מזהה הלקוח של האפליקציה ונכנסים.
+securityPage	פותחים את דף האבטחה של החשבון.
+mailSettings	נכנסים אל {0} ופותחים את הגדרות הדואר.
+allowImap	תחת POP3/IMAP, מאפשרים את הגישה.
+imapPaste	ב-Barre, מקלידים את הכתובת ואת הסיסמה של {0}. בכניסה דו-שלבית משתמשים בסיסמת אפליקציה.
+typePassword	ב-Barre, מקלידים את הכתובת ואת הסיסמה.
+findsServers	Barre מוצא את השרתים לבד.
+ports	אם לא, פותחים את Server settings. היציאות הרגילות הן 993 ל-IMAP ו-465 ל-SMTP, שתיהן עם TLS.
+more	הטקסט המלא
+noServer	ל-Barre אין שרת
+mail	הדואר שלך
+mailText	מוצפן במחשב שלך. הוא אף פעם לא עובר דרכנו.
+passwords	סיסמאות
+passwordsText	נשארות במחשב שלך. רק הספק שלך מקבל אותן.
+images	תמונות
+imagesText	Barre שואל קודם, כי השולח יכול לראות את זה.
+logos	סמלים
+logosText	חלקם מגיעים מאתרי החברות. אפשר לכבות אותם.
+ai	בינה מלאכותית
+aiText	כבויה עד שמחברים אותה. היא מקבלת הודעה רק כשלוחצים.
+updates	עדכונים
+updatesText	מגיעים מ-GitHub. שום דבר על הדואר שלך לא נשלח לשם.

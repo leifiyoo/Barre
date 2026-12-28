@@ -1,0 +1,44 @@
+addMail	Pridėkite savo paštą
+add	Pridėti {0} prie „Barre“
+ownServer	Jūsų serveris
+others	Kiti teikėjai
+appPassword	Programos slaptažodis
+clientId	Kliento ID
+imapOn	Įjungtas IMAP
+password	Slaptažodis
+emailPassword	El. pašto slaptažodis
+paid	mokama
+paste	Programoje „Barre“ įveskite savo adresą ir įklijuokite slaptažodį.
+twoStep	„Google“ paskyroje įjunkite patvirtinimą dviem veiksmais.
+nameIt	Sukurkite programos slaptažodį ir pavadinkite jį „Barre“.
+createApp	Sukurti programos slaptažodį
+open	Atidaryti {0}
+signIn	Prisijunkite prie „Apple“ paskyros.
+appleCreate	Saugos nustatymuose sukurkite konkrečios programos slaptažodį.
+azure	Susikurkite nemokamą „Azure“ paskyrą. „Microsoft“ paprastai prašo kortelės, kad patikrintų, kas esate.
+entra	„Microsoft Entra“ užregistruokite programą visoms organizacijoms ir asmeninėms paskyroms.
+redirect	Skiltyje „Authentication“ pridėkite {0} mobiliosioms ir kompiuterio programoms.
+permissions	Skiltyje „API permissions“ pridėkite šiuos „Microsoft Graph“ deleguotuosius leidimus:
+outlookImap	Svetainėje outlook.com pašto nustatymuose leiskite IMAP.
+outlookPaste	Programoje „Barre“ įveskite savo adresą, įklijuokite programos kliento ID ir prisijunkite.
+securityPage	Atidarykite savo paskyros saugos puslapį.
+mailSettings	Prisijunkite prie {0} ir atidarykite el. pašto nustatymus.
+allowImap	Skiltyje POP3/IMAP leiskite prieigą.
+imapPaste	Programoje „Barre“ įveskite savo adresą ir {0} slaptažodį. Jei jungiatės dviem veiksmais, naudokite programos slaptažodį.
+typePassword	Programoje „Barre“ įveskite savo adresą ir slaptažodį.
+findsServers	„Barre“ pati suranda serverius.
+ports	Jei neranda, atidarykite „Server settings“. Įprasti prievadai: 993 IMAP ir 465 SMTP, abu su TLS.
+more	Visas tekstas
+noServer	„Barre“ neturi serverio
+mail	Jūsų paštas
+mailText	Užšifruotas jūsų kompiuteryje. Jis niekada nekeliauja per mus.
+passwords	Slaptažodžiai
+passwordsText	Lieka jūsų kompiuteryje. Juos gauna tik jūsų teikėjas.
+images	Vaizdai
+imagesText	„Barre“ pirmiausia paklausia, nes siuntėjas gali tai matyti.
+logos	Logotipai
+logosText	Kai kurie ateina iš įmonių svetainių. Galite juos išjungti.
+ai	DI
+aiText	Išjungtas, kol jo neprijungiate. Laišką gauna tik jums spustelėjus.
+updates	Naujiniai
+updatesText	Ateina iš „GitHub“. Nieko apie jūsų paštą ten nesiunčiama.

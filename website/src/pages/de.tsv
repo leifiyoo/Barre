@@ -1,0 +1,44 @@
+addMail	E-Mail einrichten
+add	{0} in Barre einrichten
+ownServer	Eigener Server
+others	Andere Anbieter
+appPassword	App-Passwort
+clientId	Client-ID
+imapOn	IMAP eingeschaltet
+password	Passwort
+emailPassword	E-Mail-Passwort
+paid	kostenpflichtig
+paste	Gib in Barre deine Adresse ein und füge das Passwort ein.
+twoStep	Schalte in deinem Google-Konto die Bestätigung in zwei Schritten ein.
+nameIt	Erstelle ein App-Passwort und nenne es Barre.
+createApp	App-Passwort erstellen
+open	{0} öffnen
+signIn	Melde dich bei deinem Apple Account an.
+appleCreate	Erstelle in den Sicherheitseinstellungen ein app-spezifisches Passwort.
+azure	Erstelle ein kostenloses Azure-Konto. Microsoft fragt meist nach einer Karte, um dich zu prüfen.
+entra	Registriere in Microsoft Entra eine App für alle Organisationen und persönliche Konten.
+redirect	Füge unter Authentifizierung {0} für mobile und Desktopanwendungen hinzu.
+permissions	Füge unter API-Berechtigungen diese von Microsoft Graph hinzu, delegiert:
+outlookImap	Erlaube IMAP auf outlook.com in den Einstellungen unter E-Mail.
+outlookPaste	Gib in Barre deine Adresse ein, füge die Client-ID der App ein und melde dich an.
+securityPage	Öffne die Sicherheitsseite deines Kontos.
+mailSettings	Melde dich bei {0} an und öffne die E-Mail-Einstellungen.
+allowImap	Erlaube unter POP3/IMAP den Zugriff.
+imapPaste	Gib in Barre deine Adresse und dein {0}-Passwort ein. Mit Zwei-Faktor-Anmeldung brauchst du ein App-Passwort.
+typePassword	Gib in Barre deine Adresse und dein Passwort ein.
+findsServers	Barre findet die Server selbst.
+ports	Wenn nicht, öffne die Servereinstellungen. Üblich sind Port 993 für IMAP und 465 für SMTP, beide mit TLS.
+more	Ganzer Text
+noServer	Barre hat keinen Server
+mail	Deine E-Mails
+mailText	Verschlüsselt auf deinem Computer. Sie laufen nie über uns.
+passwords	Passwörter
+passwordsText	Bleiben auf deinem Computer. Nur dein Anbieter bekommt sie.
+images	Bilder
+imagesText	Barre fragt vorher, weil der Absender es sehen kann.
+logos	Logos
+logosText	Manche kommen von Firmen-Websites. Du kannst sie abschalten.
+ai	KI
+aiText	Aus, bis du eine verbindest. Sie liest nur, wenn du klickst.
+updates	Updates
+updatesText	Kommen von GitHub. Über deine E-Mails erfährt GitHub nichts.
