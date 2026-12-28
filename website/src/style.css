@@ -51,6 +51,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .long { color: #d5daea; line-height: 1.65; }
 .long :is(h1, h2) { color: var(--text); }
 .long :is(p, li) { margin-bottom: 14px; overflow-wrap: break-word; }
+.long .operator { margin-top: 48px; font-size: 14px; color: var(--dim); }
 .text .long ul { padding-inline-start: 1.2em; list-style: disc; }
 .links { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 34px; }
 .text main a { text-decoration-color: #ffffff59; text-decoration-thickness: 1px; }

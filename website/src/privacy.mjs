@@ -6,6 +6,9 @@ import { REPO, esc } from './page.mjs'
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 const LONG = { en: await read('../../docs/privacy.md'), de: await read('privacy/de.md') }
 const FACTS = ['mail', 'passwords', 'images', 'logos', 'ai', 'updates', 'liability']
+/** Who runs the website. Stands only here, and small at the end of the whole text. */
+const OPERATOR = { name: 'Leif Weber', mail: 'scheinbar-schalen-1g@icloud.com' }
+const BY = { en: 'Operator', de: 'Betreiber' }
 
 /** Links to other files lead to GitHub. */
 const address = (href) => /^https:/.test(href) ? href : `${REPO}/blob/main${new URL(href, 'file:///docs/').pathname}`
@@ -19,7 +22,8 @@ const html = (text) => text.trim().split(/\n{2,}/).map((block) => {
   return `<p>${line(block)}</p>`
 }).join('\n')
 
-export const privacy = ({ code, privacy: title, text }, root) => LONG[code] ? `<article class="long">${html(LONG[code])}</article>` : `<h1>${title}</h1>
+export const privacy = ({ code, privacy: title, text }, root) => LONG[code] ? `<article class="long">${html(LONG[code])}
+<p class="operator">${BY[code]}: ${OPERATOR.name}, <a href="mailto:${OPERATOR.mail}">${OPERATOR.mail}</a></p></article>` : `<h1>${title}</h1>
 <p class="lead">${text.noServer}</p>
 <dl>
 ${FACTS.map((fact) => `<dt>${text[fact]}</dt><dd>${text[`${fact}Text`]}</dd>`).join('\n')}
