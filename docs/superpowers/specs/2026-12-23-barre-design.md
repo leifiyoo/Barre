@@ -476,13 +476,11 @@ Decided in milestone 10:
 - A copy that cannot install (a beta, no key, no package) still looks, betas too, and
   opens the page of the release. "Updates by hand" was of no use to anyone. A build
   knows its release from `BARRE_RELEASE`, because all betas have the same version.
-- Windows and, since 2026-12-27, macOS use the updater of the Bach installer, which
-  also runs while Barre is closed. Linux keeps Barre's own: the files of the archive
-  are swapped, and `apt` installs the `.deb` after asking for the password. The same
-  key signs both, because a secret key of minisign holds the key that Bach wants.
-- On macOS the disk image holds the installer of Bach, with the same window as on
-  Windows. It puts Barre into the `Applications` folder of the user, without a
-  password. Dragging the app over is gone, and with it our code that swapped it.
+- Windows uses the updater of the Bach installer, which also runs while Barre is
+  closed. It replaced our copy of Barre that ran the installer. macOS and Linux keep
+  Barre's own: the app or the files of the archive are swapped, and `apt` installs
+  the `.deb` after asking for the password. The same key signs both, because a
+  secret key of minisign holds the key that Bach wants.
 - "What's new" opens the notes of the release on GitHub, so that Barre shows no text
   from the network.
 - The workflow signs a release with a secret that the owner approves for each one.

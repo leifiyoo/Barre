@@ -2,9 +2,9 @@
 
 A release has one package per system and what installed copies read about them:
 
-- Windows and macOS: `latest.json`, signed, for the updater of the installer
+- Windows: `latest.json`, signed, for the updater of the installer
   ([Bach](https://usebach.app/docs/guides/automatic-updates)).
-- Linux: `release.txt` with the checksums and `release.txt.minisig`.
+- macOS and Linux: `release.txt` with the checksums and `release.txt.minisig`.
 
 One key signs both.
 
@@ -47,11 +47,11 @@ macOS and Linux and publishes one pre-release with all files. Its text is in
    publishes. Installed copies offer the new version within a day.
 
 Without the secret the release stays a draft. Then download `release.txt` and the
-two installers into your copy of the repository and sign them in a Linux shell (WSL):
+installer into your copy of the repository and sign them in a Linux shell (WSL):
 
 ```sh
 minisign -S -s <secret key> -m release.txt
-packaging/feed.sh <secret key> barre-<version>-setup.exe barre-<version>-macos-arm64.dmg
+packaging/feed.sh <secret key> barre-<version>-setup.exe
 ```
 
 Add `release.txt.minisig` and `latest.json` to the draft and publish it. The notes
@@ -73,10 +73,14 @@ Commit all of it.
 | Package | How |
 | --- | --- |
 | Windows installer | Downloaded in the background, installed when Barre ends or on "Restart". The task of the installer also updates while Barre is closed. |
-| macOS installer | As on Windows. Only the app that the installer put into the `Applications` folder of the user updates. |
+| macOS app | Barre swaps the app. It has to be in a folder that it can write to, such as Applications. |
 | Linux `.deb` | On "Restart" the system asks for the password and `apt` installs it. |
 | Linux archive | Barre replaces its files. |
 | A beta, a build by hand, no key or no package | "Barre X is out" with "Download", which opens the page of the release. |
+
+On macOS a copy that was just dragged to Applications asks a Barre that still
+runs to end, and moves the copy that the installer of beta 10 made to the Trash
+(`crates/app/src/takeover.rs`).
 
 A copy that was installed without updates needs the next installer by hand once.
 

@@ -131,6 +131,9 @@ The update needs your password.	Güncelleme parolanızı istiyor.
 The system could not install the update. In a terminal: sudo apt install {file}	Sistem güncellemeyi kuramadı. Terminalde: sudo apt install {file}
 The archive is not complete.	Arşiv eksik.
 Barre could not replace its files: {error}	Barre dosyalarını değiştiremedi: {error}
+Move Barre to Applications, open it again, then update.	Barre’yi Uygulamalar’a taşıyın, yeniden açın ve güncelleyin.
+Barre could not replace its app: {error}	Barre uygulamasını değiştiremedi: {error}
+The disk image could not be read.	Disk görüntüsü okunamadı.
 C, Ctrl N	C, Ctrl N
 Spam	Spam
 Show only unread	Yalnızca okunmamışları göster

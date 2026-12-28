@@ -1,9 +1,9 @@
-//! Windows and macOS: the installer is made with Bach, whose uninstaller looks for
-//! new versions, downloads them and installs them. It believes only a list signed
-//! with the key of `packaging/update.pub`, see `packaging/bach-config.sh`.
+//! Windows: the installer is made with Bach, whose uninstaller looks for new
+//! versions, downloads them and installs them. It believes only a list signed
+//! with the key of `packaging/update.pub`, see `packaging/build.ps1`.
 
 use barre_i18n::{key, t};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::{self, Command};
 
 use barre_core::update::Version;
@@ -23,8 +23,12 @@ pub struct Bach {
 impl Bach {
     /// `None` for a Barre that no installer put here.
     pub fn installed() -> Option<Self> {
-        let uninstaller = uninstaller(&std::env::current_exe().ok()?)?;
-        uninstaller.is_file().then_some(Self { uninstaller })
+        let beside = std::env::current_exe()
+            .ok()?
+            .with_file_name("uninstall.exe");
+        beside.is_file().then_some(Self {
+            uninstaller: beside,
+        })
     }
 
     fn command(&self, arguments: &[&str]) -> Command {
@@ -70,27 +74,6 @@ impl Updater for Bach {
         // offers the update again.
         let _ = self.after_us(&["--update", "--silent"], &[]);
     }
-}
-
-/// Beside the program, where Bach puts it on Windows.
-#[cfg(not(target_os = "macos"))]
-fn uninstaller(program: &Path) -> Option<PathBuf> {
-    Some(program.with_file_name("uninstall.exe"))
-}
-
-/// Bach keeps it apart from the app. A copy of the app that the installer did not
-/// put there, such as one dragged to `/Applications`, has none.
-#[cfg(target_os = "macos")]
-fn uninstaller(program: &Path) -> Option<PathBuf> {
-    let home = PathBuf::from(std::env::var_os("HOME")?);
-    let program = program.canonicalize().ok()?;
-    let ours = program.starts_with(home.join("Applications/Barre.app"));
-    ours.then(|| {
-        home.join(
-            "Library/Application Support/Bach/uninstallers/Barre/Uninstall Barre.app\
-             /Contents/MacOS/bach-setup",
-        )
-    })
 }
 
 /// Reads what `--check-update --json` answered.

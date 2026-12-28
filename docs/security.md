@@ -291,8 +291,8 @@ so. Barre sends it a mail only after that.
 - `Cargo.lock` is committed. CI runs `cargo deny` and `cargo audit`.
 - Parsers that see mail or server data are fuzzed.
 - A release is one package per system and what is signed about them: `latest.json`
-  for Windows and macOS, which the updater of the installer (Bach) reads, and
-  `release.txt` for Linux, which Barre reads. Each names the version and the SHA-256.
+  for Windows, which the updater of the installer (Bach) reads, and `release.txt`
+  for macOS and Linux, which Barre reads. Each names the version and the SHA-256.
   One Ed25519 key signs both. A signature is checked before anything is believed,
   only a higher version is taken, and a file with another checksum is deleted. The public key is part of the program. The secret
   one is never in the repository. CI has it as a secret of the environment

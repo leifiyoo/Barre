@@ -73,7 +73,7 @@ if ($key) {
     $config = 'packaging\bach-updates.toml'
     [IO.File]::WriteAllText((Join-Path $PWD $config), (Get-Content -Raw packaging\bach.toml) + $updates)
 }
-Invoke-Checked bach @('build', '--strict', '--platform', 'windows', '--app-version', $version, '--out', $installer, $config)
+Invoke-Checked bach @('build', '--strict', '--app-version', $version, '--out', $installer, $config)
 Invoke-Checked bach @('verify', $installer)
 Add-Signature $installer
 

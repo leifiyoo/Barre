@@ -115,13 +115,16 @@ jobs:
           cache-on-failure: true
       # The sandbox is what differs most, so it is tried on the real system.
       - run: cargo test --locked -p barre-platform -p barre-worker
-      # The updater differs on macOS, and only here does it compile.
+      # Only here does a disk image replace an app.
       - if: runner.os == 'macOS'
-        run: cargo test --locked -p barre update
+        run: cargo test --locked -p barre -- install takeover
       - run: cargo install cargo-about --version 0.9.3 --locked --features cli
-      - name: Install Bach for the installer of macOS
+      - name: Install dmgbuild for the window of the disk image
         if: runner.os == 'macOS'
-        run: npm install --global @usebach/cli@0.12.0
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dmgbuild"
+          "$RUNNER_TEMP/dmgbuild/bin/pip" install dmgbuild==2.0.0
+          echo "$RUNNER_TEMP/dmgbuild/bin" >>"$GITHUB_PATH"
       - run: ./packaging/unix/build.sh
         env:
           BARRE_GOOGLE_CLIENT_SECRET: ${{ secrets.BARRE_GOOGLE_CLIENT_SECRET }}

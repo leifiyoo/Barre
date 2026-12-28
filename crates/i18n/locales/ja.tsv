@@ -131,6 +131,9 @@ The update needs your password.	更新にはパスワードが必要です。
 The system could not install the update. In a terminal: sudo apt install {file}	システムが更新をインストールできませんでした。端末で: sudo apt install {file}
 The archive is not complete.	アーカイブが不完全です。
 Barre could not replace its files: {error}	Barre はファイルを置き換えられませんでした: {error}
+Move Barre to Applications, open it again, then update.	Barre をアプリケーションに移動して開き直し、更新してください。
+Barre could not replace its app: {error}	Barre はアプリを置き換えられませんでした: {error}
+The disk image could not be read.	ディスクイメージを読み込めませんでした。
 C, Ctrl N	C, Ctrl N
 Spam	迷惑メール
 Show only unread	未読のみ表示

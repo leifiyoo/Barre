@@ -217,5 +217,8 @@ impl Shell {
     pub(crate) fn quit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.leave(cx);
         window.remove_window();
+        // Another window, such as the opening of the first start, would keep
+        // the program alive.
+        cx.quit();
     }
 }

@@ -11,7 +11,7 @@ mod composer;
 mod demo;
 mod drag;
 mod frame;
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 mod install;
 mod keys;
 mod layout;
@@ -30,6 +30,8 @@ mod shell;
 mod sidebar;
 mod snooze;
 mod states;
+#[cfg(any(target_os = "macos", all(test, unix)))]
+mod takeover;
 mod theme;
 mod ui;
 mod updates;
@@ -70,7 +72,7 @@ fn main() -> ExitCode {
         }
     };
     // Left behind by a Barre that ended, see `updates::Updater::when_quitting`.
-    #[cfg(target_os = "linux")]
+    #[cfg(unix)]
     if args.update_quietly {
         updates::quietly();
         return ExitCode::SUCCESS;
@@ -92,6 +94,10 @@ fn main() -> ExitCode {
     let _alone = if args.demo {
         None
     } else {
+        #[cfg(target_os = "macos")]
+        if let Some(places) = places::places() {
+            takeover::take_over(&places.data, "Barre");
+        }
         let later = asked.clone();
         // Fails only when the window is gone.
         let hand_over = move |text: String| drop(later.try_send(Ask::read(&text)));
@@ -104,6 +110,10 @@ fn main() -> ExitCode {
             }
         }
     };
+    #[cfg(target_os = "macos")]
+    if !args.demo {
+        takeover::drop_installed_copy();
+    }
     if !given.is_empty() {
         let _ = asked.try_send(Ask::read(&given));
     }

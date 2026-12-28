@@ -62,9 +62,8 @@ cargo install cargo-about --version 0.9.3 --locked --features cli
 ./packaging/unix/build.sh
 ```
 
-This puts a `.deb` and a `.tar.gz`, or on a Mac the installer in a `.dmg`, into `dist/`. You need
-Rust, Perl and Python 3, on a Mac also the Xcode command line tools and
-[Bach](https://github.com/usebach/bach) (`npm install -g @usebach/cli@0.12.0`), on Ubuntu
+This puts a `.deb` and a `.tar.gz`, or on a Mac a `.dmg`, into `dist/`. You need
+Rust, Perl and Python 3, on a Mac also the Xcode command line tools, on Ubuntu
 also these libraries:
 
 ```sh

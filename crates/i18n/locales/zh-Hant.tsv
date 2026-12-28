@@ -131,6 +131,9 @@ The update needs your password.	更新需要你的密碼。
 The system could not install the update. In a terminal: sudo apt install {file}	系統無法安裝更新。請在終端執行：sudo apt install {file}
 The archive is not complete.	壓縮包不完整。
 Barre could not replace its files: {error}	Barre 無法替換自己的檔案：{error}
+Move Barre to Applications, open it again, then update.	請把 Barre 移到「應用程式」，重新開啟後再更新。
+Barre could not replace its app: {error}	Barre 無法替換應用：{error}
+The disk image could not be read.	無法讀取磁碟映像。
 C, Ctrl N	C, Ctrl N
 Spam	垃圾郵件
 Show only unread	只看未讀

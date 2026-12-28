@@ -1,5 +1,5 @@
-//! Looks for a newer Barre, gets it and installs it. Windows and macOS leave that
-//! to the updater of the installer, Linux does it here. The window sees no
+//! Looks for a newer Barre, gets it and installs it. Windows leaves that to the
+//! updater of the installer, macOS and Linux do it here. The window sees no
 //! difference.
 
 use barre_core::update::{Source, Tag, Version};
@@ -9,10 +9,10 @@ use crate::demo::DemoState;
 
 // Its reading of answers is tested on every system.
 mod announce;
-#[cfg(any(windows, target_os = "macos", test))]
-#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
+#[cfg(any(windows, test))]
+#[cfg_attr(not(windows), allow(dead_code))]
 mod bach;
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 mod own;
 
 /// What the window knows about a newer version.
@@ -105,21 +105,21 @@ pub fn from_the_web() -> Option<Box<dyn Updater>> {
 
 /// `None` if this copy of Barre cannot update itself: there is no key yet, or it
 /// came in no package.
-#[cfg(any(windows, target_os = "macos"))]
+#[cfg(windows)]
 fn installs() -> Option<Box<dyn Updater>> {
     // Without a key the installer was built without updates.
     Source::built_in()?;
     Some(Box::new(bach::Bach::installed()?))
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 fn installs() -> Option<Box<dyn Updater>> {
     Some(Box::new(own::Own::new()?))
 }
 
 /// What the process does that Barre leaves behind when it ends, see
 /// [`Updater::when_quitting`].
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 pub fn quietly() {
     if let Some(own) = own::Own::new() {
         own.install_quietly();

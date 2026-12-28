@@ -1,6 +1,5 @@
-# The installer of Barre for Windows and macOS, for one user and without
-# administrator rights. packaging/build.ps1 fills dist\files and
-# packaging/unix/build.sh fills dist/mac, and both give the version.
+# The installer of Barre, for one user and without administrator rights.
+# packaging/build.ps1 fills dist\files and gives the version.
 
 [app]
 name = "Barre"
@@ -16,17 +15,12 @@ icon = "../crates/app/assets/barre.ico"
 source = "../dist/files"
 
 [installer]
-# The mark, for the install window. On macOS it has no other picture.
-logo = "unix/barre-256.png"
+folder = "Barre"
+# Barre speaks only English.
+languages = ["en"]
 desktop_shortcut = false
 # The accent of docs/design.md.
 accent = "#0074D0"
-
-[macos]
-source = "../dist/mac"
-executable = "Barre.app"
-icon = "unix/barre.icns"
-minimum_version = "13.0"
 
 # Only Barre knows what it wrote into Windows and where its keys are. It asks
 # whether to delete the mail as well.
