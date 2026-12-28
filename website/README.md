@@ -1,7 +1,7 @@
 # Website
 
-Plain HTML and CSS, built by a small script. Every page shows a window in front of slow light and
-exists in 42 languages. It needs Node 20 or newer and no packages.
+Plain HTML and CSS, built by a small script. The front page shows Barre in front of slow light, the
+others are plain text above it. Every page exists in 42 languages. It needs Node 20 or newer and no packages.
 
 ```sh
 npm run build
@@ -27,4 +27,4 @@ A push to `main` builds the site into the branch `gh-pages`.
   app changes. `LANG` sets the language on Linux.
 - `static/img/silk.webp` and `share.jpg` are screenshots of the front page.
 
-The icons of systems and mail providers come from Simple Icons (CC0). Font: Funnel Sans, SIL Open Font License.
+The icons of the systems come from Simple Icons (CC0). Font: Funnel Sans, SIL Open Font License.

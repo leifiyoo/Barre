@@ -2,7 +2,7 @@
 @font-face { font-family: Funnel; src: url(fonts/funnel-sans.woff2) format('woff2'); font-weight: 300 800; font-display: swap; }
 @font-face { font-family: Funnel; src: url(fonts/funnel-sans-ext.woff2) format('woff2'); font-weight: 300 800; font-display: swap; unicode-range: U+100-130, U+132-151, U+154-17F, U+192, U+218-21B, U+237, U+2C7, U+2DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF3; }
 
-:root { --night: #04060f; --text: #fff; --dim: #a3a3a3; --edge: clamp(20px, 3vw, 44px); --face: Funnel, system-ui, sans-serif; color-scheme: dark; }
+:root { --night: #04060f; --text: #fff; --dim: #a9b1c6; --edge: clamp(20px, 3vw, 44px); --face: Funnel, system-ui, sans-serif; color-scheme: dark; }
 /* These scripts are not in Funnel. A mix of two typefaces in one word looks broken. */
 :is(:lang(vi), :lang(el), :lang(bg), :lang(sr), :lang(ru), :lang(uk)) { --face: system-ui, sans-serif; }
 *, ::before, ::after { box-sizing: border-box; }
@@ -32,29 +32,24 @@ a { color: inherit; text-underline-offset: .2em; }
 .get a:hover { background: #ffffff14; color: #fff; }
 .window { width: min(1060px, 100%, 122svh); height: auto; border-radius: 14px 14px 0 0; -webkit-mask: linear-gradient(#000 60%, transparent 97%); mask: linear-gradient(#000 60%, transparent 97%); }
 
-/* Guides and privacy: a window of Barre with words in it */
-.pane { width: min(680px, 100%); margin-top: clamp(22px, 4svh, 40px); padding: 10px; border-radius: 18px; background: #0c0c0c; box-shadow: inset 0 0 0 1px #ffffff14; font-size: 16px; }
-.pane :is(ul, ol, dl, dd) { margin: 0; padding: 0; list-style: none; }
-.row { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 14px; border-radius: 8px; text-decoration: none; }
-a.row { transition: background-color .2s; }
-a.row:hover { background: #ffffff12; }
-.row > :last-child { margin-inline-start: auto; color: var(--dim); text-align: end; }
-.row b, .facts dt { font-weight: 500; }
-.face { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--of); color: var(--on, #fff); }
-.face svg { width: 18px; height: 18px; }
-.stage h1 .face { width: 56px; height: 56px; margin: 0 auto 16px; }
-.stage h1 .face svg { width: 28px; height: 28px; }
-.steps { counter-reset: step; }
-.steps li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding: 12px 14px; counter-increment: step; }
-.steps li::before { content: counter(step); color: var(--dim); text-align: center; }
-.facts > div { display: grid; grid-template-columns: 128px 1fr; gap: 14px; padding: 13px 14px; }
-.pane code { font: 500 .92em/1.4 ui-monospace, monospace; color: var(--dim); overflow-wrap: anywhere; }
-.facts dd { color: var(--dim); }
-.end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px 8px; }
-.end a { display: flex; align-items: center; height: 38px; padding: 0 18px; border-radius: 99px; background: #ffffff1a; font-size: 15px; font-weight: 500; text-decoration: none; transition: background-color .2s; }
-.end a:hover { background: #ffffff2b; }
-.end a:last-child { margin-inline-start: auto; padding: 0; background: none; color: var(--dim); font-weight: 400; }
-.end a:last-child:hover { color: #fff; text-decoration: underline; }
+/* Guides and privacy: words on the night, with the light far below them */
+.text { position: relative; min-height: 100svh; padding-bottom: 38svh; background: linear-gradient(var(--night) 15%, transparent 70%) 0 100% / 100% 34svh no-repeat, url(img/silk.webp) 50% 100% / 100% 34svh no-repeat; }
+.text canvas { position: absolute; inset: auto 0 0; width: 100%; height: 34svh; -webkit-mask: linear-gradient(transparent, #000 50%); mask: linear-gradient(transparent, #000 50%); }
+.text main { width: min(640px, 100% - 2 * var(--edge)); margin-inline: auto; padding-top: clamp(28px, 9svh, 96px); font-size: 18px; }
+.text h1 { margin-bottom: clamp(26px, 4.5svh, 44px); font-size: min(56px, max(4.2vw, min(34px, 8.4vw))); font-weight: 500; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+.text :is(ol, ul, dl, dd) { margin: 0; padding: 0; list-style: none; }
+.names a { display: block; padding: 7px 0; font-size: clamp(22px, 2.1vw, 28px); line-height: 1.3; letter-spacing: -.02em; text-decoration: none; transition: color .2s; }
+.names a:hover { color: var(--dim); }
+.lead { font-size: clamp(22px, 2.1vw, 28px); line-height: 1.3; letter-spacing: -.02em; }
+.text ol { counter-reset: step; }
+.text ol li { display: grid; grid-template-columns: 1.2em 1fr; gap: 14px; margin-bottom: 16px; counter-increment: step; }
+.text ol li::before { content: counter(step); color: var(--dim); }
+.text dt { margin-top: 24px; font-weight: 500; }
+.text dd { color: var(--dim); }
+.text code { font: 500 .88em/1.4 ui-monospace, monospace; color: var(--dim); overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 34px; }
+.text main a { text-decoration-color: #ffffff59; text-decoration-thickness: 1px; }
+.text main a:hover { text-decoration-color: currentColor; }
 
 @media (max-width: 760px) {
   .bar { padding-block: 14px; }
@@ -63,11 +58,8 @@ a.row:hover { background: #ffffff12; }
   .get a { gap: 6px; padding: 0 11px; font-size: 14px; }
   .get svg { width: 14px; height: 14px; }
   .window { align-self: flex-start; width: 780px; max-width: none; }
-  .row { gap: 12px; padding-inline: 10px; }
-  .facts > div { grid-template-columns: 1fr; gap: 2px; padding: 10px; }
-  .steps li { grid-template-columns: 20px 1fr; padding-inline: 10px; }
   [dir=rtl] .window { align-self: flex-end; }
 }
 @media (max-width: 420px) { .bar nav a:last-child { display: none; } }
 @media (max-width: 370px) { .get a { gap: 4px; padding: 0 7px; font-size: 13px; } }
-@media (prefers-reduced-motion: reduce) { .get a, a.row, .end a { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .get a, .names a { transition: none; } }

@@ -53,7 +53,7 @@ export function layout(page, words, main, site) {
 ${head({ ...page, locale: words.locale }, site)}
 </head>
 <body>
-<div class="stage"><canvas aria-hidden="true"></canvas>
+<div class="${page.home ? 'stage' : 'text'}"><canvas aria-hidden="true"></canvas>
 ${bar(page, words)}
 <main>${main}</main></div>
 <script type="module" src="${page.root}silk.js?${site.stamp}"></script>
