@@ -33,17 +33,8 @@ mail	Jūsu pasts
 mailText	Šifrēts jūsu datorā. Tas nekad neiet caur mums.
 passwords	Paroles
 passwordsText	Paliek jūsu datorā. Tās saņem tikai jūsu pasta pakalpojums.
-images	Attēli
-imagesText	Barre vispirms pajautā, jo sūtītājs to var redzēt.
-logos	Logotipi
-logosText	Daži nāk no uzņēmumu vietnēm. Varat tos izslēgt.
-ai	MI
-aiText	Izslēgts, līdz to pievienojat. Vēstuli saņem tikai tad, kad noklikšķināt.
-updates	Atjauninājumi
-updatesText	Nāk no GitHub. Nekas par jūsu pastu turp netiek sūtīts.
-liability	Atbildība
-liabilityText	Barre ir bez maksas un tiek piedāvāta bez garantijas. Ciktāl to atļauj likums, mēs neuzņemamies nekādu atbildību.
 notListed	Jūsu pakalpojuma šeit nav?
 anySearch	Meklējiet IMAP sava pakalpojuma palīdzībā. Barre darbojas ar katru pakalpojumu, kas piedāvā IMAP un SMTP.
 anySwitch	Ja iestatījumos ir IMAP slēdzis, ieslēdziet to.
 anyApp	Ja tur pierakstāties divos soļos, izveidojiet lietotnes paroli.
+operator	Uzturētājs

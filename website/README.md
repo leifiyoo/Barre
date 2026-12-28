@@ -13,10 +13,10 @@ npx serve dist
 - `src/language.js` sends visitors of the English front page to the language of their device. It
   sends and stores nothing.
 - `src/silk.js` draws the light in WebGL. Without it, `static/img/silk.webp` stays.
-- `src/pages/` holds the words of the guides and the privacy page, one file per language. They
-  are the short versions of `docs/providers/` and `docs/privacy.md`. Change both together.
-- The whole privacy text is in `docs/privacy.md`, in German in `src/privacy/de.md`. The other
-  languages show a few lines and link to English.
+- `src/pages/` holds the words of the guides, one file per language. The guides are the short
+  versions of `docs/providers/`. Change both together.
+- The privacy text is in `docs/privacy.md` and, for each other language, in `src/privacy/`.
+  Change all of them together. The build stops if one lacks a part.
 - `npm run release` writes the newest release into `release.json`, for the download links.
 - `SITE_URL` sets the address for search engines. Default: `https://leifiyoo.github.io/Barre/`.
 

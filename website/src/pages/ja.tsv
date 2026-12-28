@@ -33,17 +33,8 @@ mail	メール
 mailText	お使いのコンピューターに暗号化して保存します。当方を経由することはありません。
 passwords	パスワード
 passwordsText	お使いのコンピューターに残ります。受け取るのはプロバイダーだけです。
-images	画像
-imagesText	送信者に知られることがあるため、読み込む前に確認します。
-logos	ロゴ
-logosText	一部は企業のウェブサイトから取得します。オフにできます。
-ai	AI
-aiText	接続するまでオフです。クリックしたときだけメールを受け取ります。
-updates	更新
-updatesText	GitHub から取得します。メールに関する情報は送りません。
-liability	責任
-liabilityText	Barre は無料で、無保証で提供されます。法律で認められる範囲で、当方は一切の責任を負いません。
 notListed	お使いのプロバイダーがない場合
 anySearch	プロバイダーのヘルプで IMAP を探します。Barre は IMAP と SMTP に対応したすべてのプロバイダーで使えます。
 anySwitch	設定に IMAP のスイッチがあれば、オンにします。
 anyApp	2 段階でサインインしている場合は、アプリパスワードを作成します。
+operator	運営者

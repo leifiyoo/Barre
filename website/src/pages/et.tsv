@@ -33,17 +33,8 @@ mail	Sinu e-post
 mailText	Krüptitult sinu arvutis. See ei liigu kunagi meie kaudu.
 passwords	Paroolid
 passwordsText	Jäävad sinu arvutisse. Need saab ainult sinu teenusepakkuja.
-images	Pildid
-imagesText	Barre küsib enne, sest saatja võib seda näha.
-logos	Logod
-logosText	Mõned tulevad ettevõtete veebisaitidelt. Saad need välja lülitada.
-ai	TI
-aiText	Väljas, kuni sa selle ühendad. See saab kirja ainult siis, kui klõpsad.
-updates	Uuendused
-updatesText	Tulevad GitHubist. Sinna ei saadeta midagi sinu e-posti kohta.
-liability	Vastutus
-liabilityText	Barre on tasuta ja ilma garantiita. Seadusega lubatud ulatuses me ei vastuta.
 notListed	Sinu teenusepakkujat pole siin?
 anySearch	Otsi oma teenusepakkuja abist sõna IMAP. Barre töötab iga teenusepakkujaga, kellel on IMAP ja SMTP.
 anySwitch	Kui seadetes on IMAP-i lüliti, lülita see sisse.
 anyApp	Kui logid seal sisse kahes etapis, loo rakenduse parool.
+operator	Haldaja

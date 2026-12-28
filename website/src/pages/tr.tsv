@@ -33,17 +33,8 @@ mail	E-postaların
 mailText	Bilgisayarında şifreli durur. Asla bizden geçmez.
 passwords	Parolalar
 passwordsText	Bilgisayarında kalır. Yalnızca sağlayıcın alır.
-images	Görseller
-imagesText	Barre önce sorar, çünkü gönderen bunu görebilir.
-logos	Logolar
-logosText	Bazıları şirketlerin sitelerinden gelir. Kapatabilirsin.
-ai	Yapay zekâ
-aiText	Sen birini bağlayana kadar kapalıdır. Bir e-postayı yalnızca tıkladığında alır.
-updates	Güncellemeler
-updatesText	GitHub’dan gelir. E-postalarınla ilgili hiçbir şey oraya gitmez.
-liability	Sorumluluk
-liabilityText	Barre ücretsizdir ve garantisiz sunulur. Yasaların izin verdiği ölçüde sorumluluk kabul etmiyoruz.
 notListed	Sağlayıcın burada yok mu?
 anySearch	Sağlayıcının yardım sayfalarında IMAP’i ara. Barre, IMAP ve SMTP sunan her sağlayıcıyla çalışır.
 anySwitch	Ayarlarda IMAP için bir anahtar varsa aç.
 anyApp	Oraya iki adımda giriş yapıyorsan bir uygulama parolası oluştur.
+operator	İşletmeci

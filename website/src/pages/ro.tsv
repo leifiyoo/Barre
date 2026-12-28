@@ -33,17 +33,8 @@ mail	E-mailul tău
 mailText	Criptat pe computerul tău. Nu trece niciodată prin noi.
 passwords	Parole
 passwordsText	Rămân pe computerul tău. Doar furnizorul tău le primește.
-images	Imagini
-imagesText	Barre întreabă mai întâi, pentru că expeditorul poate vedea asta.
-logos	Sigle
-logosText	Unele vin de pe site-urile companiilor. Le poți dezactiva.
-ai	IA
-aiText	Oprită până conectezi una. Primește un e-mail doar când dai clic.
-updates	Actualizări
-updatesText	Vin de pe GitHub. Nimic despre e-mailul tău nu ajunge acolo.
-liability	Răspundere
-liabilityText	Barre este gratuit și vine fără garanție. În măsura permisă de lege, nu ne asumăm nicio răspundere.
 notListed	Furnizorul tău nu e aici?
 anySearch	Caută IMAP în paginile de ajutor ale furnizorului. Barre merge cu orice furnizor care oferă IMAP și SMTP.
 anySwitch	Dacă există un comutator IMAP în setări, activează-l.
 anyApp	Dacă te conectezi acolo în doi pași, creează o parolă de aplicație.
+operator	Operator

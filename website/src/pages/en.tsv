@@ -33,17 +33,8 @@ mail	Your mail
 mailText	Encrypted on your computer. It never passes through us.
 passwords	Passwords
 passwordsText	Stay on your computer. Only your provider gets them.
-images	Images
-imagesText	Barre asks first, because the sender can see it.
-logos	Logos
-logosText	Some come from company websites. You can turn them off.
-ai	AI
-aiText	Off until you connect one. It gets a mail only when you click.
-updates	Updates
-updatesText	Come from GitHub. Nothing about your mail goes there.
-liability	Liability
-liabilityText	Barre is free and comes without warranty. As far as the law allows, we accept no liability.
 notListed	Your provider is not here?
 anySearch	Look for IMAP in the help of your provider. Barre works with every provider that offers IMAP and SMTP.
 anySwitch	If IMAP has a switch in the settings, turn it on.
 anyApp	If you sign in there in two steps, create an app password.
+operator	Operator

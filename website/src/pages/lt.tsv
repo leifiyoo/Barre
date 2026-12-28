@@ -33,17 +33,8 @@ mail	Jūsų paštas
 mailText	Užšifruotas jūsų kompiuteryje. Jis niekada nekeliauja per mus.
 passwords	Slaptažodžiai
 passwordsText	Lieka jūsų kompiuteryje. Juos gauna tik jūsų teikėjas.
-images	Vaizdai
-imagesText	„Barre“ pirmiausia paklausia, nes siuntėjas gali tai matyti.
-logos	Logotipai
-logosText	Kai kurie ateina iš įmonių svetainių. Galite juos išjungti.
-ai	DI
-aiText	Išjungtas, kol jo neprijungiate. Laišką gauna tik jums spustelėjus.
-updates	Naujiniai
-updatesText	Ateina iš „GitHub“. Nieko apie jūsų paštą ten nesiunčiama.
-liability	Atsakomybė
-liabilityText	„Barre“ yra nemokama ir teikiama be garantijos. Kiek leidžia įstatymai, neprisiimame jokios atsakomybės.
 notListed	Nėra jūsų teikėjo?
 anySearch	Ieškokite IMAP savo teikėjo pagalbos puslapiuose. „Barre“ veikia su kiekvienu teikėju, kuris siūlo IMAP ir SMTP.
 anySwitch	Jei nustatymuose yra IMAP jungiklis, įjunkite jį.
 anyApp	Jei ten prisijungiate dviem veiksmais, sukurkite programos slaptažodį.
+operator	Valdytojas

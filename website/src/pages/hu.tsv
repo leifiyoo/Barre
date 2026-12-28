@@ -33,17 +33,8 @@ mail	A levelei
 mailText	Titkosítva a számítógépén. Soha nem haladnak át rajtunk.
 passwords	Jelszavak
 passwordsText	A számítógépén maradnak. Csak a szolgáltatója kapja meg őket.
-images	Képek
-imagesText	A Barre előbb megkérdezi, mert a feladó láthatja.
-logos	Logók
-logosText	Némelyik a cégek webhelyéről jön. Kikapcsolhatja őket.
-ai	MI
-aiText	Kikapcsolva, amíg nem csatlakoztat egyet. Csak akkor kap levelet, ha Ön rákattint.
-updates	Frissítések
-updatesText	A GitHubról jönnek. A leveleiről semmi nem kerül oda.
-liability	Felelősség
-liabilityText	A Barre ingyenes, és garancia nélkül érkezik. A törvény által megengedett mértékig nem vállalunk felelősséget.
 notListed	Hiányzik a szolgáltatója?
 anySearch	Keresse meg az IMAP-ot a szolgáltatója súgójában. A Barre minden olyan szolgáltatóval működik, amely IMAP-ot és SMTP-t kínál.
 anySwitch	Ha a beállításokban van IMAP-kapcsoló, kapcsolja be.
 anyApp	Ha ott két lépésben jelentkezik be, hozzon létre egy alkalmazásjelszót.
+operator	Üzemeltető

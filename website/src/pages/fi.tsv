@@ -33,17 +33,8 @@ mail	Sähköpostisi
 mailText	Salattuna tietokoneellasi. Se ei koskaan kulje kauttamme.
 passwords	Salasanat
 passwordsText	Pysyvät tietokoneellasi. Vain palveluntarjoajasi saa ne.
-images	Kuvat
-imagesText	Barre kysyy ensin, koska lähettäjä voi nähdä sen.
-logos	Logot
-logosText	Osa tulee yritysten sivustoilta. Voit poistaa ne käytöstä.
-ai	Tekoäly
-aiText	Pois päältä, kunnes yhdistät sellaisen. Se saa viestin vain, kun napsautat.
-updates	Päivitykset
-updatesText	Tulevat GitHubista. Sähköpostistasi ei lähetetä sinne mitään.
-liability	Vastuu
-liabilityText	Barre on ilmainen, eikä sillä ole takuuta. Emme ota vastuuta siltä osin kuin laki sen sallii.
 notListed	Eikö palveluasi ole täällä?
 anySearch	Etsi IMAP palvelusi ohjeista. Barre toimii kaikkien palvelujen kanssa, joissa on IMAP ja SMTP.
 anySwitch	Jos asetuksissa on IMAP-kytkin, laita se päälle.
 anyApp	Jos kirjaudut sinne kahdessa vaiheessa, luo sovellussalasana.
+operator	Ylläpitäjä

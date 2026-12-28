@@ -33,17 +33,8 @@ mail	E-posten din
 mailText	Kryptert på datamaskinen din. Den går aldri via oss.
 passwords	Passord
 passwordsText	Blir på datamaskinen din. Bare leverandøren din får dem.
-images	Bilder
-imagesText	Barre spør først, fordi avsenderen kan se det.
-logos	Logoer
-logosText	Noen kommer fra nettstedene til selskapene. Du kan slå dem av.
-ai	KI
-aiText	Av til du kobler til en. Den får en e-post bare når du klikker.
-updates	Oppdateringer
-updatesText	Kommer fra GitHub. Ingenting om e-posten din sendes dit.
-liability	Ansvar
-liabilityText	Barre er gratis og leveres uten garanti. Så langt loven tillater det, tar vi ikke noe ansvar.
 notListed	Mangler leverandøren din?
 anySearch	Søk etter IMAP i hjelpen til leverandøren din. Barre fungerer med alle leverandører som har IMAP og SMTP.
 anySwitch	Hvis det finnes en bryter for IMAP i innstillingene, slår du den på.
 anyApp	Hvis du logger på der i to trinn, oppretter du et app-passord.
+operator	Drives av

@@ -33,17 +33,8 @@ mail	El teu correu
 mailText	Xifrat al teu ordinador. No passa mai per nosaltres.
 passwords	Contrasenyes
 passwordsText	Es queden al teu ordinador. Només les rep el teu proveïdor.
-images	Imatges
-imagesText	Barre pregunta abans, perquè el remitent ho pot veure.
-logos	Logotips
-logosText	Alguns venen dels webs de les empreses. Els pots desactivar.
-ai	IA
-aiText	Desactivada fins que en connectis una. Només rep un correu quan hi fas clic.
-updates	Actualitzacions
-updatesText	Venen de GitHub. No s’hi envia res sobre el teu correu.
-liability	Responsabilitat
-liabilityText	Barre és gratuït i s’ofereix sense garantia. En la mesura que la llei ho permeti, no assumim cap responsabilitat.
 notListed	No hi ha el teu proveïdor?
 anySearch	Busca IMAP a l’ajuda del teu proveïdor. Barre funciona amb qualsevol proveïdor que ofereixi IMAP i SMTP.
 anySwitch	Si hi ha un interruptor d’IMAP a la configuració, activa’l.
 anyApp	Si hi inicies la sessió en dos passos, crea una contrasenya d’aplicació.
+operator	Titular

@@ -33,17 +33,8 @@ mail	Ang email mo
 mailText	Naka-encrypt sa computer mo. Hindi ito dumadaan sa amin.
 passwords	Mga password
 passwordsText	Nananatili sa computer mo. Ang provider mo lang ang nakakatanggap.
-images	Mga larawan
-imagesText	Nagtatanong muna ang Barre, dahil puwede itong makita ng nagpadala.
-logos	Mga logo
-logosText	Ang ilan ay galing sa mga website ng kompanya. Puwede mong i-off ang mga ito.
-ai	AI
-aiText	Naka-off hanggang magkonekta ka. Nakakatanggap lang ito ng email kapag nag-click ka.
-updates	Mga update
-updatesText	Galing sa GitHub. Walang ipinapadala roon tungkol sa email mo.
-liability	Pananagutan
-liabilityText	Libre ang Barre at walang kasamang garantiya. Hangga’t pinapayagan ng batas, wala kaming pananagutan.
 notListed	Wala rito ang provider mo?
 anySearch	Hanapin ang IMAP sa help ng provider mo. Gumagana ang Barre sa bawat provider na may IMAP at SMTP.
 anySwitch	Kung may switch para sa IMAP sa mga setting, i-on ito.
 anyApp	Kung dalawang hakbang ang pag-sign in mo roon, gumawa ng app password.
+operator	Operator

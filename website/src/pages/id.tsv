@@ -33,17 +33,8 @@ mail	Email Anda
 mailText	Terenkripsi di komputer Anda. Tidak pernah melewati kami.
 passwords	Kata sandi
 passwordsText	Tetap di komputer Anda. Hanya penyedia Anda yang menerimanya.
-images	Gambar
-imagesText	Barre bertanya dulu, karena pengirim bisa melihatnya.
-logos	Logo
-logosText	Sebagian berasal dari situs perusahaan. Anda bisa mematikannya.
-ai	AI
-aiText	Mati sampai Anda menghubungkannya. AI hanya menerima email saat Anda mengeklik.
-updates	Pembaruan
-updatesText	Berasal dari GitHub. Tidak ada apa pun tentang email Anda yang dikirim ke sana.
-liability	Tanggung jawab
-liabilityText	Barre gratis dan disediakan tanpa jaminan. Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian.
 notListed	Penyedia Anda tidak ada di sini?
 anySearch	Cari IMAP di bantuan penyedia Anda. Barre bekerja dengan setiap penyedia yang menawarkan IMAP dan SMTP.
 anySwitch	Jika ada tombol IMAP di pengaturan, aktifkan.
 anyApp	Jika Anda masuk dengan dua langkah di sana, buat kata sandi aplikasi.
+operator	Pengelola

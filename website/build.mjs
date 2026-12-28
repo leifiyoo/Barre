@@ -44,7 +44,7 @@ for (const words of LANGUAGES) {
   for (const id of Object.keys(GUIDES)) {
     await write(`guides/${id}/`, words, { ...guideHead(id, words), data: [trail(`${path}guides/${id}/`, words, site, id)] }, () => guide(id, words))
   }
-  await write('privacy/', words, { ...privacyHead(words), index: false, alternates: [] }, (root) => privacy(words, root))
+  await write('privacy/', words, { ...privacyHead(words), index: false, alternates: [] }, () => privacy(words))
 }
 
 const missing = { title: 'Page not found | Barre', description: 'This page does not exist.', path: '404.html', root: site.url, index: false }

@@ -33,17 +33,8 @@ mail	Seu e-mail
 mailText	Criptografado no seu computador. Nunca passa por nós.
 passwords	Senhas
 passwordsText	Ficam no seu computador. Só o seu provedor as recebe.
-images	Imagens
-imagesText	O Barre pergunta antes, porque o remetente pode ver.
-logos	Logotipos
-logosText	Alguns vêm dos sites das empresas. Você pode desativá-los.
-ai	IA
-aiText	Desligada até você conectar uma. Só recebe um e-mail quando você clica.
-updates	Atualizações
-updatesText	Vêm do GitHub. Nada sobre seu e-mail vai para lá.
-liability	Responsabilidade
-liabilityText	O Barre é gratuito e vem sem garantia. Na medida permitida pela lei, não assumimos nenhuma responsabilidade.
 notListed	Seu provedor não está aqui?
 anySearch	Procure por IMAP na ajuda do seu provedor. O Barre funciona com qualquer provedor que ofereça IMAP e SMTP.
 anySwitch	Se houver um botão de IMAP nas configurações, ative-o.
 anyApp	Se você entra lá em duas etapas, crie uma senha de app.
+operator	Operador
