@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.	खाते क
 On the account page, choose Generate app password. Paste it here.	खाते के पेज पर Generate app password चुनें। उसे यहाँ चिपकाएँ।
 On Fastmail's page, choose New app password. Paste it here.	Fastmail के पेज पर New app password चुनें। उसे यहाँ चिपकाएँ।
 Switch on IMAP on its website first.	पहले उनकी वेबसाइट पर IMAP चालू करें।
+On its website, switch on IMAP and create an app password. Paste it here.	उनकी वेबसाइट पर IMAP चालू करें और ऐप पासवर्ड बनाएँ। उसे यहाँ पेस्ट करें।
+On its website, create an app password. Paste it here.	उनकी वेबसाइट पर ऐप पासवर्ड बनाएँ। उसे यहाँ पेस्ट करें।
+With two-factor sign-in, it wants an app password.	दो चरणों वाले साइन-इन में ऐप पासवर्ड चाहिए।
 {} took this password for receiving, but not for sending.	{} ने पाने के लिए पासवर्ड माना, भेजने के लिए नहीं।
 The mail server did not accept the user name or password. Some providers want an app password here.	मेल सर्वर ने यूज़रनेम या पासवर्ड नहीं माना। कुछ प्रदाता यहाँ ऐप पासवर्ड माँगते हैं।
 {} did not accept this password. {}	{} ने वह पासवर्ड नहीं माना। {}

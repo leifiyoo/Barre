@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.	在账户页面�
 On the account page, choose Generate app password. Paste it here.	在账户页面选择“生成应用密码”，然后粘贴到这里。
 On Fastmail's page, choose New app password. Paste it here.	在 Fastmail 页面选择“新建应用密码”，然后粘贴到这里。
 Switch on IMAP on its website first.	请先在其网站上启用 IMAP。
+On its website, switch on IMAP and create an app password. Paste it here.	请在其网站上启用 IMAP 并创建应用专用密码，然后粘贴到这里。
+On its website, create an app password. Paste it here.	请在其网站上创建应用专用密码，然后粘贴到这里。
+With two-factor sign-in, it wants an app password.	开启两步验证后，需要应用专用密码。
 {} took this password for receiving, but not for sending.	{} 接受了这个密码收信，但不能发信。
 The mail server did not accept the user name or password. Some providers want an app password here.	邮件服务器拒绝了用户名或密码。有些服务商在这里要求应用专用密码。
 {} did not accept this password. {}	{} 拒绝了这个密码。{}

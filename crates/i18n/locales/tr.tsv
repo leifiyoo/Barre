@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.	Hesap sayfasınd
 On the account page, choose Generate app password. Paste it here.	Hesap sayfasında Uygulama parolası üret’i seçin. Buraya yapıştırın.
 On Fastmail's page, choose New app password. Paste it here.	Fastmail sayfasında Yeni uygulama parolası’nı seçin. Buraya yapıştırın.
 Switch on IMAP on its website first.	Önce sitelerinden IMAP’ı açın.
+On its website, switch on IMAP and create an app password. Paste it here.	Sitelerinden IMAP’ı açın ve bir uygulama parolası oluşturun. Buraya yapıştırın.
+On its website, create an app password. Paste it here.	Sitelerinde bir uygulama parolası oluşturun. Buraya yapıştırın.
+With two-factor sign-in, it wants an app password.	İki adımlı doğrulamada uygulama parolası gerekir.
 {} took this password for receiving, but not for sending.	{} bu parolayı almak için kabul etti ama göndermek için kabul etmedi.
 The mail server did not accept the user name or password. Some providers want an app password here.	E-posta sunucusu kullanıcı adını veya parolayı reddetti. Bazı sağlayıcılar burada uygulama parolası ister.
 {} did not accept this password. {}	{} bu parolayı reddetti. {}

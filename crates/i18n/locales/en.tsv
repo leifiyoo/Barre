@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.
 On the account page, choose Generate app password. Paste it here.
 On Fastmail's page, choose New app password. Paste it here.
 Switch on IMAP on its website first.
+On its website, switch on IMAP and create an app password. Paste it here.
+On its website, create an app password. Paste it here.
+With two-factor sign-in, it wants an app password.
 {} took this password for receiving, but not for sending.
 The mail server did not accept the user name or password. Some providers want an app password here.
 {} did not accept this password. {}

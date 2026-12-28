@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.	Kies op de accou
 On the account page, choose Generate app password. Paste it here.	Kies op de accountpagina App-wachtwoord genereren. Plak het hier.
 On Fastmail's page, choose New app password. Paste it here.	Kies op de pagina van Fastmail Nieuw app-wachtwoord. Plak het hier.
 Switch on IMAP on its website first.	Zet eerst IMAP aan op hun website.
+On its website, switch on IMAP and create an app password. Paste it here.	Zet op hun website IMAP aan en maak een app-wachtwoord. Plak het hier.
+On its website, create an app password. Paste it here.	Maak op hun website een app-wachtwoord. Plak het hier.
+With two-factor sign-in, it wants an app password.	Met tweestapsverificatie is een app-wachtwoord nodig.
 {} took this password for receiving, but not for sending.	{} nam dat wachtwoord aan om te ontvangen, maar niet om te verzenden.
 The mail server did not accept the user name or password. Some providers want an app password here.	De mailserver weigerde de gebruikersnaam of het wachtwoord. Sommige providers willen hier een app-wachtwoord.
 {} did not accept this password. {}	{} weigerde dat wachtwoord. {}
