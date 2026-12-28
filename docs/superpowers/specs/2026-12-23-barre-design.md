@@ -75,7 +75,7 @@ older database with this many messages. Repeat rows 1, 3 and 4 with
 | Fastmail | IMAP | SMTP | app password |
 | GMX, WEB.DE | IMAP, switched on in their settings | SMTP | password |
 | T-Online | `secureimap.t-online.de:993` TLS | `securesmtp.t-online.de:465` TLS | e-mail password |
-| freenet, Posteo, mailbox.org, mail.de, Vodafone, 1&1, Zoho | in `providers/listed.rs` | | password |
+| About 100 more | in `providers/listed.tsv` | | password or app password |
 | Proton | Bridge on localhost | Bridge on localhost | Bridge password, paid plan |
 | Other | autoconfig or manual | autoconfig or manual | password |
 
@@ -346,7 +346,7 @@ Decided in milestone 5:
 Decided in milestone 6:
 
 - Barre knows the servers of Gmail, Outlook, iCloud, Yahoo, AOL, Fastmail, GMX,
-  WEB.DE and those in `providers/listed.rs`. For another domain it asks that domain and then Mozilla's list.
+  WEB.DE and those in `providers/listed.tsv`. For another domain it asks that domain and then Mozilla's list.
   Both get the domain, never the address. If neither knows it, the user types
   the servers.
 - iCloud wants the part before the `@` for incoming mail and the whole address

@@ -95,7 +95,7 @@ shows what to do.
 | [Outlook and Microsoft 365](docs/providers/outlook.md) | a client ID of your own, free |
 | [GMX](docs/providers/gmx.md), [WEB.DE](docs/providers/web-de.md) | password, IMAP switched on |
 | [Your own server](docs/providers/own-server.md) | server address and password |
-| [T-Online, Proton, Zoho and others](docs/providers/others.md) | see the list |
+| [About 100 more, from AT&T to Ziggo](docs/providers/others.md) | see the list |
 
 ## Privacy and security
 

@@ -13,7 +13,7 @@ Type your address into Barre and it shows the next step.
 | GMX | your password, after switching on IMAP | [GMX](gmx.md) |
 | WEB.DE | your password, after switching on IMAP | [WEB.DE](web-de.md) |
 | Your own server or domain | the server's address | [Own server](own-server.md) |
-| T-Online, Fastmail, Proton, Zoho and others | see the list | [Others](others.md) |
+| About 100 more, from AT&T to Ziggo | see the list | [Others](others.md) |
 
 The pages of the providers change. If a step here no longer matches, follow the
 provider's help page linked in the guide. Last checked on 25.12.2026.
