@@ -34,7 +34,7 @@ ${alternates.map(([code, to]) => `<link rel="alternate" hreflang="${code}" href=
 <link rel="apple-touch-icon" href="${page.root}img/icon-180.png">
 <link rel="preload" href="${page.root}fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${page.root}style.css?${site.stamp}">
-${page.home ? `<link rel="modulepreload" href="${page.root}silk.js">\n` : ''}${data.map(jsonLd).join('\n')}`
+${data.map(jsonLd).join('\n')}`
 }
 
 const bar = (page) => `<header class="bar"><a class="brand" href="${page.root}"><img src="${page.root}img/mark.svg" alt="" width="30" height="30">Barre</a>
@@ -59,7 +59,7 @@ ${head({ ...page, locale: words.locale }, site)}
 </head>
 <body${page.home ? ' class="home"' : ''}>
 ${page.home ? `${main}
-<script type="module" src="${page.root}main.js?${site.stamp}"></script>` : `<a class="skip" href="#main">Skip to content</a>
+<script type="module" src="${page.root}silk.js?${site.stamp}"></script>` : `<a class="skip" href="#main">Skip to content</a>
 ${bar(page)}
 <main id="main">
 ${main}

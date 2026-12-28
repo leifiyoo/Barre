@@ -9,10 +9,10 @@ import { EN, LANGUAGES } from './src/words.mjs'
 const here = (path) => new URL(path, import.meta.url)
 const read = (path) => readFile(here(path), 'utf8')
 
-const [css, js, silk, pick, release] = await Promise.all([read('src/style.css'), read('src/main.js'), read('src/silk.js'), read('src/language.js'), read('release.json').then(JSON.parse)])
+const [css, silk, pick, release] = await Promise.all([read('src/style.css'), read('src/silk.js'), read('src/language.js'), read('release.json').then(JSON.parse)])
 const site = {
   url: (process.env.SITE_URL ?? 'https://leifiyoo.github.io/Barre/').replace(/\/*$/, '/'),
-  stamp: createHash('sha256').update(css + js + silk).digest('hex').slice(0, 8),
+  stamp: createHash('sha256').update(css + silk).digest('hex').slice(0, 8),
 }
 const pages = []
 
@@ -25,7 +25,6 @@ async function write(path, html) {
 await rm(here('dist'), { recursive: true, force: true })
 await cp(here('static'), here('dist'), { recursive: true })
 await writeFile(here('dist/style.css'), css)
-await writeFile(here('dist/main.js'), js)
 await writeFile(here('dist/silk.js'), silk)
 
 const alternates = [...LANGUAGES.map(({ code, path }) => [code, path]), ['x-default', '']]

@@ -7,7 +7,7 @@ const SHOTS = ['en', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nl', 'pl',
 export const shot = ({ code }) => `img/app/${SHOTS.includes(code) ? code.toLowerCase() : 'en'}.webp`
 
 const downloads = (words, release) => `<ul class="get" aria-label="${esc(words.download)}">
-${Object.entries(SYSTEMS).map(([id, [name, icon]]) => `<li><a href="${release.files[id].url}" data-system="${id}" aria-label="${esc(words.download)}: ${name}">${icon}<span>${name}</span></a></li>`).join('\n')}
+${Object.entries(SYSTEMS).map(([id, [name, icon]]) => `<li><a href="${release.files[id].url}" aria-label="${esc(words.download)}: ${name}">${icon}<span>${name}</span></a></li>`).join('\n')}
 </ul>`
 
 export const home = (words, release, root) => `<div class="stage"><canvas aria-hidden="true"></canvas>

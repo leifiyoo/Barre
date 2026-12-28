@@ -14,7 +14,6 @@ npx serve dist
 - `src/language.js` sends visitors of the English front page to the language of their device. It
   sends and stores nothing.
 - `src/silk.js` draws the light in WebGL. Without it, `static/img/silk.webp` stays.
-- `src/main.js` marks the download for the visitor's own system.
 - The guides and the privacy page come from `docs/`. Change them there.
 - `npm run release` writes the newest release into `release.json`, for the download links.
 - `SITE_URL` sets the address for search engines. Default: `https://leifiyoo.github.io/Barre/`.

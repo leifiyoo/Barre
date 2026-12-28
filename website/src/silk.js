@@ -35,7 +35,7 @@ void main() {
 }`
 
 /** Draws into `canvas`. Without WebGL the picture behind the canvas stays. */
-export function silk(canvas) {
+function silk(canvas) {
   const gl = canvas.getContext('webgl', { antialias: false, depth: false })
   if (!gl) return canvas.remove()
   const program = gl.createProgram()
@@ -79,3 +79,5 @@ export function silk(canvas) {
   canvas.addEventListener('webglcontextlost', () => canvas.remove())
   wake()
 }
+
+silk(document.querySelector('canvas'))
