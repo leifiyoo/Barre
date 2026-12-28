@@ -211,6 +211,11 @@ impl Shell {
                 }),
                 cx.observe_window_activation(window, |this, window, cx| {
                     if window.is_window_active() {
+                        // No dialog for scheduled mail: Barre is back at once.
+                        #[cfg(target_os = "macos")]
+                        if crate::takeover::start_the_new_one() {
+                            return this.quit(window, cx);
+                        }
                         this.follow_unread(true, window, cx);
                         if let pages::Page::Settings(page, _) = &this.page {
                             page.update(cx, |page, cx| page.look_again(cx));

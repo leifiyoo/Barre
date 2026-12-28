@@ -11,4 +11,4 @@ mod linux;
 #[cfg(target_os = "linux")]
 pub use linux::Package;
 
-mod restart;
+pub(crate) mod restart;

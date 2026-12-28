@@ -4,17 +4,23 @@
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant, UNIX_EPOCH};
 use std::{env, fs, io, thread};
 
 use barre_platform::instance;
 
 use crate::ask;
+#[cfg(target_os = "macos")]
+use crate::install::restart;
 
 /// A mail that is being sent may take a while.
 const QUITTING: Duration = Duration::from_secs(30);
 /// In the data folder: which program ran last.
 const RAN: &str = "ran";
+
+/// This program as it was when it started.
+static STARTED: OnceLock<String> = OnceLock::new();
 
 /// Before the start that hands over to a Barre that runs: ends that one if it
 /// came from another file than this.
@@ -28,6 +34,7 @@ pub fn take_over(data: &Path, name: &str) {
     let Some(identity) = identity(&ours) else {
         return;
     };
+    let _ = STARTED.set(identity.clone());
     let file = data.join(RAN);
     // No file: a Barre from before this one, which wrote none.
     if fs::read_to_string(&file).is_ok_and(|ran| ran == identity) {
@@ -37,6 +44,28 @@ pub fn take_over(data: &Path, name: &str) {
         // Without it the next start only asks a running Barre to end once more.
         let _ = fs::create_dir_all(data).and_then(|()| fs::write(file, identity));
     }
+}
+
+/// True if another copy was put where this one runs from, such as a newer one
+/// dragged to Applications.
+pub fn replaced() -> bool {
+    let (Some(started), Ok(ours)) = (STARTED.get(), env::current_exe()) else {
+        return false;
+    };
+    // No file while a copy is under way.
+    app_of(&ours).is_some() && identity(&ours).is_some_and(|now| now != *started)
+}
+
+/// Opening an app that runs only brings it up. So once it was replaced, the new
+/// one is started as soon as this one has ended. True if the caller has to quit.
+#[cfg(target_os = "macos")]
+pub fn start_the_new_one() -> bool {
+    let ours = env::current_exe().ok().filter(|_| replaced());
+    let Some(app) = ours.as_deref().and_then(app_of) else {
+        return false;
+    };
+    let open = ["-n".as_ref(), app.as_os_str()];
+    restart::after_us("/usr/bin/open".as_ref(), &open).is_ok()
 }
 
 /// True once no other Barre runs.

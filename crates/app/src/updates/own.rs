@@ -88,6 +88,11 @@ impl Updater for Own {
     }
 
     fn when_quitting(&self) {
+        // Whoever put another copy there does not want it undone.
+        #[cfg(target_os = "macos")]
+        if crate::takeover::replaced() {
+            return;
+        }
         // Nobody should be asked for a password by a program that is gone.
         if self.package.needs_password() {
             return;
