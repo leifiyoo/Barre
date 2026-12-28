@@ -10,12 +10,9 @@ const downloads = (words, release) => `<ul class="get" aria-label="${esc(words.d
 ${Object.entries(SYSTEMS).map(([id, [name, icon]]) => `<li><a href="${release.files[id].url}" aria-label="${esc(words.download)}: ${name}">${icon}<span>${name}</span></a></li>`).join('\n')}
 </ul>`
 
-export const home = (words, release, root) => `<div class="stage"><canvas aria-hidden="true"></canvas>
-<header class="bar"><span class="brand"><img src="${root}img/mark.svg" alt="" width="30" height="30">Barre</span>
-<nav aria-label="Barre"><a href="${root}guides/" hreflang="en">${words.guides}</a><a href="${root}privacy/" hreflang="en">${words.privacy}</a><a href="${REPO}">GitHub</a></nav></header>
-<main><h1>${words.headline}</h1>
+export const home = (words, release, root) => `<h1>${words.headline}</h1>
 ${downloads(words, release)}
-<img class="window" src="${root}${shot(words)}" alt="Barre: ${esc(words.inbox)}" width="1920" height="1248" fetchpriority="high"></main></div>`
+<img class="window" src="${root}${shot(words)}" alt="Barre: ${esc(words.inbox)}" width="1920" height="1248" fetchpriority="high">`
 
 /** What search engines may show about the program. No ratings: there are none. */
 export const program = (words, release, site) => ({

@@ -1,9 +1,10 @@
 // Builds the website into dist/. SITE_URL is where it will live, with a slash at the end.
 import { createHash } from 'node:crypto'
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { GUIDES, article, doc, guideList, trail } from './src/docs.mjs'
+import { GUIDES, guide, guides, trail } from './src/guides.mjs'
 import { home, program } from './src/home.mjs'
 import { layout } from './src/page.mjs'
+import { privacy } from './src/privacy.mjs'
 import { EN, LANGUAGES } from './src/words.mjs'
 
 const here = (path) => new URL(path, import.meta.url)
@@ -36,25 +37,24 @@ for (const words of LANGUAGES) {
   await write(path, layout(page, words, home(words, release, root), site))
 }
 
-const guides = 'How to add your mail account to Barre'
 await write('guides/', layout(
-  { title: `${guides}: Gmail, iCloud, Outlook and more`, description: 'Short guides for Gmail, iCloud, Outlook, Yahoo, GMX, WEB.DE, Proton, Fastmail and your own IMAP server.', path: 'guides/', root: '../', data: [trail([['Barre', ''], ['Setup guides', 'guides/']], site)] },
-  EN, article(guides, '', guideList()), site))
+  { title: 'Add your mail to Barre: Gmail, iCloud, Outlook and more', description: 'Short guides for Gmail, iCloud, Outlook, Yahoo, GMX, WEB.DE, Proton, Fastmail and your own IMAP server.', path: 'guides/', root: '../', data: [trail([['Barre', ''], ['Guides', 'guides/']], site)] },
+  EN, guides(), site))
 
-for (const [id, [name, title, description]] of Object.entries(GUIDES)) {
+for (const [id, { name, title, description }] of Object.entries(GUIDES)) {
   const path = `guides/${id}/`
-  const root = '../../'
   await write(path, layout(
-    { title: `${title}${title.includes('Barre') ? '' : ' | Barre'}`, description, path, root, data: [trail([['Barre', ''], ['Setup guides', 'guides/'], [name, path]], site)] },
-    EN, article(title, '', await doc(`providers/${id}.md`, root), true), site))
+    { title, description, path, root: '../../', data: [trail([['Barre', ''], ['Guides', 'guides/'], [name, path]], site)] },
+    EN, guide(id), site))
 }
 
 await write('privacy/', layout(
-  { title: 'Privacy: what Barre connects to, and when', description: 'Barre has no server and receives nothing: no mail, no passwords, no usage data. This page lists what it connects to and why.', path: 'privacy/', root: '../' },
-  EN, article('Privacy', '', await doc('privacy.md', '../')), site))
+  { title: 'Privacy: what Barre connects to, and when', description: 'Barre has no server and receives nothing: no mail, no passwords, no usage data. What it connects to, in six lines.', path: 'privacy/', root: '../' },
+  EN, privacy(), site))
 
 const missing = { title: 'Page not found | Barre', description: 'This page does not exist.', path: '404.html', root: site.url, index: false }
-await writeFile(here('dist/404.html'), layout(missing, EN, article('This page does not exist', '', `<p><a href="${site.url}">Go to the front page</a> or <a href="${site.url}guides/">find your setup guide</a>.</p>`), site))
+await writeFile(here('dist/404.html'), layout(missing, EN, `<h1>This page does not exist</h1>
+<ul class="get"><li><a href="${site.url}">Front page</a></li><li><a href="${site.url}guides/">Guides</a></li></ul>`, site))
 
 const links = (path) => LANGUAGES.some((words) => words.path === path)
   ? alternates.map(([code, to]) => `<xhtml:link rel="alternate" hreflang="${code}" href="${site.url}${to}"/>`).join('') : ''

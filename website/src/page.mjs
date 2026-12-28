@@ -1,4 +1,4 @@
-// What all pages share: the head for search engines, the bar on top and the foot.
+// What all pages share: the head for search engines, the bar on top and the light.
 export const REPO = 'https://github.com/leifiyoo/Barre'
 
 export const esc = (text) =>
@@ -37,18 +37,13 @@ ${alternates.map(([code, to]) => `<link rel="alternate" hreflang="${code}" href=
 ${data.map(jsonLd).join('\n')}`
 }
 
-const bar = (page) => `<header class="bar"><a class="brand" href="${page.root}"><img src="${page.root}img/mark.svg" alt="" width="30" height="30">Barre</a>
-<nav aria-label="Barre"><a href="${page.root}guides/">Guides</a><a href="${page.root}privacy/">Privacy</a><a href="${REPO}">GitHub</a></nav></header>`
-
-const foot = (page) => `<footer class="foot"><nav aria-label="More">
-<a href="${page.root}">Barre</a>
-<a href="${page.root}guides/">Guides</a>
-<a href="${page.root}privacy/">Privacy</a>
-<a href="${REPO}">GitHub</a>
-<a href="${REPO}/releases">All versions</a>
-<a href="${REPO}/security">Report a security problem</a>
-<a href="${REPO}/blob/main/LICENSE-MIT">License</a>
-</nav></footer>`
+/** On top of every page. The mark leads to the front, except on the front. */
+const bar = ({ home, root }, words) => {
+  const mark = `<img src="${root}img/mark.svg" alt="" width="30" height="30">Barre`
+  const english = words.code === 'en' ? '' : ' hreflang="en"'
+  return `<header class="bar">${home ? `<span class="brand">${mark}</span>` : `<a class="brand" href="${root}">${mark}</a>`}
+<nav aria-label="Barre"><a href="${root}guides/"${english}>${words.guides}</a><a href="${root}privacy/"${english}>${words.privacy}</a><a href="${REPO}">GitHub</a></nav></header>`
+}
 
 /** A whole page. `page.root` leads from the page to the front, so the site works in any folder. */
 export function layout(page, words, main, site) {
@@ -57,14 +52,11 @@ export function layout(page, words, main, site) {
 <head>
 ${head({ ...page, locale: words.locale }, site)}
 </head>
-<body${page.home ? ' class="home"' : ''}>
-${page.home ? `${main}
-<script type="module" src="${page.root}silk.js?${site.stamp}"></script>` : `<a class="skip" href="#main">Skip to content</a>
-${bar(page)}
-<main id="main">
-${main}
-</main>
-${foot(page)}`}
+<body>
+<div class="stage"><canvas aria-hidden="true"></canvas>
+${bar(page, words)}
+<main>${main}</main></div>
+<script type="module" src="${page.root}silk.js?${site.stamp}"></script>
 </body>
 </html>
 `
