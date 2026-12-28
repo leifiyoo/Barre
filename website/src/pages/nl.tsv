@@ -33,17 +33,8 @@ mail	Je mail
 mailText	Versleuteld op je computer. Hij gaat nooit via ons.
 passwords	Wachtwoorden
 passwordsText	Blijven op je computer. Alleen je provider krijgt ze.
-images	Afbeeldingen
-imagesText	Barre vraagt het eerst, omdat de afzender het kan zien.
-logos	Logo’s
-logosText	Sommige komen van websites van bedrijven. Je kunt ze uitzetten.
-ai	AI
-aiText	Uit tot je er een koppelt. Die krijgt een mail alleen als je klikt.
-updates	Updates
-updatesText	Komen van GitHub. Daar gaat niets over je mail heen.
-liability	Aansprakelijkheid
-liabilityText	Barre is gratis en komt zonder garantie. Voor zover de wet het toestaat, aanvaarden wij geen aansprakelijkheid.
 notListed	Staat je provider er niet bij?
 anySearch	Zoek naar IMAP in de hulp van je provider. Barre werkt met elke provider die IMAP en SMTP biedt.
 anySwitch	Staat er in de instellingen een schakelaar voor IMAP, zet die dan aan.
 anyApp	Log je daar in twee stappen in, maak dan een app-wachtwoord.
+operator	Beheerder

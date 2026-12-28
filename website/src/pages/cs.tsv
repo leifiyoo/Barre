@@ -33,17 +33,8 @@ mail	Vaše pošta
 mailText	Zašifrovaná ve vašem počítači. Nikdy neprochází přes nás.
 passwords	Hesla
 passwordsText	Zůstávají ve vašem počítači. Dostane je jen váš poskytovatel.
-images	Obrázky
-imagesText	Barre se nejdřív zeptá, protože odesílatel to může vidět.
-logos	Loga
-logosText	Některá pocházejí z webů firem. Můžete je vypnout.
-ai	AI
-aiText	Vypnutá, dokud nějakou nepřipojíte. E-mail dostane, jen když kliknete.
-updates	Aktualizace
-updatesText	Pocházejí z GitHubu. Nic o vaší poště se tam neposílá.
-liability	Odpovědnost
-liabilityText	Barre je zdarma a poskytuje se bez záruky. V rozsahu povoleném zákonem neneseme žádnou odpovědnost.
 notListed	Chybí váš poskytovatel?
 anySearch	Vyhledejte IMAP v nápovědě svého poskytovatele. Barre funguje s každým poskytovatelem, který nabízí IMAP a SMTP.
 anySwitch	Pokud je v nastavení přepínač pro IMAP, zapněte ho.
 anyApp	Pokud se tam přihlašujete ve dvou krocích, vytvořte heslo aplikace.
+operator	Provozovatel

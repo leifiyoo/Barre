@@ -33,17 +33,8 @@ mail	Vaša pošta
 mailText	Šifrirana v vašem računalniku. Nikoli ne gre prek nas.
 passwords	Gesla
 passwordsText	Ostanejo v vašem računalniku. Dobi jih samo vaš ponudnik.
-images	Slike
-imagesText	Barre najprej vpraša, ker lahko pošiljatelj to vidi.
-logos	Logotipi
-logosText	Nekateri prihajajo s spletnih mest podjetij. Lahko jih izklopite.
-ai	UI
-aiText	Izklopljena, dokler je ne povežete. Sporočilo dobi samo, ko kliknete.
-updates	Posodobitve
-updatesText	Prihajajo z GitHuba. O vaši pošti se tja ne pošlje nič.
-liability	Odgovornost
-liabilityText	Barre je brezplačen in na voljo brez jamstva. V obsegu, ki ga dovoljuje zakon, ne prevzemamo nobene odgovornosti.
 notListed	Vašega ponudnika ni tukaj?
 anySearch	Poiščite IMAP v pomoči svojega ponudnika. Barre deluje z vsakim ponudnikom, ki ponuja IMAP in SMTP.
 anySwitch	Če je v nastavitvah stikalo za IMAP, ga vklopite.
 anyApp	Če se tam prijavljate v dveh korakih, ustvarite geslo za aplikacijo.
+operator	Upravljavec

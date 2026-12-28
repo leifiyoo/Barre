@@ -33,17 +33,8 @@ mail	La tua posta
 mailText	Cifrata sul tuo computer. Non passa mai da noi.
 passwords	Password
 passwordsText	Restano sul tuo computer. Le riceve solo il tuo provider.
-images	Immagini
-imagesText	Barre chiede prima, perché il mittente può vederlo.
-logos	Loghi
-logosText	Alcuni arrivano dai siti delle aziende. Puoi disattivarli.
-ai	IA
-aiText	Spenta finché non ne colleghi una. Riceve un’e-mail solo quando fai clic.
-updates	Aggiornamenti
-updatesText	Arrivano da GitHub. Nulla sulla tua posta va lì.
-liability	Responsabilità
-liabilityText	Barre è gratuito e viene fornito senza garanzia. Nei limiti consentiti dalla legge, non ci assumiamo alcuna responsabilità.
 notListed	Il tuo provider non c’è?
 anySearch	Cerca IMAP nella guida del tuo provider. Barre funziona con ogni provider che offre IMAP e SMTP.
 anySwitch	Se nelle impostazioni c’è un interruttore per IMAP, attivalo.
 anyApp	Se lì accedi in due passaggi, crea una password per le app.
+operator	Gestore

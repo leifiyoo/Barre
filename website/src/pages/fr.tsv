@@ -33,17 +33,8 @@ mail	Vos e-mails
 mailText	Chiffrés sur votre ordinateur. Ils ne passent jamais par nous.
 passwords	Mots de passe
 passwordsText	Restent sur votre ordinateur. Seul votre fournisseur les reçoit.
-images	Images
-imagesText	Barre demande d’abord, car l’expéditeur peut le voir.
-logos	Logos
-logosText	Certains viennent des sites des entreprises. Vous pouvez les désactiver.
-ai	IA
-aiText	Désactivée tant que vous n’en connectez pas une. Elle ne reçoit un e-mail que lorsque vous cliquez.
-updates	Mises à jour
-updatesText	Viennent de GitHub. Rien sur vos e-mails n’y est envoyé.
-liability	Responsabilité
-liabilityText	Barre est gratuit et fourni sans garantie. Dans la mesure permise par la loi, nous déclinons toute responsabilité.
 notListed	Votre fournisseur n’y est pas ?
 anySearch	Cherchez IMAP dans l’aide de votre fournisseur. Barre fonctionne avec tout fournisseur qui propose IMAP et SMTP.
 anySwitch	S’il y a un interrupteur IMAP dans les réglages, activez-le.
 anyApp	Si vous vous y connectez en deux étapes, créez un mot de passe d’application.
+operator	Exploitant

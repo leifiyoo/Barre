@@ -33,17 +33,8 @@ mail	Twoja poczta
 mailText	Zaszyfrowana na Twoim komputerze. Nigdy nie przechodzi przez nas.
 passwords	Hasła
 passwordsText	Zostają na Twoim komputerze. Dostaje je tylko Twój dostawca.
-images	Obrazy
-imagesText	Barre najpierw pyta, bo nadawca może to zobaczyć.
-logos	Logo
-logosText	Niektóre pochodzą ze stron firm. Możesz je wyłączyć.
-ai	AI
-aiText	Wyłączona, dopóki jej nie połączysz. Dostaje wiadomość tylko wtedy, gdy klikniesz.
-updates	Aktualizacje
-updatesText	Pochodzą z GitHuba. Nic o Twojej poczcie tam nie trafia.
-liability	Odpowiedzialność
-liabilityText	Barre jest darmowy i nie ma gwarancji. W zakresie dozwolonym przez prawo nie ponosimy odpowiedzialności.
 notListed	Nie ma Twojego dostawcy?
 anySearch	Poszukaj IMAP w pomocy swojego dostawcy. Barre działa z każdym dostawcą, który oferuje IMAP i SMTP.
 anySwitch	Jeśli w ustawieniach jest przełącznik IMAP, włącz go.
 anyApp	Jeśli logujesz się tam dwuetapowo, utwórz hasło aplikacji.
+operator	Operator

@@ -33,17 +33,8 @@ mail	你的邮件
 mailText	加密保存在你的电脑上，从不经过我们。
 passwords	密码
 passwordsText	保存在你的电脑上，只有你的服务商会收到。
-images	图片
-imagesText	Barre 会先询问，因为发件人能看到。
-logos	徽标
-logosText	部分来自公司网站，你可以关闭。
-ai	AI
-aiText	在你连接之前保持关闭。只有你点击时，它才会收到邮件。
-updates	更新
-updatesText	来自 GitHub，不会发送任何与你的邮件有关的信息。
-liability	责任
-liabilityText	Barre 免费提供，不附带任何保证。在法律允许的范围内，我们不承担任何责任。
 notListed	没有你的服务商？
 anySearch	在服务商的帮助中查找 IMAP。Barre 适用于所有提供 IMAP 和 SMTP 的服务商。
 anySwitch	如果设置中有 IMAP 开关，请打开。
 anyApp	如果你在那里使用两步登录，请创建应用专用密码。
+operator	运营者

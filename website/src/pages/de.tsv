@@ -33,17 +33,8 @@ mail	Deine E-Mails
 mailText	Verschlüsselt auf deinem Computer. Sie laufen nie über uns.
 passwords	Passwörter
 passwordsText	Bleiben auf deinem Computer. Nur dein Anbieter bekommt sie.
-images	Bilder
-imagesText	Barre fragt vorher, weil der Absender es sehen kann.
-logos	Logos
-logosText	Manche kommen von Firmen-Websites. Du kannst sie abschalten.
-ai	KI
-aiText	Aus, bis du eine verbindest. Sie liest nur, wenn du klickst.
-updates	Updates
-updatesText	Kommen von GitHub. Über deine E-Mails erfährt GitHub nichts.
-liability	Haftung
-liabilityText	Barre ist kostenlos und kommt ohne Gewähr. Soweit das Gesetz es erlaubt, übernehmen wir keine Haftung.
 notListed	Dein Anbieter fehlt?
 anySearch	Such in der Hilfe deines Anbieters nach IMAP. Barre funktioniert mit jedem Anbieter, der IMAP und SMTP hat.
 anySwitch	Wenn es in den Einstellungen einen Schalter für IMAP gibt, schalte ihn ein.
 anyApp	Wenn du dich dort in zwei Schritten anmeldest, erstelle ein App-Passwort.
+operator	Betreiber

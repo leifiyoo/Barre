@@ -33,17 +33,8 @@ mail	E-mel anda
 mailText	Disulitkan pada komputer anda. Ia tidak pernah melalui kami.
 passwords	Kata laluan
 passwordsText	Kekal pada komputer anda. Hanya penyedia anda menerimanya.
-images	Imej
-imagesText	Barre bertanya dahulu, kerana pengirim boleh melihatnya.
-logos	Logo
-logosText	Sesetengahnya datang dari laman web syarikat. Anda boleh mematikannya.
-ai	AI
-aiText	Dimatikan sehingga anda menyambungkannya. AI hanya menerima e-mel apabila anda klik.
-updates	Kemas kini
-updatesText	Datang dari GitHub. Tiada apa-apa tentang e-mel anda dihantar ke sana.
-liability	Liabiliti
-liabilityText	Barre percuma dan disediakan tanpa waranti. Setakat yang dibenarkan undang-undang, kami tidak menerima sebarang liabiliti.
 notListed	Penyedia anda tiada di sini?
 anySearch	Cari IMAP dalam bantuan penyedia anda. Barre berfungsi dengan setiap penyedia yang menawarkan IMAP dan SMTP.
 anySwitch	Jika ada suis IMAP dalam tetapan, hidupkannya.
 anyApp	Jika anda log masuk di sana dalam dua langkah, cipta kata laluan apl.
+operator	Pengendali
