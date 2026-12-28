@@ -2,7 +2,7 @@
 @font-face { font-family: Funnel; src: url(fonts/funnel-sans.woff2) format('woff2'); font-weight: 300 800; font-display: swap; }
 @font-face { font-family: Funnel; src: url(fonts/funnel-sans-ext.woff2) format('woff2'); font-weight: 300 800; font-display: swap; unicode-range: U+100-130, U+132-151, U+154-17F, U+192, U+218-21B, U+237, U+2C7, U+2DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF3; }
 
-:root { --night: #04060f; --text: #fff; --quiet: #b9c3de; --glass: #ffffff14; --edge: clamp(20px, 3vw, 44px); --face: Funnel, system-ui, sans-serif; color-scheme: dark; }
+:root { --night: #04060f; --text: #fff; --quiet: #b9c3de; --edge: clamp(20px, 3vw, 44px); --face: Funnel, system-ui, sans-serif; color-scheme: dark; }
 /* These scripts are not in Funnel. A mix of two typefaces in one word looks broken. */
 :is(:lang(vi), :lang(el), :lang(bg), :lang(sr), :lang(ru), :lang(uk)) { --face: system-ui, sans-serif; }
 *, ::before, ::after { box-sizing: border-box; }
@@ -26,14 +26,11 @@ a { color: inherit; text-underline-offset: .2em; }
 .stage h1 { font-size: clamp(27px, 3.1vw, 46px); font-weight: 500; line-height: 1.12; letter-spacing: -.03em; text-align: center; text-wrap: balance; }
 :is(:lang(ar), :lang(fa), :lang(he), :lang(hi), :lang(bn), :lang(th)) h1 { letter-spacing: 0; line-height: 1.35; }
 
-.get { --round: 24px; --gap: 5px; display: flex; gap: 2px; margin-top: clamp(18px, 3svh, 30px); padding: var(--gap); list-style: none; border-radius: var(--round); background: var(--glass); box-shadow: inset 0 0 0 1px #ffffff1f, inset 0 1px 0 #ffffff2e, 0 18px 50px #0006; -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
-.get a { display: grid; justify-items: center; gap: 9px; width: 104px; padding: 16px 6px 12px; border-radius: calc(var(--round) - var(--gap)); font-size: 15px; font-weight: 500; line-height: 1.2; text-decoration: none; transition: background-color .2s, color .2s; }
-.get svg { width: 28px; height: 28px; transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); }
-.get a:hover { background: #ffffff1f; }
-.get a:hover svg { transform: translateY(-3px); }
-.get a:active svg { transform: scale(.94); }
-.get .own, .get .own:hover { background: #fff; color: #070b1c; }
-.hint { display: grid; place-content: center; min-height: clamp(50px, 8.5svh, 78px); padding: 6px 0; max-width: 46em; text-align: center; font-size: 15px; line-height: 1.35; color: var(--quiet); text-wrap: balance; }
+.get { display: flex; margin: clamp(16px, 2.6svh, 26px) 0 clamp(30px, 5.5svh, 56px); padding: 3px; list-style: none; border-radius: 99px; background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff24; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.get a { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 18px; border-radius: 99px; font-size: 15px; font-weight: 400; text-decoration: none; color: #ffffffd9; transition: background-color .2s, color .2s; }
+.get svg { width: 16px; height: 16px; }
+.get a:hover { background: #ffffff14; color: #fff; }
+.get .own, .get .own:hover { background: #ffffff26; color: #fff; }
 .window { width: min(1060px, 100%, 122svh); height: auto; border-radius: 14px 14px 0 0; -webkit-mask: linear-gradient(#000 60%, transparent 97%); mask: linear-gradient(#000 60%, transparent 97%); }
 
 .languages { position: relative; }
@@ -74,10 +71,10 @@ a { color: inherit; text-underline-offset: .2em; }
   .home .bar nav { order: 3; flex: 0 1 100%; flex-wrap: wrap; justify-content: center; gap: 22px; font-size: 15px; color: var(--quiet); }
   .bar nav { gap: 16px; }
   .stage main { padding-bottom: 60px; }
-  .get { width: 100%; max-width: 420px; --round: 22px; }
-  .get li { flex: 1; min-width: 0; }
-  .get a { width: auto; padding-inline: 2px; font-size: 14px; }
+  .get a { gap: 6px; padding: 0 11px; font-size: 14px; }
+  .get svg { width: 14px; height: 14px; }
   .window { align-self: flex-start; width: 780px; max-width: none; }
   .languages ul { grid-template-columns: repeat(2, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .get svg, .get a { transition: none; } }
+@media (max-width: 370px) { .get a { gap: 4px; padding: 0 7px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .get a { transition: none; } }
