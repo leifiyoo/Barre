@@ -39,3 +39,4 @@ rules	Nhà cung cấp này có điều kiện đối với ứng dụng email. H
 servers	Máy chủ
 enterServers	Nếu Barre không tìm thấy máy chủ, hãy nhập các máy chủ này trong phần cài đặt máy chủ.
 bridge	Cài đặt Proton Mail Bridge và khởi động. Ứng dụng này hiển thị mật khẩu.
+noPage	Trang này không tồn tại

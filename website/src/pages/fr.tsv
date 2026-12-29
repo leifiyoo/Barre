@@ -39,3 +39,4 @@ rules	Ce fournisseur pose des conditions aux applications de messagerie. Lisez d
 servers	Serveurs
 enterServers	Si Barre ne trouve pas les serveurs, saisissez ceux-ci dans les réglages du serveur.
 bridge	Installez Proton Mail Bridge et lancez-le. Il vous montre le mot de passe.
+noPage	Cette page n’existe pas

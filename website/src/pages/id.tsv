@@ -39,3 +39,4 @@ rules	Penyedia ini punya syarat untuk aplikasi email. Baca dulu bantuannya.
 servers	Server
 enterServers	Jika Barre tidak menemukan servernya, isikan ini di pengaturan server.
 bridge	Pasang Proton Mail Bridge dan jalankan. Aplikasi itu menampilkan kata sandinya.
+noPage	Halaman ini tidak ada

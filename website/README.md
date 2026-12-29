@@ -12,6 +12,7 @@ npx serve dist
   in `src/pages/` make a new language. The build stops when a word is missing.
 - `src/language.js` sends visitors of the bare address to the language of their device, or to `en/`.
   The pages in the folders of the languages, `en/` too, never send anyone on. It stores nothing.
+- `src/missing.js` puts the page for wrong addresses, `404.html`, into the language of the visitor.
 - `src/silk.js` draws the light in WebGL. Without it, `static/img/silk.webp` stays.
 - `src/pages/` holds the words of the guides, one file per language. The guides are the short
   versions of `docs/providers/`. Change both together. Most guides come from

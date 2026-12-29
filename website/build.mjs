@@ -10,7 +10,7 @@ import { EN, LANGUAGES } from './src/words.mjs'
 const here = (path) => new URL(path, import.meta.url)
 const read = (path) => readFile(here(path), 'utf8')
 
-const [css, silk, pick, release] = await Promise.all([read('src/style.css'), read('src/silk.js'), read('src/language.js'), read('release.json').then(JSON.parse)])
+const [css, silk, pick, wrong, release] = await Promise.all([read('src/style.css'), read('src/silk.js'), read('src/language.js'), read('src/missing.js'), read('release.json').then(JSON.parse)])
 const site = {
   url: (process.env.SITE_URL ?? 'https://leifiyoo.github.io/Barre/').replace(/\/*$/, '/'),
   stamp: createHash('sha256').update(css + silk).digest('hex').slice(0, 8),
@@ -32,7 +32,9 @@ await cp(here('static'), here('dist'), { recursive: true })
 await writeFile(here('dist/style.css'), css)
 await writeFile(here('dist/silk.js'), silk)
 
-const first = pick.replace(/^\/\/.*\n/gm, '').replace('PATHS', JSON.stringify(Object.fromEntries(LANGUAGES.map(({ code, path }) => [code.toLowerCase(), path]))))
+const inline = (...parts) => `(() => {\n${parts.join('').replace(/^\/\/.*\n/gm, '')}})()`
+const language = pick.replace('= PATHS', '= ' + JSON.stringify(Object.fromEntries(LANGUAGES.map(({ code, path }) => [code.toLowerCase(), path]))))
+const first = inline(language, 'location.replace(paths[pick()])\n')
 for (const words of LANGUAGES) {
   const english = words === EN
   const { title, description, path, guides: name, text } = words
@@ -57,9 +59,10 @@ for (const name of ['guides/', 'privacy/', ...Object.keys(GUIDES).map((id) => `g
   await writeFile(here(`dist/${name}index.html`), moved(site.url + EN.path + name))
 }
 
-const missing = { title: 'Page not found | Barre', description: 'This page does not exist.', path: '404.html', root: site.url, index: false }
-await writeFile(here('dist/404.html'), layout(missing, EN, `<h1>This page does not exist</h1>
-<ul class="get"><li><a href="${site.url}${EN.path}">Front page</a></li><li><a href="${site.url}${EN.path}guides/">Guides</a></li></ul>`, site))
+const texts = Object.fromEntries(LANGUAGES.map(({ code, dir, text, guides, privacy }) => [code.toLowerCase(), [code, dir, text.noPage, guides, privacy]]))
+const missing = inline(language, `const BASE = ${JSON.stringify(new URL(site.url).pathname)}\nconst WORDS = ${JSON.stringify(texts)}\n`, wrong)
+await writeFile(here('dist/404.html'), layout({ title: `${EN.text.noPage} | Barre`, description: EN.text.noPage, path: '404.html', root: site.url, index: false }, EN, `<h1>${EN.text.noPage}</h1>
+<p class="links"><a href="${site.url}${EN.path}">Barre</a> <a href="${site.url}${EN.path}guides/">${EN.guides}</a></p><script>${missing}</script>`, site))
 
 await writeFile(here('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

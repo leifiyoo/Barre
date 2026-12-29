@@ -39,3 +39,4 @@ rules	This provider has conditions for mail apps. Read its help first.
 servers	Servers
 enterServers	If Barre does not find the servers, enter these in Server settings.
 bridge	Install Proton Mail Bridge and start it. It shows you the password.
+noPage	This page does not exist

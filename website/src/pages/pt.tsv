@@ -39,3 +39,4 @@ rules	Este provedor tem condições para apps de e-mail. Leia primeiro a ajuda d
 servers	Servidores
 enterServers	Se o Barre não encontrar os servidores, digite estes nas configurações do servidor.
 bridge	Instale o Proton Mail Bridge e abra-o. Ele mostra a senha.
+noPage	Esta página não existe

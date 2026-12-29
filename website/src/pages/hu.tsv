@@ -39,3 +39,4 @@ rules	Ennek a szolgáltatónak feltételei vannak a levelezőprogramokra. Előbb
 servers	Szerverek
 enterServers	Ha a Barre nem találja a szervereket, ezeket írja be a szerverbeállításokba.
 bridge	Telepítse a Proton Mail Bridge-et, és indítsa el. Megmutatja a jelszót.
+noPage	Ez az oldal nem létezik

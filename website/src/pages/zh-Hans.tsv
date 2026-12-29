@@ -39,3 +39,4 @@ rules	这家服务商对邮件应用有使用条件。请先阅读其帮助页�
 servers	服务器
 enterServers	如果 Barre 找不到服务器，请在服务器设置中输入以下内容。
 bridge	安装并启动 Proton Mail Bridge。它会显示密码。
+noPage	此页面不存在

@@ -39,3 +39,4 @@ rules	Bu sağlayıcının e-posta uygulamaları için koşulları var. Önce yar
 servers	Sunucular
 enterServers	Barre sunucuları bulamazsa sunucu ayarlarına bunları yaz.
 bridge	Proton Mail Bridge’i yükle ve başlat. Sana parolayı gösterir.
+noPage	Bu sayfa yok

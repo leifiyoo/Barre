@@ -39,3 +39,4 @@ rules	Tällä palvelulla on ehtoja sähköpostiohjelmille. Lue ensin sen ohje.
 servers	Palvelimet
 enterServers	Jos Barre ei löydä palvelimia, kirjoita nämä palvelinasetuksiin.
 bridge	Asenna Proton Mail Bridge ja käynnistä se. Se näyttää salasanan.
+noPage	Tätä sivua ei ole

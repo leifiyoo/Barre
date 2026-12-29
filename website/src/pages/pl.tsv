@@ -39,3 +39,4 @@ rules	Ten dostawca stawia warunki programom pocztowym. Najpierw przeczytaj jego 
 servers	Serwery
 enterServers	Jeśli Barre nie znajdzie serwerów, wpisz te w ustawieniach serwera.
 bridge	Zainstaluj Proton Mail Bridge i uruchom go. Pokaże ci hasło.
+noPage	Ta strona nie istnieje

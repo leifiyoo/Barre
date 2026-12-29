@@ -39,3 +39,4 @@ rules	Sellel teenusel on meiliprogrammidele tingimused. Loe enne selle abilehte.
 servers	Serverid
 enterServers	Kui Barre servereid ei leia, sisesta need serveri seadetesse.
 bridge	Paigalda Proton Mail Bridge ja käivita see. See näitab sulle parooli.
+noPage	Seda lehte ei ole olemas

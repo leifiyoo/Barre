@@ -39,3 +39,4 @@ rules	Aquest proveïdor posa condicions a les aplicacions de correu. Llegeix-ne 
 servers	Servidors
 enterServers	Si Barre no troba els servidors, escriu aquests a la configuració del servidor.
 bridge	Instal·la Proton Mail Bridge i engega’l. Et mostra la contrasenya.
+noPage	Aquesta pàgina no existeix

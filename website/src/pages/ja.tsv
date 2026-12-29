@@ -39,3 +39,4 @@ rules	このプロバイダーにはメールアプリの利用条件があり�
 servers	サーバー
 enterServers	Barre がサーバーを見つけられない場合は、サーバー設定に次の値を入力します。
 bridge	Proton Mail Bridge をインストールして起動します。パスワードが表示されます。
+noPage	このページは存在しません
