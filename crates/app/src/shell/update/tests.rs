@@ -129,20 +129,10 @@ fn without_an_answer_it_tries_again_and_forgets_nothing(cx: &mut TestAppContext)
 }
 
 #[gpui::test]
-fn the_card_can_wait_and_quitting_installs(cx: &mut TestAppContext) {
+fn a_ready_version_waits_in_the_sidebar_and_quitting_installs(cx: &mut TestAppContext) {
     let fake = Arc::new(Fake::default());
     let (shell, cx) = with(fake.clone(), cx);
     ask(cx);
-    cx.dispatch_action(keys::OpenSettings);
-    cx.run_until_parked();
-    let card = |cx: &mut VisualTestContext| cx.debug_bounds("update-card");
-    assert!(card(cx).is_some());
-    shell.update(cx, |shell, cx| {
-        shell.updates.later = Some(newest().to_string());
-        cx.notify();
-    });
-    cx.executor().advance_clock(Duration::from_secs(1));
-    cx.run_until_parked();
     assert_eq!(update(&shell, cx), Update::Ready(newest()));
     shell.update_in(cx, |shell, window, cx| shell.quit(window, cx));
     cx.run_until_parked();

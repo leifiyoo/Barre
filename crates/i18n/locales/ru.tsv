@@ -597,7 +597,6 @@ Delete the folder {name}?	Удалить папку {name}?
 Empty the trash?	Очистить корзину?
 Empty the spam folder?	Очистить папку спама?
 {name}, {n} unread	{name}, {n} непрочитанных
-Update to {version}	Обновить до {version}
 Search	Поиск
 Today, 18:00	Сегодня, 18:00
 Tomorrow, 8:00	Завтра, 8:00
@@ -886,3 +885,4 @@ Share anonymous statistics?	Делиться анонимной статисти
 Version, system, language and country. No mail, no ID.	Версия, система, язык и страна. Без писем и идентификатора.
 No thanks	Нет, спасибо
 Share	Делиться
+Update available	Доступно обновление

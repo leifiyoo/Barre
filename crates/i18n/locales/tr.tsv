@@ -597,7 +597,6 @@ Delete the folder {name}?	{name} klasörü silinsin mi?
 Empty the trash?	Çöp boşaltılsın mı?
 Empty the spam folder?	Spam klasörü boşaltılsın mı?
 {name}, {n} unread	{name}, {n} okunmamış
-Update to {version}	{version} sürümüne güncelle
 Search	Ara
 Today, 18:00	Bugün, 18:00
 Tomorrow, 8:00	Yarın, 8:00
@@ -886,3 +885,4 @@ Share anonymous statistics?	Anonim istatistikler paylaşılsın mı?
 Version, system, language and country. No mail, no ID.	Sürüm, sistem, dil ve ülke. Posta yok, kimlik yok.
 No thanks	Hayır, teşekkürler
 Share	Paylaş
+Update available	Güncelleme var

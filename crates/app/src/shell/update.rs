@@ -1,6 +1,5 @@
 //! When Barre looks for a newer version, gets it, and how it makes way for it.
 
-mod card;
 #[cfg(test)]
 mod tests;
 
@@ -27,8 +26,6 @@ pub struct Updates {
     updater: Option<Arc<dyn Updater>>,
     /// Since the last look.
     hours: u32,
-    /// The user wants to hear of this one later.
-    later: Option<String>,
     /// Looks for a version or gets it. One of both at a time.
     work: Option<Task<()>>,
     /// Looks at the start and then every few hours.
@@ -58,7 +55,6 @@ impl Updates {
         Self {
             updater: updater.map(Arc::from),
             hours: 0,
-            later: None,
             work: None,
             _clock: clock,
         }
@@ -95,8 +91,6 @@ impl Shell {
         if self.updates.updater.is_none() || update.busy() {
             return;
         }
-        // Asked for, so it is worth a word again.
-        self.updates.later = None;
         if update.waiting().is_none() {
             self.show_update(Update::Checking, cx);
         }

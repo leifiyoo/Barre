@@ -597,7 +597,6 @@ Delete the folder {name}?	¿Eliminar la carpeta {name}?
 Empty the trash?	¿Vaciar la papelera?
 Empty the spam folder?	¿Vaciar la carpeta de spam?
 {name}, {n} unread	{name}, {n} sin leer
-Update to {version}	Actualizar a {version}
 Search	Buscar
 Today, 18:00	Hoy, 18:00
 Tomorrow, 8:00	Mañana, 8:00
@@ -886,3 +885,4 @@ Share anonymous statistics?	¿Compartir estadísticas anónimas?
 Version, system, language and country. No mail, no ID.	Versión, sistema, idioma y país. Sin correos ni identificador.
 No thanks	No, gracias
 Share	Compartir
+Update available	Actualización disponible

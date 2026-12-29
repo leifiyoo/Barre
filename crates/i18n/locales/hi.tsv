@@ -597,7 +597,6 @@ Delete the folder {name}?	{name} फ़ोल्डर हटाएँ?
 Empty the trash?	ट्रैश खाली करें?
 Empty the spam folder?	स्पैम फ़ोल्डर खाली करें?
 {name}, {n} unread	{name}, {n} अनपढ़े
-Update to {version}	{version} पर अपडेट करें
 Search	खोजें
 Today, 18:00	आज, 18:00
 Tomorrow, 8:00	कल, 8:00
@@ -886,3 +885,4 @@ Share anonymous statistics?	गुमनाम आँकड़े साझा �
 Version, system, language and country. No mail, no ID.	वर्शन, सिस्टम, भाषा और देश। कोई मेल नहीं, कोई ID नहीं।
 No thanks	नहीं, धन्यवाद
 Share	साझा करें
+Update available	अपडेट उपलब्ध है

@@ -597,7 +597,6 @@ Delete the folder {name}?	Видалити теку {name}?
 Empty the trash?	Очистити кошик?
 Empty the spam folder?	Очистити теку спаму?
 {name}, {n} unread	{name}, {n} непрочитаних
-Update to {version}	Оновити до {version}
 Search	Пошук
 Today, 18:00	Сьогодні, 18:00
 Tomorrow, 8:00	Завтра, 8:00
@@ -886,3 +885,4 @@ Share anonymous statistics?	Ділитися анонімною статисти
 Version, system, language and country. No mail, no ID.	Версія, система, мова та країна. Без листів та ідентифікатора.
 No thanks	Ні, дякую
 Share	Ділитися
+Update available	Доступне оновлення

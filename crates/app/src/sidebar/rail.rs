@@ -102,12 +102,19 @@ pub fn rail(
             })
             .on_click(move |_, window, cx| go(goal.clone(), window, cx))
     });
-    let update = update.map(|version| {
-        let name = tf("Update to {version}", &[("version", &version)]);
-        place("show-update", IconName::Download, name, named, cx)
-            .hover(|item| item.bg(look.hover))
-            .when(!named, |item| item.child(dot(cx)))
-            .on_click(runs(|| Box::new(keys::ShowUpdate)))
+    // The only place that says so. Which version it is, is under About.
+    let update = update.map(|_| {
+        place(
+            "show-update",
+            IconName::Download,
+            t("Update available"),
+            named,
+            cx,
+        )
+        .text_color(look.link)
+        .hover(|item| item.bg(look.hover))
+        .when(!named, |item| item.child(dot(cx)))
+        .on_click(runs(|| Box::new(keys::ShowUpdate)))
     });
     let tools = [
         place(

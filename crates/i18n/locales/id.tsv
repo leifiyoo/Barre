@@ -597,7 +597,6 @@ Delete the folder {name}?	Hapus folder {name}?
 Empty the trash?	Kosongkan sampah?
 Empty the spam folder?	Kosongkan folder spam?
 {name}, {n} unread	{name}, {n} belum dibaca
-Update to {version}	Perbarui ke {version}
 Search	Cari
 Today, 18:00	Hari ini, 18.00
 Tomorrow, 8:00	Besok, 8.00
@@ -886,3 +885,4 @@ Share anonymous statistics?	Bagikan statistik anonim?
 Version, system, language and country. No mail, no ID.	Versi, sistem, bahasa, dan negara. Tanpa email, tanpa ID.
 No thanks	Tidak, terima kasih
 Share	Bagikan
+Update available	Pembaruan tersedia

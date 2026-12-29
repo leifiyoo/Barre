@@ -597,7 +597,6 @@ Delete the folder {name}?	Map {name} verwijderen?
 Empty the trash?	Prullenbak legen?
 Empty the spam folder?	Spammap legen?
 {name}, {n} unread	{name}, {n} ongelezen
-Update to {version}	Bijwerken naar {version}
 Search	Zoeken
 Today, 18:00	Vandaag, 18:00
 Tomorrow, 8:00	Morgen, 8:00
@@ -886,3 +885,4 @@ Share anonymous statistics?	Anonieme statistieken delen?
 Version, system, language and country. No mail, no ID.	Versie, systeem, taal en land. Geen mail, geen ID.
 No thanks	Nee, bedankt
 Share	Delen
+Update available	Update beschikbaar

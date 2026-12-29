@@ -597,7 +597,6 @@ Delete the folder {name}?
 Empty the trash?
 Empty the spam folder?
 {name}, {n} unread
-Update to {version}
 Search
 Today, 18:00
 Tomorrow, 8:00
@@ -886,3 +885,4 @@ Share anonymous statistics?
 Version, system, language and country. No mail, no ID.
 No thanks
 Share
+Update available

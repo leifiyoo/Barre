@@ -597,7 +597,6 @@ Delete the folder {name}?	删除文件夹 {name} 吗？
 Empty the trash?	清空废纸篓吗？
 Empty the spam folder?	清空垃圾邮件文件夹吗？
 {name}, {n} unread	{name}，{n} 封未读
-Update to {version}	更新到 {version}
 Search	搜索
 Today, 18:00	今天 18:00
 Tomorrow, 8:00	明天 8:00
@@ -886,3 +885,4 @@ Share anonymous statistics?	要分享匿名统计吗？
 Version, system, language and country. No mail, no ID.	版本、系统、语言和国家/地区。不含邮件，不含 ID。
 No thanks	不用了
 Share	分享
+Update available	有可用更新

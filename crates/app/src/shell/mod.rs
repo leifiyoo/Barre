@@ -480,7 +480,6 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_install_update))
             .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
-            .children(self.update_card(window, cx))
             .children(self.statistics_card(window, cx))
             .children(self.error_pill(window, cx))
             .children(pointer_menu(window, cx));

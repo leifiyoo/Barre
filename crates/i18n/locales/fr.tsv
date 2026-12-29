@@ -597,7 +597,6 @@ Delete the folder {name}?	Supprimer le dossier {name} ?
 Empty the trash?	Vider la corbeille ?
 Empty the spam folder?	Vider le dossier indésirables ?
 {name}, {n} unread	{name}, {n} non lus
-Update to {version}	Mettre à jour vers {version}
 Search	Rechercher
 Today, 18:00	Aujourd’hui, 18:00
 Tomorrow, 8:00	Demain, 8:00
@@ -886,3 +885,4 @@ Share anonymous statistics?	Partager des statistiques anonymes ?
 Version, system, language and country. No mail, no ID.	Version, système, langue et pays. Aucun e-mail, aucun identifiant.
 No thanks	Non merci
 Share	Partager
+Update available	Mise à jour disponible

@@ -597,7 +597,6 @@ Delete the folder {name}?	Usunąć folder {name}?
 Empty the trash?	Opróżnić kosz?
 Empty the spam folder?	Opróżnić folder spam?
 {name}, {n} unread	{name}, {n} nieprzeczytanych
-Update to {version}	Aktualizuj do {version}
 Search	Szukaj
 Today, 18:00	Dziś, 18:00
 Tomorrow, 8:00	Jutro, 8:00
@@ -886,3 +885,4 @@ Share anonymous statistics?	Udostępniać anonimowe statystyki?
 Version, system, language and country. No mail, no ID.	Wersja, system, język i kraj. Bez poczty i identyfikatora.
 No thanks	Nie, dziękuję
 Share	Udostępnij
+Update available	Dostępna aktualizacja
