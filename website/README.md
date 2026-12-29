@@ -10,8 +10,8 @@ npx serve dist
 
 - `src/words.tsv` holds every word of the front page, one language per line. A new line and a file
   in `src/pages/` make a new language. The build stops when a word is missing.
-- `src/language.js` sends visitors of the English front page to the language of their device. It
-  sends and stores nothing.
+- `src/language.js` sends visitors of the bare address to the language of their device, or to `en/`.
+  The pages in the folders of the languages, `en/` too, never send anyone on. It stores nothing.
 - `src/silk.js` draws the light in WebGL. Without it, `static/img/silk.webp` stays.
 - `src/pages/` holds the words of the guides, one file per language. The guides are the short
   versions of `docs/providers/`. Change both together. Most guides come from

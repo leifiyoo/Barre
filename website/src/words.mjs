@@ -21,6 +21,6 @@ export const fill = (words, value) => words.replace('{0}', () => value)
 export const LANGUAGES = await Promise.all(lines.map(async (cells) => {
   if (cells.length !== head.length || cells.some((cell) => !cell.trim())) throw new Error(`words.tsv: "${cells[0]}" needs ${head.length} filled cells`)
   const words = Object.fromEntries(head.map((name, i) => [name, cells[i]]))
-  return { ...words, text: await text(words.code), dir: RTL.includes(words.code) ? 'rtl' : 'ltr', path: words.code === 'en' ? '' : `${words.code.toLowerCase()}/` }
+  return { ...words, text: await text(words.code), dir: RTL.includes(words.code) ? 'rtl' : 'ltr', path: `${words.code.toLowerCase()}/` }
 }))
 export const EN = LANGUAGES[0]

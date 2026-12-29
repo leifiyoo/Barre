@@ -37,6 +37,16 @@ ${alternates.map(([code, to]) => `<link rel="alternate" hreflang="${code}" href=
 ${data.map(jsonLd).join('\n')}`
 }
 
+/** For an address that is no longer in use: leads to `url`. */
+export const moved = (url) => `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Barre</title>
+<meta http-equiv="refresh" content="0; url=${url}">
+<link rel="canonical" href="${url}">
+<a href="${url}">Barre</a>
+`
+
 /** On top of every page. The mark leads to the front, except on the front. */
 const bar = ({ home, root }, { path, guides, privacy }) => {
   const mark = `<img src="${root}img/mark.svg" alt="" width="30" height="30">Barre`

@@ -180,7 +180,7 @@ to advertising, offers or wishes.
 
 If you write, the operator receives your address and your message. Apple transports and stores
 them, because the address is at iCloud. They are used only to deal with your request. The address
-is at the very end of the [privacy page of the website](https://leifiyoo.github.io/Barre/privacy/).
+is at the very end of the [privacy page of the website](https://leifiyoo.github.io/Barre/en/privacy/).
 
 ## Changes and technical details
 
