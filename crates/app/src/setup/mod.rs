@@ -64,8 +64,6 @@ pub struct Setup {
     waiting: bool,
     error: Option<String>,
     silk: Silk,
-    /// Since when the light moves.
-    started: Option<std::time::Instant>,
     _address: Subscription,
     _client: Subscription,
     _password: Option<Subscription>,
@@ -115,7 +113,6 @@ impl Setup {
             waiting: false,
             error: None,
             silk: Silk::default(),
-            started: None,
             _form: None,
         }
     }

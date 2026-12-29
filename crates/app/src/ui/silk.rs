@@ -1,9 +1,10 @@
 //! The light of the website behind the words: slow threads of color that stand on the
 //! lower edge. The same sum as `website/src/silk.js`, computed small and stretched.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
+use std::time::Instant;
 
-use gpui::{IntoElement, ParentElement, Pixels, RenderImage, Size, Styled, Window, div, px};
+use gpui::{App, IntoElement, ParentElement, Pixels, RenderImage, Size, Styled, Window, div, px};
 
 use crate::ui::glow::{Color, Glow, color};
 use crate::welcome::{grain, surface};
@@ -11,6 +12,9 @@ use crate::welcome::{grain, surface};
 /// Above the light.
 pub const NIGHT: u32 = 0x04060F;
 const COLORS: [u32; 5] = [0x03050F, 0x0B1C5C, 0x2F6BFF, 0xFFB08A, 0xFFF1E2];
+/// How much of the window the light takes, from below. The same on every page that
+/// shows it, so that it does not change from one to the next.
+const SHARE: f32 = 0.55;
 /// Wider than high, because the threads change from side to side.
 const PIXELS: (u32, u32) = (420, 150);
 /// The light moves so slowly that more pictures would look the same.
@@ -25,15 +29,23 @@ pub struct Silk {
 }
 
 impl Silk {
-    /// `share` is how much of the window it takes, from below.
     pub fn draw(
         &mut self,
-        time: f32,
-        share: f32,
         screen: Size<Pixels>,
         window: &mut Window,
+        cx: &App,
     ) -> impl IntoElement + use<> {
-        let (wide, high) = (screen.width, screen.height * share);
+        // One clock for all pages: the light goes on where it was.
+        static SINCE: OnceLock<Instant> = OnceLock::new();
+        let still = cx.reduce_motion();
+        let time = match still {
+            true => 0.0,
+            false => SINCE.get_or_init(Instant::now).elapsed().as_secs_f32(),
+        };
+        if !still && !cfg!(test) {
+            window.request_animation_frame();
+        }
+        let (wide, high) = (screen.width, screen.height * SHARE);
         let step = (time * PICTURES_A_SECOND) as i64;
         let light = match &self.last {
             Some((last, light)) if *last == step => light.clone(),
@@ -66,8 +78,11 @@ impl Silk {
             .w(wide)
             .h(high)
             .child(surface(light, PIXELS, px(0.0)));
+        // Placed by hand, or the padding of the page would push it down.
         div()
             .absolute()
+            .top_0()
+            .left_0()
             .size_full()
             .child(light)
             .child(gpui::img(dots).absolute().size_full().opacity(0.5))

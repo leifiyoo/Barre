@@ -82,7 +82,6 @@ pub struct Tour {
     form: Option<(Entity<PassphraseForm>, Subscription)>,
     focus: FocusHandle,
     silk: Silk,
-    started: Instant,
     /// When the page began to lift.
     leaving: Option<Instant>,
     closing: Option<Task<()>>,
@@ -109,7 +108,6 @@ impl Tour {
             form: None,
             focus,
             silk: Silk::default(),
-            started: Instant::now(),
             leaving: None,
             closing: None,
         }

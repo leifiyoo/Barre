@@ -1,14 +1,13 @@
 //! What each step shows.
 
 use barre_i18n::t;
-use gpui::{AnyElement, Context, IntoElement, Styled, rgb};
+use gpui::{AnyElement, Context, IntoElement};
 use gpui_component::Icon;
 use gpui_component::button::Button;
 
 use super::{Setup, Step};
 use crate::reader::open_link;
 use crate::theme::IconName;
-use crate::ui::silk::NIGHT;
 use crate::ui::{field, quiet_button, wide_button};
 
 impl Setup {
@@ -16,9 +15,7 @@ impl Setup {
     pub(super) fn parts(&self, cx: &mut Context<Self>) -> (String, Vec<AnyElement>) {
         match &self.step {
             Step::Address => {
-                let field = field(&self.address, t("Your email address"), cx)
-                    .rounded_full()
-                    .bg(rgb(NIGHT));
+                let field = field(&self.address, t("Your email address"), cx);
                 let next = wide_button("continue", t("Continue"))
                     .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)));
                 let parts = vec![field.into_any_element(), next.into_any_element()];
@@ -47,10 +44,7 @@ impl Setup {
             .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)))
             .into_any_element();
         let name = t(self.provider.password_name());
-        let field = field(&self.password, name, cx)
-            .rounded_full()
-            .bg(rgb(NIGHT))
-            .into_any_element();
+        let field = field(&self.password, name, cx).into_any_element();
         let mut parts = vec![field];
         parts.extend(self.servers.clone().map(IntoElement::into_any_element));
         parts.push(main);

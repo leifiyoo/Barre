@@ -259,12 +259,16 @@ impl Shell {
     pub(super) fn restyle(&self, window: &Window, cx: &mut Context<Self>) {
         let settings = self.model.read(cx).settings.clone();
         let choice = self.theme.unwrap_or(settings.theme);
-        let mode = match self.on_night(cx) {
+        let night = self.on_night(cx);
+        let mode = match night {
             true => theme::Mode::Dark,
             false => theme::resolve(choice, window.appearance()),
         };
         let glass = theme::has_glass(&settings, window).then(|| window.scale_factor());
         theme::apply(mode, &settings, self.system_scale, glass, cx);
+        if night {
+            theme::night(crate::ui::silk::NIGHT, cx);
+        }
         // The title bar of macOS goes with the theme, not only with the system.
         let dark = (choice != ThemeChoice::System).then(|| mode == theme::Mode::Dark);
         if let Ok(handle) = HasWindowHandle::window_handle(window)
