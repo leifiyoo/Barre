@@ -550,13 +550,11 @@ User name	Nome de usuário
 Your email address	Seu endereço de e-mail
 Continue	Continuar
 Add email	Adicionar e-mail
-Your mail goes straight from your provider to you.	Os e-mails vão direto do seu provedor para você.
 Not now	Agora não
 Open mail links with Barre?	Abrir links de e-mail com o Barre?
 A click on an email address then writes a mail here.	Um clique em um endereço de e-mail escreve a mensagem aqui.
 Sign in	Entrar
 Server settings	Configurações do servidor
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Para achar os servidores, o Barre consulta {domain} e a Mozilla. Eles veem o domínio, não seu endereço.
 Delete this mail for good?	Excluir este e-mail para sempre?
 Also deleted at your mail provider. There is no undo.	Também é excluído no provedor. Não dá para desfazer.
 You can take them back from there.	Você pode recuperá-los de lá.
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Também é apagada no seu provedor, com os e-mails que só estão nela. Não dá para desfazer.
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	O Barre deixará de se conectar a {host}, a menos que este computador confie no certificado. Para aceitá-lo de novo, remova a conta e adicione-a novamente.
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Logotipos de empresas: Simple Icons (CC0). Os nomes e logotipos são marcas de seus donos.\n\nSites conhecidos: Majestic Million da Majestic, https://majestic.com/reports/majestic-million, sob CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), encurtado e ordenado por nome.
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	O Outlook não aceita senhas de app. Entre com um ID de cliente Microsoft próprio e gratuito. Você o cria só uma vez.
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Remove suas contas e ajustes deste computador. Seus e-mails continuam no provedor: adicione as contas de novo para recuperá-los. E-mails não enviados e rascunhos salvos só aqui são perdidos.
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Remove suas contas, ajustes e e-mails salvos deste computador. Seus e-mails continuam no provedor. E-mails não enviados e rascunhos salvos só aqui são perdidos.
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Sem a frase secreta, o Barre não consegue abrir o que salvou neste computador. Redefinir remove isso. Seus e-mails continuam no provedor. E-mails não enviados e rascunhos salvos só aqui são perdidos.
@@ -875,7 +872,6 @@ System language	Idioma do sistema
 Anonymous statistics	Estatísticas anónimas
 Version, system, language and country, once a day.	Versão, sistema, idioma e país, uma vez por dia.
 Share anonymous statistics?	Partilhar estatísticas anónimas?
-Version, system, language and country. No mail, no ID.	Versão, sistema, idioma e país. Sem emails, sem identificador.
 No thanks	Não, obrigado
 Share	Partilhar
 Update available	Atualização disponível
@@ -894,6 +890,4 @@ Yes	Sim
 No	Não
 On click	Com um clique
 Set up	Configurar
-“Always” tells senders that you read their mail.	Com «Sempre», os remetentes veem que lê o e-mail deles.
-Click a field to change it.	Clique num campo para o mudar.
 Done	Concluído

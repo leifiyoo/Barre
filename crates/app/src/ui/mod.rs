@@ -22,6 +22,7 @@ mod popup;
 mod scene;
 mod segments;
 mod shine;
+pub mod silk;
 mod switch;
 mod window_drag;
 

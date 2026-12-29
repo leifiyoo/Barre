@@ -550,13 +550,11 @@ User name	用户名
 Your email address	你的邮箱地址
 Continue	继续
 Add email	添加邮箱
-Your mail goes straight from your provider to you.	邮件直接从服务商传到你这里。
 Not now	暂不
 Open mail links with Barre?	用 Barre 打开邮件链接吗？
 A click on an email address then writes a mail here.	点击邮箱地址就会在这里写邮件。
 Sign in	登录
 Server settings	服务器设置
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	为查找服务器，Barre 会询问 {domain} 和 Mozilla。他们只看到域名，看不到你的地址。
 Delete this mail for good?	永久删除这封邮件吗？
 Also deleted at your mail provider. There is no undo.	服务商那里的也会删除。无法撤销。
 You can take them back from there.	可以从那里找回。
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	邮件服务商处也会删除，只存在于其中的邮件一并删除。此操作无法撤销。
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	之后 Barre 将不再连接 {host}，除非这台电脑信任其证书。要重新接受该证书，请移除账户后再添加一次。
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	公司徽标：Simple Icons (CC0)。名称和徽标是其所有者的商标。\n\n知名网站：Majestic 的 Majestic Million，https://majestic.com/reports/majestic-million，依据 CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) 使用，经精简并按名称排序。
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook 不接受应用专用密码。请使用你自己的免费 Microsoft 客户端 ID 登录。只需创建一次。
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	从这台电脑移除你的账户和设置。邮件仍保存在服务商处：重新添加账户即可找回。未发送的邮件和仅保存在本机的草稿将丢失。
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	从这台电脑移除你的账户、设置和已保存的邮件。邮件仍保存在服务商处。未发送的邮件和仅保存在本机的草稿将丢失。
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	没有密码短语，Barre 无法打开它保存在这台电脑上的内容。重置会将其删除。邮件仍保存在服务商处。未发送的邮件和仅保存在本机的草稿将丢失。
@@ -875,7 +872,6 @@ System language	系统语言
 Anonymous statistics	匿名统计
 Version, system, language and country, once a day.	版本、系统、语言和国家/地区，每天一次。
 Share anonymous statistics?	要分享匿名统计吗？
-Version, system, language and country. No mail, no ID.	版本、系统、语言和国家/地区。不含邮件，不含 ID。
 No thanks	不用了
 Share	分享
 Update available	有可用更新
@@ -894,6 +890,4 @@ Yes	是
 No	否
 On click	点击后
 Set up	去设置
-“Always” tells senders that you read their mail.	选“始终”时，发件人会知道你读了邮件。
-Click a field to change it.	点击方框即可更改。
 Done	完成

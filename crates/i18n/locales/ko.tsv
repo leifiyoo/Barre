@@ -550,13 +550,11 @@ User name	사용자 이름
 Your email address	이메일 주소
 Continue	계속
 Add email	이메일 추가
-Your mail goes straight from your provider to you.	메일은 메일 서비스에서 바로 당신에게 옵니다.
 Not now	나중에
 Open mail links with Barre?	이메일 링크를 Barre로 열까요?
 A click on an email address then writes a mail here.	이메일 주소를 클릭하면 여기에서 메일을 씁니다.
 Sign in	로그인
 Server settings	서버 설정
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	서버를 찾기 위해 Barre가 {domain}과 Mozilla에 묻습니다. 도메인만 보이며 주소는 전달되지 않습니다.
 Delete this mail for good?	이 메일을 영구히 삭제할까요?
 Also deleted at your mail provider. There is no undo.	메일 서비스에서도 삭제됩니다. 되돌릴 수 없습니다.
 You can take them back from there.	거기에서 복원할 수 있습니다.
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	메일 제공업체에서도 삭제되며, 그 안에만 있는 메일도 함께 삭제됩니다. 되돌릴 수 없습니다.
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	이 컴퓨터가 인증서를 신뢰하지 않는 한 Barre는 더 이상 {host}에 연결하지 않습니다. 다시 허용하려면 계정을 삭제한 뒤 다시 추가하세요.
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	회사 로고: Simple Icons (CC0). 이름과 로고는 각 소유자의 상표입니다.\n\n잘 알려진 웹사이트: Majestic의 Majestic Million, https://majestic.com/reports/majestic-million, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) 라이선스, 줄여서 이름순으로 정렬함.
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook은 앱 비밀번호를 받지 않습니다. 본인의 무료 Microsoft 클라이언트 ID로 로그인하세요. 한 번만 만들면 됩니다.
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	이 컴퓨터에서 계정과 설정을 삭제합니다. 메일은 제공업체에 남아 있으며, 계정을 다시 추가하면 되찾을 수 있습니다. 보내지 않은 메일과 여기에만 저장된 임시 보관 메일은 사라집니다.
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	이 컴퓨터에서 계정, 설정, 저장된 메일을 삭제합니다. 메일은 제공업체에 남아 있습니다. 보내지 않은 메일과 여기에만 저장된 임시 보관 메일은 사라집니다.
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	암호 문구가 없으면 Barre는 이 컴퓨터에 저장한 내용을 열 수 없습니다. 초기화하면 삭제됩니다. 메일은 제공업체에 남아 있습니다. 보내지 않은 메일과 여기에만 저장된 임시 보관 메일은 사라집니다.
@@ -875,7 +872,6 @@ System language	시스템 언어
 Anonymous statistics	익명 통계
 Version, system, language and country, once a day.	버전, 시스템, 언어, 국가를 하루에 한 번 보냅니다.
 Share anonymous statistics?	익명 통계를 공유할까요?
-Version, system, language and country. No mail, no ID.	버전, 시스템, 언어, 국가만 보냅니다. 메일도 ID도 없습니다.
 No thanks	괜찮습니다
 Share	공유
 Update available	업데이트 있음
@@ -894,6 +890,4 @@ Yes	예
 No	아니요
 On click	클릭하면
 Set up	설정하기
-“Always” tells senders that you read their mail.	‘항상’이면 보낸 사람이 읽은 것을 알게 돼요.
-Click a field to change it.	바꾸려면 칸을 클릭하세요.
 Done	완료

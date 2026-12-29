@@ -550,13 +550,11 @@ User name	Användarnamn
 Your email address	Din e-postadress
 Continue	Fortsätt
 Add email	Lägg till e-post
-Your mail goes straight from your provider to you.	E-posten går direkt från din leverantör till dig.
 Not now	Inte nu
 Open mail links with Barre?	Öppna e-postlänkar med Barre?
 A click on an email address then writes a mail here.	Ett klick på en e-postadress skriver då mejlet här.
 Sign in	Logga in
 Server settings	Serverinställningar
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Barre frågar {domain} och Mozilla efter servrarna. De ser domänen, inte din adress.
 Delete this mail for good?	Ta bort mejlet för gott?
 Also deleted at your mail provider. There is no undo.	Det tas även bort hos leverantören. Det går inte att ångra.
 You can take them back from there.	Du kan hämta tillbaka dem därifrån.
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Tas även bort hos din e-postleverantör, med den e-post som bara finns i den. Det går inte att ångra.
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre ansluter sedan inte längre till {host}, om inte den här datorn litar på certifikatet. Ta bort kontot och lägg till det igen för att godkänna det på nytt.
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Företagslogotyper: Simple Icons (CC0). Namnen och logotyperna är varumärken som tillhör sina ägare.\n\nKända webbplatser: Majestic Million från Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), förkortad och sorterad efter namn.
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook tar inte emot applösenord. Logga in med ett eget kostnadsfritt klient-ID från Microsoft. Du skapar det bara en gång.
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Tar bort konton och inställningar från den här datorn. E-posten finns kvar hos leverantören: lägg till kontona igen för att få tillbaka den. Oskickad e-post och utkast som bara finns här går förlorade.
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Tar bort konton, inställningar och sparad e-post från den här datorn. E-posten finns kvar hos leverantören. Oskickad e-post och utkast som bara finns här går förlorade.
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Utan lösenfrasen kan Barre inte öppna det som sparats på den här datorn. Återställningen tar bort det. E-posten finns kvar hos leverantören. Oskickad e-post och utkast som bara finns här går förlorade.
@@ -875,7 +872,6 @@ System language	Systemspråk
 Anonymous statistics	Anonym statistik
 Version, system, language and country, once a day.	Version, system, språk och land, en gång om dagen.
 Share anonymous statistics?	Dela anonym statistik?
-Version, system, language and country. No mail, no ID.	Version, system, språk och land. Ingen e-post, inget ID.
 No thanks	Nej tack
 Share	Dela
 Update available	Uppdatering finns
@@ -894,6 +890,4 @@ Yes	Ja
 No	Nej
 On click	Med ett klick
 Set up	Ställ in
-“Always” tells senders that you read their mail.	Med ”Alltid” ser avsändare att du läser deras e-post.
-Click a field to change it.	Klicka på ett fält för att ändra.
 Done	Klar

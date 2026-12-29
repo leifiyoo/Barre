@@ -11,9 +11,22 @@ impl Shell {
     /// The window came to a screen with another scale.
     pub(super) fn follow_screen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let glass = cx.look().glass;
-        if glass.is_some_and(|scale| scale != window.scale_factor()) {
+        let night = self.on_night(cx);
+        let changed = std::mem::replace(&mut self.night, night) != night;
+        if changed || glass.is_some_and(|scale| scale != window.scale_factor()) {
             self.restyle(window, cx);
         }
+    }
+
+    /// Adding an account and setting up lie on the night, where only the dark
+    /// look can be read.
+    pub(super) fn on_night(&self, cx: &Context<Self>) -> bool {
+        self.lock.is_none()
+            && match &self.page {
+                Page::Setup(..) => true,
+                Page::Mail => self.tour_is_up(cx),
+                _ => false,
+            }
     }
 
     /// A new language reaches the screen at once. What kept a text is made again.

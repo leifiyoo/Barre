@@ -550,13 +550,11 @@ User name	Ім’я користувача
 Your email address	Ваша адреса пошти
 Continue	Далі
 Add email	Додайте пошту
-Your mail goes straight from your provider to you.	Листи йдуть прямо від провайдера до вас.
 Not now	Не зараз
 Open mail links with Barre?	Відкривати поштові посилання в Barre?
 A click on an email address then writes a mail here.	Клацання на адресі відкриватиме лист тут.
 Sign in	Увійти
 Server settings	Налаштування сервера
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Щоб знайти сервери, Barre питає {domain} і Mozilla. Вони бачать домен, а не вашу адресу.
 Delete this mail for good?	Видалити лист назавжди?
 Also deleted at your mail provider. There is no undo.	Він видалиться й у провайдера. Це не можна скасувати.
 You can take them back from there.	Звідти їх можна повернути.
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Буде видалено й у поштового провайдера разом із листами, які є лише в ній. Це не можна скасувати.
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Після цього Barre не під’єднуватиметься до {host}, якщо цей комп’ютер не довіряє його сертифікату. Щоб знову прийняти його, видаліть обліковий запис і додайте знову.
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Логотипи компаній: Simple Icons (CC0). Назви та логотипи є торговельними марками їхніх власників.\n\nВідомі сайти: Majestic Million від Majestic, https://majestic.com/reports/majestic-million, за ліцензією CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), скорочено й відсортовано за назвою.
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook не приймає паролі застосунків. Увійдіть із власним безкоштовним ідентифікатором клієнта Microsoft. Його створюють один раз.
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Видаляє облікові записи та налаштування з цього комп’ютера. Пошта лишається у провайдера: додайте облікові записи знову, щоб повернути її. Ненадіслані листи й чернетки, збережені лише тут, буде втрачено.
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Видаляє з цього комп’ютера облікові записи, налаштування та збережену пошту. Пошта лишається у провайдера. Ненадіслані листи й чернетки, збережені лише тут, буде втрачено.
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Без парольної фрази Barre не може відкрити те, що зберіг на цьому комп’ютері. Скидання видалить це. Пошта лишається у провайдера. Ненадіслані листи й чернетки, збережені лише тут, буде втрачено.
@@ -875,7 +872,6 @@ System language	Мова системи
 Anonymous statistics	Анонімна статистика
 Version, system, language and country, once a day.	Версія, система, мова та країна раз на день.
 Share anonymous statistics?	Ділитися анонімною статистикою?
-Version, system, language and country. No mail, no ID.	Версія, система, мова та країна. Без листів та ідентифікатора.
 No thanks	Ні, дякую
 Share	Ділитися
 Update available	Доступне оновлення
@@ -894,6 +890,4 @@ Yes	Так
 No	Ні
 On click	Після кліку
 Set up	Налаштувати
-“Always” tells senders that you read their mail.	Із «Завжди» відправники бачать, що ви читаєте листи.
-Click a field to change it.	Натисніть на поле, щоб змінити.
 Done	Готово

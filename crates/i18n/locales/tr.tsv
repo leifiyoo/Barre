@@ -550,13 +550,11 @@ User name	Kullanıcı adı
 Your email address	E-posta adresiniz
 Continue	Devam
 Add email	E-posta ekle
-Your mail goes straight from your provider to you.	E-postalarınız doğrudan sağlayıcınızdan size gelir.
 Not now	Şimdi değil
 Open mail links with Barre?	E-posta bağlantıları Barre ile açılsın mı?
 A click on an email address then writes a mail here.	Bir e-posta adresine tıklayınca ileti burada yazılır.
 Sign in	Oturum aç
 Server settings	Sunucu ayarları
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Barre sunucular için {domain} ve Mozilla’ya sorar. Adresinizi değil, alan adını görürler.
 Delete this mail for good?	Bu e-posta kalıcı olarak silinsin mi?
 Also deleted at your mail provider. There is no undo.	Sağlayıcınızdan da silinir. Geri alınamaz.
 You can take them back from there.	Oradan geri alabilirsiniz.
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Yalnızca içinde bulunan postalarla birlikte e-posta sağlayıcınızda da silinir. Bu geri alınamaz.
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Bu bilgisayar sertifikasına güvenmedikçe Barre artık {host} sunucusuna bağlanmaz. Sertifikayı yeniden kabul etmek için hesabı kaldırıp tekrar ekleyin.
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Şirket logoları: Simple Icons (CC0). Adlar ve logolar sahiplerinin ticari markalarıdır.\n\nTanınmış web siteleri: Majestic tarafından Majestic Million, https://majestic.com/reports/majestic-million, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) lisansıyla, kısaltılıp ada göre sıralanmıştır.
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook uygulama şifresi kabul etmez. Kendi ücretsiz Microsoft istemci kimliğinizle oturum açın. Onu yalnızca bir kez oluşturursunuz.
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Hesaplarınızı ve ayarlarınızı bu bilgisayardan kaldırır. Postalarınız sağlayıcınızda kalır: geri almak için hesaplarınızı yeniden ekleyin. Gönderilmemiş postalar ve yalnızca burada kayıtlı taslaklar kaybolur.
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Hesaplarınızı, ayarlarınızı ve kayıtlı postalarınızı bu bilgisayardan kaldırır. Postalarınız sağlayıcınızda kalır. Gönderilmemiş postalar ve yalnızca burada kayıtlı taslaklar kaybolur.
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Parola ifadesi olmadan Barre bu bilgisayara kaydettiklerini açamaz. Sıfırlama bunları kaldırır. Postalarınız sağlayıcınızda kalır. Gönderilmemiş postalar ve yalnızca burada kayıtlı taslaklar kaybolur.
@@ -875,7 +872,6 @@ System language	Sistem dili
 Anonymous statistics	Anonim istatistikler
 Version, system, language and country, once a day.	Sürüm, sistem, dil ve ülke, günde bir kez.
 Share anonymous statistics?	Anonim istatistikler paylaşılsın mı?
-Version, system, language and country. No mail, no ID.	Sürüm, sistem, dil ve ülke. Posta yok, kimlik yok.
 No thanks	Hayır, teşekkürler
 Share	Paylaş
 Update available	Güncelleme var
@@ -894,6 +890,4 @@ Yes	Evet
 No	Hayır
 On click	Tıklayınca
 Set up	Ayarla
-“Always” tells senders that you read their mail.	“Her zaman” seçilirse gönderenler okuduğunuzu görür.
-Click a field to change it.	Değiştirmek için bir alana tıklayın.
 Done	Bitti

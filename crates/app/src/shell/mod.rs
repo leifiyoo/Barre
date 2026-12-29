@@ -112,6 +112,8 @@ pub struct Shell {
     theme: Option<ThemeChoice>,
     system_scale: f32,
     /// The language that the parts on screen were made in.
+    /// Whether the dark look of the night is on.
+    night: bool,
     spoken: Language,
     /// Listens to the command search while it is open.
     search: Option<Subscription>,
@@ -185,6 +187,7 @@ impl Shell {
             start: Some(args.screen),
             theme: args.theme,
             system_scale,
+            night: false,
             spoken: barre_i18n::current(),
             search: None,
             undo_timer: None,

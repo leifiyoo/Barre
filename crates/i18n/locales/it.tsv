@@ -550,13 +550,11 @@ User name	Nome utente
 Your email address	Il tuo indirizzo email
 Continue	Continua
 Add email	Aggiungi email
-Your mail goes straight from your provider to you.	La posta va direttamente dal tuo provider a te.
 Not now	Non ora
 Open mail links with Barre?	Aprire i link email con Barre?
 A click on an email address then writes a mail here.	Un clic su un indirizzo email scrive il messaggio qui.
 Sign in	Accedi
 Server settings	Impostazioni del server
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Per trovare i server, Barre chiede a {domain} e a Mozilla. Vedono il dominio, non il tuo indirizzo.
 Delete this mail for good?	Eliminare l’email per sempre?
 Also deleted at your mail provider. There is no undo.	Viene eliminata anche dal provider. Non si può annullare.
 You can take them back from there.	Puoi recuperarle da lì.
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Viene eliminata anche presso il tuo provider, con le email presenti solo lì. Non si può annullare.
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre non si collegherà più a {host}, a meno che questo computer non consideri attendibile il certificato. Per accettarlo di nuovo, rimuovi l’account e aggiungilo di nuovo.
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Loghi aziendali: Simple Icons (CC0). Nomi e loghi sono marchi dei rispettivi proprietari.\n\nSiti web noti: Majestic Million di Majestic, https://majestic.com/reports/majestic-million, con licenza CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), abbreviato e ordinato per nome.
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook non accetta password per le app. Accedi con un tuo ID client Microsoft gratuito. Lo crei una volta sola.
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Rimuove account e impostazioni da questo computer. Le email restano presso il tuo provider: aggiungi di nuovo gli account per riaverle. Le email non inviate e le bozze salvate solo qui vanno perse.
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Rimuove account, impostazioni ed email salvate da questo computer. Le email restano presso il tuo provider. Le email non inviate e le bozze salvate solo qui vanno perse.
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Senza la passphrase, Barre non può aprire ciò che ha salvato su questo computer. Il ripristino lo rimuove. Le email restano presso il tuo provider. Le email non inviate e le bozze salvate solo qui vanno perse.
@@ -875,7 +872,6 @@ System language	Lingua di sistema
 Anonymous statistics	Statistiche anonime
 Version, system, language and country, once a day.	Versione, sistema, lingua e paese, una volta al giorno.
 Share anonymous statistics?	Condividere statistiche anonime?
-Version, system, language and country. No mail, no ID.	Versione, sistema, lingua e paese. Nessuna email, nessun ID.
 No thanks	No, grazie
 Share	Condividi
 Update available	Aggiornamento disponibile
@@ -894,6 +890,4 @@ Yes	Sì
 No	No
 On click	Al clic
 Set up	Imposta
-“Always” tells senders that you read their mail.	Con «Sempre», i mittenti vedono che leggi le loro mail.
-Click a field to change it.	Clicca su un campo per cambiarlo.
 Done	Fine

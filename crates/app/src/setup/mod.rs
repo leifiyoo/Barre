@@ -21,6 +21,7 @@ use gpui_component::input::{InputEvent, InputState};
 
 use crate::composer::is_address;
 use crate::model::Model;
+use crate::ui::silk::Silk;
 use servers::ServerForm;
 
 enum Step {
@@ -62,6 +63,9 @@ pub struct Setup {
     /// Waiting for the answer of the provider.
     waiting: bool,
     error: Option<String>,
+    silk: Silk,
+    /// Since when the light moves.
+    started: Option<std::time::Instant>,
     _address: Subscription,
     _client: Subscription,
     _password: Option<Subscription>,
@@ -110,6 +114,8 @@ impl Setup {
             pins: Vec::new(),
             waiting: false,
             error: None,
+            silk: Silk::default(),
+            started: None,
             _form: None,
         }
     }

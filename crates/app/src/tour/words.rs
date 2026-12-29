@@ -9,8 +9,6 @@ pub struct Words {
     pub label: &'static str,
     /// In the field, which a click changes.
     pub value: &'static str,
-    /// Small, below the line. Only where a choice has a price.
-    pub note: &'static str,
 }
 
 pub fn words(question: Question, settings: &Settings) -> Words {
@@ -18,12 +16,11 @@ pub fn words(question: Question, settings: &Settings) -> Words {
         true => t("Yes"),
         false => t("No"),
     };
-    let (label, value, note) = match question {
-        Question::Accounts => (t("More email accounts"), t("Add"), ""),
+    let (label, value) = match question {
+        Question::Accounts => (t("More email accounts"), t("Add")),
         Question::Autostart => (
             t("Start with your computer"),
             yes(settings.start_with_windows),
-            "",
         ),
         Question::Images => (
             t("Load pictures in mails"),
@@ -31,16 +28,14 @@ pub fn words(question: Question, settings: &Settings) -> Words {
                 RemoteImages::Always => t("Always"),
                 _ => t("On click"),
             },
-            t("“Always” tells senders that you read their mail."),
         ),
-        Question::Lock => (t("Lock with a passphrase"), yes(settings.app_lock), ""),
-        Question::MailApp => (t("Open mail links with Barre"), t("Set up"), ""),
+        Question::Lock => (t("Lock with a passphrase"), yes(settings.app_lock)),
+        Question::MailApp => (t("Open mail links with Barre"), t("Set up")),
         // No until there is a yes.
         Question::Statistics => (
             t("Send anonymous statistics"),
             yes(settings.share_statistics == Some(true)),
-            t("Version, system, language and country. No mail, no ID."),
         ),
     };
-    Words { label, value, note }
+    Words { label, value }
 }

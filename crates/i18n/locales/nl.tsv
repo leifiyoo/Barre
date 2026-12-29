@@ -550,13 +550,11 @@ User name	Gebruikersnaam
 Your email address	Je e-mailadres
 Continue	Doorgaan
 Add email	E-mail toevoegen
-Your mail goes straight from your provider to you.	Je e-mail gaat rechtstreeks van je provider naar jou.
 Not now	Niet nu
 Open mail links with Barre?	E-maillinks met Barre openen?
 A click on an email address then writes a mail here.	Een klik op een e-mailadres schrijft het bericht dan hier.
 Sign in	Inloggen
 Server settings	Serverinstellingen
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Voor de servers vraagt Barre {domain} en Mozilla. Zij zien het domein, niet je adres.
 Delete this mail for good?	Deze e-mail voorgoed verwijderen?
 Also deleted at your mail provider. There is no undo.	Hij wordt ook bij je provider verwijderd. Dit kan niet ongedaan worden.
 You can take them back from there.	Daar kun je ze terughalen.
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Wordt ook bij je mailprovider verwijderd, met de mail die alleen daarin staat. Dit kun je niet ongedaan maken.
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre maakt dan geen verbinding meer met {host}, tenzij deze computer het certificaat vertrouwt. Verwijder het account en voeg het opnieuw toe om het weer te accepteren.
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Bedrijfslogo’s: Simple Icons (CC0). De namen en logo’s zijn handelsmerken van hun eigenaren.\n\nBekende websites: Majestic Million van Majestic, https://majestic.com/reports/majestic-million, onder CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), ingekort en op naam gesorteerd.
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook accepteert geen app-wachtwoorden. Meld je aan met je eigen gratis Microsoft-client-ID. Die maak je maar één keer.
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Verwijdert je accounts en instellingen van deze computer. Je mail blijft bij je provider: voeg je accounts opnieuw toe om die terug te krijgen. Niet-verzonden mail en concepten die alleen hier staan, gaan verloren.
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Verwijdert je accounts, instellingen en opgeslagen mail van deze computer. Je mail blijft bij je provider. Niet-verzonden mail en concepten die alleen hier staan, gaan verloren.
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Zonder de wachtwoordzin kan Barre niet openen wat het op deze computer heeft opgeslagen. Resetten verwijdert dat. Je mail blijft bij je provider. Niet-verzonden mail en concepten die alleen hier staan, gaan verloren.
@@ -875,7 +872,6 @@ System language	Systeemtaal
 Anonymous statistics	Anonieme statistieken
 Version, system, language and country, once a day.	Versie, systeem, taal en land, eens per dag.
 Share anonymous statistics?	Anonieme statistieken delen?
-Version, system, language and country. No mail, no ID.	Versie, systeem, taal en land. Geen mail, geen ID.
 No thanks	Nee, bedankt
 Share	Delen
 Update available	Update beschikbaar
@@ -894,6 +890,4 @@ Yes	Ja
 No	Nee
 On click	Na een klik
 Set up	Instellen
-“Always” tells senders that you read their mail.	Bij ‘Altijd’ zien afzenders dat je hun mail leest.
-Click a field to change it.	Klik op een veld om het te wijzigen.
 Done	Klaar
