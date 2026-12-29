@@ -1,61 +1,46 @@
-//! What each step says: the start of a sentence, and two ways to end it.
+//! What each line of the page says: what it is about, and what holds now.
 
+use barre_core::protocol::{RemoteImages, Settings};
 use barre_i18n::t;
 
 use super::Question;
 
 pub struct Words {
-    pub lead: &'static str,
-    /// Small, below the two ends. Only where a choice has a price.
+    pub label: &'static str,
+    /// In the field, which a click changes.
+    pub value: &'static str,
+    /// Small, below the line. Only where a choice has a price.
     pub note: &'static str,
-    pub yes: &'static str,
-    pub no: &'static str,
 }
 
-pub fn words(question: Question) -> Words {
-    let (lead, note, yes, no) = match question {
-        Question::Accounts => (
-            t("Your addresses in Barre"),
-            "",
-            t("one more"),
-            t("that’s all"),
-        ),
-        Question::Lock => (
-            t("Whoever sits at this computer sees your mail"),
-            "",
-            t("after a passphrase"),
-            t("right away"),
-        ),
+pub fn words(question: Question, settings: &Settings) -> Words {
+    let yes = |yes: bool| match yes {
+        true => t("Yes"),
+        false => t("No"),
+    };
+    let (label, value, note) = match question {
+        Question::Accounts => (t("More email accounts"), t("Add"), ""),
         Question::Autostart => (
-            t("When you switch on your computer, Barre is"),
+            t("Start with your computer"),
+            yes(settings.start_with_windows),
             "",
-            t("already there"),
-            t("still closed"),
         ),
         Question::Images => (
-            t("Pictures in your mail show"),
-            t("Right away, senders see that you read their mail."),
-            t("right away"),
-            t("on a click"),
+            t("Load pictures in mails"),
+            match settings.remote_images {
+                RemoteImages::Always => t("Always"),
+                _ => t("On click"),
+            },
+            t("“Always” tells senders that you read their mail."),
         ),
-        Question::MailApp => (
-            t("A click on an email address opens"),
-            "",
-            "Barre",
-            t("as before"),
-        ),
+        Question::Lock => (t("Lock with a passphrase"), yes(settings.app_lock), ""),
+        Question::MailApp => (t("Open mail links with Barre"), t("Set up"), ""),
+        // No until there is a yes.
         Question::Statistics => (
-            t("Barre may count you, without a name"),
+            t("Send anonymous statistics"),
+            yes(settings.share_statistics == Some(true)),
             t("Version, system, language and country. No mail, no ID."),
-            t("count me"),
-            t("rather not"),
         ),
-        Question::Done => (t("All set."), "", t("to my mail"), ""),
     };
-    Words {
-        lead,
-        note,
-        yes,
-        no,
-    }
+    Words { label, value, note }
 }

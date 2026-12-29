@@ -1,4 +1,4 @@
-//! A few large questions after the first account. Every answer applies at once.
+//! One page of plain lines after the first account. Every change applies at once.
 
 mod silk;
 #[cfg(test)]
@@ -31,10 +31,9 @@ pub enum Question {
     Images,
     MailApp,
     Statistics,
-    Done,
 }
 
-/// Which questions come.
+/// Which lines come.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Round {
     /// After the first account: all that have no answer yet.
@@ -50,7 +49,7 @@ pub enum TourEvent {
     Closed,
 }
 
-/// The questions of a round, in their order.
+/// The lines of a round, in their order.
 pub fn questions(
     round: Round,
     settings: &Settings,
@@ -67,12 +66,11 @@ pub fn questions(
     }
     let all = [
         (true, Question::Accounts),
-        (!settings.app_lock, Question::Lock),
         (true, Question::Autostart),
         (true, Question::Images),
+        (!settings.app_lock, Question::Lock),
         (mail_app, Question::MailApp),
         (statistics, Question::Statistics),
-        (true, Question::Done),
     ];
     let asked = all.into_iter().filter(|(asked, _)| *asked);
     asked.map(|(_, question)| question).collect()
@@ -81,9 +79,6 @@ pub fn questions(
 pub struct Tour {
     model: Entity<Model>,
     questions: Vec<Question>,
-    at: usize,
-    /// The answer under the pointer, which the picture shows.
-    hovered: Option<bool>,
     /// The two fields, after a yes to the passphrase.
     form: Option<(Entity<PassphraseForm>, Subscription)>,
     focus: FocusHandle,
@@ -112,8 +107,6 @@ impl Tour {
         Self {
             model,
             questions,
-            at: 0,
-            hovered: None,
             form: None,
             focus,
             silk: Silk::default(),
@@ -131,76 +124,64 @@ impl Tour {
         window.focus(&self.focus, cx);
     }
 
-    fn question(&self) -> Question {
-        self.questions
-            .get(self.at)
-            .copied()
-            .unwrap_or(Question::Done)
-    }
-
-    /// The yes or no to the question on screen.
-    pub fn answer(&mut self, yes: bool, window: &mut Window, cx: &mut Context<Self>) {
+    /// A click on the field of a line.
+    pub fn change(&mut self, question: Question, window: &mut Window, cx: &mut Context<Self>) {
         if self.leaving.is_some() {
             return;
         }
-        match self.question() {
-            Question::Accounts if yes => return cx.emit(TourEvent::AddAccount),
-            Question::Lock if yes => return self.ask_passphrase(window, cx),
-            Question::Autostart => {
-                change(&self.model, cx, |settings| {
-                    settings.start_with_windows = yes
-                });
-            }
+        let settings = &self.model.read(cx).settings;
+        match question {
+            Question::Accounts => cx.emit(TourEvent::AddAccount),
+            // Taking it off again needs the passphrase, which Settings asks for.
+            Question::Lock if !settings.app_lock => self.ask_passphrase(window, cx),
+            Question::Lock => {}
+            Question::Autostart => change(&self.model, cx, |settings| {
+                settings.start_with_windows = !settings.start_with_windows;
+            }),
             Question::Images => change(&self.model, cx, |settings| {
-                settings.remote_images = match yes {
-                    true => RemoteImages::Always,
-                    false => RemoteImages::Ask,
+                settings.remote_images = match settings.remote_images {
+                    RemoteImages::Always => RemoteImages::Ask,
+                    _ => RemoteImages::Always,
                 };
             }),
-            Question::MailApp if yes => choose_mail_app(&self.model, cx),
+            Question::MailApp => choose_mail_app(&self.model, cx),
             Question::Statistics => change(&self.model, cx, |settings| {
-                settings.share_statistics = Some(yes);
+                settings.share_statistics = Some(settings.share_statistics != Some(true));
             }),
-            Question::Accounts | Question::Lock | Question::MailApp | Question::Done => {}
         }
-        self.next(window, cx);
+        cx.notify();
     }
 
     fn ask_passphrase(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let model = self.model.clone();
         let form = cx.new(|cx| PassphraseForm::new(model, window, cx));
         let set = cx.subscribe_in(&form, window, |this, _, _: &PassphraseSet, window, cx| {
-            this.next(window, cx);
+            this.back(window, cx);
         });
         self.form = Some((form, set));
         cx.notify();
     }
 
-    fn next(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.at + 1 >= self.questions.len() {
-            return self.leave(cx);
+    /// Closes the passphrase fields.
+    pub fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.form.take().is_some() {
+            window.focus(&self.focus, cx);
+            cx.notify();
         }
-        self.go(self.at + 1, window, cx);
     }
 
-    /// One question back. A passphrase form closes first.
-    pub fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// The end of the page. What it showed as "No" is the answer then.
+    pub fn done(&mut self, cx: &mut Context<Self>) {
         if self.leaving.is_some() {
             return;
         }
-        match self.form {
-            Some(_) => self.go(self.at, window, cx),
-            None if self.at > 0 => self.go(self.at - 1, window, cx),
-            None => {}
+        let unanswered = self.model.read(cx).settings.share_statistics.is_none();
+        if unanswered && self.questions.contains(&Question::Statistics) {
+            change(&self.model, cx, |settings| {
+                settings.share_statistics = Some(false);
+            });
         }
-    }
-
-    fn go(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) {
-        self.at = at;
-        self.form = None;
-        self.hovered = None;
-        window.focus(&self.focus, cx);
-        cx.notify();
+        self.leave(cx);
     }
 
     fn leave(&mut self, cx: &mut Context<Self>) {
