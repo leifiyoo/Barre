@@ -30,11 +30,12 @@ a { color: inherit; text-underline-offset: .2em; }
 .get a { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 18px; border-radius: 99px; font-size: 15px; font-weight: 400; text-decoration: none; color: #ffffffd9; transition: background-color .2s, color .2s; }
 .get svg { width: 16px; height: 16px; }
 .get a:hover { background: #ffffff14; color: #fff; }
-.window { width: min(1060px, 100%, 122svh); height: auto; border-radius: 14px 14px 0 0; -webkit-mask: linear-gradient(#000 60%, transparent 97%); mask: linear-gradient(#000 60%, transparent 97%); }
+/* Safari repeats the mask in the last row of pixels, which showed as a dark line. */
+.window { width: min(1060px, 100%, 122svh); height: auto; border-radius: 14px 14px 0 0; clip-path: inset(0 0 2px); -webkit-mask: linear-gradient(#000 60%, transparent 97%) no-repeat; mask: linear-gradient(#000 60%, transparent 97%) no-repeat; }
 
 /* Guides and privacy: words on the night, with the light far below them */
 .text { position: relative; min-height: 100svh; padding-bottom: 38svh; background: linear-gradient(var(--night) 15%, transparent 70%) 0 100% / 100% 34svh no-repeat, url(img/silk.webp) 50% 100% / 100% 34svh no-repeat; }
-.text canvas { position: absolute; inset: auto 0 0; width: 100%; height: 34svh; -webkit-mask: linear-gradient(transparent, #000 50%); mask: linear-gradient(transparent, #000 50%); }
+.text canvas { position: absolute; inset: auto 0 0; width: 100%; height: 34svh; -webkit-mask: linear-gradient(transparent, #000 50%) no-repeat; mask: linear-gradient(transparent, #000 50%) no-repeat; }
 .text main { width: min(640px, 100% - 2 * var(--edge)); margin-inline: auto; padding-top: clamp(28px, 9svh, 96px); font-size: 18px; }
 .text h1 { margin-bottom: clamp(26px, 4.5svh, 44px); font-size: min(56px, max(4.2vw, min(34px, 8.4vw))); font-weight: 500; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
 .text :is(ol, ul, dl, dd) { margin: 0; padding: 0; list-style: none; }
