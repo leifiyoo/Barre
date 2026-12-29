@@ -352,7 +352,6 @@ Name	Ad
 Your name in mail	E-postalarda adınız
 Other addresses	Diğer adresler
 Signature	İmza
-**bold**, *italic*, [text](https://…) or HTML code	**kalın**, *italik*, [metin](https://…) veya HTML kodu
 Remove account	Hesabı kaldır
 Signed out	Oturum kapatıldı
 Removes its mail and sign-in from this computer.	E-postayı ve oturumu bu bilgisayardan kaldırır.
@@ -369,7 +368,6 @@ Disconnect	Bağlantıyı kes
 Model	Model
 Manage usage	Kullanımı yönet
 Usage	Kullanım
-Filters, snippets, signatures and settings. No passwords, no mail.	Süzgeçler, şablonlar, imzalar ve ayarlar. Parola yok, e-posta yok.
 Saved. On the other computer, add your accounts, then load this file.	Kaydedildi. Diğer bilgisayarda hesaplarınızı ekleyin, sonra bu dosyayı yükleyin.
 The file could not be written.	Dosya yazılamadı.
 The file could not be read.	Dosya okunamadı.
@@ -428,7 +426,6 @@ Sections	Bölümler
 All accounts	Tüm hesaplar
 Looking through your mail…	E-postalarınız taranıyor…
 No newsletters yet.	Henüz bülten yok.
-Unsubscribing can take a few days.	Abonelikten çıkış birkaç gün sürebilir.
 latest {date}	sonuncu {date}
 {n} mails	{n} e-posta|{n} e-posta
 Notifications	Bildirimler
@@ -467,21 +464,15 @@ Off	Kapalı
 Show preview	Önizlemeyi göster
 Sound	Ses
 Run in background	Arka planda çalış
-Stays next to the clock.	Saatin yanında kalır.
-Stays in the Dock.	Dock’ta kalır.
 Start with Windows	Windows ile başlat
 Start at sign-in	Oturum açılışında başlat
-Remote images	Uzak resimler
-The sender then knows you read it.	Gönderen okuduğunuzu öğrenir.
 Always load	Her zaman yükle
 Never load	Asla yükleme
 Company logos	Şirket logoları
-Only for mail your provider has checked.	Yalnızca sağlayıcınızın doğruladığı e-postalar için.
 Well-known	Tanınanlar
 Never	Asla
 Remove tracking from links	Bağlantılardan izlemeyi kaldır
 Ask before opening links	Bağlantı açmadan önce sor
-Risky: the text names another address.	Riskli: metin başka bir adres söylüyor.
 Always	Her zaman
 Risky only	Yalnızca riskliyse
 Lock after	Şu süre sonra kilitle
@@ -505,10 +496,7 @@ Text	Metin
 New snippet	Yeni şablon
 Open System Settings	Sistem Ayarları’nı aç
 Notifications are off	Bildirimler kapalı
-macOS does not let Barre show them.	macOS, Barre’nin göstermesine izin vermiyor.
 Barre does not start at sign-in	Barre oturum açılışında başlamıyor
-Move Barre to Applications and open it again.	Barre’yi Uygulamalar’a taşıyıp yeniden açın.
-macOS has it turned off.	macOS bunu kapattı.
 Version	Sürüm
 Updates	Güncellemeler
 Checking for updates…	Güncellemeler aranıyor…
@@ -869,8 +857,6 @@ later	daha sonra
 at {time}	saat {time}’de
 on {date} at {time}	{date} saat {time}’de
 System language	Sistem dili
-Anonymous statistics	Anonim istatistikler
-Version, system, language and country, once a day.	Sürüm, sistem, dil ve ülke, günde bir kez.
 Share anonymous statistics?	Anonim istatistikler paylaşılsın mı?
 No thanks	Hayır, teşekkürler
 Share	Paylaş
@@ -895,3 +881,4 @@ No limit	Sınırsız
 30	30
 100	100
 {ai} summarizes new mail	{ai} yeni e-postaları özetler
+Move Barre to Applications to start it at sign-in	Oturum açınca başlaması için Barre’yi Uygulamalar’a taşıyın

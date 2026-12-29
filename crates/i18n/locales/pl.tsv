@@ -352,7 +352,6 @@ Name	Imię
 Your name in mail	Twoje imię w wiadomościach
 Other addresses	Inne adresy
 Signature	Podpis
-**bold**, *italic*, [text](https://…) or HTML code	**pogrubienie**, *kursywa*, [tekst](https://…) lub kod HTML
 Remove account	Usuń konto
 Signed out	Wylogowano
 Removes its mail and sign-in from this computer.	Usuwa pocztę i logowanie z tego komputera.
@@ -369,7 +368,6 @@ Disconnect	Rozłącz
 Model	Model
 Manage usage	Zarządzaj zużyciem
 Usage	Zużycie
-Filters, snippets, signatures and settings. No passwords, no mail.	Filtry, szablony, podpisy i ustawienia. Bez haseł i bez poczty.
 Saved. On the other computer, add your accounts, then load this file.	Zapisano. Na drugim komputerze dodaj konta, a potem wczytaj ten plik.
 The file could not be written.	Nie można zapisać pliku.
 The file could not be read.	Nie można odczytać pliku.
@@ -428,7 +426,6 @@ Sections	Sekcje
 All accounts	Wszystkie konta
 Looking through your mail…	Przeglądanie poczty…
 No newsletters yet.	Brak newsletterów.
-Unsubscribing can take a few days.	Rezygnacja może potrwać kilka dni.
 latest {date}	ostatnia {date}
 {n} mails	{n} wiadomość|{n} wiadomości|{n} wiadomości
 Notifications	Powiadomienia
@@ -467,21 +464,15 @@ Off	Wyłączone
 Show preview	Pokazuj podgląd
 Sound	Dźwięk
 Run in background	Działaj w tle
-Stays next to the clock.	Zostaje przy zegarze.
-Stays in the Dock.	Zostaje w Docku.
 Start with Windows	Uruchamiaj z Windows
 Start at sign-in	Uruchamiaj po zalogowaniu
-Remote images	Obrazy z sieci
-The sender then knows you read it.	Nadawca będzie wiedział, że wiadomość przeczytano.
 Always load	Zawsze wczytuj
 Never load	Nigdy nie wczytuj
 Company logos	Logo firm
-Only for mail your provider has checked.	Tylko dla poczty zweryfikowanej przez dostawcę.
 Well-known	Znane
 Never	Nigdy
 Remove tracking from links	Usuwaj śledzenie z linków
 Ask before opening links	Pytaj przed otwarciem linku
-Risky: the text names another address.	Ryzykowny: tekst wskazuje inny adres.
 Always	Zawsze
 Risky only	Tylko gdy ryzykowne
 Lock after	Zablokuj po
@@ -505,10 +496,7 @@ Text	Tekst
 New snippet	Nowy szablon
 Open System Settings	Otwórz Ustawienia systemowe
 Notifications are off	Powiadomienia są wyłączone
-macOS does not let Barre show them.	macOS nie pozwala Barre ich pokazywać.
 Barre does not start at sign-in	Barre nie uruchamia się po zalogowaniu
-Move Barre to Applications and open it again.	Przenieś Barre do folderu Aplikacje i otwórz ponownie.
-macOS has it turned off.	macOS to wyłączył.
 Version	Wersja
 Updates	Aktualizacje
 Checking for updates…	Sprawdzanie aktualizacji…
@@ -869,8 +857,6 @@ later	później
 at {time}	o {time}
 on {date} at {time}	{date} o {time}
 System language	Język systemu
-Anonymous statistics	Anonimowe statystyki
-Version, system, language and country, once a day.	Wersja, system, język i kraj, raz dziennie.
 Share anonymous statistics?	Udostępniać anonimowe statystyki?
 No thanks	Nie, dziękuję
 Share	Udostępnij
@@ -895,3 +881,4 @@ No limit	Bez limitu
 30	30
 100	100
 {ai} summarizes new mail	{ai} streszcza nowe wiadomości
+Move Barre to Applications to start it at sign-in	Przenieś Barre do Programów, aby uruchamiać przy logowaniu

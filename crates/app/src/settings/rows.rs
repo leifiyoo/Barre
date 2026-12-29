@@ -7,8 +7,6 @@ use barre_i18n::key;
 /// A setting with a title on the left and its value on the right.
 pub struct Row {
     pub title: &'static str,
-    /// What the title cannot say. Mostly empty.
-    pub note: &'static str,
     pub control: Control,
 }
 
@@ -28,12 +26,8 @@ pub enum Control {
 
 macro_rules! switch {
     ($title:expr, $field:ident) => {
-        switch!($title, $field, "")
-    };
-    ($title:expr, $field:ident, $note:expr) => {
         Row {
             title: $title,
-            note: $note,
             control: Control::Switch {
                 get: |settings| settings.$field,
                 set: |settings, on| settings.$field = on,
@@ -44,12 +38,8 @@ macro_rules! switch {
 
 macro_rules! pick {
     ($title:expr, $field:ident, [$($label:expr => $value:expr),+ $(,)?]) => {
-        pick!($title, $field, "", [$($label => $value),+])
-    };
-    ($title:expr, $field:ident, $note:expr, [$($label:expr => $value:expr),+ $(,)?]) => {
         Row {
             title: $title,
-            note: $note,
             control: Control::Pick {
                 options: &[$($label),+],
                 get: |settings| {
@@ -109,18 +99,7 @@ pub const MAIL: &[Row] = &[
 pub const NOTIFICATIONS: &[Row] = &[
     switch!(key("Show preview"), notification_details),
     switch!(key("Sound"), sound),
-    #[cfg(not(target_os = "macos"))]
-    switch!(
-        key("Run in background"),
-        keep_running,
-        key("Stays next to the clock.")
-    ),
-    #[cfg(target_os = "macos")]
-    switch!(
-        key("Run in background"),
-        keep_running,
-        key("Stays in the Dock.")
-    ),
+    switch!(key("Run in background"), keep_running),
     #[cfg(windows)]
     switch!(key("Start with Windows"), start_with_windows),
     #[cfg(not(windows))]
@@ -128,18 +107,18 @@ pub const NOTIFICATIONS: &[Row] = &[
 ];
 
 pub const PRIVACY: &[Row] = &[
-    pick!(key("Remote images"), remote_images, key("The sender then knows you read it."), [
+    pick!(key("Load pictures in mails"), remote_images, [
         key("Ask") => RemoteImages::Ask,
         key("Always load") => RemoteImages::Always,
         key("Never load") => RemoteImages::Never,
     ]),
-    pick!(key("Company logos"), sender_pictures, key("Only for mail your provider has checked."), [
+    pick!(key("Company logos"), sender_pictures, [
         key("Well-known") => SenderPictures::WellKnown,
         key("All") => SenderPictures::All,
         key("Never") => SenderPictures::Never,
     ]),
     switch!(key("Remove tracking from links"), strip_tracking),
-    pick!(key("Ask before opening links"), confirm_links, key("Risky: the text names another address."), [
+    pick!(key("Ask before opening links"), confirm_links, [
         key("Always") => ConfirmLinks::Always,
         key("Risky only") => ConfirmLinks::Suspicious,
         key("Never") => ConfirmLinks::Never,
@@ -148,8 +127,7 @@ pub const PRIVACY: &[Row] = &[
 
 /// Only in builds that know where to report.
 pub const STATISTICS: &[Row] = &[Row {
-    title: key("Anonymous statistics"),
-    note: key("Version, system, language and country, once a day."),
+    title: key("Send anonymous statistics"),
     control: Control::Switch {
         get: |settings| settings.share_statistics == Some(true),
         set: |settings, on| settings.share_statistics = Some(on),
@@ -239,7 +217,7 @@ mod tests {
                 Control::Switch { get, .. } => ["Off", "On"][usize::from(get(&settings))],
             }
         };
-        assert_eq!(shown("Remote images"), "Ask");
+        assert_eq!(shown("Load pictures in mails"), "Ask");
         assert_eq!(shown("Ask before opening links"), "Risky only");
         assert_eq!(shown("Undo send"), "10 seconds");
         assert_eq!(shown("Lock after"), "5 minutes");

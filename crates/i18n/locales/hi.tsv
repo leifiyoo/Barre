@@ -352,7 +352,6 @@ Name	नाम
 Your name in mail	ईमेल में आपका नाम
 Other addresses	अन्य पते
 Signature	हस्ताक्षर
-**bold**, *italic*, [text](https://…) or HTML code	**बोल्ड**, *इटैलिक*, [लेख](https://…) या HTML कोड
 Remove account	खाता हटाएँ
 Signed out	साइन आउट हो गया
 Removes its mail and sign-in from this computer.	इस कंप्यूटर से मेल और साइन-इन हटाता है।
@@ -369,7 +368,6 @@ Disconnect	डिस्कनेक्ट करें
 Model	मॉडल
 Manage usage	उपयोग प्रबंधित करें
 Usage	उपयोग
-Filters, snippets, signatures and settings. No passwords, no mail.	फ़िल्टर, टेम्पलेट, हस्ताक्षर और सेटिंग। कोई पासवर्ड नहीं, कोई मेल नहीं।
 Saved. On the other computer, add your accounts, then load this file.	सहेजा गया। दूसरे कंप्यूटर पर अपने खाते जोड़ें, फिर यह फ़ाइल लोड करें।
 The file could not be written.	फ़ाइल लिखी नहीं जा सकी।
 The file could not be read.	फ़ाइल पढ़ी नहीं जा सकी।
@@ -428,7 +426,6 @@ Sections	खंड
 All accounts	सभी खाते
 Looking through your mail…	आपका मेल देखा जा रहा है…
 No newsletters yet.	अभी कोई न्यूज़लेटर नहीं।
-Unsubscribing can take a few days.	सदस्यता हटने में कुछ दिन लग सकते हैं।
 latest {date}	आख़िरी {date}
 {n} mails	{n} ईमेल|{n} ईमेल
 Notifications	सूचनाएँ
@@ -467,21 +464,15 @@ Off	बंद
 Show preview	झलक दिखाएँ
 Sound	आवाज़
 Run in background	बैकग्राउंड में चलाएँ
-Stays next to the clock.	घड़ी के पास रहता है।
-Stays in the Dock.	Dock में रहता है।
 Start with Windows	Windows के साथ शुरू करें
 Start at sign-in	साइन-इन पर शुरू करें
-Remote images	बाहरी चित्र
-The sender then knows you read it.	तब प्रेषक को पता चलता है कि आपने पढ़ा।
 Always load	हमेशा लोड करें
 Never load	कभी लोड न करें
 Company logos	कंपनी के लोगो
-Only for mail your provider has checked.	केवल प्रदाता से जाँचे मेल के लिए।
 Well-known	जाने-पहचाने
 Never	कभी नहीं
 Remove tracking from links	लिंक से ट्रैकिंग हटाएँ
 Ask before opening links	लिंक खोलने से पहले पूछें
-Risky: the text names another address.	जोखिम भरा: लेख किसी और पते का नाम लेता है।
 Always	हमेशा
 Risky only	केवल जोखिम होने पर
 Lock after	इतने समय बाद लॉक करें
@@ -505,10 +496,7 @@ Text	लेख
 New snippet	नया टेम्पलेट
 Open System Settings	System Settings खोलें
 Notifications are off	सूचनाएँ बंद हैं
-macOS does not let Barre show them.	macOS Barre को इन्हें दिखाने नहीं देता।
 Barre does not start at sign-in	Barre साइन-इन पर शुरू नहीं होता
-Move Barre to Applications and open it again.	Barre को Applications में ले जाकर फिर खोलें।
-macOS has it turned off.	macOS ने इसे बंद कर दिया है।
 Version	संस्करण
 Updates	अपडेट
 Checking for updates…	अपडेट खोजे जा रहे हैं…
@@ -869,8 +857,6 @@ later	बाद में
 at {time}	{time} बजे
 on {date} at {time}	{date} को {time} बजे
 System language	सिस्टम की भाषा
-Anonymous statistics	गुमनाम आँकड़े
-Version, system, language and country, once a day.	वर्शन, सिस्टम, भाषा और देश, दिन में एक बार।
 Share anonymous statistics?	गुमनाम आँकड़े साझा करें?
 No thanks	नहीं, धन्यवाद
 Share	साझा करें
@@ -895,3 +881,4 @@ No limit	कोई सीमा नहीं
 30	30
 100	100
 {ai} summarizes new mail	{ai} नए ईमेल का सारांश बनाता है
+Move Barre to Applications to start it at sign-in	साइन इन पर शुरू करने के लिए Barre को Applications में ले जाएँ

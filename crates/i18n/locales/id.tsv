@@ -352,7 +352,6 @@ Name	Nama
 Your name in mail	Nama Anda di email
 Other addresses	Alamat lain
 Signature	Tanda tangan
-**bold**, *italic*, [text](https://…) or HTML code	**tebal**, *miring*, [teks](https://…) atau kode HTML
 Remove account	Hapus akun
 Signed out	Sudah keluar
 Removes its mail and sign-in from this computer.	Menghapus email dan proses masuk dari komputer ini.
@@ -369,7 +368,6 @@ Disconnect	Putuskan
 Model	Model
 Manage usage	Kelola pemakaian
 Usage	Pemakaian
-Filters, snippets, signatures and settings. No passwords, no mail.	Filter, templat, tanda tangan, dan setelan. Tanpa kata sandi, tanpa email.
 Saved. On the other computer, add your accounts, then load this file.	Tersimpan. Di komputer lain, tambahkan akun Anda, lalu muat berkas ini.
 The file could not be written.	Berkas tidak dapat ditulis.
 The file could not be read.	Berkas tidak dapat dibaca.
@@ -428,7 +426,6 @@ Sections	Bagian
 All accounts	Semua akun
 Looking through your mail…	Menelusuri email Anda…
 No newsletters yet.	Belum ada buletin.
-Unsubscribing can take a few days.	Berhenti langganan bisa perlu beberapa hari.
 latest {date}	terakhir {date}
 {n} mails	{n} email
 Notifications	Notifikasi
@@ -467,21 +464,15 @@ Off	Mati
 Show preview	Tampilkan pratinjau
 Sound	Suara
 Run in background	Jalan di latar
-Stays next to the clock.	Tetap di dekat jam.
-Stays in the Dock.	Tetap di Dock.
 Start with Windows	Mulai bersama Windows
 Start at sign-in	Mulai saat masuk
-Remote images	Gambar jarak jauh
-The sender then knows you read it.	Pengirim lalu tahu bahwa Anda membaca.
 Always load	Selalu muat
 Never load	Jangan pernah muat
 Company logos	Logo perusahaan
-Only for mail your provider has checked.	Hanya untuk email yang diverifikasi penyedia Anda.
 Well-known	Dikenal
 Never	Tidak pernah
 Remove tracking from links	Hapus pelacakan dari tautan
 Ask before opening links	Tanya sebelum membuka tautan
-Risky: the text names another address.	Berisiko: teks menyebut alamat lain.
 Always	Selalu
 Risky only	Hanya jika berisiko
 Lock after	Kunci setelah
@@ -505,10 +496,7 @@ Text	Teks
 New snippet	Templat baru
 Open System Settings	Buka Pengaturan Sistem
 Notifications are off	Notifikasi dimatikan
-macOS does not let Barre show them.	macOS tidak mengizinkan Barre menampilkannya.
 Barre does not start at sign-in	Barre tidak mulai saat masuk
-Move Barre to Applications and open it again.	Pindahkan Barre ke Applications lalu buka lagi.
-macOS has it turned off.	macOS sudah mematikannya.
 Version	Versi
 Updates	Pembaruan
 Checking for updates…	Memeriksa pembaruan…
@@ -869,8 +857,6 @@ later	nanti
 at {time}	pukul {time}
 on {date} at {time}	pada {date} pukul {time}
 System language	Bahasa sistem
-Anonymous statistics	Statistik anonim
-Version, system, language and country, once a day.	Versi, sistem, bahasa, dan negara, sekali sehari.
 Share anonymous statistics?	Bagikan statistik anonim?
 No thanks	Tidak, terima kasih
 Share	Bagikan
@@ -895,3 +881,4 @@ No limit	Tanpa batas
 30	30
 100	100
 {ai} summarizes new mail	{ai} merangkum email baru
+Move Barre to Applications to start it at sign-in	Pindahkan Barre ke Aplikasi agar mulai saat masuk

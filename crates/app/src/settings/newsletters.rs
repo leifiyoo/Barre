@@ -2,8 +2,7 @@
 
 use barre_core::protocol::MailingList;
 use barre_i18n::{t, tf, tn};
-use gpui::{AnyElement, App, Entity, IntoElement, ParentElement, Styled, Window, div};
-use gpui_component::v_flex;
+use gpui::{AnyElement, App, Entity, IntoElement, Styled, Window};
 use jiff::tz::TimeZone;
 
 use super::page::{group, quiet, row_with_note};
@@ -54,13 +53,7 @@ pub fn page(model: &Entity<Model>, window: &mut Window, cx: &mut App) -> AnyElem
         let none = t("No newsletters yet.");
         return quiet(none, cx).into_any_element();
     }
-    let shown = v_flex().w_full().child(group(rows, cx)).child(
-        div()
-            .pt_3()
-            .text_size(cx.look().text_small())
-            .child(quiet(t("Unsubscribing can take a few days."), cx)),
-    );
-    shown.into_any_element()
+    group(rows, cx)
 }
 
 fn button(model: &Entity<Model>, list: &MailingList, name: String) -> AnyElement {

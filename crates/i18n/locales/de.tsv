@@ -352,7 +352,6 @@ Name	Name
 Your name in mail	Dein Name in Mails
 Other addresses	Weitere Adressen
 Signature	Signatur
-**bold**, *italic*, [text](https://…) or HTML code	**fett**, *kursiv*, [Text](https://…) oder HTML-Code
 Remove account	Konto entfernen
 Signed out	Abgemeldet
 Removes its mail and sign-in from this computer.	Entfernt Mails und Anmeldung von diesem Computer.
@@ -369,7 +368,6 @@ Disconnect	Trennen
 Model	Modell
 Manage usage	Nutzung verwalten
 Usage	Nutzung
-Filters, snippets, signatures and settings. No passwords, no mail.	Filter, Textbausteine, Signaturen und Einstellungen. Keine Passwörter, keine Mails.
 Saved. On the other computer, add your accounts, then load this file.	Gespeichert. Füge auf dem anderen Computer deine Konten hinzu und lade dann diese Datei.
 The file could not be written.	Die Datei konnte nicht geschrieben werden.
 The file could not be read.	Die Datei konnte nicht gelesen werden.
@@ -428,7 +426,6 @@ Sections	Bereiche
 All accounts	Alle Konten
 Looking through your mail…	Deine Mails werden durchsucht…
 No newsletters yet.	Noch keine Newsletter.
-Unsubscribing can take a few days.	Abbestellen kann ein paar Tage dauern.
 latest {date}	zuletzt {date}
 {n} mails	{n} Mail|{n} Mails
 Notifications	Benachrichtigungen
@@ -467,21 +464,15 @@ Off	Aus
 Show preview	Vorschau zeigen
 Sound	Ton
 Run in background	Im Hintergrund laufen
-Stays next to the clock.	Bleibt neben der Uhr.
-Stays in the Dock.	Bleibt im Dock.
 Start with Windows	Mit Windows starten
 Start at sign-in	Bei der Anmeldung starten
-Remote images	Bilder aus dem Netz
-The sender then knows you read it.	Der Absender weiß dann, dass du sie gelesen hast.
 Always load	Immer laden
 Never load	Nie laden
 Company logos	Firmenlogos
-Only for mail your provider has checked.	Nur bei Mails, die dein Anbieter geprüft hat.
 Well-known	Bekannte
 Never	Nie
 Remove tracking from links	Tracking aus Links entfernen
 Ask before opening links	Vor dem Öffnen von Links fragen
-Risky: the text names another address.	Riskant: Der Text nennt eine andere Adresse.
 Always	Immer
 Risky only	Nur riskante
 Lock after	Sperren nach
@@ -505,10 +496,7 @@ Text	Text
 New snippet	Neuer Textbaustein
 Open System Settings	Systemeinstellungen öffnen
 Notifications are off	Benachrichtigungen sind aus
-macOS does not let Barre show them.	macOS lässt Barre keine zeigen.
 Barre does not start at sign-in	Barre startet nicht bei der Anmeldung
-Move Barre to Applications and open it again.	Verschiebe Barre in „Programme“ und öffne es neu.
-macOS has it turned off.	macOS hat es ausgeschaltet.
 Version	Version
 Updates	Updates
 Checking for updates…	Suche nach Updates…
@@ -869,8 +857,6 @@ later	später
 at {time}	um {time}
 on {date} at {time}	am {date} um {time}
 System language	Systemsprache
-Anonymous statistics	Anonyme Statistik
-Version, system, language and country, once a day.	Version, System, Sprache und Land, einmal am Tag.
 Share anonymous statistics?	Anonyme Statistik teilen?
 No thanks	Nein danke
 Share	Teilen
@@ -895,3 +881,4 @@ No limit	Kein Limit
 30	30
 100	100
 {ai} summarizes new mail	{ai} fasst neue Mails zusammen
+Move Barre to Applications to start it at sign-in	Barre in „Programme“ bewegen, um beim Anmelden zu starten

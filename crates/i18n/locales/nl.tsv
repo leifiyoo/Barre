@@ -352,7 +352,6 @@ Name	Naam
 Your name in mail	Je naam in e-mails
 Other addresses	Andere adressen
 Signature	Handtekening
-**bold**, *italic*, [text](https://…) or HTML code	**vet**, *cursief*, [tekst](https://…) of HTML-code
 Remove account	Account verwijderen
 Signed out	Afgemeld
 Removes its mail and sign-in from this computer.	Verwijdert de e-mail en aanmelding van deze computer.
@@ -369,7 +368,6 @@ Disconnect	Ontkoppelen
 Model	Model
 Manage usage	Verbruik beheren
 Usage	Verbruik
-Filters, snippets, signatures and settings. No passwords, no mail.	Filters, sjablonen, handtekeningen en instellingen. Geen wachtwoorden, geen e-mail.
 Saved. On the other computer, add your accounts, then load this file.	Opgeslagen. Voeg op de andere computer je accounts toe en laad daarna dit bestand.
 The file could not be written.	Het bestand kon niet worden geschreven.
 The file could not be read.	Het bestand kon niet worden gelezen.
@@ -428,7 +426,6 @@ Sections	Onderdelen
 All accounts	Alle accounts
 Looking through your mail…	Je e-mail doorzoeken…
 No newsletters yet.	Nog geen nieuwsbrieven.
-Unsubscribing can take a few days.	Uitschrijven kan een paar dagen duren.
 latest {date}	laatste op {date}
 {n} mails	{n} e-mail|{n} e-mails
 Notifications	Meldingen
@@ -467,21 +464,15 @@ Off	Uit
 Show preview	Voorbeeld tonen
 Sound	Geluid
 Run in background	Op achtergrond draaien
-Stays next to the clock.	Blijft naast de klok.
-Stays in the Dock.	Blijft in het Dock.
 Start with Windows	Starten met Windows
 Start at sign-in	Starten bij aanmelden
-Remote images	Externe afbeeldingen
-The sender then knows you read it.	De afzender weet dan dat je het las.
 Always load	Altijd laden
 Never load	Nooit laden
 Company logos	Bedrijfslogo’s
-Only for mail your provider has checked.	Alleen voor e-mail die je provider heeft gecontroleerd.
 Well-known	Bekende
 Never	Nooit
 Remove tracking from links	Tracking uit links verwijderen
 Ask before opening links	Vragen voor je een link opent
-Risky: the text names another address.	Riskant: de tekst noemt een ander adres.
 Always	Altijd
 Risky only	Alleen als het riskant is
 Lock after	Vergrendelen na
@@ -505,10 +496,7 @@ Text	Tekst
 New snippet	Nieuw sjabloon
 Open System Settings	Systeeminstellingen openen
 Notifications are off	Meldingen staan uit
-macOS does not let Barre show them.	macOS laat Barre ze niet tonen.
 Barre does not start at sign-in	Barre start niet bij aanmelden
-Move Barre to Applications and open it again.	Verplaats Barre naar Apps en open het opnieuw.
-macOS has it turned off.	macOS heeft dit uitgezet.
 Version	Versie
 Updates	Updates
 Checking for updates…	Controleren op updates…
@@ -869,8 +857,6 @@ later	later
 at {time}	om {time}
 on {date} at {time}	op {date} om {time}
 System language	Systeemtaal
-Anonymous statistics	Anonieme statistieken
-Version, system, language and country, once a day.	Versie, systeem, taal en land, eens per dag.
 Share anonymous statistics?	Anonieme statistieken delen?
 No thanks	Nee, bedankt
 Share	Delen
@@ -895,3 +881,4 @@ No limit	Geen limiet
 30	30
 100	100
 {ai} summarizes new mail	{ai} vat nieuwe e-mails samen
+Move Barre to Applications to start it at sign-in	Zet Barre in Apps om het bij het inloggen te starten

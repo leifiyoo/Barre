@@ -50,18 +50,12 @@ pub fn rows(blocked: Blocked, settings: &Settings, cx: &App) -> Vec<AnyElement> 
     if blocked.notifications {
         let open = plain_button("allow-notifications", t("Open System Settings"))
             .on_click(|_, _, _| notify::open_settings());
-        let row = page::row_with_note(
-            t("Notifications are off"),
-            t("macOS does not let Barre show them."),
-            open,
-            cx,
-        );
+        let row = page::row(t("Notifications are off"), open, cx);
         rows.push(row.into_any_element());
     }
     if blocked.misplaced && settings.start_with_windows {
-        let row = page::row_with_note(
-            t("Barre does not start at sign-in"),
-            t("Move Barre to Applications and open it again."),
+        let row = page::row(
+            t("Move Barre to Applications to start it at sign-in"),
             gpui::div(),
             cx,
         );
@@ -69,12 +63,7 @@ pub fn rows(blocked: Blocked, settings: &Settings, cx: &App) -> Vec<AnyElement> 
     } else if blocked.sign_in && settings.start_with_windows {
         let open = plain_button("allow-sign-in", t("Open System Settings"))
             .on_click(|_, _, _| autostart::open_settings());
-        let row = page::row_with_note(
-            t("Barre does not start at sign-in"),
-            t("macOS has it turned off."),
-            open,
-            cx,
-        );
+        let row = page::row(t("Barre does not start at sign-in"), open, cx);
         rows.push(row.into_any_element());
     }
     rows

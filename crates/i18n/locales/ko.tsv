@@ -352,7 +352,6 @@ Name	이름
 Your name in mail	메일에 표시되는 이름
 Other addresses	다른 주소
 Signature	서명
-**bold**, *italic*, [text](https://…) or HTML code	**굵게**, *기울임*, [텍스트](https://…) 또는 HTML 코드
 Remove account	계정 제거
 Signed out	로그아웃됨
 Removes its mail and sign-in from this computer.	이 컴퓨터에서 메일과 로그인 정보를 삭제합니다.
@@ -369,7 +368,6 @@ Disconnect	연결 해제
 Model	모델
 Manage usage	사용량 관리
 Usage	사용량
-Filters, snippets, signatures and settings. No passwords, no mail.	분류, 서식, 서명, 설정. 암호와 메일은 포함하지 않습니다.
 Saved. On the other computer, add your accounts, then load this file.	저장했습니다. 다른 컴퓨터에서 계정을 추가한 뒤 이 파일을 불러오세요.
 The file could not be written.	파일을 쓸 수 없습니다.
 The file could not be read.	파일을 읽을 수 없습니다.
@@ -428,7 +426,6 @@ Sections	섹션
 All accounts	모든 계정
 Looking through your mail…	메일을 살펴보는 중…
 No newsletters yet.	아직 뉴스레터가 없습니다.
-Unsubscribing can take a few days.	구독 취소에는 며칠 걸릴 수 있습니다.
 latest {date}	마지막 {date}
 {n} mails	메일 {n}통
 Notifications	알림
@@ -467,21 +464,15 @@ Off	끔
 Show preview	미리보기 표시
 Sound	소리
 Run in background	백그라운드 실행
-Stays next to the clock.	시계 옆에 남습니다.
-Stays in the Dock.	Dock에 남습니다.
 Start with Windows	Windows와 함께 시작
 Start at sign-in	로그인할 때 시작
-Remote images	원격 이미지
-The sender then knows you read it.	그러면 보낸 사람이 읽은 것을 알게 됩니다.
 Always load	항상 불러오기
 Never load	불러오지 않기
 Company logos	회사 로고
-Only for mail your provider has checked.	메일 서비스가 확인한 메일에만 표시합니다.
 Well-known	아는 곳
 Never	표시 안 함
 Remove tracking from links	링크에서 추적 제거
 Ask before opening links	링크를 열기 전에 묻기
-Risky: the text names another address.	위험: 글자에 다른 주소가 적혀 있습니다.
 Always	항상
 Risky only	위험할 때만
 Lock after	잠그기까지
@@ -505,10 +496,7 @@ Text	텍스트
 New snippet	새 서식
 Open System Settings	시스템 설정 열기
 Notifications are off	알림이 꺼져 있습니다
-macOS does not let Barre show them.	macOS가 Barre의 알림 표시를 막고 있습니다.
 Barre does not start at sign-in	Barre가 로그인할 때 시작되지 않습니다
-Move Barre to Applications and open it again.	Barre를 응용 프로그램 폴더로 옮기고 다시 여세요.
-macOS has it turned off.	macOS가 이 기능을 껐습니다.
 Version	버전
 Updates	업데이트
 Checking for updates…	업데이트 확인 중…
@@ -869,8 +857,6 @@ later	나중에
 at {time}	{time} 이후에
 on {date} at {time}	{date} {time} 이후에
 System language	시스템 언어
-Anonymous statistics	익명 통계
-Version, system, language and country, once a day.	버전, 시스템, 언어, 국가를 하루에 한 번 보냅니다.
 Share anonymous statistics?	익명 통계를 공유할까요?
 No thanks	괜찮습니다
 Share	공유
@@ -895,3 +881,4 @@ No limit	제한 없음
 30	30
 100	100
 {ai} summarizes new mail	{ai}이(가) 새 메일 요약
+Move Barre to Applications to start it at sign-in	로그인 시 시작하려면 Barre를 응용 프로그램으로 옮기기
