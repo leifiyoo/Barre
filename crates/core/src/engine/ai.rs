@@ -71,6 +71,7 @@ impl<C: Connect> Core<C> {
             self.settings.ai = Some(shown);
         }
         self.emit(Event::Settings(Box::new(self.settings.clone())));
+        self.summarize_new();
     }
 
     pub async fn disconnect_ai(&mut self) {
@@ -79,6 +80,10 @@ impl<C: Connect> Core<C> {
         let old = self.views.run(|views| Ok(views.store().ai()?)).await;
         if self.write(|views| Ok(views.store().forget_ai()?)).await {
             self.settings.ai = None;
+            // Another AI is not allowed to read mail until the user says so.
+            let mut off = self.settings.clone();
+            off.list_summaries = false;
+            self.set_settings(off).await;
         }
         self.emit(Event::Settings(Box::new(self.settings.clone())));
         let Ok(Some(old)) = old else {

@@ -160,6 +160,7 @@ impl<C: Connect> Core<C> {
             return;
         }
         let regroup = settings.conversations != self.settings.conversations;
+        let summaries = settings.list_summaries != self.settings.list_summaries;
         let pins = settings.pinned_certificates != self.settings.pinned_certificates;
         // With "All" everything that is there may stay.
         let forget = self.settings.sender_pictures != settings.sender_pictures
@@ -175,7 +176,11 @@ impl<C: Connect> Core<C> {
         if load {
             self.load_faces().await;
         }
-        if regroup {
+        if summaries {
+            self.asking.list = tokio::task::JoinSet::new();
+            self.summarize_new();
+        }
+        if regroup || summaries {
             self.show_rows().await;
             self.show_conversation().await;
         }

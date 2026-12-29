@@ -114,6 +114,13 @@ impl Fake {
         uid
     }
 
+    /// Delivered at a time of the real clock.
+    pub fn arrived(&self, path: &str, uid: u32, received: i64) {
+        let mut server = self.lock();
+        let folder = server.folders.get_mut(path).unwrap();
+        folder.mails.get_mut(&uid).unwrap().received = received;
+    }
+
     pub fn flag(&self, path: &str, uid: u32, flags: Flags) {
         let mut server = self.lock();
         server.modseq += 1;

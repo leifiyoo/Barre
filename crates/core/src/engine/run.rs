@@ -265,6 +265,7 @@ impl<C: Connect> Core<C> {
         self.show_conversation().await;
         self.show_failures().await;
         self.show_scheduled().await;
+        self.summarize_new();
     }
 
     /// Ends every task and closes the database. A mail that is being sent gets

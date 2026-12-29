@@ -26,6 +26,7 @@ mod planned;
 mod signed;
 mod snooze;
 mod speed;
+mod summaries;
 mod to_fake;
 mod trouble;
 

@@ -52,6 +52,8 @@ Leave out the signature unless the text already has one.";
 pub(super) struct Asking {
     summary: JoinSet<()>,
     text: JoinSet<()>,
+    /// The lines for the list.
+    pub list: JoinSet<()>,
     connecting: JoinSet<()>,
     /// The number of the newest try. What an older one brings is not wanted.
     tries: u64,
@@ -94,6 +96,7 @@ impl Asking {
         self.connecting = JoinSet::new();
         self.summary = JoinSet::new();
         self.text = JoinSet::new();
+        self.list = JoinSet::new();
     }
 
     fn of(&mut self, asked: Asked) -> &mut JoinSet<()> {
@@ -125,13 +128,13 @@ impl<C: Connect> Core<C> {
 }
 
 /// What a mail may have talked the AI into hiding does not get into an answer.
-fn shown(text: &str) -> String {
+pub(super) fn shown(text: &str) -> String {
     let hidden = |c: char| c != '\n' && (c.is_control() || is_invisible(c));
     text.chars().filter(|c| !hidden(*c)).collect()
 }
 
 /// Random letters, so that a mail cannot guess them.
-fn random_name() -> Option<String> {
+pub(super) fn random_name() -> Option<String> {
     let mut bytes = [0_u8; 4];
     getrandom::fill(&mut bytes).ok()?;
     Some(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
