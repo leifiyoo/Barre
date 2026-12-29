@@ -2,9 +2,10 @@
 
 use barre_i18n::t;
 use std::collections::VecDeque;
-use std::io;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Sender};
 use std::thread::{self, JoinHandle};
+use std::{fs, io};
 
 use windows::Data::Xml::Dom::XmlDocument;
 use windows::Foundation::TypedEventHandler;
@@ -35,6 +36,10 @@ pub fn forget(id: &str) -> io::Result<()> {
     unless_missing(removed).map_err(|error| io::Error::other(error.message()))
 }
 
+/// Windows reads the picture beside the name from a file: where it goes, and its
+/// PNG.
+pub type Icon = (PathBuf, &'static [u8]);
+
 /// Gets the argument of the button, or an empty one for the notification.
 type Clicked = Box<dyn Fn(&str) + Send>;
 
@@ -64,14 +69,14 @@ pub struct Notifier {
 
 impl Notifier {
     /// `id` tells the app apart from others, `name` is what the user reads.
-    pub fn new(id: &str, name: &str) -> Option<Self> {
+    pub fn new(id: &str, name: &str, icon: Option<Icon>) -> Option<Self> {
         let (id, name) = (id.to_owned(), name.to_owned());
         let (orders, taken) = mpsc::channel();
         let thread = thread::Builder::new()
             .name("notify".into())
             .spawn(move || {
                 // Without it the user only misses notifications.
-                let Ok(mut desk) = Desk::open(&id, &name) else {
+                let Ok(mut desk) = Desk::open(&id, &name, icon) else {
                     return;
                 };
                 for order in taken {
@@ -126,10 +131,17 @@ struct Desk {
 }
 
 impl Desk {
-    fn open(id: &str, name: &str) -> windows::core::Result<Self> {
+    fn open(id: &str, name: &str, icon: Option<Icon>) -> windows::core::Result<Self> {
         // An app without a shortcut in the start menu is known only by this.
         let key = CURRENT_USER.create(format!("{APPS}\\{id}"))?;
         key.set_string("DisplayName", name)?;
+        // Without it, Windows draws a sign for any program.
+        if let Some((file, png)) = icon
+            && write(&file, png).is_ok()
+            && let Some(file) = file.to_str()
+        {
+            key.set_string("IconUri", file)?;
+        }
         let id = HSTRING::from(id);
         Ok(Self {
             notifier: ToastNotificationManager::CreateToastNotifierWithId(&id)?,
@@ -171,6 +183,16 @@ fn toast(notice: Notice) -> windows::core::Result<ToastNotification> {
         },
     ))?;
     Ok(toast)
+}
+
+fn write(file: &Path, png: &[u8]) -> io::Result<()> {
+    if fs::read(file).is_ok_and(|old| old == png) {
+        return Ok(());
+    }
+    if let Some(folder) = file.parent() {
+        fs::create_dir_all(folder)?;
+    }
+    fs::write(file, png)
 }
 
 /// Text goes in as text, so nothing in a subject can become a button or a
@@ -252,7 +274,7 @@ mod tests {
     #[ignore = "Windows must offer notifications, and it writes to the registry"]
     fn windows_takes_it_and_gives_it_back() {
         let id = "Barre.Test";
-        let mut desk = Desk::open(id, "Barre test").unwrap();
+        let mut desk = Desk::open(id, "Barre test", None).unwrap();
         let toast = toast(notice("From a test", false)).unwrap();
         toast.SetSuppressPopup(true).unwrap();
         desk.notifier.Show(&toast).unwrap();

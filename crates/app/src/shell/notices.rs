@@ -1,5 +1,6 @@
 //! Tells Windows about new mail.
 
+use crate::places;
 use async_channel::{Receiver, Sender};
 use barre_core::notify::Announcement;
 use barre_core::protocol::{Command, Flag, MessageId};
@@ -34,6 +35,8 @@ fn click_of(open: Option<MessageId>, button: &str) -> Click {
 /// Never change it: Windows keeps the choices of the user under this name.
 pub const APP_ID: &str = "Barre.Mail";
 
+const ICON: &[u8] = include_bytes!("../../../../packaging/unix/barre-256.png");
+
 pub struct Notices {
     /// `None` for invented mail and once the window closes.
     windows: Option<Notifier>,
@@ -43,7 +46,8 @@ pub struct Notices {
 impl Notices {
     pub fn start(real: bool) -> (Self, Receiver<Click>) {
         let (clicked, clicks) = async_channel::unbounded();
-        let windows = real.then(|| Notifier::new(APP_ID, "Barre")).flatten();
+        let icon = places::notification_icon().map(|file| (file, ICON));
+        let windows = real.then(|| Notifier::new(APP_ID, "Barre", icon)).flatten();
         (Self { windows, clicked }, clicks)
     }
 

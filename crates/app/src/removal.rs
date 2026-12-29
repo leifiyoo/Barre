@@ -93,7 +93,7 @@ fn delete_data(data: &Path, secrets: &dyn SecretStore) -> Result<(), String> {
     delete_all_data(data, secrets)?;
     // The engine deletes only a log that it writes itself.
     update::clear(&data.join("log")).map_err(failed)?;
-    for name in ["window", "ran"] {
+    for name in ["window", "ran", "notification.png"] {
         match fs::remove_file(data.join(name)) {
             Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(failed(error)),
             _ => {}

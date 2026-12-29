@@ -29,6 +29,9 @@ pub fn forget(_id: &str) -> io::Result<()> {
     Ok(())
 }
 
+/// The package brings its own icon here.
+pub type Icon = (std::path::PathBuf, &'static [u8]);
+
 /// Gets the argument of the button, or an empty one for the notification.
 type Clicked = Box<dyn Fn(&str) + Send>;
 
@@ -59,7 +62,7 @@ pub struct Notifier {
 
 impl Notifier {
     /// `id` tells the app apart from others, `name` is what the user reads.
-    pub fn new(_id: &str, name: &str) -> Option<Self> {
+    pub fn new(_id: &str, name: &str, _icon: Option<Icon>) -> Option<Self> {
         let name = name.to_owned();
         let (orders, taken) = mpsc::channel();
         let thread = thread::Builder::new()

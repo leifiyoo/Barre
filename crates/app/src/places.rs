@@ -46,6 +46,11 @@ pub fn database() -> Option<PathBuf> {
     Some(data()?.join("mail.db"))
 }
 
+/// The picture of Barre for the notifications of Windows.
+pub fn notification_icon() -> Option<PathBuf> {
+    Some(data()?.join("notification.png"))
+}
+
 /// Where the window was last.
 pub fn window() -> Option<PathBuf> {
     Some(data()?.join("window"))
