@@ -23,6 +23,7 @@ mod statistics;
 mod status;
 #[cfg(test)]
 pub mod tests;
+mod tour;
 mod undo;
 mod update;
 mod welcome;
@@ -68,6 +69,7 @@ pub use notices::APP_ID;
 use notices::Notices;
 use pages::{Page, sheet};
 use statistics::Statistics;
+use tour::Asking;
 use update::Updates;
 
 pub struct Shell {
@@ -121,6 +123,7 @@ pub struct Shell {
     placed: Option<placed::Placed>,
     updates: Updates,
     statistics: Statistics,
+    tour: Asking,
     /// The mail that was closed last, for the button that goes forward.
     left: Option<barre_core::protocol::MessageId>,
     /// What Windows wants opened, until mail is on screen.
@@ -190,6 +193,7 @@ impl Shell {
             placed: None,
             updates,
             statistics,
+            tour: Asking::default(),
             asked: None,
             _asks: Self::wait_for_asks(asks, window, cx),
             _clicks: Self::wait_for_clicks(clicks, window, cx),
@@ -417,6 +421,7 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_write))
             .on_action(cx.listener(Self::on_write_to))
             .on_action(cx.listener(Self::on_show_welcome))
+            .on_action(cx.listener(Self::on_set_up))
             .on_action(cx.listener(|this, _: &keys::OpenSettings, window, cx| {
                 this.go_to_settings(Section::Accounts, window, cx);
             }))
@@ -479,7 +484,7 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_install_update))
             .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
-            .children(self.statistics_card(window, cx))
+            .children(self.tour_layer())
             .children(self.status(window, cx))
             .children(pointer_menu(window, cx));
         self.side_buttons(pane, cx)

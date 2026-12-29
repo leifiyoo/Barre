@@ -18,6 +18,7 @@ use crate::model::{Sheet, Tile};
 use crate::reader::open_link;
 use crate::settings::Section;
 use crate::theme;
+use crate::tour::Round;
 use crate::ui::Faces;
 use crate::ui::close_menu;
 
@@ -216,6 +217,7 @@ impl Shell {
         if rows && let Some(screen) = self.start.take() {
             self.start_with(screen, window, cx);
         }
+        self.ask_consent(window, cx);
         self.answer_waiting(window, cx);
         self.bring_back(window, cx);
         self.answer_asked(window, cx);
@@ -248,6 +250,7 @@ impl Shell {
                 self.open_setup(window, cx);
                 self.on_show_welcome(&keys::ShowWelcome, window, cx);
             }
+            Screen::Tour => self.start_tour(Round::Again, window, cx),
             Screen::Mail => {}
         }
     }

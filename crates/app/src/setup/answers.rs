@@ -6,12 +6,11 @@ use barre_i18n::{tf, translate};
 use gpui::{AppContext, Context, Window};
 
 use super::servers::ServerForm;
-use super::{Setup, SetupDone, Step, certificate};
-use crate::lock::{PassphraseForm, PassphraseSet};
+use super::{Setup, SetupDone, certificate};
 
 impl Setup {
     /// The engine reported its accounts. Goes on if the new one is there.
-    pub fn accounts_changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn accounts_changed(&mut self, cx: &mut Context<Self>) {
         let address = self.address.read(cx).value();
         let model = self.model.read(cx);
         let account = model.account_of(address.trim());
@@ -21,17 +20,8 @@ impl Setup {
         }
         self.waiting = false;
         self.page = None;
-        if self.can_leave || model.settings.app_lock {
-            cx.emit(SetupDone);
-            return;
-        }
-        let model = self.model.clone();
-        let form = cx.new(|cx| PassphraseForm::new(model, window, cx));
-        self._form = Some(cx.subscribe(&form, |this, _, _: &PassphraseSet, cx| {
-            this.offer_mail_app(cx)
-        }));
-        self.step = Step::Passphrase(form);
-        cx.notify();
+        let first = !self.can_leave;
+        cx.emit(SetupDone { first });
     }
 
     /// Shows why the sign-in did not work. What was typed stays.

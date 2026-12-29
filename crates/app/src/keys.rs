@@ -9,6 +9,7 @@ actions!(
         Write,
         Quit,
         ShowWelcome,
+        SetUp,
         Reply,
         ReplyAll,
         Forward,

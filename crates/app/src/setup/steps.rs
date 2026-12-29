@@ -6,9 +6,9 @@ use gpui::{AnyElement, Context, IntoElement, Styled};
 use gpui_component::Icon;
 use gpui_component::button::Button;
 
-use super::{Setup, SetupDone, Step};
+use super::{Setup, Step};
 use crate::reader::open_link;
-use crate::settings::{choose_mail_app, quiet};
+use crate::settings::quiet;
 use crate::theme::IconName;
 use crate::ui::{field, quiet_button, wide_button};
 
@@ -33,28 +33,6 @@ impl Setup {
             Step::SignIn => {
                 let title = self.address.read(cx).value().trim().to_owned();
                 (title, None, self.sign_in_step(cx))
-            }
-            Step::MailApp => {
-                let yes = wide_button("use-barre", t("Choose in Windows")).on_click(cx.listener(
-                    |this, _, _, cx| {
-                        choose_mail_app(&this.model, cx);
-                        cx.emit(SetupDone);
-                    },
-                ));
-                let no = Self::quiet_button("no-mail-app", t("Not now"))
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(SetupDone)));
-                let parts = vec![yes.into_any_element(), no.into_any_element()];
-                (
-                    t("Open mail links with Barre?").to_owned(),
-                    Some(t("A click on an email address then writes a mail here.")),
-                    parts,
-                )
-            }
-            Step::Passphrase(form) => {
-                let later = Self::quiet_button("not-now", t("Not now"))
-                    .on_click(cx.listener(|this, _, _, cx| this.offer_mail_app(cx)));
-                let parts = vec![form.clone().into_any_element(), later.into_any_element()];
-                (t("Protect Barre with a passphrase").to_owned(), None, parts)
             }
         }
     }

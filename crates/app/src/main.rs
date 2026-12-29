@@ -33,6 +33,7 @@ mod states;
 #[cfg(any(target_os = "macos", all(test, unix)))]
 mod takeover;
 mod theme;
+mod tour;
 mod ui;
 mod updates;
 mod welcome;
