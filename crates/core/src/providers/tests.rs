@@ -147,6 +147,18 @@ fn listed_providers_need_no_lookup_either() {
             "mail.brighthouse.com:587+",
         ),
         (
+            "r@online.nl",
+            "Online.nl",
+            "imap.online.nl:143+",
+            "smtp.online.nl:587+",
+        ),
+        (
+            "r@cgocable.ca",
+            "Cogeco",
+            "imap.cgocable.ca:993",
+            "smtp.cgocable.ca:587+",
+        ),
+        (
             "r@nycap.rr.com",
             "Spectrum, Charter",
             "mail.twc.com:993",
