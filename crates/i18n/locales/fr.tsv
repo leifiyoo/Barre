@@ -554,7 +554,6 @@ Your mail goes straight from your provider to you.	Vos mails vont directement de
 Not now	Pas maintenant
 Open mail links with Barre?	Ouvrir les liens mail avec Barre ?
 A click on an email address then writes a mail here.	Un clic sur une adresse écrit alors le mail ici.
-Protect Barre with a passphrase	Protégez Barre avec une phrase secrète
 Sign in	Se connecter
 Server settings	Réglages du serveur
 To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Pour trouver les serveurs, Barre interroge {domain} et Mozilla. Ils voient le domaine, pas votre adresse.
@@ -880,3 +879,20 @@ Version, system, language and country. No mail, no ID.	Version, système, langue
 No thanks	Non merci
 Share	Partager
 Update available	Mise à jour disponible
+Another mailbox?	Une autre boîte mail ?
+All your mail in one place.	Tous vos mails au même endroit.
+Add one	Ajouter
+That’s all	C’est tout
+Lock Barre?	Verrouiller Barre ?
+A passphrase protects your mail on this computer.	Une phrase secrète protège vos mails sur cet ordinateur.
+Yes	Oui
+No	Non
+Start with your computer?	Démarrer avec l’ordinateur ?
+So new mail reaches you right away.	Les nouveaux mails arrivent ainsi tout de suite.
+Show pictures in mail?	Afficher les images des mails ?
+Senders then see that you read their mail.	Les expéditeurs voient alors que vous lisez leurs mails.
+Ask first	Demander d’abord
+All set.	Tout est prêt.
+Open my inbox	Ouvrir ma boîte
+Set up again	Reconfigurer
+Start	Commencer

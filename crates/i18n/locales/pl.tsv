@@ -554,7 +554,6 @@ Your mail goes straight from your provider to you.	Poczta trafia prosto od dosta
 Not now	Nie teraz
 Open mail links with Barre?	Otwierać linki e-mail w Barre?
 A click on an email address then writes a mail here.	Kliknięcie adresu e-mail otworzy tu nową wiadomość.
-Protect Barre with a passphrase	Zabezpiecz Barre hasłem
 Sign in	Zaloguj
 Server settings	Ustawienia serwera
 To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Szukając serwerów, Barre pyta {domain} i Mozillę. Widzą domenę, nie twój adres.
@@ -880,3 +879,20 @@ Version, system, language and country. No mail, no ID.	Wersja, system, język i 
 No thanks	Nie, dziękuję
 Share	Udostępnij
 Update available	Dostępna aktualizacja
+Another mailbox?	Kolejna skrzynka?
+All your mail in one place.	Cała poczta w jednym miejscu.
+Add one	Dodaj
+That’s all	To wszystko
+Lock Barre?	Zablokować Barre?
+A passphrase protects your mail on this computer.	Hasło chroni pocztę na tym komputerze.
+Yes	Tak
+No	Nie
+Start with your computer?	Uruchamiać z komputerem?
+So new mail reaches you right away.	Dzięki temu nowa poczta dociera od razu.
+Show pictures in mail?	Pokazywać obrazy w poczcie?
+Senders then see that you read their mail.	Nadawcy zobaczą, że czytasz ich pocztę.
+Ask first	Najpierw pytaj
+All set.	Wszystko gotowe.
+Open my inbox	Otwórz skrzynkę
+Set up again	Skonfiguruj ponownie
+Start	Zacznij

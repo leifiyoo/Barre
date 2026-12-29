@@ -554,7 +554,6 @@ Your mail goes straight from your provider to you.
 Not now
 Open mail links with Barre?
 A click on an email address then writes a mail here.
-Protect Barre with a passphrase
 Sign in
 Server settings
 To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.
@@ -880,3 +879,20 @@ Version, system, language and country. No mail, no ID.
 No thanks
 Share
 Update available
+Another mailbox?
+All your mail in one place.
+Add one
+That’s all
+Lock Barre?
+A passphrase protects your mail on this computer.
+Yes
+No
+Start with your computer?
+So new mail reaches you right away.
+Show pictures in mail?
+Senders then see that you read their mail.
+Ask first
+All set.
+Open my inbox
+Set up again
+Start

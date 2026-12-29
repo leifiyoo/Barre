@@ -554,7 +554,6 @@ Your mail goes straight from your provider to you.	E-postalarınız doğrudan sa
 Not now	Şimdi değil
 Open mail links with Barre?	E-posta bağlantıları Barre ile açılsın mı?
 A click on an email address then writes a mail here.	Bir e-posta adresine tıklayınca ileti burada yazılır.
-Protect Barre with a passphrase	Barre’yi bir parola ifadesiyle koruyun
 Sign in	Oturum aç
 Server settings	Sunucu ayarları
 To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Barre sunucular için {domain} ve Mozilla’ya sorar. Adresinizi değil, alan adını görürler.
@@ -880,3 +879,20 @@ Version, system, language and country. No mail, no ID.	Sürüm, sistem, dil ve �
 No thanks	Hayır, teşekkürler
 Share	Paylaş
 Update available	Güncelleme var
+Another mailbox?	Başka bir posta kutusu?
+All your mail in one place.	Tüm postalarınız tek yerde.
+Add one	Ekle
+That’s all	Hepsi bu
+Lock Barre?	Barre kilitlensin mi?
+A passphrase protects your mail on this computer.	Bir parola bu bilgisayardaki postalarınızı korur.
+Yes	Evet
+No	Hayır
+Start with your computer?	Bilgisayarla birlikte açılsın mı?
+So new mail reaches you right away.	Böylece yeni postalar hemen ulaşır.
+Show pictures in mail?	Postalardaki resimler gösterilsin mi?
+Senders then see that you read their mail.	Gönderenler postalarını okuduğunuzu görür.
+Ask first	Önce sor
+All set.	Her şey hazır.
+Open my inbox	Gelen kutumu aç
+Set up again	Yeniden kur
+Start	Başlat
