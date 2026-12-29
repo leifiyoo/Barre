@@ -345,23 +345,25 @@ of every step a quiet button names the language and opens the list of all of the
 
 ## Questions
 
-After the first account, the colors of the opening fill the window again. One question
-at a time, large and bottom left, with its two answers below it. Both answers look the
-same. Beside them a small picture drawn from shapes shows what the answer under the
-pointer would do. Below 780 px the picture goes.
+After the first account, the window turns to the night of the website, with its light
+standing on the lower edge. No cards, no buttons, only words: the start of a sentence,
+small, and its two ends below it, very large. The one that holds now or is under the
+pointer is white, the other faint. A click picks it. A small line of explanation stands
+under the sentence, above the light.
 
-1. "Another mailbox?" "Add one" opens "Add account" and comes back.
-2. "Lock Barre?" "Yes" shows the two passphrase fields in place.
-3. "Start with your computer?"
-4. "Show pictures in mail?" "Always" or "Ask first".
-5. Windows only: "Open mail links with Barre?"
-6. "Share anonymous statistics?" Only in builds with a counter.
-7. "All set." with "Open my inbox". The page lifts away from the mail.
+1. "Your addresses in Barre": "one more" / "that’s all"
+2. "Whoever sits at this computer sees your mail": "after a passphrase" / "right away"
+3. "When you switch on your computer, Barre is": "already there" / "still closed"
+4. "Pictures in your mail show": "right away" / "on a click"
+5. Windows only, "A click on an email address opens": "Barre" / "as before"
+6. Only with a counter, "Barre may count you, without a name": "count me" / "rather not".
+   Both are equally faint until one is pointed at.
+7. "All set.": "to my mail". The page lifts away from the mail.
 
-Dots at the top right count them, an arrow beside them and `Esc` go back. Each answer
-applies at once. A question that has its answer is left out. Whoever used Barre before
-and never answered about statistics gets that one alone. "Set up again" under "About"
-and in the command search shows all of them.
+The mark and "Barre" are top left, dots that count and a back arrow top right. `Esc`
+goes back. Each answer applies at once. A question that has its answer is left out.
+Whoever used Barre before and never answered about statistics gets that one alone.
+"Set up again" under "About" and in the command search shows all of them.
 
 ## Settings
 
