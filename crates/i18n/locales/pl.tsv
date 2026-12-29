@@ -162,7 +162,6 @@ Snippet, while writing	Szablon podczas pisania
 ; and its name	; i jego nazwa
 Esc, Ctrl W, mouse back	Esc, Ctrl W, przycisk wstecz myszy
 Check for Updates…	Sprawdź aktualizacje…
-Play Opening Animation	Obejrzyj animację powitalną
 Quit Barre	Zakończ Barre
 No unread mail	Brak nieprzeczytanych wiadomości
 Nothing found	Nic nie znaleziono
@@ -398,8 +397,6 @@ Reset Barre	Zresetuj Barre
 Reset Barre?	Zresetować Barre?
 Reset	Zresetuj
 Language	Język
-Play	Czytanie
-Opening animation	Animacja powitalna
 Log folder	Folder dzienników
 Libraries	Biblioteki
 Show	Pokaż
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre nie mógł sprawdzić 
 The update could not be downloaded.	Nie można pobrać aktualizacji.
 The installer did not start.	Instalator się nie uruchomił.
 There is no installer for invented mail.	Dla zmyślonej poczty nie ma instalatora.
-Your mail.	Twoja poczta.
-Nobody else’s.	I nikogo więcej.
-Welcome to Barre	Witaj w Barre
-Get started	Zaczynamy
 A mail that you sent has no answer.	Wysłana wiadomość została bez odpowiedzi.
 {n} new messages	{n} nowa wiadomość|{n} nowe wiadomości|{n} nowych wiadomości
 Unread mail	Nieprzeczytane wiadomości

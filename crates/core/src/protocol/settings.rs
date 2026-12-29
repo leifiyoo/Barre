@@ -64,8 +64,6 @@ pub struct Settings {
     /// so it is off until they ask for it.
     pub list_summaries: bool,
     pub summaries_a_day: SummaryLimit,
-    /// The opening animation was shown.
-    pub welcomed: bool,
     /// The app that the user registered at Microsoft, or empty. It is not a
     /// secret.
     pub microsoft_client_id: String,
@@ -110,7 +108,6 @@ impl Default for Settings {
             ai: None,
             list_summaries: false,
             summaries_a_day: SummaryLimit::default(),
-            welcomed: false,
             microsoft_client_id: String::new(),
             share_statistics: None,
             statistics_sent: String::new(),

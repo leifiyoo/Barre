@@ -162,7 +162,6 @@ Snippet, while writing	लिखते समय टेम्पलेट
 ; and its name	; और उसका नाम
 Esc, Ctrl W, mouse back	Esc, Ctrl W, माउस का वापस बटन
 Check for Updates…	अपडेट खोजें…
-Play Opening Animation	शुरुआती एनिमेशन फिर देखें
 Quit Barre	Barre बंद करें
 No unread mail	कोई अनपढ़ा ईमेल नहीं
 Nothing found	कुछ नहीं मिला
@@ -398,8 +397,6 @@ Reset Barre	Barre रीसेट करें
 Reset Barre?	Barre रीसेट करें?
 Reset	रीसेट करें
 Language	भाषा
-Play	पढ़ना
-Opening animation	शुरुआती एनिमेशन
 Log folder	लॉग फ़ोल्डर
 Libraries	लाइब्रेरी
 Show	दिखाएँ
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre अपडेट नह
 The update could not be downloaded.	अपडेट डाउनलोड नहीं हो सका।
 The installer did not start.	इंस्टॉलर शुरू नहीं हुआ।
 There is no installer for invented mail.	बनावटी मेल के लिए कोई इंस्टॉलर नहीं है।
-Your mail.	आपका मेल।
-Nobody else’s.	किसी और का नहीं।
-Welcome to Barre	Barre में आपका स्वागत है
-Get started	शुरू करें
 A mail that you sent has no answer.	आपके भेजे एक ईमेल का जवाब नहीं आया।
 {n} new messages	{n} नया संदेश|{n} नए संदेश
 Unread mail	अनपढ़ा ईमेल

@@ -20,14 +20,12 @@ pub enum Screen {
     Lock,
     Search,
     Ai,
-    /// The opening animation.
-    Welcome,
     /// The questions after the first account.
     Tour,
 }
 
 impl Screen {
-    const ALL: [(&str, Self); 12] = [
+    const ALL: [(&str, Self); 11] = [
         ("mail", Self::Mail),
         ("message", Self::Message),
         ("newsletter", Self::Newsletter),
@@ -38,7 +36,6 @@ impl Screen {
         ("lock", Self::Lock),
         ("search", Self::Search),
         ("ai", Self::Ai),
-        ("welcome", Self::Welcome),
         ("tour", Self::Tour),
     ];
 }
@@ -51,8 +48,6 @@ pub struct Args {
     pub theme: Option<ThemeChoice>,
     pub state: DemoState,
     pub screen: Screen,
-    /// The opening animation was on the screen already.
-    pub opened: bool,
     /// Start next to the clock, without showing the window.
     pub background: bool,
     /// A mail link or a mail file.

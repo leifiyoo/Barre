@@ -162,7 +162,6 @@ Snippet, while writing	Modelo, ao escrever
 ; and its name	; e o nome dele
 Esc, Ctrl W, mouse back	Esc, Ctrl W, botão voltar do mouse
 Check for Updates…	Buscar atualizações…
-Play Opening Animation	Ver a animação inicial de novo
 Quit Barre	Sair do Barre
 No unread mail	Nenhum e-mail não lido
 Nothing found	Nada encontrado
@@ -398,8 +397,6 @@ Reset Barre	Redefinir o Barre
 Reset Barre?	Redefinir o Barre?
 Reset	Redefinir
 Language	Idioma
-Play	Leitura
-Opening animation	Animação inicial
 Log folder	Pasta de registros
 Libraries	Bibliotecas
 Show	Mostrar
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	O Barre não conseguiu busca
 The update could not be downloaded.	Não foi possível baixar a atualização.
 The installer did not start.	O instalador não iniciou.
 There is no installer for invented mail.	Não há instalador para os e-mails inventados.
-Your mail.	Seus e-mails.
-Nobody else’s.	De mais ninguém.
-Welcome to Barre	Boas-vindas ao Barre
-Get started	Começar
 A mail that you sent has no answer.	Um e-mail que você enviou está sem resposta.
 {n} new messages	{n} nova mensagem|{n} novas mensagens
 Unread mail	E-mails não lidos

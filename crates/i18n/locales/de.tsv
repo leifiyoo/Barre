@@ -162,7 +162,6 @@ Snippet, while writing	Textbaustein, beim Schreiben
 ; and its name	; und sein Name
 Esc, Ctrl W, mouse back	Esc, Ctrl W, Maustaste zurück
 Check for Updates…	Nach Updates suchen…
-Play Opening Animation	Startanimation abspielen
 Quit Barre	Barre beenden
 No unread mail	Keine ungelesenen Mails
 Nothing found	Nichts gefunden
@@ -398,8 +397,6 @@ Reset Barre	Barre zurücksetzen
 Reset Barre?	Barre zurücksetzen?
 Reset	Zurücksetzen
 Language	Sprache
-Play	Abspielen
-Opening animation	Startanimation
 Log folder	Protokollordner
 Libraries	Bibliotheken
 Show	Zeigen
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre konnte nicht nach Upda
 The update could not be downloaded.	Das Update konnte nicht geladen werden.
 The installer did not start.	Der Installer ist nicht gestartet.
 There is no installer for invented mail.	Für erfundene Mails gibt es keinen Installer.
-Your mail.	Deine Mails.
-Nobody else’s.	Nur deine.
-Welcome to Barre	Willkommen bei Barre
-Get started	Los geht’s
 A mail that you sent has no answer.	Eine Mail, die du gesendet hast, hat keine Antwort.
 {n} new messages	{n} neue Nachricht|{n} neue Nachrichten
 Unread mail	Ungelesene Mails

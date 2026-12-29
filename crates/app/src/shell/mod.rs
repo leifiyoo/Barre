@@ -26,9 +26,6 @@ pub mod tests;
 mod tour;
 mod undo;
 mod update;
-mod welcome;
-#[cfg(test)]
-mod welcome_tests;
 
 use barre_i18n::Language;
 use std::rc::Rc;
@@ -37,7 +34,6 @@ use std::time::Duration;
 
 use async_channel::Receiver;
 use barre_core::protocol::{Command, Engine, MessageId, ThemeChoice, Ticket, View};
-use barre_platform::window::Curtain;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
@@ -82,14 +78,6 @@ pub struct Shell {
     /// Covers everything while the app is locked.
     lock: Option<Entity<LockScreen>>,
     writing: Option<Writing>,
-    /// Opens the window of the opening animation, or waits for its turn.
-    opening: Option<Task<()>>,
-    /// The window is invisible, because the opening may come first.
-    curtain: Option<Curtain>,
-    /// False for invented mail and in tests, which show no opening by themselves.
-    welcomes: bool,
-    /// It was there before this window, and has to be remembered.
-    opened: bool,
     /// Where the divider is while it is dragged.
     list_drag: Option<u16>,
     /// An answer to a message whose content is still on its way.
@@ -171,10 +159,6 @@ impl Shell {
             page: Page::Mail,
             lock: None,
             writing: None,
-            opening: None,
-            curtain: None,
-            welcomes: real && !args.background,
-            opened: args.opened,
             list_drag: None,
             answer_later: None,
             finding_draft: None,
@@ -423,7 +407,6 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_close))
             .on_action(cx.listener(Self::on_write))
             .on_action(cx.listener(Self::on_write_to))
-            .on_action(cx.listener(Self::on_show_welcome))
             .on_action(cx.listener(Self::on_set_up))
             .on_action(cx.listener(|this, _: &keys::OpenSettings, window, cx| {
                 this.go_to_settings(Section::Accounts, window, cx);

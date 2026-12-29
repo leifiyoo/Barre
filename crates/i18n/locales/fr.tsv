@@ -162,7 +162,6 @@ Snippet, while writing	Modèle, en écrivant
 ; and its name	; et son nom
 Esc, Ctrl W, mouse back	Échap, Ctrl W, bouton retour de la souris
 Check for Updates…	Rechercher des mises à jour…
-Play Opening Animation	Voir l’animation d’accueil
 Quit Barre	Quitter Barre
 No unread mail	Aucun mail non lu
 Nothing found	Aucun résultat
@@ -398,8 +397,6 @@ Reset Barre	Réinitialiser Barre
 Reset Barre?	Réinitialiser Barre ?
 Reset	Réinitialiser
 Language	Langue
-Play	Lire
-Opening animation	Animation d’accueil
 Log folder	Dossier des journaux
 Libraries	Bibliothèques
 Show	Afficher
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre n’a pas pu chercher 
 The update could not be downloaded.	Impossible de télécharger la mise à jour.
 The installer did not start.	L’installateur n’a pas démarré.
 There is no installer for invented mail.	Il n’y a pas d’installateur pour les mails fictifs.
-Your mail.	Vos mails.
-Nobody else’s.	Ceux de personne d’autre.
-Welcome to Barre	Bienvenue dans Barre
-Get started	Commencer
 A mail that you sent has no answer.	Un mail que vous avez envoyé est sans réponse.
 {n} new messages	{n} nouveau message|{n} nouveaux messages
 Unread mail	Mails non lus

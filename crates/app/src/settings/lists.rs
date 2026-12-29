@@ -206,12 +206,6 @@ pub fn language(model: &Entity<Model>, cx: &App) -> AnyElement {
     row(t("Language"), value, cx).into_any_element()
 }
 
-pub fn welcome(cx: &App) -> AnyElement {
-    let show = plain_button("show-welcome", t("Play"))
-        .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::ShowWelcome), cx));
-    row(t("Opening animation"), show, cx).into_any_element()
-}
-
 pub fn questions(cx: &App) -> AnyElement {
     let start = plain_button("set-up-again", t("Start"))
         .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::SetUp), cx));
@@ -255,10 +249,6 @@ pub fn licenses(cx: &App) -> AnyElement {
                 (
                     "Funnel Display",
                     include_str!("../../assets/fonts/LICENSE-FUNNEL.txt"),
-                ),
-                (
-                    "Special Gothic",
-                    include_str!("../../assets/fonts/LICENSE-SPECIAL-GOTHIC.txt"),
                 ),
                 ("Pond", include_str!("../../assets/icons/LICENSE-POND.txt")),
                 (

@@ -57,7 +57,6 @@ impl Shell {
             && !model.accounts.is_empty()
             && model.loaded
             && self.lock.is_none()
-            && self.curtain.is_none()
             && self.writing.is_none()
             && matches!(self.page, Page::Mail);
         if ready {

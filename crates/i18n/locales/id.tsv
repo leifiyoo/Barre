@@ -162,7 +162,6 @@ Snippet, while writing	Templat, saat menulis
 ; and its name	; lalu namanya
 Esc, Ctrl W, mouse back	Esc, Ctrl W, tombol kembali tetikus
 Check for Updates…	Periksa pembaruan…
-Play Opening Animation	Lihat animasi pembuka lagi
 Quit Barre	Keluar dari Barre
 No unread mail	Tidak ada email belum dibaca
 Nothing found	Tidak ada yang ditemukan
@@ -398,8 +397,6 @@ Reset Barre	Atur ulang Barre
 Reset Barre?	Atur ulang Barre?
 Reset	Atur ulang
 Language	Bahasa
-Play	Membaca
-Opening animation	Animasi pembuka
 Log folder	Folder log
 Libraries	Pustaka
 Show	Tampilkan
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre tidak dapat memeriksa 
 The update could not be downloaded.	Pembaruan tidak dapat diunduh.
 The installer did not start.	Pemasang tidak berjalan.
 There is no installer for invented mail.	Email rekaan tidak punya pemasang.
-Your mail.	Email Anda.
-Nobody else’s.	Bukan milik orang lain.
-Welcome to Barre	Selamat datang di Barre
-Get started	Mulai
 A mail that you sent has no answer.	Email yang Anda kirim belum dibalas.
 {n} new messages	{n} pesan baru
 Unread mail	Email belum dibaca

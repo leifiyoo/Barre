@@ -162,7 +162,6 @@ Snippet, while writing	Fragmento, al escribir
 ; and its name	; y su nombre
 Esc, Ctrl W, mouse back	Esc, Ctrl W, botón atrás del ratón
 Check for Updates…	Buscar actualizaciones…
-Play Opening Animation	Ver animación de inicio
 Quit Barre	Salir de Barre
 No unread mail	No hay correo sin leer
 Nothing found	No se encontró nada
@@ -398,8 +397,6 @@ Reset Barre	Restablecer Barre
 Reset Barre?	¿Restablecer Barre?
 Reset	Restablecer
 Language	Idioma
-Play	Reproducir
-Opening animation	Animación de inicio
 Log folder	Carpeta de registros
 Libraries	Bibliotecas
 Show	Mostrar
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre no pudo buscar actuali
 The update could not be downloaded.	No se pudo descargar la actualización.
 The installer did not start.	El instalador no se inició.
 There is no installer for invented mail.	No hay instalador para correo inventado.
-Your mail.	Tu correo.
-Nobody else’s.	De nadie más.
-Welcome to Barre	Te damos la bienvenida a Barre
-Get started	Empezar
 A mail that you sent has no answer.	Un correo que enviaste no tiene respuesta.
 {n} new messages	{n} mensaje nuevo|{n} mensajes nuevos
 Unread mail	Correo sin leer

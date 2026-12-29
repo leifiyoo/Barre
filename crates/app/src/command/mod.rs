@@ -115,9 +115,6 @@ const ACTIONS: [Entry; 20] = [
     (key("Newsletters"), "", IconName::Tray, false, || {
         Box::new(keys::OpenNewsletters)
     }),
-    (key("Opening animation"), "", IconName::Info, false, || {
-        Box::new(keys::ShowWelcome)
-    }),
     (key("Set up again"), "", IconName::Settings, false, || {
         Box::new(keys::SetUp)
     }),

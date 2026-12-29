@@ -162,7 +162,6 @@ Snippet, while writing	テンプレート (入力中)
 ; and its name	; と名前
 Esc, Ctrl W, mouse back	Esc、Ctrl W、マウスの戻るボタン
 Check for Updates…	更新を確認…
-Play Opening Animation	起動アニメーションをもう一度見る
 Quit Barre	Barre を終了
 No unread mail	未読メールはありません
 Nothing found	見つかりませんでした
@@ -398,8 +397,6 @@ Reset Barre	Barre を初期化
 Reset Barre?	Barre を初期化しますか?
 Reset	初期化
 Language	言語
-Play	閲覧
-Opening animation	起動アニメーション
 Log folder	ログフォルダ
 Libraries	ライブラリ
 Show	表示
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre は更新を確認で�
 The update could not be downloaded.	更新をダウンロードできませんでした。
 The installer did not start.	インストーラーが起動しませんでした。
 There is no installer for invented mail.	架空のメール用のインストーラーはありません。
-Your mail.	あなたのメール。
-Nobody else’s.	ほかの誰のものでもない。
-Welcome to Barre	Barre へようこそ
-Get started	始める
 A mail that you sent has no answer.	送ったメールに返信がありません。
 {n} new messages	新着メッセージ {n} 件
 Unread mail	未読メール

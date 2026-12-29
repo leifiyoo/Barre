@@ -19,7 +19,6 @@ barre-mime = { path = "crates/mime" }
 barre-page = { path = "crates/page" }
 barre-net = { path = "crates/net" }
 barre-platform = { path = "crates/platform" }
-barre-sound = { path = "crates/sound" }
 barre-worker = { path = "crates/worker" }
 
 [workspace.lints.rust]

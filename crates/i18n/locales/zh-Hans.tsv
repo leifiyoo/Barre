@@ -162,7 +162,6 @@ Snippet, while writing	撰写时插入模板
 ; and its name	; 加模板名
 Esc, Ctrl W, mouse back	Esc、Ctrl W、鼠标后退键
 Check for Updates…	检查更新…
-Play Opening Animation	再看一遍开场动画
 Quit Barre	退出 Barre
 No unread mail	没有未读邮件
 Nothing found	没有找到内容
@@ -398,8 +397,6 @@ Reset Barre	重置 Barre
 Reset Barre?	重置 Barre 吗？
 Reset	重置
 Language	语言
-Play	阅读
-Opening animation	开场动画
 Log folder	日志文件夹
 Libraries	组件库
 Show	查看
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre 无法检查更新。�
 The update could not be downloaded.	无法下载更新。
 The installer did not start.	安装程序没有启动。
 There is no installer for invented mail.	虚构邮件没有安装程序。
-Your mail.	你的邮件。
-Nobody else’s.	只属于你。
-Welcome to Barre	欢迎使用 Barre
-Get started	开始
 A mail that you sent has no answer.	你发送的一封邮件还没有回复。
 {n} new messages	{n} 封新邮件
 Unread mail	未读邮件

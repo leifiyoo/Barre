@@ -162,7 +162,6 @@ Snippet, while writing	Mall medan du skriver
 ; and its name	; och dess namn
 Esc, Ctrl W, mouse back	Esc, Ctrl W, musens bakåtknapp
 Check for Updates…	Sök efter uppdateringar…
-Play Opening Animation	Se startanimationen igen
 Quit Barre	Avsluta Barre
 No unread mail	Inga olästa mejl
 Nothing found	Inget hittades
@@ -398,8 +397,6 @@ Reset Barre	Återställ Barre
 Reset Barre?	Återställa Barre?
 Reset	Återställ
 Language	Språk
-Play	Läsning
-Opening animation	Startanimation
 Log folder	Loggmapp
 Libraries	Bibliotek
 Show	Visa
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre kunde inte söka efter
 The update could not be downloaded.	Uppdateringen kunde inte hämtas.
 The installer did not start.	Installationsprogrammet startade inte.
 There is no installer for invented mail.	Det finns inget installationsprogram för den påhittade e-posten.
-Your mail.	Din e-post.
-Nobody else’s.	Ingen annans.
-Welcome to Barre	Välkommen till Barre
-Get started	Kom igång
 A mail that you sent has no answer.	Ett mejl du skickade har inte fått svar.
 {n} new messages	{n} nytt meddelande|{n} nya meddelanden
 Unread mail	Olästa mejl

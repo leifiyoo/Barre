@@ -162,7 +162,6 @@ Snippet, while writing
 ; and its name
 Esc, Ctrl W, mouse back
 Check for Updates…
-Play Opening Animation
 Quit Barre
 No unread mail
 Nothing found
@@ -398,8 +397,6 @@ Reset Barre
 Reset Barre?
 Reset
 Language
-Play
-Opening animation
 Log folder
 Libraries
 Show
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.
 The update could not be downloaded.
 The installer did not start.
 There is no installer for invented mail.
-Your mail.
-Nobody else’s.
-Welcome to Barre
-Get started
 A mail that you sent has no answer.
 {n} new messages
 Unread mail
