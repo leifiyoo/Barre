@@ -554,7 +554,6 @@ Your mail goes straight from your provider to you.	郵件直接從服務供應�
 Not now	暫不
 Open mail links with Barre?	用 Barre 開啟郵件連結嗎？
 A click on an email address then writes a mail here.	點選郵箱地址就會在這裡寫郵件。
-Protect Barre with a passphrase	用密語保護 Barre
 Sign in	登入
 Server settings	伺服器設定
 To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	為尋找伺服器，Barre 會詢問 {domain} 和 Mozilla。他們只看到網域，看不到你的地址。
@@ -880,3 +879,20 @@ Version, system, language and country. No mail, no ID.	版本、系統、語言�
 No thanks	不用了
 Share	分享
 Update available	有可用更新
+Another mailbox?	還有其他信箱嗎？
+All your mail in one place.	所有郵件集中在一處。
+Add one	新增
+That’s all	就這些
+Lock Barre?	鎖定 Barre？
+A passphrase protects your mail on this computer.	密碼片語保護這台電腦上的郵件。
+Yes	是
+No	否
+Start with your computer?	開機時啟動？
+So new mail reaches you right away.	這樣新郵件能立即送達。
+Show pictures in mail?	顯示郵件中的圖片？
+Senders then see that you read their mail.	寄件者會知道你讀了郵件。
+Ask first	先詢問
+All set.	一切就緒。
+Open my inbox	打開收件匣
+Set up again	重新設定
+Start	開始

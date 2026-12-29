@@ -554,7 +554,6 @@ Your mail goes straight from your provider to you.	メールはプロバイダ�
 Not now	後で
 Open mail links with Barre?	メールリンクを Barre で開きますか?
 A click on an email address then writes a mail here.	アドレスをクリックすると、ここでメールを書けます。
-Protect Barre with a passphrase	パスフレーズで Barre を保護
 Sign in	サインイン
 Server settings	サーバー設定
 To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	サーバーを探すため、Barre は {domain} と Mozilla に問い合わせます。伝わるのはドメインだけで、アドレスは伝わりません。
@@ -880,3 +879,20 @@ Version, system, language and country. No mail, no ID.	バージョン、OS、�
 No thanks	共有しない
 Share	共有する
 Update available	アップデートがあります
+Another mailbox?	メールボックスを追加しますか？
+All your mail in one place.	すべてのメールを一か所で。
+Add one	追加
+That’s all	これで全部
+Lock Barre?	Barreをロックしますか？
+A passphrase protects your mail on this computer.	パスフレーズでこのパソコンのメールを守ります。
+Yes	はい
+No	いいえ
+Start with your computer?	パソコンと同時に起動しますか？
+So new mail reaches you right away.	新着メールがすぐに届きます。
+Show pictures in mail?	メールの画像を表示しますか？
+Senders then see that you read their mail.	送信者はメールが読まれたことを知ります。
+Ask first	先に確認
+All set.	準備完了です。
+Open my inbox	受信トレイを開く
+Set up again	もう一度設定
+Start	開始

@@ -554,7 +554,6 @@ Your mail goes straight from your provider to you.	Листи йдуть пря�
 Not now	Не зараз
 Open mail links with Barre?	Відкривати поштові посилання в Barre?
 A click on an email address then writes a mail here.	Клацання на адресі відкриватиме лист тут.
-Protect Barre with a passphrase	Захистіть Barre кодовою фразою
 Sign in	Увійти
 Server settings	Налаштування сервера
 To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Щоб знайти сервери, Barre питає {domain} і Mozilla. Вони бачать домен, а не вашу адресу.
@@ -880,3 +879,20 @@ Version, system, language and country. No mail, no ID.	Версія, систе�
 No thanks	Ні, дякую
 Share	Ділитися
 Update available	Доступне оновлення
+Another mailbox?	Ще одна скринька?
+All your mail in one place.	Уся пошта в одному місці.
+Add one	Додати
+That’s all	Це все
+Lock Barre?	Заблокувати Barre?
+A passphrase protects your mail on this computer.	Пароль захистить пошту на цьому комп’ютері.
+Yes	Так
+No	Ні
+Start with your computer?	Запускати разом із комп’ютером?
+So new mail reaches you right away.	Так нові листи приходять одразу.
+Show pictures in mail?	Показувати зображення в листах?
+Senders then see that you read their mail.	Відправники побачать, що ви читаєте листи.
+Ask first	Спершу питати
+All set.	Усе готово.
+Open my inbox	Відкрити вхідні
+Set up again	Налаштувати знову
+Start	Почати

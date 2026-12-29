@@ -554,7 +554,6 @@ Your mail goes straight from your provider to you.	आपका मेल सी
 Not now	अभी नहीं
 Open mail links with Barre?	ईमेल लिंक Barre से खोलें?
 A click on an email address then writes a mail here.	ईमेल पते पर क्लिक से संदेश यहीं लिखा जाएगा।
-Protect Barre with a passphrase	पासफ़्रेज़ से Barre को सुरक्षित करें
 Sign in	साइन इन करें
 Server settings	सर्वर सेटिंग
 To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	सर्वर ढूँढने के लिए Barre {domain} और Mozilla से पूछता है। वे डोमेन देखते हैं, आपका पता नहीं।
@@ -880,3 +879,20 @@ Version, system, language and country. No mail, no ID.	वर्शन, सि�
 No thanks	नहीं, धन्यवाद
 Share	साझा करें
 Update available	अपडेट उपलब्ध है
+Another mailbox?	एक और मेलबॉक्स?
+All your mail in one place.	आपकी सारी मेल एक जगह।
+Add one	जोड़ें
+That’s all	बस इतना ही
+Lock Barre?	Barre को लॉक करें?
+A passphrase protects your mail on this computer.	पासफ़्रेज़ इस कंप्यूटर पर आपकी मेल की रक्षा करता है।
+Yes	हाँ
+No	नहीं
+Start with your computer?	कंप्यूटर के साथ शुरू हो?
+So new mail reaches you right away.	ताकि नई मेल तुरंत मिले।
+Show pictures in mail?	मेल में तस्वीरें दिखाएँ?
+Senders then see that you read their mail.	भेजने वाले जान लेंगे कि आप उनकी मेल पढ़ते हैं।
+Ask first	पहले पूछें
+All set.	सब तैयार है।
+Open my inbox	मेरा इनबॉक्स खोलें
+Set up again	फिर से सेट करें
+Start	शुरू करें

@@ -554,7 +554,6 @@ Your mail goes straight from your provider to you.	Je e-mail gaat rechtstreeks v
 Not now	Niet nu
 Open mail links with Barre?	E-maillinks met Barre openen?
 A click on an email address then writes a mail here.	Een klik op een e-mailadres schrijft het bericht dan hier.
-Protect Barre with a passphrase	Bescherm Barre met een wachtzin
 Sign in	Inloggen
 Server settings	Serverinstellingen
 To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Voor de servers vraagt Barre {domain} en Mozilla. Zij zien het domein, niet je adres.
@@ -880,3 +879,20 @@ Version, system, language and country. No mail, no ID.	Versie, systeem, taal en 
 No thanks	Nee, bedankt
 Share	Delen
 Update available	Update beschikbaar
+Another mailbox?	Nog een mailbox?
+All your mail in one place.	Al je mail op één plek.
+Add one	Toevoegen
+That’s all	Dat was alles
+Lock Barre?	Barre vergrendelen?
+A passphrase protects your mail on this computer.	Een wachtwoordzin beschermt je mail op deze computer.
+Yes	Ja
+No	Nee
+Start with your computer?	Met de computer starten?
+So new mail reaches you right away.	Zo komt nieuwe mail meteen binnen.
+Show pictures in mail?	Afbeeldingen in mail tonen?
+Senders then see that you read their mail.	Afzenders zien dan dat je hun mail leest.
+Ask first	Eerst vragen
+All set.	Alles klaar.
+Open my inbox	Naar mijn inbox
+Set up again	Opnieuw instellen
+Start	Starten

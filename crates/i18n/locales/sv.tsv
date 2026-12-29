@@ -554,7 +554,6 @@ Your mail goes straight from your provider to you.	E-posten går direkt från di
 Not now	Inte nu
 Open mail links with Barre?	Öppna e-postlänkar med Barre?
 A click on an email address then writes a mail here.	Ett klick på en e-postadress skriver då mejlet här.
-Protect Barre with a passphrase	Skydda Barre med en lösenfras
 Sign in	Logga in
 Server settings	Serverinställningar
 To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Barre frågar {domain} och Mozilla efter servrarna. De ser domänen, inte din adress.
@@ -880,3 +879,20 @@ Version, system, language and country. No mail, no ID.	Version, system, språk o
 No thanks	Nej tack
 Share	Dela
 Update available	Uppdatering finns
+Another mailbox?	En brevlåda till?
+All your mail in one place.	All din e-post på ett ställe.
+Add one	Lägg till
+That’s all	Det var allt
+Lock Barre?	Låsa Barre?
+A passphrase protects your mail on this computer.	En lösenfras skyddar din e-post på den här datorn.
+Yes	Ja
+No	Nej
+Start with your computer?	Starta med datorn?
+So new mail reaches you right away.	Då når ny e-post dig direkt.
+Show pictures in mail?	Visa bilder i e-post?
+Senders then see that you read their mail.	Avsändare ser då att du läser deras e-post.
+Ask first	Fråga först
+All set.	Allt klart.
+Open my inbox	Öppna inkorgen
+Set up again	Ställ in igen
+Start	Starta

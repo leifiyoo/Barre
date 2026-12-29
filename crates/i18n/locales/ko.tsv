@@ -554,7 +554,6 @@ Your mail goes straight from your provider to you.	메일은 메일 서비스에
 Not now	나중에
 Open mail links with Barre?	이메일 링크를 Barre로 열까요?
 A click on an email address then writes a mail here.	이메일 주소를 클릭하면 여기에서 메일을 씁니다.
-Protect Barre with a passphrase	암호 문구로 Barre 보호
 Sign in	로그인
 Server settings	서버 설정
 To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	서버를 찾기 위해 Barre가 {domain}과 Mozilla에 묻습니다. 도메인만 보이며 주소는 전달되지 않습니다.
@@ -880,3 +879,20 @@ Version, system, language and country. No mail, no ID.	버전, 시스템, 언어
 No thanks	괜찮습니다
 Share	공유
 Update available	업데이트 있음
+Another mailbox?	메일함을 더 추가할까요?
+All your mail in one place.	모든 메일을 한곳에서.
+Add one	추가
+That’s all	이게 다예요
+Lock Barre?	Barre를 잠글까요?
+A passphrase protects your mail on this computer.	암호가 이 컴퓨터의 메일을 지켜 줍니다.
+Yes	예
+No	아니요
+Start with your computer?	컴퓨터를 켤 때 시작할까요?
+So new mail reaches you right away.	새 메일을 바로 받아 볼 수 있어요.
+Show pictures in mail?	메일의 그림을 표시할까요?
+Senders then see that you read their mail.	보낸 사람이 읽은 것을 알게 돼요.
+Ask first	먼저 묻기
+All set.	모두 준비됐어요.
+Open my inbox	받은편지함 열기
+Set up again	다시 설정
+Start	시작
