@@ -12,7 +12,7 @@ use super::threads::thread_of;
 use super::{FolderPlace, Store, StoreError};
 use crate::protocol::{AccountId, FolderId, MessageId, Role};
 
-const LONGEST_PREVIEW: usize = 200;
+pub(super) const LONGEST_PREVIEW: usize = 200;
 /// Longer mails are found by their beginning.
 const LONGEST_SEARCH_TEXT: usize = 200_000;
 
@@ -123,14 +123,12 @@ impl Store {
     /// Notes that the message is stored, and what the list and the search show
     /// of its text.
     pub fn set_body(&mut self, id: MessageId, message: &Message) -> Result<(), StoreError> {
-        let new = barre_mime::new_text(&message.text);
-        let words: Vec<_> = new.split_whitespace().take(60).collect();
         let step = self.db.transaction()?;
         let known = step
             .prepare_cached("UPDATE message SET preview = ?2, attachments = ?3 WHERE id = ?1")?
             .execute(params![
                 id.0,
-                start(&words.join(" "), LONGEST_PREVIEW),
+                start(&message.excerpt, LONGEST_PREVIEW),
                 !message.attachments.is_empty()
             ])?;
         // The message may have been deleted while it was read.

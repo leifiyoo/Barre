@@ -26,6 +26,7 @@ fn opened() -> Opened {
             },
             body: Vec::new(),
             text: "One\n\n> Two".into(),
+            excerpt: String::new(),
             attachments: vec![Attachment {
                 part: 4,
                 name: "a.pdf".into(),

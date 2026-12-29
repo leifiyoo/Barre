@@ -12,6 +12,8 @@ pub struct Message {
     pub body: Vec<Block>,
     /// The body as plain text, for search and replies.
     pub text: String,
+    /// How it starts, for the list and notifications.
+    pub excerpt: String,
     /// Cleaned HTML, if somebody designed this mail. Only `barre-page` may read it,
     /// inside the sandbox.
     pub page: Option<String>,

@@ -222,6 +222,7 @@ fn a_stored_body_fills_the_preview_and_the_search() {
     assert_eq!(missing(&store), [ids[1], ids[0]]);
     let message = Message {
         text: "The  Münster\nkeys are here".into(),
+        excerpt: "The Münster keys are here".into(),
         ..Message::default()
     };
     store.set_body(ids[0], &message).unwrap();

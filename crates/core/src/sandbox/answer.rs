@@ -16,6 +16,7 @@ pub fn check(mut message: Message) -> Message {
         }
     }
     check_links(&mut message.body);
+    message.excerpt = one_line(&message.excerpt);
     if let Some(invite) = &mut message.invite {
         for text in [&mut invite.title, &mut invite.location, &mut invite.zone] {
             *text = one_line(text);

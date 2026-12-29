@@ -2,7 +2,7 @@ use mail_parser::MessageParser;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use crate::{Message, content, headers, invite};
+use crate::{Message, content, excerpt, headers, invite};
 
 /// Providers accept at most 50 MB. With its frame it still fits into 64 MiB.
 pub const LARGEST_MAIL: usize = 60 * 1024 * 1024;
@@ -29,9 +29,11 @@ pub enum ParseError {
 pub fn parse(raw: &[u8], options: &ParseOptions) -> Result<Message, ParseError> {
     let mail = read(raw)?;
     let content = content::read(&mail, options);
+    let excerpt = excerpt::excerpt(&content.body, &content.text);
     Ok(Message {
         headers: headers::read(&mail.headers(), &options.trusted_authserv),
         body: content.body,
+        excerpt,
         text: content.text,
         page: content.page,
         attachments: content.attachments,
