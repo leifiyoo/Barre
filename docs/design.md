@@ -314,30 +314,28 @@ A new user sees the opening once, over the whole screen. "Opening animation" und
 
 One question per step, centered, 400 wide.
 
-Each step has the mark, a title and, where it helps, one gray line. At the top right
+Each step is a title and its fields. No gray lines of explanation. At the top right
 of every step a quiet button names the language and opens the list of all of them.
 
-1. "Add your email", "Your mail goes straight from your provider to you." and
-   "Continue".
+1. "Add email", the address field and "Continue".
 2. By provider:
    - Gmail: "Sign in with Google". Below it, quiet: "Use an app password".
    - Outlook: "Sign in with Microsoft".
    - While the browser is open: the button turns, "Continue in your browser.",
      "Open the page again" and "Cancel".
    - A build without a client for Google asks for the app password.
-   - Outlook without a client: one line on why, "Application (client) ID",
+   - Outlook without a client: "Application (client) ID",
      "Sign in with Microsoft" and "How to get the ID", which opens the guide. Once
      an ID is kept, "Change client ID" is below the button.
-   - Gmail, iCloud, Yahoo, AOL, Fastmail: password field, a line on how to
-     create an app password, and "Create app password" that opens the
-     provider's page.
-   - GMX, WEB.DE: password field, a line on what to switch on, and "Switch on
-     IMAP" that opens the provider's help.
+   - Gmail, iCloud, Yahoo, AOL, Fastmail: password field and "Create app
+     password" that opens the provider's page.
+   - GMX, WEB.DE: password field and "Switch on IMAP" that opens the provider's
+     help.
    - T-Online, Proton, Zoho: the same, with what that provider needs.
    - freenet, Posteo, mailbox.org, mail.de, Vodafone, 1&1: password field only.
    - Other: password field. "Server settings" opens host, port, security and
-     user name. It also opens by itself if Barre finds no servers. Below it, who
-     is asked for them. "Sign in with Google" and "Sign in with Microsoft" are
+     user name. It also opens by itself if Barre finds no servers.
+     "Sign in with Google" and "Sign in with Microsoft" are
      there too, because a company can have its mail at one of them.
    - A server that nobody vouches for: "Trust this server?" with its
      fingerprint.
@@ -352,7 +350,7 @@ away from the mail.
 
 1. "More email accounts": "Add". The addresses stand below.
 2. "Start with your computer": "Yes" / "No"
-3. "Load pictures in mails": "Always" / "On click", with what "Always" tells senders
+3. "Load pictures in mails": "Always" / "On click"
 4. "Lock with a passphrase": "No" opens the two fields in place. Gone once it is on.
 5. Windows only, "Open mail links with Barre": "Set up"
 6. Only with a counter, "Send anonymous statistics": "No" until clicked. "Done" keeps
@@ -360,6 +358,10 @@ away from the mail.
 
 Whoever used Barre before and never answered about statistics gets that line alone.
 "Set up again" under "About" and in the command search shows the page again.
+
+"Add email" lies on the same night and light: the mark and "Barre" top left, the title
+in Funnel, round fields and a white main button. While the night fills the window, Barre
+uses its dark look. No small lines of explanation, here or in the setup.
 
 ## Settings
 
