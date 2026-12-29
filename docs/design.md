@@ -343,27 +343,23 @@ of every step a quiet button names the language and opens the list of all of the
      fingerprint.
 3. The inbox fills while syncing. After the first account the questions follow.
 
-## Questions
+## Set up
 
 After the first account, the window turns to the night of the website, with its light
-standing on the lower edge. No cards, no buttons, only words: the start of a sentence,
-small, and its two ends below it, very large. The one that holds now or is under the
-pointer is white, the other faint. A click picks it. A small line of explanation stands
-under the sentence, above the light.
+standing on the lower edge. One page of short, plain lines, each with a field that
+shows what holds now. A click on the field changes it, at once. "Done" lifts the page
+away from the mail.
 
-1. "Your addresses in Barre": "one more" / "that’s all"
-2. "Whoever sits at this computer sees your mail": "after a passphrase" / "right away"
-3. "When you switch on your computer, Barre is": "already there" / "still closed"
-4. "Pictures in your mail show": "right away" / "on a click"
-5. Windows only, "A click on an email address opens": "Barre" / "as before"
-6. Only with a counter, "Barre may count you, without a name": "count me" / "rather not".
-   Both are equally faint until one is pointed at.
-7. "All set.": "to my mail". The page lifts away from the mail.
+1. "More email accounts": "Add". The addresses stand below.
+2. "Start with your computer": "Yes" / "No"
+3. "Load pictures in mails": "Always" / "On click", with what "Always" tells senders
+4. "Lock with a passphrase": "No" opens the two fields in place. Gone once it is on.
+5. Windows only, "Open mail links with Barre": "Set up"
+6. Only with a counter, "Send anonymous statistics": "No" until clicked. "Done" keeps
+   what it shows, so nothing is sent without a yes.
 
-The mark and "Barre" are top left, dots that count and a back arrow top right. `Esc`
-goes back. Each answer applies at once. A question that has its answer is left out.
-Whoever used Barre before and never answered about statistics gets that one alone.
-"Set up again" under "About" and in the command search shows all of them.
+Whoever used Barre before and never answered about statistics gets that line alone.
+"Set up again" under "About" and in the command search shows the page again.
 
 ## Settings
 
