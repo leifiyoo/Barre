@@ -550,13 +550,11 @@ User name	यूज़रनेम
 Your email address	आपका ईमेल पता
 Continue	जारी रखें
 Add email	ईमेल जोड़ें
-Your mail goes straight from your provider to you.	आपका मेल सीधे प्रदाता से आप तक आता है।
 Not now	अभी नहीं
 Open mail links with Barre?	ईमेल लिंक Barre से खोलें?
 A click on an email address then writes a mail here.	ईमेल पते पर क्लिक से संदेश यहीं लिखा जाएगा।
 Sign in	साइन इन करें
 Server settings	सर्वर सेटिंग
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	सर्वर ढूँढने के लिए Barre {domain} और Mozilla से पूछता है। वे डोमेन देखते हैं, आपका पता नहीं।
 Delete this mail for good?	यह ईमेल हमेशा के लिए हटाएँ?
 Also deleted at your mail provider. There is no undo.	यह प्रदाता पर भी हट जाएगा। इसे वापस नहीं लाया जा सकता।
 You can take them back from there.	आप उन्हें वहाँ से वापस ला सकते हैं।
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	आपके मेल प्रदाता के पास से भी हटेगा, उस मेल के साथ जो सिर्फ़ इसमें है। इसे वापस नहीं लाया जा सकता।
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	इसके बाद Barre {host} से कनेक्ट नहीं करेगा, जब तक यह कंप्यूटर उसके प्रमाणपत्र पर भरोसा न करे। उसे फिर स्वीकार करने के लिए खाता हटाएँ और दोबारा जोड़ें।
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	कंपनी के लोगो: Simple Icons (CC0)। नाम और लोगो उनके मालिकों के ट्रेडमार्क हैं।\n\nजानी-मानी वेबसाइटें: Majestic का Majestic Million, https://majestic.com/reports/majestic-million, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) के तहत, छोटा करके नाम के क्रम में।
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook ऐप पासवर्ड नहीं लेता। अपनी मुफ़्त Microsoft क्लाइंट आईडी से साइन इन करें। इसे आप एक ही बार बनाते हैं।
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	इस कंप्यूटर से आपके खाते और सेटिंग हटाता है। आपकी मेल प्रदाता के पास रहती है: उसे वापस पाने के लिए खाते दोबारा जोड़ें। न भेजी गई मेल और सिर्फ़ यहाँ सहेजे ड्राफ़्ट खो जाएँगे।
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	इस कंप्यूटर से आपके खाते, सेटिंग और सहेजी गई मेल हटाता है। आपकी मेल प्रदाता के पास रहती है। न भेजी गई मेल और सिर्फ़ यहाँ सहेजे ड्राफ़्ट खो जाएँगे।
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	पासफ़्रेज़ के बिना Barre इस कंप्यूटर पर सहेजी चीज़ें नहीं खोल सकता। रीसेट करने से वे हट जाती हैं। आपकी मेल प्रदाता के पास रहती है। न भेजी गई मेल और सिर्फ़ यहाँ सहेजे ड्राफ़्ट खो जाएँगे।
@@ -875,7 +872,6 @@ System language	सिस्टम की भाषा
 Anonymous statistics	गुमनाम आँकड़े
 Version, system, language and country, once a day.	वर्शन, सिस्टम, भाषा और देश, दिन में एक बार।
 Share anonymous statistics?	गुमनाम आँकड़े साझा करें?
-Version, system, language and country. No mail, no ID.	वर्शन, सिस्टम, भाषा और देश। कोई मेल नहीं, कोई ID नहीं।
 No thanks	नहीं, धन्यवाद
 Share	साझा करें
 Update available	अपडेट उपलब्ध है
@@ -894,6 +890,4 @@ Yes	हाँ
 No	नहीं
 On click	क्लिक पर
 Set up	सेट करें
-“Always” tells senders that you read their mail.	“हमेशा” पर भेजने वाले जान लेते हैं कि आप पढ़ते हैं।
-Click a field to change it.	बदलने के लिए किसी खाने पर क्लिक करें।
 Done	हो गया

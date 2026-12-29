@@ -550,13 +550,11 @@ User name	Nama pengguna
 Your email address	Alamat email Anda
 Continue	Lanjut
 Add email	Tambah email
-Your mail goes straight from your provider to you.	Email Anda langsung dari penyedia ke Anda.
 Not now	Jangan sekarang
 Open mail links with Barre?	Buka tautan email dengan Barre?
 A click on an email address then writes a mail here.	Klik pada alamat email lalu menulis pesan di sini.
 Sign in	Masuk
 Server settings	Setelan server
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Untuk mencari server, Barre bertanya ke {domain} dan Mozilla. Mereka melihat domain, bukan alamat Anda.
 Delete this mail for good?	Hapus email ini selamanya?
 Also deleted at your mail provider. There is no undo.	Email juga dihapus di penyedia. Tidak bisa dibatalkan.
 You can take them back from there.	Anda bisa mengambilnya kembali dari sana.
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Juga dihapus di penyedia email Anda, beserta email yang hanya ada di dalamnya. Ini tidak bisa dibatalkan.
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre tidak akan lagi terhubung ke {host}, kecuali komputer ini memercayai sertifikatnya. Untuk menerimanya lagi, hapus akun lalu tambahkan kembali.
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Logo perusahaan: Simple Icons (CC0). Nama dan logo adalah merek dagang pemiliknya.\n\nSitus web terkenal: Majestic Million oleh Majestic, https://majestic.com/reports/majestic-million, di bawah CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), dipersingkat dan diurutkan menurut nama.
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook tidak menerima sandi aplikasi. Masuk dengan ID klien Microsoft gratis milik Anda sendiri. Anda cukup membuatnya sekali.
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Menghapus akun dan pengaturan Anda dari komputer ini. Email Anda tetap ada di penyedia: tambahkan lagi akun Anda untuk mendapatkannya kembali. Email yang belum terkirim dan draf yang hanya disimpan di sini akan hilang.
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Menghapus akun, pengaturan, dan email tersimpan Anda dari komputer ini. Email Anda tetap ada di penyedia. Email yang belum terkirim dan draf yang hanya disimpan di sini akan hilang.
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Tanpa frasa sandi, Barre tidak bisa membuka yang disimpannya di komputer ini. Atur ulang akan menghapusnya. Email Anda tetap ada di penyedia. Email yang belum terkirim dan draf yang hanya disimpan di sini akan hilang.
@@ -875,7 +872,6 @@ System language	Bahasa sistem
 Anonymous statistics	Statistik anonim
 Version, system, language and country, once a day.	Versi, sistem, bahasa, dan negara, sekali sehari.
 Share anonymous statistics?	Bagikan statistik anonim?
-Version, system, language and country. No mail, no ID.	Versi, sistem, bahasa, dan negara. Tanpa email, tanpa ID.
 No thanks	Tidak, terima kasih
 Share	Bagikan
 Update available	Pembaruan tersedia
@@ -894,6 +890,4 @@ Yes	Ya
 No	Tidak
 On click	Saat diklik
 Set up	Atur
-“Always” tells senders that you read their mail.	Dengan “Selalu”, pengirim tahu emailnya Anda baca.
-Click a field to change it.	Klik kotak untuk mengubahnya.
 Done	Selesai

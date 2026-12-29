@@ -30,10 +30,6 @@ impl Setup {
 
     /// Asks for the client ID, which is needed once.
     pub(super) fn client_step(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let why = t(
-            "Outlook takes no app passwords. Sign in with a free Microsoft client ID of \
-                   your own. You create it once.",
-        );
         let field = field(&self.client, t("Application (client) ID"), cx);
         let main = wide_button("sign-in", label(Service::Microsoft))
             .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)));
@@ -41,7 +37,6 @@ impl Setup {
             .icon(Icon::new(IconName::External))
             .on_click(|_, _, cx| open_link(CLIENT_GUIDE, cx));
         vec![
-            quiet(why, cx).text_center().into_any_element(),
             field.into_any_element(),
             main.into_any_element(),
             guide.into_any_element(),

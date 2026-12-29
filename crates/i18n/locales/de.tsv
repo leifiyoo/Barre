@@ -550,13 +550,11 @@ User name	Benutzername
 Your email address	Deine E-Mail-Adresse
 Continue	Weiter
 Add email	E-Mail hinzufügen
-Your mail goes straight from your provider to you.	Deine Mails kommen direkt vom Anbieter zu dir.
 Not now	Jetzt nicht
 Open mail links with Barre?	Mail-Links mit Barre öffnen?
 A click on an email address then writes a mail here.	Ein Klick auf eine Mailadresse schreibt dann hier eine Mail.
 Sign in	Anmelden
 Server settings	Servereinstellungen
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Für die Server fragt Barre {domain} und Mozilla. Sie sehen die Domain, nicht deine Adresse.
 Delete this mail for good?	Diese Mail endgültig löschen?
 Also deleted at your mail provider. There is no undo.	Sie wird auch beim Mailanbieter gelöscht. Das lässt sich nicht rückgängig machen.
 You can take them back from there.	Du kannst sie von dort zurückholen.
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	Wird auch beim Mailanbieter gelöscht, samt den Mails, die nur darin liegen. Das lässt sich nicht rückgängig machen.
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	Barre verbindet sich dann nicht mehr mit {host}, außer dieser Computer vertraut dem Zertifikat. Um es wieder zu akzeptieren, entferne das Konto und füge es neu hinzu.
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	Firmenlogos: Simple Icons (CC0). Die Namen und Logos sind Marken ihrer Inhaber.\n\nBekannte Websites: Majestic Million von Majestic, https://majestic.com/reports/majestic-million, unter CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), gekürzt und nach Namen sortiert.
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook nimmt keine App-Passwörter. Melde dich mit einer eigenen, kostenlosen Microsoft-Client-ID an. Du erstellst sie nur einmal.
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	Entfernt deine Konten und Einstellungen von diesem Computer. Deine Mails bleiben beim Anbieter: Füge deine Konten neu hinzu, um sie zurückzubekommen. Ungesendete Mails und nur hier gespeicherte Entwürfe gehen verloren.
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Entfernt deine Konten, Einstellungen und gespeicherten Mails von diesem Computer. Deine Mails bleiben beim Anbieter. Ungesendete Mails und nur hier gespeicherte Entwürfe gehen verloren.
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	Ohne die Passphrase kann Barre nicht öffnen, was es auf diesem Computer gespeichert hat. Zurücksetzen entfernt es. Deine Mails bleiben beim Anbieter. Ungesendete Mails und nur hier gespeicherte Entwürfe gehen verloren.
@@ -875,7 +872,6 @@ System language	Systemsprache
 Anonymous statistics	Anonyme Statistik
 Version, system, language and country, once a day.	Version, System, Sprache und Land, einmal am Tag.
 Share anonymous statistics?	Anonyme Statistik teilen?
-Version, system, language and country. No mail, no ID.	Version, System, Sprache und Land. Keine Mails, keine ID.
 No thanks	Nein danke
 Share	Teilen
 Update available	Update verfügbar
@@ -894,6 +890,4 @@ Yes	Ja
 No	Nein
 On click	Erst auf Klick
 Set up	Einrichten
-“Always” tells senders that you read their mail.	Bei „Immer“ sehen Absender, dass du ihre Mail liest.
-Click a field to change it.	Zum Ändern auf ein Feld klicken.
 Done	Fertig

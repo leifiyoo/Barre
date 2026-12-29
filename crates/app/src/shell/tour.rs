@@ -20,6 +20,12 @@ impl Shell {
         self.tour.open.is_some()
     }
 
+    /// Not while it lifts away.
+    pub(super) fn tour_is_up(&self, cx: &Context<Self>) -> bool {
+        let tour = self.tour.open.as_ref();
+        tour.is_some_and(|(tour, _)| !tour.read(cx).is_leaving())
+    }
+
     pub fn start_tour(&mut self, round: Round, window: &mut Window, cx: &mut Context<Self>) {
         let model = self.model.clone();
         let tour = cx.new(|cx| Tour::new(model, round, window, cx));

@@ -550,13 +550,11 @@ User name
 Your email address
 Continue
 Add email
-Your mail goes straight from your provider to you.
 Not now
 Open mail links with Barre?
 A click on an email address then writes a mail here.
 Sign in
 Server settings
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.
 Delete this mail for good?
 Also deleted at your mail provider. There is no undo.
 You can take them back from there.
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.
@@ -875,7 +872,6 @@ System language
 Anonymous statistics
 Version, system, language and country, once a day.
 Share anonymous statistics?
-Version, system, language and country. No mail, no ID.
 No thanks
 Share
 Update available
@@ -894,6 +890,4 @@ Yes
 No
 On click
 Set up
-“Always” tells senders that you read their mail.
-Click a field to change it.
 Done

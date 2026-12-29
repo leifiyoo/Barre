@@ -1,6 +1,5 @@
 //! One page of plain lines after the first account. Every change applies at once.
 
-mod silk;
 #[cfg(test)]
 mod tests;
 mod view;
@@ -14,7 +13,7 @@ use gpui::{AppContext, Context, Entity, EventEmitter, FocusHandle, Subscription,
 use crate::lock::{PassphraseForm, PassphraseSet};
 use crate::model::Model;
 use crate::settings::{change, choose_mail_app};
-use silk::Silk;
+use crate::ui::silk::Silk;
 
 /// How long the page takes to lift away from the mail.
 const LIFT: Duration = Duration::from_millis(500);
@@ -114,6 +113,11 @@ impl Tour {
             leaving: None,
             closing: None,
         }
+    }
+
+    /// It lifts, and the mail shows below.
+    pub fn is_leaving(&self) -> bool {
+        self.leaving.is_some()
     }
 
     pub fn is_empty(&self) -> bool {

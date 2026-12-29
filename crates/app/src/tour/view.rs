@@ -13,10 +13,10 @@ use gpui_base::animation::cubic_bezier;
 use gpui_component::button::{Button, ButtonCustomVariant, ButtonVariants};
 use gpui_component::{Icon, h_flex, v_flex};
 
-use super::silk::NIGHT;
 use super::words::words;
 use super::{LIFT, Question, Tour};
 use crate::theme::{ActiveLook, IconName, fonts};
+use crate::ui::silk::NIGHT;
 
 /// How large the lines are at most.
 const LARGEST: f32 = 34.0;
@@ -32,7 +32,7 @@ impl Render for Tour {
         if !still && !cfg!(test) {
             window.request_animation_frame();
         }
-        let light = self.silk.draw(time, screen, window);
+        let light = self.silk.draw(time, 0.62, screen, window);
         let size = (screen.height.as_f32() / 22.0)
             .min(screen.width.as_f32() / 32.0)
             .clamp(18.0, LARGEST);
@@ -176,12 +176,9 @@ impl Tour {
                             .child(field),
                     )
                     .children(self.addresses(question, cx))
-                    .children((!words.note.is_empty()).then(|| small(words.note)))
                     .into_any_element()
             })
             .collect();
-        // Only one line is left for whoever just has to answer it.
-        let hint = small(t("Click a field to change it."));
         let done = div()
             .debug_selector(|| "tour-done".into())
             .rounded_full()
@@ -204,7 +201,6 @@ impl Tour {
             .px(px(24.0))
             .gap(px(size * 0.5))
             .children(lines)
-            .child(hint)
             .child(done)
             .into_any_element()
     }

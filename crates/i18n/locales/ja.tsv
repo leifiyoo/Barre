@@ -550,13 +550,11 @@ User name	ユーザー名
 Your email address	メールアドレス
 Continue	続ける
 Add email	メールを追加
-Your mail goes straight from your provider to you.	メールはプロバイダーから直接あなたに届きます。
 Not now	後で
 Open mail links with Barre?	メールリンクを Barre で開きますか?
 A click on an email address then writes a mail here.	アドレスをクリックすると、ここでメールを書けます。
 Sign in	サインイン
 Server settings	サーバー設定
-To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	サーバーを探すため、Barre は {domain} と Mozilla に問い合わせます。伝わるのはドメインだけで、アドレスは伝わりません。
 Delete this mail for good?	このメールを完全に削除しますか?
 Also deleted at your mail provider. There is no undo.	プロバイダー側からも削除されます。元に戻せません。
 You can take them back from there.	そこから元に戻せます。
@@ -860,7 +858,6 @@ Also delete your accounts, mail and settings from this computer?\n\nMail on the 
 Also deleted at your mail provider, with the mail that is only in it. There is no undo.	メールプロバイダー上でも削除され、その中にしかないメールも消えます。元に戻せません。
 Barre then no longer connects to {host}, unless its certificate is trusted by this computer. To accept one again, remove the account and add it again.	このコンピューターが証明書を信頼しない限り、Barre は {host} に接続しなくなります。もう一度受け入れるには、アカウントを削除して追加し直してください。
 Company logos: Simple Icons (CC0). The names and logos are trademarks of their owners.\n\nWell-known websites: Majestic Million by Majestic, https://majestic.com/reports/majestic-million, under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and sorted by name.	企業ロゴ: Simple Icons (CC0)。名称とロゴは各所有者の商標です。\n\n主なウェブサイト: Majestic の Majestic Million、https://majestic.com/reports/majestic-million、CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) に基づき、短縮して名前順に並べています。
-Outlook takes no app passwords. Sign in with a free Microsoft client ID of your own. You create it once.	Outlook はアプリパスワードを使えません。ご自身の無料の Microsoft クライアント ID でサインインしてください。作成は一度だけです。
 Removes your accounts and settings from this computer. Your mail stays at your provider: add your accounts again to get it back. Unsent mail and drafts saved only here are lost.	このコンピューターからアカウントと設定を削除します。メールはプロバイダーに残ります。取り戻すにはアカウントを追加し直してください。未送信のメールと、ここにだけ保存した下書きは失われます。
 Removes your accounts, settings and saved mail from this computer. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	このコンピューターからアカウント、設定、保存済みメールを削除します。メールはプロバイダーに残ります。未送信のメールと、ここにだけ保存した下書きは失われます。
 Without the passphrase, Barre cannot open what it saved on this computer. Resetting removes it. Your mail stays at your provider. Unsent mail and drafts saved only here are lost.	パスフレーズがないと、Barre はこのコンピューターに保存した内容を開けません。初期化するとそれらは削除されます。メールはプロバイダーに残ります。未送信のメールと、ここにだけ保存した下書きは失われます。
@@ -875,7 +872,6 @@ System language	システムの言語
 Anonymous statistics	匿名の統計情報
 Version, system, language and country, once a day.	バージョン、OS、言語、国を1日1回送ります。
 Share anonymous statistics?	匿名の統計情報を共有しますか？
-Version, system, language and country. No mail, no ID.	バージョン、OS、言語、国のみ。メールもIDも送りません。
 No thanks	共有しない
 Share	共有する
 Update available	アップデートがあります
@@ -894,6 +890,4 @@ Yes	はい
 No	いいえ
 On click	クリック時
 Set up	設定する
-“Always” tells senders that you read their mail.	「常に」にすると、送信者に読んだことが伝わります。
-Click a field to change it.	枠をクリックすると変えられます。
 Done	完了

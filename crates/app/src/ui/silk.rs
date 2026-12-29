@@ -11,8 +11,6 @@ use crate::welcome::{grain, surface};
 /// Above the light.
 pub const NIGHT: u32 = 0x04060F;
 const COLORS: [u32; 5] = [0x03050F, 0x0B1C5C, 0x2F6BFF, 0xFFB08A, 0xFFF1E2];
-/// How much of the window the light takes, from below.
-const HEIGHT: f32 = 0.62;
 /// Wider than high, because the threads change from side to side.
 const PIXELS: (u32, u32) = (420, 150);
 /// The light moves so slowly that more pictures would look the same.
@@ -27,13 +25,15 @@ pub struct Silk {
 }
 
 impl Silk {
+    /// `share` is how much of the window it takes, from below.
     pub fn draw(
         &mut self,
         time: f32,
+        share: f32,
         screen: Size<Pixels>,
         window: &mut Window,
     ) -> impl IntoElement + use<> {
-        let (wide, high) = (screen.width, screen.height * HEIGHT);
+        let (wide, high) = (screen.width, screen.height * share);
         let step = (time * PICTURES_A_SECOND) as i64;
         let light = match &self.last {
             Some((last, light)) if *last == step => light.clone(),
