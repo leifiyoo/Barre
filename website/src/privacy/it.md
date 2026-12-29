@@ -42,10 +42,11 @@ Se scegli i loghi per tutte le aziende, Barre interroga subito fino a 200 aziend
 
 ## IA
 
-L’IA è spenta finché non colleghi tu un servizio. Anche dopo, Barre invia qualcosa solo quando fai clic:
+L’IA è spenta finché non colleghi tu un servizio. Anche dopo, Barre invia qualcosa solo quando fai clic, o per i riassunti che attivi tu:
 
 - Per un riassunto vengono inviati al servizio il testo dell’e-mail, il suo oggetto e il nome del mittente. Una domanda sull’e-mail invia di nuovo le stesse cose, insieme alla tua domanda e alle risposte precedenti.
 - Per scrivere con l’IA vengono inviati al servizio la tua richiesta, il tuo testo e l’e-mail a cui rispondi.
+- I riassunti nell’elenco sono spenti finché non li attivi. Allora Barre invia da solo al servizio le nuove email non lette della posta in arrivo, al massimo 30 al giorno e senza newsletter: il testo, l’oggetto e il nome del mittente.
 
 I dati vanno direttamente dal tuo computer al servizio che hai scelto: Anthropic, OpenAI, OpenRouter o Google. Valgono la sua informativa sulla privacy e le impostazioni del tuo account presso quel servizio. Barre indica a OpenAI di non conservare la risposta. A OpenRouter indica di usare solo aziende che non raccolgono ciò che ricevono. Con Ollama tutto resta sul tuo computer.
 

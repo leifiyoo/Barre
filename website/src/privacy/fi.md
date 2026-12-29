@@ -42,10 +42,11 @@ Jos valitset logot kaikille yrityksille, Barre kysyy niitä heti enintään 200 
 
 ## Tekoäly
 
-Tekoäly on pois päältä, kunnes yhdistät itse jonkin palvelun. Sen jälkeenkin Barre lähettää jotain vain, kun napsautat:
+Tekoäly on pois päältä, kunnes itse yhdistät palvelun. Senkin jälkeen Barre lähettää jotain vain, kun napsautat, tai tiivistelmiä varten, jotka itse otat käyttöön:
 
 - Kun teet yhteenvedon, palveluun lähetetään viestin teksti, sen aihe ja lähettäjän nimi. Jos kysyt siitä jotain, samat tiedot lähetetään uudelleen yhdessä kysymyksesi ja aiempien vastausten kanssa.
 - Kun kirjoitat tekoälyn avulla, palveluun lähetetään toiveesi, tekstisi ja viesti, johon vastaat.
+- Tiivistelmät luettelossa ovat pois päältä, kunnes otat ne käyttöön. Silloin Barre lähettää saapuneiden uudet lukemattomat viestit palveluun itsestään, enintään 30 päivässä ja ilman uutiskirjeitä: tekstin, aiheen ja lähettäjän nimen.
 
 Tiedot kulkevat suoraan tietokoneeltasi valitsemaasi palveluun: Anthropic, OpenAI, OpenRouter tai Google. Niihin sovelletaan kyseisen palvelun tietosuojaselostetta ja siellä olevan tilisi asetuksia. Barre ohjeistaa OpenAI:ta olemaan tallentamatta vastausta. OpenRouteria se ohjeistaa käyttämään vain yrityksiä, jotka eivät kerää saamiaan tietoja. Ollamaa käytettäessä kaikki pysyy tietokoneellasi.
 

@@ -42,10 +42,11 @@ Kung pipiliin mo ang mga logo para sa lahat ng kompanya, agad na magtatanong ang
 
 ## AI
 
-Naka-off ang AI hanggang ikaw mismo ang magkonekta ng serbisyo. Kahit pagkatapos noon, nagpapadala lang ang Barre kapag nag-click ka:
+Naka-off ang AI hanggang ikaw mismo ang magkonekta ng serbisyo. Kahit pagkatapos noon, nagpapadala lang ang Barre kapag nag-click ka, o para sa mga buod na ikaw ang nag-on:
 
 - Sa pagbubuod, napupunta sa serbisyo ang teksto ng email, ang paksa nito, at ang pangalan ng nagpadala. Kapag nagtanong ka tungkol dito, ipinapadala ulit ang mga iyon, kasama ang tanong mo at ang mga naunang sagot.
 - Sa pagsusulat gamit ang AI, napupunta sa serbisyo ang hiling mo, ang teksto mo, at ang email na sinasagot mo.
+- Naka-off ang mga buod sa listahan hanggang i-on mo. Saka kusang ipinapadala ng Barre sa serbisyo ang mga bago at hindi pa nababasang email sa inbox, hanggang 30 sa isang araw at walang newsletter: ang teksto, ang paksa at ang pangalan ng nagpadala.
 
 Direktang napupunta ang datos mula sa computer mo sa serbisyong pinili mo: Anthropic, OpenAI, OpenRouter, o Google. Umiiral ang patakaran sa privacy nito at ang mga setting ng account mo roon. Sinasabihan ng Barre ang OpenAI na huwag i-save ang sagot. Sinasabihan nito ang OpenRouter na gumamit lang ng mga kompanyang hindi nangongolekta ng natatanggap nila. Sa Ollama, nananatili ang lahat sa computer mo.
 

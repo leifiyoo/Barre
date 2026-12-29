@@ -42,10 +42,11 @@ Wählst du Logos für alle Firmen, fragt Barre sofort bei bis zu 200 Firmen nach
 
 ## KI
 
-KI ist aus, bis du selbst einen Dienst verbindest. Auch danach sendet Barre nur dann etwas, wenn du klickst:
+KI ist aus, bis du selbst einen Dienst verbindest. Auch danach sendet Barre nur dann etwas, wenn du klickst, oder für die Zusammenfassungen, die du selbst einschaltest:
 
 - Beim Zusammenfassen gehen der Text der E-Mail, ihr Betreff und der Name des Absenders an den Dienst. Eine Frage dazu sendet dasselbe noch einmal, zusammen mit deiner Frage und den bisherigen Antworten.
 - Beim Schreiben mit KI gehen dein Wunsch, dein Text und die E-Mail, auf die du antwortest, an den Dienst.
+- Zusammenfassungen in der Liste sind aus, bis du sie einschaltest. Dann sendet Barre neue ungelesene E-Mails aus dem Posteingang von selbst an den Dienst, höchstens 30 am Tag und ohne Newsletter: den Text, den Betreff und den Namen des Absenders.
 
 Die Daten gehen direkt von deinem Computer an den Dienst, den du gewählt hast: Anthropic, OpenAI, OpenRouter oder Google. Es gelten dessen Datenschutzerklärung und die Einstellungen deines Kontos dort. Barre weist OpenAI an, die Antwort nicht zu speichern. OpenRouter weist es an, nur Firmen zu benutzen, die nicht sammeln, was sie bekommen. Mit Ollama bleibt alles auf deinem Computer.
 

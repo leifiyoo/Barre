@@ -42,10 +42,11 @@ Ha minden céghez kér logót, a Barre azonnal megkérdez legfeljebb 200 céget,
 
 ## MI
 
-Az MI ki van kapcsolva, amíg Ön nem csatlakoztat egy szolgáltatást. A Barre ezután is csak akkor küld valamit, ha Ön kattint:
+Az MI ki van kapcsolva, amíg magad nem csatlakoztatsz egy szolgáltatást. Utána is csak akkor küld a Barre bármit, ha kattintasz, vagy azokhoz az összefoglalókhoz, amelyeket te kapcsolsz be:
 
 - Összefoglaláskor a levél szövege, tárgya és a feladó neve kerül a szolgáltatáshoz. Ha kérdez róla, a Barre ugyanezt még egyszer elküldi, a kérdésével és az addigi válaszokkal együtt.
 - Az MI-vel való íráskor a kérése, a szövege és az a levél kerül a szolgáltatáshoz, amelyre válaszol.
+- A lista összefoglalói ki vannak kapcsolva, amíg be nem kapcsolod őket. Ekkor a Barre magától elküldi a szolgáltatásnak a beérkezett új, olvasatlan leveleket, naponta legfeljebb 30-at, hírlevelek nélkül: a szöveget, a tárgyat és a feladó nevét.
 
 Az adatok közvetlenül a számítógépéről jutnak az Ön által választott szolgáltatáshoz: Anthropic, OpenAI, OpenRouter vagy Google. Ennek adatvédelmi nyilatkozata és az ottani fiókjának beállításai érvényesek. A Barre arra utasítja az OpenAI-t, hogy ne tárolja a választ. Az OpenRoutert arra utasítja, hogy csak olyan cégeket használjon, amelyek nem gyűjtik, amit kapnak. Az Ollama használatakor minden a számítógépén marad.
 

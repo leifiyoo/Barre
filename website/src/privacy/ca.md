@@ -42,10 +42,11 @@ Si tries logotips per a totes les empreses, Barre pregunta de seguida a un màxi
 
 ## IA
 
-La IA està desactivada fins que tu connectis un servei. Fins i tot després, Barre només envia alguna cosa quan fas clic:
+La IA està desactivada fins que tu mateix connectes un servei. També després, Barre només envia alguna cosa quan fas clic, o per als resums que actives tu:
 
 - En resumir, s’envien al servei el text del correu, l’assumpte i el nom del remitent. Una pregunta sobre el correu torna a enviar el mateix, juntament amb la teva pregunta i les respostes anteriors.
 - En escriure amb IA, s’envien al servei el que demanes, el teu text i el correu que respons.
+- Els resums a la llista estan desactivats fins que els actives. Llavors Barre envia tot sol al servei els correus nous no llegits de la safata d’entrada, com a màxim 30 al dia, sense butlletins: el text, l’assumpte i el nom del remitent.
 
 Les dades van directament del teu ordinador al servei que has triat: Anthropic, OpenAI, OpenRouter o Google. S’hi apliquen la seva política de privadesa i la configuració del teu compte en aquell servei. Barre indica a OpenAI que no desi la resposta. A OpenRouter li indica que només faci servir empreses que no recopilin el que reben. Amb Ollama, tot es queda al teu ordinador.
 

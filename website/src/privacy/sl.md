@@ -42,10 +42,11 @@ Barre prikaže logotipe samo pri pošiljateljih, ki jih je preveril vaš ponudni
 
 ## UI
 
-UI je izklopljena, dokler sami ne povežete storitve. Tudi potem Barre nekaj pošlje samo, ko kliknete:
+UI je izklopljena, dokler sam ne povežeš storitve. Tudi potem Barre kaj pošlje le, ko klikneš, ali za povzetke, ki jih sam vklopiš:
 
 - Pri povzemanju storitev dobi besedilo sporočila, zadevo in ime pošiljatelja. Vprašanje o tem pošlje isto še enkrat, skupaj z vašim vprašanjem in dosedanjimi odgovori.
 - Pri pisanju z UI storitev dobi vašo željo, vaše besedilo in sporočilo, na katero odgovarjate.
+- Povzetki na seznamu so izklopljeni, dokler jih ne vklopiš. Takrat Barre sam pošilja storitvi nova neprebrana sporočila iz prejete pošte, največ 30 na dan in brez e-novic: besedilo, zadevo in ime pošiljatelja.
 
 Podatki gredo neposredno iz vašega računalnika k storitvi, ki ste jo izbrali: Anthropic, OpenAI, OpenRouter ali Google. Veljajo njen pravilnik o zasebnosti in nastavitve vašega računa tam. Barre naroči OpenAI, naj odgovora ne shrani. OpenRouter naroči, naj uporablja samo podjetja, ki ne zbirajo tega, kar dobijo. Z Ollama vse ostane v vašem računalniku.
 

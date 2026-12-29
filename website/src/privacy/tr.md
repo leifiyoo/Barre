@@ -42,10 +42,11 @@ Bütün şirketler için logo seçersen Barre, sana e-posta göndermiş en fazla
 
 ## Yapay zekâ
 
-Yapay zekâ, sen bir hizmet bağlayana kadar kapalıdır. Ondan sonra da Barre yalnızca tıkladığında bir şey gönderir:
+Yapay zekâ, sen kendin bir hizmet bağlayana kadar kapalıdır. Bundan sonra da Barre yalnızca sen tıkladığında ya da kendin açtığın özetler için bir şey gönderir:
 
 - Özetlerken e-postanın metni, konusu ve gönderenin adı hizmete gider. Bununla ilgili bir soru, aynı şeyleri sorunla ve o ana kadarki yanıtlarla birlikte bir kez daha gönderir.
 - Yapay zekâ ile yazarken isteğin, metnin ve yanıtladığın e-posta hizmete gider.
+- Listedeki özetler sen açana kadar kapalıdır. Açınca Barre, gelen kutusundaki yeni okunmamış e-postaları hizmete kendiliğinden gönderir; günde en fazla 30 tane ve bültenler hariç: metni, konuyu ve gönderenin adını.
 
 Veriler bilgisayarından doğrudan seçtiğin hizmete gider: Anthropic, OpenAI, OpenRouter veya Google. O hizmetin gizlilik politikası ve oradaki hesabının ayarları geçerlidir. Barre, OpenAI’dan yanıtı saklamamasını ister. OpenRouter’dan da yalnızca aldıklarını toplamayan şirketleri kullanmasını ister. Ollama ile her şey bilgisayarında kalır.
 

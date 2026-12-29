@@ -42,10 +42,11 @@ Om du väljer logotyper för alla företag frågar Barre genast hos upp till 200
 
 ## AI
 
-AI är av tills du själv ansluter en tjänst. Även därefter skickar Barre något bara när du klickar:
+AI är avstängd tills du själv ansluter en tjänst. Även därefter skickar Barre något bara när du klickar, eller för sammanfattningarna som du själv slår på:
 
 - När du sammanfattar skickas mejlets text, dess ämne och avsändarens namn till tjänsten. En fråga om det skickar samma sak en gång till, tillsammans med din fråga och svaren hittills.
 - När du skriver med AI skickas din önskan, din text och mejlet du svarar på till tjänsten.
+- Sammanfattningar i listan är avstängda tills du slår på dem. Då skickar Barre själv nya olästa mejl i inkorgen till tjänsten, högst 30 om dagen och utan nyhetsbrev: texten, ämnet och avsändarens namn.
 
 Uppgifterna går direkt från din dator till den tjänst du har valt: Anthropic, OpenAI, OpenRouter eller Google. Då gäller tjänstens integritetspolicy och inställningarna för ditt konto där. Barre instruerar OpenAI att inte spara svaret. OpenRouter instrueras att bara använda företag som inte samlar in det de får. Med Ollama stannar allt på din dator.
 

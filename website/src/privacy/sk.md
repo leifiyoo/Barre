@@ -42,10 +42,11 @@ Ak si vyberiete logá pre všetky firmy, Barre sa hneď opýta až 200 firiem, o
 
 ## AI
 
-AI je vypnutá, kým sami nepripojíte nejakú službu. Aj potom Barre niečo odošle, len keď kliknete:
+AI je vypnutá, kým sám nepripojíš službu. Aj potom Barre niečo odosiela len vtedy, keď klikneš, alebo pre zhrnutia, ktoré si sám zapneš:
 
 - Pri zhrnutí dostane služba text e-mailu, jeho predmet a meno odosielateľa. Otázka k e-mailu odošle to isté ešte raz, spolu s vašou otázkou a doterajšími odpoveďami.
 - Pri písaní s AI dostane služba vaše zadanie, váš text a e-mail, na ktorý odpovedáte.
+- Zhrnutia v zozname sú vypnuté, kým ich nezapneš. Potom Barre sám posiela službe nové neprečítané e-maily z doručenej pošty, najviac 30 denne a bez newsletterov: text, predmet a meno odosielateľa.
 
 Údaje idú priamo z vášho počítača službe, ktorú ste si vybrali: Anthropic, OpenAI, OpenRouter alebo Google. Platia jej zásady ochrany osobných údajov a nastavenia vášho účtu v nej. Barre dáva OpenAI pokyn, aby odpoveď neukladala. OpenRouteru dáva pokyn, aby používal len firmy, ktoré nezhromažďujú, čo dostanú. S programom Ollama zostáva všetko vo vašom počítači.
 

@@ -42,10 +42,11 @@ Velger du logoer for alle selskaper, spør Barre med en gang hos opptil 200 sels
 
 ## KI
 
-KI er av til du selv kobler til en tjeneste. Også etter det sender Barre noe bare når du klikker:
+KI er av til du selv kobler til en tjeneste. Også etterpå sender Barre bare noe når du klikker, eller til sammendragene du selv slår på:
 
 - Når du lager et sammendrag, sendes teksten i e-posten, emnet og navnet på avsenderen til tjenesten. Et spørsmål om den sender det samme en gang til, sammen med spørsmålet ditt og svarene så langt.
 - Når du skriver med KI, sendes ønsket ditt, teksten din og e-posten du svarer på, til tjenesten.
+- Sammendrag i listen er av til du slår dem på. Da sender Barre selv nye uleste e-poster fra innboksen til tjenesten, høyst 30 om dagen og uten nyhetsbrev: teksten, emnet og navnet til avsenderen.
 
 Dataene går direkte fra datamaskinen din til tjenesten du har valgt: Anthropic, OpenAI, OpenRouter eller Google. Da gjelder personvernerklæringen til tjenesten og innstillingene for kontoen din der. Barre gir OpenAI beskjed om ikke å lagre svaret. OpenRouter får beskjed om bare å bruke selskaper som ikke samler inn det de får. Med Ollama blir alt på datamaskinen din.
 

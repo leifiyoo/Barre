@@ -42,10 +42,11 @@ Kies je logo’s voor alle bedrijven, dan vraagt Barre ze meteen op bij maximaal
 
 ## AI
 
-AI staat uit tot je zelf een dienst koppelt. Ook daarna verstuurt Barre alleen iets als je klikt:
+AI staat uit totdat je zelf een dienst verbindt. Ook daarna stuurt Barre alleen iets als je klikt, of voor de samenvattingen die je zelf aanzet:
 
 - Bij het samenvatten gaan de tekst van de mail, het onderwerp en de naam van de afzender naar de dienst. Een vraag daarover verstuurt hetzelfde nog een keer, samen met je vraag en de antwoorden tot dan toe.
 - Bij het schrijven met AI gaan je wens, je tekst en de mail die je beantwoordt naar de dienst.
+- Samenvattingen in de lijst staan uit totdat je ze aanzet. Dan stuurt Barre nieuwe ongelezen e-mails uit je inbox vanzelf naar de dienst, hooguit 30 per dag en zonder nieuwsbrieven: de tekst, het onderwerp en de naam van de afzender.
 
 De gegevens gaan rechtstreeks van je computer naar de dienst die je hebt gekozen: Anthropic, OpenAI, OpenRouter of Google. Daarvoor gelden de privacyverklaring van die dienst en de instellingen van je account daar. Barre draagt OpenAI op het antwoord niet te bewaren. OpenRouter draagt het op alleen bedrijven te gebruiken die niet verzamelen wat ze krijgen. Met Ollama blijft alles op je computer.
 
