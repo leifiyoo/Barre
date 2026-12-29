@@ -1,0 +1,133 @@
+# Mail providers that take a password, for Barre and for the guides on the website.
+# One line per set of servers, sorted by id. Checked on the help pages of the providers on 28.12.2026.
+# domains: what follows the @. With a dot in front, everything below that domain.
+# imap, smtp: host and port, with + if the connection starts plain (STARTTLS).
+# how: app = wants an app password, 2fa = wants one with two-step sign-in, switch = IMAP is off until switched on,
+#   plan = only paid plans have IMAP, rules = has conditions that its help explains, name = the user name is the part
+#   before the @, bridge = runs over Proton Mail Bridge on this computer.
+# term, path: what the provider calls the password, and where it or the switch is.
+# help, action: its help page, and the page to create the password or switch IMAP on.
+id	name	domains	imap	smtp	how	term	path	help	action
+139	139 Mail	139.com	imap.139.com:993	smtp.139.com:465	app switch rules	授权码	设置 > 账号与安全 > 邮箱协议设置	https://help.mail.10086.cn/statichtml/4/Content/1234606.html	https://mail.10086.cn/
+1und1	1&1	online.de onlinehome.de	imap.1und1.de:993	smtp.1und1.de:465				https://hilfe-center.1und1.de/e-mail-einstellungen
+a1	A1	a1.net aon.at	securemail.a1.net:993	securemail.a1.net:587+				https://www.a1.net/faq/webmail/e-mail-einrichten/a1-e-mail-servereinstellungen
+aruba	Aruba	aruba.it technet.it	imap.aruba.it:993	smtp.aruba.it:465	2fa	Password programmi di posta	Impostazioni > Account e sicurezza > Password > Password programmi di posta	https://guide.aruba.it/hosting-e-domini/email/configurazione-posta/parametri-configurazione-posta	https://guide.aruba.it/hosting-e-domini/email/gestione-password/password-programmi-posta/generare-password
+att	AT&T	att.net sbcglobal.net bellsouth.net ameritech.net currently.com flash.net nvbell.net pacbell.net prodigy.net snet.net swbell.net wans.net	imap.mail.att.net:993	smtp.mail.att.net:465	app	Secure mail key	Account profile > Settings > Add secure mail key	https://www.att.com/support/article/internet/KM1010523/	https://www.att.com/acctmgmt/myprofile/overview
+bbox	Bouygues Telecom	bbox.fr	imap.bbox.fr:993	smtp.bbox.fr:465				https://www.assistance.bouyguestelecom.fr/s/article/logiciel-messagerie-emails-bbox
+bell	Bell, Sympatico	bell.net sympatico.ca	imap.bell.net:993	smtphm.sympatico.ca:587+	rules			https://support.bell.ca/internet/email/how-to-use-bell-mail?step=5
+biglobe	BIGLOBE	biglobe.ne.jp .biglobe.ne.jp	mail.biglobe.ne.jp:993	mail.biglobe.ne.jp:465				https://support.biglobe.ne.jp/settei/mailer/imap.html
+bluewin	Bluewin	bluewin.ch	imaps.bluewin.ch:993	smtpauths.bluewin.ch:465		E-Mail-Passwort	My Swisscom > E-Mail-Passwort	https://www.swisscom.ch/de/privatkunden/hilfe/e-mail/einrichten.html	https://www.swisscom.ch/myswisscom/d?useCase=changeMailPassword&origin=web_help&lang=de
+bol	BOL	bol.com.br	imap.bol.com.br:993	smtps.bol.com.br:465	switch plan name		Configurações > IMAP / POP > Ativado	https://faq.uol.com.br/uolpd/como-configurar-o-e-mail-bol-completo-no-outlook/	https://email.bol.uol.com.br/
+bt	BT	btinternet.com btopenworld.com	mail.btinternet.com:993	mail.btinternet.com:465				https://www.bt.com/help/email/manage-email-account/manual-settings/what-are-the-settings-for-outgoing-and-incoming-bt-email-servers	https://email.bt.com/mail
+centrum-cz	Centrum.cz, Atlas.cz, Volný	centrum.cz cbox.cz mujmail.cz	imap.centrum.cz:993	smtp.centrum.cz:465	rules			https://freemail.help.economia.cz/articles/44668-adresy-postovnich-serveru
+centrum-cz	Centrum.cz, Atlas.cz, Volný	atlas.cz	imap.atlas.cz:993	smtp.centrum.cz:465	rules			https://freemail.help.economia.cz/articles/44668-adresy-postovnich-serveru
+centrum-cz	Centrum.cz, Atlas.cz, Volný	volny.cz	imap.volny.cz:993	smtp.volny.cz:465	rules			https://freemail.help.economia.cz/articles/44668-adresy-postovnich-serveru
+centrum-sk	Centrum.sk, Atlas.sk, Pobox.sk	centrum.sk	imap.centrum.sk:993	smtp.centrum.sk:465	switch rules		Nastavenia > Východisková schránka > IMAP	https://pomoc.centrum.sk/docs/apple.pdf
+centrum-sk	Centrum.sk, Atlas.sk, Pobox.sk	atlas.sk	imap.atlas.sk:993	smtp.centrum.sk:465	switch rules		Nastavenia > Východisková schránka > IMAP	https://pomoc.centrum.sk/docs/apple.pdf
+centrum-sk	Centrum.sk, Atlas.sk, Pobox.sk	pobox.sk	imap.pobox.sk:993	smtp.centrum.sk:465	switch rules		Nastavenia > Východisková schránka > IMAP	https://pomoc.centrum.sk/docs/apple.pdf
+citromail	Citromail	citromail.hu	imap.citromail.hu:993	smtp.citromail.hu:465	plan			https://www.citromail.hu/faq
+daum	Daum, Hanmail	daum.net hanmail.net	imap.daum.net:993	smtp.daum.net:465	app switch	앱 비밀번호	설정 > IMAP/POP3 설정	https://cs.daum.net/faq/service/43/category/9234/detail/17988
+disroot	Disroot	disroot.org	disroot.org:993	disroot.org:465				https://howto.disroot.org/en/tutorials/email/settings
+earthlink	EarthLink	earthlink.net mindspring.com ix.netcom.com peoplepc.com	imap.earthlink.net:993	smtpauth.earthlink.net:587+				https://help.earthlink.net/portal/en/kb/articles/email-server-settings
+elisa	Elisa	saunalahti.fi elisanet.fi kolumbus.fi kotiposti.net kotikone.fi	mail.kolumbus.fi:993	smtpa.kolumbus.fi:465				https://elisa.fi/asiakaspalvelu/palvelut/sahkopostin-asetukset/	https://verkkoasiointi.elisa.fi/sahkoposti/
+fastmail	Fastmail		imap.fastmail.com:993	smtp.fastmail.com:465	app plan	App password	Settings > Privacy & Security > New app password	https://www.fastmail.help/hc/en-us/articles/1500000278342-Server-names-and-ports
+fastweb	Fastweb	fastwebnet.it	imap.fastwebnet.it:993	smtp.fastwebnet.it:465				https://www.fastweb.it/fastmail/guida/mail_POPeIMAP/
+free	Free	free.fr	imap.free.fr:993	smtp.free.fr:465	rules			https://assistance.free.fr/articles/609
+freedom	Freedom Internet	freedom.nl	imap.freedom.nl:993	smtp.freedom.nl:465				https://freedom.nl/page/servers
+freemail-hu	Freemail	freemail.hu	imap.freemail.hu:993	smtp.freemail.hu:587+	switch rules		Beállítások > Levelezés	https://accounts.freemail.hu/a/help/faq/clients
+freenet	freenet	freenet.de	mx.freenet.de:993	mx.freenet.de:587+	switch		Einstellungen > POP3/IMAP/SMTP	https://kundenservice.freenet.de/faq/e-mail-client-mail/einstellungen-serverdaten-fuer-alle-e-mail-programme/
+gandi	Gandi		mail.gandi.net:993	mail.gandi.net:465				https://helpdesk.gandi.net/hc/en-us/articles/14023160625180-Email-client-setup
+godaddy	GoDaddy		imap.secureserver.net:993	smtpout.secureserver.net:465				https://www.godaddy.com/help/use-imap-settings-to-add-my-professional-email-powered-by-titan-to-a-client-32204
+hostinger	Hostinger		imap.hostinger.com:993	smtp.hostinger.com:465				https://www.hostinger.com/support/4305847-set-up-hostinger-email-on-your-applications-and-devices/
+iinet	iiNet, TPG	iinet.net.au tpg.com.au	imap.themessagingco.com.au:993	smtp.themessagingco.com.au:465	plan			https://support.themessaging.co/hc/en-au/articles/7879726922639-Mail-server-settings
+inbox-lt	Inbox.lt	inbox.lt	mail.inbox.lt:993	mail.inbox.lt:465	app switch	Special password	Pašto parinktys > Išorinių programų prijungimas	https://help.inbox.lt/settings-for-email-client-software-pop3-imap-smtp	https://email.inbox.lt/prefs?group=enable_pop3
+inbox-lv	Inbox.lv	inbox.lv	mail.inbox.lv:993	mail.inbox.lv:465	app switch	Special password	Options > Email forwarding, mail programs, SMS alerts	https://help.inbox.lv/settings-for-email-client-software-pop3-imap-smtp?language=en	https://email.inbox.lv/prefs?group=enable_pop3
+indamail	Indamail	indamail.hu	imap.indamail.hu:993	smtp.indamail.hu:465	plan			https://www.indamail.hu/indamailhu/android.pdf
+infomaniak	Infomaniak	ik.me etik.com ikmail.com	mail.infomaniak.com:993	mail.infomaniak.com:465	app	Device password	Mail > Settings > Manage password > Add a device	https://www.infomaniak.com/en/support/faq/2427/service-mail-sync-emails-on-your-devices-using-a-mail-client-or-the-web-app	https://ksuite.infomaniak.com/mail
+interia	Interia	interia.pl interia.eu poczta.fm vip.interia.pl intmail.pl interia.com interiowy.pl adresik.net pacz.to pisz.to ogarnij.se .hub.pl	poczta.interia.pl:993	poczta.interia.pl:465	switch rules		Ustawienia > Główne ustawienia > Parametry	https://pomoc.poczta.interia.pl/programy-pocztowe/news-parametry-do-konfiguracji-programow-pocztowych,nId,2136275
+ionos	IONOS		imap.ionos.de:993	smtp.ionos.de:465				https://www.ionos.de/hilfe/e-mail/allgemeine-themen/serverinformationen-fuer-imap-pop3-und-smtp/
+kolab-now	Kolab Now	kolabnow.com mykolab.com	imap.kolabnow.com:993	smtp.kolabnow.com:465	2fa	App password	My account > Settings > App Passwords	https://kb.kolabnow.com/documentation/generic-imap-client-setup-guide	https://kolabnow.com/dashboard
+kpn	KPN	kpnmail.nl kpnplanet.nl planet.nl wxs.nl hetnet.nl freeler.nl snelnet.net on.nl onsbrabantnet.nl onsmail.nl onsnet.nu onsneteindhoven.nl onsnetnuenen.nl telfort.nl tip.nl tiscali.nl tiscalimail.nl	imap.kpnmail.nl:993	smtp.kpnmail.nl:587+				https://www.kpn.com/service/ugs/instellen-e-mail-laptop-pc
+laposte	La Poste	laposte.net	imap.laposte.net:993	smtp.laposte.net:587+				https://aide.laposte.net/kb/guide/fr/comment-parametrer-un-logiciel-de-messagerie-pour-envoyer-et-recevoir-mes-courriers-electroniques-hezo9Creu6
+libero	Libero	libero.it iol.it blu.it inwind.it	imapmail.libero.it:993	smtp.libero.it:465				https://aiuto.libero.it/articolo/mail/configurare-libero-mail-con-client-di-posta-imap-e-smtp/
+magenta-at	Magenta Austria	chello.at inode.at	mail.mymagenta.at:993	mail.mymagenta.at:465				https://www.magenta.at/faq/entry/~technische-anfrage~kabelinternet~e-mail/~Einrichtungshilfen_Email_externe_Programme~master
+mail-com	mail.com	mail.com	imap.mail.com:993	smtp.mail.com:465	switch 2fa plan	Application-specific password	Email > Settings > POP3 & IMAP	https://support.mail.com/pop-imap/imap/server.html	https://www.mail.com/
+mail-de	mail.de	mail.de	imap.mail.de:993	smtp.mail.de:465				https://mail.de/en/help/messages/external_e-mail_clients/pop3-imap-smtp_settings
+mail-ee	Mail.ee	mail.ee	mail.mail.ee:993	mail.mail.ee:465	app switch	Special password	Valikud > E-kirjade edastamine, e-posti programmid, SMS-teated	https://help.mail.ee/settings-for-email-client-software-pop3-imap-smtp?language=ee	https://email.mail.ee/prefs?group=enable_pop3
+mail-ru	Mail.ru	mail.ru inbox.ru list.ru bk.ru	imap.mail.ru:993	smtp.mail.ru:465	app rules	Пароль для внешнего приложения	Настройки > Все настройки > Безопасность	https://help.mail.ru/mail/login/mailer/
+mailbox-org	mailbox.org	mailbox.org	imap.mailbox.org:993	smtp.mailbox.org:465	2fa	Email app password	All settings > Security > Email app-passwords	https://kb.mailbox.org/en/private/e-mail/e-mail-configuration/
+mailfence	Mailfence	mailfence.com	imap.mailfence.com:993	smtp.mailfence.com:465	switch 2fa plan	Service-specific password	Settings > Account > Security > Services access	https://kb.mailfence.com/kb/connect-mailfence-using-smtp-imap-with-outlook/
+migadu	Migadu		imap.migadu.com:993	smtp.migadu.com:465				https://www.migadu.com/guides/
+movistar	Movistar, Telefónica	movistar.es	imap.movistar.es:993	smtp.movistar.es:25+				https://comunidad.movistar.es/kb/correo_movistar/c%C3%B3mo-puedo-acceder-a-mi-cuenta-de-correo-movistar-es-o-telefonica-net/3904425
+movistar	Movistar, Telefónica	telefonica.net	imap.telefonica.net:993	smtp.telefonica.net:25+				https://comunidad.movistar.es/kb/correo_movistar/c%C3%B3mo-puedo-acceder-a-mi-cuenta-de-correo-movistar-es-o-telefonica-net/3904425
+mweb	Mweb	mweb.co.za	imap.mweb.co.za:993	smtp.mweb.co.za:587+				https://help.mweb.co.za/articles/mail/about-mail/email-server-settings
+namecheap	Namecheap		mail.privateemail.com:993	mail.privateemail.com:465	app	App password	Settings > Launch Security Center > App passwords	https://www.namecheap.com/support/knowledgebase/article.aspx/1179/2175/general-private-email-configuration-for-mail-clients-and-mobile-devices/	https://privateemail.com/
+nate	Nate	nate.com	imap.nate.com:993	smtp.mail.nate.com:465				http://mail3.nate.com/outmail/imap_guide01.html
+naver	Naver	naver.com	imap.naver.com:993	smtp.naver.com:587+	app switch rules	애플리케이션 비밀번호	환경설정 > POP3/IMAP 설정 > IMAP/SMTP 설정	https://help.naver.com/service/30029/contents/21344?osType=COMMONOS
+netease	NetEase 163, 126, yeah.net	163.com	imap.163.com:993	smtp.163.com:465	app switch	授权码	设置 > POP/SMTP/IMAP	https://help.mail.163.com/faqDetail.do?code=d7a5dc8471cd0c0e8b4b8f4f8e49998b374173cfe9171305fa1ce630d7f67ac2a5feb28b66796d3b	https://email.163.com/
+netease	NetEase 163, 126, yeah.net	126.com	imap.126.com:993	smtp.126.com:465	app switch	授权码	设置 > POP/SMTP/IMAP	https://help.mail.163.com/faqDetail.do?code=d7a5dc8471cd0c0e8b4b8f4f8e49998b374173cfe9171305fa1ce630d7f67ac2a5feb28b66796d3b	https://email.163.com/
+netease	NetEase 163, 126, yeah.net	yeah.net	imap.yeah.net:993	smtp.yeah.net:465	app switch	授权码	设置 > POP/SMTP/IMAP	https://help.mail.163.com/faqDetail.do?code=d7a5dc8471cd0c0e8b4b8f4f8e49998b374173cfe9171305fa1ce630d7f67ac2a5feb28b66796d3b	https://email.163.com/
+netvigator	Netvigator	netvigator.com hkstar.com	imap.netvigator.com:993	smtp.netvigator.com:465				https://www.netvigator.com/eng/tips-and-tutorials/email.html
+nifty	@nifty	nifty.com .nifty.com	imap.nifty.com:993	smtp.nifty.com:465	switch	メールパスワード	メール設定 > メールソフト接続許可（IMAP）	https://mail.nifty.com/cs/mail-faq/detail/200326000044/	https://mail.nifty.com/mailaps/imap_access/index_basic
+numericable	Numericable	numericable.fr noos.fr numericable.com estvideo.fr evc.net evchr.net modulonet.fr tv-com.fr	imap.numericable.fr:993	smtps.numericable.fr:465				https://assistance.sfr.fr/sfrmail-appli/sfrmail/configurer-messagerie-recevoir-email-sfr.html
+o2-pl	o2 Poczta	o2.pl go2.pl tlen.pl prokonto.pl	poczta.o2.pl:993	poczta.o2.pl:465	switch 2fa	Hasło do programu pocztowego	Opcje > IMAP/POP	https://pomoc.o2.pl/jak-skonfigurowac-program-pocztowy
+ocn	OCN	ocn.ne.jp .ocn.ne.jp	imap.ocn.ne.jp:993	smtp.ocn.ne.jp:465		メールパスワード		https://support.ocn.ne.jp/personal/purpose/detail/pid2990021006/
+onet	Onet Poczta	onet.pl onet.eu poczta.onet.pl poczta.onet.eu op.pl vp.pl autograf.pl buziaczek.pl amorki.pl republika.pl adres.pl cyberia.pl onet.com.pl opoczta.pl pseudonim.pl spoko.pl vip.onet.pl	imap.poczta.onet.pl:993	smtp.poczta.onet.pl:465	app switch	Hasło do aplikacji	Ustawienia konta > Bezpieczeństwo	https://pomoc.poczta.onet.pl/hasla-do-aplikacji/5m492k4	https://konto.onet.pl/application-passwords
+optimum	Optimum	optimum.net optonline.net	mail.optimum.net:993	mail.optimum.net:465	name			https://faq.optimum.net/node/7327
+optus	OptusNet	optusnet.com.au	mail.optusnet.com.au:993	mail.optusnet.com.au:465				https://www.optus.com.au/support/answer/using_an_email_application_with_optusnet_email_1434
+orange	Orange, Wanadoo	orange.fr wanadoo.fr	imap.orange.fr:993	smtp.orange.fr:465	app switch	Mot de passe dédié	Espace client > Connexion et sécurité	https://assistance.orange.fr/ordinateurs-peripheriques/installer-et-utiliser/l-utilisation-du-mail-et-services-associes/mail-orange/parametrer-la-boite-mail/mail-orange-comment-acceder-a-sa-boite-mail-orange-depuis-une-application-ou-un-logiciel-de-messagerie-non-fourni-par-orange_434630-964290	https://espace-client.orange.fr/compte/securite#logiciels
+ovhcloud	OVHcloud		imap.mail.ovh.net:993	smtp.mail.ovh.net:465				https://docs.ovhcloud.com/en/guides/web-cloud/email-and-collaborative-solutions/mx-plan/landing-page-mx-plan
+posteo	Posteo	posteo.de posteo.com posteo.at posteo.net posteo.ch posteo.eu	posteo.de:993	posteo.de:465	app	Anwendungs-Passwort	Einstellungen > Mein Konto > Passwort und Sicherheit	https://posteo.de/hilfe/wie-richte-ich-posteo-in-einem-mailprogramm-ein-pop3-imap-und-smtp
+proton	Proton	proton.me protonmail.com pm.me protonmail.ch	127.0.0.1:1143+	127.0.0.1:1025+	bridge	Bridge password		https://proton.me/support/imap-smtp-and-pop3-setup
+proximus	Proximus, Skynet	proximus.be skynet.be belgacom.net	imap.proximus.be:993	relay.proximus.be:587+				https://www.proximus.be/support/fr/customs/helpcenter-steps/faq_call/faq_mail_config/faq_mail_auth?mgnlArea=body&segment=/support/personal	https://www.proximus.be/support/en/id_sfaqr_mail_pwd/personal/support/internet/e-mails-and-website/problems-with-your-mailbox/password-of-your-mailbox.html
+qq	QQ Mail	qq.com	imap.qq.com:993	smtp.qq.com:465	app switch	授权码	设置 > 账号与安全 > 开启服务 > 生成授权码	https://help.mail.qq.com/detail/0/1088	https://mail.qq.com/
+rambler	Rambler	rambler.ru	imap.rambler.ru:993	smtp.rambler.ru:465	app switch	Специальный пароль	Настройки > Доступ к почтовому ящику с помощью почтовых клиентов	https://help.rambler.ru/mail/mail-nastrojki-pochtovogo-yashika/2129
+riseup	Riseup	riseup.net	mail.riseup.net:993	mail.riseup.net:465	name			https://riseup.net/en/email/clients	https://account.riseup.net/
+runbox	Runbox	runbox.com	mail.runbox.com:993	mail.runbox.com:465	2fa rules	App password		https://help.runbox.com/email-program-settings/	https://runbox.com/app/account/app_passwords
+sapo	SAPO	sapo.pt	imap.sapo.pt:993	smtp.sapo.pt:465	plan			https://ajuda.sapo.pt/configurar-programa-de-email/
+seznam	Seznam	seznam.cz email.cz post.cz spoluzaci.cz	imap.seznam.cz:993	smtp.seznam.cz:465	2fa	Heslo pro aplikace	Dvoufázové ověření > Heslo pro aplikace	https://napoveda.seznam.cz/cz/email/imap-pop3-smtp
+sfr	SFR	sfr.fr neuf.fr cegetel.net 9online.fr	imap.sfr.fr:993	smtp.sfr.fr:465				https://assistance.sfr.fr/sfrmail-appli/sfrmail/configurer-messagerie-recevoir-email-sfr.html
+shaw	Shaw	shaw.ca	imap.shaw.ca:993	mail.shaw.ca:587+	rules name			https://www.rogers.com/support/internet/shaw-email-service-details-and-settings
+sina	Sina	sina.com	imap.sina.com:993	smtp.sina.com:465	app switch	授权码	设置区 > 客户端POP/IMAP/SMTP	http://help.sina.com.cn/comquestiondetail/view/160/
+sina	Sina	sina.cn	imap.sina.cn:993	smtp.sina.cn:465	app switch	授权码	设置区 > 客户端POP/IMAP/SMTP	http://help.sina.com.cn/comquestiondetail/view/160/
+sina	Sina	vip.sina.com	imap.vip.sina.com:993	smtp.vip.sina.com:465	app switch	授权码	设置区 > 客户端POP/IMAP/SMTP	http://help.sina.com.cn/comquestiondetail/view/160/
+sina	Sina	vip.sina.cn	imap.vip.sina.cn:993	smtp.vip.sina.cn:465	app switch	授权码	设置区 > 客户端POP/IMAP/SMTP	http://help.sina.com.cn/comquestiondetail/view/160/
+siol	SiOL	siol.net	imap.siol.net:993	mail.siol.net:465	name			https://www.telekom.si/pomoc/internet/e-posta/splosne-nastavitve-e-poste
+sky	Sky	sky.com	imap.tools.sky.com:993	smtp.tools.sky.com:465				https://www.sky.com/help/articles/getting-started-with-sky-yahoo-mail
+so-net	So-net	so-net.ne.jp .so-net.ne.jp	imap.so-net.ne.jp:993	mail.so-net.ne.jp:587+	rules plan	メールアドレスパスワード		https://support.so-net.ne.jp/fa/faq/web/knowledge1687.html	https://support.so-net.ne.jp/supportsitedetailpage?id=000011702
+softbank	SoftBank	i.softbank.jp	imap.softbank.jp:993	smtp.softbank.jp:465			My SoftBank > メール管理 > Eメール(i)	https://www.softbank.jp/mobile/service/mail-address-portability/email-i/
+soverin	Soverin		imap.soverin.net:993	smtp.soverin.net:465	plan			https://soverin.com/help/setup	https://my.soverin.net
+spectrum	Spectrum, Charter	charter.net spectrum.net	mobile.charter.net:993	mobile.charter.net:587+				https://www.spectrum.net/support/internet/mobile-email-setup
+spectrum	Spectrum, Charter	brighthouse.com bak.rr.com bham.rr.com cfl.rr.com emore.rr.com eufala.rr.com indy.rr.com mi.rr.com panhandle.rr.com tampabay.rr.com	mail.brighthouse.com:993	mail.brighthouse.com:587+				https://www.spectrum.net/support/internet/mobile-email-setup
+spectrum	Spectrum, Charter	twc.com roadrunner.com rr.com .rr.com	mail.twc.com:993	mail.twc.com:587+				https://www.spectrum.net/support/internet/mobile-email-setup
+startmail	StartMail	startmail.com	imap.startmail.com:993	smtp.startmail.com:465	app switch plan	Device password	Settings > Trusted devices/IMAP	https://support.startmail.com/hc/en-us/articles/360006536217-Configure-a-trusted-device-IMAP-password
+strato	STRATO		imap.strato.de:993	smtp.strato.de:465				https://www.strato.de/faq/mail/e-mailserver-adressen-ports-ssl-tls/
+t-online	T-Online	t-online.de magenta.de	secureimap.t-online.de:993	securesmtp.t-online.de:465	app	Passwort für E-Mail-Programme	E-Mail Center > Passwort für E-Mail-Programme	https://www.telekom.de/hilfe/apps-dienste/e-mail/posteingang-postausgang-server	https://www.telekom.de/hilfe/apps-dienste/e-mail/programm-passwort-verwalten
+talktalk	TalkTalk	talktalk.net	mail.talktalk.net:993	smtp.talktalk.net:587+				https://help-centre.talktalk.co.uk/Email/Set_up_TalkTalk_email/Email_settings_to_access_TalkTalk_emails
+telenet	Telenet	telenet.be	imap.telenet.be:993	smtp.telenet.be:587+				https://www2.telenet.be/residential/nl/klantenservice/internet/e-mail/e-mail-instellen.html
+telenor	Telenor, Online.no	online.no	mail.online.no:993	mail.online.no:465	switch name		Mine Sider > Innstillinger for e-postkonto	https://www.telenor.no/kundeservice/e-post/oppsett/	https://www.telenor.no/mine-sider/
+telia	Telia	telia.com	mailin.telia.com:993	mailout.telia.com:465				https://www.telia.se/support/appar-och-tjanster/guider/fragor-och-svar-om-telia-webmail	https://webmail.telia.com/
+telmex	Telmex, Prodigy	infinitummail.com prodigy.net.mx telmexmail.com eninfinitum.com telnormal.com prodigymovil.com infinitumzone.net prodigymedia.com prodigywifi.com.mx correoinfinitum.com correoprodigy.com infinitum.com.mx	imap.infinitummail.com:993	smtp.infinitummail.com:465				https://telmex.com/web/asistencia/configura-tu-correo-celular-computadora
+telstra	Telstra, BigPond	bigpond.com bigpond.net.au telstra.com bigpond.net	imap.telstra.com:993	smtp.telstra.com:465				https://www.telstra.com.au/support/email/imap-pop-smtp-mail-server-settings
+terra	Terra	terra.com.br	imap.terra.com.br:993	smtp.terra.com.br:587+				https://servicos.terra.com.br/para-voce/terra-mail/ajuda/configurando-android
+tim	TIM, Alice, Tin.it	tim.it	imap.tim.it:143+	smtp.tim.it:587+	rules			https://www.tim.it/assistenza/assistenza-tecnica/mail/configurazione/protocolli-posta
+tim	TIM, Alice, Tin.it	alice.it	in.alice.it:143+	out.alice.it:587+	rules			https://www.tim.it/assistenza/assistenza-tecnica/mail/configurazione/protocolli-posta
+tim	TIM, Alice, Tin.it	tin.it	imaps.tin.it:143+	smtps.tin.it:587+	rules			https://www.tim.it/assistenza/assistenza-tecnica/mail/configurazione/protocolli-posta
+tiscali	Tiscali	tiscali.it	imap.tiscali.it:993	smtp.tiscali.it:465				https://assistenza.tiscali.it/servizi/guida/parametri-mail/
+ukr-net	UKR.NET	ukr.net	imap.ukr.net:993	smtp.ukr.net:465	app switch	Пароль для зовнішньої програми	Налаштування > Налаштування безпеки > Керування IMAP-доступом	https://wiki.ukr.net/ManageIMAPAccess
+uol	UOL	uol.com.br	imap.uol.com.br:993	smtps.uol.com.br:465	switch name		Configurações > IMAP / POP > Ativado	https://faq.uol.com.br/uolpd/como-configuro-o-uol-mail-no-iphone/	https://mail.uol.com.br/
+verizon	Verizon	verizon.net	imap.aol.com:993	smtp.verizon.net:465	app	App password		https://help.aol.com/articles/how-do-i-set-up-other-email-applications-to-send-and-receive-my-verizon-net-mail	https://login.aol.com/myaccount/security
+videotron	Vidéotron	videotron.ca	imap.videotron.ca:993	smtp.videotron.ca:465				https://www.videotron.com/en/support/internet/email/configure-email
+virgilio	Virgilio	virgilio.it	in.virgilio.it:993	out.virgilio.it:465				https://aiuto.virgilio.it/articolo/mail/configurare-virgilio-mail-con-client-di-posta-imap-e-smtp/
+virgin-media	Virgin Media		imap.virginmedia.com:993	smtp.virginmedia.com:465	app	Virgin Media Mail app password	My Virgin Media > Account settings > Account details	https://www.virginmedia.com/help/broadband/manage-email-settings
+virgin-media	Virgin Media		imap.junara.com:993	smtp.junara.com:465	app	Virgin Media Mail app password	My Virgin Media > Account settings > Account details	https://www.virginmedia.com/help/broadband/manage-email-settings
+vodafone-de	Vodafone Deutschland, Arcor	vodafonemail.de arcor.de vodafone.de kabelmail.de	imap.vodafonemail.de:993	smtp.vodafonemail.de:465		E-Mail-/IMAP-Passwort	Einstellungen > Mein Konto > Passwort	https://www.vodafone.de/hilfe/vodafone-e-mail-cloud.html	https://mail.vodafone.de/
+wp	WP Poczta	wp.pl	imap.wp.pl:993	smtp.wp.pl:465	switch 2fa	Hasło do programu pocztowego	Opcje > IMAP/POP	https://pomoc.wp.pl/jak-skonfigurowac-program-pocztowy	https://poczta.wp.pl/w/options/email-programs
+xs4all	XS4ALL	xs4all.nl	imap.xs4all.nl:993	smtp.xs4all.nl:465				https://www.kpn.com/service/ugs/instellen-e-mail-laptop-pc
+xtra	Xtra	xtra.co.nz	imap.xtra.co.nz:993	send.xtra.co.nz:587+				https://www.spark.co.nz/help/get-more/xtra/xtra-mail-setup/
+yahoo-japan	Yahoo! JAPAN	yahoo.co.jp ymail.ne.jp	imap.mail.yahoo.co.jp:993	smtp.mail.yahoo.co.jp:465	switch rules		設定 > IMAP/POP/SMTPアクセス	https://support.yahoo-net.jp/PccMail/s/article/H000007321	https://mail.yahoo.co.jp/?action=options&page=moption-mailer
+yandex	Yandex	yandex.ru yandex.com ya.ru yandex.by yandex.kz yandex.ua narod.ru	imap.yandex.com:993	smtp.yandex.com:465	app switch name	Пароль приложения	Mail settings > Email clients	https://yandex.com/support/yandex-360/customers/mail/en/mail-clients/others	https://id.yandex.ru/security/app-passwords
+yousee	YouSee	youmail.dk	imap.yousee.dk:993	asmtp.yousee.dk:587+				https://yousee.dk/hjaelp/artikler/hvad-er-mine-serveroplysninger-til-yousee-mail	https://ny-selvbetjening.yousee.dk/
+ziggo	Ziggo	ziggo.nl quicknet.nl home.nl casema.nl upcmail.nl chello.nl a2000.nl	imap.ziggo.nl:993	smtp.ziggo.nl:587+				https://www.ziggo.nl/klantenservice/e-mail/serverinstellingen
+zoho	Zoho	zohomail.com zoho.com	imap.zoho.com:993	smtp.zoho.com:465	switch 2fa rules	Application-specific password	Settings > Mail Accounts > IMAP Access	https://www.zoho.com/mail/help/imap-access.html	https://mail.zoho.com/zm/#settings/all/mailaccounts
+zoho	Zoho	zoho.eu zohomail.eu	imap.zoho.eu:993	smtp.zoho.eu:465	switch 2fa rules	Application-specific password	Settings > Mail Accounts > IMAP Access	https://www.zoho.com/mail/help/imap-access.html	https://mail.zoho.com/zm/#settings/all/mailaccounts

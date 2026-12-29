@@ -1,12 +1,6 @@
 addMail	Dodaj swoją pocztę
 add	Dodaj {0} do Barre
 ownServer	Własny serwer
-others	Inni dostawcy
-appPassword	Hasło aplikacji
-imapOn	Włączony IMAP
-password	Hasło
-emailPassword	Hasło do poczty
-paid	płatne
 paste	W Barre wpisz swój adres i wklej hasło.
 twoStep	Włącz weryfikację dwuetapową na koncie Google.
 nameIt	Utwórz hasło aplikacji i nazwij je Barre.
@@ -38,3 +32,10 @@ anySearch	Poszukaj IMAP w pomocy swojego dostawcy. Barre działa z każdym dosta
 anySwitch	Jeśli w ustawieniach jest przełącznik IMAP, włącz go.
 anyApp	Jeśli logujesz się tam dwuetapowo, utwórz hasło aplikacji.
 operator	Operator
+turnOn	Włącz tam IMAP.
+called	Tam nazywa się ono {0}.
+plan	IMAP jest tam tylko w płatnych planach.
+rules	Ten dostawca stawia warunki programom pocztowym. Najpierw przeczytaj jego pomoc.
+servers	Serwery
+enterServers	Jeśli Barre nie znajdzie serwerów, wpisz te w ustawieniach serwera.
+bridge	Zainstaluj Proton Mail Bridge i uruchom go. Pokaże ci hasło.

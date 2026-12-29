@@ -1,12 +1,6 @@
 addMail	メールを追加
 add	{0} を Barre に追加
 ownServer	自分のサーバー
-others	その他のプロバイダー
-appPassword	アプリパスワード
-imapOn	IMAP をオン
-password	パスワード
-emailPassword	メールパスワード
-paid	有料
 paste	Barre でアドレスを入力し、パスワードを貼り付けます。
 twoStep	Google アカウントで 2 段階認証プロセスをオンにします。
 nameIt	アプリパスワードを作成し、名前を Barre にします。
@@ -38,3 +32,10 @@ anySearch	プロバイダーのヘルプで IMAP を探します。Barre は IMA
 anySwitch	設定に IMAP のスイッチがあれば、オンにします。
 anyApp	2 段階でサインインしている場合は、アプリパスワードを作成します。
 operator	運営者
+turnOn	そこで IMAP をオンにします。
+called	そこでは {0} と呼ばれています。
+plan	IMAP を使えるのは有料プランだけです。
+rules	このプロバイダーにはメールアプリの利用条件があります。先にヘルプをお読みください。
+servers	サーバー
+enterServers	Barre がサーバーを見つけられない場合は、サーバー設定に次の値を入力します。
+bridge	Proton Mail Bridge をインストールして起動します。パスワードが表示されます。

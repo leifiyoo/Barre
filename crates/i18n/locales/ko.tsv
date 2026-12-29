@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.	계정 페이지
 On the account page, choose Generate app password. Paste it here.	계정 페이지에서 앱 암호 생성을 선택해 여기에 붙여넣으세요.
 On Fastmail's page, choose New app password. Paste it here.	Fastmail 페이지에서 새 앱 암호를 선택해 여기에 붙여넣으세요.
 Switch on IMAP on its website first.	먼저 해당 웹사이트에서 IMAP을 켜세요.
+On its website, switch on IMAP and create an app password. Paste it here.	해당 웹사이트에서 IMAP을 켜고 앱 암호를 만드세요. 여기에 붙여넣으세요.
+On its website, create an app password. Paste it here.	해당 웹사이트에서 앱 암호를 만드세요. 여기에 붙여넣으세요.
+With two-factor sign-in, it wants an app password.	2단계 인증을 쓰면 앱 암호가 필요합니다.
 {} took this password for receiving, but not for sending.	{}이(가) 그 암호로 받기는 허용했지만 보내기는 거부했습니다.
 The mail server did not accept the user name or password. Some providers want an app password here.	메일 서버가 사용자 이름 또는 암호를 거부했습니다. 일부 서비스는 여기에서 앱 암호를 요구합니다.
 {} did not accept this password. {}	{}이(가) 그 암호를 거부했습니다. {}

@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.	En la página de
 On the account page, choose Generate app password. Paste it here.	En la página de la cuenta, elige Generar contraseña de app. Pégala aquí.
 On Fastmail's page, choose New app password. Paste it here.	En la página de Fastmail, elige Nueva contraseña de app. Pégala aquí.
 Switch on IMAP on its website first.	Activa primero IMAP en su sitio web.
+On its website, switch on IMAP and create an app password. Paste it here.	En su sitio web, activa IMAP y crea una contraseña de app. Pégala aquí.
+On its website, create an app password. Paste it here.	En su sitio web, crea una contraseña de app. Pégala aquí.
+With two-factor sign-in, it wants an app password.	Con la verificación en dos pasos, pide una contraseña de app.
 {} took this password for receiving, but not for sending.	{} aceptó esta contraseña para recibir, pero no para enviar.
 The mail server did not accept the user name or password. Some providers want an app password here.	El servidor de correo no aceptó el usuario o la contraseña. Algunos proveedores piden aquí una contraseña de app.
 {} did not accept this password. {}	{} no aceptó esta contraseña. {}

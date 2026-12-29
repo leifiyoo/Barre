@@ -1,12 +1,6 @@
 addMail	Adaugă-ți e-mailul
 add	Adaugă {0} în Barre
 ownServer	Propriul server
-others	Alți furnizori
-appPassword	Parolă de aplicație
-imapOn	IMAP activat
-password	Parolă
-emailPassword	Parolă de e-mail
-paid	cu plată
 paste	În Barre, scrie adresa ta și lipește parola.
 twoStep	Activează verificarea în doi pași în contul Google.
 nameIt	Creează o parolă de aplicație și numește-o Barre.
@@ -38,3 +32,10 @@ anySearch	Caută IMAP în paginile de ajutor ale furnizorului. Barre merge cu or
 anySwitch	Dacă există un comutator IMAP în setări, activează-l.
 anyApp	Dacă te conectezi acolo în doi pași, creează o parolă de aplicație.
 operator	Operator
+turnOn	Activează acolo IMAP.
+called	Acolo se numește {0}.
+plan	Acolo doar planurile plătite au IMAP.
+rules	Acest furnizor are condiții pentru aplicațiile de e-mail. Citește mai întâi pagina lui de ajutor.
+servers	Servere
+enterServers	Dacă Barre nu găsește serverele, introdu-le pe acestea în setările serverului.
+bridge	Instalează Proton Mail Bridge și pornește-l. Îți arată parola.

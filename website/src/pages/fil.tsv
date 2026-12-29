@@ -1,12 +1,6 @@
 addMail	Idagdag ang email mo
 add	Idagdag ang {0} sa Barre
 ownServer	Sarili mong server
-others	Iba pang provider
-appPassword	App password
-imapOn	Naka-on ang IMAP
-password	Password
-emailPassword	Password sa email
-paid	may bayad
 paste	Sa Barre, i-type ang address mo at i-paste ang password.
 twoStep	I-on ang 2-Step Verification sa Google account mo.
 nameIt	Gumawa ng app password at pangalanan itong Barre.
@@ -38,3 +32,10 @@ anySearch	Hanapin ang IMAP sa help ng provider mo. Gumagana ang Barre sa bawat p
 anySwitch	Kung may switch para sa IMAP sa mga setting, i-on ito.
 anyApp	Kung dalawang hakbang ang pag-sign in mo roon, gumawa ng app password.
 operator	Operator
+turnOn	I-on ang IMAP doon.
+called	{0} ang tawag dito roon.
+plan	Mga bayad na plan lang ang may IMAP doon.
+rules	May mga kondisyon ang provider na ito para sa mga email app. Basahin muna ang tulong nito.
+servers	Mga server
+enterServers	Kung hindi mahanap ng Barre ang mga server, ilagay ang mga ito sa mga setting ng server.
+bridge	I-install ang Proton Mail Bridge at simulan ito. Ipapakita nito ang password.

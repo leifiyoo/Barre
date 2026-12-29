@@ -1,12 +1,6 @@
 addMail	Afegeix el teu correu
 add	Afegir {0} a Barre
 ownServer	El teu servidor
-others	Altres proveïdors
-appPassword	Contrasenya d’aplicació
-imapOn	IMAP activat
-password	Contrasenya
-emailPassword	Contrasenya de correu
-paid	de pagament
 paste	A Barre, escriu la teva adreça i enganxa la contrasenya.
 twoStep	Activa la verificació en dos passos al teu compte de Google.
 nameIt	Crea una contrasenya d’aplicació i anomena-la Barre.
@@ -38,3 +32,10 @@ anySearch	Busca IMAP a l’ajuda del teu proveïdor. Barre funciona amb qualsevo
 anySwitch	Si hi ha un interruptor d’IMAP a la configuració, activa’l.
 anyApp	Si hi inicies la sessió en dos passos, crea una contrasenya d’aplicació.
 operator	Titular
+turnOn	Activa-hi IMAP.
+called	Allà es diu {0}.
+plan	Allà només els plans de pagament tenen IMAP.
+rules	Aquest proveïdor posa condicions a les aplicacions de correu. Llegeix-ne primer l’ajuda.
+servers	Servidors
+enterServers	Si Barre no troba els servidors, escriu aquests a la configuració del servidor.
+bridge	Instal·la Proton Mail Bridge i engega’l. Et mostra la contrasenya.

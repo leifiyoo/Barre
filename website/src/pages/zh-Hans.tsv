@@ -1,12 +1,6 @@
 addMail	添加邮箱
 add	将 {0} 添加到 Barre
 ownServer	自己的服务器
-others	其他服务商
-appPassword	应用专用密码
-imapOn	开启 IMAP
-password	密码
-emailPassword	邮箱密码
-paid	付费
 paste	在 Barre 中输入你的地址并粘贴密码。
 twoStep	在你的 Google 账号中开启两步验证。
 nameIt	创建一个应用专用密码，命名为 Barre。
@@ -38,3 +32,10 @@ anySearch	在服务商的帮助中查找 IMAP。Barre 适用于所有提供 IMAP
 anySwitch	如果设置中有 IMAP 开关，请打开。
 anyApp	如果你在那里使用两步登录，请创建应用专用密码。
 operator	运营者
+turnOn	在那里打开 IMAP。
+called	在那里它叫作 {0}。
+plan	那里只有付费套餐才有 IMAP。
+rules	这家服务商对邮件应用有使用条件。请先阅读其帮助页面。
+servers	服务器
+enterServers	如果 Barre 找不到服务器，请在服务器设置中输入以下内容。
+bridge	安装并启动 Proton Mail Bridge。它会显示密码。

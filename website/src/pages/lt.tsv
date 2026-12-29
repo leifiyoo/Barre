@@ -1,12 +1,6 @@
 addMail	Pridėkite savo paštą
 add	Pridėti {0} prie „Barre“
 ownServer	Jūsų serveris
-others	Kiti teikėjai
-appPassword	Programos slaptažodis
-imapOn	Įjungtas IMAP
-password	Slaptažodis
-emailPassword	El. pašto slaptažodis
-paid	mokama
 paste	Programoje „Barre“ įveskite savo adresą ir įklijuokite slaptažodį.
 twoStep	„Google“ paskyroje įjunkite patvirtinimą dviem veiksmais.
 nameIt	Sukurkite programos slaptažodį ir pavadinkite jį „Barre“.
@@ -38,3 +32,10 @@ anySearch	Ieškokite IMAP savo teikėjo pagalbos puslapiuose. „Barre“ veikia
 anySwitch	Jei nustatymuose yra IMAP jungiklis, įjunkite jį.
 anyApp	Jei ten prisijungiate dviem veiksmais, sukurkite programos slaptažodį.
 operator	Valdytojas
+turnOn	Įjunkite ten IMAP.
+called	Ten jis vadinamas {0}.
+plan	Ten IMAP turi tik mokami planai.
+rules	Šis teikėjas turi sąlygų pašto programoms. Pirmiausia perskaitykite jo pagalbą.
+servers	Serveriai
+enterServers	Jei „Barre“ neranda serverių, įveskite šiuos serverio nustatymuose.
+bridge	Įdiekite „Proton Mail Bridge“ ir paleiskite. Ji parodys slaptažodį.

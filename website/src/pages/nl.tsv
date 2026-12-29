@@ -1,12 +1,6 @@
 addMail	Voeg je mail toe
 add	{0} toevoegen aan Barre
 ownServer	Je eigen server
-others	Andere providers
-appPassword	App-wachtwoord
-imapOn	IMAP ingeschakeld
-password	Wachtwoord
-emailPassword	E-mailwachtwoord
-paid	betaald
 paste	Typ in Barre je adres en plak het wachtwoord.
 twoStep	Zet verificatie in twee stappen aan in je Google-account.
 nameIt	Maak een app-wachtwoord en noem het Barre.
@@ -38,3 +32,10 @@ anySearch	Zoek naar IMAP in de hulp van je provider. Barre werkt met elke provid
 anySwitch	Staat er in de instellingen een schakelaar voor IMAP, zet die dan aan.
 anyApp	Log je daar in twee stappen in, maak dan een app-wachtwoord.
 operator	Beheerder
+turnOn	Zet daar IMAP aan.
+called	Daar heet het {0}.
+plan	Daar hebben alleen betaalde abonnementen IMAP.
+rules	Deze provider stelt voorwaarden aan mailprogramma’s. Lees eerst de hulppagina.
+servers	Servers
+enterServers	Vindt Barre de servers niet, vul deze dan in bij de serverinstellingen.
+bridge	Installeer Proton Mail Bridge en start het. Het toont je het wachtwoord.

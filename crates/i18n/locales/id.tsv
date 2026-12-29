@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.	Di halaman akun,
 On the account page, choose Generate app password. Paste it here.	Di halaman akun, pilih Hasilkan kata sandi aplikasi. Tempel di sini.
 On Fastmail's page, choose New app password. Paste it here.	Di halaman Fastmail, pilih Kata sandi aplikasi baru. Tempel di sini.
 Switch on IMAP on its website first.	Aktifkan IMAP di situs mereka dulu.
+On its website, switch on IMAP and create an app password. Paste it here.	Di situs mereka, aktifkan IMAP dan buat kata sandi aplikasi. Tempel di sini.
+On its website, create an app password. Paste it here.	Di situs mereka, buat kata sandi aplikasi. Tempel di sini.
+With two-factor sign-in, it wants an app password.	Dengan verifikasi dua langkah, diperlukan kata sandi aplikasi.
 {} took this password for receiving, but not for sending.	{} menerima kata sandi itu untuk menerima, tetapi tidak untuk mengirim.
 The mail server did not accept the user name or password. Some providers want an app password here.	Server email menolak nama pengguna atau kata sandi. Beberapa penyedia meminta kata sandi aplikasi di sini.
 {} did not accept this password. {}	{} menolak kata sandi itu. {}

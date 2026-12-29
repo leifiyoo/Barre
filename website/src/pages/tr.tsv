@@ -1,12 +1,6 @@
 addMail	E-postanı ekle
 add	{0} hesabını Barre’a ekle
 ownServer	Kendi sunucun
-others	Diğer sağlayıcılar
-appPassword	Uygulama parolası
-imapOn	IMAP açık
-password	Parola
-emailPassword	E-posta parolası
-paid	ücretli
 paste	Barre’da adresini yaz ve parolayı yapıştır.
 twoStep	Google hesabında 2 Adımlı Doğrulama’yı aç.
 nameIt	Bir uygulama parolası oluştur ve adını Barre koy.
@@ -38,3 +32,10 @@ anySearch	Sağlayıcının yardım sayfalarında IMAP’i ara. Barre, IMAP ve SM
 anySwitch	Ayarlarda IMAP için bir anahtar varsa aç.
 anyApp	Oraya iki adımda giriş yapıyorsan bir uygulama parolası oluştur.
 operator	İşletmeci
+turnOn	Orada IMAP’ı aç.
+called	Orada adı {0}.
+plan	Orada IMAP yalnızca ücretli planlarda var.
+rules	Bu sağlayıcının e-posta uygulamaları için koşulları var. Önce yardım sayfasını oku.
+servers	Sunucular
+enterServers	Barre sunucuları bulamazsa sunucu ayarlarına bunları yaz.
+bridge	Proton Mail Bridge’i yükle ve başlat. Sana parolayı gösterir.

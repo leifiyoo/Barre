@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.	На стран�
 On the account page, choose Generate app password. Paste it here.	На странице аккаунта выберите «Сгенерировать пароль приложения». Вставьте его сюда.
 On Fastmail's page, choose New app password. Paste it here.	На странице Fastmail выберите «Новый пароль приложения». Вставьте его сюда.
 Switch on IMAP on its website first.	Сначала включите IMAP на их сайте.
+On its website, switch on IMAP and create an app password. Paste it here.	На их сайте включите IMAP и создайте пароль приложения. Вставьте его сюда.
+On its website, create an app password. Paste it here.	На их сайте создайте пароль приложения. Вставьте его сюда.
+With two-factor sign-in, it wants an app password.	При двухэтапном входе нужен пароль приложения.
 {} took this password for receiving, but not for sending.	{} принял пароль для получения, но не для отправки.
 The mail server did not accept the user name or password. Some providers want an app password here.	Почтовый сервер отклонил имя пользователя или пароль. Некоторые провайдеры требуют здесь пароль приложения.
 {} did not accept this password. {}	{} отклонил этот пароль. {}

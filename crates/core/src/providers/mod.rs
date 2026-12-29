@@ -65,8 +65,7 @@ impl Provider {
             "windowslive" if country == "com" => Self::Microsoft,
             "icloud" | "me" | "mac" if country == "com" => Self::ICloud,
             // Yahoo Japan is another company with other servers.
-            "yahoo" if country == "co.jp" => Self::Other,
-            "yahoo" if anywhere => Self::Yahoo,
+            "yahoo" if anywhere && country != "co.jp" => Self::Yahoo,
             "ymail" | "rocketmail" | "myyahoo" if country == "com" => Self::Yahoo,
             "aol" if anywhere => Self::Aol,
             "aim" if country == "com" => Self::Aol,
@@ -114,7 +113,7 @@ impl Provider {
                 as_user(imap("imap.web.de"), before_at()),
                 as_user(smtp("smtp.web.de"), before_at()),
             ),
-            Self::Listed(entry) => entry.servers(),
+            Self::Listed(entry) => entry.servers(before_at()),
             Self::Other => return None,
         };
         Some(Servers { imap, smtp })
@@ -140,7 +139,7 @@ impl Provider {
     pub fn password_name(self) -> &'static str {
         match self {
             Self::Gmail | Self::ICloud | Self::Yahoo | Self::Aol | Self::Fastmail => "App password",
-            Self::Listed(entry) => entry.password,
+            Self::Listed(entry) => entry.password(),
             _ => "Password",
         }
     }
@@ -157,7 +156,7 @@ impl Provider {
             Self::Fastmail => create("https://app.fastmail.com/settings/security"),
             Self::Gmx => switch_on("https://hilfe.gmx.net/pop-imap/einschalten.html"),
             Self::WebDe => switch_on("https://hilfe.web.de/pop-imap/einschalten.html"),
-            Self::Listed(entry) => entry.page,
+            Self::Listed(entry) => entry.page(),
             Self::Microsoft | Self::Other => None,
         }
     }
@@ -174,7 +173,7 @@ impl Provider {
             Self::Aol => Some("On the account page, choose Generate app password. Paste it here."),
             Self::Fastmail => Some("On Fastmail's page, choose New app password. Paste it here."),
             Self::Gmx | Self::WebDe => Some("Switch on IMAP on its website first."),
-            Self::Listed(entry) => entry.before,
+            Self::Listed(entry) => entry.before(),
             _ => None,
         }
     }
@@ -200,7 +199,7 @@ impl Provider {
             return format!("{name} did not accept this password. {before}");
         }
         let hint = match self {
-            Self::Listed(_) => "Check it.",
+            Self::Listed(entry) if entry.password() != "App password" => "Check it.",
             Self::Microsoft => "It takes no passwords from mail apps. Sign in with Microsoft.",
             _ => "It wants an app password, not the one for its website.",
         };

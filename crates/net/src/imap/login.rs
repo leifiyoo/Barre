@@ -45,11 +45,24 @@ pub async fn connect(server: &Server, login: &Login) -> Result<ImapSession, NetE
             })
             .await?;
         session.abilities = abilities(&names);
+        if wants_a_name(&server.host) {
+            session
+                .run("ID (\"name\" \"Barre\")", LIMIT, &mut |_| ())
+                .await?;
+        }
         Ok(session)
     };
     timeout(LIMIT.time, signing_in)
         .await
         .map_err(|_| NetError::Timeout)?
+}
+
+/// NetEase opens no folder ("Unsafe Login") before the app has said its name.
+/// Others are not told it.
+fn wants_a_name(host: &str) -> bool {
+    ["imap.163.com", "imap.126.com", "imap.yeah.net"]
+        .iter()
+        .any(|theirs| theirs.eq_ignore_ascii_case(host))
 }
 
 async fn greeting(client: &mut Client<Stream>) -> Result<(), NetError> {
@@ -184,5 +197,17 @@ impl Authenticator for Once {
 
     fn process(&mut self, _: &[u8]) -> Self::Response {
         std::mem::take(&mut self.0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_netease_learns_the_name_of_the_app() {
+        assert!(wants_a_name("IMAP.163.com"));
+        assert!(!wants_a_name("imap.gmail.com"));
+        assert!(!wants_a_name("imap.163.com.example.net"));
     }
 }

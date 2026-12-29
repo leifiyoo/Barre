@@ -1,12 +1,6 @@
 addMail	Añade tu correo
 add	Añadir {0} a Barre
 ownServer	Tu propio servidor
-others	Otros proveedores
-appPassword	Contraseña de app
-imapOn	IMAP activado
-password	Contraseña
-emailPassword	Contraseña de correo
-paid	de pago
 paste	En Barre, escribe tu dirección y pega la contraseña.
 twoStep	Activa la verificación en dos pasos en tu cuenta de Google.
 nameIt	Crea una contraseña de app y llámala Barre.
@@ -38,3 +32,10 @@ anySearch	Busca IMAP en la ayuda de tu proveedor. Barre funciona con cualquier p
 anySwitch	Si hay un interruptor de IMAP en los ajustes, actívalo.
 anyApp	Si allí inicias sesión en dos pasos, crea una contraseña de app.
 operator	Titular
+turnOn	Activa allí IMAP.
+called	Allí se llama {0}.
+plan	Allí solo los planes de pago tienen IMAP.
+rules	Este proveedor pone condiciones a las apps de correo. Lee primero su ayuda.
+servers	Servidores
+enterServers	Si Barre no encuentra los servidores, introduce estos en los ajustes del servidor.
+bridge	Instala Proton Mail Bridge e inícialo. Te muestra la contraseña.

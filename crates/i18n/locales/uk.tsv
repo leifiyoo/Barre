@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.	На сторі�
 On the account page, choose Generate app password. Paste it here.	На сторінці облікового запису виберіть «Згенерувати пароль застосунку». Вставте його сюди.
 On Fastmail's page, choose New app password. Paste it here.	На сторінці Fastmail виберіть «Новий пароль застосунку». Вставте його сюди.
 Switch on IMAP on its website first.	Спочатку ввімкніть IMAP на їхньому сайті.
+On its website, switch on IMAP and create an app password. Paste it here.	На їхньому сайті ввімкніть IMAP і створіть пароль застосунку. Вставте його сюди.
+On its website, create an app password. Paste it here.	На їхньому сайті створіть пароль застосунку. Вставте його сюди.
+With two-factor sign-in, it wants an app password.	При двоетапному вході потрібен пароль застосунку.
 {} took this password for receiving, but not for sending.	{} прийняв пароль для отримання, але не для надсилання.
 The mail server did not accept the user name or password. Some providers want an app password here.	Поштовий сервер відхилив ім’я користувача або пароль. Деякі провайдери вимагають тут пароль застосунку.
 {} did not accept this password. {}	{} відхилив цей пароль. {}

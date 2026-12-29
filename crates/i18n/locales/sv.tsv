@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.	Välj Skapa appl
 On the account page, choose Generate app password. Paste it here.	Välj Generera applösenord på kontosidan. Klistra in det här.
 On Fastmail's page, choose New app password. Paste it here.	Välj Nytt applösenord på Fastmails sida. Klistra in det här.
 Switch on IMAP on its website first.	Slå på IMAP på deras webbplats först.
+On its website, switch on IMAP and create an app password. Paste it here.	Slå på IMAP på deras webbplats och skapa ett applösenord. Klistra in det här.
+On its website, create an app password. Paste it here.	Skapa ett applösenord på deras webbplats. Klistra in det här.
+With two-factor sign-in, it wants an app password.	Med tvåstegsverifiering krävs ett applösenord.
 {} took this password for receiving, but not for sending.	{} tog emot lösenordet för att hämta men inte för att skicka.
 The mail server did not accept the user name or password. Some providers want an app password here.	E-postservern vägrade användarnamnet eller lösenordet. Vissa leverantörer vill ha ett applösenord här.
 {} did not accept this password. {}	{} vägrade lösenordet. {}

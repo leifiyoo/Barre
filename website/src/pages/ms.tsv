@@ -1,12 +1,6 @@
 addMail	Tambah e-mel anda
 add	Tambah {0} ke Barre
 ownServer	Pelayan anda sendiri
-others	Penyedia lain
-appPassword	Kata laluan apl
-imapOn	IMAP dihidupkan
-password	Kata laluan
-emailPassword	Kata laluan e-mel
-paid	berbayar
 paste	Dalam Barre, taip alamat anda dan tampal kata laluan.
 twoStep	Hidupkan Pengesahan 2 Langkah dalam akaun Google anda.
 nameIt	Cipta kata laluan apl dan namakannya Barre.
@@ -38,3 +32,10 @@ anySearch	Cari IMAP dalam bantuan penyedia anda. Barre berfungsi dengan setiap p
 anySwitch	Jika ada suis IMAP dalam tetapan, hidupkannya.
 anyApp	Jika anda log masuk di sana dalam dua langkah, cipta kata laluan apl.
 operator	Pengendali
+turnOn	Hidupkan IMAP di sana.
+called	Di sana namanya {0}.
+plan	Di sana hanya pelan berbayar mempunyai IMAP.
+rules	Penyedia ini mempunyai syarat untuk apl e-mel. Baca bantuannya dahulu.
+servers	Pelayan
+enterServers	Jika Barre tidak menemui pelayan, masukkan yang berikut dalam tetapan pelayan.
+bridge	Pasang Proton Mail Bridge dan mulakannya. Ia menunjukkan kata laluan.

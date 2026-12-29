@@ -741,6 +741,9 @@ On the account page, choose Create app password. Paste it here.	アカウント�
 On the account page, choose Generate app password. Paste it here.	アカウントのページで「アプリパスワードを生成」を選び、ここに貼り付けてください。
 On Fastmail's page, choose New app password. Paste it here.	Fastmail のページで「新しいアプリパスワード」を選び、ここに貼り付けてください。
 Switch on IMAP on its website first.	先にそのウェブサイトで IMAP をオンにしてください。
+On its website, switch on IMAP and create an app password. Paste it here.	そのウェブサイトで IMAP をオンにし、アプリパスワードを作成して、ここに貼り付けてください。
+On its website, create an app password. Paste it here.	そのウェブサイトでアプリパスワードを作成し、ここに貼り付けてください。
+With two-factor sign-in, it wants an app password.	2 段階認証を使っている場合は、アプリパスワードが必要です。
 {} took this password for receiving, but not for sending.	{} はそのパスワードで受信は許可しましたが、送信は許可しませんでした。
 The mail server did not accept the user name or password. Some providers want an app password here.	メールサーバーがユーザー名またはパスワードを拒否しました。ここでアプリパスワードを求めるプロバイダーもあります。
 {} did not accept this password. {}	{} がそのパスワードを拒否しました。{}

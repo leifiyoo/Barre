@@ -1,12 +1,6 @@
 addMail	הוספת הדואר שלך
 add	הוספת {0} ל-Barre
 ownServer	שרת משלך
-others	ספקים אחרים
-appPassword	סיסמת אפליקציה
-imapOn	IMAP מופעל
-password	סיסמה
-emailPassword	סיסמת דואר
-paid	בתשלום
 paste	ב-Barre, מקלידים את הכתובת ומדביקים את הסיסמה.
 twoStep	מפעילים אימות דו-שלבי בחשבון Google.
 nameIt	יוצרים סיסמת אפליקציה בשם Barre.
@@ -38,3 +32,10 @@ anySearch	מחפשים IMAP בעזרה של הספק. Barre עובד עם כל �
 anySwitch	אם יש בהגדרות מתג ל-IMAP, מפעילים אותו.
 anyApp	אם הכניסה שם היא בשני שלבים, יוצרים סיסמת אפליקציה.
 operator	מפעיל
+turnOn	מפעילים שם את IMAP.
+called	שם היא נקראת {0}.
+plan	שם IMAP קיים רק בתוכניות בתשלום.
+rules	לספק הזה יש תנאים לתוכנות דואר. קודם קוראים את דף העזרה שלו.
+servers	שרתים
+enterServers	אם Barre לא מוצאת את השרתים, מזינים את אלה בהגדרות השרת.
+bridge	מתקינים את Proton Mail Bridge ומפעילים אותו. הוא מציג את הסיסמה.

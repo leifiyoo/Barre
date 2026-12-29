@@ -1,12 +1,6 @@
 addMail	Thêm email của bạn
 add	Thêm {0} vào Barre
 ownServer	Máy chủ của riêng bạn
-others	Nhà cung cấp khác
-appPassword	Mật khẩu ứng dụng
-imapOn	Bật IMAP
-password	Mật khẩu
-emailPassword	Mật khẩu email
-paid	trả phí
 paste	Trong Barre, nhập địa chỉ của bạn và dán mật khẩu.
 twoStep	Bật Xác minh 2 bước trong tài khoản Google của bạn.
 nameIt	Tạo một mật khẩu ứng dụng và đặt tên là Barre.
@@ -38,3 +32,10 @@ anySearch	Tìm IMAP trong phần trợ giúp của nhà cung cấp. Barre hoạt
 anySwitch	Nếu trong phần cài đặt có công tắc IMAP, hãy bật lên.
 anyApp	Nếu bạn đăng nhập ở đó bằng hai bước, hãy tạo mật khẩu ứng dụng.
 operator	Người vận hành
+turnOn	Bật IMAP ở đó.
+called	Ở đó nó có tên là {0}.
+plan	Ở đó chỉ các gói trả phí mới có IMAP.
+rules	Nhà cung cấp này có điều kiện đối với ứng dụng email. Hãy đọc trang trợ giúp của họ trước.
+servers	Máy chủ
+enterServers	Nếu Barre không tìm thấy máy chủ, hãy nhập các máy chủ này trong phần cài đặt máy chủ.
+bridge	Cài đặt Proton Mail Bridge và khởi động. Ứng dụng này hiển thị mật khẩu.

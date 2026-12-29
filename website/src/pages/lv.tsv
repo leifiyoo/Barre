@@ -1,12 +1,6 @@
 addMail	Pievienojiet savu pastu
 add	Pievienot {0} programmai Barre
 ownServer	Savs serveris
-others	Citi pakalpojumi
-appPassword	Lietotnes parole
-imapOn	Ieslēgts IMAP
-password	Parole
-emailPassword	E-pasta parole
-paid	maksas
 paste	Programmā Barre ierakstiet savu adresi un ielīmējiet paroli.
 twoStep	Google kontā ieslēdziet divpakāpju verifikāciju.
 nameIt	Izveidojiet lietotnes paroli un nosauciet to par Barre.
@@ -38,3 +32,10 @@ anySearch	Meklējiet IMAP sava pakalpojuma palīdzībā. Barre darbojas ar katru
 anySwitch	Ja iestatījumos ir IMAP slēdzis, ieslēdziet to.
 anyApp	Ja tur pierakstāties divos soļos, izveidojiet lietotnes paroli.
 operator	Uzturētājs
+turnOn	Ieslēdziet tur IMAP.
+called	Tur to sauc {0}.
+plan	Tur IMAP ir tikai maksas plānos.
+rules	Šim pakalpojumam ir nosacījumi e-pasta programmām. Vispirms izlasiet tā palīdzību.
+servers	Serveri
+enterServers	Ja Barre neatrod serverus, ierakstiet šos servera iestatījumos.
+bridge	Instalējiet Proton Mail Bridge un palaidiet to. Tas parāda paroli.
