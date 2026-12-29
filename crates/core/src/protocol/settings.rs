@@ -60,6 +60,9 @@ pub struct Settings {
     /// The AI that is connected. It is stored apart, with what opens it.
     #[serde(skip)]
     pub ai: Option<Ai>,
+    /// The AI says one line about each new mail in the list. It costs the user,
+    /// so it is off until they ask for it.
+    pub list_summaries: bool,
     /// The opening animation was shown.
     pub welcomed: bool,
     /// The app that the user registered at Microsoft, or empty. It is not a
@@ -104,6 +107,7 @@ impl Default for Settings {
             pinned_certificates: Vec::new(),
             snippets: Vec::new(),
             ai: None,
+            list_summaries: false,
             welcomed: false,
             microsoft_client_id: String::new(),
             share_statistics: None,

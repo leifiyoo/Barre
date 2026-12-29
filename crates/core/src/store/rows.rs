@@ -100,6 +100,7 @@ impl Store {
         rows.reverse();
         self.drop_copies(&mut rows, id)?;
         self.set_unanswered(rows.iter_mut())?;
+        self.set_summaries(rows.iter_mut())?;
         Ok(rows)
     }
 
@@ -290,6 +291,7 @@ impl Store {
         let mut seen = HashSet::new();
         rows.retain(|(row, _)| seen.insert(row.id));
         self.set_unanswered(rows.iter_mut().map(|(row, _)| row))?;
+        self.set_summaries(rows.iter_mut().map(|(row, _)| row))?;
         if *view == View::Snoozed {
             self.set_wake_times(rows.iter_mut().map(|(row, _)| row))?;
         }
@@ -350,6 +352,7 @@ fn line(row: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
         wakes: None,
         unanswered: false,
         draft: false,
+        summarized: false,
     })
 }
 

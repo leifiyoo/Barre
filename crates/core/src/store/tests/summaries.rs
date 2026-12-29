@@ -1,0 +1,71 @@
+use barre_mime::{ParseOptions, Unsubscribe};
+
+use super::messages::{NOW, mailbox, new};
+use crate::protocol::{MessageId, Settings, View};
+use crate::store::summaries::A_DAY;
+use crate::store::{NewMessage, Store};
+
+/// Stored with their text, which is what the AI would read.
+fn stored(
+    store: &mut Store,
+    folder: crate::protocol::FolderId,
+    mails: &[NewMessage],
+) -> Vec<MessageId> {
+    let ids = store.upsert_headers(folder, mails).unwrap();
+    let message = barre_mime::parse(b"Subject: x\r\n\r\nHello", &ParseOptions::default()).unwrap();
+    for id in &ids {
+        store.set_body(*id, &message).unwrap();
+    }
+    ids
+}
+
+#[test]
+fn only_new_unread_mail_of_people_is_summed_up() {
+    let (_dir, mut store, _, [inbox, archive, ..]) = mailbox();
+    let mut read = new(2, "read");
+    read.flags.seen = true;
+    let mut old = new(3, "old");
+    old.received = NOW - 10 * 24 * 60 * 60;
+    let ids = stored(
+        &mut store,
+        inbox,
+        &[new(1, "news"), read, old, new(4, "mine")],
+    );
+    let way = Unsubscribe::Page("https://news.example/u".into());
+    store.set_list(ids[0], Some(&way)).unwrap();
+    stored(&mut store, archive, &[new(5, "filed")]);
+    assert_eq!(store.next_to_summarize(NOW).unwrap(), Some(ids[3]));
+    store.set_summary(ids[3], "Lunch on Friday", NOW).unwrap();
+    assert_eq!(store.next_to_summarize(NOW).unwrap(), None);
+}
+
+#[test]
+fn a_day_has_a_limit() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let many = A_DAY as u32 + 1;
+    let mails: Vec<_> = (1..=many).map(|n| new(n, "hello")).collect();
+    stored(&mut store, inbox, &mails);
+    for _ in 0..A_DAY {
+        let id = store.next_to_summarize(NOW).unwrap().unwrap();
+        store.set_summary(id, "A line", NOW).unwrap();
+    }
+    assert_eq!(store.next_to_summarize(NOW).unwrap(), None);
+    let tomorrow = NOW + 25 * 60 * 60;
+    assert!(store.next_to_summarize(tomorrow).unwrap().is_some());
+}
+
+#[test]
+fn the_list_shows_the_line_only_while_it_is_turned_on() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let ids = stored(&mut store, inbox, &[new(1, "hello")]);
+    store.set_summary(ids[0], "Lunch on Friday", NOW).unwrap();
+    let row = |store: &Store| store.rows(&View::AllInboxes, 10, 0).unwrap().remove(0);
+    assert!(!row(&store).summarized);
+    let settings = Settings {
+        list_summaries: true,
+        ..store.settings().unwrap()
+    };
+    store.set_settings(&settings).unwrap();
+    assert_eq!(row(&store).preview, "Lunch on Friday");
+    assert!(row(&store).summarized);
+}

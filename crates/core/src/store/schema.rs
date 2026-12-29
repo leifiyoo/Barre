@@ -27,7 +27,15 @@ pub(super) const VERSIONS: &[&str] = &[
     REPROVE,
     RELAYED,
     PREVIEWS,
+    SUMMARIES,
 ];
+
+/// The line of the AI for the list, and when it was asked for.
+const SUMMARIES: &str = "
+ALTER TABLE message ADD COLUMN summary TEXT;
+ALTER TABLE message ADD COLUMN summarized INTEGER;
+CREATE INDEX message_summarized ON message(summarized) WHERE summarized IS NOT NULL;
+";
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
 /// named by it, so an old file could otherwise turn up under a new message.

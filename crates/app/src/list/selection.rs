@@ -166,6 +166,7 @@ mod tests {
                 wakes: None,
                 unanswered: false,
                 draft: false,
+                summarized: false,
             })
             .collect()
     }

@@ -32,6 +32,7 @@ mod schema;
 mod search;
 mod settings;
 mod snooze;
+mod summaries;
 #[cfg(test)]
 pub(crate) mod tests;
 mod threads;

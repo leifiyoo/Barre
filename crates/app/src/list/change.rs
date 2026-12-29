@@ -183,6 +183,7 @@ mod tests {
             wakes: None,
             unanswered: false,
             draft: false,
+            summarized: false,
         };
         ids.iter().map(row).collect()
     }

@@ -9,6 +9,7 @@ mod people;
 mod search;
 mod snooze;
 mod speed;
+mod summaries;
 
 use std::path::PathBuf;
 use std::sync::Barrier;

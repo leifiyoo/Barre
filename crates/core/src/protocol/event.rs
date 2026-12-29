@@ -193,6 +193,8 @@ pub struct Row {
     pub unanswered: bool,
     /// The user's own unfinished mail. Only said of the lines of a conversation.
     pub draft: bool,
+    /// The preview is what the AI says about the mail.
+    pub summarized: bool,
 }
 
 #[derive(Clone)]

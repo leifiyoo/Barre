@@ -258,6 +258,7 @@ pub(super) fn row(id: MessageId, mail: &Mail) -> Row {
         wakes: None,
         unanswered: false,
         draft: false,
+        summarized: false,
     }
 }
 
