@@ -1,3 +1,4 @@
+use gpui::prelude::FluentBuilder;
 use gpui::{
     App, Div, ElementId, Entity, FontWeight, IntoElement, ParentElement, Pixels, Rems,
     SharedString, Styled, div, px, relative, rems,
@@ -104,7 +105,9 @@ pub fn field(state: &Entity<InputState>, name: impl Into<SharedString>, cx: &App
     let look = cx.look();
     let input = Input::new(state)
         .context_menu(field_menu(state))
-        .aria_label(name);
+        .aria_label(name)
+        // Round like the buttons below it, on the night.
+        .when(look.night, |input| input.rounded_full());
     // `Input` has a method of the same name that is only for several lines.
     Styled::h(input, FIELD)
         .px_4()

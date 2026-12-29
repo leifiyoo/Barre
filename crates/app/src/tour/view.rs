@@ -23,16 +23,8 @@ const LARGEST: f32 = 34.0;
 
 impl Render for Tour {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let still = cx.reduce_motion();
         let screen = window.viewport_size();
-        let time = match still {
-            true => 0.0,
-            false => self.started.elapsed().as_secs_f32(),
-        };
-        if !still && !cfg!(test) {
-            window.request_animation_frame();
-        }
-        let light = self.silk.draw(time, 0.62, screen, window);
+        let light = self.silk.draw(screen, window, cx);
         let size = (screen.height.as_f32() / 22.0)
             .min(screen.width.as_f32() / 32.0)
             .clamp(18.0, LARGEST);
@@ -230,15 +222,14 @@ impl Tour {
         let fields = div()
             .w_full()
             .max_w(look.size(360.0))
-            .p_3()
-            .rounded(px(34.0))
-            .bg(look.canvas)
-            .text_color(look.ink)
-            .text_size(look.text())
             .text_left()
             .font_family(fonts::FAMILY)
             .child(form);
-        v_flex().items_center().child(fields).into_any_element()
+        v_flex()
+            .items_center()
+            .px(px(24.0))
+            .child(fields)
+            .into_any_element()
     }
 }
 
