@@ -1,4 +1,5 @@
 use barre_core::protocol::{AccountId, Command, Event, Settings};
+use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
     Window, div,
@@ -46,11 +47,14 @@ impl Shell {
             (None, Page::Setup(page, _)) => page.clone().into_any_element(),
             (None, Page::Broken { reason, trying }) => Self::broken(reason, *trying, cx),
         };
+        // Setup lies on the light, which starts at the very top. It leaves the room
+        // for the buttons of macOS itself.
+        let own_room = self.lock.is_none() && matches!(self.page, Page::Setup(..));
         div()
             .size_full()
             .overflow_hidden()
             .bg(cx.look().canvas)
-            .pt(lights(window))
+            .when(!own_room, |page| page.pt(lights(window)))
             .relative()
             .child(alone)
             .child(

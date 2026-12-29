@@ -1,7 +1,5 @@
 //! How the screen looks around its steps.
 
-use std::time::Instant;
-
 use barre_i18n::t;
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -24,21 +22,8 @@ impl Render for Setup {
         let scroll = window.use_keyed_state("setup-scroll", cx, |_, _| ScrollHandle::new());
         let scroll = scroll.read(cx).clone();
         let (name, parts) = self.parts(cx);
-        let still = cx.reduce_motion();
         let screen = window.viewport_size();
-        let time = match still {
-            true => 0.0,
-            false => self
-                .started
-                .get_or_insert_with(Instant::now)
-                .elapsed()
-                .as_secs_f32(),
-        };
-        if !still && !cfg!(test) {
-            window.request_animation_frame();
-        }
-        // Lower than in the setup, so that the fields stay on the night.
-        let light = self.silk.draw(time, 0.42, screen, window);
+        let light = self.silk.draw(screen, window, cx);
         let can_go_back = match self.step {
             Step::Address => self.can_leave,
             Step::SignIn => true,
@@ -60,6 +45,7 @@ impl Render for Setup {
                 }
             }))
             .size_full()
+            .pt(crate::layout::lights(window))
             .overflow_y_scroll()
             .track_scroll(&scroll)
             .text_size(look.text())

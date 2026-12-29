@@ -24,6 +24,8 @@ pub struct Look {
     pub negative: Hsla,
     pub on: Hsla,
     pub density: Density,
+    /// The light of the website fills the window.
+    pub night: bool,
     /// The width of the list beside a mail, before the text size.
     pub list: f32,
     /// Pixels of the screen to one of ours, if what floats is glass.
@@ -59,6 +61,7 @@ impl Look {
             negative: hsla(colors.negative),
             on: hsla(colors.on),
             density: settings.density,
+            night: false,
             list: crate::layout::chosen_list(settings.list_width),
             glass: None,
             // Beyond this the smallest window has no room for the list.
@@ -167,7 +170,8 @@ impl Look {
 
     /// Behind fields and tracks. A tint, so that it works on the window and a sheet.
     pub fn fill(&self) -> Hsla {
-        self.ink.opacity(0.06)
+        // Stronger on the night, to stand out from the light behind it.
+        self.ink.opacity(if self.night { 0.1 } else { 0.06 })
     }
 
     /// Below the thumb of a switch or a choice.
@@ -181,7 +185,7 @@ impl Look {
     pub fn edge(&self) -> Hsla {
         match self.hairline == self.ink {
             true => self.ink,
-            false => self.ink.opacity(0.0),
+            false => self.ink.opacity(if self.night { 0.18 } else { 0.0 }),
         }
     }
 
@@ -242,6 +246,17 @@ pub fn apply(mode: Mode, settings: &Settings, system_scale: f32, glass: Option<f
             Mode::Dark => ThemeMode::Dark,
         };
     });
+    Theme::update(cx, |theme| paint(theme, &look));
+}
+
+/// Lays the look of the night over the dark one, which has to be on: its gray
+/// does not go with the light.
+pub fn night(color: u32, cx: &mut App) {
+    let mut look = *cx.global::<Look>();
+    look.night = true;
+    look.canvas = Hsla::from(rgb(color));
+    look.frame = look.canvas;
+    cx.set_global(look);
     Theme::update(cx, |theme| paint(theme, &look));
 }
 
