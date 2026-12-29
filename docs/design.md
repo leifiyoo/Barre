@@ -357,7 +357,7 @@ snippet show only after "Add".
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature (text with marks, or HTML code) with a logo (PNG, JPEG or GIF up to 200 KB), remove |
 | General | language (system language), theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show preview (on), sound (on), run in background (on), start with Windows (off) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, default mail app. Senders: blocked and trusted in one list, each with a button to remove it. Filters: "If a new mail has" sender, recipient, subject, "Then" move to inbox, archive, trash or a folder, mark as read, pin. "Filter sender…" in the menu of a mail opens that form with the address filled in. Snippets: ";name" and its text. Both forms unfold |
-| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once. A short line then says that it worked, or that a mail went to the list, and the sender comes back with a short error if it could not be told. A mail that unsubscribes leaves without the time to undo. Spam is left out |
+| Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once, also one that opens a web page. The sender comes back with a short error if it could not be told. A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | AI | one AI (none), its model |
 | Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only), anonymous statistics (only in builds with a counter; asked once by a card at the bottom right, "No thanks" or "Share"). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates |
 | About | version, "Check for updates" with how it went, a newer version with "What's new" and "Restart" or with "Download", licenses, open log folder. Shortcuts: list of all shortcuts. "Transfer": save and load filters, snippets, signatures and settings as a file, without passwords and mail. A loaded file never changes security settings. "Reset Barre" at the very end |
@@ -469,18 +469,24 @@ outline too.
   button is filled with ink, the others with gray. Icon buttons have nothing until the
   pointer is over them.
 - Fields are filled and have no outline until they have the focus.
-- What just happened is a small dark pill at the bottom right with "Undo". Errors and
-  news are above it: news for 4 seconds, errors for 7.
+- What just happened is one quiet line at the foot of the list with "Undo". Errors and
+  news are above it: news for 4 seconds, errors for 7. Nothing pops up in a corner, and
+  unsubscribing says nothing unless it fails. It asks nothing either.
+- Above a mail, what the reader should know is a row of small chips. Only a danger is
+  red: a forged sender, replies that go elsewhere, a mail that was not sent.
+- A new version shows only as "Update available" in the sidebar. About has the rest.
 - Space separates before a line does. Lines are only in tables, in dialogs and
   around floating menus, and one above the text of a new mail.
 - The frame is Mica on Windows 11, which the window manager blurs once from the
   wallpaper, so it costs nothing for each frame. The gray of the frame lies over it at
   50 %. Without Mica, with a contrast theme or with another theme than the one of
   Windows, the frame is plain gray.
-- What pops up to be read is plain and raised, with a clear edge and a shadow: menus,
-  the folders, the search, lists of suggestions and notices. In dark it is lighter than
-  the page. A right click, also in a text field, opens the same menu, which grows out of
-  the pointer. A submenu stays open while the pointer moves towards it.
+- What pops up to be read is raised, with a soft edge and a shadow: the folders, the
+  search and lists of suggestions are plain. In dark it is lighter than the page. Menus
+  are frosted glass that lets a little of the page through; without glass they are
+  plain. A right click, also in a text field, opens the same menu, which grows out of
+  the pointer. A submenu stays open while the pointer moves towards it and closes once
+  the pointer has left the menu and the submenu.
 - What floats over mail to be pressed is liquid glass: the bars at a mail, the
   knob of a switch and of a choice. It blurs and bends what lies below and has a bright
   edge. `crates/glass` computes it, the renderer in `vendor` draws it. Dialogs with
