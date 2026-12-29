@@ -198,7 +198,7 @@ impl Recipe {
     pub fn new(material: Material, side: f32, dark: bool, scale: f32, lift: f32) -> Self {
         let lifted = |knob| Self::lifted(side, knob, dark, scale);
         match material {
-            Material::Regular => Self::regular(side, dark, scale),
+            Material::Regular => Self::regular(side, dark, scale, lift),
             Material::Clear => Self::clear(side, scale),
             Material::Lens => NONE.mix(lifted(false), lift),
             Material::Knob => {
@@ -213,10 +213,12 @@ impl Recipe {
         }
     }
 
-    fn regular(side: f32, dark: bool, scale: f32) -> Self {
+    fn regular(side: f32, dark: bool, scale: f32, lift: f32) -> Self {
         let by = |light: f32, night: f32| if dark { night } else { light };
-        // A button turns into a menu between 64 and 160 points.
-        let large = ((side - 64.0) / 96.0).clamp(0.0, 1.0);
+        // A button turns into a menu between 64 and 160 points. A lifted pane is a
+        // menu however short it is: its two lines must still be read.
+        let grown = ((side - 64.0) / 96.0).clamp(0.0, 1.0);
+        let large = if lift > 0.5 { 1.0 } else { grown };
         let (rim_height, rim_bias) = rim(scale);
         Self {
             inner_amount: -(side / 2.0).min(60.0),

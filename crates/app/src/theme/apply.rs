@@ -106,8 +106,15 @@ impl Look {
         self.ink.l > self.canvas.l
     }
 
-    /// What pops up to be read: a menu, a list of choices, a notice. Never glass, so
-    /// that nothing below shows through its words.
+    /// Behind a menu. Glass, so that the page shows through without its words being
+    /// read. Without glass nothing could blur them, so it is opaque.
+    pub fn menu(&self) -> Hsla {
+        // Lifted: the recipe of a menu also where it is short.
+        self.glass(Material::Regular, 1.0, 0.0)
+            .unwrap_or(self.surface)
+    }
+
+    /// What pops up to be read and is not a menu: a list of choices, a notice.
     pub fn pane(&self) -> Hsla {
         self.surface
     }
@@ -116,7 +123,7 @@ impl Look {
     pub fn ring(&self) -> Hsla {
         match self.hairline == self.ink {
             true => self.ink,
-            false => self.ink.opacity(if self.is_dark() { 0.2 } else { 0.14 }),
+            false => self.ink.opacity(if self.is_dark() { 0.12 } else { 0.08 }),
         }
     }
 
@@ -263,7 +270,7 @@ fn paint(theme: &mut Theme, look: &Look) {
     // Behind the line of a menu, which is glass.
     colors.accent = look.ink.opacity(0.08);
     colors.accent_foreground = look.ink;
-    colors.popover = look.pane();
+    colors.popover = look.menu();
     colors.popover_foreground = look.ink;
     colors.group_box = look.hover;
     colors.group_box_foreground = look.ink;
@@ -424,14 +431,15 @@ mod tests {
     }
 
     #[gpui::test]
-    fn menus_and_the_window_are_never_glass(cx: &mut TestAppContext) {
+    fn menus_are_glass_where_there_is_glass_and_the_window_never(cx: &mut TestAppContext) {
         cx.update(|cx| {
             gpui_component::init(cx);
             let settings = Settings::default();
             for glass in [Some(1.5), None] {
                 apply(Mode::Dark, &settings, 1.0, glass, cx);
                 let read = |color: Hsla| Fill::read([color.h, color.s, color.l]);
-                assert_eq!(read(cx.theme().popover), None);
+                let menu = read(cx.theme().popover);
+                assert_eq!(menu.map(|fill| fill.lift), glass.map(|_| 1.0));
                 assert_eq!(read(cx.theme().background), None);
             }
         });
