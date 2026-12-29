@@ -1,4 +1,4 @@
-# Onboarding: a few big questions
+# Onboarding: only words
 
 ## Why
 
@@ -8,43 +8,30 @@ and that feels like something, not like a form.
 
 ## What
 
-After the first account signs in, the window belongs to the opening once more:
-its colors flow behind one large question with two answers. Beside it a small
-picture shows what the answer under the pointer would do. The colors move on to
-a new place with every question, and at the end the whole page lifts away from
-the inbox, which has filled meanwhile.
+After the first account, the window shows the night and the light of the website.
+Each step is one sentence with two ends: the start small, the ends very large.
+Picking an end finishes the sentence. At the end the page lifts away from the
+inbox, which has filled meanwhile. The steps are listed in `docs/design.md`.
 
-| Question | Answers | Changes |
-| --- | --- | --- |
-| Another mailbox? | Add one / Not now | opens "Add account", then comes back |
-| Lock Barre with a passphrase? | Yes / No | the app lock |
-| Start with your computer? | Yes / No | `start_with_windows` |
-| Show pictures in mail? | Always / Ask first | `remote_images` |
-| Open mail links with Barre? | Yes / No | Windows only |
-| Share anonymous statistics? | Share / No thanks | `share_statistics` |
-| All set. | Open my inbox | |
-
-- Every answer applies at once. Back goes one question back.
-- Nothing is sent without "Share". Both statistics answers look the same.
-- "All set." has the only other colors of an answer: one large button.
-- A question that has its answer already is left out: a lock that is on,
+- Every answer applies at once. Back goes one step back.
+- Nothing is sent without "count me". Both statistics answers look the same.
+- A step that has its answer already is left out: a lock that is on,
   statistics that were answered.
 
 ## Who sees what
 
-- New user: all questions, after the first account.
-- Someone who uses Barre already and never answered about statistics: that one
-  question, alone. It replaces the card at the bottom right.
+- New user: all steps, after the first account.
+- Someone who uses Barre already and never answered about statistics: that one,
+  alone. It replaces the card at the bottom right.
 - Anyone: "Set up again" in the command search and under "About" shows all.
 
 ## Approaches
 
-1. Cards in the middle with a dot row, like most apps. Cheap, but the standard
-   layout that was not wanted.
-2. A chat in which Barre asks. Reads slowly and hides the choices in bubbles.
-3. **Full window, large words, the colors of the opening, a picture that
-   answers to the pointer.** Chosen: it goes on from the opening without a
-   break, and the picture explains each question without more text.
+1. Large questions with two buttons and a small preview picture. Built first,
+   rejected: it looked like a form with widgets.
+2. A real window that changes with each answer. Explains well, but busy.
+3. **Only words.** Chosen by Leif from drafts: nothing on the screen but the
+   sentence, its two ends and the light.
 
 ## Not
 
