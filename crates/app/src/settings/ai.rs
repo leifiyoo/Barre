@@ -3,20 +3,21 @@
 
 use barre_core::protocol::{Ai, AiLogin, AiProvider, Command};
 use barre_core::secrecy::SecretString;
-use barre_i18n::{key, t};
+use barre_i18n::{key, t, tf};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Render, Role, SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div,
+    AnyElement, App, AppContext, Context, Div, Entity, InteractiveElement, IntoElement,
+    ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled, Subscription,
+    Window, div,
 };
 use gpui_component::input::{InputEvent, InputState};
 use gpui_component::{Disableable, h_flex, v_flex};
 
-use super::page::{group, picker, row, row_with_note};
+use super::page::{change, group, picker, row, row_with_note};
 use crate::model::{AiWay, Model};
 use crate::motion;
 use crate::theme::ActiveLook;
-use crate::ui::{field, plain_button, quiet_button};
+use crate::ui::{field, plain_button, quiet_button, switch};
 
 const USAGE: &str = "https://chatgpt.com/settings/usage";
 const SOME_KEY: &str = key("API key from Claude, OpenAI or Gemini");
@@ -208,7 +209,9 @@ impl AiPane {
             .debug_selector(|| "ai-off".into())
             .on_click(move |_, _, cx| model.read(cx).send(Command::DisconnectAi));
         let account = ai.account.unwrap_or_default();
-        let mut rows = vec![row_with_note(ai.provider.name(), account, off, cx)];
+        let name = ai.provider.name();
+        let mut rows = vec![row_with_note(name, account, off, cx)];
+        rows.push(self.summaries(name, cx));
         if ai.models.len() > 1 {
             let chosen = ai.models.iter().position(|one| one.id == ai.model);
             let names = ai.models.iter();
@@ -232,6 +235,21 @@ impl AiPane {
             ));
         }
         group(rows, cx)
+    }
+
+    /// The only thing that asks without a click, so it says what it reads.
+    fn summaries(&self, ai: &str, cx: &App) -> Div {
+        let model = self.model.clone();
+        let on = model.read(cx).settings.list_summaries;
+        let title = t("Summaries in the list");
+        let note = tf(
+            "{ai} reads new unread mail. At most 30 a day.",
+            &[("ai", ai)],
+        );
+        let value = switch(title, on, move |on, _, cx| {
+            change(&model, cx, |settings| settings.list_summaries = on);
+        });
+        row_with_note(title, note, value, cx)
     }
 }
 

@@ -123,33 +123,50 @@ fn sender(row: &Row) -> Div {
         .child(one_line(&row.from))
 }
 
-/// The subject, and how the mail begins as far as there is room.
+/// The subject, and as far as there is room how the mail begins or what the AI
+/// wrote about it. With room for one of them only, the AI's line says more.
 fn words(row: &Row, narrow: f32, look: &Look) -> impl Iterator<Item = Div> + use<> {
     let subject = match row.subject.trim() {
         "" => t("(No subject)"),
         subject => subject,
     };
     let alone = narrow >= 1.0;
-    let subject = div()
-        .min_w_0()
-        .truncate()
-        // What was read steps back.
-        .when(!row.unread, |line| line.text_color(look.ink_secondary))
-        .when(row.unread && !alone, |line| {
-            line.font_weight(FontWeight::MEDIUM)
-        })
-        .when(alone, |line| line.flex_1())
-        .child(one_line(subject));
-    let preview = (!alone).then(|| {
+    let subject = (!(alone && row.summarized)).then(|| {
         div()
-            .flex_1()
             .min_w_0()
             .truncate()
-            .text_color(look.ink_secondary)
-            .opacity(1.0 - narrow)
-            .child(one_line(&row.preview))
+            // What was read steps back.
+            .when(!row.unread, |line| line.text_color(look.ink_secondary))
+            .when(row.unread && !alone, |line| {
+                line.font_weight(FontWeight::MEDIUM)
+            })
+            .when(alone, |line| line.flex_1())
+            .child(one_line(subject))
     });
-    std::iter::once(subject).chain(preview)
+    let second = (!alone || row.summarized).then(|| second(row, alone, narrow, look));
+    subject.into_iter().chain(second)
+}
+
+fn second(row: &Row, alone: bool, narrow: f32, look: &Look) -> Div {
+    // The mark says that these are not the sender's words.
+    let mark = row.summarized.then(|| {
+        Icon::new(IconName::Sparkles)
+            .size(look.size(12.0))
+            .flex_none()
+            .text_color(look.ink_secondary)
+    });
+    let ink = match alone && row.unread {
+        true => look.ink,
+        false => look.ink_secondary,
+    };
+    h_flex()
+        .flex_1()
+        .min_w_0()
+        .gap_1()
+        .text_color(ink)
+        .opacity(if alone { 1.0 } else { 1.0 - narrow })
+        .children(mark)
+        .child(div().min_w_0().truncate().child(one_line(&row.preview)))
 }
 
 /// The flag jumps up when it is set, and the dot shrinks when the mail was read.
@@ -215,7 +232,11 @@ fn spoken(row: &Row, date: &str) -> String {
     if row.unanswered {
         words.push(t("No answer yet"));
     }
-    words.extend([row.from.as_str(), row.subject.as_str(), date]);
+    words.extend([row.from.as_str(), row.subject.as_str()]);
+    if row.summarized {
+        words.push(&row.preview);
+    }
+    words.push(date);
     if row.count > 1 {
         words.push(&count);
     }
