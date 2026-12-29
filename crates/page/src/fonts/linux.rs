@@ -95,6 +95,9 @@ pub const LATIN: &[(&str, &[&str])] = &[
     ("DejaVuSans-Bold.ttf", &[]),
 ];
 
+/// Linux has no further faces that mails name.
+pub const NAMED: &[(&str, &[&str])] = &[];
+
 pub const SANS: &str = "Arial";
 pub const SERIF: &str = "Times New Roman";
 pub const MONOSPACE: &str = "Courier New";

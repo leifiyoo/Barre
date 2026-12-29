@@ -20,8 +20,10 @@ const TIGHTEST: f32 = 0.7;
 const CLOSEST: f32 = -0.05;
 
 /// These win over the mail. Text that only a style sheet adds, or that is written
-/// backwards, would escape the check of the links.
+/// backwards, would escape the check of the links. Only the font of `html` gives way
+/// to the mail: text without one is sans serif, as in Gmail and iCloud.
 pub const RULES: &str = "
+html { font-family: Arial, Helvetica, sans-serif; }
 * {
     position: static !important;
     transform: none !important;

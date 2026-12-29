@@ -32,6 +32,49 @@ pub const LATIN: &[(&str, &[&str])] = &[
     ("calibri.ttf", &[]),
 ];
 
+/// The further faces of Windows, by the name in lower case that asks for them.
+pub const NAMED: &[(&str, &[&str])] = &[
+    (
+        "segoe ui",
+        &[
+            "segoeuil.ttf",
+            "segoeuisl.ttf",
+            "seguisb.ttf",
+            "segoeuiz.ttf",
+        ],
+    ),
+    (
+        "calibri",
+        &[
+            "calibril.ttf",
+            "calibrib.ttf",
+            "calibrii.ttf",
+            "calibriz.ttf",
+        ],
+    ),
+    ("trebuchet", &["trebucit.ttf", "trebucbi.ttf"]),
+    ("courier", &["couri.ttf", "courbi.ttf"]),
+    ("arial black", &["ariblk.ttf"]),
+    (
+        "cambria",
+        &[
+            "cambria.ttc",
+            "cambriab.ttf",
+            "cambriai.ttf",
+            "cambriaz.ttf",
+        ],
+    ),
+    ("candara", &["Candara.ttf", "Candarab.ttf"]),
+    ("consolas", &["consola.ttf", "consolab.ttf"]),
+    ("constantia", &["constan.ttf", "constanb.ttf"]),
+    ("corbel", &["corbel.ttf", "corbelb.ttf"]),
+    ("comic sans", &["comic.ttf", "comicbd.ttf"]),
+    ("impact", &["impact.ttf"]),
+    ("lucida", &["l_10646.ttf", "lucon.ttf"]),
+    ("palatino", &["pala.ttf", "palab.ttf", "palai.ttf"]),
+    ("franklin gothic", &["framd.ttf"]),
+];
+
 pub const SANS: &str = "Arial";
 pub const SERIF: &str = "Times New Roman";
 pub const MONOSPACE: &str = "Courier New";

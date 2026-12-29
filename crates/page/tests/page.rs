@@ -415,3 +415,17 @@ fn text_that_nobody_sees_is_not_offered() {
     let lines: Vec<_> = drawn.lines.iter().map(|line| line.text.trim()).collect();
     assert_eq!(lines, ["Seen", "First", "Below"]);
 }
+
+/// Gmail and iCloud set text without a font in a sans serif, not in Times.
+#[test]
+fn text_without_a_font_is_sans_serif() {
+    let picture = |style: &str| {
+        let html = format!("<table><tr><td style='{style}'>Sample text</td></tr></table>");
+        let drawn = draw(&html, HashMap::new(), LOOK);
+        drawn
+            .unwrap_or_else(|error| panic!("{html}: {error}"))
+            .bitmap
+    };
+    assert!(picture("") == picture("font-family:Arial"));
+    assert!(picture("") != picture("font-family:serif"));
+}

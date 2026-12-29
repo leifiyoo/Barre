@@ -15,7 +15,7 @@ use parley::fontique::{
 #[cfg_attr(all(unix, not(target_os = "macos")), path = "fonts/linux.rs")]
 mod system;
 
-use system::{EMOJI_FONT, EXTRA, FOLDERS, INTERFACE, LATIN, MONOSPACE, SANS, SERIF};
+use system::{EMOJI_FONT, EXTRA, FOLDERS, INTERFACE, LATIN, MONOSPACE, NAMED, SANS, SERIF};
 
 /// Large files, read only if a mail has such letters.
 struct Extra {
@@ -44,6 +44,15 @@ pub fn for_text(text: &str) -> FontContext {
             fonts.register_fonts(font.clone(), Some(named));
         }
         fonts.register_fonts(font, None);
+    }
+    // Read only for a mail that names them, to keep the others quick.
+    let lower = text.to_ascii_lowercase();
+    for (name, files) in NAMED {
+        if lower.contains(name) {
+            for font in files.iter().filter_map(|file| read(file)) {
+                fonts.register_fonts(font, None);
+            }
+        }
     }
     generic(&mut fonts, GenericFamily::SansSerif, SANS);
     generic(&mut fonts, GenericFamily::Serif, SERIF);

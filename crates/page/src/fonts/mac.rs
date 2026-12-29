@@ -48,6 +48,26 @@ pub const LATIN: &[(&str, &[&str])] = &[
     ("Courier New Bold Italic.ttf", &["Courier"]),
 ];
 
+/// The further faces of macOS, by the name in lower case that asks for them.
+pub const NAMED: &[(&str, &[&str])] = &[
+    ("arial black", &["Arial Black.ttf"]),
+    (
+        "arial narrow",
+        &["Arial Narrow.ttf", "Arial Narrow Bold.ttf"],
+    ),
+    (
+        "comic sans",
+        &["Comic Sans MS.ttf", "Comic Sans MS Bold.ttf"],
+    ),
+    ("impact", &["Impact.ttf"]),
+    ("lucida grande", &["LucidaGrande.ttc"]),
+    ("palatino", &["Palatino.ttc"]),
+    ("menlo", &["Menlo.ttc"]),
+    ("avenir", &["Avenir.ttc", "Avenir Next.ttc"]),
+    ("futura", &["Futura.ttc"]),
+    ("gill sans", &["GillSans.ttc"]),
+];
+
 pub const SANS: &str = "Arial";
 pub const SERIF: &str = "Times New Roman";
 pub const MONOSPACE: &str = "Courier New";
