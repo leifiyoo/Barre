@@ -5,16 +5,16 @@ use std::sync::Arc;
 
 use gpui::{
     Bounds, BoxShadow, IntoElement, ParentElement, Pixels, RenderImage, SharedString, Styled,
-    TextRun, Window, black, canvas, div, font, point, px, rgb, size,
+    TextRun, Window, black, div, font, point, px, rgb,
 };
 
+use super::backdrop::{Backdrop, surface};
 use super::clock::{BUTTON, OPEN, TURN, ease, mix};
 use super::envelope::Pose;
-use super::field::{Ramp, field, grain};
+use super::field::grain;
 use super::paper::Paper;
 use super::scene::{Scene, filled, layer};
 use crate::theme::fonts;
-use crate::ui::glow::Glow;
 
 pub const PAPER: u32 = 0xFFFAF2;
 
@@ -27,8 +27,6 @@ const LAST: [(&str, f32); 2] = [
 const GAP: f32 = 0.26;
 /// How high a line is for its letters, with room for all that reaches below.
 const LINE: f32 = 1.3;
-/// How many pixels the colors are computed in, before they are stretched.
-const COLORS: (u32, u32) = (200, 125);
 /// The corners of the letter while it is small.
 const LETTER_ROUND: f32 = 12.0;
 /// From here on the envelope is far below the screen.
@@ -39,8 +37,7 @@ const BESIDE: f32 = 210.0;
 /// The pictures that are computed.
 #[derive(Default)]
 pub struct Pictures {
-    ramp: Ramp,
-    colors: Glow,
+    backdrop: Backdrop,
     grain: Option<Arc<RenderImage>>,
     /// Until it is drawn there is no envelope.
     pub paper: Option<Paper>,
@@ -135,14 +132,7 @@ impl Pictures {
     ) -> impl IntoElement + use<Button> {
         let (wide, high) = (now.card.size.width.as_f32(), now.card.size.height.as_f32());
         let shape = wide / high.max(1.0);
-        let field = field(now.time, shape, now.lean);
-        let ramp = &self.ramp;
-        let (across, down) = COLORS;
-        let colors = self.colors.draw(
-            (across + 2, down + 2),
-            |x, y| (ramp.at(field(inner(x, across), inner(y, down))), 1.0),
-            window,
-        );
+        let colors = self.backdrop.draw(now.time, shape, now.lean, window);
         let scale = window.scale_factor();
         // Made once. While the card goes, the grain may stretch.
         let made = || grain((wide * scale) as u32, (high * scale) as u32);
@@ -190,38 +180,6 @@ impl Pictures {
                     .child(button),
             )
     }
-}
-
-/// The colors reach one pixel over the card on each side. Without that, stretching would mix
-/// what lies beside them in memory into their edges, and the card would fade out there.
-fn surface(colors: Arc<RenderImage>, round: Pixels) -> impl IntoElement {
-    canvas(
-        |_, _, _| {},
-        move |card, (), window, _| {
-            let (across, down) = COLORS;
-            let over = size(
-                card.size.width / across as f32,
-                card.size.height / down as f32,
-            );
-            let picture = Bounds::new(
-                point(card.left() - over.width, card.top() - over.height),
-                size(
-                    card.size.width + over.width * 2.0,
-                    card.size.height + over.height * 2.0,
-                ),
-            );
-            // Fails only when the graphics card is gone, and then nothing is drawn at all.
-            let _ = window.paint_image(card, picture, round.into(), colors, 0, false);
-        },
-    )
-    .absolute()
-    .size_full()
-}
-
-/// Where a place in the picture with its edge lies in the picture without.
-fn inner(part: f32, pixels: u32) -> f32 {
-    let pixels = pixels as f32;
-    (part * (pixels + 2.0) - 1.0) / pixels
 }
 
 /// What floats throws a shadow on the desktop.
