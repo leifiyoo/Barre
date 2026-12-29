@@ -75,11 +75,14 @@ mail you have. You can also turn logos off under Privacy.
 ## AI
 
 AI is off until you connect a service yourself. After that, Barre sends something only when
-you click:
+you click, or for the summaries that you turn on yourself:
 
 - "Summarize" sends the text of that mail, its subject and the name of the sender. A question
   about it sends the same again, with your question and the answers so far.
 - "Write with AI" sends what you ask for, your text and the mail you are answering.
+- "Summaries in the list" is off until you turn it on. Then Barre sends new unread mail of
+  the inbox on its own, at most 30 a day and no newsletters: the text, the subject and the
+  name of the sender.
 
 The data goes directly from your computer to the service you chose: Anthropic, OpenAI,
 OpenRouter or Google. Its privacy policy and the settings of your account there count. Barre
