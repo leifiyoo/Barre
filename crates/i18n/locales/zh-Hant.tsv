@@ -162,7 +162,6 @@ Snippet, while writing	撰寫時插入範本
 ; and its name	; 加範本名
 Esc, Ctrl W, mouse back	Esc、Ctrl W、滑鼠後退鍵
 Check for Updates…	檢查更新…
-Play Opening Animation	再看一遍開場動畫
 Quit Barre	退出 Barre
 No unread mail	沒有未讀郵件
 Nothing found	沒有找到內容
@@ -398,8 +397,6 @@ Reset Barre	重設 Barre
 Reset Barre?	重設 Barre 嗎？
 Reset	重設
 Language	語言
-Play	閱讀
-Opening animation	開場動畫
 Log folder	日誌資料夾
 Libraries	元件庫
 Show	檢視
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre 無法檢查更新。�
 The update could not be downloaded.	無法下載更新。
 The installer did not start.	安裝程式沒有啟動。
 There is no installer for invented mail.	虛構郵件沒有安裝程式。
-Your mail.	你的郵件。
-Nobody else’s.	只屬於你。
-Welcome to Barre	歡迎使用 Barre
-Get started	開始
 A mail that you sent has no answer.	你傳送的一封郵件還沒有回覆。
 {n} new messages	{n} 封新郵件
 Unread mail	未讀郵件

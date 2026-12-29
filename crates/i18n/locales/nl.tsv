@@ -162,7 +162,6 @@ Snippet, while writing	Sjabloon, tijdens het schrijven
 ; and its name	; en de naam
 Esc, Ctrl W, mouse back	Esc, Ctrl W, terugknop van de muis
 Check for Updates…	Controleren op updates…
-Play Opening Animation	Startanimatie opnieuw bekijken
 Quit Barre	Barre afsluiten
 No unread mail	Geen ongelezen e-mail
 Nothing found	Niets gevonden
@@ -398,8 +397,6 @@ Reset Barre	Barre resetten
 Reset Barre?	Barre resetten?
 Reset	Resetten
 Language	Taal
-Play	Lezen
-Opening animation	Startanimatie
 Log folder	Logmap
 Libraries	Bibliotheken
 Show	Tonen
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre kon niet op updates co
 The update could not be downloaded.	De update kon niet worden gedownload.
 The installer did not start.	Het installatieprogramma startte niet.
 There is no installer for invented mail.	Voor de verzonnen e-mail is er geen installatieprogramma.
-Your mail.	Jouw e-mail.
-Nobody else’s.	Van niemand anders.
-Welcome to Barre	Welkom bij Barre
-Get started	Aan de slag
 A mail that you sent has no answer.	Op een e-mail die je stuurde is niet geantwoord.
 {n} new messages	{n} nieuw bericht|{n} nieuwe berichten
 Unread mail	Ongelezen e-mail

@@ -162,7 +162,6 @@ Snippet, while writing	Yazarken şablon
 ; and its name	; ve adı
 Esc, Ctrl W, mouse back	Esc, Ctrl W, farenin geri düğmesi
 Check for Updates…	Güncellemeleri denetle…
-Play Opening Animation	Açılış animasyonunu tekrar izle
 Quit Barre	Barre’den çık
 No unread mail	Okunmamış e-posta yok
 Nothing found	Hiçbir şey bulunamadı
@@ -398,8 +397,6 @@ Reset Barre	Barre’yi sıfırla
 Reset Barre?	Barre sıfırlansın mı?
 Reset	Sıfırla
 Language	Dil
-Play	Okuma
-Opening animation	Açılış animasyonu
 Log folder	Günlük klasörü
 Libraries	Kitaplıklar
 Show	Göster
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre güncellemeleri denetl
 The update could not be downloaded.	Güncelleme indirilemedi.
 The installer did not start.	Kurulum programı başlamadı.
 There is no installer for invented mail.	Uydurma e-posta için kurulum programı yok.
-Your mail.	Sizin e-postanız.
-Nobody else’s.	Başkasının değil.
-Welcome to Barre	Barre’ye hoş geldiniz
-Get started	Başla
 A mail that you sent has no answer.	Gönderdiğiniz bir e-posta yanıtsız kaldı.
 {n} new messages	{n} yeni ileti|{n} yeni ileti
 Unread mail	Okunmamış e-postalar

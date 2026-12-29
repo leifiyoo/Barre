@@ -162,7 +162,6 @@ Snippet, while writing	Шаблон під час набору
 ; and its name	; і його назва
 Esc, Ctrl W, mouse back	Esc, Ctrl W, кнопка «назад» на миші
 Check for Updates…	Перевірити оновлення…
-Play Opening Animation	Переглянути заставку знову
 Quit Barre	Вийти з Barre
 No unread mail	Немає непрочитаних листів
 Nothing found	Нічого не знайдено
@@ -398,8 +397,6 @@ Reset Barre	Скинути Barre
 Reset Barre?	Скинути Barre?
 Reset	Скинути
 Language	Мова
-Play	Читання
-Opening animation	Заставка
 Log folder	Тека журналів
 Libraries	Бібліотеки
 Show	Показати
@@ -605,10 +602,6 @@ Barre could not check for updates. Try again later.	Barre не зміг пере
 The update could not be downloaded.	Не вдалося завантажити оновлення.
 The installer did not start.	Інсталятор не запустився.
 There is no installer for invented mail.	Для вигаданої пошти інсталятора немає.
-Your mail.	Ваші листи.
-Nobody else’s.	І нічиї більше.
-Welcome to Barre	Вітаємо в Barre
-Get started	Почати
 A mail that you sent has no answer.	На ваш лист не відповіли.
 {n} new messages	{n} новий лист|{n} нові листи|{n} нових листів
 Unread mail	Непрочитані листи

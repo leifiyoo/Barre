@@ -1,20 +1,6 @@
-//! Wayland has no way to do either, and X11 only with some desktops.
+//! Nothing to do: the title bar is drawn by the system or by GPUI.
 
 use raw_window_handle::WindowHandle;
-
-/// There is none, because `draw` never works.
-pub enum Curtain {}
-
-impl Curtain {
-    pub fn draw(_window: WindowHandle) -> Option<Self> {
-        None
-    }
-}
-
-/// Only macOS needs help to lay a window over the whole screen.
-pub fn cover_screen(_window: WindowHandle) -> Option<fn()> {
-    None
-}
 
 /// Only the title bar of macOS needs to be told about the theme.
 pub fn dress(_window: WindowHandle, _dark: Option<bool>) -> Option<fn()> {

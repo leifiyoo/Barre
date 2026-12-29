@@ -6,11 +6,9 @@ use gpui::{
     AnyElement, Context, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render,
     Role, ScrollHandle, StatefulInteractiveElement, Styled, Window, div, px, rgb,
 };
-use gpui_component::tooltip::Tooltip;
 use gpui_component::{Icon, h_flex, v_flex};
 
 use super::{Setup, Step};
-use crate::keys::ShowWelcome;
 use crate::layout::BAR;
 use crate::theme::{ActiveLook, IconName, fonts};
 use crate::ui::silk::NIGHT;
@@ -104,23 +102,14 @@ impl Render for Setup {
 }
 
 impl Setup {
-    /// The mark and the name. A click on the mark shows the opening again.
+    /// The mark and the name.
     fn brand(&self) -> AnyElement {
-        let mark = div()
-            .id("setup-mark")
-            .debug_selector(|| "setup-mark".into())
-            .cursor_pointer()
-            .tooltip(|window, cx| Tooltip::new(t("Opening animation")).build(window, cx))
-            .on_click(|_, window, cx| {
-                window.dispatch_action(Box::new(ShowWelcome), cx);
-            })
-            .child(Icon::new(IconName::Mark).size(px(20.0)));
         h_flex()
             .pl(px(12.0))
             .gap_2()
             .font_family(fonts::OPENING)
             .text_size(px(21.0))
-            .child(mark)
+            .child(Icon::new(IconName::Mark).size(px(20.0)))
             .child("Barre")
             .into_any_element()
     }

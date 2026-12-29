@@ -1,4 +1,4 @@
-//! Opens the window of Barre, for a new user together with the opening.
+//! Opens the window of Barre.
 
 use barre_i18n::tf;
 use std::path::PathBuf;
@@ -12,18 +12,15 @@ use gpui::{
 };
 use gpui_component::Root;
 
-use crate::args::{Args, Screen};
+use crate::args::Args;
 use crate::ask::Ask;
 use crate::shell::Shell;
-use crate::welcome::open_intro_first;
 use crate::{frame, places, tell, theme, window_place};
 
-/// `first` if Barre never ran on this computer.
 pub fn start(
     engine: Arc<dyn Engine>,
-    mut args: Args,
+    args: Args,
     asks: Receiver<Ask>,
-    first: bool,
     failed: Arc<AtomicBool>,
     cx: &mut App,
 ) {
@@ -34,35 +31,20 @@ pub fn start(
     // Invented mail leaves nothing on the computer.
     let remembered = places::window().filter(|_| !args.demo);
     let saved = remembered.as_deref().and_then(window_place::read);
-    let asked = args.demo && args.screen == Screen::Welcome;
-    // Whether this user is new is only known once the engine has answered.
-    let hides = asked || (!args.demo && shown && saved.is_none());
     let mut displays = cx.displays();
     // The first one is where a window goes that has no place any more.
     let primary = cx.primary_display().map(|display| display.id());
     displays.sort_by_key(|display| Some(display.id()) != primary);
     let screens: Vec<_> = displays.iter().map(|display| screen(&**display)).collect();
     let (bounds, at) = window_place::opening(saved, &screens);
-    let display = displays.get(at.unwrap_or(0)).cloned();
-    // Linux cannot hide a window, so there the opening comes before there is one.
-    let before = display
-        .clone()
-        .filter(|_| cfg!(target_os = "linux") && (asked || (first && hides && !quiet)));
-    if before.is_some() {
-        args.opened = true;
-        if asked {
-            args.screen = Screen::Setup;
-        }
-    }
+    let display = at.and_then(|at| displays.get(at)).cloned();
     let options = WindowOptions {
         // The desktop file has the same name, so that Linux shows its icon.
         app_id: Some("barre".into()),
-        // On macOS an invisible window would still flash up before it is hidden.
-        // `activate_window` shows it.
-        show: shown && !(hides && cfg!(target_os = "macos")),
+        show: shown,
         focus: !quiet,
         window_bounds: Some(bounds),
-        display_id: at.and(display).map(|display| display.id()),
+        display_id: display.map(|display| display.id()),
         window_min_size: Some(size(px(window_place::SMALLEST), px(window_place::SMALLEST))),
         // macOS draws no grey bar: the app reaches to the top, with the three
         // buttons of the window on it, and moves the window itself.
@@ -74,24 +56,14 @@ pub fn start(
         app_owns_titlebar_drag: cfg!(target_os = "macos"),
         ..Default::default()
     };
-    let opens = move |cx: &mut App| {
-        let window = Window {
-            engine,
-            args,
-            asks,
-            remembered,
-            hides,
-            quiet,
-        };
-        window.open(options, failed, cx)
+    let window = Window {
+        engine,
+        args,
+        asks,
+        remembered,
+        quiet,
     };
-    match before {
-        Some(display) => {
-            let size = bounds.get_bounds().size;
-            open_intro_first(&*display, size, Box::new(opens), cx);
-        }
-        None => opens(cx).detach(),
-    }
+    window.open(options, failed, cx).detach();
     if !quiet || cfg!(windows) {
         cx.activate(true);
     }
@@ -110,8 +82,6 @@ struct Window {
     asks: Receiver<Ask>,
     /// Where its place is written down.
     remembered: Option<PathBuf>,
-    /// The opening may come first.
-    hides: bool,
     /// Barre started with the computer.
     quiet: bool,
 }
@@ -129,9 +99,6 @@ impl Window {
                 let mut shell = Shell::new(self.engine, self.args, self.asks, scale, window, cx);
                 if let Some(file) = self.remembered {
                     shell.remember_place(file, window, cx);
-                }
-                if self.hides {
-                    shell.draw_curtain(window, cx);
                 }
                 shell
             });

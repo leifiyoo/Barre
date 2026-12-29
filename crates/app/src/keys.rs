@@ -8,7 +8,6 @@ actions!(
     [
         Write,
         Quit,
-        ShowWelcome,
         SetUp,
         Reply,
         ReplyAll,
@@ -153,7 +152,6 @@ pub fn menus(cx: &mut App) {
         name: "Barre".into(),
         items: vec![
             gpui::MenuItem::action(t("Check for Updates…"), CheckForUpdates),
-            gpui::MenuItem::action(t("Play Opening Animation"), ShowWelcome),
             gpui::MenuItem::separator(),
             gpui::MenuItem::action(t("Quit Barre"), Quit),
         ],

@@ -36,7 +36,6 @@ mod theme;
 mod tour;
 mod ui;
 mod updates;
-mod welcome;
 mod window_place;
 
 use barre_i18n::{t, tf};
@@ -175,7 +174,6 @@ fn start(
     // Until the engine reports the settings.
     theme::apply(Mode::Light, &Settings::default(), 1.0, None, cx);
     // The engine makes it.
-    let first = !args.demo && places::database().is_some_and(|file| !file.exists());
     let engine = match engine(&args, strict) {
         Ok(engine) => engine,
         Err(error) => {
@@ -196,7 +194,7 @@ fn start(
     })
     .detach();
 
-    main_window::start(engine, args, asks, first, failed, cx);
+    main_window::start(engine, args, asks, failed, cx);
 }
 
 fn engine(args: &Args, strict: bool) -> io::Result<Arc<dyn Engine>> {

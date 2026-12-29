@@ -15,7 +15,6 @@ barre-core.workspace = true
 barre-glass.workspace = true
 barre-i18n.workspace = true
 barre-platform.workspace = true
-barre-sound.workspace = true
 gpui = "0.3.0"
 gpui-base = "1.1.0"
 gpui-component = "1.1.0"
