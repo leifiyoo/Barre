@@ -84,8 +84,9 @@ fn cleaner(parts: &HashMap<String, u32>) -> Builder<'static> {
 }
 
 /// The cleaned page, if somebody designed this mail. `parts` are the pictures
-/// inside the mail: their addresses become `part:` and the number.
-pub fn read(html: &str, parts: &HashMap<String, u32>) -> Option<String> {
+/// inside the mail: their addresses become `part:` and the number. `bulk` says
+/// that the mail went out to a list.
+pub fn read(html: &str, parts: &HashMap<String, u32>, bulk: bool) -> Option<String> {
     if html.len() > MOST || tags_end(html) < html.len() {
         return None;
     }
@@ -95,7 +96,7 @@ pub fn read(html: &str, parts: &HashMap<String, u32>) -> Option<String> {
         .clean(&without_foreign_rules(html))
         .to_string();
     let pieces = split(&clean);
-    if pieces.cut || !is_designed(body.as_ref(), &pieces.list, &clean) {
+    if pieces.cut || !is_designed(body.as_ref(), &pieces.list, &clean, bulk) {
         return None;
     }
     let mut page = String::with_capacity(clean.len() + 128);
@@ -128,10 +129,11 @@ fn body(html: &str) -> Option<Tag> {
     }
 }
 
-/// Somebody chose the color of a box, or laid pictures out in tables. A letter
-/// between people has neither. It stays text, which can be selected and follows
-/// the dark theme.
-fn is_designed(body: Option<&Tag>, pieces: &[Piece], html: &str) -> bool {
+/// Somebody chose the color of a box or a button, or laid pictures out in
+/// tables. A letter between people has neither. It stays text, which can be
+/// selected and follows the dark theme. A mail to a list with a table or a
+/// picture, such as a receipt on white, is designed too.
+fn is_designed(body: Option<&Tag>, pieces: &[Piece], html: &str, bulk: bool) -> bool {
     let colored = |tag: &Tag| {
         let style = attribute(tag, "style").unwrap_or_default();
         attribute(tag, "bgcolor").is_some_and(is_color)
@@ -148,14 +150,18 @@ fn is_designed(body: Option<&Tag>, pieces: &[Piece], html: &str) -> bool {
         match piece {
             Piece::Open(tag) => {
                 tables += usize::from(&*tag.name == "table");
-                // A marked word is no design.
-                if super::pieces::is_block(&tag.name) && colored(tag) {
+                // A marked word is no design, a button is one.
+                let boxed = super::pieces::is_block(&tag.name) || &*tag.name == "a";
+                if boxed && colored(tag) {
                     return true;
                 }
             }
             Piece::Single(tag) if &*tag.name == "img" => pictures += 1,
             _ => {}
         }
+    }
+    if bulk {
+        return tables >= 1 || pictures >= 1;
     }
     tables >= 3 && pictures >= 1
 }

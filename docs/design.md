@@ -129,7 +129,10 @@ boxes and lines.
 - A newsletter is drawn the way its sender made it, on a light card. Its
   text can be marked by dragging, a word with two clicks and a paragraph with three,
   and copied. A drag over a link does not open it. "Show as text" in the menu turns
-  the mail into plain text. Letters between people are always text.
+  the mail into plain text. Letters between people are always text. A mail counts
+  as designed if it colors a box or a button, lays pictures out in tables, or goes
+  to a list and has a table or a picture. Text without a font is sans serif, as in
+  Gmail and iCloud.
 - `Ctrl F` finds a word in the open mail. A field appears under the actions, with the
   number of the place and a button to close it. Every place is tinted, the current one
   stronger. `Enter` goes to the next, `Shift Enter` back, `Esc` closes.

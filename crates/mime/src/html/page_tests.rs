@@ -2,7 +2,7 @@ use super::*;
 use crate::html::sanitize::MOST_TAGS;
 
 fn page(html: &str) -> Option<String> {
-    read(html, &HashMap::from([("logo@x".to_owned(), 4)]))
+    read(html, &HashMap::from([("logo@x".to_owned(), 4)]), false)
 }
 
 /// A designed mail with `inner` in it.
@@ -140,6 +140,23 @@ fn designed_mails_are_found() {
 }
 
 #[test]
+fn a_button_makes_a_design() {
+    assert!(
+        page("<p>Hi <a style=\"background:#000;padding:8px\" href=\"https://a.example\">Go</a>")
+            .is_some()
+    );
+}
+
+/// Receipts and news on white have neither colors nor three tables.
+#[test]
+fn a_mail_to_a_list_with_a_table_or_a_picture_is_drawn() {
+    let bulk = |html| read(html, &HashMap::new(), true);
+    assert!(bulk("<table><tr><td>Total: 5</td></tr></table>").is_some());
+    assert!(bulk("<p>News</p><img src=\"https://a.example/a.png\">").is_some());
+    assert_eq!(bulk("<p>A post to the list</p>"), None);
+}
+
+#[test]
 fn a_huge_page_is_read_as_text() {
     let start = "<div style=\"background:red\">";
     assert_eq!(page(&format!("{start}{}", "a".repeat(MOST))), None);
@@ -156,7 +173,7 @@ fn nothing_comes_together_from_pieces() {
         "src=\"cid:<a href=\"https://a.example/<script>alert(1)</script>\">x</a>",
         "<@import;script>alert(1)</script>",
     ] {
-        let page = read(&format!("{red}{html}"), &HashMap::new()).unwrap();
+        let page = read(&format!("{red}{html}"), &HashMap::new(), false).unwrap();
         let sheets: Vec<_> = sheets(&page)
             .filter_map(|(from, to)| page.get(from..to))
             .collect();

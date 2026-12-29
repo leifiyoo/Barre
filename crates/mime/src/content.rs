@@ -94,7 +94,8 @@ fn page(mail: &mail_parser::Message<'_>, options: &HtmlOptions) -> Option<String
     if parts.next().is_some() || !matches!(part.kind(), PartKind::Html) {
         return None;
     }
-    html::page::read(&charset::text(&part)?, &options.parts)
+    let bulk = mail.headers().all("List-Unsubscribe").next().is_some();
+    html::page::read(&charset::text(&part)?, &options.parts, bulk)
 }
 
 /// The text that the sender wrote as an alternative to the HTML.
