@@ -77,10 +77,11 @@ export const GUIDES = {
 
 const nameOf = (id, text) => GUIDES[id].name ?? text[GUIDES[id].word]
 
-const LAST = ['own-server', 'others']
+/** On top, because the list is long. */
+const REST = ['own-server', 'others']
 /** One entry for each name, so that people find `Wanadoo` and `Orange`. Signs in front do not count. */
-const NAMES = Object.entries(GUIDES).filter(([id]) => !LAST.includes(id))
-  .flatMap(([id, { name }]) => name.split(', ').map((one) => ({ id, name: one, key: one.replace(/^\W+/, '') })))
+const NAMES = Object.entries(GUIDES).filter(([id]) => !REST.includes(id))
+  .flatMap(([id, { name }]) => name.split(', ').map((one) => ({ id, name: one, key: one.normalize('NFD').replace(/^[^\p{L}\p{N}]+/u, '') })))
   .sort((a, b) => a.key.localeCompare(b.key, 'en', { sensitivity: 'base', numeric: true }))
 const letterOf = ({ key }) => (/\d/.test(key[0]) ? '#' : key[0].toUpperCase())
 const LETTERS = [...new Set(NAMES.map(letterOf))]
@@ -88,8 +89,8 @@ const links = (names) => names.map(({ id, name }) => `<li><a href="${id}/"><bdi>
 
 export const guides = ({ text }) => `<h1>${text.addMail}</h1>
 <div class="names">
-${LETTERS.map((letter) => `<b aria-hidden="true">${letter}</b><ul>${links(NAMES.filter((one) => letterOf(one) === letter))}</ul>`).join('\n')}
-<ul class="last">${links(LAST.map((id) => ({ id, name: nameOf(id, text) })))}</ul>
+<section><ul class="rest">${links(REST.map((id) => ({ id, name: nameOf(id, text) })))}</ul></section>
+${LETTERS.map((letter) => `<section><b aria-hidden="true">${letter}</b><ul>${links(NAMES.filter((one) => letterOf(one) === letter))}</ul></section>`).join('\n')}
 </div>`
 
 /** `imap.example.com:587+` starts plain, then encrypts. */
