@@ -108,6 +108,7 @@ to, and when, is listed in [Privacy](docs/privacy.md) and
 - [Screens and settings](docs/design.md)
 - [Design spec](docs/superpowers/specs/2026-12-23-barre-design.md)
 - [Releasing](docs/release.md)
+- [Contributing](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Working on the code with agents](AGENTS.md)
 
 ## License
