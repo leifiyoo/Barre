@@ -352,7 +352,6 @@ Name	Namn
 Your name in mail	Ditt namn i mejl
 Other addresses	Andra adresser
 Signature	Signatur
-**bold**, *italic*, [text](https://…) or HTML code	**fet**, *kursiv*, [text](https://…) eller HTML-kod
 Remove account	Ta bort konto
 Signed out	Utloggad
 Removes its mail and sign-in from this computer.	Tar bort e-posten och inloggningen från den här datorn.
@@ -369,7 +368,6 @@ Disconnect	Koppla från
 Model	Modell
 Manage usage	Hantera användning
 Usage	Användning
-Filters, snippets, signatures and settings. No passwords, no mail.	Filter, mallar, signaturer och inställningar. Inga lösenord och ingen e-post.
 Saved. On the other computer, add your accounts, then load this file.	Sparat. Lägg till dina konton på den andra datorn och läs in filen.
 The file could not be written.	Filen kunde inte skrivas.
 The file could not be read.	Filen kunde inte läsas.
@@ -428,7 +426,6 @@ Sections	Avsnitt
 All accounts	Alla konton
 Looking through your mail…	Går igenom din e-post…
 No newsletters yet.	Inga nyhetsbrev än.
-Unsubscribing can take a few days.	Avregistrering kan ta några dagar.
 latest {date}	senast {date}
 {n} mails	{n} mejl|{n} mejl
 Notifications	Aviseringar
@@ -467,21 +464,15 @@ Off	Av
 Show preview	Visa förhandsvisning
 Sound	Ljud
 Run in background	Kör i bakgrunden
-Stays next to the clock.	Stannar bredvid klockan.
-Stays in the Dock.	Stannar i Dock.
 Start with Windows	Starta med Windows
 Start at sign-in	Starta vid inloggning
-Remote images	Fjärrbilder
-The sender then knows you read it.	Avsändaren får då veta att du läst.
 Always load	Ladda alltid
 Never load	Ladda aldrig
 Company logos	Företagslogotyper
-Only for mail your provider has checked.	Bara för e-post som leverantören har verifierat.
 Well-known	Kända
 Never	Aldrig
 Remove tracking from links	Ta bort spårning från länkar
 Ask before opening links	Fråga innan en länk öppnas
-Risky: the text names another address.	Riskabelt: texten nämner en annan adress.
 Always	Alltid
 Risky only	Bara om det är riskabelt
 Lock after	Lås efter
@@ -505,10 +496,7 @@ Text	Text
 New snippet	Ny mall
 Open System Settings	Öppna Systeminställningar
 Notifications are off	Aviseringar är avstängda
-macOS does not let Barre show them.	macOS låter inte Barre visa dem.
 Barre does not start at sign-in	Barre startar inte vid inloggning
-Move Barre to Applications and open it again.	Flytta Barre till Program och öppna det igen.
-macOS has it turned off.	macOS har stängt av det.
 Version	Version
 Updates	Uppdateringar
 Checking for updates…	Söker efter uppdateringar…
@@ -869,8 +857,6 @@ later	senare
 at {time}	kl. {time}
 on {date} at {time}	{date} kl. {time}
 System language	Systemspråk
-Anonymous statistics	Anonym statistik
-Version, system, language and country, once a day.	Version, system, språk och land, en gång om dagen.
 Share anonymous statistics?	Dela anonym statistik?
 No thanks	Nej tack
 Share	Dela
@@ -895,3 +881,4 @@ No limit	Ingen gräns
 30	30
 100	100
 {ai} summarizes new mail	{ai} sammanfattar nya mejl
+Move Barre to Applications to start it at sign-in	Flytta Barre till Program för att starta vid inloggning

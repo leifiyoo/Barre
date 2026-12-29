@@ -352,7 +352,6 @@ Name	名前
 Your name in mail	メールに表示される名前
 Other addresses	その他のアドレス
 Signature	署名
-**bold**, *italic*, [text](https://…) or HTML code	**太字**、*斜体*、[文字](https://…) または HTML コード
 Remove account	アカウントを削除
 Signed out	サインアウトしました
 Removes its mail and sign-in from this computer.	このコンピューターからメールとサインイン情報を削除します。
@@ -369,7 +368,6 @@ Disconnect	接続を解除
 Model	モデル
 Manage usage	利用状況を管理
 Usage	利用状況
-Filters, snippets, signatures and settings. No passwords, no mail.	振り分け、テンプレート、署名、設定。パスワードとメールは含みません。
 Saved. On the other computer, add your accounts, then load this file.	保存しました。もう一方のコンピューターでアカウントを追加してから、このファイルを読み込んでください。
 The file could not be written.	ファイルを書き込めませんでした。
 The file could not be read.	ファイルを読み込めませんでした。
@@ -428,7 +426,6 @@ Sections	項目
 All accounts	すべてのアカウント
 Looking through your mail…	メールを調べています…
 No newsletters yet.	ニュースレターはまだありません。
-Unsubscribing can take a few days.	配信停止には数日かかることがあります。
 latest {date}	最新 {date}
 {n} mails	メール {n} 件
 Notifications	通知
@@ -467,21 +464,15 @@ Off	オフ
 Show preview	プレビューを表示
 Sound	サウンド
 Run in background	バックグラウンドで実行
-Stays next to the clock.	時計の近くに残ります。
-Stays in the Dock.	Dock に残ります。
 Start with Windows	Windows と一緒に起動
 Start at sign-in	ログイン時に起動
-Remote images	外部の画像
-The sender then knows you read it.	読み込むと、読んだことが差出人に伝わります。
 Always load	常に読み込む
 Never load	読み込まない
 Company logos	企業ロゴ
-Only for mail your provider has checked.	プロバイダーが確認したメールのみ。
 Well-known	知っている相手
 Never	表示しない
 Remove tracking from links	リンクから追跡情報を除く
 Ask before opening links	リンクを開く前に確認
-Risky: the text names another address.	危険: 本文は別のアドレスを示しています。
 Always	常に
 Risky only	危険なときのみ
 Lock after	ロックするまで
@@ -505,10 +496,7 @@ Text	テキスト
 New snippet	新しいテンプレート
 Open System Settings	システム設定を開く
 Notifications are off	通知がオフです
-macOS does not let Barre show them.	macOS が Barre の通知を許可していません。
 Barre does not start at sign-in	Barre はログイン時に起動しません
-Move Barre to Applications and open it again.	Barre をアプリケーションに移動して開き直してください。
-macOS has it turned off.	macOS がオフにしました。
 Version	バージョン
 Updates	更新
 Checking for updates…	更新を確認中…
@@ -869,8 +857,6 @@ later	後で
 at {time}	{time} 以降に
 on {date} at {time}	{date} {time} 以降に
 System language	システムの言語
-Anonymous statistics	匿名の統計情報
-Version, system, language and country, once a day.	バージョン、OS、言語、国を1日1回送ります。
 Share anonymous statistics?	匿名の統計情報を共有しますか？
 No thanks	共有しない
 Share	共有する
@@ -895,3 +881,4 @@ No limit	制限なし
 30	30
 100	100
 {ai} summarizes new mail	{ai} が新着メールを要約
+Move Barre to Applications to start it at sign-in	ログイン時に起動するにはBarreを「アプリケーション」に移動

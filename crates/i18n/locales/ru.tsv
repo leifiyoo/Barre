@@ -352,7 +352,6 @@ Name	Имя
 Your name in mail	Ваше имя в письмах
 Other addresses	Другие адреса
 Signature	Подпись
-**bold**, *italic*, [text](https://…) or HTML code	**жирный**, *курсив*, [текст](https://…) или HTML-код
 Remove account	Убрать аккаунт
 Signed out	Выход выполнен
 Removes its mail and sign-in from this computer.	Удаляет письма и вход с этого компьютера.
@@ -369,7 +368,6 @@ Disconnect	Отключить
 Model	Модель
 Manage usage	Управление расходом
 Usage	Расход
-Filters, snippets, signatures and settings. No passwords, no mail.	Фильтры, шаблоны, подписи и настройки. Без паролей и писем.
 Saved. On the other computer, add your accounts, then load this file.	Сохранено. На другом компьютере добавьте аккаунты и загрузите этот файл.
 The file could not be written.	Не удалось записать файл.
 The file could not be read.	Не удалось прочитать файл.
@@ -428,7 +426,6 @@ Sections	Разделы
 All accounts	Все аккаунты
 Looking through your mail…	Просматриваю почту…
 No newsletters yet.	Рассылок пока нет.
-Unsubscribing can take a few days.	Отписка может занять несколько дней.
 latest {date}	последнее {date}
 {n} mails	{n} письмо|{n} письма|{n} писем
 Notifications	Уведомления
@@ -467,21 +464,15 @@ Off	Выкл.
 Show preview	Показывать превью
 Sound	Звук
 Run in background	Работать в фоне
-Stays next to the clock.	Остаётся возле часов.
-Stays in the Dock.	Остаётся в Dock.
 Start with Windows	Запускать вместе с Windows
 Start at sign-in	Запускать при входе
-Remote images	Внешние картинки
-The sender then knows you read it.	Отправитель узнает, что вы прочли письмо.
 Always load	Всегда загружать
 Never load	Никогда не загружать
 Company logos	Логотипы компаний
-Only for mail your provider has checked.	Только для писем, проверенных провайдером.
 Well-known	Известные
 Never	Никогда
 Remove tracking from links	Убирать отслеживание из ссылок
 Ask before opening links	Спрашивать перед открытием ссылки
-Risky: the text names another address.	Опасно: в тексте другой адрес.
 Always	Всегда
 Risky only	Только при риске
 Lock after	Блокировать через
@@ -505,10 +496,7 @@ Text	Текст
 New snippet	Новый шаблон
 Open System Settings	Открыть настройки системы
 Notifications are off	Уведомления отключены
-macOS does not let Barre show them.	macOS не даёт Barre показывать их.
 Barre does not start at sign-in	Barre не запускается при входе
-Move Barre to Applications and open it again.	Переместите Barre в «Программы» и откройте снова.
-macOS has it turned off.	macOS отключила это.
 Version	Версия
 Updates	Обновления
 Checking for updates…	Проверка обновлений…
@@ -869,8 +857,6 @@ later	позже
 at {time}	в {time}
 on {date} at {time}	{date} в {time}
 System language	Язык системы
-Anonymous statistics	Анонимная статистика
-Version, system, language and country, once a day.	Версия, система, язык и страна раз в день.
 Share anonymous statistics?	Делиться анонимной статистикой?
 No thanks	Нет, спасибо
 Share	Делиться
@@ -895,3 +881,4 @@ No limit	Без ограничения
 30	30
 100	100
 {ai} summarizes new mail	{ai} кратко пересказывает новые письма
+Move Barre to Applications to start it at sign-in	Переместите Barre в «Программы», чтобы запускать при входе

@@ -352,7 +352,6 @@ Name	Ім’я
 Your name in mail	Ваше ім’я в листах
 Other addresses	Інші адреси
 Signature	Підпис
-**bold**, *italic*, [text](https://…) or HTML code	**жирний**, *курсив*, [текст](https://…) або HTML-код
 Remove account	Прибрати обліковий запис
 Signed out	Ви вийшли
 Removes its mail and sign-in from this computer.	Видаляє листи та вхід із цього комп’ютера.
@@ -369,7 +368,6 @@ Disconnect	Від’єднати
 Model	Модель
 Manage usage	Керувати витратами
 Usage	Витрати
-Filters, snippets, signatures and settings. No passwords, no mail.	Фільтри, шаблони, підписи та налаштування. Без паролів і листів.
 Saved. On the other computer, add your accounts, then load this file.	Збережено. На іншому комп’ютері додайте облікові записи та завантажте цей файл.
 The file could not be written.	Не вдалося записати файл.
 The file could not be read.	Не вдалося прочитати файл.
@@ -428,7 +426,6 @@ Sections	Розділи
 All accounts	Усі облікові записи
 Looking through your mail…	Переглядаю пошту…
 No newsletters yet.	Розсилок поки немає.
-Unsubscribing can take a few days.	Відписка може тривати кілька днів.
 latest {date}	останній {date}
 {n} mails	{n} лист|{n} листи|{n} листів
 Notifications	Сповіщення
@@ -467,21 +464,15 @@ Off	Вимк.
 Show preview	Показувати перегляд
 Sound	Звук
 Run in background	Працювати у фоні
-Stays next to the clock.	Залишається біля годинника.
-Stays in the Dock.	Залишається в Dock.
 Start with Windows	Запускати разом із Windows
 Start at sign-in	Запускати під час входу
-Remote images	Зовнішні зображення
-The sender then knows you read it.	Відправник дізнається, що ви прочитали лист.
 Always load	Завжди завантажувати
 Never load	Ніколи не завантажувати
 Company logos	Логотипи компаній
-Only for mail your provider has checked.	Лише для листів, перевірених провайдером.
 Well-known	Відомі
 Never	Ніколи
 Remove tracking from links	Прибирати стеження з посилань
 Ask before opening links	Питати перед відкриттям посилання
-Risky: the text names another address.	Небезпечно: у тексті інша адреса.
 Always	Завжди
 Risky only	Лише за ризику
 Lock after	Блокувати через
@@ -505,10 +496,7 @@ Text	Текст
 New snippet	Новий шаблон
 Open System Settings	Відкрити налаштування системи
 Notifications are off	Сповіщення вимкнено
-macOS does not let Barre show them.	macOS не дає Barre показувати їх.
 Barre does not start at sign-in	Barre не запускається під час входу
-Move Barre to Applications and open it again.	Перемістіть Barre у «Програми» та відкрийте знову.
-macOS has it turned off.	macOS це вимкнула.
 Version	Версія
 Updates	Оновлення
 Checking for updates…	Перевірка оновлень…
@@ -869,8 +857,6 @@ later	пізніше
 at {time}	о {time}
 on {date} at {time}	{date} о {time}
 System language	Мова системи
-Anonymous statistics	Анонімна статистика
-Version, system, language and country, once a day.	Версія, система, мова та країна раз на день.
 Share anonymous statistics?	Ділитися анонімною статистикою?
 No thanks	Ні, дякую
 Share	Ділитися
@@ -895,3 +881,4 @@ No limit	Без обмеження
 30	30
 100	100
 {ai} summarizes new mail	{ai} стисло переказує нові листи
+Move Barre to Applications to start it at sign-in	Перемістіть Barre у «Програми», щоб запускати під час входу

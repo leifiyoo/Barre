@@ -138,7 +138,7 @@ pub fn lines(table: &'static [Row], model: &Entity<Model>, cx: &App) -> Vec<AnyE
                 }
             }
         };
-        row_with_note(t(entry.title), t(entry.note), value, cx).into_any_element()
+        row(t(entry.title), value, cx).into_any_element()
     });
     all.collect()
 }

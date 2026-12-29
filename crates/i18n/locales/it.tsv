@@ -352,7 +352,6 @@ Name	Nome
 Your name in mail	Il tuo nome nelle email
 Other addresses	Altri indirizzi
 Signature	Firma
-**bold**, *italic*, [text](https://…) or HTML code	**grassetto**, *corsivo*, [testo](https://…) o codice HTML
 Remove account	Rimuovi account
 Signed out	Disconnesso
 Removes its mail and sign-in from this computer.	Rimuove posta e accesso da questo computer.
@@ -369,7 +368,6 @@ Disconnect	Disconnetti
 Model	Modello
 Manage usage	Gestisci consumo
 Usage	Consumo
-Filters, snippets, signatures and settings. No passwords, no mail.	Filtri, modelli, firme e impostazioni. Nessuna password, nessuna posta.
 Saved. On the other computer, add your accounts, then load this file.	Salvato. Sull’altro computer aggiungi gli account, poi carica questo file.
 The file could not be written.	Impossibile scrivere il file.
 The file could not be read.	Impossibile leggere il file.
@@ -428,7 +426,6 @@ Sections	Sezioni
 All accounts	Tutti gli account
 Looking through your mail…	Controllo della posta…
 No newsletters yet.	Ancora nessuna newsletter.
-Unsubscribing can take a few days.	La disiscrizione può richiedere qualche giorno.
 latest {date}	ultima il {date}
 {n} mails	{n} email|{n} email
 Notifications	Notifiche
@@ -467,21 +464,15 @@ Off	No
 Show preview	Mostra anteprima
 Sound	Suono
 Run in background	Resta in background
-Stays next to the clock.	Resta accanto all’orologio.
-Stays in the Dock.	Resta nel Dock.
 Start with Windows	Avvia con Windows
 Start at sign-in	Avvia all’accesso
-Remote images	Immagini remote
-The sender then knows you read it.	Il mittente saprà che hai letto.
 Always load	Carica sempre
 Never load	Non caricare mai
 Company logos	Loghi aziendali
-Only for mail your provider has checked.	Solo per la posta verificata dal provider.
 Well-known	Noti
 Never	Mai
 Remove tracking from links	Togli il tracciamento dai link
 Ask before opening links	Chiedi prima di aprire un link
-Risky: the text names another address.	Rischioso: il testo nomina un altro indirizzo.
 Always	Sempre
 Risky only	Solo se rischioso
 Lock after	Blocca dopo
@@ -505,10 +496,7 @@ Text	Testo
 New snippet	Nuovo modello
 Open System Settings	Apri Impostazioni di Sistema
 Notifications are off	Le notifiche sono disattivate
-macOS does not let Barre show them.	macOS non permette a Barre di mostrarle.
 Barre does not start at sign-in	Barre non si avvia all’accesso
-Move Barre to Applications and open it again.	Sposta Barre in Applicazioni e riaprilo.
-macOS has it turned off.	macOS l’ha disattivato.
 Version	Versione
 Updates	Aggiornamenti
 Checking for updates…	Ricerca aggiornamenti…
@@ -869,8 +857,6 @@ later	più tardi
 at {time}	alle {time}
 on {date} at {time}	il {date} alle {time}
 System language	Lingua di sistema
-Anonymous statistics	Statistiche anonime
-Version, system, language and country, once a day.	Versione, sistema, lingua e paese, una volta al giorno.
 Share anonymous statistics?	Condividere statistiche anonime?
 No thanks	No, grazie
 Share	Condividi
@@ -895,3 +881,4 @@ No limit	Nessun limite
 30	30
 100	100
 {ai} summarizes new mail	{ai} riassume le nuove email
+Move Barre to Applications to start it at sign-in	Sposta Barre in Applicazioni per avviarlo all’accesso

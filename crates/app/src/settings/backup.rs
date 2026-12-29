@@ -12,11 +12,10 @@ use gpui::{
 use gpui_component::{h_flex, v_flex};
 
 use super::SettingsPane;
-use super::page::{change, row_with_note};
+use super::page::{change, row};
 use crate::theme::ActiveLook;
 use crate::ui::plain_button;
 
-const NOTE: &str = key("Filters, snippets, signatures and settings. No passwords, no mail.");
 const SAVED: &str = key("Saved. On the other computer, add your accounts, then load this file.");
 const NOT_SAVED: &str = key("The file could not be written.");
 const NOT_READ: &str = key("The file could not be read.");
@@ -134,7 +133,7 @@ impl SettingsPane {
         });
         v_flex()
             .w_full()
-            .child(row_with_note(t("Settings file"), t(NOTE), buttons, cx))
+            .child(row(t("Settings file"), buttons, cx))
             .children(note)
             .into_any_element()
     }

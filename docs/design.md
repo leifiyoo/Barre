@@ -368,8 +368,8 @@ uses its dark look. No small lines of explanation, here or in the setup.
 Replaces list and mail. "Back" is at the top of the sections. Rows that belong
 together share a gray card. Sections on the window, the chosen one on the sheet. The
 value of a row is on the right, without lines between the rows. Two or three short
-choices lie side by side, longer ones open a menu. A gray line below the title is
-rare: only for what nobody could guess, such as what loading images tells the sender. Changes apply at once. Danger sits at the bottom, alone.
+choices lie side by side, longer ones open a menu. No gray lines below titles: a title says enough, or gets a better one. Only what
+warns of lost mail, or says that mail goes to an AI, may stay. Changes apply at once. Danger sits at the bottom, alone.
 Defaults are the safe choice.
 
 A page with more than one group names the further ones with a heading. The first

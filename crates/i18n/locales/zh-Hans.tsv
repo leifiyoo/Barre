@@ -352,7 +352,6 @@ Name	名称
 Your name in mail	邮件中显示的名字
 Other addresses	其他地址
 Signature	签名
-**bold**, *italic*, [text](https://…) or HTML code	**粗体**、*斜体*、[文字](https://…) 或 HTML 代码
 Remove account	移除账户
 Signed out	已退出登录
 Removes its mail and sign-in from this computer.	从本机删除邮件和登录信息。
@@ -369,7 +368,6 @@ Disconnect	断开连接
 Model	模型
 Manage usage	管理用量
 Usage	用量
-Filters, snippets, signatures and settings. No passwords, no mail.	过滤器、模板、签名和设置。不含密码和邮件。
 Saved. On the other computer, add your accounts, then load this file.	已保存。请在另一台电脑上添加账户，然后载入这个文件。
 The file could not be written.	无法写入文件。
 The file could not be read.	无法读取文件。
@@ -428,7 +426,6 @@ Sections	分类
 All accounts	所有账户
 Looking through your mail…	正在查看你的邮件…
 No newsletters yet.	暂无电子报。
-Unsubscribing can take a few days.	退订可能需要几天。
 latest {date}	最近一封 {date}
 {n} mails	{n} 封邮件
 Notifications	通知
@@ -467,21 +464,15 @@ Off	关闭
 Show preview	显示预览
 Sound	声音
 Run in background	后台运行
-Stays next to the clock.	驻留在时钟旁。
-Stays in the Dock.	驻留在程序坞。
 Start with Windows	随 Windows 启动
 Start at sign-in	登录时启动
-Remote images	远程图片
-The sender then knows you read it.	这样发件人会知道你已阅读。
 Always load	总是加载
 Never load	从不加载
 Company logos	公司标志
-Only for mail your provider has checked.	仅限经服务商验证的邮件。
 Well-known	知名的
 Never	从不
 Remove tracking from links	移除链接中的跟踪
 Ask before opening links	打开链接前先询问
-Risky: the text names another address.	有风险：文字写的是另一个地址。
 Always	总是
 Risky only	仅在有风险时
 Lock after	多久后锁定
@@ -505,10 +496,7 @@ Text	文本
 New snippet	新建模板
 Open System Settings	打开“系统设置”
 Notifications are off	通知已关闭
-macOS does not let Barre show them.	macOS 不允许 Barre 显示通知。
 Barre does not start at sign-in	Barre 登录时不会启动
-Move Barre to Applications and open it again.	请把 Barre 移到“应用程序”后重新打开。
-macOS has it turned off.	macOS 已将其关闭。
 Version	版本
 Updates	更新
 Checking for updates…	正在检查更新…
@@ -869,8 +857,6 @@ later	稍后
 at {time}	在 {time}
 on {date} at {time}	在 {date} {time}
 System language	系统语言
-Anonymous statistics	匿名统计
-Version, system, language and country, once a day.	版本、系统、语言和国家/地区，每天一次。
 Share anonymous statistics?	要分享匿名统计吗？
 No thanks	不用了
 Share	分享
@@ -895,3 +881,4 @@ No limit	不限
 30	30
 100	100
 {ai} summarizes new mail	{ai} 总结新邮件
+Move Barre to Applications to start it at sign-in	将 Barre 移到“应用程序”即可登录时启动

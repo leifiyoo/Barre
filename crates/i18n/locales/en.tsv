@@ -352,7 +352,6 @@ Name
 Your name in mail
 Other addresses
 Signature
-**bold**, *italic*, [text](https://…) or HTML code
 Remove account
 Signed out
 Removes its mail and sign-in from this computer.
@@ -369,7 +368,6 @@ Disconnect
 Model
 Manage usage
 Usage
-Filters, snippets, signatures and settings. No passwords, no mail.
 Saved. On the other computer, add your accounts, then load this file.
 The file could not be written.
 The file could not be read.
@@ -428,7 +426,6 @@ Sections
 All accounts
 Looking through your mail…
 No newsletters yet.
-Unsubscribing can take a few days.
 latest {date}
 {n} mails
 Notifications
@@ -467,21 +464,15 @@ Off
 Show preview
 Sound
 Run in background
-Stays next to the clock.
-Stays in the Dock.
 Start with Windows
 Start at sign-in
-Remote images
-The sender then knows you read it.
 Always load
 Never load
 Company logos
-Only for mail your provider has checked.
 Well-known
 Never
 Remove tracking from links
 Ask before opening links
-Risky: the text names another address.
 Always
 Risky only
 Lock after
@@ -505,10 +496,7 @@ Text
 New snippet
 Open System Settings
 Notifications are off
-macOS does not let Barre show them.
 Barre does not start at sign-in
-Move Barre to Applications and open it again.
-macOS has it turned off.
 Version
 Updates
 Checking for updates…
@@ -869,8 +857,6 @@ later
 at {time}
 on {date} at {time}
 System language
-Anonymous statistics
-Version, system, language and country, once a day.
 Share anonymous statistics?
 No thanks
 Share
@@ -895,3 +881,4 @@ No limit
 30
 100
 {ai} summarizes new mail
+Move Barre to Applications to start it at sign-in

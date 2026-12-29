@@ -352,7 +352,6 @@ Name	名稱
 Your name in mail	郵件中顯示的名字
 Other addresses	其他地址
 Signature	簽名
-**bold**, *italic*, [text](https://…) or HTML code	**粗體**、*斜體*、[文字](https://…) 或 HTML 程式碼
 Remove account	移除帳號
 Signed out	已退出登入
 Removes its mail and sign-in from this computer.	從本機刪除郵件和登入資訊。
@@ -369,7 +368,6 @@ Disconnect	斷開連線
 Model	模型
 Manage usage	管理用量
 Usage	用量
-Filters, snippets, signatures and settings. No passwords, no mail.	過濾器、範本、簽名和設定。不含密碼和郵件。
 Saved. On the other computer, add your accounts, then load this file.	已儲存。請在另一台電腦上新增帳號，然後載入這個檔案。
 The file could not be written.	無法寫入檔案。
 The file could not be read.	無法讀取檔案。
@@ -428,7 +426,6 @@ Sections	分類
 All accounts	所有帳號
 Looking through your mail…	正在檢視你的郵件…
 No newsletters yet.	尚無電子報。
-Unsubscribing can take a few days.	取消訂閱可能需要幾天。
 latest {date}	最近一封 {date}
 {n} mails	{n} 封郵件
 Notifications	通知
@@ -467,21 +464,15 @@ Off	關閉
 Show preview	顯示預覽
 Sound	聲音
 Run in background	在背景執行
-Stays next to the clock.	駐留在時鐘旁。
-Stays in the Dock.	駐留在程式塢。
 Start with Windows	隨 Windows 啟動
 Start at sign-in	登入時啟動
-Remote images	遠端圖片
-The sender then knows you read it.	這樣寄件者會知道你已閱讀。
 Always load	總是載入
 Never load	從不載入
 Company logos	公司標誌
-Only for mail your provider has checked.	僅限經服務供應商驗證的郵件。
 Well-known	知名的
 Never	從不
 Remove tracking from links	移除連結中的跟蹤
 Ask before opening links	開啟連結前先詢問
-Risky: the text names another address.	有風險：文字寫的是另一個地址。
 Always	總是
 Risky only	僅在有風險時
 Lock after	多久後鎖定
@@ -505,10 +496,7 @@ Text	文字
 New snippet	新建範本
 Open System Settings	開啟「系統設定」
 Notifications are off	通知已關閉
-macOS does not let Barre show them.	macOS 不允許 Barre 顯示通知。
 Barre does not start at sign-in	Barre 登入時不會啟動
-Move Barre to Applications and open it again.	請把 Barre 移到「應用程式」後重新開啟。
-macOS has it turned off.	macOS 已將其關閉。
 Version	版本
 Updates	更新
 Checking for updates…	正在檢查更新…
@@ -869,8 +857,6 @@ later	稍後
 at {time}	在 {time}
 on {date} at {time}	在 {date} {time}
 System language	系統語言
-Anonymous statistics	匿名統計
-Version, system, language and country, once a day.	版本、系統、語言和國家/地區，每天一次。
 Share anonymous statistics?	要分享匿名統計嗎？
 No thanks	不用了
 Share	分享
@@ -895,3 +881,4 @@ No limit	不限
 30	30
 100	100
 {ai} summarizes new mail	{ai} 摘要新郵件
+Move Barre to Applications to start it at sign-in	將 Barre 移到「應用程式」即可在登入時啟動

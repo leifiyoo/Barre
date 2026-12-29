@@ -203,7 +203,6 @@ impl Render for AccountForm {
             .child(group(rows, cx))
             .child(heading(t("Signature"), cx))
             .child(signature)
-            .child(quiet(t("**bold**, *italic*, [text](https://…) or HTML code"), cx).pt_2())
             .child(div().pt_3().child(group(self.logo_rows(cx), cx)))
             .child(
                 h_flex().pt_8().child(
