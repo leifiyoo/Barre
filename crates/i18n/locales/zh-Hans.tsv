@@ -879,27 +879,21 @@ Version, system, language and country. No mail, no ID.	版本、系统、语言�
 No thanks	不用了
 Share	分享
 Update available	有可用更新
-All set.	一切就绪。
 Set up again	重新设置
 Start	开始
 still writes after you unsubscribed	退订后仍在发送邮件
 Summaries in the list	在列表中显示摘要
 {ai} reads new unread mail. At most 30 a day.	{ai} 会阅读新的未读邮件。每天最多 30 封。
-Your addresses in Barre	Barre 中的邮箱地址
-one more	再加一个
-that’s all	就这些
-Whoever sits at this computer sees your mail	坐在这台电脑前的人看你的邮件
-after a passphrase	先输密码短语
-right away	直接就行
-When you switch on your computer, Barre is	开机时，Barre
-already there	已经打开
-still closed	还没打开
-Pictures in your mail show	邮件中的图片何时显示
-Right away, senders see that you read their mail.	直接显示时，发件人会知道你读了邮件。
-on a click	点击后
-A click on an email address opens	点击邮件地址会打开
-as before	照旧
-Barre may count you, without a name	Barre 可以匿名统计你
-count me	算上我
-rather not	还是不要
-to my mail	去看邮件
+Set up Barre	设置 Barre
+More email accounts	更多邮箱账号
+Start with your computer	开机时启动
+Load pictures in mails	加载邮件中的图片
+Open mail links with Barre	用 Barre 打开邮件链接
+Send anonymous statistics	发送匿名统计
+Yes	是
+No	否
+On click	点击后
+Set up	去设置
+“Always” tells senders that you read their mail.	选“始终”时，发件人会知道你读了邮件。
+Click a field to change it.	点击方框即可更改。
+Done	完成

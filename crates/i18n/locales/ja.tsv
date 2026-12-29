@@ -879,27 +879,21 @@ Version, system, language and country. No mail, no ID.	バージョン、OS、�
 No thanks	共有しない
 Share	共有する
 Update available	アップデートがあります
-All set.	準備完了です。
 Set up again	もう一度設定
 Start	開始
 still writes after you unsubscribed	配信停止後もメールが届いています
 Summaries in the list	一覧に要約を表示
 {ai} reads new unread mail. At most 30 a day.	{ai} が新しい未読メールを読みます。1日30件までです。
-Your addresses in Barre	Barreのアドレス
-one more	もう一つ追加
-that’s all	これで全部
-Whoever sits at this computer sees your mail	このパソコンを使う人がメールを見られるのは
-after a passphrase	パスフレーズの後
-right away	すぐに
-When you switch on your computer, Barre is	パソコンを起動したとき、Barreは
-already there	もう開いている
-still closed	まだ閉じている
-Pictures in your mail show	メールの画像を表示するのは
-Right away, senders see that you read their mail.	すぐに表示すると、送信者は読まれたことを知ります。
-on a click	クリックで
-A click on an email address opens	メールアドレスをクリックすると開くのは
-as before	今まで通り
-Barre may count you, without a name	Barreは匿名で人数に数えます
-count me	数えてよい
-rather not	やめておく
-to my mail	メールへ
+Set up Barre	Barreを設定
+More email accounts	他のメールアカウント
+Start with your computer	パソコン起動時に開く
+Load pictures in mails	メールの画像を読み込む
+Open mail links with Barre	メールリンクをBarreで開く
+Send anonymous statistics	匿名の統計を送る
+Yes	はい
+No	いいえ
+On click	クリック時
+Set up	設定する
+“Always” tells senders that you read their mail.	「常に」にすると、送信者に読んだことが伝わります。
+Click a field to change it.	枠をクリックすると変えられます。
+Done	完了

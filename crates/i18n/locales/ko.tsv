@@ -879,27 +879,21 @@ Version, system, language and country. No mail, no ID.	버전, 시스템, 언어
 No thanks	괜찮습니다
 Share	공유
 Update available	업데이트 있음
-All set.	모두 준비됐어요.
 Set up again	다시 설정
 Start	시작
 still writes after you unsubscribed	구독 해지 후에도 메일을 보냄
 Summaries in the list	목록에 요약 표시
 {ai} reads new unread mail. At most 30 a day.	{ai}이(가) 새로 온 읽지 않은 메일을 읽습니다. 하루 최대 30통입니다.
-Your addresses in Barre	Barre에 있는 내 주소
-one more	하나 더
-that’s all	이게 다예요
-Whoever sits at this computer sees your mail	이 컴퓨터를 쓰는 사람이 내 메일을 보는 것은
-after a passphrase	암호를 넣어야
-right away	바로
-When you switch on your computer, Barre is	컴퓨터를 켜면 Barre는
-already there	이미 켜져 있어요
-still closed	아직 닫혀 있어요
-Pictures in your mail show	메일의 그림이 보이는 때는
-Right away, senders see that you read their mail.	바로 보면 보낸 사람이 읽은 것을 알게 돼요.
-on a click	클릭하면
-A click on an email address opens	메일 주소를 클릭하면 열리는 것은
-as before	지금처럼
-Barre may count you, without a name	Barre가 이름 없이 나를 세어도 될까요
-count me	세어도 돼요
-rather not	안 할래요
-to my mail	메일 보기
+Set up Barre	Barre 설정
+More email accounts	다른 이메일 계정
+Start with your computer	컴퓨터를 켜면 시작
+Load pictures in mails	메일의 그림 불러오기
+Open mail links with Barre	메일 링크를 Barre로 열기
+Send anonymous statistics	익명 통계 보내기
+Yes	예
+No	아니요
+On click	클릭하면
+Set up	설정하기
+“Always” tells senders that you read their mail.	‘항상’이면 보낸 사람이 읽은 것을 알게 돼요.
+Click a field to change it.	바꾸려면 칸을 클릭하세요.
+Done	완료

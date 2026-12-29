@@ -14,7 +14,7 @@ fn a_new_user_is_asked_what_has_no_answer() {
     let asked = questions(Round::First, &fresh, true, true);
     assert_eq!(
         asked,
-        [Accounts, Lock, Autostart, Images, MailApp, Statistics, Done]
+        [Accounts, Autostart, Images, Lock, MailApp, Statistics]
     );
     let answered = Settings {
         app_lock: true,
@@ -22,7 +22,7 @@ fn a_new_user_is_asked_what_has_no_answer() {
         ..Settings::default()
     };
     let asked = questions(Round::First, &answered, false, true);
-    assert_eq!(asked, [Accounts, Autostart, Images, Done]);
+    assert_eq!(asked, [Accounts, Autostart, Images]);
     // Asked for again, the yes can be taken back.
     assert!(questions(Round::Again, &answered, false, true).contains(&Statistics));
 }
@@ -54,24 +54,18 @@ fn closes(cx: &mut VisualTestContext) {
 }
 
 #[gpui::test]
-fn every_answer_applies_at_once(cx: &mut TestAppContext) {
+fn every_change_applies_at_once(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     cx.dispatch_action(SetUp);
-    // No further account.
-    click("tour-no", cx);
-    // No passphrase.
-    click("tour-no", cx);
-    click("tour-yes", cx);
-    assert!(settings(&shell, cx).start_with_windows);
-    click("tour-yes", cx);
+    let before = settings(&shell, cx).start_with_windows;
+    click("tour-autostart", cx);
+    assert_eq!(settings(&shell, cx).start_with_windows, !before);
+    click("tour-images", cx);
     assert_eq!(settings(&shell, cx).remote_images, RemoteImages::Always);
-    // Back, and the other way.
-    cx.simulate_keystrokes("escape");
-    click("tour-no", cx);
+    // And back again.
+    click("tour-images", cx);
     assert_eq!(settings(&shell, cx).remote_images, RemoteImages::Ask);
-    // Mail links, and then the end.
-    click("tour-no", cx);
-    click("tour-yes", cx);
+    click("tour-done", cx);
     closes(cx);
 }
 
@@ -86,35 +80,37 @@ fn counted(shell: &Entity<Shell>, cx: &mut VisualTestContext) {
     shell.update_in(cx, |shell, window, cx| shell.ask_consent(window, cx));
 }
 
-fn answered(button: &'static str, share: bool, cx: &mut TestAppContext) {
+fn answered(clicks: usize, share: bool, cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     assert!(cx.debug_bounds("tour").is_none());
     counted(&shell, cx);
     assert_eq!(settings(&shell, cx).share_statistics, None);
-    click(button, cx);
+    for _ in 0..clicks {
+        click("tour-statistics", cx);
+    }
+    click("tour-done", cx);
     assert_eq!(settings(&shell, cx).share_statistics, Some(share));
     closes(cx);
 }
 
 #[gpui::test]
 fn a_yes_is_kept(cx: &mut TestAppContext) {
-    answered("tour-yes", true, cx);
+    answered(1, true, cx);
 }
 
 #[gpui::test]
-fn a_no_is_kept_too(cx: &mut TestAppContext) {
-    answered("tour-no", false, cx);
+fn done_without_a_click_is_a_no(cx: &mut TestAppContext) {
+    answered(0, false, cx);
 }
 
 #[gpui::test]
 fn the_passphrase_asks_in_place(cx: &mut TestAppContext) {
     let (_, cx) = open(DemoState::Normal, cx);
     cx.dispatch_action(SetUp);
-    click("tour-no", cx);
-    click("tour-yes", cx);
-    assert!(cx.debug_bounds("tour-yes").is_none());
-    // Escape closes the fields, not the questions.
+    click("tour-lock", cx);
+    assert!(cx.debug_bounds("tour-done").is_none());
+    // Escape closes the fields, not the page.
     cx.simulate_keystrokes("escape");
     cx.run_until_parked();
-    assert!(cx.debug_bounds("tour-yes").is_some());
+    assert!(cx.debug_bounds("tour-done").is_some());
 }
