@@ -878,8 +878,6 @@ Update available	有可用更新
 Set up again	重新设置
 Start	开始
 still writes after you unsubscribed	退订后仍在发送邮件
-Summaries in the list	在列表中显示摘要
-{ai} reads new unread mail. At most 30 a day.	{ai} 会阅读新的未读邮件。每天最多 30 封。
 Set up Barre	设置 Barre
 More email accounts	更多邮箱账号
 Start with your computer	开机时启动
@@ -891,3 +889,9 @@ No	否
 On click	点击后
 Set up	去设置
 Done	完成
+Summaries a day	每天的摘要数
+No limit	不限
+10	10
+30	30
+100	100
+{ai} summarizes new mail	{ai} 总结新邮件

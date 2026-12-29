@@ -1,8 +1,7 @@
 use barre_mime::{ParseOptions, Unsubscribe};
 
 use super::messages::{NOW, mailbox, new};
-use crate::protocol::{MessageId, Settings, View};
-use crate::store::summaries::A_DAY;
+use crate::protocol::{MessageId, Settings, SummaryLimit, View};
 use crate::store::{NewMessage, Store};
 
 /// Stored with their text, which is what the AI would read.
@@ -40,18 +39,28 @@ fn only_new_unread_mail_of_people_is_summed_up() {
 }
 
 #[test]
-fn a_day_has_a_limit() {
+fn a_day_has_the_limit_that_the_user_chose() {
     let (_dir, mut store, _, [inbox, ..]) = mailbox();
-    let many = A_DAY as u32 + 1;
-    let mails: Vec<_> = (1..=many).map(|n| new(n, "hello")).collect();
+    let mails: Vec<_> = (1..=11).map(|n| new(n, "hello")).collect();
     stored(&mut store, inbox, &mails);
-    for _ in 0..A_DAY {
+    let settings = Settings {
+        summaries_a_day: SummaryLimit::Ten,
+        ..store.settings().unwrap()
+    };
+    store.set_settings(&settings).unwrap();
+    for _ in 0..10 {
         let id = store.next_to_summarize(NOW).unwrap().unwrap();
         store.set_summary(id, "A line", NOW).unwrap();
     }
     assert_eq!(store.next_to_summarize(NOW).unwrap(), None);
     let tomorrow = NOW + 25 * 60 * 60;
     assert!(store.next_to_summarize(tomorrow).unwrap().is_some());
+    let settings = Settings {
+        summaries_a_day: SummaryLimit::NoLimit,
+        ..settings
+    };
+    store.set_settings(&settings).unwrap();
+    assert!(store.next_to_summarize(NOW).unwrap().is_some());
 }
 
 #[test]

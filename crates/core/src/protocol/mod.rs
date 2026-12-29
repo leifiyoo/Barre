@@ -20,7 +20,7 @@ pub use event::{
 pub use filter::{Destination, Filter};
 pub use settings::{
     Ai, ConfirmLinks, Density, LockAfter, MarkRead, MotionChoice, PinnedCertificate, RemoteImages,
-    SenderPictures, Settings, Snippet, TextSize, ThemeChoice, UndoSend,
+    SenderPictures, Settings, Snippet, SummaryLimit, TextSize, ThemeChoice, UndoSend,
 };
 
 use async_channel::Receiver;

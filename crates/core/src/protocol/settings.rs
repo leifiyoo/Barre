@@ -63,6 +63,7 @@ pub struct Settings {
     /// The AI says one line about each new mail in the list. It costs the user,
     /// so it is off until they ask for it.
     pub list_summaries: bool,
+    pub summaries_a_day: SummaryLimit,
     /// The opening animation was shown.
     pub welcomed: bool,
     /// The app that the user registered at Microsoft, or empty. It is not a
@@ -108,6 +109,7 @@ impl Default for Settings {
             snippets: Vec::new(),
             ai: None,
             list_summaries: false,
+            summaries_a_day: SummaryLimit::default(),
             welcomed: false,
             microsoft_client_id: String::new(),
             share_statistics: None,
@@ -224,6 +226,28 @@ impl MarkRead {
             Self::AfterTwoSeconds => Some(Duration::from_secs(2)),
             Self::AfterFiveSeconds => Some(Duration::from_secs(5)),
             Self::Never => None,
+        }
+    }
+}
+
+/// How many mails in 24 hours the AI may sum up. The user pays for them, so the
+/// user chooses.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SummaryLimit {
+    Ten,
+    Thirty,
+    Hundred,
+    #[default]
+    NoLimit,
+}
+
+impl SummaryLimit {
+    pub fn most(self) -> Option<i64> {
+        match self {
+            Self::Ten => Some(10),
+            Self::Thirty => Some(30),
+            Self::Hundred => Some(100),
+            Self::NoLimit => None,
         }
     }
 }

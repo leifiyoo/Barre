@@ -878,8 +878,6 @@ Update available	アップデートがあります
 Set up again	もう一度設定
 Start	開始
 still writes after you unsubscribed	配信停止後もメールが届いています
-Summaries in the list	一覧に要約を表示
-{ai} reads new unread mail. At most 30 a day.	{ai} が新しい未読メールを読みます。1日30件までです。
 Set up Barre	Barreを設定
 More email accounts	他のメールアカウント
 Start with your computer	パソコン起動時に開く
@@ -891,3 +889,9 @@ No	いいえ
 On click	クリック時
 Set up	設定する
 Done	完了
+Summaries a day	1日の要約数
+No limit	制限なし
+10	10
+30	30
+100	100
+{ai} summarizes new mail	{ai} が新着メールを要約

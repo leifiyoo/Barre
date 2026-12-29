@@ -1,7 +1,7 @@
 //! The AI: pick one, and it is on. Nothing here explains what it does. The buttons
 //! at a mail do.
 
-use barre_core::protocol::{Ai, AiLogin, AiProvider, Command};
+use barre_core::protocol::{Ai, AiLogin, AiProvider, Command, SummaryLimit};
 use barre_core::secrecy::SecretString;
 use barre_i18n::{key, t, tf};
 use gpui::prelude::FluentBuilder;
@@ -21,6 +21,12 @@ use crate::ui::{field, plain_button, quiet_button, switch};
 
 const USAGE: &str = "https://chatgpt.com/settings/usage";
 const SOME_KEY: &str = key("API key from Claude, OpenAI or Gemini");
+const LIMITS: [(SummaryLimit, &str); 4] = [
+    (SummaryLimit::Ten, key("10")),
+    (SummaryLimit::Thirty, key("30")),
+    (SummaryLimit::Hundred, key("100")),
+    (SummaryLimit::NoLimit, key("No limit")),
+];
 
 pub struct AiPane {
     model: Entity<Model>,
@@ -209,9 +215,8 @@ impl AiPane {
             .debug_selector(|| "ai-off".into())
             .on_click(move |_, _, cx| model.read(cx).send(Command::DisconnectAi));
         let account = ai.account.unwrap_or_default();
-        let name = ai.provider.name();
-        let mut rows = vec![row_with_note(name, account, off, cx)];
-        rows.push(self.summaries(name, cx));
+        let mut rows = vec![row_with_note(ai.provider.name(), account, off, cx)];
+        rows.extend(self.summaries(ai.provider.name(), cx));
         if ai.models.len() > 1 {
             let chosen = ai.models.iter().position(|one| one.id == ai.model);
             let names = ai.models.iter();
@@ -237,19 +242,30 @@ impl AiPane {
         group(rows, cx)
     }
 
-    /// The only thing that asks without a click, so it says what it reads.
-    fn summaries(&self, ai: &str, cx: &App) -> Div {
+    /// The switch says which AI reads, because it reads without a click. While it
+    /// is on, how many mails a day.
+    fn summaries(&self, ai: &str, cx: &App) -> Vec<Div> {
+        let settings = &self.model.read(cx).settings;
+        let (on, limit) = (settings.list_summaries, settings.summaries_a_day);
         let model = self.model.clone();
-        let on = model.read(cx).settings.list_summaries;
-        let title = t("Summaries in the list");
-        let note = tf(
-            "{ai} reads new unread mail. At most 30 a day.",
-            &[("ai", ai)],
-        );
-        let value = switch(title, on, move |on, _, cx| {
+        let title = tf("{ai} summarizes new mail", &[("ai", ai)]);
+        let value = switch(title.clone(), on, move |on, _, cx| {
             change(&model, cx, |settings| settings.list_summaries = on);
         });
-        row_with_note(title, note, value, cx)
+        let mut rows = vec![row(title, value, cx)];
+        if on {
+            let names = LIMITS.iter().map(|(_, name)| t(name).into()).collect();
+            let chosen = LIMITS.iter().position(|(one, _)| *one == limit);
+            let model = self.model.clone();
+            let title = t("Summaries a day");
+            let picker = picker(title, names, chosen.unwrap_or(0), move |place, cx| {
+                if let Some((limit, _)) = LIMITS.get(place) {
+                    change(&model, cx, |settings| settings.summaries_a_day = *limit);
+                }
+            });
+            rows.push(row(title, picker, cx));
+        }
+        rows
     }
 }
 

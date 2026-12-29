@@ -1,5 +1,6 @@
 //! The line that the AI wrote about a mail, for the list. Each one costs the
-//! user, so this also says which mails are worth it and how many are left today.
+//! user, so this also says which mails are worth it and whether the limit that the
+//! user chose is used up.
 
 use std::collections::HashMap;
 
@@ -9,21 +10,21 @@ use super::accounts::to_json;
 use super::{Store, StoreError};
 use crate::protocol::{MessageId, Role, Row};
 
-/// Mails in 24 hours. More is a flood, and would cost real money.
-pub(crate) const A_DAY: i64 = 30;
 /// Older mail is not summed up, so that turning it on costs little.
 const RECENT: i64 = 3 * 24 * 60 * 60;
 
 impl Store {
     /// The newest unread mail in an inbox that is stored here and has no line
-    /// yet. Newsletters are left out. `None` once the day's mails are used up.
+    /// yet. Newsletters are left out. `None` once the user's limit is reached.
     pub fn next_to_summarize(&self, now: i64) -> Result<Option<MessageId>, StoreError> {
-        let used: i64 = self
-            .db
-            .prepare_cached("SELECT count(*) FROM message WHERE summarized > ?1")?
-            .query_row([now - 24 * 60 * 60], |row| row.get(0))?;
-        if used >= A_DAY {
-            return Ok(None);
+        if let Some(most) = self.settings()?.summaries_a_day.most() {
+            let used: i64 = self
+                .db
+                .prepare_cached("SELECT count(*) FROM message WHERE summarized > ?1")?
+                .query_row([now - 24 * 60 * 60], |row| row.get(0))?;
+            if used >= most {
+                return Ok(None);
+            }
         }
         let mut next = self.db.prepare_cached(
             "SELECT m.id FROM placement p

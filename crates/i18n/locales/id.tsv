@@ -878,8 +878,6 @@ Update available	Pembaruan tersedia
 Set up again	Atur ulang
 Start	Mulai
 still writes after you unsubscribed	masih mengirim setelah berhenti berlangganan
-Summaries in the list	Ringkasan di daftar
-{ai} reads new unread mail. At most 30 a day.	{ai} membaca email baru yang belum dibaca. Paling banyak 30 sehari.
 Set up Barre	Atur Barre
 More email accounts	Akun email lain
 Start with your computer	Mulai bersama komputer
@@ -891,3 +889,9 @@ No	Tidak
 On click	Saat diklik
 Set up	Atur
 Done	Selesai
+Summaries a day	Ringkasan per hari
+No limit	Tanpa batas
+10	10
+30	30
+100	100
+{ai} summarizes new mail	{ai} merangkum email baru

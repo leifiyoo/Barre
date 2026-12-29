@@ -878,8 +878,6 @@ Update available	Aggiornamento disponibile
 Set up again	Configura di nuovo
 Start	Avvia
 still writes after you unsubscribed	scrive ancora dopo la disiscrizione
-Summaries in the list	Riassunti nell’elenco
-{ai} reads new unread mail. At most 30 a day.	{ai} legge le nuove email non lette. Al massimo 30 al giorno.
 Set up Barre	Configura Barre
 More email accounts	Altri account email
 Start with your computer	Avvia con il computer
@@ -891,3 +889,9 @@ No	No
 On click	Al clic
 Set up	Imposta
 Done	Fine
+Summaries a day	Riassunti al giorno
+No limit	Nessun limite
+10	10
+30	30
+100	100
+{ai} summarizes new mail	{ai} riassume le nuove email

@@ -878,8 +878,6 @@ Update available	Dostępna aktualizacja
 Set up again	Skonfiguruj ponownie
 Start	Zacznij
 still writes after you unsubscribed	nadal pisze po rezygnacji
-Summaries in the list	Streszczenia na liście
-{ai} reads new unread mail. At most 30 a day.	{ai} czyta nowe nieprzeczytane wiadomości. Najwyżej 30 dziennie.
 Set up Barre	Skonfiguruj Barre
 More email accounts	Więcej kont e-mail
 Start with your computer	Uruchamiaj z komputerem
@@ -891,3 +889,9 @@ No	Nie
 On click	Po kliknięciu
 Set up	Ustaw
 Done	Gotowe
+Summaries a day	Streszczenia dziennie
+No limit	Bez limitu
+10	10
+30	30
+100	100
+{ai} summarizes new mail	{ai} streszcza nowe wiadomości

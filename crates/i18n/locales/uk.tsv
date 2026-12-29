@@ -878,8 +878,6 @@ Update available	Доступне оновлення
 Set up again	Налаштувати знову
 Start	Почати
 still writes after you unsubscribed	пише навіть після відписки
-Summaries in the list	Стислі підсумки в списку
-{ai} reads new unread mail. At most 30 a day.	{ai} читає нові непрочитані листи. Не більше 30 на день.
 Set up Barre	Налаштування Barre
 More email accounts	Інші поштові скриньки
 Start with your computer	Запускати разом із комп’ютером
@@ -891,3 +889,9 @@ No	Ні
 On click	Після кліку
 Set up	Налаштувати
 Done	Готово
+Summaries a day	Підсумків на день
+No limit	Без обмеження
+10	10
+30	30
+100	100
+{ai} summarizes new mail	{ai} стисло переказує нові листи

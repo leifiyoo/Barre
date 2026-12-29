@@ -878,8 +878,6 @@ Update available	업데이트 있음
 Set up again	다시 설정
 Start	시작
 still writes after you unsubscribed	구독 해지 후에도 메일을 보냄
-Summaries in the list	목록에 요약 표시
-{ai} reads new unread mail. At most 30 a day.	{ai}이(가) 새로 온 읽지 않은 메일을 읽습니다. 하루 최대 30통입니다.
 Set up Barre	Barre 설정
 More email accounts	다른 이메일 계정
 Start with your computer	컴퓨터를 켜면 시작
@@ -891,3 +889,9 @@ No	아니요
 On click	클릭하면
 Set up	설정하기
 Done	완료
+Summaries a day	하루 요약 수
+No limit	제한 없음
+10	10
+30	30
+100	100
+{ai} summarizes new mail	{ai}이(가) 새 메일 요약

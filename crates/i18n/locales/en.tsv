@@ -878,8 +878,6 @@ Update available
 Set up again
 Start
 still writes after you unsubscribed
-Summaries in the list
-{ai} reads new unread mail. At most 30 a day.
 Set up Barre
 More email accounts
 Start with your computer
@@ -891,3 +889,9 @@ No
 On click
 Set up
 Done
+Summaries a day
+No limit
+10
+30
+100
+{ai} summarizes new mail

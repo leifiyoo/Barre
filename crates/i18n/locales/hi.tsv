@@ -878,8 +878,6 @@ Update available	अपडेट उपलब्ध है
 Set up again	फिर से सेट करें
 Start	शुरू करें
 still writes after you unsubscribed	सदस्यता छोड़ने के बाद भी भेज रहा है
-Summaries in the list	सूची में सारांश
-{ai} reads new unread mail. At most 30 a day.	{ai} नए बिना पढ़े ईमेल पढ़ता है। एक दिन में ज़्यादा से ज़्यादा 30।
 Set up Barre	Barre सेट करें
 More email accounts	और ईमेल खाते
 Start with your computer	कंप्यूटर के साथ शुरू करें
@@ -891,3 +889,9 @@ No	नहीं
 On click	क्लिक पर
 Set up	सेट करें
 Done	हो गया
+Summaries a day	एक दिन में सारांश
+No limit	कोई सीमा नहीं
+10	10
+30	30
+100	100
+{ai} summarizes new mail	{ai} नए ईमेल का सारांश बनाता है
