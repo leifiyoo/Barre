@@ -16,6 +16,7 @@ use crate::reader::click_link;
 use crate::settings::{Section, SettingsEvent, SettingsPane};
 use crate::setup::{Setup, SetupDone};
 use crate::theme::ActiveLook;
+use crate::tour::Round;
 use crate::ui::drag_area;
 
 /// What fills the window. Settings and setup replace the three panes.
@@ -34,7 +35,7 @@ pub enum Page {
 
 impl Shell {
     pub(super) fn shows_mail(&self) -> bool {
-        self.lock.is_none() && matches!(self.page, Page::Mail)
+        self.lock.is_none() && matches!(self.page, Page::Mail) && !self.asking()
     }
 
     pub(super) fn content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -66,6 +67,7 @@ impl Shell {
     pub(super) fn show_mail(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.page = Page::Mail;
         window.focus(&self.focus, cx);
+        self.focus_tour(window, cx);
         cx.notify();
     }
 
@@ -130,8 +132,11 @@ impl Shell {
     }
 
     fn show_setup(&mut self, page: Entity<Setup>, window: &mut Window, cx: &mut Context<Self>) {
-        let done = cx.subscribe_in(&page, window, |this, _, _: &SetupDone, window, cx| {
+        let done = cx.subscribe_in(&page, window, |this, _, done: &SetupDone, window, cx| {
             this.show_mail(window, cx);
+            if done.first {
+                this.start_tour(Round::First, window, cx);
+            }
         });
         self.page = Page::Setup(page, done);
         cx.notify();
@@ -147,7 +152,7 @@ impl Shell {
         match &self.page {
             Page::Setup(setup, _) => {
                 let setup = setup.clone();
-                setup.update(cx, |setup, cx| setup.accounts_changed(window, cx));
+                setup.update(cx, |setup, cx| setup.accounts_changed(cx));
             }
             _ if none => {
                 self.open_setup(window, cx);
@@ -162,6 +167,9 @@ impl Shell {
 
     /// Closes settings or setup, a step at a time. False if mail is shown.
     pub(super) fn close_page(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.lock.is_none() && self.back_in_tour(window, cx) {
+            return true;
+        }
         match &self.page {
             Page::Mail => return self.lock.is_some(),
             Page::Settings(page, _) => {

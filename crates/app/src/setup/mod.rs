@@ -20,25 +20,18 @@ use gpui::{AppContext, Context, Entity, EventEmitter, FocusHandle, Subscription,
 use gpui_component::input::{InputEvent, InputState};
 
 use crate::composer::is_address;
-use crate::lock::PassphraseForm;
 use crate::model::Model;
 use servers::ServerForm;
-
-/// Only Windows lets the program say that it can be the mail app. The tests walk
-/// through the step on every system.
-const OFFERS_MAIL_APP: bool = cfg!(any(windows, test));
 
 enum Step {
     Address,
     SignIn,
-    /// Only after the first account.
-    Passphrase(Entity<PassphraseForm>),
-    /// Asked once, because it is a connection the user did not start.
-    /// The last one: whether mail links of Windows open in Barre.
-    MailApp,
 }
 
-pub struct SetupDone;
+pub struct SetupDone {
+    /// This was the first account, so the questions follow.
+    pub first: bool,
+}
 
 pub struct Setup {
     model: Entity<Model>,
@@ -169,7 +162,6 @@ impl Setup {
                 Some(service) => self.sign_in_with(service, cx),
                 None => self.with_password(cx),
             },
-            Step::Passphrase(_) | Step::MailApp => {}
         }
         cx.notify();
     }
@@ -226,23 +218,13 @@ impl Setup {
         }));
     }
 
-    /// Not in the demo, which must leave nothing behind.
-    fn offer_mail_app(&mut self, cx: &mut Context<Self>) {
-        if !self.model.read(cx).real || !OFFERS_MAIL_APP {
-            cx.emit(SetupDone);
-            return;
-        }
-        self.step = Step::MailApp;
-        cx.notify();
-    }
-
     /// One step back. Leaves on the first one, if there is mail to go back to.
     pub fn back(&mut self, cx: &mut Context<Self>) {
         if self.waiting {
             self.model.read(cx).send(Command::StopAdding);
         }
         match self.step {
-            Step::SignIn if self.again.is_some() => cx.emit(SetupDone),
+            Step::SignIn if self.again.is_some() => cx.emit(SetupDone { first: false }),
             Step::SignIn => {
                 self.step = Step::Address;
                 self.browser = None;
@@ -252,8 +234,8 @@ impl Setup {
                 self.waiting = false;
                 self.error = None;
             }
-            Step::Address if self.can_leave => cx.emit(SetupDone),
-            Step::Address | Step::Passphrase(_) | Step::MailApp => {}
+            Step::Address if self.can_leave => cx.emit(SetupDone { first: false }),
+            Step::Address => {}
         }
         cx.notify();
     }

@@ -22,7 +22,7 @@ fn fresh(cx: &mut TestAppContext) -> (Entity<Shell>, &mut VisualTestContext) {
 }
 
 #[gpui::test]
-fn without_accounts_setup_opens_and_leads_to_the_passphrase(cx: &mut TestAppContext) {
+fn without_accounts_setup_opens_and_leads_to_the_questions(cx: &mut TestAppContext) {
     let (shell, cx) = fresh(cx);
     let page = setup(&shell, cx).unwrap();
     // There is nothing to go back to.
@@ -47,24 +47,13 @@ fn without_accounts_setup_opens_and_leads_to_the_passphrase(cx: &mut TestAppCont
     cx.simulate_input("app-password");
     cx.simulate_keystrokes("enter");
     cx.run_until_parked();
-    page.read_with(cx, |page, _| {
-        assert!(matches!(page.step, Step::Passphrase(_)))
-    });
-    page.update(cx, |page, cx| page.offer_mail_app(cx));
-    cx.run_until_parked();
-    // Then the offer to take mail links, which can be turned down.
-    page.read_with(cx, |page, _| assert!(matches!(page.step, Step::MailApp)));
-    let later = cx.debug_bounds("no-mail-app");
-    match later {
-        Some(button) => cx.simulate_click(button.center(), gpui::Modifiers::default()),
-        None => page.update(cx, |_, cx| cx.emit(SetupDone)),
-    }
-    cx.run_until_parked();
+    // Then come the questions.
     assert!(setup(&shell, cx).is_none());
+    assert!(cx.debug_bounds("tour").is_some());
 }
 
 #[gpui::test]
-fn a_second_account_skips_the_passphrase(cx: &mut TestAppContext) {
+fn a_second_account_brings_no_questions(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     shell.update_in(cx, |shell, window, cx| shell.open_setup(window, cx));
     cx.simulate_input("robin@gmail.com");
@@ -73,6 +62,7 @@ fn a_second_account_skips_the_passphrase(cx: &mut TestAppContext) {
     page.update_in(cx, |page, window, cx| page.go_on(window, cx));
     cx.run_until_parked();
     assert!(setup(&shell, cx).is_none());
+    assert!(cx.debug_bounds("tour").is_none());
     let accounts = shell.read_with(cx, |shell, cx| shell.model().read(cx).accounts.len());
     assert_eq!(accounts, 3);
 }

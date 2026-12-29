@@ -24,7 +24,6 @@ impl Render for Setup {
         let can_go_back = match self.step {
             Step::Address => self.can_leave,
             Step::SignIn => true,
-            Step::Passphrase(_) | Step::MailApp => false,
         };
         let error = self.error.clone().map(|error| {
             div()
