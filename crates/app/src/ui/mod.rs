@@ -1,6 +1,6 @@
 //! Small pieces that several screens use.
 
-mod aim;
+pub(crate) mod aim;
 mod avatar;
 mod bits;
 mod dropdown;

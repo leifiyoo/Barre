@@ -1,15 +1,16 @@
 //! A menu that grows out of a point and shrinks back into it. That of the component
 //! library is there at once and gone at once.
 
+use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Instant;
 
 use barre_glass::{Bend, Spring};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Anchor, AnyElement, App, Context, DismissEvent, Entity, Focusable, InteractiveElement,
-    IntoElement, ParentElement, Pixels, Point, Styled, Subscription, Window, anchored, deferred,
-    div, px,
+    Anchor, AnyElement, App, Bounds, Context, DismissEvent, Entity, Focusable, InteractiveElement,
+    IntoElement, ParentElement, Pixels, Point, Styled, Subscription, Window, anchored, canvas,
+    deferred, div, px,
 };
 use gpui_component::menu::PopupMenu;
 
@@ -28,8 +29,10 @@ const MARGIN: f32 = 8.0;
 pub type Build = dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu;
 
 pub struct Popup {
-    /// Stays until it has shrunk.
-    menu: Option<(Entity<PopupMenu>, Subscription)>,
+    /// Stays until it has shrunk. With what filled it, to close its submenu.
+    menu: Option<(Entity<PopupMenu>, Rc<Build>, Subscription)>,
+    /// Where it was painted.
+    around: Rc<Cell<Bounds<Pixels>>>,
     pub open: bool,
     grown: Spring,
     last: Option<Instant>,
@@ -39,6 +42,7 @@ impl Default for Popup {
     fn default() -> Self {
         Self {
             menu: None,
+            around: Rc::default(),
             open: false,
             grown: Spring::new(0.0, IN),
             last: None,
@@ -56,6 +60,7 @@ impl Popup {
         cx: &mut Context<T>,
     ) {
         let before = window.focused(cx);
+        let kept = build.clone();
         let build = build.clone();
         let menu = PopupMenu::build(window, cx, move |menu, window, cx| {
             // Where the letters are shortcuts, and where the focus goes back to.
@@ -75,7 +80,7 @@ impl Popup {
             cx.notify();
         });
         window.focus(&menu.focus_handle(cx), cx);
-        popup.menu = Some((menu, subscription));
+        popup.menu = Some((menu, kept, subscription));
         popup.open = true;
         popup.last = None;
         popup.grown.jump(0.0);
@@ -118,7 +123,7 @@ impl Popup {
         from: Point<Pixels>,
         cx: &App,
     ) -> Option<AnyElement> {
-        let (menu, _) = self.menu.as_ref()?;
+        let (entity, build, _) = self.menu.as_ref()?;
         let look = *cx.look();
         let part = self.grown.value;
         let size = SMALL + (1.0 - SMALL) * part;
@@ -128,13 +133,19 @@ impl Popup {
         };
         let [first, last] = moving::ends(bend, Still::Near(from));
         let open = self.open;
+        let around = self.around.clone();
+        let measure = canvas(|_, _, _| (), move |bounds, (), _, _| around.set(bounds))
+            .absolute()
+            .inset_0();
         let grown = div().relative().children(first).child(
             div()
+                .relative()
                 .opacity((2.0 * part).clamp(0.0, 1.0))
                 // What the library draws has too faint an edge to tell it from the page.
                 .rounded(px(12.0))
                 .shadow(look.lift())
-                .child(menu.clone())
+                .child(entity.clone())
+                .child(measure)
                 // A second click must not choose again on its way out.
                 .when(!open, |menu| {
                     menu.child(div().absolute().inset_0().occlude())
@@ -155,7 +166,9 @@ impl Popup {
         Some(
             div()
                 .child(menu)
-                .when(open, |all| all.child(aim()))
+                .when(open, |all| {
+                    all.child(aim(entity.clone(), build.clone(), self.around.clone()))
+                })
                 .into_any_element(),
         )
     }

@@ -1,20 +1,30 @@
 //! Keeps a submenu open while the pointer is on its way to it. A straight line from a
 //! line of the menu to an entry far down crosses other lines, and each of them would
-//! close it. It also lifts the submenu off the menu, which the library does too faintly.
+//! close it. Once the pointer has left both, the submenu closes, which the library
+//! never does. Without glass it also lifts the submenu off the menu.
 
+use std::cell::Cell;
+use std::rc::Rc;
 use std::time::Duration;
+
+use gpui_component::menu::PopupMenu;
+
+use super::popup::Build;
+use shield::shield;
+
+mod shield;
 
 use crate::theme::ActiveLook;
 use gpui::{
-    App, Bounds, DispatchPhase, Entity, Global, IntoElement, MouseMoveEvent, Pixels, Point, Styled,
-    Task, Window, canvas, div, point, px,
+    App, Bounds, DispatchPhase, Entity, Focusable, Global, IntoElement, MouseExitEvent,
+    MouseMoveEvent, Pixels, Point, Styled, Task, Window, canvas, div, point, px,
 };
 use gpui::{InteractiveElement, ParentElement, deferred};
 
 /// A pointer that rests is not on its way any more.
 const PATIENCE: Duration = Duration::from_millis(300);
-/// How far past the corners of the submenu the line may point.
-const SLACK: f32 = 24.0;
+/// How long the pointer may stray before the submenu closes.
+const STRAY: Duration = Duration::from_millis(250);
 
 /// Where the lines of the open submenu were painted in the last frame.
 #[derive(Default)]
@@ -25,6 +35,12 @@ struct Submenu {
 }
 
 impl Global for Submenu {}
+
+/// Where the open submenu was in the frame before the last one.
+#[cfg(test)]
+pub fn painted_submenu(cx: &App) -> Option<Bounds<Pixels>> {
+    cx.try_global::<Submenu>().and_then(|submenu| submenu.known)
+}
 
 /// Goes on every line of a submenu.
 pub fn in_submenu() -> impl IntoElement {
@@ -52,59 +68,57 @@ struct Aim {
     /// Takes the pointer from the lines below it.
     shield: Option<Bounds<Pixels>>,
     rest: Option<Task<()>>,
+    /// Closes the submenu, unless the pointer comes back first.
+    closing: Option<Task<()>>,
 }
 
-/// The shield between the pointer and the submenu, if `now` is on the way from `last`
-/// to it.
-fn shield(
-    last: Point<Pixels>,
-    now: Point<Pixels>,
-    submenu: Bounds<Pixels>,
-) -> Option<Bounds<Pixels>> {
-    let right = submenu.left() >= last.x;
-    let near = if right {
-        submenu.left()
-    } else {
-        submenu.right()
-    };
-    let towards = if right {
-        now.x > last.x
-    } else {
-        now.x < last.x
-    };
-    if !towards || submenu.contains(&now) {
-        return None;
+/// The menu that is open, to close its submenu.
+#[derive(Clone)]
+struct Open {
+    menu: Entity<PopupMenu>,
+    build: Rc<Build>,
+    around: Rc<Cell<Bounds<Pixels>>>,
+}
+
+impl Open {
+    /// The library has no way to close a submenu alone. Filling the menu anew does it.
+    fn close_submenu(&self, window: &mut Window, cx: &mut App) {
+        let build = self.build.clone();
+        // It may be in the submenu, which goes away.
+        window.focus(&self.menu.focus_handle(cx), cx);
+        self.menu.update(cx, |menu, cx| {
+            menu.rebuild(window, cx, |menu, window, cx| build(menu, window, cx));
+        });
     }
-    let top = point(near, submenu.top() - px(SLACK));
-    let bottom = point(near, submenu.bottom() + px(SLACK));
-    let side = |a: Point<Pixels>, b: Point<Pixels>| {
-        (now.x - b.x).as_f32() * (a.y - b.y).as_f32()
-            - (a.x - b.x).as_f32() * (now.y - b.y).as_f32()
-    };
-    let sides = [side(last, top), side(top, bottom), side(bottom, last)];
-    if sides.iter().any(|one| *one < 0.0) && sides.iter().any(|one| *one > 0.0) {
-        return None;
-    }
-    let back = if right { -px(SLACK) } else { px(SLACK) };
-    let from = point(now.x + back, now.y.min(submenu.top()) - px(SLACK));
-    let to = point(near, now.y.max(submenu.bottom()) + px(SLACK));
-    Some(Bounds::from_corners(
-        point(from.x.min(to.x), from.y),
-        point(from.x.max(to.x), to.y),
-    ))
+}
+
+/// The menu and its submenu, with the room around the lines of the latter.
+fn around_lines(lines: Bounds<Pixels>) -> Bounds<Pixels> {
+    Bounds::from_corners(
+        point(lines.left() - px(12.0), lines.top() - px(4.0)),
+        point(lines.right() + px(12.0), lines.bottom() + px(4.0)),
+    )
 }
 
 impl Aim {
-    fn moved(aim: &Entity<Aim>, now: Point<Pixels>, window: &mut Window, cx: &mut App) {
+    fn moved(
+        aim: &Entity<Aim>,
+        now: Point<Pixels>,
+        open: &Open,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
         aim.update(cx, |aim, cx| {
             let next = aim.submenu.and_then(|menu| shield(aim.last, now, menu));
             aim.last = now;
+            let waiting = open.clone();
             aim.rest = next.is_some().then(|| {
-                cx.spawn(async move |this, cx| {
+                cx.spawn_in(window, async move |this, cx| {
                     cx.background_executor().timer(PATIENCE).await;
                     // Fails only when the menu is gone.
-                    let _ = this.update(cx, |this: &mut Aim, cx| {
+                    let _ = this.update_in(cx, |this: &mut Aim, window, cx| {
                         this.shield = None;
+                        this.watch_stray(&waiting, window, cx);
                         cx.notify();
                     });
                 })
@@ -113,17 +127,55 @@ impl Aim {
                 aim.shield = next;
                 window.refresh();
             }
+            aim.watch_stray(open, window, cx);
         });
+    }
+
+    /// Whether the pointer is neither on the menu, nor on the submenu, nor on its
+    /// way there.
+    fn strays(&self, open: &Open) -> bool {
+        self.shield.is_none()
+            && !open.around.get().contains(&self.last)
+            && self
+                .submenu
+                .is_some_and(|lines| !around_lines(lines).contains(&self.last))
+    }
+
+    fn watch_stray(&mut self, open: &Open, window: &mut Window, cx: &mut gpui::Context<Self>) {
+        if !self.strays(open) {
+            self.closing = None;
+        } else if self.closing.is_none() {
+            let open = open.clone();
+            self.closing = Some(cx.spawn_in(window, async move |this, cx| {
+                cx.background_executor().timer(STRAY).await;
+                // Fails only when the menu is gone.
+                let _ = this.update_in(cx, |this: &mut Aim, window, cx| {
+                    this.closing = None;
+                    if this.strays(&open) {
+                        open.close_submenu(window, cx);
+                        window.refresh();
+                    }
+                });
+            }));
+        }
     }
 }
 
 /// Drawn with an open menu.
-pub fn aim() -> impl IntoElement {
-    AimAt
+pub fn aim(
+    menu: Entity<PopupMenu>,
+    build: Rc<Build>,
+    around: Rc<Cell<Bounds<Pixels>>>,
+) -> impl IntoElement {
+    AimAt(Open {
+        menu,
+        build,
+        around,
+    })
 }
 
 #[derive(gpui::IntoElement)]
-struct AimAt;
+struct AimAt(Open);
 
 impl gpui::RenderOnce for AimAt {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -132,13 +184,12 @@ impl gpui::RenderOnce for AimAt {
             let aim = aim.read(cx);
             (aim.shield, aim.submenu)
         };
-        let lift = cx.look().lift();
+        let look = *cx.look();
+        let lift = look.lift();
         // Below the submenu, which the library draws above everything of the menu.
-        let under = submenu.map(|lines| {
-            let menu = Bounds::from_corners(
-                point(lines.left() - px(12.0), lines.top() - px(4.0)),
-                point(lines.right() + px(12.0), lines.bottom() + px(4.0)),
-            );
+        // Glass brings its own shadow.
+        let under = submenu.filter(|_| look.glass.is_none()).map(|lines| {
+            let menu = around_lines(lines);
             let under = div()
                 .w(menu.size.width)
                 .h(menu.size.height)
@@ -147,6 +198,7 @@ impl gpui::RenderOnce for AimAt {
             deferred(gpui::anchored().position(menu.origin).child(under))
                 .with_priority(gpui_base::layer_priority(gpui_base::POPUP_PRIORITY))
         });
+        let open = self.0;
         let watch = canvas(
             |_, _, _| (),
             move |_, (), window, cx| {
@@ -161,10 +213,17 @@ impl gpui::RenderOnce for AimAt {
                         window.on_next_frame(|window, _| window.refresh());
                     }
                 });
-                let aim = aim.clone();
+                let (moved, on) = (aim.clone(), open.clone());
                 window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
                     if phase == DispatchPhase::Capture {
-                        Aim::moved(&aim, event.position, window, cx);
+                        Aim::moved(&moved, event.position, &on, window, cx);
+                    }
+                });
+                // Out of the window is away from the menu, wherever it was left.
+                window.on_mouse_event(move |_: &MouseExitEvent, phase, window, cx| {
+                    if phase == DispatchPhase::Capture {
+                        let gone = point(px(-1000.0), px(-1000.0));
+                        Aim::moved(&aim, gone, &open, window, cx);
                     }
                 });
             },
@@ -183,33 +242,5 @@ impl gpui::RenderOnce for AimAt {
                 deferred(gpui::anchored().position(at.origin).child(shield))
                     .with_priority(gpui_base::layer_priority(gpui_base::POPUP_PRIORITY))
             }))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use gpui::{Bounds, point, px, size};
-
-    use super::shield;
-
-    fn at(x: f32, y: f32) -> gpui::Point<gpui::Pixels> {
-        point(px(x), px(y))
-    }
-
-    #[test]
-    fn a_line_to_the_submenu_is_shielded_and_others_are_not() {
-        let right = Bounds::new(at(200.0, 100.0), size(px(100.0), px(200.0)));
-        // Down and to the right, towards the last entry.
-        assert!(shield(at(100.0, 110.0), at(120.0, 135.0), right).is_some());
-        // Straight down to the next line of the menu.
-        assert!(shield(at(100.0, 110.0), at(101.0, 160.0), right).is_none());
-        // Away from it.
-        assert!(shield(at(100.0, 110.0), at(80.0, 110.0), right).is_none());
-        // Arrived.
-        assert!(shield(at(190.0, 150.0), at(220.0, 150.0), right).is_none());
-
-        let left = Bounds::new(at(0.0, 100.0), size(px(100.0), px(200.0)));
-        assert!(shield(at(200.0, 110.0), at(180.0, 135.0), left).is_some());
-        assert!(shield(at(200.0, 110.0), at(220.0, 135.0), left).is_none());
     }
 }
