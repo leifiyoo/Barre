@@ -1,8 +1,8 @@
 # Privasi
 
-Barre adalah aplikasi email yang berjalan di komputer Anda. Barre tidak punya server sendiri, akun pengguna, atau statistik penggunaan. Kami tidak menerima apa pun dari aplikasi ini: tidak ada email, alamat, kata sandi, maupun data penggunaan. Halaman ini menjelaskan secara rinci apa yang dilakukan aplikasi dan situs web ini dengan data, siapa lagi yang terlibat, dan apa yang bisa Anda putuskan sendiri.
+Barre adalah aplikasi email yang berjalan di komputer Anda. Barre tidak punya akun pengguna, email Anda tidak pernah lewat server kami, dan kami tidak menerima apa pun dari aplikasi ini kecuali Anda menyetujui statistik anonim. Halaman ini menjelaskan secara rinci apa yang dilakukan aplikasi dan situs web ini dengan data, siapa lagi yang terlibat, dan apa yang bisa Anda putuskan sendiri.
 
-Terakhir diubah pada 28 Desember 2026.
+Terakhir diubah pada 29 Desember 2026.
 
 ## Email Anda
 
@@ -56,6 +56,12 @@ Kunci dan data masuk berada di basis data terenkripsi. Saat Anda memutuskan samb
 ## Pembaruan
 
 Barre mencari versi baru saat dimulai, saat Anda menutup atau membuka kembali jendelanya, saat ditutup, dan setiap empat jam. Untuk itu, Barre bertanya ke GitHub atau ke server pembaruan versi Anda. Di Windows, tugas yang dibuat oleh penginstal juga bisa melakukannya saat Barre ditutup. Anda bisa menghapus centangnya di penginstal. Server melihat alamat IP Anda dan bahwa Barre sedang bertanya. Barre tidak mengirim nomor versi, pengenal diri Anda, atau apa pun tentang email Anda.
+
+## Statistik anonim
+
+Beberapa versi Barre bertanya sekali apakah Anda mau ikut dihitung. Tidak ada yang dikirim tanpa persetujuan Anda, dan Anda bisa mematikannya di Privasi. Setelah itu Barre mengirim paling banyak sekali sehari versinya, sistem Anda, bahasanya, dan apakah ini laporan pertama Anda, pertama minggu ini, atau pertama bulan ini. Tidak ada pengenal, alamat, atau apa pun tentang email Anda yang dikirim.
+
+Laporan masuk ke penghitung kecil kami di Cloudflare di AS. Cloudflare melihat alamat IP Anda dan menentukan negara darinya. Penghitung hanya menyimpan jumlah, bukan alamat maupun laporannya. [Kebijakan privasi Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Notifikasi dan pemeriksaan ejaan
 

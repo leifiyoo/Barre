@@ -1,8 +1,8 @@
 # Confidențialitate
 
-Barre este un program de e-mail care rulează pe computerul tău. Nu are server propriu, conturi de utilizator sau statistici de utilizare. Nu primim nimic de la aplicație: nici e-mailuri, nici adrese, nici parole, nici date de utilizare. Această pagină descrie în detaliu ce fac aplicația și acest site cu datele, cine mai este implicat și ce poți hotărî tu.
+Barre este un program de e-mail care rulează pe computerul tău. Nu are conturi de utilizator, e-mailurile tale nu trec niciodată printr-un server al nostru și nu primim nimic de la aplicație decât dacă accepți statisticile anonime. Această pagină descrie în detaliu ce fac aplicația și acest site cu datele, cine mai este implicat și ce poți hotărî tu.
 
-Ultima modificare: 28 decembrie 2026.
+Ultima modificare: 29 decembrie 2026.
 
 ## E-mailurile tale
 
@@ -56,6 +56,12 @@ Cheile și datele de conectare se află în baza de date criptată. Când decone
 ## Actualizări
 
 Barre caută o versiune nouă când pornește, când închizi sau redeschizi fereastra, când se oprește și la fiecare patru ore. Pentru aceasta întreabă GitHub sau serverul de actualizări al versiunii tale. În Windows, acest lucru îl poate face și o sarcină a programului de instalare, cât timp Barre este închis. În programul de instalare poți debifa opțiunea. Serverul vede adresa ta IP și faptul că întreabă Barre. Barre nu trimite nici numărul versiunii, nici vreun identificator al tău, nici ceva despre e-mailurile tale.
+
+## Statistici anonime
+
+Unele versiuni de Barre întreabă o dată dacă vrei să fii numărat. Nimic nu se trimite fără acordul tău și poți opri asta la Confidențialitate. Apoi Barre trimite cel mult o dată pe zi versiunea sa, sistemul tău, limba sa și dacă este primul tău raport, primul din săptămână sau din lună. Nu trimite identificator, adresă sau ceva despre e-mailurile tale.
+
+Raportul ajunge la un mic contor al nostru la Cloudflare, în SUA. Cloudflare vede adresa ta IP și deduce din ea țara. Contorul păstrează doar sume, nu adresa și nici raportul. [Politica de confidențialitate Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Notificări și ortografie
 

@@ -1,8 +1,8 @@
 # Datenschutz
 
-Barre ist ein E-Mail-Programm, das auf deinem Computer läuft. Es hat keinen eigenen Server, keine Benutzerkonten und keine Nutzungsstatistik. Wir bekommen von der App nichts: keine E-Mails, keine Adressen, keine Passwörter und keine Nutzungsdaten. Diese Seite beschreibt ausführlich, was die App und diese Website mit Daten machen, wer sonst noch beteiligt ist und was du selbst entscheiden kannst.
+Barre ist ein E-Mail-Programm, das auf deinem Computer läuft. Es hat keine Benutzerkonten, deine E-Mails laufen nie über einen Server von uns, und wir bekommen von der App nichts, außer du stimmst der anonymen Statistik zu. Diese Seite beschreibt ausführlich, was die App und diese Website mit Daten machen, wer sonst noch beteiligt ist und was du selbst entscheiden kannst.
 
-Zuletzt geändert am 28. Dezember 2026.
+Zuletzt geändert am 29. Dezember 2026.
 
 ## Deine E-Mails
 
@@ -56,6 +56,12 @@ Schlüssel und Anmeldungen liegen in der verschlüsselten Datenbank. Beim Trenne
 ## Updates
 
 Barre sucht nach einer neuen Version, wenn es startet, wenn du das Fenster schließt oder wieder öffnest, wenn es endet und alle vier Stunden. Dafür fragt es GitHub oder den Update-Server deiner Version. Unter Windows kann das auch eine Aufgabe des Installationsprogramms machen, während Barre geschlossen ist. Dort kannst du das Häkchen entfernen. Der Server sieht deine IP-Adresse und dass Barre fragt. Barre sendet keine Versionsnummer, keine Kennung von dir und nichts über deine E-Mails.
+
+## Anonyme Statistik
+
+Manche Versionen von Barre fragen einmal, ob du mitgezählt werden willst. Ohne dein Ja wird nichts gesendet, und unter „Datenschutz“ kannst du es abschalten. Dann sendet Barre höchstens einmal am Tag seine Version, dein System, seine Sprache und ob es deine erste Meldung überhaupt, in dieser Woche oder in diesem Monat ist. Es sendet keine Kennung, keine Adresse und nichts über deine E-Mails.
+
+Die Meldung geht an einen kleinen Zähler von uns bei Cloudflare in den USA. Cloudflare sieht deine IP-Adresse und leitet daraus das Land ab. Der Zähler speichert nur Summen, weder die Adresse noch die Meldung. [Datenschutzerklärung von Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Mitteilungen und Rechtschreibung
 

@@ -1,8 +1,8 @@
 # Zasebnost
 
-Barre je e-poštni program, ki deluje v vašem računalniku. Nima lastnega strežnika, uporabniških računov in statistike uporabe. Iz aplikacije ne dobimo ničesar: ne pošte, ne naslovov, ne gesel in ne podatkov o uporabi. Ta stran podrobno opisuje, kaj aplikacija in to spletno mesto počneta s podatki, kdo je še udeležen in o čem lahko odločate sami.
+Barre je e-poštni program, ki deluje v vašem računalniku. Nima uporabniških računov, vaša pošta nikoli ne gre prek našega strežnika in iz aplikacije ne dobimo ničesar, razen če privolite v anonimno statistiko. Ta stran podrobno opisuje, kaj aplikacija in to spletno mesto počneta s podatki, kdo je še udeležen in o čem lahko odločate sami.
 
-Zadnja sprememba: 28. december 2026.
+Zadnja sprememba: 29. december 2026.
 
 ## Vaša pošta
 
@@ -56,6 +56,12 @@ Ključi in prijave so v šifrirani zbirki podatkov. Ko prekinete povezavo, jih B
 ## Posodobitve
 
 Barre išče novo različico ob zagonu, ko okno zaprete ali znova odprete, ob koncu in vsake štiri ure. Za to vpraša GitHub ali strežnik za posodobitve vaše različice. V sistemu Windows lahko to naredi tudi opravilo namestitvenega programa, medtem ko je Barre zaprt. V namestitvenem programu lahko to kljukico odstranite. Strežnik vidi vaš naslov IP in da sprašuje Barre. Barre ne pošlje številke različice, vašega identifikatorja in ničesar o vaši pošti.
+
+## Anonimna statistika
+
+Nekatere različice Barre enkrat vprašajo, ali želite biti šteti. Brez vaše privolitve se nič ne pošlje, to pa lahko izklopite pod Zasebnost. Barre nato največ enkrat na dan pošlje svojo različico, vaš sistem, svoj jezik in ali je to vaše prvo poročilo sploh, ta teden ali ta mesec. Ne pošlje identifikatorja, naslova ali česar koli o vaši pošti.
+
+Poročilo gre v naš majhen števec pri Cloudflare v ZDA. Cloudflare vidi vaš naslov IP in iz njega določi državo. Števec hrani le vsote, ne naslova ne poročila. [Pravilnik o zasebnosti Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Obvestila in črkovanje
 

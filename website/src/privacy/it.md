@@ -1,8 +1,8 @@
 # Privacy
 
-Barre è un programma email che funziona sul tuo computer. Non ha un server proprio, né account utente, né statistiche di utilizzo. Dall’app non riceviamo nulla: né e-mail, né indirizzi, né password, né dati di utilizzo. Questa pagina descrive in dettaglio che cosa fanno con i dati l’app e questo sito web, chi altro è coinvolto e che cosa puoi decidere tu.
+Barre è un programma email che funziona sul tuo computer. Non ha account utente, le tue e-mail non passano mai da un nostro server e dall’app non riceviamo nulla, a meno che tu non accetti le statistiche anonime. Questa pagina descrive in dettaglio che cosa fanno con i dati l’app e questo sito web, chi altro è coinvolto e che cosa puoi decidere tu.
 
-Ultima modifica: 28 dicembre 2026.
+Ultima modifica: 29 dicembre 2026.
 
 ## Le tue e-mail
 
@@ -56,6 +56,12 @@ Le chiavi e gli accessi si trovano nel database cifrato. Quando scolleghi un ser
 ## Aggiornamenti
 
 Barre cerca una nuova versione quando si avvia, quando chiudi o riapri la finestra, quando termina e ogni quattro ore. Per farlo interroga GitHub o il server di aggiornamento della tua versione. Su Windows può farlo anche un’attività del programma di installazione mentre Barre è chiuso. Nel programma di installazione puoi togliere il segno di spunta. Il server vede il tuo indirizzo IP e che la richiesta arriva da Barre. Barre non invia alcun numero di versione, alcun identificativo che ti riguardi né nulla sulle tue e-mail.
+
+## Statistiche anonime
+
+Alcune versioni di Barre chiedono una volta se vuoi essere contato. Senza il tuo sì non viene inviato nulla, e puoi disattivarlo in Privacy. Barre invia allora al massimo una volta al giorno la sua versione, il tuo sistema, la sua lingua e se è la tua prima segnalazione in assoluto, della settimana o del mese. Non invia identificativi, indirizzi né nulla sulla tua posta.
+
+La segnalazione arriva a un nostro piccolo contatore presso Cloudflare, negli USA. Cloudflare vede il tuo indirizzo IP e ne ricava il paese. Il contatore conserva solo somme, né l’indirizzo né la segnalazione. [Informativa sulla privacy di Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Notifiche e ortografia
 

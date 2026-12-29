@@ -113,11 +113,7 @@ pub fn quiet(text: impl Into<SharedString>, cx: &App) -> Div {
     div().text_color(cx.look().ink_secondary).child(text.into())
 }
 
-pub fn rows(table: &'static [Row], model: &Entity<Model>, cx: &App) -> AnyElement {
-    group(lines(table, model, cx), cx)
-}
-
-/// The rows alone, for a group that has others too.
+/// The rows of a table, to be put into a group.
 pub fn lines(table: &'static [Row], model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
     let all = table.iter().map(|entry| {
         let settings = &model.read(cx).settings;

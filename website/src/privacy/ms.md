@@ -1,8 +1,8 @@
 # Privasi
 
-Barre ialah aplikasi e-mel yang berjalan pada komputer anda. Barre tidak mempunyai pelayan sendiri, akaun pengguna atau statistik penggunaan. Kami tidak menerima apa-apa daripada aplikasi ini: tiada e-mel, alamat, kata laluan mahupun data penggunaan. Halaman ini menerangkan dengan terperinci apa yang dilakukan oleh aplikasi dan laman web ini dengan data, siapa lagi yang terlibat dan apa yang boleh anda putuskan sendiri.
+Barre ialah aplikasi e-mel yang berjalan pada komputer anda. Barre tidak mempunyai akaun pengguna, e-mel anda tidak pernah melalui pelayan kami, dan kami tidak menerima apa-apa daripada aplikasi ini melainkan anda bersetuju dengan statistik tanpa nama. Halaman ini menerangkan dengan terperinci apa yang dilakukan oleh aplikasi dan laman web ini dengan data, siapa lagi yang terlibat dan apa yang boleh anda putuskan sendiri.
 
-Kali terakhir diubah pada 28 Disember 2026.
+Kali terakhir diubah pada 29 Disember 2026.
 
 ## E-mel anda
 
@@ -56,6 +56,12 @@ Kunci dan maklumat log masuk berada dalam pangkalan data yang disulitkan. Apabil
 ## Kemas kini
 
 Barre mencari versi baharu apabila dimulakan, apabila anda menutup atau membuka semula tetingkapnya, apabila ditutup dan setiap empat jam. Untuk itu, Barre bertanya kepada GitHub atau pelayan kemas kini bagi versi anda. Pada Windows, tugas yang dibuat oleh pemasang juga boleh melakukannya semasa Barre ditutup. Anda boleh membuang tanda pilihannya dalam pemasang. Pelayan melihat alamat IP anda dan bahawa Barre sedang bertanya. Barre tidak menghantar nombor versi, pengecam diri anda atau apa-apa tentang e-mel anda.
+
+## Statistik tanpa nama
+
+Sesetengah versi Barre bertanya sekali sama ada anda mahu dikira. Tiada apa yang dihantar tanpa persetujuan anda, dan anda boleh mematikannya di bawah Privasi. Kemudian Barre menghantar paling banyak sekali sehari versinya, sistem anda, bahasanya dan sama ada ini laporan pertama anda, pertama minggu ini atau pertama bulan ini. Ia tidak menghantar pengecam, alamat atau apa-apa tentang e-mel anda.
+
+Laporan itu pergi ke pembilang kecil kami di Cloudflare di Amerika Syarikat. Cloudflare melihat alamat IP anda dan menentukan negara daripadanya. Pembilang hanya menyimpan jumlah, bukan alamat atau laporan. [Dasar privasi Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Pemberitahuan dan semakan ejaan
 

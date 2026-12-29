@@ -1,8 +1,8 @@
 # Integritet
 
-Barre är ett e-postprogram som körs på din dator. Det har ingen egen server, inga användarkonton och ingen användningsstatistik. Vi får ingenting från appen: inga mejl, inga adresser, inga lösenord och inga användningsdata. Den här sidan beskriver utförligt vad appen och den här webbplatsen gör med data, vilka andra som är inblandade och vad du själv kan bestämma.
+Barre är ett e-postprogram som körs på din dator. Det har inga användarkonton, dina mejl går aldrig via någon server hos oss och vi får ingenting från appen om du inte säger ja till anonym statistik. Den här sidan beskriver utförligt vad appen och den här webbplatsen gör med data, vilka andra som är inblandade och vad du själv kan bestämma.
 
-Senast ändrad den 28 december 2026.
+Senast ändrad den 29 december 2026.
 
 ## Din e-post
 
@@ -56,6 +56,12 @@ Nycklar och inloggningar ligger i den krypterade databasen. När du kopplar frå
 ## Uppdateringar
 
 Barre letar efter en ny version när det startar, när du stänger eller öppnar fönstret igen, när det avslutas och var fjärde timme. Då frågar det GitHub eller uppdateringsservern för din version. I Windows kan även en uppgift från installationsprogrammet göra det medan Barre är stängt. Där kan du ta bort bocken. Servern ser din IP-adress och att Barre frågar. Barre skickar inget versionsnummer, inget som identifierar dig och inget om din e-post.
+
+## Anonym statistik
+
+Vissa versioner av Barre frågar en gång om du vill räknas. Inget skickas utan att du säger ja, och du kan stänga av det under Integritet. Då skickar Barre högst en gång om dagen sin version, ditt system, sitt språk och om det är din allra första rapport, veckans eller månadens. Det skickar inget id, ingen adress och inget om din e-post.
+
+Rapporten går till en liten räknare vi har hos Cloudflare i USA. Cloudflare ser din IP-adress och härleder landet från den. Räknaren sparar bara summor, varken adressen eller rapporten. [Cloudflares integritetspolicy](https://www.cloudflare.com/privacypolicy/).
 
 ## Aviseringar och stavning
 

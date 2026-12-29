@@ -1,8 +1,8 @@
 # Privacidade
 
-O Barre é um programa de e-mail que funciona no seu computador. Ele não tem servidor próprio, contas de usuário nem estatísticas de uso. Não recebemos nada do aplicativo: nem e-mails, nem endereços, nem senhas, nem dados de uso. Esta página descreve em detalhes o que o aplicativo e este site fazem com os dados, quem mais está envolvido e o que você mesmo pode decidir.
+O Barre é um programa de e-mail que funciona no seu computador. Ele não tem contas de usuário, seus e-mails nunca passam por um servidor nosso e não recebemos nada do aplicativo, a menos que você aceite as estatísticas anônimas. Esta página descreve em detalhes o que o aplicativo e este site fazem com os dados, quem mais está envolvido e o que você mesmo pode decidir.
 
-Última alteração em 28 de dezembro de 2026.
+Última alteração em 29 de dezembro de 2026.
 
 ## Seus e-mails
 
@@ -56,6 +56,12 @@ As chaves e os logins ficam no banco de dados criptografado. Quando você descon
 ## Atualizações
 
 O Barre procura uma nova versão quando é iniciado, quando você fecha ou reabre a janela, quando é encerrado e a cada quatro horas. Para isso, ele consulta o GitHub ou o servidor de atualização da sua versão. No Windows, uma tarefa do instalador também pode fazer isso enquanto o Barre está fechado. No instalador, você pode desmarcar essa opção. O servidor vê o seu endereço IP e que o Barre está consultando. O Barre não envia número de versão, nem identificador seu, nem nada sobre os seus e-mails.
+
+## Estatísticas anônimas
+
+Algumas versões do Barre perguntam uma vez se você quer ser contado. Nada é enviado sem o seu sim, e você pode desativar em Privacidade. Então o Barre envia no máximo uma vez por dia sua versão, seu sistema, o idioma dele e se este é o seu primeiro aviso de todos, da semana ou do mês. Não envia identificador, endereço nem nada sobre seus e-mails.
+
+O aviso vai para um pequeno contador nosso na Cloudflare, nos EUA. A Cloudflare vê seu endereço IP e deduz dele o país. O contador guarda apenas somas, nem o endereço nem o aviso. [Política de privacidade da Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Notificações e ortografia
 

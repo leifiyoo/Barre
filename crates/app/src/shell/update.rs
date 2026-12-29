@@ -47,6 +47,7 @@ impl Updates {
             while open.is_ok() {
                 cx.background_executor().timer(HOUR).await;
                 open = this.update(cx, |this, cx| {
+                    this.report_statistics(cx);
                     this.updates.hours += 1;
                     if this.updates.hours >= EVERY {
                         this.look_for_update(cx);

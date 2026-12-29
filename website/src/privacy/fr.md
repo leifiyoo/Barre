@@ -1,8 +1,8 @@
 # Confidentialité
 
-Barre est un logiciel de messagerie qui fonctionne sur votre ordinateur. Il n’a ni serveur propre, ni comptes utilisateur, ni statistiques d’utilisation. Nous ne recevons rien de l’application : ni e-mails, ni adresses, ni mots de passe, ni données d’utilisation. Cette page décrit en détail ce que l’application et ce site web font des données, qui d’autre intervient et ce que vous pouvez décider vous-même.
+Barre est un logiciel de messagerie qui fonctionne sur votre ordinateur. Il n’a pas de comptes utilisateur, vos e-mails ne passent jamais par un serveur à nous et nous ne recevons rien de l’application, sauf si vous acceptez les statistiques anonymes. Cette page décrit en détail ce que l’application et ce site web font des données, qui d’autre intervient et ce que vous pouvez décider vous-même.
 
-Dernière modification le 28 décembre 2026.
+Dernière modification le 29 décembre 2026.
 
 ## Vos e-mails
 
@@ -56,6 +56,12 @@ Les clés et les connexions se trouvent dans la base de données chiffrée. Quan
 ## Mises à jour
 
 Barre cherche une nouvelle version quand il démarre, quand vous fermez ou rouvrez la fenêtre, quand il s’arrête et toutes les quatre heures. Pour cela, il interroge GitHub ou le serveur de mise à jour de votre version. Sous Windows, une tâche du programme d’installation peut aussi le faire pendant que Barre est fermé. Vous pouvez décocher cette option dans ce programme. Le serveur voit votre adresse IP et le fait que Barre fait la demande. Barre n’envoie ni numéro de version, ni identifiant vous concernant, ni quoi que ce soit sur vos e-mails.
+
+## Statistiques anonymes
+
+Certaines versions de Barre demandent une fois si vous voulez être compté. Rien n’est envoyé sans votre accord, et vous pouvez le désactiver sous Confidentialité. Barre envoie alors au plus une fois par jour sa version, votre système, sa langue et si c’est votre tout premier signalement, le premier de la semaine ou du mois. Il n’envoie ni identifiant, ni adresse, ni rien sur vos e-mails.
+
+Le signalement arrive dans un petit compteur à nous chez Cloudflare, aux États-Unis. Cloudflare voit votre adresse IP et en déduit le pays. Le compteur ne garde que des totaux, ni l’adresse ni le signalement. [Politique de confidentialité de Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Notifications et orthographe
 

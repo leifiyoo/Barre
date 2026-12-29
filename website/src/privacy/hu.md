@@ -1,8 +1,8 @@
 # Adatvédelem
 
-A Barre egy levelezőprogram, amely az Ön számítógépén fut. Nincs saját szervere, nincsenek felhasználói fiókjai, és nem készít használati statisztikát. Az alkalmazásból semmit sem kapunk: sem leveleket, sem címeket, sem jelszavakat, sem használati adatokat. Ez az oldal részletesen leírja, mit tesz az alkalmazás és ez a webhely az adatokkal, ki vesz még részt ebben, és miről dönthet Ön.
+A Barre egy levelezőprogram, amely az Ön számítógépén fut. Nincsenek felhasználói fiókjai, a levelei soha nem mennek át a mi szerverünkön, és az alkalmazásból semmit sem kapunk, hacsak nem járul hozzá a névtelen statisztikához. Ez az oldal részletesen leírja, mit tesz az alkalmazás és ez a webhely az adatokkal, ki vesz még részt ebben, és miről dönthet Ön.
 
-Utolsó módosítás: 2026. december 28.
+Utolsó módosítás: 2026. december 29.
 
 ## A levelei
 
@@ -56,6 +56,12 @@ A kulcsok és a bejelentkezések a titkosított adatbázisban vannak. A leválas
 ## Frissítések
 
 A Barre új verziót keres, amikor elindul, amikor Ön bezárja vagy újra megnyitja az ablakot, amikor kilép, valamint négyóránként. Ehhez a GitHubot vagy az Ön verziójának frissítési szerverét kérdezi meg. Windowson ezt a telepítőprogram egy feladata is megteheti, amíg a Barre be van zárva. A telepítőben kiveheti ennek a jelölését. A szerver látja az IP-címét és azt, hogy a Barre kérdez. A Barre nem küld sem verziószámot, sem Önt azonosító adatot, sem bármit a leveleiről.
+
+## Névtelen statisztika
+
+A Barre egyes verziói egyszer megkérdezik, hogy szeretné-e, hogy megszámoljuk. Az Ön igenje nélkül semmi sem megy ki, és az Adatvédelem alatt kikapcsolhatja. Ezután a Barre naponta legfeljebb egyszer elküldi a verzióját, az Ön rendszerét, a saját nyelvét, és hogy ez-e a legelső, a heti vagy a havi első jelentése. Nem küld azonosítót, címet, sem semmit a leveleiről.
+
+A jelentés a Cloudflare-nél, az USA-ban lévő kis számlálónkhoz megy. A Cloudflare látja az IP-címét, és ebből állapítja meg az országot. A számláló csak összegeket tárol, sem a címet, sem a jelentést. [A Cloudflare adatvédelmi szabályzata](https://www.cloudflare.com/privacypolicy/).
 
 ## Értesítések és helyesírás
 

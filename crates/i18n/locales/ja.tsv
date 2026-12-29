@@ -888,3 +888,9 @@ later	後で
 at {time}	{time} 以降に
 on {date} at {time}	{date} {time} 以降に
 System language	システムの言語
+Anonymous statistics	匿名の統計情報
+Version, system, language and country, once a day.	バージョン、OS、言語、国を1日1回送ります。
+Share anonymous statistics?	匿名の統計情報を共有しますか？
+Version, system, language and country. No mail, no ID.	バージョン、OS、言語、国のみ。メールもIDも送りません。
+No thanks	共有しない
+Share	共有する

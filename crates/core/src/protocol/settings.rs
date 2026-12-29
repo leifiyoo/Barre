@@ -65,6 +65,11 @@ pub struct Settings {
     /// The app that the user registered at Microsoft, or empty. It is not a
     /// secret.
     pub microsoft_client_id: String,
+    /// Whether to tell once a day that Barre is used, without saying by whom.
+    /// `None` until the user was asked.
+    pub share_statistics: Option<bool>,
+    /// The day of the last report, such as `2026-12-29`, or empty.
+    pub statistics_sent: String,
 }
 
 impl Default for Settings {
@@ -101,6 +106,8 @@ impl Default for Settings {
             ai: None,
             welcomed: false,
             microsoft_client_id: String::new(),
+            share_statistics: None,
+            statistics_sent: String::new(),
         }
     }
 }
@@ -288,6 +295,7 @@ mod tests {
         assert_eq!(settings.confirm_links, ConfirmLinks::Suspicious);
         assert!(settings.strip_tracking);
         assert!(!settings.app_lock);
+        assert_eq!(settings.share_statistics, None);
     }
 
     #[test]

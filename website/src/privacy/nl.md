@@ -1,8 +1,8 @@
 # Privacy
 
-Barre is een e-mailprogramma dat op je computer draait. Het heeft geen eigen server, geen gebruikersaccounts en geen gebruiksstatistieken. Wij krijgen niets van de app: geen mails, geen adressen, geen wachtwoorden en geen gebruiksgegevens. Deze pagina beschrijft uitgebreid wat de app en deze website met gegevens doen, wie er verder nog bij betrokken is en wat je zelf kunt beslissen.
+Barre is een e-mailprogramma dat op je computer draait. Het heeft geen gebruikersaccounts, je mails gaan nooit via een server van ons en wij krijgen niets van de app, tenzij je instemt met anonieme statistieken. Deze pagina beschrijft uitgebreid wat de app en deze website met gegevens doen, wie er verder nog bij betrokken is en wat je zelf kunt beslissen.
 
-Laatst gewijzigd op 28 december 2026.
+Laatst gewijzigd op 29 december 2026.
 
 ## Je mail
 
@@ -56,6 +56,12 @@ Sleutels en aanmeldingen staan in de versleutelde database. Bij het ontkoppelen 
 ## Updates
 
 Barre zoekt naar een nieuwe versie als het start, als je het venster sluit of weer opent, als het stopt en elke vier uur. Daarvoor vraagt het GitHub of de updateserver van jouw versie. Op Windows kan ook een taak van het installatieprogramma dat doen terwijl Barre gesloten is. Daar kun je het vinkje weghalen. De server ziet je IP-adres en dat Barre erom vraagt. Barre stuurt geen versienummer, geen kenmerk van jou en niets over je mail.
+
+## Anonieme statistieken
+
+Sommige versies van Barre vragen één keer of je meegeteld wilt worden. Zonder jouw ja wordt er niets verzonden, en je kunt het uitzetten onder Privacy. Dan verstuurt Barre hoogstens eens per dag zijn versie, je systeem, zijn taal en of dit je allereerste melding is, die van deze week of van deze maand. Het verstuurt geen ID, geen adres en niets over je mail.
+
+De melding gaat naar een kleine teller van ons bij Cloudflare in de VS. Cloudflare ziet je IP-adres en leidt daar het land uit af. De teller bewaart alleen totalen, niet het adres en niet de melding. [Privacybeleid van Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Meldingen en spelling
 

@@ -1,8 +1,8 @@
 # Privātums
 
-Barre ir e-pasta programma, kas darbojas jūsu datorā. Tai nav sava servera, lietotāju kontu un lietošanas statistikas. Mēs no lietotnes nesaņemam neko: ne vēstules, ne adreses, ne paroles, ne lietošanas datus. Šajā lapā sīki aprakstīts, ko lietotne un šī vietne dara ar datiem, kas vēl ir iesaistīts un ko varat izlemt jūs paši.
+Barre ir e-pasta programma, kas darbojas jūsu datorā. Tai nav lietotāju kontu, jūsu vēstules nekad neiet caur mūsu serveri, un mēs no lietotnes nesaņemam neko, ja vien nepiekrītat anonīmai statistikai. Šajā lapā sīki aprakstīts, ko lietotne un šī vietne dara ar datiem, kas vēl ir iesaistīts un ko varat izlemt jūs paši.
 
-Pēdējo reizi mainīts 2026. gada 28. decembrī.
+Pēdējo reizi mainīts 2026. gada 29. decembrī.
 
 ## Jūsu pasts
 
@@ -56,6 +56,12 @@ Atslēgas un pierakstīšanās dati atrodas šifrētajā datubāzē. Atvienojot 
 ## Atjauninājumi
 
 Barre meklē jaunu versiju, kad tā tiek palaista, kad aizverat logu vai atverat to no jauna, kad tā beidz darbu un ik pēc četrām stundām. Šim nolūkam tā jautā GitHub vai jūsu versijas atjauninājumu serverim. Windows sistēmā to var darīt arī instalēšanas programmas izveidots uzdevums, kamēr Barre ir aizvērta. Instalēšanas programmā varat noņemt šo ķeksīti. Serveris redz jūsu IP adresi un to, ka jautā Barre. Barre nesūta ne versijas numuru, ne jūsu identifikatoru, ne kaut ko par jūsu pastu.
+
+## Anonīma statistika
+
+Dažas Barre versijas vienreiz pajautā, vai vēlaties tikt saskaitīts. Bez jūsu piekrišanas nekas netiek sūtīts, un to var izslēgt sadaļā Privātums. Tad Barre ne biežāk kā reizi dienā nosūta savu versiju, jūsu sistēmu, savu valodu un to, vai šis ir jūsu pirmais ziņojums vispār, šonedēļ vai šomēnes. Tā nesūta identifikatoru, adresi vai ko par jūsu pastu.
+
+Ziņojums nonāk mūsu nelielā skaitītājā pie Cloudflare ASV. Cloudflare redz jūsu IP adresi un no tās nosaka valsti. Skaitītājs glabā tikai summas, ne adresi un ne ziņojumu. [Cloudflare privātuma politika](https://www.cloudflare.com/privacypolicy/).
 
 ## Paziņojumi un pareizrakstība
 

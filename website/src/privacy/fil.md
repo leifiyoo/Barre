@@ -1,8 +1,8 @@
 # Privacy
 
-Ang Barre ay isang email app na tumatakbo sa computer mo. Wala itong sariling server, mga user account, o estadistika ng paggamit. Wala kaming natatanggap mula sa app: walang email, walang address, walang password, at walang datos ng paggamit. Detalyadong inilalarawan ng pahinang ito kung ano ang ginagawa ng app at ng website na ito sa datos, sino pa ang kasangkot, at kung ano ang puwede mong pagpasyahan.
+Ang Barre ay isang email app na tumatakbo sa computer mo. Wala itong mga user account, hindi kailanman dumadaan ang email mo sa server namin, at wala kaming natatanggap mula sa app maliban kung pumayag ka sa anonymous na estadistika. Detalyadong inilalarawan ng pahinang ito kung ano ang ginagawa ng app at ng website na ito sa datos, sino pa ang kasangkot, at kung ano ang puwede mong pagpasyahan.
 
-Huling binago noong Disyembre 28, 2026.
+Huling binago noong Disyembre 29, 2026.
 
 ## Ang mga email mo
 
@@ -56,6 +56,12 @@ Nasa naka-encrypt na database ang mga key at pag-sign in. Kapag idiniskonekta mo
 ## Mga update
 
 Naghahanap ang Barre ng bagong bersiyon kapag nagsimula ito, kapag isinara o muli mong binuksan ang window, kapag nagtapos ito, at tuwing apat na oras. Para rito, tinatanong nito ang GitHub o ang update server ng bersiyon mo. Sa Windows, puwede rin itong gawin ng isang gawain ng installer habang nakasara ang Barre. Sa installer, puwede mong alisin ang tsek nito. Nakikita ng server ang IP address mo at na nagtatanong ang Barre. Hindi nagpapadala ang Barre ng numero ng bersiyon, ng anumang pagkakakilanlan mo, o ng kahit ano tungkol sa mga email mo.
+
+## Anonymous na estadistika
+
+May mga bersyon ng Barre na minsang nagtatanong kung gusto mong mabilang. Walang ipinapadala kung hindi ka um-oo, at puwede mo itong patayin sa Privacy. Pagkatapos, ipinapadala ng Barre nang hindi hihigit sa isang beses sa isang araw ang bersyon nito, ang system mo, ang wika nito, at kung ito ba ang una mong ulat, ngayong linggo o ngayong buwan. Wala itong ipinapadalang identifier, address, o anuman tungkol sa email mo.
+
+Napupunta ang ulat sa maliit naming counter sa Cloudflare sa USA. Nakikita ng Cloudflare ang IP address mo at mula rito tinutukoy ang bansa. Mga kabuuan lang ang itinatago ng counter, hindi ang address o ang ulat. [Patakaran sa privacy ng Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Mga notification at pagbabaybay
 

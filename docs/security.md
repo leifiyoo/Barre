@@ -59,6 +59,10 @@ Barre connects only to:
   `auth.openai.com` for the sign-in, `openrouter.ai`,
   `generativelanguage.googleapis.com`, or Ollama at `127.0.0.1:11434`. Only this last
   one is without encryption, and it does not leave the computer.
+- the statistics counter in `stats/`, only if you said yes, at most once a day
+  over HTTPS. It gets the version, the system, the language of Barre and whether
+  this is the first report ever, of the week or of the month. It learns the IP
+  address, keeps only sums and takes the country from the address.
 - what you click: a link, "Load images", "Unsubscribe"
 - servers with images, for senders you trust or if you always load images
 
@@ -275,7 +279,7 @@ so. Barre sends it a mail only after that.
 
 ### Privacy
 
-- No telemetry, no accounts with us.
+- No accounts with us. Statistics only after a yes, without any identifier.
 - No picture service such as Gravatar: it would learn who writes to you. Logos come
   with Barre (Simple Icons, CC0), or from the company's own site and are read in the
   sandbox. A sender without a

@@ -1,7 +1,7 @@
 # Barre
 
 A desktop mail client for Windows, Linux and macOS that runs on your computer. No Barre server,
-no account with us, no telemetry. Barre talks directly to your mail provider.
+no account with us, and anonymous statistics only if you agree. Barre talks directly to your mail provider.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/mail-dark.png">

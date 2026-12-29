@@ -1,8 +1,8 @@
 # Quyền riêng tư
 
-Barre là ứng dụng email chạy trên máy tính của bạn. Ứng dụng không có máy chủ riêng, không có tài khoản người dùng và không thống kê việc sử dụng. Chúng tôi không nhận được gì từ ứng dụng: không thư, không địa chỉ, không mật khẩu và không dữ liệu sử dụng. Trang này mô tả chi tiết ứng dụng và trang web này làm gì với dữ liệu, còn ai khác tham gia và bạn có thể tự quyết định những gì.
+Barre là ứng dụng email chạy trên máy tính của bạn. Ứng dụng không có tài khoản người dùng, thư của bạn không bao giờ đi qua máy chủ của chúng tôi và chúng tôi không nhận được gì từ ứng dụng trừ khi bạn đồng ý gửi số liệu ẩn danh. Trang này mô tả chi tiết ứng dụng và trang web này làm gì với dữ liệu, còn ai khác tham gia và bạn có thể tự quyết định những gì.
 
-Thay đổi lần cuối vào ngày 28 tháng 12 năm 2026.
+Thay đổi lần cuối vào ngày 29 tháng 12 năm 2026.
 
 ## Thư của bạn
 
@@ -56,6 +56,12 @@ Khóa và thông tin đăng nhập nằm trong cơ sở dữ liệu được mã
 ## Cập nhật
 
 Barre tìm phiên bản mới khi khởi động, khi bạn đóng hoặc mở lại cửa sổ, khi thoát và cứ bốn giờ một lần. Để làm việc này, ứng dụng hỏi GitHub hoặc máy chủ cập nhật của phiên bản bạn dùng. Trên Windows, một tác vụ của trình cài đặt cũng có thể làm việc này trong khi Barre đang đóng. Bạn có thể bỏ dấu chọn mục này trong trình cài đặt. Máy chủ thấy địa chỉ IP của bạn và thấy rằng Barre đang hỏi. Barre không gửi số phiên bản, không gửi mã nhận dạng nào của bạn và không gửi gì về thư của bạn.
+
+## Số liệu ẩn danh
+
+Một số phiên bản Barre hỏi một lần xem bạn có muốn được đếm không. Không gì được gửi nếu bạn không đồng ý, và bạn có thể tắt trong mục Quyền riêng tư. Khi đó Barre gửi nhiều nhất mỗi ngày một lần phiên bản của nó, hệ thống của bạn, ngôn ngữ của nó và đây có phải báo cáo đầu tiên, đầu tiên trong tuần hay trong tháng không. Không gửi mã định danh, địa chỉ hay bất cứ gì về thư của bạn.
+
+Báo cáo đến một bộ đếm nhỏ của chúng tôi tại Cloudflare ở Mỹ. Cloudflare thấy địa chỉ IP của bạn và suy ra quốc gia từ đó. Bộ đếm chỉ lưu tổng số, không lưu địa chỉ hay báo cáo. [Chính sách quyền riêng tư của Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Thông báo và kiểm tra chính tả
 

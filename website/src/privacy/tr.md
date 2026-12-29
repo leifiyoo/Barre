@@ -1,8 +1,8 @@
 # Gizlilik
 
-Barre, bilgisayarında çalışan bir e-posta programıdır. Kendi sunucusu, kullanıcı hesapları ve kullanım istatistikleri yoktur. Uygulamadan bize hiçbir şey gelmez: ne e-posta, ne adres, ne parola, ne de kullanım verisi. Bu sayfa, uygulamanın ve bu web sitesinin verilerle ne yaptığını, başka kimlerin işin içinde olduğunu ve senin neye karar verebileceğini ayrıntılı olarak anlatır.
+Barre, bilgisayarında çalışan bir e-posta programıdır. Kullanıcı hesabı yoktur, e-postaların hiçbir zaman bizim bir sunucumuzdan geçmez ve anonim istatistikleri kabul etmediğin sürece uygulamadan bize hiçbir şey gelmez. Bu sayfa, uygulamanın ve bu web sitesinin verilerle ne yaptığını, başka kimlerin işin içinde olduğunu ve senin neye karar verebileceğini ayrıntılı olarak anlatır.
 
-Son değişiklik: 28 Aralık 2026.
+Son değişiklik: 29 Aralık 2026.
 
 ## E-postaların
 
@@ -56,6 +56,12 @@ Anahtarlar ve oturum bilgileri şifreli veritabanında durur. Bağlantıyı kest
 ## Güncellemeler
 
 Barre başladığında, pencereyi kapattığında veya yeniden açtığında, kapanırken ve dört saatte bir yeni sürüm arar. Bunun için GitHub’a veya sürümünün güncelleme sunucusuna sorar. Windows’ta bunu, Barre kapalıyken kurulum programının bir görevi de yapabilir. Kurulum programında bunun işaretini kaldırabilirsin. Sunucu IP adresini ve Barre’ın sorduğunu görür. Barre sürüm numarası, seni tanıtan bir kimlik veya e-postaların hakkında bir şey göndermez.
+
+## Anonim istatistikler
+
+Barre’nin bazı sürümleri, sayılmak isteyip istemediğini bir kez sorar. Sen evet demeden hiçbir şey gönderilmez ve bunu Gizlilik bölümünden kapatabilirsin. Barre o zaman günde en fazla bir kez sürümünü, sistemini, dilini ve bunun ilk bildirimin mi, bu haftanın ya da bu ayın ilk bildirimi mi olduğunu gönderir. Kimlik, adres veya e-postalarınla ilgili hiçbir şey göndermez.
+
+Bildirim, ABD’de Cloudflare’deki küçük sayacımıza gider. Cloudflare IP adresini görür ve ülkeyi ondan çıkarır. Sayaç yalnızca toplamları saklar; adresi de bildirimi de saklamaz. [Cloudflare gizlilik politikası](https://www.cloudflare.com/privacypolicy/).
 
 ## Bildirimler ve yazım denetimi
 
