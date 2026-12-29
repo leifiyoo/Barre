@@ -8,7 +8,7 @@ use gpui::{
     TextRun, Window, black, div, font, point, px, rgb,
 };
 
-use super::backdrop::{Backdrop, surface};
+use super::backdrop::{Backdrop, COLORS, surface};
 use super::clock::{BUTTON, OPEN, TURN, ease, mix};
 use super::envelope::Pose;
 use super::field::grain;
@@ -160,7 +160,7 @@ impl Pictures {
                 .opacity(mix(now.words, 1.0, now.pose.grown))
                 .rounded(round)
                 .shadow(vec![shadow(shade)])
-                .child(surface(colors, round))
+                .child(surface(colors, COLORS, round))
                 .child(filled(grain).size_full().rounded(round))
         });
         let (behind, before) = scene

@@ -1,6 +1,6 @@
 //! A few large questions after the first account. Every answer applies at once.
 
-mod stage;
+mod silk;
 #[cfg(test)]
 mod tests;
 mod view;
@@ -14,7 +14,7 @@ use gpui::{AppContext, Context, Entity, EventEmitter, FocusHandle, Subscription,
 use crate::lock::{PassphraseForm, PassphraseSet};
 use crate::model::Model;
 use crate::settings::{change, choose_mail_app};
-use crate::welcome::Backdrop;
+use silk::Silk;
 
 /// How long the page takes to lift away from the mail.
 const LIFT: Duration = Duration::from_millis(500);
@@ -87,7 +87,7 @@ pub struct Tour {
     /// The two fields, after a yes to the passphrase.
     form: Option<(Entity<PassphraseForm>, Subscription)>,
     focus: FocusHandle,
-    backdrop: Backdrop,
+    silk: Silk,
     started: Instant,
     /// When the page began to lift.
     leaving: Option<Instant>,
@@ -116,7 +116,7 @@ impl Tour {
             hovered: None,
             form: None,
             focus,
-            backdrop: Backdrop::default(),
+            silk: Silk::default(),
             started: Instant::now(),
             leaving: None,
             closing: None,

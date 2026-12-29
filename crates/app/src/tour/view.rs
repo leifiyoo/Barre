@@ -1,118 +1,96 @@
-//! The colors of the opening, one large question and its two answers.
+//! The light of the website, the start of a sentence, and two large ends to pick from.
 
 use barre_i18n::t;
 use std::time::Duration;
 
+use barre_core::protocol::RemoteImages;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Animation, AnimationExt, AnyElement, Context, InteractiveElement, IntoElement, KeyDownEvent,
-    ParentElement, Pixels, Render, Role, StatefulInteractiveElement, Styled, Window, div,
-    linear_color_stop, linear_gradient, px, rgb, white,
+    ParentElement, Render, Role, StatefulInteractiveElement, Styled, TextRun, Window, black, div,
+    font, px, relative, rgb, white,
 };
 use gpui_base::animation::cubic_bezier;
 use gpui_component::button::{Button, ButtonCustomVariant, ButtonVariants};
-use gpui_component::{h_flex, v_flex};
+use gpui_component::{Icon, h_flex, v_flex};
 
+use super::silk::NIGHT;
 use super::words::{Words, words};
-use super::{LIFT, Question, Tour, stage};
+use super::{LIFT, Question, Tour};
 use crate::theme::{ActiveLook, IconName, fonts};
 use crate::ui::icon_button;
-use crate::welcome::{NIGHT, PAPER, surface};
 
-/// Each question has its own place in the flow of the colors, this far from the last.
-const APART: f32 = 9.0;
-/// Below this the picture beside the question has no room.
-const NARROW: Pixels = px(780.0);
+/// How large the two ends are at most.
+const LARGEST: f32 = 150.0;
+/// The room at each side of them.
+const EDGE: f32 = 48.0;
 
 impl Render for Tour {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let look = *cx.look();
         let still = cx.reduce_motion();
         let screen = window.viewport_size();
         let (question, at) = (self.question(), self.at);
-        // The colors glide to the place of this question while they flow on.
-        let place = crate::motion::follow("tour-place", at as f32, window, cx);
-        let time = place * APART
-            + match still {
-                true => 0.0,
-                false => self.started.elapsed().as_secs_f32(),
-            };
+        let time = match still {
+            true => 0.0,
+            false => self.started.elapsed().as_secs_f32(),
+        };
         if !still && !cfg!(test) {
             window.request_animation_frame();
         }
-        let shape = screen.width.as_f32() / screen.height.as_f32().max(1.0);
-        let colors = self.backdrop.draw(time, shape, 0.0, window);
-        let accounts = self.model.read(cx).accounts.len();
-        let words = words(question, accounts);
-        let wide = screen.width >= NARROW;
-        let size = (screen.width.as_f32() / 28.0).clamp(30.0, 52.0);
-        let title = div()
-            .font_family(fonts::LOUD)
-            .text_size(look.size(size))
-            .line_height(gpui::relative(1.2))
-            .child(words.title);
-        let note = div()
-            .text_size(look.size(18.0))
-            .text_color(rgb(PAPER))
-            .opacity(0.8)
-            .child(words.note);
-        let answers = match &self.form {
-            Some((form, _)) => div()
-                .w_full()
-                .max_w(look.size(360.0))
-                .p_3()
-                .rounded(px(34.0))
-                .bg(look.canvas)
-                .text_color(look.ink)
-                .text_size(look.text())
-                .font_family(fonts::FAMILY)
-                .child(form.clone())
-                .into_any_element(),
-            None => self.answers(question, &words, cx),
-        };
+        let light = self.silk.draw(time, screen, window);
+        let words = words(question);
+        let size = fit(
+            &words,
+            screen.width.as_f32(),
+            screen.height.as_f32(),
+            window,
+        );
         let asked = v_flex()
-            .gap_5()
-            .items_start()
-            .child(title)
-            .children((!words.note.is_empty()).then_some(note))
-            .child(answers);
-        let rise = Animation::new(Duration::from_millis(520))
+            .w_full()
+            .items_center()
+            .text_center()
+            .px(px(EDGE))
+            .child(
+                div()
+                    .text_size(px(24.0))
+                    .text_color(white().opacity(0.72))
+                    .pb(px(28.0))
+                    .child(words.lead),
+            )
+            // Above the light, where small words can be read.
+            .children((!words.note.is_empty()).then(|| {
+                div()
+                    .mt(px(-16.0))
+                    .pb(px(28.0))
+                    .text_size(px(16.0))
+                    .text_color(white().opacity(0.6))
+                    .child(words.note)
+            }))
+            .children(self.addresses(question, cx))
+            .child(match &self.form {
+                Some((form, _)) => self.fields(form.clone(), cx),
+                None => self.ends(question, &words, size, cx),
+            });
+        let rise = Animation::new(Duration::from_millis(600))
             .with_easing(cubic_bezier(0.22, 1.0, 0.36, 1.0));
-        let asked = div().flex_1().min_w_0().child(asked).with_animation(
+        let asked = div().w_full().child(asked).with_animation(
             ("tour-question", at),
             rise,
             |element, part| {
                 element
                     .relative()
-                    .top(px(36.0 * (1.0 - part)))
+                    .top(px(48.0 * (1.0 - part)))
                     .opacity(part)
             },
         );
-        let picture = (wide && question != Question::Done).then(|| {
-            let yes = self.hovered.unwrap_or(true);
-            let addresses: Vec<String> = self
-                .model
-                .read(cx)
-                .accounts
-                .iter()
-                .map(|account| account.address.clone())
-                .collect();
-            stage::picture(question, yes, &addresses, cx).with_animation(
-                ("tour-picture", at),
-                Animation::new(LIFT),
-                |element, part| element.opacity(part),
-            )
-        });
         let top = h_flex()
             .h(px(56.0))
+            .w_full()
             .flex_none()
             .gap_3()
-            .child(
-                div()
-                    .font_family(fonts::OPENING)
-                    .text_size(look.size(20.0))
-                    .child("Barre"),
-            )
+            .px(px(32.0))
+            .child(Icon::new(IconName::Mark).size(px(20.0)).text_color(white()))
+            .child(div().text_size(px(21.0)).child("Barre"))
             .child(div().flex_1())
             .children((self.questions.len() > 1).then(|| self.progress()))
             .children((at > 0 || self.form.is_some()).then(|| {
@@ -122,7 +100,7 @@ impl Render for Tour {
                             .color(white().opacity(0.0))
                             .hover(white().opacity(0.18))
                             .active(white().opacity(0.26))
-                            .foreground(rgb(PAPER).into()),
+                            .foreground(white()),
                     )
                     .on_click(cx.listener(|this, _, window, cx| this.back(window, cx)))
             }));
@@ -131,44 +109,24 @@ impl Render for Tour {
             let part = (left.elapsed().as_secs_f32() / LIFT.as_secs_f32()).min(1.0);
             part * part * part
         });
-        let page = div()
+        let page = v_flex()
             .absolute()
             .left_0()
             .right_0()
             .top(-screen.height * gone)
             .h(screen.height)
             .bg(rgb(NIGHT))
-            .child(surface(colors, px(0.0)))
-            // Darker towards the words, so that they stay readable on every color.
-            .child(div().absolute().size_full().bg(linear_gradient(
-                180.0,
-                linear_color_stop(rgb(NIGHT).opacity(0.0), 0.25),
-                linear_color_stop(rgb(NIGHT).opacity(0.5), 1.0),
-            )))
-            .child(
-                v_flex()
-                    .absolute()
-                    .size_full()
-                    .px(px(if wide { 56.0 } else { 28.0 }))
-                    .pt(crate::layout::lights(window) + px(8.0))
-                    .pb(px(56.0))
-                    .text_color(rgb(PAPER))
-                    .child(top)
-                    .child(
-                        h_flex()
-                            .flex_1()
-                            .min_h_0()
-                            .gap_8()
-                            .items_end()
-                            .child(asked)
-                            .children(picture),
-                    ),
-            );
+            .text_color(white())
+            .font_family(fonts::OPENING)
+            .pt(crate::layout::lights(window) + px(8.0))
+            .child(light)
+            .child(top)
+            .child(v_flex().flex_1().justify_center().pb(px(64.0)).child(asked));
         div()
             .id("tour")
             .debug_selector(|| "tour".into())
             .role(Role::Dialog)
-            .aria_label(words.title)
+            .aria_label(words.lead)
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                 if event.keystroke.key == "enter"
@@ -189,6 +147,28 @@ impl Render for Tour {
     }
 }
 
+/// As large as the longer end allows, which differs from language to language.
+fn fit(words: &Words, wide: f32, high: f32, window: &Window) -> f32 {
+    const SIZE: f32 = 100.0;
+    let width = |text: &'static str| {
+        let run = TextRun {
+            len: text.len(),
+            font: font(fonts::OPENING),
+            color: black(),
+            background_color: None,
+            underline: None,
+            strikethrough: None,
+        };
+        let shaped = window
+            .text_system()
+            .shape_line(text.into(), px(SIZE), &[run], None);
+        shaped.width.as_f32() / SIZE
+    };
+    let widest = width(words.yes).max(width(words.no)).max(1.0);
+    let room = (wide - EDGE * 2.0) / widest;
+    room.min(high * 0.17).clamp(28.0, LARGEST)
+}
+
 impl Tour {
     /// One dot per question, the one on screen drawn out.
     fn progress(&self) -> impl IntoElement + use<> {
@@ -198,30 +178,64 @@ impl Tour {
                 .h(px(6.0))
                 .w(px(if here { 22.0 } else { 6.0 }))
                 .rounded_full()
-                .bg(white().opacity(if number <= self.at { 0.9 } else { 0.35 }))
+                .bg(white().opacity(if number <= self.at { 1.0 } else { 0.3 }))
         });
-        // A dark ground, because the colors are bright up there at times.
-        h_flex()
-            .gap(px(6.0))
-            .p(px(8.0))
-            .rounded_full()
-            .bg(rgb(NIGHT).opacity(0.3))
-            .children(dots)
+        h_flex().gap(px(7.0)).children(dots)
     }
 
-    /// The two answers look the same, so that neither is pushed.
-    fn answers(&self, question: Question, words: &Words, cx: &mut Context<Self>) -> AnyElement {
-        let done = question == Question::Done;
-        let answer = |name: &'static str, label: &'static str, yes: bool| {
-            let (color, hover, ink) = match done {
-                true => (rgb(PAPER).into(), white(), rgb(NIGHT).into()),
-                false => (
-                    white().opacity(0.18),
-                    white().opacity(0.34),
-                    rgb(PAPER).into(),
-                ),
-            };
-            // The button mixes its own color down, so the color lies below it.
+    /// The mailboxes so far, as plain words.
+    fn addresses(&self, question: Question, cx: &Context<Self>) -> Option<AnyElement> {
+        if question != Question::Accounts {
+            return None;
+        }
+        let accounts = self.model.read(cx).accounts.iter();
+        // The last ones, so that the one just added is seen.
+        let mut last: Vec<String> = accounts
+            .rev()
+            .take(3)
+            .map(|account| account.address.clone())
+            .collect();
+        last.reverse();
+        Some(
+            div()
+                .mt(px(-16.0))
+                .pb(px(28.0))
+                .text_size(px(17.0))
+                .child(last.join("   ·   "))
+                .into_any_element(),
+        )
+    }
+
+    /// Which end holds already, if the user ever chose.
+    fn holds(&self, question: Question, cx: &Context<Self>) -> Option<bool> {
+        let settings = &self.model.read(cx).settings;
+        match question {
+            Question::Accounts | Question::MailApp => Some(false),
+            Question::Lock => Some(settings.app_lock),
+            Question::Autostart => Some(settings.start_with_windows),
+            Question::Images => Some(settings.remote_images == RemoteImages::Always),
+            // Neither is pushed until there is an answer.
+            Question::Statistics => settings.share_statistics,
+            Question::Done => Some(true),
+        }
+    }
+
+    /// The two ends, one above the other. The one under the pointer is bright, else the
+    /// one that holds.
+    fn ends(
+        &self,
+        question: Question,
+        words: &Words,
+        size: f32,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let bright = self.hovered.or_else(|| self.holds(question, cx));
+        let end = |name: &'static str, label: &'static str, yes: bool| {
+            let ink = white().opacity(match bright {
+                Some(bright) if bright == yes => 1.0,
+                Some(_) => 0.25,
+                None => 0.6,
+            });
             let clear = white().opacity(0.0);
             let bare = ButtonCustomVariant::new(cx)
                 .color(clear)
@@ -231,20 +245,21 @@ impl Tour {
             let button = Button::new(name)
                 .custom(bare)
                 .accessibility_label(label)
-                .child(div().text_size(px(18.0)).child(label))
-                .h(px(56.0))
-                .px(px(30.0))
-                .min_w(px(132.0))
-                .rounded(px(999.0))
+                .child(
+                    div()
+                        .text_size(px(size))
+                        .line_height(relative(1.12))
+                        .whitespace_nowrap()
+                        .child(label),
+                )
+                .h(px(size * 1.14))
+                .px(px(12.0))
                 .on_click(cx.listener(move |this, _, window, cx| this.answer(yes, window, cx)));
             div()
                 .id((name, 1_usize))
                 .debug_selector(move || name.into())
-                .rounded_full()
-                .bg(color)
-                .hover(move |style| style.bg(hover))
                 .on_hover(cx.listener(move |this, over: &bool, _, cx| {
-                    // The pointer may reach the other answer before it has left this one.
+                    // The pointer may reach the other end before it has left this one.
                     if *over {
                         this.hovered = Some(yes);
                     } else if this.hovered == Some(yes) {
@@ -254,11 +269,31 @@ impl Tour {
                 }))
                 .child(button)
         };
-        h_flex()
-            .flex_wrap()
-            .gap_3()
-            .child(answer("tour-yes", words.yes, true))
-            .children((!done).then(|| answer("tour-no", words.no, false)))
+        v_flex()
+            .items_center()
+            .gap(px(8.0))
+            .child(end("tour-yes", words.yes, true))
+            .children((question != Question::Done).then(|| end("tour-no", words.no, false)))
+            .into_any_element()
+    }
+
+    fn fields(
+        &self,
+        form: gpui::Entity<crate::lock::PassphraseForm>,
+        cx: &Context<Self>,
+    ) -> AnyElement {
+        let look = *cx.look();
+        div()
+            .w_full()
+            .max_w(look.size(360.0))
+            .p_3()
+            .rounded(px(34.0))
+            .bg(look.canvas)
+            .text_color(look.ink)
+            .text_size(look.text())
+            .text_left()
+            .font_family(fonts::FAMILY)
+            .child(form)
             .into_any_element()
     }
 }

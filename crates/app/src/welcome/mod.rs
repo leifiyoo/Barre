@@ -11,9 +11,8 @@ mod open;
 mod paper;
 mod scene;
 
-pub use backdrop::{Backdrop, surface};
-pub use card::PAPER;
-pub use field::NIGHT;
+pub use backdrop::surface;
+pub use field::grain;
 #[cfg(test)]
 pub(crate) use intro::GOING;
 pub use open::{open_intro, open_intro_first};

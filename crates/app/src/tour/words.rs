@@ -1,61 +1,59 @@
-//! What each question says.
+//! What each step says: the start of a sentence, and two ways to end it.
 
 use barre_i18n::t;
 
 use super::Question;
 
 pub struct Words {
-    pub title: &'static str,
+    pub lead: &'static str,
+    /// Small, below the two ends. Only where a choice has a price.
     pub note: &'static str,
     pub yes: &'static str,
     pub no: &'static str,
 }
 
-pub fn words(question: Question, accounts: usize) -> Words {
-    let (title, note, yes, no) = match question {
+pub fn words(question: Question) -> Words {
+    let (lead, note, yes, no) = match question {
         Question::Accounts => (
-            t("Another mailbox?"),
-            t("All your mail in one place."),
-            t("Add one"),
-            match accounts > 1 {
-                true => t("That’s all"),
-                false => t("Not now"),
-            },
+            t("Your addresses in Barre"),
+            "",
+            t("one more"),
+            t("that’s all"),
         ),
         Question::Lock => (
-            t("Lock Barre?"),
-            t("A passphrase protects your mail on this computer."),
-            t("Yes"),
-            t("No"),
+            t("Whoever sits at this computer sees your mail"),
+            "",
+            t("after a passphrase"),
+            t("right away"),
         ),
         Question::Autostart => (
-            t("Start with your computer?"),
-            t("So new mail reaches you right away."),
-            t("Yes"),
-            t("No"),
+            t("When you switch on your computer, Barre is"),
+            "",
+            t("already there"),
+            t("still closed"),
         ),
         Question::Images => (
-            t("Show pictures in mail?"),
-            t("Senders then see that you read their mail."),
-            t("Always"),
-            t("Ask first"),
+            t("Pictures in your mail show"),
+            t("Right away, senders see that you read their mail."),
+            t("right away"),
+            t("on a click"),
         ),
         Question::MailApp => (
-            t("Open mail links with Barre?"),
-            t("A click on an email address then writes a mail here."),
-            t("Yes"),
-            t("No"),
+            t("A click on an email address opens"),
+            "",
+            "Barre",
+            t("as before"),
         ),
         Question::Statistics => (
-            t("Share anonymous statistics?"),
+            t("Barre may count you, without a name"),
             t("Version, system, language and country. No mail, no ID."),
-            t("Share"),
-            t("No thanks"),
+            t("count me"),
+            t("rather not"),
         ),
-        Question::Done => (t("All set."), "", t("Open my inbox"), ""),
+        Question::Done => (t("All set."), "", t("to my mail"), ""),
     };
     Words {
-        title,
+        lead,
         note,
         yes,
         no,

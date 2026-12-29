@@ -1,4 +1,4 @@
-//! The flowing colors, for the card of the opening and for the questions after it.
+//! The flowing colors of the card, and how a small picture of them is stretched.
 
 use std::sync::Arc;
 
@@ -8,7 +8,7 @@ use super::field::{Ramp, field};
 use crate::ui::glow::Glow;
 
 /// How many pixels the colors are computed in, before they are stretched.
-const COLORS: (u32, u32) = (200, 125);
+pub const COLORS: (u32, u32) = (200, 125);
 
 #[derive(Default)]
 pub struct Backdrop {
@@ -38,11 +38,14 @@ impl Backdrop {
 
 /// The colors reach one pixel over the place on each side. Without that, stretching would mix
 /// what lies beside them in memory into their edges, and they would fade out there.
-pub fn surface(colors: Arc<RenderImage>, round: Pixels) -> impl IntoElement {
+pub fn surface(
+    colors: Arc<RenderImage>,
+    (across, down): (u32, u32),
+    round: Pixels,
+) -> impl IntoElement {
     canvas(
         |_, _, _| {},
         move |card, (), window, _| {
-            let (across, down) = COLORS;
             let over = size(
                 card.size.width / across as f32,
                 card.size.height / down as f32,

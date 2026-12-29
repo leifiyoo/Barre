@@ -879,23 +879,27 @@ Version, system, language and country. No mail, no ID.	バージョン、OS、�
 No thanks	共有しない
 Share	共有する
 Update available	アップデートがあります
-Another mailbox?	メールボックスを追加しますか？
-All your mail in one place.	すべてのメールを一か所で。
-Add one	追加
-That’s all	これで全部
-Lock Barre?	Barreをロックしますか？
-A passphrase protects your mail on this computer.	パスフレーズでこのパソコンのメールを守ります。
-Yes	はい
-No	いいえ
-Start with your computer?	パソコンと同時に起動しますか？
-So new mail reaches you right away.	新着メールがすぐに届きます。
-Show pictures in mail?	メールの画像を表示しますか？
-Senders then see that you read their mail.	送信者はメールが読まれたことを知ります。
-Ask first	先に確認
 All set.	準備完了です。
-Open my inbox	受信トレイを開く
 Set up again	もう一度設定
 Start	開始
 still writes after you unsubscribed	配信停止後もメールが届いています
 Summaries in the list	一覧に要約を表示
 {ai} reads new unread mail. At most 30 a day.	{ai} が新しい未読メールを読みます。1日30件までです。
+Your addresses in Barre	Barreのアドレス
+one more	もう一つ追加
+that’s all	これで全部
+Whoever sits at this computer sees your mail	このパソコンを使う人がメールを見られるのは
+after a passphrase	パスフレーズの後
+right away	すぐに
+When you switch on your computer, Barre is	パソコンを起動したとき、Barreは
+already there	もう開いている
+still closed	まだ閉じている
+Pictures in your mail show	メールの画像を表示するのは
+Right away, senders see that you read their mail.	すぐに表示すると、送信者は読まれたことを知ります。
+on a click	クリックで
+A click on an email address opens	メールアドレスをクリックすると開くのは
+as before	今まで通り
+Barre may count you, without a name	Barreは匿名で人数に数えます
+count me	数えてよい
+rather not	やめておく
+to my mail	メールへ

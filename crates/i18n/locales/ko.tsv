@@ -879,23 +879,27 @@ Version, system, language and country. No mail, no ID.	버전, 시스템, 언어
 No thanks	괜찮습니다
 Share	공유
 Update available	업데이트 있음
-Another mailbox?	메일함을 더 추가할까요?
-All your mail in one place.	모든 메일을 한곳에서.
-Add one	추가
-That’s all	이게 다예요
-Lock Barre?	Barre를 잠글까요?
-A passphrase protects your mail on this computer.	암호가 이 컴퓨터의 메일을 지켜 줍니다.
-Yes	예
-No	아니요
-Start with your computer?	컴퓨터를 켤 때 시작할까요?
-So new mail reaches you right away.	새 메일을 바로 받아 볼 수 있어요.
-Show pictures in mail?	메일의 그림을 표시할까요?
-Senders then see that you read their mail.	보낸 사람이 읽은 것을 알게 돼요.
-Ask first	먼저 묻기
 All set.	모두 준비됐어요.
-Open my inbox	받은편지함 열기
 Set up again	다시 설정
 Start	시작
 still writes after you unsubscribed	구독 해지 후에도 메일을 보냄
 Summaries in the list	목록에 요약 표시
 {ai} reads new unread mail. At most 30 a day.	{ai}이(가) 새로 온 읽지 않은 메일을 읽습니다. 하루 최대 30통입니다.
+Your addresses in Barre	Barre에 있는 내 주소
+one more	하나 더
+that’s all	이게 다예요
+Whoever sits at this computer sees your mail	이 컴퓨터를 쓰는 사람이 내 메일을 보는 것은
+after a passphrase	암호를 넣어야
+right away	바로
+When you switch on your computer, Barre is	컴퓨터를 켜면 Barre는
+already there	이미 켜져 있어요
+still closed	아직 닫혀 있어요
+Pictures in your mail show	메일의 그림이 보이는 때는
+Right away, senders see that you read their mail.	바로 보면 보낸 사람이 읽은 것을 알게 돼요.
+on a click	클릭하면
+A click on an email address opens	메일 주소를 클릭하면 열리는 것은
+as before	지금처럼
+Barre may count you, without a name	Barre가 이름 없이 나를 세어도 될까요
+count me	세어도 돼요
+rather not	안 할래요
+to my mail	메일 보기
