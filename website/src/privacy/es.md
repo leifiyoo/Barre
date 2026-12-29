@@ -1,8 +1,8 @@
 # Privacidad
 
-Barre es un programa de correo que funciona en tu ordenador. No tiene servidor propio, ni cuentas de usuario, ni estadísticas de uso. No recibimos nada de la aplicación: ni correos, ni direcciones, ni contraseñas, ni datos de uso. Esta página explica en detalle qué hacen con los datos la aplicación y este sitio web, quién más interviene y qué puedes decidir tú.
+Barre es un programa de correo que funciona en tu ordenador. No tiene cuentas de usuario, tus correos nunca pasan por un servidor nuestro y no recibimos nada de la aplicación salvo que aceptes las estadísticas anónimas. Esta página explica en detalle qué hacen con los datos la aplicación y este sitio web, quién más interviene y qué puedes decidir tú.
 
-Última modificación: 28 de diciembre de 2026.
+Última modificación: 29 de diciembre de 2026.
 
 ## Tus correos
 
@@ -56,6 +56,12 @@ Las claves y los inicios de sesión están en la base de datos cifrada. Al desco
 ## Actualizaciones
 
 Barre busca una versión nueva cuando se inicia, cuando cierras la ventana o la vuelves a abrir, cuando termina y cada cuatro horas. Para ello pregunta a GitHub o al servidor de actualizaciones de tu versión. En Windows también puede hacerlo una tarea del instalador mientras Barre está cerrado. En el instalador puedes quitar esa marca. El servidor ve tu dirección IP y que Barre pregunta. Barre no envía ningún número de versión, ningún identificador tuyo ni nada sobre tus correos.
+
+## Estadísticas anónimas
+
+Algunas versiones de Barre preguntan una vez si quieres que te contemos. No se envía nada si no dices que sí, y puedes desactivarlo en Privacidad. Entonces Barre envía como mucho una vez al día su versión, tu sistema, su idioma y si es tu primer aviso de todos, de esta semana o de este mes. No envía ningún identificador, ninguna dirección ni nada de tu correo.
+
+El aviso llega a un pequeño contador nuestro en Cloudflare, en EE. UU. Cloudflare ve tu dirección IP y deduce de ella el país. El contador solo guarda sumas, ni la dirección ni el aviso. [Política de privacidad de Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Notificaciones y ortografía
 

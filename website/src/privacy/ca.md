@@ -1,8 +1,8 @@
 # Privadesa
 
-Barre és un programa de correu que funciona al teu ordinador. No té servidor propi, ni comptes d’usuari, ni estadístiques d’ús. No rebem res de l’aplicació: ni correus, ni adreces, ni contrasenyes, ni dades d’ús. Aquesta pàgina descriu amb detall què fan amb les dades l’aplicació i aquest lloc web, qui més hi intervé i què pots decidir tu.
+Barre és un programa de correu que funciona al teu ordinador. No té comptes d’usuari, els teus correus no passen mai per un servidor nostre i no rebem res de l’aplicació si no acceptes les estadístiques anònimes. Aquesta pàgina descriu amb detall què fan amb les dades l’aplicació i aquest lloc web, qui més hi intervé i què pots decidir tu.
 
-Última modificació: 28 de desembre de 2026.
+Última modificació: 29 de desembre de 2026.
 
 ## Els teus correus
 
@@ -56,6 +56,12 @@ Les claus i els inicis de sessió són a la base de dades xifrada. Quan desconne
 ## Actualitzacions
 
 Barre busca una versió nova quan s’inicia, quan tanques la finestra o la tornes a obrir, quan s’acaba i cada quatre hores. Per fer-ho pregunta a GitHub o al servidor d’actualitzacions de la teva versió. A Windows també ho pot fer una tasca de l’instal·lador mentre Barre està tancat. A l’instal·lador pots desmarcar aquesta casella. El servidor veu la teva adreça IP i que Barre pregunta. Barre no envia cap número de versió, cap identificador teu ni res sobre els teus correus.
+
+## Estadístiques anònimes
+
+Algunes versions de Barre pregunten una vegada si vols que et comptem. No s’envia res si no dius que sí, i ho pots desactivar a Privacitat. Llavors Barre envia com a màxim un cop al dia la seva versió, el teu sistema, el seu idioma i si és el teu primer informe de tots, d’aquesta setmana o d’aquest mes. No envia cap identificador, cap adreça ni res del teu correu.
+
+L’informe va a un petit comptador nostre a Cloudflare, als EUA. Cloudflare veu la teva adreça IP i en dedueix el país. El comptador només desa sumes, ni l’adreça ni l’informe. [Política de privadesa de Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Notificacions i ortografia
 

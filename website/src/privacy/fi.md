@@ -1,8 +1,8 @@
 # Tietosuoja
 
-Barre on sähköpostiohjelma, joka toimii tietokoneellasi. Sillä ei ole omaa palvelinta, käyttäjätilejä eikä käyttötilastoja. Emme saa sovelluksesta mitään: ei viestejä, osoitteita, salasanoja eikä käyttötietoja. Tällä sivulla kerrotaan tarkasti, mitä sovellus ja tämä sivusto tekevät tiedoilla, keitä muita asiaan liittyy ja mistä voit itse päättää.
+Barre on sähköpostiohjelma, joka toimii tietokoneellasi. Sillä ei ole käyttäjätilejä, viestisi eivät koskaan kulje meidän palvelimemme kautta, emmekä saa sovelluksesta mitään, ellet hyväksy nimettömiä tilastoja. Tällä sivulla kerrotaan tarkasti, mitä sovellus ja tämä sivusto tekevät tiedoilla, keitä muita asiaan liittyy ja mistä voit itse päättää.
 
-Viimeksi muutettu 28. joulukuuta 2026.
+Viimeksi muutettu 29. joulukuuta 2026.
 
 ## Sähköpostisi
 
@@ -56,6 +56,12 @@ Avaimet ja kirjautumistiedot ovat salatussa tietokannassa. Kun katkaiset yhteyde
 ## Päivitykset
 
 Barre etsii uutta versiota, kun se käynnistyy, kun suljet ikkunan tai avaat sen uudelleen, kun ohjelma suljetaan ja neljän tunnin välein. Se kysyy asiaa GitHubilta tai oman versiosi päivityspalvelimelta. Windowsissa sen voi tehdä myös asennusohjelman luoma tehtävä, kun Barre on suljettuna. Voit poistaa tämän valinnan asennusohjelmassa. Palvelin näkee IP-osoitteesi ja sen, että Barre kysyy. Barre ei lähetä versionumeroa, sinut yksilöivää tunnistetta eikä mitään sähköpostistasi.
+
+## Nimettömät tilastot
+
+Jotkin Barren versiot kysyvät kerran, haluatko tulla lasketuksi mukaan. Mitään ei lähetetä ilman suostumustasi, ja voit poistaa sen käytöstä kohdassa Tietosuoja. Sitten Barre lähettää enintään kerran päivässä versionsa, järjestelmäsi, kielensä ja tiedon, onko tämä ensimmäinen ilmoituksesi koskaan, tällä viikolla tai tässä kuussa. Se ei lähetä tunnistetta, osoitetta eikä mitään viesteistäsi.
+
+Ilmoitus menee pieneen laskuriimme Cloudflaren palvelussa Yhdysvalloissa. Cloudflare näkee IP-osoitteesi ja päättelee siitä maan. Laskuri säilyttää vain summat, ei osoitetta eikä ilmoitusta. [Cloudflaren tietosuojakäytäntö](https://www.cloudflare.com/privacypolicy/).
 
 ## Ilmoitukset ja oikeinkirjoitus
 

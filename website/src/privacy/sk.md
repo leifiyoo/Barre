@@ -1,8 +1,8 @@
 # Súkromie
 
-Barre je e-mailový program, ktorý beží vo vašom počítači. Nemá vlastný server, používateľské účty ani štatistiky používania. Z aplikácie nedostávame nič: žiadne e-maily, žiadne adresy, žiadne heslá ani údaje o používaní. Táto stránka podrobne opisuje, čo aplikácia a tento web robia s údajmi, kto ďalší sa na tom podieľa a o čom môžete rozhodnúť sami.
+Barre je e-mailový program, ktorý beží vo vašom počítači. Nemá používateľské účty, vaše e-maily nikdy neprechádzajú naším serverom a z aplikácie nedostávame nič, ak nesúhlasíte s anonymnými štatistikami. Táto stránka podrobne opisuje, čo aplikácia a tento web robia s údajmi, kto ďalší sa na tom podieľa a o čom môžete rozhodnúť sami.
 
-Naposledy zmenené 28. decembra 2026.
+Naposledy zmenené 29. decembra 2026.
 
 ## Vaše e-maily
 
@@ -56,6 +56,12 @@ Kľúče a prihlásenia sú v šifrovanej databáze. Pri odpojení ich Barre vym
 ## Aktualizácie
 
 Barre hľadá novú verziu, keď sa spustí, keď zavriete alebo znova otvoríte okno, keď sa ukončí a každé štyri hodiny. Pýta sa pritom GitHubu alebo aktualizačného servera vašej verzie. Vo Windows to môže robiť aj úloha inštalačného programu, keď je Barre zatvorený. V inštalačnom programe môžete zrušiť začiarknutie tejto možnosti. Server vidí vašu IP adresu a to, že sa pýta Barre. Barre neposiela číslo verzie, žiadny váš identifikátor ani nič o vašich e-mailoch.
+
+## Anonymné štatistiky
+
+Niektoré verzie Barre sa raz spýtajú, či chcete byť započítaní. Bez vášho súhlasu sa nič neposiela a v časti Súkromie to môžete vypnúť. Barre potom najviac raz denne pošle svoju verziu, váš systém, svoj jazyk a či je to vaše prvé hlásenie vôbec, v tomto týždni alebo mesiaci. Neposiela žiadny identifikátor, adresu ani nič o vašej pošte.
+
+Hlásenie ide do nášho malého počítadla v Cloudflare v USA. Cloudflare vidí vašu IP adresu a odvodí z nej krajinu. Počítadlo ukladá len súčty, nie adresu ani hlásenie. [Zásady ochrany súkromia Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Oznámenia a pravopis
 

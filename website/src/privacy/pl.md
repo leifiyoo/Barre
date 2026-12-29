@@ -1,8 +1,8 @@
 # Prywatność
 
-Barre to program pocztowy, który działa na Twoim komputerze. Nie ma własnego serwera, kont użytkowników ani statystyk użycia. Z aplikacji nie dostajemy niczego: żadnych wiadomości, adresów, haseł ani danych o użyciu. Ta strona opisuje szczegółowo, co aplikacja i ta witryna robią z danymi, kto jeszcze bierze w tym udział i o czym możesz decydować samodzielnie.
+Barre to program pocztowy, który działa na Twoim komputerze. Nie ma kont użytkowników, Twoje wiadomości nigdy nie przechodzą przez nasz serwer i nie dostajemy z aplikacji niczego, chyba że zgodzisz się na anonimowe statystyki. Ta strona opisuje szczegółowo, co aplikacja i ta witryna robią z danymi, kto jeszcze bierze w tym udział i o czym możesz decydować samodzielnie.
 
-Ostatnia zmiana: 28 grudnia 2026.
+Ostatnia zmiana: 29 grudnia 2026.
 
 ## Twoja poczta
 
@@ -56,6 +56,12 @@ Klucze i dane logowania znajdują się w zaszyfrowanej bazie danych. Przy rozł�
 ## Aktualizacje
 
 Barre szuka nowej wersji, gdy się uruchamia, gdy zamykasz lub ponownie otwierasz okno, gdy kończy działanie oraz co cztery godziny. Pyta wtedy GitHub albo serwer aktualizacji Twojej wersji. W Windows może to robić także zadanie instalatora, gdy Barre jest zamknięty. Możesz odznaczyć tę opcję w instalatorze. Serwer widzi Twój adres IP i to, że pyta Barre. Barre nie wysyła numeru wersji, żadnego Twojego identyfikatora ani niczego o Twojej poczcie.
+
+## Anonimowe statystyki
+
+Niektóre wersje Barre pytają raz, czy chcesz być liczony. Bez Twojej zgody nic nie jest wysyłane, a w sekcji Prywatność możesz to wyłączyć. Barre wysyła wtedy najwyżej raz dziennie swoją wersję, Twój system, swój język i to, czy to Twoje pierwsze zgłoszenie w ogóle, w tym tygodniu lub miesiącu. Nie wysyła identyfikatora, adresu ani niczego o Twojej poczcie.
+
+Zgłoszenie trafia do naszego małego licznika w Cloudflare w USA. Cloudflare widzi Twój adres IP i na jego podstawie określa kraj. Licznik przechowuje tylko sumy, nie adres ani zgłoszenie. [Polityka prywatności Cloudflare](https://www.cloudflare.com/privacypolicy/).
 
 ## Powiadomienia i pisownia
 

@@ -1,7 +1,8 @@
 # AGENTS.md
 
 Barre is a secure desktop mail client written in Rust with GPUI. It talks
-directly to the mail provider. There is no Barre server and no telemetry.
+directly to the mail provider. No mail passes through a Barre server. Anonymous statistics (`stats/`) are sent
+only after a yes.
 
 Status: early. Barre receives mail over IMAP into an encrypted store, parses it
 in a sandbox and sends over SMTP. Accounts sign in with a password, or

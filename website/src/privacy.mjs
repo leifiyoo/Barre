@@ -32,5 +32,5 @@ export const privacy = ({ code, text }) => `<article class="long">${html(TEXTS[c
 <p class="operator">${text.operator}: ${OPERATOR.name}, <a href="mailto:${OPERATOR.mail}">${OPERATOR.mail}</a></p></article>`
 
 export const privacyHead = ({ code, privacy, text }) => code === 'en'
-  ? { title: 'Privacy: what Barre connects to, and when', description: 'Barre has no server and receives nothing: no mail, no passwords, no usage data. Everything it connects to, in detail.' }
+  ? { title: 'Privacy: what Barre connects to, and when', description: 'Your mail never passes through a server of ours. Usage is counted only if you agree. Everything Barre connects to, in detail.' }
   : { title: `${privacy}: ${text.noServer}`, description: `${text.noServer}. ${text.mail}: ${text.mailText} ${text.passwords}: ${text.passwordsText}` }

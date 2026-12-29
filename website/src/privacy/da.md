@@ -1,8 +1,8 @@
 # Privatliv
 
-Barre er et mailprogram, der kører på din computer. Det har ingen egen server, ingen brugerkonti og ingen brugsstatistik. Vi får intet fra appen: ingen mails, ingen adresser, ingen adgangskoder og ingen brugsdata. Denne side beskriver udførligt, hvad appen og dette websted gør med data, hvem der ellers er involveret, og hvad du selv kan bestemme.
+Barre er et mailprogram, der kører på din computer. Det har ingen brugerkonti, dine mails går aldrig gennem en server hos os, og vi får intet fra appen, medmindre du siger ja til anonym statistik. Denne side beskriver udførligt, hvad appen og dette websted gør med data, hvem der ellers er involveret, og hvad du selv kan bestemme.
 
-Senest ændret den 28. december 2026.
+Senest ændret den 29. december 2026.
 
 ## Din mail
 
@@ -56,6 +56,12 @@ Nøgler og logins ligger i den krypterede database. Når du afbryder forbindelse
 ## Opdateringer
 
 Barre søger efter en ny version, når det starter, når du lukker vinduet eller åbner det igen, når det afsluttes, og hver fjerde time. Til det spørger det GitHub eller opdateringsserveren for din version. I Windows kan en opgave fra installationsprogrammet også gøre det, mens Barre er lukket. Der kan du fjerne fluebenet. Serveren ser din IP-adresse, og at Barre spørger. Barre sender intet versionsnummer, intet, der identificerer dig, og intet om dine mails.
+
+## Anonym statistik
+
+Nogle versioner af Barre spørger én gang, om du vil tælles med. Intet sendes, medmindre du siger ja, og du kan slå det fra under Privatliv. Så sender Barre højst én gang om dagen sin version, dit system, sit sprog, og om det er din første melding overhovedet, i denne uge eller måned. Det sender intet id, ingen adresse og intet om dine mails.
+
+Meldingen går til en lille tæller, vi har hos Cloudflare i USA. Cloudflare ser din IP-adresse og udleder landet af den. Tælleren gemmer kun summer, hverken adressen eller meldingen. [Cloudflares privatlivspolitik](https://www.cloudflare.com/privacypolicy/).
 
 ## Notifikationer og stavning
 

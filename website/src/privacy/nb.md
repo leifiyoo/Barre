@@ -1,8 +1,8 @@
 # Personvern
 
-Barre er et e-postprogram som kjører på datamaskinen din. Det har ingen egen server, ingen brukerkontoer og ingen bruksstatistikk. Vi får ingenting fra appen: ingen e-poster, ingen adresser, ingen passord og ingen bruksdata. Denne siden beskriver utførlig hva appen og dette nettstedet gjør med data, hvem andre som er involvert, og hva du selv kan bestemme.
+Barre er et e-postprogram som kjører på datamaskinen din. Det har ingen brukerkontoer, e-postene dine går aldri gjennom en server hos oss, og vi får ingenting fra appen med mindre du sier ja til anonym statistikk. Denne siden beskriver utførlig hva appen og dette nettstedet gjør med data, hvem andre som er involvert, og hva du selv kan bestemme.
 
-Sist endret 28. desember 2026.
+Sist endret 29. desember 2026.
 
 ## E-posten din
 
@@ -56,6 +56,12 @@ Nøkler og pålogginger ligger i den krypterte databasen. Når du kobler fra, sl
 ## Oppdateringer
 
 Barre ser etter en ny versjon når det starter, når du lukker vinduet eller åpner det igjen, når det avsluttes, og hver fjerde time. Da spør det GitHub eller oppdateringsserveren for versjonen din. I Windows kan også en oppgave fra installasjonsprogrammet gjøre dette mens Barre er lukket. Der kan du fjerne haken. Serveren ser IP-adressen din og at Barre spør. Barre sender ikke noe versjonsnummer, ikke noe som identifiserer deg, og ingenting om e-postene dine.
+
+## Anonym statistikk
+
+Noen versjoner av Barre spør én gang om du vil bli telt med. Ingenting sendes uten at du sier ja, og du kan slå det av under Personvern. Da sender Barre høyst én gang om dagen sin versjon, systemet ditt, språket sitt og om dette er din første melding noensinne, denne uken eller måneden. Det sender ingen ID, ingen adresse og ingenting om e-posten din.
+
+Meldingen går til en liten teller vi har hos Cloudflare i USA. Cloudflare ser IP-adressen din og finner landet ut fra den. Telleren lagrer bare summer, verken adressen eller meldingen. [Cloudflares personvernerklæring](https://www.cloudflare.com/privacypolicy/).
 
 ## Varsler og stavekontroll
 

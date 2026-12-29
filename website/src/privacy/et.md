@@ -1,8 +1,8 @@
 # Privaatsus
 
-Barre on meiliprogramm, mis töötab sinu arvutis. Sellel ei ole oma serverit, kasutajakontosid ega kasutusstatistikat. Me ei saa rakenduselt midagi: ei kirju, aadresse, paroole ega kasutusandmeid. See leht kirjeldab üksikasjalikult, mida rakendus ja see veebisait andmetega teevad, kes veel on asjaga seotud ja mida saad ise otsustada.
+Barre on meiliprogramm, mis töötab sinu arvutis. Sellel ei ole kasutajakontosid, sinu kirjad ei liigu kunagi läbi meie serveri ja me ei saa rakenduselt midagi, kui sa anonüümse statistikaga ei nõustu. See leht kirjeldab üksikasjalikult, mida rakendus ja see veebisait andmetega teevad, kes veel on asjaga seotud ja mida saad ise otsustada.
 
-Viimati muudetud 28. detsembril 2026.
+Viimati muudetud 29. detsembril 2026.
 
 ## Sinu e-post
 
@@ -56,6 +56,12 @@ Võtmed ja sisselogimised on krüptitud andmebaasis. Ühenduse katkestamisel kus
 ## Uuendused
 
 Barre otsib uut versiooni, kui see käivitub, kui sulged akna või avad selle uuesti, kui see lõpetab töö ja iga nelja tunni järel. Selleks küsib see GitHubilt või sinu versiooni uuendusserverilt. Windowsis võib seda teha ka installiprogrammi loodud toiming, kui Barre on suletud. Installiprogrammis saad selle linnukese eemaldada. Server näeb sinu IP-aadressi ja seda, et Barre küsib. Barre ei saada versiooninumbrit, sinu tunnust ega midagi sinu kirjade kohta.
+
+## Anonüümne statistika
+
+Mõned Barre versioonid küsivad ühe korra, kas soovid, et sind loendataks. Ilma sinu nõusolekuta ei saadeta midagi ja selle saab privaatsuse all välja lülitada. Siis saadab Barre kõige rohkem kord päevas oma versiooni, sinu süsteemi, oma keele ja selle, kas see on sinu esimene teade üldse, sel nädalal või kuul. Ta ei saada tunnust, aadressi ega midagi sinu kirjade kohta.
+
+Teade läheb meie väikesele loendurile Cloudflare’is USA-s. Cloudflare näeb sinu IP-aadressi ja tuletab sellest riigi. Loendur hoiab ainult summasid, mitte aadressi ega teadet. [Cloudflare’i privaatsuspoliitika](https://www.cloudflare.com/privacypolicy/).
 
 ## Teavitused ja õigekiri
 

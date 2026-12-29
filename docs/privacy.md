@@ -1,11 +1,8 @@
 # Privacy
 
-Barre is an email app that runs on your computer. It has no server of its own, no user
-accounts and no telemetry. We receive nothing from the app: no mail, no addresses, no
-passwords and no usage data. This page describes in detail what the app and this
-website do with data, who else is involved and what you can decide yourself.
+Barre is an email app that runs on your computer. It has no user accounts, your mail never passes through a server of ours, and we receive nothing from the app unless you agree to anonymous statistics. This page describes in detail what the app and this website do with data, who else is involved and what you can decide yourself.
 
-Last changed on 28 December 2026.
+Last changed on 29 December 2026.
 
 ## Your mail
 
@@ -105,6 +102,12 @@ ends and every four hours. For this it asks GitHub or the update server of your 
 Windows a task of the installer can also do this while Barre is closed. You can untick that in
 the installer. The server sees your IP address and that Barre is asking. Barre sends no
 version, no identifier of yours and nothing about your mail.
+
+## Anonymous statistics
+
+Some versions of Barre ask once whether you want to be counted. Nothing is sent unless you say yes, and you can turn it off under Privacy. Then Barre sends at most once a day its version, your system, its language and whether this is your first report ever, this week or this month. It sends no identifier, no address and nothing about your mail.
+
+The report goes to a small counter of ours at Cloudflare in the USA. Cloudflare sees your IP address and derives the country from it. The counter only keeps sums, neither the address nor the report. [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/).
 
 ## Notifications and spelling
 

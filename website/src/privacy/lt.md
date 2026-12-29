@@ -1,8 +1,8 @@
 # Privatumas
 
-„Barre“ yra el. pašto programa, veikianti jūsų kompiuteryje. Ji neturi savo serverio, naudotojų paskyrų ir naudojimo statistikos. Iš programos mes nieko negauname: nei laiškų, nei adresų, nei slaptažodžių, nei naudojimo duomenų. Šiame puslapyje išsamiai aprašyta, ką programa ir ši svetainė daro su duomenimis, kas dar dalyvauja ir ką galite nuspręsti patys.
+„Barre“ yra el. pašto programa, veikianti jūsų kompiuteryje. Ji neturi naudotojų paskyrų, jūsų laiškai niekada neina per mūsų serverį ir iš programos nieko negauname, nebent sutinkate su anonimine statistika. Šiame puslapyje išsamiai aprašyta, ką programa ir ši svetainė daro su duomenimis, kas dar dalyvauja ir ką galite nuspręsti patys.
 
-Paskutinį kartą keista 2026 m. gruodžio 28 d.
+Paskutinį kartą keista 2026 m. gruodžio 29 d.
 
 ## Jūsų paštas
 
@@ -56,6 +56,12 @@ Raktai ir prisijungimai laikomi užšifruotoje duomenų bazėje. Atjungiant pasl
 ## Naujiniai
 
 „Barre“ ieško naujos versijos, kai ji paleidžiama, kai uždarote langą arba vėl jį atidarote, kai ji baigia darbą ir kas keturias valandas. Tam ji kreipiasi į „GitHub“ arba jūsų versijos naujinių serverį. „Windows“ sistemoje tai gali daryti ir diegimo programos sukurta užduotis, kol „Barre“ uždaryta. Diegimo programoje galite nuimti šią varnelę. Serveris mato jūsų IP adresą ir tai, kad kreipiasi „Barre“. „Barre“ nesiunčia nei versijos numerio, nei jūsų identifikatoriaus, nei nieko apie jūsų laiškus.
+
+## Anoniminė statistika
+
+Kai kurios „Barre“ versijos kartą paklausia, ar norite būti suskaičiuoti. Be jūsų sutikimo niekas nesiunčiama, o tai galima išjungti skiltyje „Privatumas“. Tada „Barre“ ne dažniau kaip kartą per dieną siunčia savo versiją, jūsų sistemą, savo kalbą ir ar tai pirmasis jūsų pranešimas apskritai, šią savaitę ar šį mėnesį. Ji nesiunčia identifikatoriaus, adreso ir nieko apie jūsų paštą.
+
+Pranešimas keliauja į mūsų mažą skaitiklį „Cloudflare“ paslaugoje JAV. „Cloudflare“ mato jūsų IP adresą ir pagal jį nustato šalį. Skaitiklis saugo tik sumas, ne adresą ir ne pranešimą. [„Cloudflare“ privatumo politika](https://www.cloudflare.com/privacypolicy/).
 
 ## Pranešimai ir rašyba
 
