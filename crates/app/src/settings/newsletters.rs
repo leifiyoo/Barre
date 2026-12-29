@@ -84,6 +84,9 @@ fn note(list: &MailingList, account: Option<&str>) -> String {
         count,
         tf("latest {date}", &[("date", &latest)]),
     ];
+    if list.ignored {
+        parts.push(t("still writes after you unsubscribed").to_owned());
+    }
     parts.extend(account.map(one_line));
     parts.join(" · ")
 }

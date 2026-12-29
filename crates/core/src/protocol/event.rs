@@ -116,6 +116,8 @@ pub struct MailingList {
     pub way: Unsubscribe,
     /// The user asked to be taken off, and it may still take a while.
     pub left: bool,
+    /// The user asked, and mail came after the time that it may take.
+    pub ignored: bool,
 }
 
 /// What the list shows.

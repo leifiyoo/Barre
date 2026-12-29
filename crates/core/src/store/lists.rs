@@ -76,6 +76,7 @@ impl Store {
                 latest,
                 way,
                 left: left.is_some_and(|at| latest <= at.saturating_add(PATIENCE)),
+                ignored: left.is_some_and(|at| latest > at.saturating_add(PATIENCE)),
             });
         }
         Ok(lists)

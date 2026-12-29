@@ -22,6 +22,7 @@ impl World {
                 id: *id,
                 account: super::fixtures::ICLOUD,
                 left: self.left.contains(&address),
+                ignored: false,
                 mails: u32::try_from(mails.count()).unwrap_or(u32::MAX),
                 latest: mail.message.headers.date.unwrap_or(self.now),
                 name,
