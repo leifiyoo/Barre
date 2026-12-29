@@ -108,7 +108,7 @@ impl AiPane {
     fn way(
         &self,
         way: AiWay,
-        [id, title, note, button]: [&'static str; 4],
+        [id, title, button]: [&'static str; 3],
         login: AiLogin,
         cx: &mut Context<Self>,
     ) -> AnyElement {
@@ -132,7 +132,7 @@ impl AiPane {
         let buttons = h_flex().gap_2().children(cancel).child(connect);
         v_flex()
             .w_full()
-            .child(row_with_note(title, note, buttons, cx))
+            .child(row(title, buttons, cx))
             .children(self.error(way, cx))
             .into_any_element()
     }
@@ -168,35 +168,25 @@ impl AiPane {
         let ways = [
             self.way(
                 AiWay::ChatGpt,
-                [
-                    "ai-chatgpt",
-                    "ChatGPT",
-                    t("Your subscription"),
-                    t("Continue with ChatGPT"),
-                ],
+                ["ai-chatgpt", "ChatGPT", t("Continue with ChatGPT")],
                 AiLogin::ChatGpt,
                 cx,
             ),
             self.way(
                 AiWay::ClaudeCode,
-                [
-                    "ai-claude",
-                    "Claude",
-                    t("Your subscription, through Claude Code"),
-                    t("Connect"),
-                ],
+                ["ai-claude", "Claude Code", t("Connect")],
                 AiLogin::ClaudeCode,
                 cx,
             ),
             self.way(
                 AiWay::OpenRouter,
-                ["ai-openrouter", "OpenRouter", "", t("Connect")],
+                ["ai-openrouter", "OpenRouter", t("Connect")],
                 AiLogin::OpenRouter,
                 cx,
             ),
             self.way(
                 AiWay::Ollama,
-                ["ai-ollama", "Ollama", t("On this computer"), t("Connect")],
+                ["ai-ollama", "Ollama", t("Connect")],
                 AiLogin::Ollama,
                 cx,
             ),
