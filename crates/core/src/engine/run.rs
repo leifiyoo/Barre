@@ -133,6 +133,8 @@ pub(super) struct Core<C> {
     pub taking_out: JoinSet<()>,
     /// Reads older messages for the list of files.
     pub filing: JoinSet<()>,
+    /// Makes the previews of an older version anew.
+    pub renewing: JoinSet<()>,
     /// When to show changes, if there are any.
     refresh_at: Option<Instant>,
     /// How long showing them took the last time.
@@ -205,6 +207,7 @@ impl<C: Connect> Core<C> {
             taken_out,
             taking_out: JoinSet::new(),
             filing: JoinSet::new(),
+            renewing: JoinSet::new(),
             refresh_at: None,
             effort: Duration::ZERO,
             wake_at: None,
@@ -220,6 +223,7 @@ impl<C: Connect> Core<C> {
         // What fell due while Barre was closed or locked.
         self.wake_due().await;
         self.clean_up();
+        self.renew_old_previews();
         loop {
             let (refresh_at, wake_at) = (self.refresh_at, self.wake_at);
             tokio::select! {

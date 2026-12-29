@@ -295,6 +295,31 @@ fn files_go_with_their_message() {
     assert!(files.read(ids[1]).unwrap().is_none());
 }
 
+#[test]
+fn a_preview_of_an_older_version_is_made_anew() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let ids = store
+        .upsert_headers(inbox, &[new(1, "one"), new(2, "two")])
+        .unwrap();
+    let message = Message {
+        excerpt: "html, body { }".into(),
+        ..Message::default()
+    };
+    store.set_body(ids[0], &message).unwrap();
+    store.set_body(ids[1], &message).unwrap();
+    assert_eq!(store.old_previews(10).unwrap(), []);
+    // What the step to the new version does.
+    store.db.execute("UPDATE body SET old = 1", []).unwrap();
+    assert_eq!(store.old_previews(10).unwrap(), [ids[1], ids[0]]);
+    store.renew_preview(ids[1], Some("Lunch")).unwrap();
+    // It cannot be read any more.
+    store.renew_preview(ids[0], None).unwrap();
+    assert_eq!(store.old_previews(10).unwrap(), []);
+    let rows = store.rows(&View::AllInboxes, 10, 0).unwrap();
+    let previews: Vec<_> = rows.iter().map(|row| row.preview.as_str()).collect();
+    assert_eq!(previews, ["Lunch", "html, body { }"]);
+}
+
 /// Somebody who got the same mail can send a copy with other content first.
 #[test]
 fn two_mails_in_one_folder_are_never_taken_for_one() {

@@ -26,6 +26,7 @@ pub(super) const VERSIONS: &[&str] = &[
     REPROVE,
     REPROVE,
     RELAYED,
+    PREVIEWS,
 ];
 
 /// `AUTOINCREMENT` keeps an id from being used twice. The files of messages are
@@ -317,3 +318,10 @@ const LOGO: &str = "ALTER TABLE account ADD COLUMN logo BLOB;";
 /// A signature of the sender counts now too, so the mails that had no proof are
 /// looked at again.
 const REPROVE: &str = "UPDATE message SET proven = NULL WHERE proven = 0;";
+
+/// Previews are made of what the mail shows now, so the stored mails are read
+/// again. A mail that is stored from now on starts with `old` as 0.
+const PREVIEWS: &str = r"
+ALTER TABLE body ADD COLUMN old INTEGER NOT NULL DEFAULT 0;
+UPDATE body SET old = 1 WHERE problem IS NULL;
+";

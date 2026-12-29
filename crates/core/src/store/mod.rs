@@ -24,6 +24,7 @@ mod muted;
 mod outgoing;
 mod people;
 mod planned;
+mod previews;
 mod rescue;
 mod rows;
 mod schema;

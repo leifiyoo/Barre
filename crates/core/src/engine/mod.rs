@@ -24,6 +24,7 @@ mod letter;
 mod listen;
 mod lists;
 mod live;
+mod old_previews;
 mod open;
 mod open_file;
 mod outbox;
