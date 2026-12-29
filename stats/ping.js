@@ -1,10 +1,16 @@
 // What Barre may tell. Anything else is refused, so that nothing more can be stored.
 
 const SYSTEMS = ["windows", "macos", "linux"];
+// The languages Barre speaks. A test compares them with the app's.
+export const LANGUAGES = [
+  "de", "en", "es", "fr", "hi", "id", "it", "ja", "ko",
+  "nl", "pl", "pt", "ru", "sv", "tr", "uk", "zh-Hans", "zh-Hant",
+];
+const only = (values) => new RegExp(`^(${values.join("|")})$`);
 const FIELDS = {
-  v: /^\d{1,3}\.\d{1,3}\.\d{1,3}(-beta\.\d{1,3})?$/,
-  os: new RegExp(`^(${SYSTEMS.join("|")})$`),
-  lang: /^[a-z]{2}(-[A-Za-z]{2,4})?$/,
+  v: /^\d{1,2}\.\d{1,2}\.\d{1,2}(-beta\.\d{1,2})?$/,
+  os: only(SYSTEMS),
+  lang: only(LANGUAGES),
   first: /^[01]$/,
   week: /^[01]$/,
   month: /^[01]$/,
@@ -19,6 +25,8 @@ export function read(params) {
     if (value === null || !form.test(value)) return null;
     ping[name] = value;
   }
+  // The first report ever also begins a week and a month.
+  if (ping.first === "1" && (ping.week !== "1" || ping.month !== "1")) return null;
   return ping;
 }
 

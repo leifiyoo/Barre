@@ -20,6 +20,13 @@ which systems. Without knowing who they are.
 
 ## Limits
 
-Only people who say yes are counted. The code is public, so anyone can send
-made-up numbers; the Worker takes only well-formed ones, few per minute and
-address.
+Only people who say yes are counted. The code is public and there is no ID, so
+made-up numbers cannot be ruled out. The Worker makes them slow and dull:
+
+- Only Barre's six fields, known languages and systems, flags that fit.
+- Only the user agent Barre, no browser headers. A web page cannot make its
+  visitors report. A script can still copy this.
+- Five reports a minute and network (IPv4 address or IPv6 /64), and five tries
+  a minute at the password.
+
+Read the numbers as an estimate.
