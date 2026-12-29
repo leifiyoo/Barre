@@ -1,0 +1,30 @@
+name: Mail provider does not work
+description: You cannot sign in, receive or send.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: This is public. Never post your password, app password or address.
+  - type: input
+    attributes:
+      label: Provider
+      placeholder: GMX
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: What fails?
+      options: [Sign-in, Receiving, Sending]
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Error message
+      description: The text Barre shows.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Barre version
+    validations:
+      required: true

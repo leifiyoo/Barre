@@ -1,0 +1,29 @@
+name: Something is broken
+description: Barre does not do what it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: This is public. Leave out passwords, addresses and mail content.
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What you did, what you saw and what you expected.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Barre version
+      placeholder: 0.1.0-beta.11
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: System
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Screenshot
+      description: Optional. Check that it shows nothing private.

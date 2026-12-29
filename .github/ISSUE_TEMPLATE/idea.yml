@@ -1,0 +1,13 @@
+name: Idea
+description: Something Barre should do or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Why?
+      description: When do you miss it?
