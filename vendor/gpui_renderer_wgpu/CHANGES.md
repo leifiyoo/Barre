@@ -13,5 +13,7 @@ What is different:
   renderers share.
 - `src/wgpu_renderer.rs` draws each pane at its place among the quads. A frame with
   glass is drawn into a texture first, because a window cannot be read.
+- `src/shaders.wgsl` draws rounded corners as squircles, the curve of Lisse
+  (<https://corne.rs>): quads, borders, images and sharp shadows. Change all three.
 
 When GPUI is updated, copy the new version here first and repeat these changes.

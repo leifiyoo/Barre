@@ -454,6 +454,9 @@ outline too.
 - Space: 4, 8, 12, 16, 24, 32.
 - Rows in the list 60 high with a picture of 36, places in the sidebar 36, folders 34, settings 52, bars 56. The
   sheet is 8 away from the edge of the window.
+- Shape: every rounded corner is a squircle, with continuous curvature like
+  <https://corne.rs> (60 % smoothing). Dots and pills stay round. The renderers draw
+  it, so a radius is all a view sets.
 - Radius: buttons full, places in the sidebar 10, fields and mails in the list 12, dialogs and cards 16, the panel with the folders 20.
 - The sheet follows the corners of the window, which are 8 on Windows 11. At 8 away
   that gives 6, the smallest rounded corner. A maximized window has square corners,

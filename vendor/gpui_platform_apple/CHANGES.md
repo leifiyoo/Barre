@@ -12,5 +12,7 @@ What is different:
   renderers share.
 - `src/metal_renderer.rs` draws each pane at its place among the quads. The frame of the
   window can be read for that. It keeps two frames instead of three, for memory.
+- `src/shaders.metal` draws rounded corners as squircles, the curve of Lisse
+  (<https://corne.rs>): quads, borders, images and sharp shadows. Change all three.
 
 When GPUI is updated, copy the new version here first and repeat these changes.

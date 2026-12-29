@@ -16,5 +16,7 @@ What is different:
   quads above a pane wait until it is drawn, and a shadow of GPUI around it is left out,
   because glass has its own.
 - `build.rs` compiles the new shaders.
+- `src/shaders.hlsl` draws rounded corners as squircles, the curve of Lisse
+  (<https://corne.rs>): quads, borders, images and sharp shadows. Change all three.
 
 When GPUI is updated, copy the new version here first and repeat these changes.
