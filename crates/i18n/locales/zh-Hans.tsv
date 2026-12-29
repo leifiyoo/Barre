@@ -2,19 +2,18 @@ New mail	新邮件
 Reply	回复
 Reply all	全部回复
 Forward	转发
-Print or save as PDF	打印或存为 PDF
+Print	打印
 Ctrl P	Ctrl P
 Archive	归档
 Delete	删除
 Del	Del
 Move to spam	移到垃圾邮件
 Pin	置顶
-Mark as read or unread	标为已读或未读
+Read or unread	已读/未读
 Look for new mail	收取邮件
 Settings	设置
 Ctrl ,	Ctrl ,
 Newsletters	订阅邮件
-Play the opening animation	再看一遍开场动画
 Lock	锁定
 Ctrl L	Ctrl L
 Remind me today, 18:00	今天 18:00 提醒我
@@ -73,7 +72,6 @@ Write with AI	用 AI 写
 What should it write or change?	要写什么或改什么？
 What the AI should write	AI 应该写的内容
 Write	撰写
-Close the writing help	关闭写作帮助
 Use this text	使用这段文字
 Choose a time that is still to come.	请选择还没过去的时间。
 Send in 1 hour	1 小时后发送
@@ -102,7 +100,7 @@ Send	发送
 More ways to send	其他发送方式
 Send later or remind me	稍后发送或提醒
 Send later	稍后发送
-Remind me if no reply	没有回复时提醒我
+Remind if no reply	无回复时提醒
 Show original message	查看原邮件
 Image	图片
 Image {n}	图片 {n}
@@ -123,7 +121,7 @@ Discard	丢弃
 The files are still being attached. Send again in a moment.	文件还在添加中。请稍后再发送。
 Send anyway	仍然发送
 Snippets	模板
-People you wrote to	你写过信的人
+Contacts	联系人
 The draft was not saved. {reason}	草稿未能保存。{reason}
 1 mail	1 封邮件
 Barre is updated. Close it and open it again.	Barre 已更新。请关闭后重新打开。
@@ -187,8 +185,7 @@ Kind	类型
 (No subject)	（无主题）
 {name}, {size}, from {from}, {subject}, {date}	{name}，{size}，来自 {from}，{subject}，{date}
 No attachments	没有附件
-Only mail that is stored on this computer is listed.	只列出保存在本机的邮件。
-Close search	关闭搜索
+Only mail on this computer.	仅限本机邮件。
 {title}, offline. Choose a folder	{title}，离线。选择文件夹
 {title}. Choose a folder	{title}。选择文件夹
 Offline	离线
@@ -238,11 +235,11 @@ Save {name}, {detail}	保存 {name}，{detail}
 Open {name}, {detail}	打开 {name}，{detail}
 Save	保存
 Save {name}?	保存 {name} 吗？
-Opening this kind of file can run a program. Save it only if you expected it.	打开这类文件可能会运行程序。只有在你本来就在等它时才保存。
+This file can run a program. Save only if you expected it.	此文件可能运行程序。仅在意料之中时保存。
 Downloads	下载
 {n} pages	{n} 页
 This message may not come from the address it shows.	这封邮件可能并非来自显示的地址。
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	从文件打开。它不在你的邮箱里，发件人也未经核实。
+Opened from a file. The sender is not checked.	从文件打开。发件人未经验证。
 Loading images tells the sender that you read this.	加载图片会让发件人知道你已阅读。
 The sender also sees your IP address	发件人还能看到你的 IP 地址
 First message from this sender.	这是该发件人的第一封邮件。
@@ -273,9 +270,7 @@ Not found	未找到
 {n} more	另外 {n} 个
 Reply to	回复给
 Date	日期
-Back to the list	返回列表
 More	更多
-Print or save as PDF…	打印或存为 PDF…
 Edit as new mail	作为新邮件编辑
 Save as file…	存为文件…
 Show design	显示排版
@@ -305,8 +300,8 @@ Barre does not open this link	Barre 不会打开这个链接
 It does not lead to a web page.	它指向的不是网页。
 Open {host}?	打开 {host} 吗？
 Open	打开
-Filter mail from sender…	为该发件人设置过滤…
-All mail from sender	该发件人的所有邮件
+Filter sender…	筛选发件人…
+All from sender	此发件人全部
 Write a mail	写邮件
 Copy address	复制地址
 Open link	打开链接
@@ -336,7 +331,6 @@ Save here	保存到这里
 Save all {n} files?	保存 {n} 个文件吗？
 Summarize	总结
 Ask about this mail	向这封邮件提问
-Close the summary	关闭摘要
 Summary	摘要
 Reading the mail	正在阅读邮件
 Looking for the answer	正在寻找答案
@@ -400,7 +394,7 @@ If a new mail has	如果新邮件符合
 Then	则
 Add	添加
 New filter	新建过滤器
-Write new mail with	新邮件使用的发件地址
+Default account	默认账户
 Loading 1 logo…	正在加载 1 个标志…
 {host}, port {port}	{host}，端口 {port}
 Accepted certificates	已信任的证书
@@ -415,7 +409,7 @@ Language	语言
 Play	阅读
 Opening animation	开场动画
 Log folder	日志文件夹
-Licenses of the libraries	库的许可证
+Libraries	组件库
 Show	查看
 Logos and websites	标志和网站
 Licenses	许可证
@@ -427,18 +421,17 @@ Choose…	选择…
 Signature logo	签名标志
 Windows did not take Barre as a mail app.	Windows 没有接受 Barre 作为邮件应用。
 Choose in Windows	在 Windows 中选择
-App for mail links and .eml files	邮件链接和 .eml 文件的默认应用
+Default mail app	默认邮件应用
 Accounts	账户
 General	通用
 AI	AI
 Privacy	隐私
 About	关于
-Back to mail	返回邮件
 Sections	分类
 All accounts	所有账户
 Looking through your mail…	正在查看你的邮件…
-No newsletters. Mail that offers to unsubscribe shows up here.	没有订阅邮件。可以退订的邮件会显示在这里。
-Nothing is sent until you click. Senders can take some days to stop.	你点击之前不会发送任何内容。发件方可能需要几天才会停止。
+No newsletters yet.	暂无电子报。
+Unsubscribing can take a few days.	退订可能需要几天。
 latest {date}	最近一封 {date}
 {n} mails	{n} 封邮件
 Notifications	通知
@@ -446,7 +439,7 @@ Senders	发件人
 Filters	过滤器
 Security	安全
 Shortcuts	快捷键
-Move to another computer	迁移到另一台电脑
+Transfer	迁移
 Start over	重新开始
 Theme	主题
 System	跟随系统
@@ -474,9 +467,9 @@ Off	关闭
 5 seconds	5 秒
 10 seconds	10 秒
 30 seconds	30 秒
-Show sender, subject and text	显示发件人、主题和正文
+Show preview	显示预览
 Sound	声音
-Keep running when closed	关闭窗口后继续运行
+Run in background	后台运行
 Stays next to the clock.	驻留在时钟旁。
 Stays in the Dock.	驻留在程序坞。
 Start with Windows	随 Windows 启动
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} 已就绪
 Check for updates	检查更新
 Download	下载
 What's new	新功能
-Restart to update	重启以更新
 Barre did not find the mail servers of {domain}. Enter them above.	Barre 没有找到 {domain} 的邮件服务器。请在上方填写。
 Sign in with Google	使用 Google 登录
 Sign in with Microsoft	使用 Microsoft 登录
@@ -560,7 +552,7 @@ Outgoing	发件
 User name	用户名
 Your email address	你的邮箱地址
 Continue	继续
-Add your email	添加你的地址
+Add email	添加邮箱
 Your mail goes straight from your provider to you.	邮件直接从服务商传到你这里。
 Not now	暂不
 Open mail links with Barre?	用 Barre 打开邮件链接吗？
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	点击邮箱地址就会在
 Protect Barre with a passphrase	用口令保护 Barre
 Sign in	登录
 Server settings	服务器设置
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	为了查找邮件服务器，Barre 会询问 {domain} 和 Mozilla 的公开列表。它们只能看到域名，看不到你的地址。
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	为查找服务器，Barre 会询问 {domain} 和 Mozilla。他们只看到域名，看不到你的地址。
 Delete this mail for good?	永久删除这封邮件吗？
 Also deleted at your mail provider. There is no undo.	服务商那里的也会删除。无法撤销。
 You can take them back from there.	可以从那里找回。
@@ -655,12 +647,12 @@ It is no longer in the message.	它已经不在邮件里了。
 Barre is still busy with other files. Try again in a moment.	Barre 还在处理其他文件。请稍后再试。
 This mail is not on this computer. Open it and try again.	这封邮件不在本机上。请打开后再试。
 Saved {}.	已保存 {}。
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	已保存 {}。此磁盘无法将其标记为下载文件，因此电脑不会提醒你。
+Saved {}. Your computer will not warn you about it.	已保存 {}。打开时电脑不会提醒。
 {} was not saved. {}	{} 未保存。{}
 No file was saved. {}	没有保存任何文件。{}
 A file was not saved. {}	有一个文件未保存。{}
 Saved {} of {}. {}	已保存 {}/{} 个。{}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	已保存 {} 个。此磁盘无法将它们标记为下载文件，因此电脑不会提醒你。
+Saved {}. Your computer will not warn you about them.	已保存 {}。打开时电脑不会提醒。
 {} files	{} 个文件
 The message is not on this computer.	邮件不在本机上。
 The file was not opened. {}	文件未打开。{}
@@ -672,7 +664,7 @@ The sign-in has expired.	登录已过期。
 You signed in as {}. Try again and choose {} in the browser.	你用 {} 登录了。请重试，并在浏览器中选择 {}。
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft 允许了登录，但邮件服务器没有。请在 outlook.com 打开“设置 > 邮件 > 转发和 IMAP”，启用 IMAP。
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} 允许了登录，但邮件服务器没有。该账户可能关闭了 IMAP 或 SMTP。
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	无法告知 {} 你已退出登录。可以在账户设置中移除 Barre。
+{} was not told that you signed out. Remove Barre in your account there.	{} 未收到退出通知。请在那里的账户中移除 Barre。
 Moved	已移动
 Archived	已归档
 Deleted	已删除
@@ -691,7 +683,7 @@ Add an account to keep drafts.	请添加账户以保存草稿。
 Snoozed	已推迟
 The draft was not saved. {}	草稿未能保存。{}
 Not searched, because {}: {}.	无法搜索，因为{}：{}。
-An attachment is not on this computer. Open the message it comes from and try again.	有一个附件不在本机上。请打开原邮件后再试。
+An attachment is missing. Open its message and try again.	缺少附件。请打开原邮件后重试。
 The mail on this computer cannot be opened.	无法打开本机上的邮件。
 Barre is locked.	Barre 已锁定。
 This message is not on this computer yet, and the mail server cannot be reached.	这封邮件还不在本机上，且无法连接邮件服务器。

@@ -83,7 +83,7 @@ impl Composer {
                 )
                 .submenu_with_icon(
                     Some(Icon::new(IconName::Bell)),
-                    t("Remind me if no reply"),
+                    t("Remind if no reply"),
                     window,
                     cx,
                     move |menu, _, _| super::remind::menu(menu, remind.clone(), chosen),

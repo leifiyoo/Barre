@@ -151,7 +151,7 @@ impl Composer {
                     .on_click(cx.listener(|this, _, _, cx| this.ask(cx))),
             )
             .child(
-                icon_button("close-help", IconName::Close, t("Close the writing help"))
+                icon_button("close-help", IconName::Close, t("Close"))
                     .small()
                     .text_color(look.ink_secondary)
                     .on_click(cx.listener(|this, _, _, cx| {

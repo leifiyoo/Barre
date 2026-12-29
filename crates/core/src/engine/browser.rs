@@ -120,8 +120,7 @@ impl<C: Connect> Core<C> {
             if let Err(error) = connect.revoke(service, refresh).await {
                 log::note(&format!("signing out at the service: {error}"));
                 let sentence = format!(
-                    "{} could not be told that you signed out. You can remove Barre in the \
-                     settings of your account there.",
+                    "{} was not told that you signed out. Remove Barre in your account there.",
                     service.name()
                 );
                 // Fails only when the engine is going away.

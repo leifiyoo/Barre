@@ -2,19 +2,18 @@ New mail	Новий лист
 Reply	Відповісти
 Reply all	Відповісти всім
 Forward	Переслати
-Print or save as PDF	Друк або збереження в PDF
+Print	Друк
 Ctrl P	Ctrl P
 Archive	В архів
 Delete	Видалити
 Del	Del
 Move to spam	У спам
 Pin	Закріпити вгорі
-Mark as read or unread	Позначити прочитаним або непрочитаним
+Read or unread	Прочитано/ні
 Look for new mail	Перевірити пошту
 Settings	Налаштування
 Ctrl ,	Ctrl ,
 Newsletters	Розсилки
-Play the opening animation	Переглянути заставку знову
 Lock	Заблокувати
 Ctrl L	Ctrl L
 Remind me today, 18:00	Нагадати сьогодні о 18:00
@@ -73,7 +72,6 @@ Write with AI	Написати зі ШІ
 What should it write or change?	Що написати чи змінити?
 What the AI should write	Що має написати ШІ
 Write	Написати
-Close the writing help	Закрити помічника
 Use this text	Використати цей текст
 Choose a time that is still to come.	Виберіть час у майбутньому.
 Send in 1 hour	Надіслати за годину
@@ -102,7 +100,7 @@ Send	Надіслати
 More ways to send	Інші способи надсилання
 Send later or remind me	Надіслати пізніше або нагадування
 Send later	Надіслати пізніше
-Remind me if no reply	Нагадати, якщо не відповідять
+Remind if no reply	Нагадати без відповіді
 Show original message	Перейти до початкового листа
 Image	Зображення
 Image {n}	Зображення {n}
@@ -123,7 +121,7 @@ Discard	Видалити
 The files are still being attached. Send again in a moment.	Файли ще додаються. Надішліть за мить.
 Send anyway	Усе одно надіслати
 Snippets	Шаблони
-People you wrote to	Кому ви писали
+Contacts	Контакти
 The draft was not saved. {reason}	Чернетку не збережено. {reason}
 1 mail	1 лист
 Barre is updated. Close it and open it again.	Barre оновлено. Закрийте та відкрийте його знову.
@@ -187,8 +185,7 @@ Kind	Тип
 (No subject)	(Без теми)
 {name}, {size}, from {from}, {subject}, {date}	{name}, {size}, від {from}, {subject}, {date}
 No attachments	Немає вкладень
-Only mail that is stored on this computer is listed.	Показано лише листи, збережені на цьому комп’ютері.
-Close search	Закрити пошук
+Only mail on this computer.	Лише листи на цьому комп’ютері.
 {title}, offline. Choose a folder	{title}, немає мережі. Вибрати теку
 {title}. Choose a folder	{title}. Вибрати теку
 Offline	Немає мережі
@@ -238,11 +235,11 @@ Save {name}, {detail}	Зберегти {name}, {detail}
 Open {name}, {detail}	Відкрити {name}, {detail}
 Save	Зберегти
 Save {name}?	Зберегти {name}?
-Opening this kind of file can run a program. Save it only if you expected it.	Відкриття такого файлу може запустити програму. Зберігайте, лише якщо чекали на нього.
+This file can run a program. Save only if you expected it.	Цей файл може запустити програму. Зберігайте, лише якщо чекали його.
 Downloads	Завантаження
 {n} pages	{n} сторінка|{n} сторінки|{n} сторінок
 This message may not come from the address it shows.	Цей лист, можливо, надійшов не з показаної адреси.
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Відкрито з файлу. Його немає у вашій пошті, відправника ніхто не перевіряв.
+Opened from a file. The sender is not checked.	Відкрито з файлу. Відправника не перевірено.
 Loading images tells the sender that you read this.	Завантаживши зображення, ви повідомите відправнику, що прочитали лист.
 The sender also sees your IP address	Відправник побачить і вашу IP-адресу
 First message from this sender.	Перший лист від цього відправника.
@@ -273,10 +270,8 @@ Not found	Не знайдено
 {n} more	Ще {n}
 Reply to	Відповідати на
 Date	Дата
-Back to the list	Назад до списку
 More	Ще
-Print or save as PDF…	Друк або збереження в PDF…
-Edit as new mail	Редагувати як новий лист
+Edit as new mail	Редагувати як новий
 Save as file…	Зберегти у файл…
 Show design	Показати оформлення
 Show as text	Показати як текст
@@ -305,14 +300,14 @@ Barre does not open this link	Barre не відкриває це посилан�
 It does not lead to a web page.	Воно веде не на вебсторінку.
 Open {host}?	Відкрити {host}?
 Open	Відкрити
-Filter mail from sender…	Фільтрувати листи відправника…
-All mail from sender	Усі листи відправника
+Filter sender…	Фільтр відправника…
+All from sender	Усе від відправника
 Write a mail	Написати лист
 Copy address	Копіювати адресу
 Open link	Відкрити посилання
 Copy link	Копіювати посилання
 Save as…	Зберегти як…
-Copy all text	Копіювати весь текст
+Copy all text	Копіювати все
 Loading this message…	Завантаження листа…
 {name}, page {page} of {count}	{name}, сторінка {page} з {count}
 Show page 2	Показати сторінку 2
@@ -336,7 +331,6 @@ Save here	Зберегти тут
 Save all {n} files?	Зберегти {n} файл?|Зберегти всі {n} файли?|Зберегти всі {n} файлів?
 Summarize	Коротко
 Ask about this mail	Запитати про лист
-Close the summary	Закрити підсумок
 Summary	Підсумок
 Reading the mail	Читаю лист
 Looking for the answer	Шукаю відповідь
@@ -400,7 +394,7 @@ If a new mail has	Якщо в новому листі
 Then	То
 Add	Додати
 New filter	Новий фільтр
-Write new mail with	Писати нові листи від
+Default account	Основний акаунт
 Loading 1 logo…	Завантаження 1 логотипа…
 {host}, port {port}	{host}, порт {port}
 Accepted certificates	Довірені сертифікати
@@ -415,7 +409,7 @@ Language	Мова
 Play	Читання
 Opening animation	Заставка
 Log folder	Тека журналів
-Licenses of the libraries	Ліцензії бібліотек
+Libraries	Бібліотеки
 Show	Показати
 Logos and websites	Логотипи та сайти
 Licenses	Ліцензії
@@ -427,18 +421,17 @@ Choose…	Вибрати…
 Signature logo	Логотип підпису
 Windows did not take Barre as a mail app.	Windows не прийняла Barre як поштовий застосунок.
 Choose in Windows	Вибрати у Windows
-App for mail links and .eml files	Застосунок для поштових посилань і файлів .eml
+Default mail app	Поштовий застосунок
 Accounts	Облікові записи
 General	Загальні
 AI	ШІ
 Privacy	Приватність
 About	Про програму
-Back to mail	Назад до листів
 Sections	Розділи
 All accounts	Усі облікові записи
 Looking through your mail…	Переглядаю пошту…
-No newsletters. Mail that offers to unsubscribe shows up here.	Розсилок немає. Тут з’являться листи, від яких можна відписатися.
-Nothing is sent until you click. Senders can take some days to stop.	Нічого не надсилається без вашого натискання. Відправникам може знадобитися кілька днів.
+No newsletters yet.	Розсилок поки немає.
+Unsubscribing can take a few days.	Відписка може тривати кілька днів.
 latest {date}	останній {date}
 {n} mails	{n} лист|{n} листи|{n} листів
 Notifications	Сповіщення
@@ -446,7 +439,7 @@ Senders	Відправники
 Filters	Фільтри
 Security	Безпека
 Shortcuts	Гарячі клавіші
-Move to another computer	Перенесення на інший комп’ютер
+Transfer	Перенесення
 Start over	Почати спочатку
 Theme	Тема
 System	Системна
@@ -474,9 +467,9 @@ Off	Вимк.
 5 seconds	5 секунд
 10 seconds	10 секунд
 30 seconds	30 секунд
-Show sender, subject and text	Показувати відправника, тему й текст
+Show preview	Показувати перегляд
 Sound	Звук
-Keep running when closed	Працювати після закриття
+Run in background	Працювати у фоні
 Stays next to the clock.	Залишається біля годинника.
 Stays in the Dock.	Залишається в Dock.
 Start with Windows	Запускати разом із Windows
@@ -501,7 +494,7 @@ Lock after	Блокувати через
 1 hour	1 годину
 Hide from screen capture	Приховувати на знімках екрана
 Blocked	Заблоковані
-Images load	Зображення завантажуються
+Images load	Із зображеннями
 No blocked or trusted senders	Немає заблокованих і довірених відправників
 Give the snippet a name.	Дайте шаблону назву.
 Use one word as the name.	Назва — одним словом.
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} готовий
 Check for updates	Перевірити оновлення
 Download	Завантажити
 What's new	Що нового
-Restart to update	Перезапустити для оновлення
 Barre did not find the mail servers of {domain}. Enter them above.	Barre не знайшов поштові сервери для {domain}. Введіть їх вище.
 Sign in with Google	Увійти через Google
 Sign in with Microsoft	Увійти через Microsoft
@@ -560,7 +552,7 @@ Outgoing	Вихідні
 User name	Ім’я користувача
 Your email address	Ваша адреса пошти
 Continue	Далі
-Add your email	Додайте свою адресу
+Add email	Додайте пошту
 Your mail goes straight from your provider to you.	Листи йдуть прямо від провайдера до вас.
 Not now	Не зараз
 Open mail links with Barre?	Відкривати поштові посилання в Barre?
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	Клацання на ад�
 Protect Barre with a passphrase	Захистіть Barre кодовою фразою
 Sign in	Увійти
 Server settings	Налаштування сервера
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Щоб знайти сервери, Barre питає {domain} і відкритий список Mozilla. Вони бачать домен, але не вашу адресу.
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Щоб знайти сервери, Barre питає {domain} і Mozilla. Вони бачать домен, а не вашу адресу.
 Delete this mail for good?	Видалити лист назавжди?
 Also deleted at your mail provider. There is no undo.	Він видалиться й у провайдера. Це не можна скасувати.
 You can take them back from there.	Звідти їх можна повернути.
@@ -593,7 +585,7 @@ A scheduled mail is only sent while Barre runs.	Запланований лис�
 Later	Пізніше
 Restart	Перезапустити
 , {n} unread	, {n} непрочитаних
-Mark all as read	Позначити все прочитаним
+Mark all as read	Прочитати все
 Empty trash	Очистити кошик
 Empty spam	Очистити спам
 Rename folder	Перейменувати теку
@@ -655,12 +647,12 @@ It is no longer in the message.	Його вже немає в листі.
 Barre is still busy with other files. Try again in a moment.	Barre ще зайнятий іншими файлами. Повторіть за мить.
 This mail is not on this computer. Open it and try again.	Цього листа немає на комп’ютері. Відкрийте його та повторіть.
 Saved {}.	{} збережено.
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} збережено. Цей диск не може позначити файл як завантажений, тому комп’ютер не попередить.
+Saved {}. Your computer will not warn you about it.	{} збережено. Комп’ютер не попередить про нього.
 {} was not saved. {}	{} не збережено. {}
 No file was saved. {}	Жодного файлу не збережено. {}
 A file was not saved. {}	Один файл не збережено. {}
 Saved {} of {}. {}	Збережено {} з {}. {}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	Збережено: {}. Цей диск не може позначити їх як завантажені, тому комп’ютер не попередить.
+Saved {}. Your computer will not warn you about them.	{} збережено. Комп’ютер не попередить про них.
 {} files	Файлів: {}
 The message is not on this computer.	Листа немає на цьому комп’ютері.
 The file was not opened. {}	Файл не відкрито. {}
@@ -672,7 +664,7 @@ The sign-in has expired.	Вхід сплив.
 You signed in as {}. Try again and choose {} in the browser.	Ви увійшли як {}. Повторіть і виберіть у браузері {}.
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft впустила вас, а поштовий сервер — ні. На outlook.com відкрийте «Налаштування», «Пошта», «Пересилання та IMAP» і ввімкніть IMAP.
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} впустив вас, а поштовий сервер — ні. Можливо, для облікового запису вимкнено IMAP або SMTP.
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	Не вдалося повідомити {} про вихід. Barre можна прибрати в налаштуваннях облікового запису.
+{} was not told that you signed out. Remove Barre in your account there.	{} не знає про вихід. Видаліть Barre у своєму акаунті там.
 Moved	Переміщено
 Archived	В архіві
 Deleted	Видалено
@@ -691,7 +683,7 @@ Add an account to keep drafts.	Додайте обліковий запис, щ�
 Snoozed	Відкладено
 The draft was not saved. {}	Чернетку не збережено. {}
 Not searched, because {}: {}.	Пошуку немає, бо {}: {}.
-An attachment is not on this computer. Open the message it comes from and try again.	Одного вкладення немає на комп’ютері. Відкрийте початковий лист і повторіть.
+An attachment is missing. Open its message and try again.	Бракує вкладення. Відкрийте його лист і спробуйте ще.
 The mail on this computer cannot be opened.	Не вдалося відкрити пошту на цьому комп’ютері.
 Barre is locked.	Barre заблоковано.
 This message is not on this computer yet, and the mail server cannot be reached.	Листа ще немає на комп’ютері, а поштовий сервер недоступний.

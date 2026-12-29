@@ -179,20 +179,14 @@ impl SettingsPane {
         });
         let pill = pill("sections-pill", chosen, window, cx);
         // The way out stands where the eye starts and says where it leads.
-        let back = place(
-            "close-settings",
-            IconName::Back,
-            t("Back to mail"),
-            named,
-            cx,
-        )
-        .h(look.size(40.0))
-        .text_color(look.ink)
-        .font_weight(FontWeight::MEDIUM)
-        .bg(look.fill())
-        .hover(|back| back.bg(look.ink.opacity(0.09)))
-        .active(|back| back.bg(look.ink.opacity(0.12)))
-        .on_click(cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::Close)));
+        let back = place("close-settings", IconName::Back, t("Back"), named, cx)
+            .h(look.size(40.0))
+            .text_color(look.ink)
+            .font_weight(FontWeight::MEDIUM)
+            .bg(look.fill())
+            .hover(|back| back.bg(look.ink.opacity(0.09)))
+            .active(|back| back.bg(look.ink.opacity(0.12)))
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::Close)));
         v_flex()
             .h_full()
             .flex_none()

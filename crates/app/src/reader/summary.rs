@@ -81,7 +81,7 @@ impl ReaderPane {
     pub(super) fn summary(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let look = *cx.look();
         let summary = self.model.read(cx).summary.clone()?;
-        let close = icon_button("close-summary", IconName::Close, t("Close the summary"))
+        let close = icon_button("close-summary", IconName::Close, t("Close"))
             .small()
             .text_color(look.ink_secondary)
             .on_click(cx.listener(|this, _, _, cx| {

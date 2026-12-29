@@ -25,7 +25,7 @@ impl Setup {
                     .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)));
                 let parts = vec![field.into_any_element(), next.into_any_element()];
                 (
-                    t("Add your email").to_owned(),
+                    t("Add email").to_owned(),
                     Some(t("Your mail goes straight from your provider to you.")),
                     parts,
                 )
@@ -101,7 +101,7 @@ impl Setup {
             let domain = self.address.read(cx).value();
             let domain = domain.rsplit('@').next().unwrap_or_default().trim();
             let who = tf(
-                "To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.",
+                "To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.",
                 &[("domain", domain)],
             );
             parts.push(quiet(who, cx).text_center().into_any_element());

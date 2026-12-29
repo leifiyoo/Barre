@@ -2,19 +2,18 @@ New mail	新郵件
 Reply	回覆
 Reply all	全部回覆
 Forward	轉發
-Print or save as PDF	列印或存為 PDF
+Print	列印
 Ctrl P	Ctrl P
 Archive	歸檔
 Delete	刪除
 Del	Del
 Move to spam	移到垃圾郵件
 Pin	置頂
-Mark as read or unread	標為已讀或未讀
+Read or unread	已讀/未讀
 Look for new mail	收取郵件
 Settings	設定
 Ctrl ,	Ctrl ,
 Newsletters	電子報
-Play the opening animation	再看一遍開場動畫
 Lock	鎖定
 Ctrl L	Ctrl L
 Remind me today, 18:00	今天 18:00 提醒我
@@ -73,7 +72,6 @@ Write with AI	用 AI 寫
 What should it write or change?	要寫什麼或改什麼？
 What the AI should write	AI 應該寫的內容
 Write	撰寫
-Close the writing help	關閉寫作幫助
 Use this text	使用這段文字
 Choose a time that is still to come.	請選擇還沒過去的時間。
 Send in 1 hour	1 小時後傳送
@@ -102,7 +100,7 @@ Send	傳送
 More ways to send	其他傳送方式
 Send later or remind me	稍後傳送或提醒
 Send later	稍後傳送
-Remind me if no reply	沒有回覆時提醒我
+Remind if no reply	無回覆時提醒
 Show original message	檢視原郵件
 Image	圖片
 Image {n}	圖片 {n}
@@ -123,7 +121,7 @@ Discard	丟棄
 The files are still being attached. Send again in a moment.	檔案還在新增中。請稍後再傳送。
 Send anyway	仍然傳送
 Snippets	範本
-People you wrote to	你寫過信的人
+Contacts	聯絡人
 The draft was not saved. {reason}	草稿未能儲存。{reason}
 1 mail	1 封郵件
 Barre is updated. Close it and open it again.	Barre 已更新。請關閉後重新開啟。
@@ -187,8 +185,7 @@ Kind	型別
 (No subject)	（無主題）
 {name}, {size}, from {from}, {subject}, {date}	{name}，{size}，來自 {from}，{subject}，{date}
 No attachments	沒有附件
-Only mail that is stored on this computer is listed.	只列出儲存在本機的郵件。
-Close search	關閉搜尋
+Only mail on this computer.	僅限本機郵件。
 {title}, offline. Choose a folder	{title}，離線。選擇資料夾
 {title}. Choose a folder	{title}。選擇資料夾
 Offline	離線
@@ -238,11 +235,11 @@ Save {name}, {detail}	儲存 {name}，{detail}
 Open {name}, {detail}	開啟 {name}，{detail}
 Save	儲存
 Save {name}?	儲存 {name} 嗎？
-Opening this kind of file can run a program. Save it only if you expected it.	開啟這類檔案可能會執行程式。只有在你本來就在等它時才儲存。
+This file can run a program. Save only if you expected it.	此檔案可能執行程式。僅在意料之中時儲存。
 Downloads	下載
 {n} pages	{n} 頁
 This message may not come from the address it shows.	這封郵件可能並非來自顯示的地址。
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	從檔案開啟。它不在你的郵箱裡，寄件者也未經核實。
+Opened from a file. The sender is not checked.	從檔案開啟。寄件者未經驗證。
 Loading images tells the sender that you read this.	載入圖片會讓寄件者知道你已閱讀。
 The sender also sees your IP address	寄件者還能看到你的 IP 地址
 First message from this sender.	這是該寄件者的第一封郵件。
@@ -273,9 +270,7 @@ Not found	未找到
 {n} more	另外 {n} 個
 Reply to	回覆給
 Date	日期
-Back to the list	返回列表
 More	更多
-Print or save as PDF…	列印或存為 PDF…
 Edit as new mail	作為新郵件編輯
 Save as file…	存為檔案…
 Show design	顯示排版
@@ -305,8 +300,8 @@ Barre does not open this link	Barre 不會開啟這個連結
 It does not lead to a web page.	它指向的不是網頁。
 Open {host}?	開啟 {host} 嗎？
 Open	開啟
-Filter mail from sender…	為該寄件者設定過濾…
-All mail from sender	該寄件者的所有郵件
+Filter sender…	篩選寄件者…
+All from sender	此寄件者全部
 Write a mail	寫郵件
 Copy address	複製地址
 Open link	開啟連結
@@ -336,7 +331,6 @@ Save here	儲存到這裡
 Save all {n} files?	儲存 {n} 個檔案嗎？
 Summarize	總結
 Ask about this mail	向這封郵件提問
-Close the summary	關閉摘要
 Summary	摘要
 Reading the mail	正在閱讀郵件
 Looking for the answer	正在尋找答案
@@ -400,7 +394,7 @@ If a new mail has	如果新郵件符合
 Then	則
 Add	新增
 New filter	新建過濾器
-Write new mail with	新郵件使用的寄件地址
+Default account	預設帳號
 Loading 1 logo…	正在載入 1 個標誌…
 {host}, port {port}	{host}，埠 {port}
 Accepted certificates	已信任的憑證
@@ -415,7 +409,7 @@ Language	語言
 Play	閱讀
 Opening animation	開場動畫
 Log folder	日誌資料夾
-Licenses of the libraries	庫的許可證
+Libraries	元件庫
 Show	檢視
 Logos and websites	標誌和網站
 Licenses	許可證
@@ -427,18 +421,17 @@ Choose…	選擇…
 Signature logo	簽名標誌
 Windows did not take Barre as a mail app.	Windows 沒有接受 Barre 作為郵件應用。
 Choose in Windows	在 Windows 中選擇
-App for mail links and .eml files	郵件連結和 .eml 檔案的預設應用
+Default mail app	預設郵件程式
 Accounts	帳號
 General	通用
 AI	AI
 Privacy	隱私
 About	關於
-Back to mail	返回郵件
 Sections	分類
 All accounts	所有帳號
 Looking through your mail…	正在檢視你的郵件…
-No newsletters. Mail that offers to unsubscribe shows up here.	沒有電子報。可以退訂的郵件會顯示在這裡。
-Nothing is sent until you click. Senders can take some days to stop.	你點選之前不會傳送任何內容。寄件方可能需要幾天才會停止。
+No newsletters yet.	尚無電子報。
+Unsubscribing can take a few days.	取消訂閱可能需要幾天。
 latest {date}	最近一封 {date}
 {n} mails	{n} 封郵件
 Notifications	通知
@@ -446,7 +439,7 @@ Senders	寄件者
 Filters	過濾器
 Security	安全
 Shortcuts	快捷鍵
-Move to another computer	遷移到另一台電腦
+Transfer	移轉
 Start over	重新開始
 Theme	主題
 System	跟隨系統
@@ -474,9 +467,9 @@ Off	關閉
 5 seconds	5 秒
 10 seconds	10 秒
 30 seconds	30 秒
-Show sender, subject and text	顯示寄件者、主題和內文
+Show preview	顯示預覽
 Sound	聲音
-Keep running when closed	關閉視窗後繼續執行
+Run in background	在背景執行
 Stays next to the clock.	駐留在時鐘旁。
 Stays in the Dock.	駐留在程式塢。
 Start with Windows	隨 Windows 啟動
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} 已就緒
 Check for updates	檢查更新
 Download	下載
 What's new	新功能
-Restart to update	重啟以更新
 Barre did not find the mail servers of {domain}. Enter them above.	Barre 沒有找到 {domain} 的郵件伺服器。請在上方填寫。
 Sign in with Google	使用 Google 登入
 Sign in with Microsoft	使用 Microsoft 登入
@@ -560,7 +552,7 @@ Outgoing	寄件
 User name	使用者名稱
 Your email address	你的郵箱地址
 Continue	繼續
-Add your email	新增你的地址
+Add email	新增信箱
 Your mail goes straight from your provider to you.	郵件直接從服務供應商傳到你這裡。
 Not now	暫不
 Open mail links with Barre?	用 Barre 開啟郵件連結嗎？
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	點選郵箱地址就會在
 Protect Barre with a passphrase	用密語保護 Barre
 Sign in	登入
 Server settings	伺服器設定
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	為了查詢郵件伺服器，Barre 會詢問 {domain} 和 Mozilla 的公開列表。它們只能看到域名，看不到你的地址。
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	為尋找伺服器，Barre 會詢問 {domain} 和 Mozilla。他們只看到網域，看不到你的地址。
 Delete this mail for good?	永久刪除這封郵件嗎？
 Also deleted at your mail provider. There is no undo.	服務供應商那裡的也會刪除。無法復原。
 You can take them back from there.	可以從那裡找回。
@@ -655,12 +647,12 @@ It is no longer in the message.	它已經不在郵件裡了。
 Barre is still busy with other files. Try again in a moment.	Barre 還在處理其他檔案。請稍後再試。
 This mail is not on this computer. Open it and try again.	這封郵件不在本機上。請開啟後再試。
 Saved {}.	已儲存 {}。
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	已儲存 {}。此磁碟無法將其標記為下載檔案，因此電腦不會提醒你。
+Saved {}. Your computer will not warn you about it.	已儲存 {}。開啟時電腦不會提醒。
 {} was not saved. {}	{} 未儲存。{}
 No file was saved. {}	沒有儲存任何檔案。{}
 A file was not saved. {}	有一個檔案未儲存。{}
 Saved {} of {}. {}	已儲存 {}/{} 個。{}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	已儲存 {} 個。此磁碟無法將它們標記為下載檔案，因此電腦不會提醒你。
+Saved {}. Your computer will not warn you about them.	已儲存 {}。開啟時電腦不會提醒。
 {} files	{} 個檔案
 The message is not on this computer.	郵件不在本機上。
 The file was not opened. {}	檔案未開啟。{}
@@ -672,7 +664,7 @@ The sign-in has expired.	登入已過期。
 You signed in as {}. Try again and choose {} in the browser.	你用 {} 登入了。請重試，並在瀏覽器中選擇 {}。
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft 允許了登入，但郵件伺服器沒有。請在 outlook.com 開啟「設定 > 郵件 > 轉發和 IMAP」，啟用 IMAP。
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} 允許了登入，但郵件伺服器沒有。該帳號可能關閉了 IMAP 或 SMTP。
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	無法告知 {} 你已退出登入。可以在帳號設定中移除 Barre。
+{} was not told that you signed out. Remove Barre in your account there.	{} 未收到登出通知。請在該帳號中移除 Barre。
 Moved	已移動
 Archived	已歸檔
 Deleted	已刪除
@@ -691,7 +683,7 @@ Add an account to keep drafts.	請新增帳號以儲存草稿。
 Snoozed	已推遲
 The draft was not saved. {}	草稿未能儲存。{}
 Not searched, because {}: {}.	無法搜尋，因為{}：{}。
-An attachment is not on this computer. Open the message it comes from and try again.	有一個附件不在本機上。請開啟原郵件後再試。
+An attachment is missing. Open its message and try again.	缺少附件。請開啟原郵件後重試。
 The mail on this computer cannot be opened.	無法開啟本機上的郵件。
 Barre is locked.	Barre 已鎖定。
 This message is not on this computer yet, and the mail server cannot be reached.	這封郵件還不在本機上，且無法連線郵件伺服器。

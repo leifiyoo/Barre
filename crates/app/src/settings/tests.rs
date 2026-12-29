@@ -104,7 +104,7 @@ fn sections_and_accounts_open_by_keyboard(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     cx.simulate_keystrokes("ctrl-,");
     let pane = shell.read_with(cx, |shell, _| shell.settings().cloned().unwrap());
-    // "Back to mail" and "Accounts" come first.
+    // "Back" and "Accounts" come first.
     cx.simulate_keystrokes("tab tab tab");
     press_enter(cx);
     assert!(pane.read_with(cx, |pane, _| pane.section == Section::General));

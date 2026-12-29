@@ -341,7 +341,7 @@ of every step a quiet button names the language and opens the list of all of the
 
 ## Settings
 
-Replaces list and mail. "Back to mail" is at the top of the sections. Rows that belong
+Replaces list and mail. "Back" is at the top of the sections. Rows that belong
 together share a gray card. Sections on the window, the chosen one on the sheet. The
 value of a row is on the right, without lines between the rows. Two or three short
 choices lie side by side, longer ones open a menu. A gray line below the title is
@@ -355,12 +355,12 @@ snippet show only after "Add".
 | Section | Rows (default) |
 | --- | --- |
 | Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature (text with marks, or HTML code) with a logo (PNG, JPEG or GIF up to 200 KB), remove |
-| General | language (system language), theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show sender, subject and text (on), sound (on), keep running when closed (on), start with Windows (off) |
-| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, app for mail links. Senders: blocked and trusted in one list, each with a button to remove it. Filters: "If a new mail has" sender, recipient, subject, "Then" move to inbox, archive, trash or a folder, mark as read, pin. "Filter mail from sender…" in the menu of a mail opens that form with the address filled in. Snippets: ";name" and its text. Both forms unfold |
+| General | language (system language), theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show preview (on), sound (on), run in background (on), start with Windows (off) |
+| Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, default mail app. Senders: blocked and trusted in one list, each with a button to remove it. Filters: "If a new mail has" sender, recipient, subject, "Then" move to inbox, archive, trash or a folder, mark as read, pin. "Filter sender…" in the menu of a mail opens that form with the address filled in. Snippets: ";name" and its text. Both forms unfold |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once. A short line then says that it worked, or that a mail went to the list, and the sender comes back with a short error if it could not be told. A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | AI | one AI (none), its model |
 | Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only), anonymous statistics (only in builds with a counter; asked once by a card at the bottom right, "No thanks" or "Share"). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates |
-| About | version, "Check for updates" with how it went, a newer version with "What's new" and "Restart to update" or with "Download", licenses, open log folder. Shortcuts: list of all shortcuts. "Move to another computer": save and load filters, snippets, signatures and settings as a file, without passwords and mail. A loaded file never changes security settings. "Reset Barre" at the very end |
+| About | version, "Check for updates" with how it went, a newer version with "What's new" and "Restart" or with "Download", licenses, open log folder. Shortcuts: list of all shortcuts. "Transfer": save and load filters, snippets, signatures and settings as a file, without passwords and mail. A loaded file never changes security settings. "Reset Barre" at the very end |
 
 ## Updates
 

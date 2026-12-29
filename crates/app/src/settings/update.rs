@@ -82,7 +82,7 @@ fn whats_new(version: Version) -> Option<Button> {
 
 fn restart(update: &Update) -> Button {
     let busy = matches!(update, Update::Installing(_));
-    plain_button("install-update", t("Restart to update"))
+    plain_button("install-update", t("Restart"))
         .loading(busy)
         .disabled(busy)
         .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::InstallUpdate), cx))

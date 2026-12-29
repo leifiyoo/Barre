@@ -80,13 +80,9 @@ const ACTIONS: [Entry; 19] = [
     (key("Forward"), "F", IconName::Forward, true, || {
         Box::new(keys::Forward)
     }),
-    (
-        key("Print or save as PDF"),
-        key("Ctrl P"),
-        IconName::File,
-        true,
-        || Box::new(keys::Print),
-    ),
+    (key("Print"), key("Ctrl P"), IconName::File, true, || {
+        Box::new(keys::Print)
+    }),
     (key("Archive"), "E", IconName::Archive, true, || {
         Box::new(keys::Archive)
     }),
@@ -99,13 +95,9 @@ const ACTIONS: [Entry; 19] = [
     (key("Pin"), "S", IconName::Flag, true, || {
         Box::new(keys::ToggleFlag)
     }),
-    (
-        key("Mark as read or unread"),
-        "U",
-        IconName::Mail,
-        true,
-        || Box::new(keys::ToggleRead),
-    ),
+    (key("Read or unread"), "U", IconName::Mail, true, || {
+        Box::new(keys::ToggleRead)
+    }),
     (
         key("Look for new mail"),
         "F5",
@@ -123,13 +115,9 @@ const ACTIONS: [Entry; 19] = [
     (key("Newsletters"), "", IconName::Tray, false, || {
         Box::new(keys::OpenNewsletters)
     }),
-    (
-        key("Play the opening animation"),
-        "",
-        IconName::Info,
-        false,
-        || Box::new(keys::ShowWelcome),
-    ),
+    (key("Opening animation"), "", IconName::Info, false, || {
+        Box::new(keys::ShowWelcome)
+    }),
     (key("Lock"), key("Ctrl L"), IconName::Lock, false, || {
         Box::new(keys::Lock)
     }),

@@ -78,9 +78,7 @@ impl ReaderPane {
             |id, icon, name, action| pressable((id, 0_usize), button(id, icon, name, action));
         let room = || div().w(px(4.0));
         let back = alone.then(|| {
-            let back = button("back", IconName::Back, t("Back to the list"), || {
-                Box::new(keys::Close)
-            });
+            let back = button("back", IconName::Back, t("Back"), || Box::new(keys::Close));
             floating("back-glass").child(back.size(rems(2.5)))
         });
         let actions = floating_bar("actions")
@@ -179,8 +177,7 @@ impl ReaderPane {
                             .action(Box::new(keys::Forward)),
                     )
                     .item(
-                        menu_item(t("Print or save as PDF…"), Some(IconName::File))
-                            .action(Box::new(keys::Print)),
+                        menu_item(t("Print…"), Some(IconName::File)).action(Box::new(keys::Print)),
                     );
                 if sent && kept {
                     menu = menu.item(

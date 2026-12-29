@@ -2,19 +2,18 @@ New mail	Nytt mejl
 Reply	Svara
 Reply all	Svara alla
 Forward	Vidarebefordra
-Print or save as PDF	Skriv ut eller spara som PDF
+Print	Skriv ut
 Ctrl P	Ctrl P
 Archive	Arkivera
 Delete	Ta bort
 Del	Del
 Move to spam	Flytta till skräppost
 Pin	Fäst överst
-Mark as read or unread	Markera som läst eller oläst
+Read or unread	Läst eller oläst
 Look for new mail	Hämta e-post
 Settings	Inställningar
 Ctrl ,	Ctrl ,
 Newsletters	Nyhetsbrev
-Play the opening animation	Se startanimationen igen
 Lock	Lås
 Ctrl L	Ctrl L
 Remind me today, 18:00	Påminn mig i dag kl. 18:00
@@ -73,7 +72,6 @@ Write with AI	Skriv med AI
 What should it write or change?	Vad ska den skriva eller ändra?
 What the AI should write	Vad AI:n ska skriva
 Write	Skriv
-Close the writing help	Stäng skrivhjälpen
 Use this text	Använd texten
 Choose a time that is still to come.	Välj en tid som inte har passerat.
 Send in 1 hour	Skicka om 1 timme
@@ -102,7 +100,7 @@ Send	Skicka
 More ways to send	Fler sätt att skicka
 Send later or remind me	Skicka senare eller påminnelse
 Send later	Skicka senare
-Remind me if no reply	Påminn mig utan svar
+Remind if no reply	Påminn utan svar
 Show original message	Gå till ursprungsmeddelandet
 Image	Bild
 Image {n}	Bild {n}
@@ -123,7 +121,7 @@ Discard	Släng
 The files are still being attached. Send again in a moment.	Filerna läggs fortfarande till. Skicka igen om en stund.
 Send anyway	Skicka ändå
 Snippets	Mallar
-People you wrote to	Personer du skrivit till
+Contacts	Kontakter
 The draft was not saved. {reason}	Utkastet sparades inte. {reason}
 1 mail	1 mejl
 Barre is updated. Close it and open it again.	Barre har uppdaterats. Stäng det och öppna det igen.
@@ -187,8 +185,7 @@ Kind	Typ
 (No subject)	(Inget ämne)
 {name}, {size}, from {from}, {subject}, {date}	{name}, {size}, från {from}, {subject}, {date}
 No attachments	Inga bilagor
-Only mail that is stored on this computer is listed.	Bara mejl sparade på den här datorn visas.
-Close search	Stäng sökningen
+Only mail on this computer.	Bara e-post på den här datorn.
 {title}, offline. Choose a folder	{title}, offline. Välj mapp
 {title}. Choose a folder	{title}. Välj mapp
 Offline	Offline
@@ -238,11 +235,11 @@ Save {name}, {detail}	Spara {name}, {detail}
 Open {name}, {detail}	Öppna {name}, {detail}
 Save	Spara
 Save {name}?	Spara {name}?
-Opening this kind of file can run a program. Save it only if you expected it.	Att öppna den här filtypen kan köra ett program. Spara bara om du väntade dig den.
+This file can run a program. Save only if you expected it.	Filen kan köra ett program. Spara bara om du väntade den.
 Downloads	Hämtade filer
 {n} pages	{n} sida|{n} sidor
 This message may not come from the address it shows.	Meddelandet kanske inte kommer från adressen som visas.
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Öppnat från en fil. Det finns inte i din e-post och ingen har kontrollerat avsändaren.
+Opened from a file. The sender is not checked.	Öppnat från en fil. Avsändaren är inte kontrollerad.
 Loading images tells the sender that you read this.	Laddar du bilder får avsändaren veta att du läst.
 The sender also sees your IP address	Avsändaren ser även din IP-adress
 First message from this sender.	Första mejlet från den här avsändaren.
@@ -273,9 +270,7 @@ Not found	Hittades inte
 {n} more	Ytterligare {n}
 Reply to	Svara till
 Date	Datum
-Back to the list	Tillbaka till listan
 More	Mer
-Print or save as PDF…	Skriv ut eller spara som PDF…
 Edit as new mail	Redigera som nytt mejl
 Save as file…	Spara som fil…
 Show design	Visa layout
@@ -305,8 +300,8 @@ Barre does not open this link	Barre öppnar inte den här länken
 It does not lead to a web page.	Den leder inte till en webbsida.
 Open {host}?	Öppna {host}?
 Open	Öppna
-Filter mail from sender…	Filtrera e-post från avsändaren…
-All mail from sender	All e-post från avsändaren
+Filter sender…	Filtrera avsändare…
+All from sender	Allt från avsändaren
 Write a mail	Skriv mejl
 Copy address	Kopiera adress
 Open link	Öppna länk
@@ -336,7 +331,6 @@ Save here	Spara här
 Save all {n} files?	Spara {n} fil?|Spara alla {n} filer?
 Summarize	Sammanfatta
 Ask about this mail	Fråga mejlet
-Close the summary	Stäng sammanfattningen
 Summary	Sammanfattning
 Reading the mail	Läser mejlet
 Looking for the answer	Letar efter svaret
@@ -400,7 +394,7 @@ If a new mail has	Om ny e-post har
 Then	Så
 Add	Lägg till
 New filter	Nytt filter
-Write new mail with	Skriv nya mejl med
+Default account	Standardkonto
 Loading 1 logo…	Laddar 1 logotyp…
 {host}, port {port}	{host}, port {port}
 Accepted certificates	Betrodda certifikat
@@ -415,7 +409,7 @@ Language	Språk
 Play	Läsning
 Opening animation	Startanimation
 Log folder	Loggmapp
-Licenses of the libraries	Bibliotekens licenser
+Libraries	Bibliotek
 Show	Visa
 Logos and websites	Logotyper och webbplatser
 Licenses	Licenser
@@ -427,18 +421,17 @@ Choose…	Välj…
 Signature logo	Signaturens logotyp
 Windows did not take Barre as a mail app.	Windows tog inte emot Barre som e-postapp.
 Choose in Windows	Välj i Windows
-App for mail links and .eml files	App för e-postlänkar och .eml-filer
+Default mail app	E-postapp
 Accounts	Konton
 General	Allmänt
 AI	AI
 Privacy	Integritet
 About	Om
-Back to mail	Tillbaka till e-posten
 Sections	Avsnitt
 All accounts	Alla konton
 Looking through your mail…	Går igenom din e-post…
-No newsletters. Mail that offers to unsubscribe shows up here.	Inga nyhetsbrev. Mejl som går att avprenumerera på visas här.
-Nothing is sent until you click. Senders can take some days to stop.	Inget skickas förrän du klickar. Avsändare kan behöva några dagar.
+No newsletters yet.	Inga nyhetsbrev än.
+Unsubscribing can take a few days.	Avregistrering kan ta några dagar.
 latest {date}	senast {date}
 {n} mails	{n} mejl|{n} mejl
 Notifications	Aviseringar
@@ -446,7 +439,7 @@ Senders	Avsändare
 Filters	Filter
 Security	Säkerhet
 Shortcuts	Kortkommandon
-Move to another computer	Flytta till en annan dator
+Transfer	Flytta
 Start over	Börja om
 Theme	Tema
 System	System
@@ -474,9 +467,9 @@ Off	Av
 5 seconds	5 sekunder
 10 seconds	10 sekunder
 30 seconds	30 sekunder
-Show sender, subject and text	Visa avsändare, ämne och text
+Show preview	Visa förhandsvisning
 Sound	Ljud
-Keep running when closed	Fortsätt köra när fönstret stängs
+Run in background	Kör i bakgrunden
 Stays next to the clock.	Stannar bredvid klockan.
 Stays in the Dock.	Stannar i Dock.
 Start with Windows	Starta med Windows
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} är redo
 Check for updates	Sök efter uppdateringar
 Download	Hämta
 What's new	Nyheter
-Restart to update	Starta om för att uppdatera
 Barre did not find the mail servers of {domain}. Enter them above.	Barre hittade inte e-postservrarna för {domain}. Fyll i dem ovan.
 Sign in with Google	Logga in med Google
 Sign in with Microsoft	Logga in med Microsoft
@@ -560,7 +552,7 @@ Outgoing	Utgående
 User name	Användarnamn
 Your email address	Din e-postadress
 Continue	Fortsätt
-Add your email	Lägg till din adress
+Add email	Lägg till e-post
 Your mail goes straight from your provider to you.	E-posten går direkt från din leverantör till dig.
 Not now	Inte nu
 Open mail links with Barre?	Öppna e-postlänkar med Barre?
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	Ett klick på en e-postadre
 Protect Barre with a passphrase	Skydda Barre med en lösenfras
 Sign in	Logga in
 Server settings	Serverinställningar
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	För att hitta e-postservrarna frågar Barre {domain} och en öppen lista från Mozilla. De ser domänen, inte din adress.
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Barre frågar {domain} och Mozilla efter servrarna. De ser domänen, inte din adress.
 Delete this mail for good?	Ta bort mejlet för gott?
 Also deleted at your mail provider. There is no undo.	Det tas även bort hos leverantören. Det går inte att ångra.
 You can take them back from there.	Du kan hämta tillbaka dem därifrån.
@@ -611,7 +603,7 @@ Today, 18:00	I dag, 18:00
 Tomorrow, 8:00	I morgon, 8:00
 Saturday, 8:00	Lördag, 8:00
 Monday, 8:00	Måndag, 8:00
-Back to inbox	Tillbaka till inkorgen
+Back to inbox	Till inkorgen
 Remind me	Påminn mig
 {name} needs you to sign in again.	{name}: logga in igen.
 {name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} tar inte emot e-post. Den här versionen av Barre kan inte logga in via webbläsaren.
@@ -655,12 +647,12 @@ It is no longer in the message.	Det finns inte längre i meddelandet.
 Barre is still busy with other files. Try again in a moment.	Barre arbetar fortfarande med andra filer. Försök igen om en stund.
 This mail is not on this computer. Open it and try again.	Mejlet finns inte på den här datorn. Öppna det och försök igen.
 Saved {}.	{} sparad.
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} sparad. Disken kan inte märka filen som hämtad, så datorn varnar dig inte.
+Saved {}. Your computer will not warn you about it.	{} sparad. Datorn kommer inte att varna.
 {} was not saved. {}	{} sparades inte. {}
 No file was saved. {}	Ingen fil sparades. {}
 A file was not saved. {}	En fil sparades inte. {}
 Saved {} of {}. {}	{} av {} sparade. {}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} sparade. Disken kan inte märka dem som hämtade, så datorn varnar dig inte.
+Saved {}. Your computer will not warn you about them.	{} sparade. Datorn kommer inte att varna.
 {} files	{} filer
 The message is not on this computer.	Meddelandet finns inte på den här datorn.
 The file was not opened. {}	Filen öppnades inte. {}
@@ -672,11 +664,11 @@ The sign-in has expired.	Inloggningen har gått ut.
 You signed in as {}. Try again and choose {} in the browser.	Du loggade in med {}. Försök igen och välj {} i webbläsaren.
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft släppte in dig, men inte e-postservern. Öppna Inställningar, E-post, Vidarebefordran och IMAP på outlook.com och slå på IMAP.
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} släppte in dig, men inte e-postservern. IMAP eller SMTP kan vara avstängt för kontot.
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	{} kunde inte få veta att du loggat ut. Du kan ta bort Barre i kontots inställningar.
+{} was not told that you signed out. Remove Barre in your account there.	{} vet inte att du loggade ut. Ta bort Barre i ditt konto där.
 Moved	Flyttat
 Archived	Arkiverat
 Deleted	Borttaget
-Moved to trash	Flyttat till papperskorgen
+Moved to trash	I papperskorgen
 It is in the trash already. Delete it there.	Det ligger redan i papperskorgen. Ta bort det där.
 Folders can only be changed while the account is connected.	Mappar kan bara ändras när kontot är anslutet.
 This account has no archive folder.	Kontot har ingen arkivmapp.
@@ -691,7 +683,7 @@ Add an account to keep drafts.	Lägg till ett konto för att spara utkast.
 Snoozed	Uppskjutet
 The draft was not saved. {}	Utkastet sparades inte. {}
 Not searched, because {}: {}.	Ingen sökning, eftersom {}: {}.
-An attachment is not on this computer. Open the message it comes from and try again.	En bilaga finns inte på den här datorn. Öppna ursprungsmeddelandet och försök igen.
+An attachment is missing. Open its message and try again.	En bilaga saknas. Öppna dess meddelande och försök igen.
 The mail on this computer cannot be opened.	E-posten på den här datorn kunde inte öppnas.
 Barre is locked.	Barre är låst.
 This message is not on this computer yet, and the mail server cannot be reached.	Meddelandet finns inte på den här datorn än och e-postservern går inte att nå.

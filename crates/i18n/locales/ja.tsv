@@ -2,19 +2,18 @@ New mail	新規メール
 Reply	返信
 Reply all	全員に返信
 Forward	転送
-Print or save as PDF	印刷または PDF として保存
+Print	印刷
 Ctrl P	Ctrl P
 Archive	アーカイブ
 Delete	削除
 Del	Del
 Move to spam	迷惑メールに移動
 Pin	上部にピン留め
-Mark as read or unread	既読または未読にする
+Read or unread	既読/未読
 Look for new mail	メールを確認
 Settings	設定
 Ctrl ,	Ctrl ,
 Newsletters	ニュースレター
-Play the opening animation	起動アニメーションをもう一度見る
 Lock	ロック
 Ctrl L	Ctrl L
 Remind me today, 18:00	今日の 18:00 に通知
@@ -73,7 +72,6 @@ Write with AI	AI で書く
 What should it write or change?	何を書く、または直しますか?
 What the AI should write	AI に書いてほしい内容
 Write	書く
-Close the writing help	書き方の支援を閉じる
 Use this text	この文章を使う
 Choose a time that is still to come.	これから先の時刻を選んでください。
 Send in 1 hour	1 時間後に送信
@@ -102,7 +100,7 @@ Send	送信
 More ways to send	その他の送信方法
 Send later or remind me	後で送信、またはリマインダー
 Send later	後で送信
-Remind me if no reply	返信がなければ通知
+Remind if no reply	返信なしで通知
 Show original message	元のメッセージへ
 Image	画像
 Image {n}	画像 {n}
@@ -123,7 +121,7 @@ Discard	破棄
 The files are still being attached. Send again in a moment.	ファイルを追加中です。少し待ってからもう一度送信してください。
 Send anyway	このまま送信
 Snippets	テンプレート
-People you wrote to	メールを送った相手
+Contacts	連絡先
 The draft was not saved. {reason}	下書きを保存できませんでした。{reason}
 1 mail	メール 1 件
 Barre is updated. Close it and open it again.	Barre は更新されました。閉じてから開き直してください。
@@ -187,8 +185,7 @@ Kind	種類
 (No subject)	(件名なし)
 {name}, {size}, from {from}, {subject}, {date}	{name}、{size}、差出人 {from}、{subject}、{date}
 No attachments	添付ファイルはありません
-Only mail that is stored on this computer is listed.	このコンピューターに保存されたメールだけが表示されます。
-Close search	検索を閉じる
+Only mail on this computer.	このコンピューターのメールのみ。
 {title}, offline. Choose a folder	{title}、オフライン。フォルダを選択
 {title}. Choose a folder	{title}。フォルダを選択
 Offline	オフライン
@@ -238,11 +235,11 @@ Save {name}, {detail}	{name} を保存、{detail}
 Open {name}, {detail}	{name} を開く、{detail}
 Save	保存
 Save {name}?	{name} を保存しますか?
-Opening this kind of file can run a program. Save it only if you expected it.	この種類のファイルを開くとプログラムが実行される場合があります。心当たりがある場合のみ保存してください。
+This file can run a program. Save only if you expected it.	このファイルはプログラムを実行できます。心当たりがある場合のみ保存してください。
 Downloads	ダウンロード
 {n} pages	{n} ページ
 This message may not come from the address it shows.	このメッセージは表示されたアドレスから来ていない可能性があります。
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	ファイルから開きました。メールには含まれず、差出人は確認されていません。
+Opened from a file. The sender is not checked.	ファイルから開きました。差出人は未確認です。
 Loading images tells the sender that you read this.	画像を読み込むと、読んだことが差出人に伝わります。
 The sender also sees your IP address	差出人には IP アドレスも見えます
 First message from this sender.	この差出人からの初めてのメールです。
@@ -273,9 +270,7 @@ Not found	見つかりません
 {n} more	ほか {n} 件
 Reply to	返信先
 Date	日付
-Back to the list	一覧に戻る
 More	その他
-Print or save as PDF…	印刷または PDF として保存…
 Edit as new mail	新しいメールとして編集
 Save as file…	ファイルとして保存…
 Show design	レイアウトを表示
@@ -305,8 +300,8 @@ Barre does not open this link	Barre はこのリンクを開きません
 It does not lead to a web page.	ウェブページへのリンクではありません。
 Open {host}?	{host} を開きますか?
 Open	開く
-Filter mail from sender…	差出人のメールを振り分ける…
-All mail from sender	差出人のすべてのメール
+Filter sender…	差出人をフィルタ…
+All from sender	差出人の全メール
 Write a mail	メールを書く
 Copy address	アドレスをコピー
 Open link	リンクを開く
@@ -336,7 +331,6 @@ Save here	ここに保存
 Save all {n} files?	{n} 個のファイルを保存しますか?
 Summarize	要約
 Ask about this mail	このメールに質問
-Close the summary	要約を閉じる
 Summary	要約
 Reading the mail	メールを読んでいます
 Looking for the answer	答えを探しています
@@ -400,7 +394,7 @@ If a new mail has	新着メールが次に当てはまるとき
 Then	実行すること
 Add	追加
 New filter	新しい振り分け
-Write new mail with	新規メールの差出人
+Default account	既定のアカウント
 Loading 1 logo…	ロゴを 1 件読み込み中…
 {host}, port {port}	{host}、ポート {port}
 Accepted certificates	信頼した証明書
@@ -415,7 +409,7 @@ Language	言語
 Play	閲覧
 Opening animation	起動アニメーション
 Log folder	ログフォルダ
-Licenses of the libraries	ライブラリのライセンス
+Libraries	ライブラリ
 Show	表示
 Logos and websites	ロゴとウェブサイト
 Licenses	ライセンス
@@ -427,18 +421,17 @@ Choose…	選ぶ…
 Signature logo	署名のロゴ
 Windows did not take Barre as a mail app.	Windows が Barre をメールアプリとして受け付けませんでした。
 Choose in Windows	Windows で選ぶ
-App for mail links and .eml files	メールリンクと .eml ファイル用のアプリ
+Default mail app	既定のメールアプリ
 Accounts	アカウント
 General	一般
 AI	AI
 Privacy	プライバシー
 About	情報
-Back to mail	メールに戻る
 Sections	項目
 All accounts	すべてのアカウント
 Looking through your mail…	メールを調べています…
-No newsletters. Mail that offers to unsubscribe shows up here.	ニュースレターはありません。配信停止できるメールがここに表示されます。
-Nothing is sent until you click. Senders can take some days to stop.	クリックするまで何も送信されません。停止まで数日かかることがあります。
+No newsletters yet.	ニュースレターはまだありません。
+Unsubscribing can take a few days.	配信停止には数日かかることがあります。
 latest {date}	最新 {date}
 {n} mails	メール {n} 件
 Notifications	通知
@@ -446,7 +439,7 @@ Senders	差出人
 Filters	振り分け
 Security	セキュリティ
 Shortcuts	ショートカット
-Move to another computer	別のコンピューターに移行
+Transfer	移行
 Start over	最初からやり直す
 Theme	テーマ
 System	システム
@@ -474,9 +467,9 @@ Off	オフ
 5 seconds	5 秒
 10 seconds	10 秒
 30 seconds	30 秒
-Show sender, subject and text	差出人、件名、本文を表示
+Show preview	プレビューを表示
 Sound	サウンド
-Keep running when closed	閉じても動作を続ける
+Run in background	バックグラウンドで実行
 Stays next to the clock.	時計の近くに残ります。
 Stays in the Dock.	Dock に残ります。
 Start with Windows	Windows と一緒に起動
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} の準備ができました
 Check for updates	更新を確認
 Download	ダウンロード
 What's new	新機能
-Restart to update	再起動して更新
 Barre did not find the mail servers of {domain}. Enter them above.	Barre は {domain} のメールサーバーを見つけられませんでした。上に入力してください。
 Sign in with Google	Google でサインイン
 Sign in with Microsoft	Microsoft でサインイン
@@ -560,7 +552,7 @@ Outgoing	送信
 User name	ユーザー名
 Your email address	メールアドレス
 Continue	続ける
-Add your email	アドレスを追加
+Add email	メールを追加
 Your mail goes straight from your provider to you.	メールはプロバイダーから直接あなたに届きます。
 Not now	後で
 Open mail links with Barre?	メールリンクを Barre で開きますか?
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	アドレスをクリック
 Protect Barre with a passphrase	パスフレーズで Barre を保護
 Sign in	サインイン
 Server settings	サーバー設定
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	メールサーバーを探すため、Barre は {domain} と Mozilla の公開リストに問い合わせます。伝わるのはドメインだけで、アドレスは伝わりません。
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	サーバーを探すため、Barre は {domain} と Mozilla に問い合わせます。伝わるのはドメインだけで、アドレスは伝わりません。
 Delete this mail for good?	このメールを完全に削除しますか?
 Also deleted at your mail provider. There is no undo.	プロバイダー側からも削除されます。元に戻せません。
 You can take them back from there.	そこから元に戻せます。
@@ -655,12 +647,12 @@ It is no longer in the message.	そのメッセージにはもうありません
 Barre is still busy with other files. Try again in a moment.	Barre は別のファイルを処理中です。少し待ってからお試しください。
 This mail is not on this computer. Open it and try again.	このメールはこのコンピューターにありません。開いてからお試しください。
 Saved {}.	{} を保存しました。
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} を保存しました。このディスクではダウンロードの印を付けられないため、コンピューターは警告しません。
+Saved {}. Your computer will not warn you about it.	{} を保存しました。開くとき警告は出ません。
 {} was not saved. {}	{} を保存できませんでした。{}
 No file was saved. {}	ファイルを保存できませんでした。{}
 A file was not saved. {}	1 個のファイルを保存できませんでした。{}
 Saved {} of {}. {}	{}/{} 個を保存しました。{}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} 個を保存しました。このディスクではダウンロードの印を付けられないため、コンピューターは警告しません。
+Saved {}. Your computer will not warn you about them.	{} を保存しました。開くとき警告は出ません。
 {} files	ファイル {} 個
 The message is not on this computer.	メッセージはこのコンピューターにありません。
 The file was not opened. {}	ファイルを開けませんでした。{}
@@ -672,7 +664,7 @@ The sign-in has expired.	サインインの期限が切れました。
 You signed in as {}. Try again and choose {} in the browser.	{} でサインインしました。もう一度試し、ブラウザーで {} を選んでください。
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft は通しましたが、メールサーバーは拒否しました。outlook.com の設定、メール、転送と IMAP を開き、IMAP をオンにしてください。
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} は通しましたが、メールサーバーは拒否しました。このアカウントでは IMAP または SMTP がオフの可能性があります。
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	サインアウトしたことを {} に通知できませんでした。アカウント設定で Barre を削除できます。
+{} was not told that you signed out. Remove Barre in your account there.	{} にログアウトを通知できませんでした。そのアカウントで Barre を削除してください。
 Moved	移動しました
 Archived	アーカイブしました
 Deleted	削除しました
@@ -691,7 +683,7 @@ Add an account to keep drafts.	下書きを保存するにはアカウントを�
 Snoozed	後で通知します
 The draft was not saved. {}	下書きを保存できませんでした。{}
 Not searched, because {}: {}.	{} のため検索できません: {}。
-An attachment is not on this computer. Open the message it comes from and try again.	添付ファイルの 1 つがこのコンピューターにありません。元のメッセージを開いてからお試しください。
+An attachment is missing. Open its message and try again.	添付ファイルがありません。元のメッセージを開いて再試行してください。
 The mail on this computer cannot be opened.	このコンピューターのメールを開けませんでした。
 Barre is locked.	Barre はロックされています。
 This message is not on this computer yet, and the mail server cannot be reached.	このメッセージはまだこのコンピューターになく、メールサーバーに接続できません。

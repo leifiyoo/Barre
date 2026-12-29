@@ -59,7 +59,7 @@ impl ListPane {
                         .prefix(Icon::new(IconName::Search).size(look.size(16.0))),
                 )
                 .child(
-                    icon_button("close-search", IconName::Close, t("Close search"))
+                    icon_button("close-search", IconName::Close, t("Close"))
                         .small()
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.end_search(window, cx);

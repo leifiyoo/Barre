@@ -2,19 +2,18 @@ New mail	Yeni e-posta
 Reply	Yanıtla
 Reply all	Tümünü yanıtla
 Forward	İlet
-Print or save as PDF	Yazdır veya PDF olarak kaydet
+Print	Yazdır
 Ctrl P	Ctrl P
 Archive	Arşivle
 Delete	Sil
 Del	Del
 Move to spam	Spam’e taşı
 Pin	Üste sabitle
-Mark as read or unread	Okundu veya okunmadı işaretle
+Read or unread	Okundu/okunmadı
 Look for new mail	E-postaları kontrol et
 Settings	Ayarlar
 Ctrl ,	Ctrl ,
 Newsletters	Bültenler
-Play the opening animation	Açılış animasyonunu tekrar izle
 Lock	Kilitle
 Ctrl L	Ctrl L
 Remind me today, 18:00	Bugün 18:00’de hatırlat
@@ -73,7 +72,6 @@ Write with AI	Yapay zekâ ile yaz
 What should it write or change?	Ne yazsın veya neyi değiştirsin?
 What the AI should write	Yapay zekânın yazması gereken
 Write	Yaz
-Close the writing help	Yazma yardımını kapat
 Use this text	Bu metni kullan
 Choose a time that is still to come.	Henüz geçmemiş bir zaman seçin.
 Send in 1 hour	1 saat sonra gönder
@@ -102,7 +100,7 @@ Send	Gönder
 More ways to send	Diğer gönderme yolları
 Send later or remind me	Sonra gönder veya hatırlatıcı
 Send later	Sonra gönder
-Remind me if no reply	Yanıt gelmezse hatırlat
+Remind if no reply	Yanıtsızsa hatırlat
 Show original message	Özgün iletiye git
 Image	Resim
 Image {n}	Resim {n}
@@ -123,7 +121,7 @@ Discard	Sil
 The files are still being attached. Send again in a moment.	Dosyalar hâlâ ekleniyor. Biraz sonra yeniden gönderin.
 Send anyway	Yine de gönder
 Snippets	Şablonlar
-People you wrote to	Yazıştığınız kişiler
+Contacts	Kişiler
 The draft was not saved. {reason}	Taslak kaydedilmedi. {reason}
 1 mail	1 e-posta
 Barre is updated. Close it and open it again.	Barre güncellendi. Kapatıp yeniden açın.
@@ -136,7 +134,7 @@ Barre could not replace its app: {error}	Barre uygulamasını değiştiremedi: {
 The disk image could not be read.	Disk görüntüsü okunamadı.
 C, Ctrl N	C, Ctrl N
 Spam	Spam
-Show only unread	Yalnızca okunmamışları göster
+Show only unread	Yalnız okunmamışlar
 Shift U	Shift U
 Next message	Sonraki ileti
 Previous message	Önceki ileti
@@ -187,8 +185,7 @@ Kind	Tür
 (No subject)	(Konu yok)
 {name}, {size}, from {from}, {subject}, {date}	{name}, {size}, gönderen {from}, {subject}, {date}
 No attachments	Ek yok
-Only mail that is stored on this computer is listed.	Yalnızca bu bilgisayarda kayıtlı e-postalar listelenir.
-Close search	Aramayı kapat
+Only mail on this computer.	Yalnızca bu bilgisayardaki postalar.
 {title}, offline. Choose a folder	{title}, çevrimdışı. Klasör seç
 {title}. Choose a folder	{title}. Klasör seç
 Offline	Çevrimdışı
@@ -238,11 +235,11 @@ Save {name}, {detail}	{name} kaydet, {detail}
 Open {name}, {detail}	{name} aç, {detail}
 Save	Kaydet
 Save {name}?	{name} kaydedilsin mi?
-Opening this kind of file can run a program. Save it only if you expected it.	Bu tür bir dosyayı açmak program çalıştırabilir. Yalnızca bekliyorsanız kaydedin.
+This file can run a program. Save only if you expected it.	Bu dosya program çalıştırabilir. Yalnızca bekliyorsanız kaydedin.
 Downloads	İndirilenler
 {n} pages	{n} sayfa|{n} sayfa
 This message may not come from the address it shows.	Bu ileti gösterilen adresten gelmiyor olabilir.
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Bir dosyadan açıldı. E-postanızda değil ve göndereni kimse denetlemedi.
+Opened from a file. The sender is not checked.	Dosyadan açıldı. Gönderen doğrulanmadı.
 Loading images tells the sender that you read this.	Resimleri yüklemek göndereni okuduğunuzdan haberdar eder.
 The sender also sees your IP address	Gönderen IP adresinizi de görür
 First message from this sender.	Bu gönderenden ilk e-posta.
@@ -260,8 +257,8 @@ Dismiss	Kapat
 No answer yet.	Henüz yanıt yok.
 Load images	Resimleri yükle
 Load images. {address}.	Resimleri yükle. {address}.
-Hide quoted text	Alıntılanan metni gizle
-Show quoted text	Alıntılanan metni göster
+Hide quoted text	Alıntıyı gizle
+Show quoted text	Alıntıyı göster
 Picture	Resim
 Draft	Taslak
 Older messages of the conversation	Yazışmadaki eski iletiler
@@ -273,10 +270,8 @@ Not found	Bulunamadı
 {n} more	{n} tane daha
 Reply to	Yanıtlanacak adres
 Date	Tarih
-Back to the list	Listeye dön
 More	Daha fazla
-Print or save as PDF…	Yazdır veya PDF olarak kaydet…
-Edit as new mail	Yeni e-posta olarak düzenle
+Edit as new mail	Yeni olarak düzenle
 Save as file…	Dosya olarak kaydet…
 Show design	Sayfa düzenini göster
 Show as text	Metin olarak göster
@@ -305,8 +300,8 @@ Barre does not open this link	Barre bu bağlantıyı açmaz
 It does not lead to a web page.	Bir web sayfasına gitmiyor.
 Open {host}?	{host} açılsın mı?
 Open	Aç
-Filter mail from sender…	Gönderenin e-postalarını süz…
-All mail from sender	Gönderenin tüm e-postaları
+Filter sender…	Göndereni filtrele…
+All from sender	Gönderenden tümü
 Write a mail	E-posta yaz
 Copy address	Adresi kopyala
 Open link	Bağlantıyı aç
@@ -336,7 +331,6 @@ Save here	Buraya kaydet
 Save all {n} files?	{n} dosya kaydedilsin mi?|{n} dosyanın tümü kaydedilsin mi?
 Summarize	Özetle
 Ask about this mail	Bu e-postaya sor
-Close the summary	Özeti kapat
 Summary	Özet
 Reading the mail	E-posta okunuyor
 Looking for the answer	Yanıt aranıyor
@@ -400,7 +394,7 @@ If a new mail has	Yeni e-postada şu varsa
 Then	O zaman
 Add	Ekle
 New filter	Yeni süzgeç
-Write new mail with	Yeni e-postaları şununla yaz
+Default account	Varsayılan hesap
 Loading 1 logo…	1 logo yükleniyor…
 {host}, port {port}	{host}, bağlantı noktası {port}
 Accepted certificates	Güvenilen sertifikalar
@@ -415,7 +409,7 @@ Language	Dil
 Play	Okuma
 Opening animation	Açılış animasyonu
 Log folder	Günlük klasörü
-Licenses of the libraries	Kitaplık lisansları
+Libraries	Kitaplıklar
 Show	Göster
 Logos and websites	Logolar ve web siteleri
 Licenses	Lisanslar
@@ -427,18 +421,17 @@ Choose…	Seç…
 Signature logo	İmza logosu
 Windows did not take Barre as a mail app.	Windows, Barre’yi e-posta uygulaması olarak kabul etmedi.
 Choose in Windows	Windows’ta seç
-App for mail links and .eml files	E-posta bağlantıları ve .eml dosyaları için uygulama
+Default mail app	E-posta uygulaması
 Accounts	Hesaplar
 General	Genel
 AI	Yapay zekâ
 Privacy	Gizlilik
 About	Hakkında
-Back to mail	E-postalara dön
 Sections	Bölümler
 All accounts	Tüm hesaplar
 Looking through your mail…	E-postalarınız taranıyor…
-No newsletters. Mail that offers to unsubscribe shows up here.	Bülten yok. Abonelikten çıkma seçeneği olan e-postalar burada görünür.
-Nothing is sent until you click. Senders can take some days to stop.	Siz tıklamadan hiçbir şey gönderilmez. Gönderenlerin durması birkaç gün sürebilir.
+No newsletters yet.	Henüz bülten yok.
+Unsubscribing can take a few days.	Abonelikten çıkış birkaç gün sürebilir.
 latest {date}	sonuncu {date}
 {n} mails	{n} e-posta|{n} e-posta
 Notifications	Bildirimler
@@ -446,7 +439,7 @@ Senders	Gönderenler
 Filters	Süzgeçler
 Security	Güvenlik
 Shortcuts	Kısayollar
-Move to another computer	Başka bilgisayara taşı
+Transfer	Aktarma
 Start over	Baştan başla
 Theme	Tema
 System	Sistem
@@ -474,9 +467,9 @@ Off	Kapalı
 5 seconds	5 saniye
 10 seconds	10 saniye
 30 seconds	30 saniye
-Show sender, subject and text	Gönderen, konu ve metni göster
+Show preview	Önizlemeyi göster
 Sound	Ses
-Keep running when closed	Kapatınca çalışmaya devam et
+Run in background	Arka planda çalış
 Stays next to the clock.	Saatin yanında kalır.
 Stays in the Dock.	Dock’ta kalır.
 Start with Windows	Windows ile başlat
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} hazır
 Check for updates	Güncellemeleri denetle
 Download	İndir
 What's new	Yenilikler
-Restart to update	Güncellemek için yeniden başlat
 Barre did not find the mail servers of {domain}. Enter them above.	Barre, {domain} için e-posta sunucularını bulamadı. Yukarıya girin.
 Sign in with Google	Google ile oturum aç
 Sign in with Microsoft	Microsoft ile oturum aç
@@ -560,7 +552,7 @@ Outgoing	Giden
 User name	Kullanıcı adı
 Your email address	E-posta adresiniz
 Continue	Devam
-Add your email	Adresinizi ekleyin
+Add email	E-posta ekle
 Your mail goes straight from your provider to you.	E-postalarınız doğrudan sağlayıcınızdan size gelir.
 Not now	Şimdi değil
 Open mail links with Barre?	E-posta bağlantıları Barre ile açılsın mı?
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	Bir e-posta adresine tıkla
 Protect Barre with a passphrase	Barre’yi bir parola ifadesiyle koruyun
 Sign in	Oturum aç
 Server settings	Sunucu ayarları
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Sunucuları bulmak için Barre {domain} adresine ve Mozilla’nın herkese açık listesine sorar. Alan adını görürler, adresinizi değil.
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Barre sunucular için {domain} ve Mozilla’ya sorar. Adresinizi değil, alan adını görürler.
 Delete this mail for good?	Bu e-posta kalıcı olarak silinsin mi?
 Also deleted at your mail provider. There is no undo.	Sağlayıcınızdan da silinir. Geri alınamaz.
 You can take them back from there.	Oradan geri alabilirsiniz.
@@ -611,7 +603,7 @@ Today, 18:00	Bugün, 18:00
 Tomorrow, 8:00	Yarın, 8:00
 Saturday, 8:00	Cumartesi, 8:00
 Monday, 8:00	Pazartesi, 8:00
-Back to inbox	Gelen kutusuna geri al
+Back to inbox	Gelen kutusuna al
 Remind me	Bana hatırlat
 {name} needs you to sign in again.	{name}: yeniden oturum açın.
 {name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} e-posta almıyor. Barre’nin bu sürümü tarayıcıyla oturum açamıyor.
@@ -655,12 +647,12 @@ It is no longer in the message.	Artık iletide değil.
 Barre is still busy with other files. Try again in a moment.	Barre hâlâ başka dosyalarla meşgul. Biraz sonra yeniden deneyin.
 This mail is not on this computer. Open it and try again.	Bu e-posta bu bilgisayarda değil. Açın ve yeniden deneyin.
 Saved {}.	{} kaydedildi.
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} kaydedildi. Bu disk onu indirme olarak işaretleyemez, bilgisayarınız sizi uyarmaz.
+Saved {}. Your computer will not warn you about it.	{} kaydedildi. Bilgisayarınız uyarmayacak.
 {} was not saved. {}	{} kaydedilmedi. {}
 No file was saved. {}	Hiçbir dosya kaydedilmedi. {}
 A file was not saved. {}	Bir dosya kaydedilmedi. {}
 Saved {} of {}. {}	{} / {} kaydedildi. {}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} kaydedildi. Bu disk onları indirme olarak işaretleyemez, bilgisayarınız sizi uyarmaz.
+Saved {}. Your computer will not warn you about them.	{} kaydedildi. Bilgisayarınız uyarmayacak.
 {} files	{} dosya
 The message is not on this computer.	İleti bu bilgisayarda değil.
 The file was not opened. {}	Dosya açılmadı. {}
@@ -672,7 +664,7 @@ The sign-in has expired.	Oturum süresi doldu.
 You signed in as {}. Try again and choose {} in the browser.	{} ile oturum açtınız. Yeniden deneyin ve tarayıcıda {} seçin.
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft sizi içeri aldı ama e-posta sunucusu almadı. outlook.com’da Ayarlar, Posta, İletme ve IMAP’ı açıp IMAP’ı etkinleştirin.
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} sizi içeri aldı ama e-posta sunucusu almadı. Bu hesapta IMAP veya SMTP kapalı olabilir.
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	Oturumu kapattığınız {} hizmetine bildirilemedi. Barre’yi hesap ayarlarınızdan kaldırabilirsiniz.
+{} was not told that you signed out. Remove Barre in your account there.	{} bilmiyor: oturumu kapattınız. Barre’yi oradaki hesabınızdan kaldırın.
 Moved	Taşındı
 Archived	Arşivlendi
 Deleted	Silindi
@@ -691,7 +683,7 @@ Add an account to keep drafts.	Taslak tutmak için bir hesap ekleyin.
 Snoozed	Ertelendi
 The draft was not saved. {}	Taslak kaydedilmedi. {}
 Not searched, because {}: {}.	Arama yok, çünkü {}: {}.
-An attachment is not on this computer. Open the message it comes from and try again.	Bir ek bu bilgisayarda değil. Özgün iletiyi açıp yeniden deneyin.
+An attachment is missing. Open its message and try again.	Bir ek eksik. İletisini açıp tekrar deneyin.
 The mail on this computer cannot be opened.	Bu bilgisayardaki e-postalar açılamadı.
 Barre is locked.	Barre kilitli.
 This message is not on this computer yet, and the mail server cannot be reached.	Bu ileti henüz bu bilgisayarda değil ve e-posta sunucusuna ulaşılamıyor.

@@ -311,7 +311,7 @@ fn no_files(none: bool, cx: &mut Context<ListPane>) -> AnyElement {
                     .text_center()
                     .text_size(look.text_small())
                     .text_color(look.ink_secondary)
-                    .child(t("Only mail that is stored on this computer is listed.")),
+                    .child(t("Only mail on this computer.")),
             )
         })
         .into_any_element()

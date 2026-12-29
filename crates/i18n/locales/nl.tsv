@@ -2,19 +2,18 @@ New mail	Nieuwe e-mail
 Reply	Beantwoorden
 Reply all	Allen beantwoorden
 Forward	Doorsturen
-Print or save as PDF	Afdrukken of opslaan als pdf
+Print	Afdrukken
 Ctrl P	Ctrl P
 Archive	Archiveren
 Delete	Verwijderen
 Del	Del
 Move to spam	Naar spam verplaatsen
 Pin	Vastzetten
-Mark as read or unread	Gelezen of ongelezen markeren
+Read or unread	Gelezen/ongelezen
 Look for new mail	E-mail ophalen
 Settings	Instellingen
 Ctrl ,	Ctrl ,
 Newsletters	Nieuwsbrieven
-Play the opening animation	Startanimatie opnieuw bekijken
 Lock	Vergrendelen
 Ctrl L	Ctrl L
 Remind me today, 18:00	Herinner me vandaag om 18:00
@@ -73,7 +72,6 @@ Write with AI	Schrijven met AI
 What should it write or change?	Wat moet ze schrijven of aanpassen?
 What the AI should write	Wat de AI moet schrijven
 Write	Schrijven
-Close the writing help	Schrijfhulp sluiten
 Use this text	Deze tekst gebruiken
 Choose a time that is still to come.	Kies een tijd die nog moet komen.
 Send in 1 hour	Over 1 uur verzenden
@@ -102,7 +100,7 @@ Send	Verzenden
 More ways to send	Andere manieren om te verzenden
 Send later or remind me	Later verzenden of herinneren
 Send later	Later verzenden
-Remind me if no reply	Herinner me zonder antwoord
+Remind if no reply	Herinner zonder antwoord
 Show original message	Naar het oorspronkelijke bericht
 Image	Afbeelding
 Image {n}	Afbeelding {n}
@@ -123,7 +121,7 @@ Discard	Weggooien
 The files are still being attached. Send again in a moment.	De bestanden worden nog toegevoegd. Verzend zo meteen opnieuw.
 Send anyway	Toch verzenden
 Snippets	Sjablonen
-People you wrote to	Personen aan wie je schreef
+Contacts	Contacten
 The draft was not saved. {reason}	Het concept is niet opgeslagen. {reason}
 1 mail	1 e-mail
 Barre is updated. Close it and open it again.	Barre is bijgewerkt. Sluit Barre en open het opnieuw.
@@ -187,8 +185,7 @@ Kind	Type
 (No subject)	(Geen onderwerp)
 {name}, {size}, from {from}, {subject}, {date}	{name}, {size}, van {from}, {subject}, {date}
 No attachments	Geen bijlagen
-Only mail that is stored on this computer is listed.	Alleen e-mails die op deze computer staan worden getoond.
-Close search	Zoeken sluiten
+Only mail on this computer.	Alleen mail op deze computer.
 {title}, offline. Choose a folder	{title}, offline. Map kiezen
 {title}. Choose a folder	{title}. Map kiezen
 Offline	Offline
@@ -238,11 +235,11 @@ Save {name}, {detail}	{name} opslaan, {detail}
 Open {name}, {detail}	{name} openen, {detail}
 Save	Opslaan
 Save {name}?	{name} opslaan?
-Opening this kind of file can run a program. Save it only if you expected it.	Dit soort bestand openen kan een programma starten. Sla het alleen op als je het verwachtte.
+This file can run a program. Save only if you expected it.	Dit bestand kan een programma starten. Sla alleen op als je het verwachtte.
 Downloads	Downloads
 {n} pages	{n} pagina|{n} pagina’s
 This message may not come from the address it shows.	Dit bericht komt misschien niet van het getoonde adres.
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Geopend uit een bestand. Het staat niet in je postvak en niemand heeft de afzender gecontroleerd.
+Opened from a file. The sender is not checked.	Uit een bestand. Afzender niet gecontroleerd.
 Loading images tells the sender that you read this.	Afbeeldingen laden vertelt de afzender dat je het las.
 The sender also sees your IP address	De afzender ziet ook je IP-adres
 First message from this sender.	Eerste e-mail van deze afzender.
@@ -260,8 +257,8 @@ Dismiss	Sluiten
 No answer yet.	Nog geen antwoord.
 Load images	Afbeeldingen laden
 Load images. {address}.	Afbeeldingen laden. {address}.
-Hide quoted text	Geciteerde tekst verbergen
-Show quoted text	Geciteerde tekst tonen
+Hide quoted text	Citaat verbergen
+Show quoted text	Citaat tonen
 Picture	Afbeelding
 Draft	Concept
 Older messages of the conversation	Oudere berichten in het gesprek
@@ -273,10 +270,8 @@ Not found	Niet gevonden
 {n} more	Nog {n}
 Reply to	Antwoorden aan
 Date	Datum
-Back to the list	Terug naar de lijst
 More	Meer
-Print or save as PDF…	Afdrukken of opslaan als pdf…
-Edit as new mail	Als nieuwe e-mail bewerken
+Edit as new mail	Als nieuw bewerken
 Save as file…	Als bestand opslaan…
 Show design	Opmaak tonen
 Show as text	Als tekst tonen
@@ -305,8 +300,8 @@ Barre does not open this link	Barre opent deze link niet
 It does not lead to a web page.	Hij leidt niet naar een webpagina.
 Open {host}?	{host} openen?
 Open	Openen
-Filter mail from sender…	E-mail van de afzender filteren…
-All mail from sender	Alle e-mail van de afzender
+Filter sender…	Afzender filteren…
+All from sender	Alles van afzender
 Write a mail	E-mail schrijven
 Copy address	Adres kopiëren
 Open link	Link openen
@@ -336,7 +331,6 @@ Save here	Hier opslaan
 Save all {n} files?	{n} bestand opslaan?|Alle {n} bestanden opslaan?
 Summarize	Samenvatten
 Ask about this mail	Deze e-mail iets vragen
-Close the summary	Samenvatting sluiten
 Summary	Samenvatting
 Reading the mail	E-mail lezen
 Looking for the answer	Antwoord zoeken
@@ -400,7 +394,7 @@ If a new mail has	Als nieuwe e-mail heeft
 Then	Dan
 Add	Toevoegen
 New filter	Nieuw filter
-Write new mail with	Nieuwe e-mails schrijven met
+Default account	Standaardaccount
 Loading 1 logo…	1 logo laden…
 {host}, port {port}	{host}, poort {port}
 Accepted certificates	Vertrouwde certificaten
@@ -415,7 +409,7 @@ Language	Taal
 Play	Lezen
 Opening animation	Startanimatie
 Log folder	Logmap
-Licenses of the libraries	Licenties van bibliotheken
+Libraries	Bibliotheken
 Show	Tonen
 Logos and websites	Logo’s en websites
 Licenses	Licenties
@@ -427,18 +421,17 @@ Choose…	Kiezen…
 Signature logo	Logo van handtekening
 Windows did not take Barre as a mail app.	Windows accepteerde Barre niet als e-mailapp.
 Choose in Windows	Kiezen in Windows
-App for mail links and .eml files	App voor e-maillinks en .eml-bestanden
+Default mail app	Standaard mailapp
 Accounts	Accounts
 General	Algemeen
 AI	AI
 Privacy	Privacy
 About	Over
-Back to mail	Terug naar e-mail
 Sections	Onderdelen
 All accounts	Alle accounts
 Looking through your mail…	Je e-mail doorzoeken…
-No newsletters. Mail that offers to unsubscribe shows up here.	Geen nieuwsbrieven. E-mails waarbij je je kunt uitschrijven verschijnen hier.
-Nothing is sent until you click. Senders can take some days to stop.	Er gaat niets weg tot je klikt. Afzenders doen er soms een paar dagen over.
+No newsletters yet.	Nog geen nieuwsbrieven.
+Unsubscribing can take a few days.	Uitschrijven kan een paar dagen duren.
 latest {date}	laatste op {date}
 {n} mails	{n} e-mail|{n} e-mails
 Notifications	Meldingen
@@ -446,7 +439,7 @@ Senders	Afzenders
 Filters	Filters
 Security	Beveiliging
 Shortcuts	Sneltoetsen
-Move to another computer	Verhuizen naar een andere computer
+Transfer	Overzetten
 Start over	Opnieuw beginnen
 Theme	Thema
 System	Systeem
@@ -474,9 +467,9 @@ Off	Uit
 5 seconds	5 seconden
 10 seconds	10 seconden
 30 seconds	30 seconden
-Show sender, subject and text	Afzender, onderwerp en tekst tonen
+Show preview	Voorbeeld tonen
 Sound	Geluid
-Keep running when closed	Blijven draaien na sluiten
+Run in background	Op achtergrond draaien
 Stays next to the clock.	Blijft naast de klok.
 Stays in the Dock.	Blijft in het Dock.
 Start with Windows	Starten met Windows
@@ -501,7 +494,7 @@ Lock after	Vergrendelen na
 1 hour	1 uur
 Hide from screen capture	Verbergen op schermafbeeldingen
 Blocked	Geblokkeerd
-Images load	Afbeeldingen geladen
+Images load	Met afbeeldingen
 No blocked or trusted senders	Geen geblokkeerde of vertrouwde afzenders
 Give the snippet a name.	Geef het sjabloon een naam.
 Use one word as the name.	Gebruik één woord als naam.
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} staat klaar
 Check for updates	Controleren op updates
 Download	Downloaden
 What's new	Wat is nieuw
-Restart to update	Herstarten om bij te werken
 Barre did not find the mail servers of {domain}. Enter them above.	Barre vond de mailservers van {domain} niet. Vul ze hierboven in.
 Sign in with Google	Inloggen met Google
 Sign in with Microsoft	Inloggen met Microsoft
@@ -560,7 +552,7 @@ Outgoing	Uitgaand
 User name	Gebruikersnaam
 Your email address	Je e-mailadres
 Continue	Doorgaan
-Add your email	Voeg je adres toe
+Add email	E-mail toevoegen
 Your mail goes straight from your provider to you.	Je e-mail gaat rechtstreeks van je provider naar jou.
 Not now	Niet nu
 Open mail links with Barre?	E-maillinks met Barre openen?
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	Een klik op een e-mailadres
 Protect Barre with a passphrase	Bescherm Barre met een wachtzin
 Sign in	Inloggen
 Server settings	Serverinstellingen
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Om de mailservers te vinden vraagt Barre {domain} en een openbare lijst van Mozilla. Zij zien het domein, niet je adres.
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Voor de servers vraagt Barre {domain} en Mozilla. Zij zien het domein, niet je adres.
 Delete this mail for good?	Deze e-mail voorgoed verwijderen?
 Also deleted at your mail provider. There is no undo.	Hij wordt ook bij je provider verwijderd. Dit kan niet ongedaan worden.
 You can take them back from there.	Daar kun je ze terughalen.
@@ -593,7 +585,7 @@ A scheduled mail is only sent while Barre runs.	Een ingeplande e-mail wordt alle
 Later	Later
 Restart	Herstarten
 , {n} unread	, {n} ongelezen
-Mark all as read	Alles als gelezen markeren
+Mark all as read	Alles gelezen
 Empty trash	Prullenbak legen
 Empty spam	Spam legen
 Rename folder	Map hernoemen
@@ -611,7 +603,7 @@ Today, 18:00	Vandaag, 18:00
 Tomorrow, 8:00	Morgen, 8:00
 Saturday, 8:00	Zaterdag, 8:00
 Monday, 8:00	Maandag, 8:00
-Back to inbox	Terug naar Postvak IN
+Back to inbox	Naar Postvak IN
 Remind me	Herinner me
 {name} needs you to sign in again.	{name}: log opnieuw in.
 {name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} ontvangt geen e-mail. Deze versie van Barre kan niet via de browser inloggen.
@@ -655,12 +647,12 @@ It is no longer in the message.	Het staat niet meer in het bericht.
 Barre is still busy with other files. Try again in a moment.	Barre werkt nog aan andere bestanden. Probeer het zo opnieuw.
 This mail is not on this computer. Open it and try again.	Deze e-mail staat niet op deze computer. Open hem en probeer opnieuw.
 Saved {}.	{} opgeslagen.
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} opgeslagen. Deze schijf kan het niet als download markeren, dus je computer waarschuwt je niet.
+Saved {}. Your computer will not warn you about it.	{} opgeslagen. Je computer waarschuwt hier niet voor.
 {} was not saved. {}	{} is niet opgeslagen. {}
 No file was saved. {}	Geen bestand opgeslagen. {}
 A file was not saved. {}	Eén bestand is niet opgeslagen. {}
 Saved {} of {}. {}	{} van {} opgeslagen. {}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} opgeslagen. Deze schijf kan ze niet als downloads markeren, dus je computer waarschuwt je niet.
+Saved {}. Your computer will not warn you about them.	{} opgeslagen. Je computer waarschuwt hier niet voor.
 {} files	{} bestanden
 The message is not on this computer.	Het bericht staat niet op deze computer.
 The file was not opened. {}	Het bestand is niet geopend. {}
@@ -672,11 +664,11 @@ The sign-in has expired.	De aanmelding is verlopen.
 You signed in as {}. Try again and choose {} in the browser.	Je logde in met {}. Probeer opnieuw en kies {} in de browser.
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft liet je binnen, maar de mailserver niet. Open op outlook.com Instellingen, E-mail, Doorsturen en IMAP, en zet IMAP aan.
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} liet je binnen, maar de mailserver niet. Mogelijk staat IMAP of SMTP voor dit account uit.
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	{} kon niet worden gemeld dat je bent uitgelogd. Je kunt Barre in je accountinstellingen verwijderen.
+{} was not told that you signed out. Remove Barre in your account there.	{} weet niet dat je bent afgemeld. Verwijder Barre daar in je account.
 Moved	Verplaatst
 Archived	Gearchiveerd
 Deleted	Verwijderd
-Moved to trash	Naar de prullenbak verplaatst
+Moved to trash	In prullenbak
 It is in the trash already. Delete it there.	Hij staat al in de prullenbak. Verwijder hem daar.
 Folders can only be changed while the account is connected.	Mappen kun je alleen wijzigen als het account verbonden is.
 This account has no archive folder.	Dit account heeft geen archiefmap.
@@ -691,7 +683,7 @@ Add an account to keep drafts.	Voeg een account toe om concepten te bewaren.
 Snoozed	Uitgesteld
 The draft was not saved. {}	Het concept is niet opgeslagen. {}
 Not searched, because {}: {}.	Niet gezocht, omdat {}: {}.
-An attachment is not on this computer. Open the message it comes from and try again.	Een bijlage staat niet op deze computer. Open het oorspronkelijke bericht en probeer opnieuw.
+An attachment is missing. Open its message and try again.	Er ontbreekt een bijlage. Open het bericht en probeer opnieuw.
 The mail on this computer cannot be opened.	De e-mail op deze computer kon niet worden geopend.
 Barre is locked.	Barre is vergrendeld.
 This message is not on this computer yet, and the mail server cannot be reached.	Dit bericht staat nog niet op deze computer en de mailserver is niet bereikbaar.

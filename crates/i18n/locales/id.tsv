@@ -2,19 +2,18 @@ New mail	Email baru
 Reply	Balas
 Reply all	Balas semua
 Forward	Teruskan
-Print or save as PDF	Cetak atau simpan sebagai PDF
+Print	Cetak
 Ctrl P	Ctrl P
 Archive	Arsipkan
 Delete	Hapus
 Del	Del
 Move to spam	Pindahkan ke spam
 Pin	Sematkan di atas
-Mark as read or unread	Tandai dibaca atau belum dibaca
+Read or unread	Dibaca/belum
 Look for new mail	Periksa email
 Settings	Setelan
 Ctrl ,	Ctrl ,
 Newsletters	Buletin
-Play the opening animation	Lihat animasi pembuka lagi
 Lock	Kunci
 Ctrl L	Ctrl L
 Remind me today, 18:00	Ingatkan saya hari ini pukul 18.00
@@ -73,7 +72,6 @@ Write with AI	Tulis dengan AI
 What should it write or change?	Apa yang harus ditulis atau diubah?
 What the AI should write	Yang harus ditulis AI
 Write	Tulis
-Close the writing help	Tutup bantuan menulis
 Use this text	Pakai teks ini
 Choose a time that is still to come.	Pilih waktu yang belum lewat.
 Send in 1 hour	Kirim 1 jam lagi
@@ -102,7 +100,7 @@ Send	Kirim
 More ways to send	Cara kirim lainnya
 Send later or remind me	Kirim nanti atau pengingat
 Send later	Kirim nanti
-Remind me if no reply	Ingatkan jika tak dibalas
+Remind if no reply	Ingatkan tanpa balasan
 Show original message	Ke pesan asli
 Image	Gambar
 Image {n}	Gambar {n}
@@ -123,7 +121,7 @@ Discard	Buang
 The files are still being attached. Send again in a moment.	Berkas masih ditambahkan. Kirim lagi sebentar lagi.
 Send anyway	Tetap kirim
 Snippets	Templat
-People you wrote to	Orang yang pernah Anda kirimi
+Contacts	Kontak
 The draft was not saved. {reason}	Draf tidak tersimpan. {reason}
 1 mail	1 email
 Barre is updated. Close it and open it again.	Barre sudah diperbarui. Tutup lalu buka lagi.
@@ -136,7 +134,7 @@ Barre could not replace its app: {error}	Barre tidak dapat mengganti aplikasinya
 The disk image could not be read.	Image disk tidak dapat dibaca.
 C, Ctrl N	C, Ctrl N
 Spam	Spam
-Show only unread	Tampilkan yang belum dibaca saja
+Show only unread	Hanya belum dibaca
 Shift U	Shift U
 Next message	Pesan berikutnya
 Previous message	Pesan sebelumnya
@@ -187,8 +185,7 @@ Kind	Jenis
 (No subject)	(Tanpa subjek)
 {name}, {size}, from {from}, {subject}, {date}	{name}, {size}, dari {from}, {subject}, {date}
 No attachments	Tidak ada lampiran
-Only mail that is stored on this computer is listed.	Hanya email yang tersimpan di komputer ini yang ditampilkan.
-Close search	Tutup pencarian
+Only mail on this computer.	Hanya email di komputer ini.
 {title}, offline. Choose a folder	{title}, luring. Pilih folder
 {title}. Choose a folder	{title}. Pilih folder
 Offline	Luring
@@ -238,11 +235,11 @@ Save {name}, {detail}	Simpan {name}, {detail}
 Open {name}, {detail}	Buka {name}, {detail}
 Save	Simpan
 Save {name}?	Simpan {name}?
-Opening this kind of file can run a program. Save it only if you expected it.	Membuka berkas jenis ini bisa menjalankan program. Simpan hanya jika Anda menunggunya.
+This file can run a program. Save only if you expected it.	File ini bisa menjalankan program. Simpan hanya jika Anda menantinya.
 Downloads	Unduhan
 {n} pages	{n} halaman
 This message may not come from the address it shows.	Pesan ini mungkin bukan dari alamat yang tampil.
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Dibuka dari berkas. Tidak ada di email Anda dan pengirimnya belum diperiksa.
+Opened from a file. The sender is not checked.	Dibuka dari file. Pengirim tidak diperiksa.
 Loading images tells the sender that you read this.	Memuat gambar memberi tahu pengirim bahwa Anda sudah membaca.
 The sender also sees your IP address	Pengirim juga melihat alamat IP Anda
 First message from this sender.	Email pertama dari pengirim ini.
@@ -260,8 +257,8 @@ Dismiss	Abaikan
 No answer yet.	Belum dibalas.
 Load images	Muat gambar
 Load images. {address}.	Muat gambar. {address}.
-Hide quoted text	Sembunyikan teks kutipan
-Show quoted text	Tampilkan teks kutipan
+Hide quoted text	Sembunyikan kutipan
+Show quoted text	Tampilkan kutipan
 Picture	Gambar
 Draft	Draf
 Older messages of the conversation	Pesan lama dalam percakapan
@@ -273,10 +270,8 @@ Not found	Tidak ditemukan
 {n} more	{n} lagi
 Reply to	Balas ke
 Date	Tanggal
-Back to the list	Kembali ke daftar
 More	Lainnya
-Print or save as PDF…	Cetak atau simpan sebagai PDF…
-Edit as new mail	Ubah sebagai email baru
+Edit as new mail	Ubah sebagai baru
 Save as file…	Simpan sebagai berkas…
 Show design	Tampilkan tata letak
 Show as text	Tampilkan sebagai teks
@@ -295,7 +290,7 @@ You declined.	Anda menolak.
 , all day	, sepanjang hari
 Unsubscribing…	Berhenti berlangganan…
 Unsubscribe on the web	Berhenti berlangganan di web
-Unsubscribe	Berhenti berlangganan
+Unsubscribe	Berhenti langganan
 Send a mail to unsubscribe?	Kirim email untuk berhenti berlangganan?
 It goes to {to} and shows them your address.	Dikirim ke {to} dan menampilkan alamat Anda.
 The text of the link names another site.	Teks tautan menyebut situs lain.
@@ -305,8 +300,8 @@ Barre does not open this link	Barre tidak membuka tautan ini
 It does not lead to a web page.	Tautan ini tidak menuju halaman web.
 Open {host}?	Buka {host}?
 Open	Buka
-Filter mail from sender…	Saring email dari pengirim…
-All mail from sender	Semua email dari pengirim
+Filter sender…	Filter pengirim…
+All from sender	Semua dari pengirim
 Write a mail	Tulis email
 Copy address	Salin alamat
 Open link	Buka tautan
@@ -336,7 +331,6 @@ Save here	Simpan di sini
 Save all {n} files?	Simpan {n} berkas?
 Summarize	Ringkas
 Ask about this mail	Tanyakan email ini
-Close the summary	Tutup ringkasan
 Summary	Ringkasan
 Reading the mail	Membaca email
 Looking for the answer	Mencari jawaban
@@ -400,7 +394,7 @@ If a new mail has	Jika email baru memiliki
 Then	Maka
 Add	Tambah
 New filter	Filter baru
-Write new mail with	Tulis email baru dengan
+Default account	Akun utama
 Loading 1 logo…	Memuat 1 logo…
 {host}, port {port}	{host}, port {port}
 Accepted certificates	Sertifikat tepercaya
@@ -415,7 +409,7 @@ Language	Bahasa
 Play	Membaca
 Opening animation	Animasi pembuka
 Log folder	Folder log
-Licenses of the libraries	Lisensi pustaka
+Libraries	Pustaka
 Show	Tampilkan
 Logos and websites	Logo dan situs web
 Licenses	Lisensi
@@ -427,18 +421,17 @@ Choose…	Pilih…
 Signature logo	Logo tanda tangan
 Windows did not take Barre as a mail app.	Windows tidak menerima Barre sebagai aplikasi email.
 Choose in Windows	Pilih di Windows
-App for mail links and .eml files	Aplikasi untuk tautan email dan berkas .eml
+Default mail app	Aplikasi email
 Accounts	Akun
 General	Umum
 AI	AI
 Privacy	Privasi
 About	Tentang
-Back to mail	Kembali ke email
 Sections	Bagian
 All accounts	Semua akun
 Looking through your mail…	Menelusuri email Anda…
-No newsletters. Mail that offers to unsubscribe shows up here.	Tidak ada buletin. Email yang bisa berhenti berlangganan muncul di sini.
-Nothing is sent until you click. Senders can take some days to stop.	Tidak ada yang dikirim sampai Anda mengklik. Pengirim mungkin butuh beberapa hari untuk berhenti.
+No newsletters yet.	Belum ada buletin.
+Unsubscribing can take a few days.	Berhenti langganan bisa perlu beberapa hari.
 latest {date}	terakhir {date}
 {n} mails	{n} email
 Notifications	Notifikasi
@@ -446,7 +439,7 @@ Senders	Pengirim
 Filters	Filter
 Security	Keamanan
 Shortcuts	Pintasan
-Move to another computer	Pindah ke komputer lain
+Transfer	Pindah
 Start over	Mulai lagi
 Theme	Tema
 System	Sistem
@@ -474,9 +467,9 @@ Off	Mati
 5 seconds	5 detik
 10 seconds	10 detik
 30 seconds	30 detik
-Show sender, subject and text	Tampilkan pengirim, subjek, dan teks
+Show preview	Tampilkan pratinjau
 Sound	Suara
-Keep running when closed	Tetap berjalan saat ditutup
+Run in background	Jalan di latar
 Stays next to the clock.	Tetap di dekat jam.
 Stays in the Dock.	Tetap di Dock.
 Start with Windows	Mulai bersama Windows
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} siap
 Check for updates	Periksa pembaruan
 Download	Unduh
 What's new	Yang baru
-Restart to update	Mulai ulang untuk memperbarui
 Barre did not find the mail servers of {domain}. Enter them above.	Barre tidak menemukan server email untuk {domain}. Isi di atas.
 Sign in with Google	Masuk dengan Google
 Sign in with Microsoft	Masuk dengan Microsoft
@@ -560,7 +552,7 @@ Outgoing	Keluar
 User name	Nama pengguna
 Your email address	Alamat email Anda
 Continue	Lanjut
-Add your email	Tambahkan alamat Anda
+Add email	Tambah email
 Your mail goes straight from your provider to you.	Email Anda langsung dari penyedia ke Anda.
 Not now	Jangan sekarang
 Open mail links with Barre?	Buka tautan email dengan Barre?
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	Klik pada alamat email lalu
 Protect Barre with a passphrase	Lindungi Barre dengan frasa sandi
 Sign in	Masuk
 Server settings	Setelan server
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Untuk menemukan server email, Barre bertanya ke {domain} dan daftar publik Mozilla. Mereka melihat domain, bukan alamat Anda.
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Untuk mencari server, Barre bertanya ke {domain} dan Mozilla. Mereka melihat domain, bukan alamat Anda.
 Delete this mail for good?	Hapus email ini selamanya?
 Also deleted at your mail provider. There is no undo.	Email juga dihapus di penyedia. Tidak bisa dibatalkan.
 You can take them back from there.	Anda bisa mengambilnya kembali dari sana.
@@ -611,7 +603,7 @@ Today, 18:00	Hari ini, 18.00
 Tomorrow, 8:00	Besok, 8.00
 Saturday, 8:00	Sabtu, 8.00
 Monday, 8:00	Senin, 8.00
-Back to inbox	Kembalikan ke kotak masuk
+Back to inbox	Ke kotak masuk
 Remind me	Ingatkan saya
 {name} needs you to sign in again.	{name}: masuk lagi.
 {name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} tidak menerima email. Versi Barre ini tidak bisa masuk lewat peramban.
@@ -655,12 +647,12 @@ It is no longer in the message.	Sudah tidak ada di pesan.
 Barre is still busy with other files. Try again in a moment.	Barre masih sibuk dengan berkas lain. Coba sebentar lagi.
 This mail is not on this computer. Open it and try again.	Email ini tidak ada di komputer ini. Buka lalu coba lagi.
 Saved {}.	{} tersimpan.
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} tersimpan. Disk ini tidak bisa menandainya sebagai unduhan, jadi komputer Anda tidak akan memperingatkan.
+Saved {}. Your computer will not warn you about it.	{} disimpan. Komputer tidak akan memperingatkan.
 {} was not saved. {}	{} tidak tersimpan. {}
 No file was saved. {}	Tidak ada berkas tersimpan. {}
 A file was not saved. {}	Satu berkas tidak tersimpan. {}
 Saved {} of {}. {}	{} dari {} tersimpan. {}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} tersimpan. Disk ini tidak bisa menandainya sebagai unduhan, jadi komputer Anda tidak akan memperingatkan.
+Saved {}. Your computer will not warn you about them.	{} disimpan. Komputer tidak akan memperingatkan.
 {} files	{} berkas
 The message is not on this computer.	Pesan tidak ada di komputer ini.
 The file was not opened. {}	Berkas tidak dibuka. {}
@@ -672,11 +664,11 @@ The sign-in has expired.	Proses masuk sudah kedaluwarsa.
 You signed in as {}. Try again and choose {} in the browser.	Anda masuk dengan {}. Coba lagi dan pilih {} di peramban.
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft mengizinkan Anda masuk, tetapi server emailnya tidak. Di outlook.com buka Setelan, Email, Penerusan dan IMAP, lalu aktifkan IMAP.
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} mengizinkan Anda masuk, tetapi server emailnya tidak. IMAP atau SMTP mungkin mati untuk akun ini.
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	{} tidak dapat diberi tahu bahwa Anda keluar. Anda bisa menghapus Barre di setelan akun.
+{} was not told that you signed out. Remove Barre in your account there.	{} tidak tahu Anda keluar. Hapus Barre di akun Anda di sana.
 Moved	Dipindahkan
 Archived	Diarsipkan
 Deleted	Dihapus
-Moved to trash	Dipindahkan ke sampah
+Moved to trash	Di sampah
 It is in the trash already. Delete it there.	Sudah di sampah. Hapus di sana.
 Folders can only be changed while the account is connected.	Folder hanya bisa diubah saat akun terhubung.
 This account has no archive folder.	Akun ini tidak punya folder arsip.
@@ -691,7 +683,7 @@ Add an account to keep drafts.	Tambah akun untuk menyimpan draf.
 Snoozed	Ditunda
 The draft was not saved. {}	Draf tidak tersimpan. {}
 Not searched, because {}: {}.	Tidak mencari, karena {}: {}.
-An attachment is not on this computer. Open the message it comes from and try again.	Satu lampiran tidak ada di komputer ini. Buka pesan asli lalu coba lagi.
+An attachment is missing. Open its message and try again.	Ada lampiran yang hilang. Buka pesannya, lalu coba lagi.
 The mail on this computer cannot be opened.	Email di komputer ini tidak dapat dibuka.
 Barre is locked.	Barre terkunci.
 This message is not on this computer yet, and the mail server cannot be reached.	Pesan ini belum ada di komputer ini dan server email tidak terjangkau.

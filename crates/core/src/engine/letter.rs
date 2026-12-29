@@ -40,8 +40,7 @@ pub(super) fn take_along(
     parts: &[PartKey],
     known: &[(PartKey, DraftFile)],
 ) -> Result<Result<Vec<(PartKey, DraftFile)>, String>, SyncError> {
-    const NOT_HERE: &str =
-        "An attachment is not on this computer. Open the message it comes from and try again.";
+    const NOT_HERE: &str = "An attachment is missing. Open its message and try again.";
     let mut files = Vec::new();
     let mut open: Option<(MessageId, Vec<u8>, Message)> = None;
     for key @ (id, part) in parts {

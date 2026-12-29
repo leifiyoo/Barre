@@ -62,13 +62,12 @@ fn item(name: &'static str, icon: IconName) -> PopupMenuItem {
 
 /// What should happen to mail of one person.
 pub fn filter_from(address: String) -> PopupMenuItem {
-    item(t("Filter mail from sender…"), IconName::Tray)
-        .action(Box::new(keys::FilterFrom { address }))
+    item(t("Filter sender…"), IconName::Tray).action(Box::new(keys::FilterFrom { address }))
 }
 
 /// All mail of one person, as a search.
 pub(super) fn mail_from(address: String) -> PopupMenuItem {
-    item(t("All mail from sender"), IconName::Search).action(Box::new(keys::MailFrom { address }))
+    item(t("All from sender"), IconName::Search).action(Box::new(keys::MailFrom { address }))
 }
 
 fn link_items(menu: PopupMenu, link: Link, confirm: ConfirmLinks) -> PopupMenu {
@@ -170,10 +169,7 @@ impl ReaderPane {
                     .action(Box::new(keys::ReplyAll)),
             )
             .item(menu_item(t("Forward"), Some(IconName::Forward)).action(Box::new(keys::Forward)))
-            .item(
-                menu_item(t("Print or save as PDF…"), Some(IconName::File))
-                    .action(Box::new(keys::Print)),
-            )
+            .item(menu_item(t("Print…"), Some(IconName::File)).action(Box::new(keys::Print)))
         }
     }
 

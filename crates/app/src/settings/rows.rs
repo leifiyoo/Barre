@@ -107,17 +107,17 @@ pub const MAIL: &[Row] = &[
 ];
 
 pub const NOTIFICATIONS: &[Row] = &[
-    switch!(key("Show sender, subject and text"), notification_details),
+    switch!(key("Show preview"), notification_details),
     switch!(key("Sound"), sound),
     #[cfg(not(target_os = "macos"))]
     switch!(
-        key("Keep running when closed"),
+        key("Run in background"),
         keep_running,
         key("Stays next to the clock.")
     ),
     #[cfg(target_os = "macos")]
     switch!(
-        key("Keep running when closed"),
+        key("Run in background"),
         keep_running,
         key("Stays in the Dock.")
     ),
@@ -243,9 +243,9 @@ mod tests {
         assert_eq!(shown("Ask before opening links"), "Risky only");
         assert_eq!(shown("Undo send"), "10 seconds");
         assert_eq!(shown("Lock after"), "5 minutes");
-        assert_eq!(shown("Show sender, subject and text"), "On");
+        assert_eq!(shown("Show preview"), "On");
         #[cfg(windows)]
-        assert_eq!(shown("Keep running when closed"), "On");
+        assert_eq!(shown("Run in background"), "On");
         #[cfg(windows)]
         assert_eq!(shown("Start with Windows"), "Off");
     }

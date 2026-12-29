@@ -17,8 +17,7 @@ use crate::theme::{ActiveLook, IconName};
 use crate::ui::plain_button;
 
 const FORGED: &str = key("This message may not come from the address it shows.");
-const FROM_FILE: &str =
-    key("Opened from a file. It is not in your mailbox, and nobody checked who sent it.");
+const FROM_FILE: &str = key("Opened from a file. The sender is not checked.");
 const BLOCKED: &str = key("Loading images tells the sender that you read this.");
 /// The rest of what it costs, on the button.
 const ADDRESS: &str = key("The sender also sees your IP address");

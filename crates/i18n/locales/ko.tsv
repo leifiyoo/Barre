@@ -2,19 +2,18 @@ New mail	새 메일
 Reply	답장
 Reply all	전체 답장
 Forward	전달
-Print or save as PDF	인쇄 또는 PDF로 저장
+Print	인쇄
 Ctrl P	Ctrl P
 Archive	보관
 Delete	삭제
 Del	Del
 Move to spam	스팸으로 이동
 Pin	맨 위에 고정
-Mark as read or unread	읽음 또는 읽지 않음으로 표시
+Read or unread	읽음/안 읽음
 Look for new mail	메일 확인
 Settings	설정
 Ctrl ,	Ctrl ,
 Newsletters	뉴스레터
-Play the opening animation	시작 애니메이션 다시 보기
 Lock	잠그기
 Ctrl L	Ctrl L
 Remind me today, 18:00	오늘 18:00에 알림
@@ -73,7 +72,6 @@ Write with AI	AI로 작성
 What should it write or change?	무엇을 쓰거나 고칠까요?
 What the AI should write	AI가 써야 할 내용
 Write	작성
-Close the writing help	작성 도우미 닫기
 Use this text	이 글 사용
 Choose a time that is still to come.	아직 지나지 않은 시간을 고르세요.
 Send in 1 hour	1시간 후 보내기
@@ -102,7 +100,7 @@ Send	보내기
 More ways to send	다른 보내기 방법
 Send later or remind me	나중에 보내기 또는 알림
 Send later	나중에 보내기
-Remind me if no reply	답장이 없으면 알림
+Remind if no reply	답장 없으면 알림
 Show original message	원본 메시지로 이동
 Image	이미지
 Image {n}	이미지 {n}
@@ -123,7 +121,7 @@ Discard	버리기
 The files are still being attached. Send again in a moment.	파일을 아직 추가하는 중입니다. 잠시 후 다시 보내세요.
 Send anyway	그래도 보내기
 Snippets	서식
-People you wrote to	메일을 보낸 사람들
+Contacts	연락처
 The draft was not saved. {reason}	초안이 저장되지 않았습니다. {reason}
 1 mail	메일 1통
 Barre is updated. Close it and open it again.	Barre가 업데이트되었습니다. 닫았다가 다시 여세요.
@@ -187,8 +185,7 @@ Kind	유형
 (No subject)	(제목 없음)
 {name}, {size}, from {from}, {subject}, {date}	{name}, {size}, 보낸 사람 {from}, {subject}, {date}
 No attachments	첨부파일이 없습니다
-Only mail that is stored on this computer is listed.	이 컴퓨터에 저장된 메일만 표시됩니다.
-Close search	검색 닫기
+Only mail on this computer.	이 컴퓨터의 메일만.
 {title}, offline. Choose a folder	{title}, 오프라인. 폴더 선택
 {title}. Choose a folder	{title}. 폴더 선택
 Offline	오프라인
@@ -238,11 +235,11 @@ Save {name}, {detail}	{name} 저장, {detail}
 Open {name}, {detail}	{name} 열기, {detail}
 Save	저장
 Save {name}?	{name}을(를) 저장할까요?
-Opening this kind of file can run a program. Save it only if you expected it.	이런 파일을 열면 프로그램이 실행될 수 있습니다. 기다리던 파일일 때만 저장하세요.
+This file can run a program. Save only if you expected it.	프로그램을 실행할 수 있는 파일입니다. 예상한 경우에만 저장하세요.
 Downloads	다운로드
 {n} pages	{n}페이지
 This message may not come from the address it shows.	이 메시지는 표시된 주소에서 온 것이 아닐 수 있습니다.
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	파일에서 열었습니다. 메일함에 없으며 보낸 사람을 확인하지 않았습니다.
+Opened from a file. The sender is not checked.	파일에서 열었습니다. 보낸 사람은 확인되지 않았습니다.
 Loading images tells the sender that you read this.	이미지를 불러오면 보낸 사람이 읽은 것을 알게 됩니다.
 The sender also sees your IP address	보낸 사람은 IP 주소도 볼 수 있습니다
 First message from this sender.	이 보낸 사람의 첫 메일입니다.
@@ -273,9 +270,7 @@ Not found	찾을 수 없음
 {n} more	{n}개 더
 Reply to	답장 받을 주소
 Date	날짜
-Back to the list	목록으로 돌아가기
 More	더보기
-Print or save as PDF…	인쇄 또는 PDF로 저장…
 Edit as new mail	새 메일로 편집
 Save as file…	파일로 저장…
 Show design	레이아웃 보기
@@ -305,8 +300,8 @@ Barre does not open this link	Barre는 이 링크를 열지 않습니다
 It does not lead to a web page.	웹 페이지로 연결되지 않습니다.
 Open {host}?	{host}을(를) 열까요?
 Open	열기
-Filter mail from sender…	보낸 사람의 메일 분류…
-All mail from sender	보낸 사람의 모든 메일
+Filter sender…	보낸 사람 필터…
+All from sender	보낸 사람 전체
 Write a mail	메일 쓰기
 Copy address	주소 복사
 Open link	링크 열기
@@ -336,7 +331,6 @@ Save here	여기에 저장
 Save all {n} files?	파일 {n}개를 저장할까요?
 Summarize	요약
 Ask about this mail	이 메일에 질문
-Close the summary	요약 닫기
 Summary	요약
 Reading the mail	메일을 읽는 중
 Looking for the answer	답을 찾는 중
@@ -400,7 +394,7 @@ If a new mail has	새 메일이 다음과 같으면
 Then	다음을 실행
 Add	추가
 New filter	새 분류
-Write new mail with	새 메일을 보낼 주소
+Default account	기본 계정
 Loading 1 logo…	로고 1개 불러오는 중…
 {host}, port {port}	{host}, 포트 {port}
 Accepted certificates	신뢰한 인증서
@@ -415,7 +409,7 @@ Language	언어
 Play	읽기
 Opening animation	시작 애니메이션
 Log folder	로그 폴더
-Licenses of the libraries	라이브러리 라이선스
+Libraries	라이브러리
 Show	보기
 Logos and websites	로고와 웹사이트
 Licenses	라이선스
@@ -427,18 +421,17 @@ Choose…	선택…
 Signature logo	서명 로고
 Windows did not take Barre as a mail app.	Windows가 Barre를 메일 앱으로 받아들이지 않았습니다.
 Choose in Windows	Windows에서 선택
-App for mail links and .eml files	이메일 링크와 .eml 파일용 앱
+Default mail app	기본 메일 앱
 Accounts	계정
 General	일반
 AI	AI
 Privacy	개인정보
 About	정보
-Back to mail	메일로 돌아가기
 Sections	섹션
 All accounts	모든 계정
 Looking through your mail…	메일을 살펴보는 중…
-No newsletters. Mail that offers to unsubscribe shows up here.	뉴스레터가 없습니다. 수신 거부할 수 있는 메일이 여기에 표시됩니다.
-Nothing is sent until you click. Senders can take some days to stop.	클릭하기 전에는 아무것도 보내지 않습니다. 보낸 쪽이 멈추는 데 며칠 걸릴 수 있습니다.
+No newsletters yet.	아직 뉴스레터가 없습니다.
+Unsubscribing can take a few days.	구독 취소에는 며칠 걸릴 수 있습니다.
 latest {date}	마지막 {date}
 {n} mails	메일 {n}통
 Notifications	알림
@@ -446,7 +439,7 @@ Senders	보낸 사람
 Filters	분류
 Security	보안
 Shortcuts	단축키
-Move to another computer	다른 컴퓨터로 옮기기
+Transfer	옮기기
 Start over	처음부터 다시
 Theme	테마
 System	시스템
@@ -474,9 +467,9 @@ Off	끔
 5 seconds	5초
 10 seconds	10초
 30 seconds	30초
-Show sender, subject and text	보낸 사람, 제목, 본문 표시
+Show preview	미리보기 표시
 Sound	소리
-Keep running when closed	닫아도 계속 실행
+Run in background	백그라운드 실행
 Stays next to the clock.	시계 옆에 남습니다.
 Stays in the Dock.	Dock에 남습니다.
 Start with Windows	Windows와 함께 시작
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} 준비 완료
 Check for updates	업데이트 확인
 Download	내려받기
 What's new	새로운 기능
-Restart to update	다시 시작하여 업데이트
 Barre did not find the mail servers of {domain}. Enter them above.	Barre가 {domain}의 메일 서버를 찾지 못했습니다. 위에 입력하세요.
 Sign in with Google	Google로 로그인
 Sign in with Microsoft	Microsoft로 로그인
@@ -560,7 +552,7 @@ Outgoing	보내는 서버
 User name	사용자 이름
 Your email address	이메일 주소
 Continue	계속
-Add your email	주소 추가
+Add email	이메일 추가
 Your mail goes straight from your provider to you.	메일은 메일 서비스에서 바로 당신에게 옵니다.
 Not now	나중에
 Open mail links with Barre?	이메일 링크를 Barre로 열까요?
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	이메일 주소를 클릭�
 Protect Barre with a passphrase	암호 문구로 Barre 보호
 Sign in	로그인
 Server settings	서버 설정
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	메일 서버를 찾기 위해 Barre는 {domain}과 Mozilla의 공개 목록에 물어봅니다. 전달되는 것은 도메인이며 주소는 아닙니다.
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	서버를 찾기 위해 Barre가 {domain}과 Mozilla에 묻습니다. 도메인만 보이며 주소는 전달되지 않습니다.
 Delete this mail for good?	이 메일을 영구히 삭제할까요?
 Also deleted at your mail provider. There is no undo.	메일 서비스에서도 삭제됩니다. 되돌릴 수 없습니다.
 You can take them back from there.	거기에서 복원할 수 있습니다.
@@ -655,12 +647,12 @@ It is no longer in the message.	더 이상 메시지에 없습니다.
 Barre is still busy with other files. Try again in a moment.	Barre가 다른 파일을 처리 중입니다. 잠시 후 다시 시도하세요.
 This mail is not on this computer. Open it and try again.	이 메일은 이 컴퓨터에 없습니다. 연 다음 다시 시도하세요.
 Saved {}.	{}을(를) 저장했습니다.
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{}을(를) 저장했습니다. 이 디스크는 내려받은 파일 표시를 할 수 없어 컴퓨터가 경고하지 않습니다.
+Saved {}. Your computer will not warn you about it.	{} 저장됨. 컴퓨터가 경고하지 않습니다.
 {} was not saved. {}	{}을(를) 저장하지 못했습니다. {}
 No file was saved. {}	파일을 저장하지 못했습니다. {}
 A file was not saved. {}	파일 하나를 저장하지 못했습니다. {}
 Saved {} of {}. {}	{}/{}개를 저장했습니다. {}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{}개를 저장했습니다. 이 디스크는 내려받은 파일 표시를 할 수 없어 컴퓨터가 경고하지 않습니다.
+Saved {}. Your computer will not warn you about them.	{} 저장됨. 컴퓨터가 경고하지 않습니다.
 {} files	파일 {}개
 The message is not on this computer.	메시지가 이 컴퓨터에 없습니다.
 The file was not opened. {}	파일을 열지 못했습니다. {}
@@ -672,7 +664,7 @@ The sign-in has expired.	로그인이 만료되었습니다.
 You signed in as {}. Try again and choose {} in the browser.	{}(으)로 로그인했습니다. 다시 시도해 브라우저에서 {}을(를) 선택하세요.
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft는 로그인시켰지만 메일 서버는 거부했습니다. outlook.com에서 설정, 메일, 전달 및 IMAP을 열고 IMAP을 켜세요.
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{}은(는) 로그인시켰지만 메일 서버는 거부했습니다. 이 계정에서 IMAP이나 SMTP가 꺼져 있을 수 있습니다.
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	{}에 로그아웃을 알리지 못했습니다. 계정 설정에서 Barre를 제거할 수 있습니다.
+{} was not told that you signed out. Remove Barre in your account there.	{}에 로그아웃을 알리지 못했습니다. 그곳 계정에서 Barre를 삭제하세요.
 Moved	이동함
 Archived	보관함
 Deleted	삭제함
@@ -691,7 +683,7 @@ Add an account to keep drafts.	초안을 보관하려면 계정을 추가하세�
 Snoozed	미뤘습니다
 The draft was not saved. {}	초안이 저장되지 않았습니다. {}
 Not searched, because {}: {}.	{} 때문에 검색할 수 없습니다: {}.
-An attachment is not on this computer. Open the message it comes from and try again.	첨부파일 하나가 이 컴퓨터에 없습니다. 원본 메시지를 연 다음 다시 시도하세요.
+An attachment is missing. Open its message and try again.	첨부파일이 없습니다. 해당 메시지를 열고 다시 시도하세요.
 The mail on this computer cannot be opened.	이 컴퓨터의 메일을 열 수 없습니다.
 Barre is locked.	Barre가 잠겨 있습니다.
 This message is not on this computer yet, and the mail server cannot be reached.	이 메시지는 아직 이 컴퓨터에 없고 메일 서버에 연결할 수 없습니다.

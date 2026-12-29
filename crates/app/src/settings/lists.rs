@@ -36,7 +36,7 @@ pub fn default_account(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
     let chosen = ids.iter().position(|id| Some(*id) == chosen).unwrap_or(0);
     let model = model.clone();
     let value = picker(
-        t("Write new mail with"),
+        t("Default account"),
         names.collect(),
         chosen,
         move |place, cx| {
@@ -45,7 +45,7 @@ pub fn default_account(model: &Entity<Model>, cx: &App) -> Option<AnyElement> {
             });
         },
     );
-    Some(row(t("Write new mail with"), value, cx).into_any_element())
+    Some(row(t("Default account"), value, cx).into_any_element())
 }
 
 pub fn notify_accounts(model: &Entity<Model>, cx: &App) -> Vec<AnyElement> {
@@ -225,7 +225,7 @@ pub fn libraries(cx: &App) -> Option<AnyElement> {
     let file = places::licenses()?;
     let open =
         plain_button("libraries", t("Open")).on_click(move |_, _, cx| cx.open_with_system(&file));
-    Some(row(t("Licenses of the libraries"), open, cx).into_any_element())
+    Some(row(t("Libraries"), open, cx).into_any_element())
 }
 
 /// The list of websites asks for its name to be given.

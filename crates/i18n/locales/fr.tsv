@@ -2,19 +2,18 @@ New mail	Nouveau mail
 Reply	Répondre
 Reply all	Répondre à tous
 Forward	Transférer
-Print or save as PDF	Imprimer ou enregistrer en PDF
+Print	Imprimer
 Ctrl P	Ctrl P
 Archive	Archiver
 Delete	Supprimer
 Del	Del
 Move to spam	Mettre dans les indésirables
 Pin	Épingler
-Mark as read or unread	Marquer lu ou non lu
+Read or unread	Lu ou non lu
 Look for new mail	Relever le courrier
 Settings	Réglages
 Ctrl ,	Ctrl ,
 Newsletters	Newsletters
-Play the opening animation	Voir l’animation d’accueil
 Lock	Verrouiller
 Ctrl L	Ctrl L
 Remind me today, 18:00	Me le rappeler aujourd’hui à 18:00
@@ -73,7 +72,6 @@ Write with AI	Écrire avec l’IA
 What should it write or change?	Que doit-elle écrire ou changer ?
 What the AI should write	Ce que l’IA doit écrire
 Write	Écrire
-Close the writing help	Fermer l’aide à la rédaction
 Use this text	Utiliser ce texte
 Choose a time that is still to come.	Choisissez une heure à venir.
 Send in 1 hour	Envoyer dans 1 heure
@@ -102,7 +100,7 @@ Send	Envoyer
 More ways to send	Autres façons d’envoyer
 Send later or remind me	Envoyer plus tard ou rappel
 Send later	Envoyer plus tard
-Remind me if no reply	Me relancer sans réponse
+Remind if no reply	Rappel sans réponse
 Show original message	Voir le message d’origine
 Image	Image
 Image {n}	Image {n}
@@ -123,7 +121,7 @@ Discard	Jeter
 The files are still being attached. Send again in a moment.	Les fichiers sont encore en cours d’ajout. Renvoyez dans un instant.
 Send anyway	Envoyer quand même
 Snippets	Modèles
-People you wrote to	Personnes à qui vous avez écrit
+Contacts	Contacts
 The draft was not saved. {reason}	Le brouillon n’a pas été enregistré. {reason}
 1 mail	1 mail
 Barre is updated. Close it and open it again.	Barre a été mis à jour. Fermez-le et rouvrez-le.
@@ -136,7 +134,7 @@ Barre could not replace its app: {error}	Barre n’a pas pu remplacer son applic
 The disk image could not be read.	Impossible de lire l’image disque.
 C, Ctrl N	C, Ctrl N
 Spam	Indésirable
-Show only unread	Afficher seulement les non lus
+Show only unread	Non lus seulement
 Shift U	Shift U
 Next message	Message suivant
 Previous message	Message précédent
@@ -187,8 +185,7 @@ Kind	Type
 (No subject)	(Sans objet)
 {name}, {size}, from {from}, {subject}, {date}	{name}, {size}, de {from}, {subject}, {date}
 No attachments	Aucune pièce jointe
-Only mail that is stored on this computer is listed.	Seuls les mails enregistrés sur cet ordinateur sont listés.
-Close search	Fermer la recherche
+Only mail on this computer.	Seuls les mails de cet ordinateur.
 {title}, offline. Choose a folder	{title}, hors ligne. Choisir un dossier
 {title}. Choose a folder	{title}. Choisir un dossier
 Offline	Hors ligne
@@ -238,11 +235,11 @@ Save {name}, {detail}	Enregistrer {name}, {detail}
 Open {name}, {detail}	Ouvrir {name}, {detail}
 Save	Enregistrer
 Save {name}?	Enregistrer {name} ?
-Opening this kind of file can run a program. Save it only if you expected it.	Ouvrir ce type de fichier peut lancer un programme. Enregistrez-le seulement si vous l’attendiez.
+This file can run a program. Save only if you expected it.	Ce fichier peut lancer un programme. N’enregistrez que s’il était attendu.
 Downloads	Téléchargements
 {n} pages	{n} page|{n} pages
 This message may not come from the address it shows.	Ce message ne vient peut-être pas de l’adresse affichée.
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Ouvert depuis un fichier. Il n’est pas dans votre boîte et personne n’a vérifié l’expéditeur.
+Opened from a file. The sender is not checked.	Ouvert depuis un fichier. Expéditeur non vérifié.
 Loading images tells the sender that you read this.	Charger les images prévient l’expéditeur que vous avez lu.
 The sender also sees your IP address	L’expéditeur voit aussi votre adresse IP
 First message from this sender.	Premier message de cet expéditeur.
@@ -273,14 +270,12 @@ Not found	Introuvable
 {n} more	{n} de plus
 Reply to	Répondre à
 Date	Date
-Back to the list	Retour à la liste
 More	Plus
-Print or save as PDF…	Imprimer ou enregistrer en PDF…
-Edit as new mail	Modifier comme nouveau mail
+Edit as new mail	Modifier comme nouveau
 Save as file…	Enregistrer en fichier…
 Show design	Afficher la mise en page
 Show as text	Afficher en texte
-Trust sender	Faire confiance à l’expéditeur
+Trust sender	Approuver l’expéditeur
 Block sender	Bloquer l’expéditeur
 To {to}	À {to}
 Event without a title	Événement sans titre
@@ -305,14 +300,14 @@ Barre does not open this link	Barre n’ouvre pas ce lien
 It does not lead to a web page.	Il ne mène pas à une page web.
 Open {host}?	Ouvrir {host} ?
 Open	Ouvrir
-Filter mail from sender…	Filtrer les mails de l’expéditeur…
-All mail from sender	Tous les mails de l’expéditeur
+Filter sender…	Filtrer l’expéditeur…
+All from sender	Tout de l’expéditeur
 Write a mail	Écrire un mail
 Copy address	Copier l’adresse
 Open link	Ouvrir le lien
 Copy link	Copier le lien
 Save as…	Enregistrer sous…
-Copy all text	Copier tout le texte
+Copy all text	Tout copier
 Loading this message…	Chargement du message…
 {name}, page {page} of {count}	{name}, page {page} sur {count}
 Show page 2	Voir la page 2
@@ -336,7 +331,6 @@ Save here	Enregistrer ici
 Save all {n} files?	Enregistrer {n} fichier ?|Enregistrer les {n} fichiers ?
 Summarize	Résumer
 Ask about this mail	Interroger ce mail
-Close the summary	Fermer le résumé
 Summary	Résumé
 Reading the mail	Lecture du mail
 Looking for the answer	Recherche de la réponse
@@ -400,7 +394,7 @@ If a new mail has	Si un nouveau mail a
 Then	Alors
 Add	Ajouter
 New filter	Nouveau filtre
-Write new mail with	Écrire les nouveaux mails avec
+Default account	Compte par défaut
 Loading 1 logo…	Chargement d’1 logo…
 {host}, port {port}	{host}, port {port}
 Accepted certificates	Certificats acceptés
@@ -415,7 +409,7 @@ Language	Langue
 Play	Lire
 Opening animation	Animation d’accueil
 Log folder	Dossier des journaux
-Licenses of the libraries	Licences des bibliothèques
+Libraries	Bibliothèques
 Show	Afficher
 Logos and websites	Logos et sites web
 Licenses	Licences
@@ -427,18 +421,17 @@ Choose…	Choisir…
 Signature logo	Logo de la signature
 Windows did not take Barre as a mail app.	Windows n’a pas accepté Barre comme application mail.
 Choose in Windows	Choisir dans Windows
-App for mail links and .eml files	Application pour les liens mail et fichiers .eml
+Default mail app	App de messagerie
 Accounts	Comptes
 General	Général
 AI	IA
 Privacy	Confidentialité
 About	À propos
-Back to mail	Retour aux mails
 Sections	Sections
 All accounts	Tous les comptes
 Looking through your mail…	Parcours de vos mails…
-No newsletters. Mail that offers to unsubscribe shows up here.	Aucune newsletter. Les mails proposant un désabonnement apparaissent ici.
-Nothing is sent until you click. Senders can take some days to stop.	Rien n’est envoyé sans votre clic. Les expéditeurs peuvent mettre quelques jours à arrêter.
+No newsletters yet.	Pas encore de newsletters.
+Unsubscribing can take a few days.	Le désabonnement peut prendre quelques jours.
 latest {date}	dernier : {date}
 {n} mails	{n} mail|{n} mails
 Notifications	Notifications
@@ -446,7 +439,7 @@ Senders	Expéditeurs
 Filters	Filtres
 Security	Sécurité
 Shortcuts	Raccourcis
-Move to another computer	Passer à un autre ordinateur
+Transfer	Transfert
 Start over	Recommencer à zéro
 Theme	Thème
 System	Système
@@ -474,9 +467,9 @@ Off	Non
 5 seconds	5 secondes
 10 seconds	10 secondes
 30 seconds	30 secondes
-Show sender, subject and text	Montrer expéditeur, objet et texte
+Show preview	Afficher l’aperçu
 Sound	Son
-Keep running when closed	Rester actif après fermeture
+Run in background	Rester en arrière-plan
 Stays next to the clock.	Reste près de l’horloge.
 Stays in the Dock.	Reste dans le Dock.
 Start with Windows	Démarrer avec Windows
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} est prêt
 Check for updates	Rechercher des mises à jour
 Download	Télécharger
 What's new	Nouveautés
-Restart to update	Redémarrer pour mettre à jour
 Barre did not find the mail servers of {domain}. Enter them above.	Barre n’a pas trouvé les serveurs mail de {domain}. Saisissez-les ci-dessus.
 Sign in with Google	Se connecter avec Google
 Sign in with Microsoft	Se connecter avec Microsoft
@@ -560,7 +552,7 @@ Outgoing	Sortant
 User name	Nom d’utilisateur
 Your email address	Votre adresse mail
 Continue	Continuer
-Add your email	Ajoutez votre adresse
+Add email	Ajouter un e-mail
 Your mail goes straight from your provider to you.	Vos mails vont directement de votre fournisseur à vous.
 Not now	Pas maintenant
 Open mail links with Barre?	Ouvrir les liens mail avec Barre ?
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	Un clic sur une adresse éc
 Protect Barre with a passphrase	Protégez Barre avec une phrase secrète
 Sign in	Se connecter
 Server settings	Réglages du serveur
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Pour trouver les serveurs mail, Barre interroge {domain} et une liste publique de Mozilla. Ils voient le domaine, pas votre adresse.
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Pour trouver les serveurs, Barre interroge {domain} et Mozilla. Ils voient le domaine, pas votre adresse.
 Delete this mail for good?	Supprimer ce mail définitivement ?
 Also deleted at your mail provider. There is no undo.	Il est aussi supprimé chez votre fournisseur. C’est irréversible.
 You can take them back from there.	Vous pouvez les récupérer depuis là.
@@ -655,12 +647,12 @@ It is no longer in the message.	Il n’est plus dans le message.
 Barre is still busy with other files. Try again in a moment.	Barre est encore occupé avec d’autres fichiers. Réessayez dans un instant.
 This mail is not on this computer. Open it and try again.	Ce mail n’est pas sur cet ordinateur. Ouvrez-le et réessayez.
 Saved {}.	{} enregistré.
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} enregistré. Ce disque ne peut pas le marquer comme téléchargement, votre ordinateur ne vous avertira donc pas.
+Saved {}. Your computer will not warn you about it.	{} enregistré. Votre ordinateur ne vous avertira pas.
 {} was not saved. {}	{} n’a pas été enregistré. {}
 No file was saved. {}	Aucun fichier enregistré. {}
 A file was not saved. {}	Un fichier n’a pas été enregistré. {}
 Saved {} of {}. {}	{} sur {} enregistrés. {}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} enregistrés. Ce disque ne peut pas les marquer comme téléchargements, votre ordinateur ne vous avertira donc pas.
+Saved {}. Your computer will not warn you about them.	{} enregistrés. Votre ordinateur ne vous avertira pas.
 {} files	{} fichiers
 The message is not on this computer.	Le message n’est pas sur cet ordinateur.
 The file was not opened. {}	Le fichier n’a pas été ouvert. {}
@@ -672,7 +664,7 @@ The sign-in has expired.	La connexion a expiré.
 You signed in as {}. Try again and choose {} in the browser.	Vous vous êtes connecté avec {}. Réessayez et choisissez {} dans le navigateur.
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft vous a laissé entrer, mais pas son serveur mail. Sur outlook.com, ouvrez Paramètres, Courrier, Transfert et IMAP, et activez IMAP.
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} vous a laissé entrer, mais pas son serveur mail. IMAP ou SMTP est peut-être désactivé pour ce compte.
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	Impossible de signaler à {} que vous vous êtes déconnecté. Vous pouvez retirer Barre dans les réglages de votre compte.
+{} was not told that you signed out. Remove Barre in your account there.	{} n’a pas été informé de la déconnexion. Retirez Barre dans votre compte là-bas.
 Moved	Déplacé
 Archived	Archivé
 Deleted	Supprimé
@@ -691,7 +683,7 @@ Add an account to keep drafts.	Ajoutez un compte pour garder des brouillons.
 Snoozed	Reporté
 The draft was not saved. {}	Le brouillon n’a pas été enregistré. {}
 Not searched, because {}: {}.	Pas de recherche, car {} : {}.
-An attachment is not on this computer. Open the message it comes from and try again.	Une pièce jointe n’est pas sur cet ordinateur. Ouvrez le message d’origine et réessayez.
+An attachment is missing. Open its message and try again.	Il manque une pièce jointe. Ouvrez son message et réessayez.
 The mail on this computer cannot be opened.	Impossible d’ouvrir les mails de cet ordinateur.
 Barre is locked.	Barre est verrouillé.
 This message is not on this computer yet, and the mail server cannot be reached.	Ce message n’est pas encore sur cet ordinateur et le serveur mail est injoignable.

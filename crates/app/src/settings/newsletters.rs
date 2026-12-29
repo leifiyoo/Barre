@@ -51,14 +51,14 @@ pub fn page(model: &Entity<Model>, window: &mut Window, cx: &mut App) -> AnyElem
         });
     }
     if rows.is_empty() {
-        let none = t("No newsletters. Mail that offers to unsubscribe shows up here.");
+        let none = t("No newsletters yet.");
         return quiet(none, cx).into_any_element();
     }
     let shown = v_flex().w_full().child(group(rows, cx)).child(
-        div().pt_3().text_size(cx.look().text_small()).child(quiet(
-            t("Nothing is sent until you click. Senders can take some days to stop."),
-            cx,
-        )),
+        div()
+            .pt_3()
+            .text_size(cx.look().text_small())
+            .child(quiet(t("Unsubscribing can take a few days."), cx)),
     );
     shown.into_any_element()
 }

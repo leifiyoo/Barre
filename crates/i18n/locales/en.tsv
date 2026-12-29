@@ -2,19 +2,18 @@ New mail
 Reply
 Reply all
 Forward
-Print or save as PDF
+Print
 Ctrl P
 Archive
 Delete
 Del
 Move to spam
 Pin
-Mark as read or unread
+Read or unread
 Look for new mail
 Settings
 Ctrl ,
 Newsletters
-Play the opening animation
 Lock
 Ctrl L
 Remind me today, 18:00
@@ -73,7 +72,6 @@ Write with AI
 What should it write or change?
 What the AI should write
 Write
-Close the writing help
 Use this text
 Choose a time that is still to come.
 Send in 1 hour
@@ -102,7 +100,7 @@ Send
 More ways to send
 Send later or remind me
 Send later
-Remind me if no reply
+Remind if no reply
 Show original message
 Image
 Image {n}
@@ -123,7 +121,7 @@ Discard
 The files are still being attached. Send again in a moment.
 Send anyway
 Snippets
-People you wrote to
+Contacts
 The draft was not saved. {reason}
 1 mail
 Barre is updated. Close it and open it again.
@@ -187,8 +185,7 @@ Kind
 (No subject)
 {name}, {size}, from {from}, {subject}, {date}
 No attachments
-Only mail that is stored on this computer is listed.
-Close search
+Only mail on this computer.
 {title}, offline. Choose a folder
 {title}. Choose a folder
 Offline
@@ -238,11 +235,11 @@ Save {name}, {detail}
 Open {name}, {detail}
 Save
 Save {name}?
-Opening this kind of file can run a program. Save it only if you expected it.
+This file can run a program. Save only if you expected it.
 Downloads
 {n} pages
 This message may not come from the address it shows.
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.
+Opened from a file. The sender is not checked.
 Loading images tells the sender that you read this.
 The sender also sees your IP address
 First message from this sender.
@@ -273,9 +270,7 @@ Not found
 {n} more
 Reply to
 Date
-Back to the list
 More
-Print or save as PDF…
 Edit as new mail
 Save as file…
 Show design
@@ -305,8 +300,8 @@ Barre does not open this link
 It does not lead to a web page.
 Open {host}?
 Open
-Filter mail from sender…
-All mail from sender
+Filter sender…
+All from sender
 Write a mail
 Copy address
 Open link
@@ -336,7 +331,6 @@ Save here
 Save all {n} files?
 Summarize
 Ask about this mail
-Close the summary
 Summary
 Reading the mail
 Looking for the answer
@@ -400,7 +394,7 @@ If a new mail has
 Then
 Add
 New filter
-Write new mail with
+Default account
 Loading 1 logo…
 {host}, port {port}
 Accepted certificates
@@ -415,7 +409,7 @@ Language
 Play
 Opening animation
 Log folder
-Licenses of the libraries
+Libraries
 Show
 Logos and websites
 Licenses
@@ -427,18 +421,17 @@ Choose…
 Signature logo
 Windows did not take Barre as a mail app.
 Choose in Windows
-App for mail links and .eml files
+Default mail app
 Accounts
 General
 AI
 Privacy
 About
-Back to mail
 Sections
 All accounts
 Looking through your mail…
-No newsletters. Mail that offers to unsubscribe shows up here.
-Nothing is sent until you click. Senders can take some days to stop.
+No newsletters yet.
+Unsubscribing can take a few days.
 latest {date}
 {n} mails
 Notifications
@@ -446,7 +439,7 @@ Senders
 Filters
 Security
 Shortcuts
-Move to another computer
+Transfer
 Start over
 Theme
 System
@@ -474,9 +467,9 @@ Off
 5 seconds
 10 seconds
 30 seconds
-Show sender, subject and text
+Show preview
 Sound
-Keep running when closed
+Run in background
 Stays next to the clock.
 Stays in the Dock.
 Start with Windows
@@ -529,7 +522,6 @@ Barre {version} is ready
 Check for updates
 Download
 What's new
-Restart to update
 Barre did not find the mail servers of {domain}. Enter them above.
 Sign in with Google
 Sign in with Microsoft
@@ -560,7 +552,7 @@ Outgoing
 User name
 Your email address
 Continue
-Add your email
+Add email
 Your mail goes straight from your provider to you.
 Not now
 Open mail links with Barre?
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.
 Protect Barre with a passphrase
 Sign in
 Server settings
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.
 Delete this mail for good?
 Also deleted at your mail provider. There is no undo.
 You can take them back from there.
@@ -655,12 +647,12 @@ It is no longer in the message.
 Barre is still busy with other files. Try again in a moment.
 This mail is not on this computer. Open it and try again.
 Saved {}.
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.
+Saved {}. Your computer will not warn you about it.
 {} was not saved. {}
 No file was saved. {}
 A file was not saved. {}
 Saved {} of {}. {}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.
+Saved {}. Your computer will not warn you about them.
 {} files
 The message is not on this computer.
 The file was not opened. {}
@@ -672,7 +664,7 @@ The sign-in has expired.
 You signed in as {}. Try again and choose {} in the browser.
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.
+{} was not told that you signed out. Remove Barre in your account there.
 Moved
 Archived
 Deleted
@@ -691,7 +683,7 @@ Add an account to keep drafts.
 Snoozed
 The draft was not saved. {}
 Not searched, because {}: {}.
-An attachment is not on this computer. Open the message it comes from and try again.
+An attachment is missing. Open its message and try again.
 The mail on this computer cannot be opened.
 Barre is locked.
 This message is not on this computer yet, and the mail server cannot be reached.

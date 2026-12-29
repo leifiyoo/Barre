@@ -212,7 +212,7 @@ impl Composer {
         v_flex()
             .id("people")
             .role(Role::List)
-            .aria_label(t("People you wrote to"))
+            .aria_label(t("Contacts"))
             .occlude()
             .absolute()
             // Below the card the sheet ends.

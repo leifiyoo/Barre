@@ -80,8 +80,7 @@ impl Render for Setup {
                                     .debug_selector(|| "setup-mark".into())
                                     .cursor_pointer()
                                     .tooltip(|window, cx| {
-                                        Tooltip::new(t("Play the opening animation"))
-                                            .build(window, cx)
+                                        Tooltip::new(t("Opening animation")).build(window, cx)
                                     })
                                     .on_click(|_, window, cx| {
                                         window.dispatch_action(Box::new(ShowWelcome), cx);

@@ -2,19 +2,18 @@ New mail	Neue Mail
 Reply	Antworten
 Reply all	Allen antworten
 Forward	Weiterleiten
-Print or save as PDF	Drucken oder als PDF speichern
+Print	Drucken
 Ctrl P	Ctrl P
 Archive	Archivieren
 Delete	Löschen
 Del	Del
 Move to spam	In Spam verschieben
 Pin	Anheften
-Mark as read or unread	Als gelesen oder ungelesen markieren
+Read or unread	Gelesen/ungelesen
 Look for new mail	Neue Mail abrufen
 Settings	Einstellungen
 Ctrl ,	Ctrl ,
 Newsletters	Newsletter
-Play the opening animation	Startanimation abspielen
 Lock	Sperren
 Ctrl L	Ctrl L
 Remind me today, 18:00	Heute um 18:00 erinnern
@@ -73,7 +72,6 @@ Write with AI	Mit KI schreiben
 What should it write or change?	Was soll sie schreiben oder ändern?
 What the AI should write	Was die KI schreiben soll
 Write	Schreiben
-Close the writing help	Schreibhilfe schließen
 Use this text	Diesen Text verwenden
 Choose a time that is still to come.	Wähle eine Zeit, die noch kommt.
 Send in 1 hour	In 1 Stunde senden
@@ -102,7 +100,7 @@ Send	Senden
 More ways to send	Weitere Sendeoptionen
 Send later or remind me	Später senden oder erinnern
 Send later	Später senden
-Remind me if no reply	Erinnern, falls niemand antwortet
+Remind if no reply	Ohne Antwort erinnern
 Show original message	Originalnachricht zeigen
 Image	Bild
 Image {n}	Bild {n}
@@ -123,7 +121,7 @@ Discard	Verwerfen
 The files are still being attached. Send again in a moment.	Die Dateien werden noch angehängt. Sende gleich noch einmal.
 Send anyway	Trotzdem senden
 Snippets	Textbausteine
-People you wrote to	Personen, denen du geschrieben hast
+Contacts	Kontakte
 The draft was not saved. {reason}	Der Entwurf wurde nicht gespeichert. {reason}
 1 mail	1 Mail
 Barre is updated. Close it and open it again.	Barre wurde aktualisiert. Schließe und öffne es neu.
@@ -187,8 +185,7 @@ Kind	Art
 (No subject)	(Kein Betreff)
 {name}, {size}, from {from}, {subject}, {date}	{name}, {size}, von {from}, {subject}, {date}
 No attachments	Keine Anhänge
-Only mail that is stored on this computer is listed.	Es werden nur Mails aufgelistet, die auf diesem Computer gespeichert sind.
-Close search	Suche schließen
+Only mail on this computer.	Nur Mails auf diesem Computer.
 {title}, offline. Choose a folder	{title}, offline. Ordner wählen
 {title}. Choose a folder	{title}. Ordner wählen
 Offline	Offline
@@ -238,11 +235,11 @@ Save {name}, {detail}	{name} speichern, {detail}
 Open {name}, {detail}	{name} öffnen, {detail}
 Save	Speichern
 Save {name}?	{name} speichern?
-Opening this kind of file can run a program. Save it only if you expected it.	Solche Dateien zu öffnen kann ein Programm starten. Speichere sie nur, wenn du sie erwartet hast.
+This file can run a program. Save only if you expected it.	Diese Datei kann ein Programm starten. Nur speichern, wenn erwartet.
 Downloads	Downloads
 {n} pages	{n} Seite|{n} Seiten
 This message may not come from the address it shows.	Diese Nachricht kommt vielleicht nicht von der angezeigten Adresse.
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Aus einer Datei geöffnet. Sie ist nicht in deinem Postfach und niemand hat den Absender geprüft.
+Opened from a file. The sender is not checked.	Aus einer Datei. Absender ungeprüft.
 Loading images tells the sender that you read this.	Bilder zu laden verrät dem Absender, dass du das gelesen hast.
 The sender also sees your IP address	Der Absender sieht auch deine IP-Adresse
 First message from this sender.	Erste Nachricht von diesem Absender.
@@ -260,8 +257,8 @@ Dismiss	Ausblenden
 No answer yet.	Noch keine Antwort.
 Load images	Bilder laden
 Load images. {address}.	Bilder laden. {address}.
-Hide quoted text	Zitierten Text ausblenden
-Show quoted text	Zitierten Text zeigen
+Hide quoted text	Zitat ausblenden
+Show quoted text	Zitat zeigen
 Picture	Bild
 Draft	Entwurf
 Older messages of the conversation	Ältere Nachrichten der Unterhaltung
@@ -273,11 +270,9 @@ Not found	Nicht gefunden
 {n} more	{n} weitere
 Reply to	Antwort an
 Date	Datum
-Back to the list	Zurück zur Liste
 More	Mehr
-Print or save as PDF…	Drucken oder als PDF speichern…
-Edit as new mail	Als neue Mail bearbeiten
-Save as file…	Als Datei speichern…
+Edit as new mail	Als neu bearbeiten
+Save as file…	Datei speichern…
 Show design	Design zeigen
 Show as text	Als Text zeigen
 Trust sender	Absender vertrauen
@@ -305,14 +300,14 @@ Barre does not open this link	Barre öffnet diesen Link nicht
 It does not lead to a web page.	Er führt zu keiner Webseite.
 Open {host}?	{host} öffnen?
 Open	Öffnen
-Filter mail from sender…	Mails dieses Absenders filtern…
-All mail from sender	Alle Mails dieses Absenders
+Filter sender…	Absender filtern…
+All from sender	Alles vom Absender
 Write a mail	Mail schreiben
 Copy address	Adresse kopieren
 Open link	Link öffnen
 Copy link	Link kopieren
 Save as…	Speichern unter…
-Copy all text	Ganzen Text kopieren
+Copy all text	Alles kopieren
 Loading this message…	Nachricht wird geladen…
 {name}, page {page} of {count}	{name}, Seite {page} von {count}
 Show page 2	Seite 2 zeigen
@@ -336,7 +331,6 @@ Save here	Hier speichern
 Save all {n} files?	{n} Datei speichern?|Alle {n} Dateien speichern?
 Summarize	Zusammenfassen
 Ask about this mail	Zu dieser Mail fragen
-Close the summary	Zusammenfassung schließen
 Summary	Zusammenfassung
 Reading the mail	Die Mail wird gelesen
 Looking for the answer	Die Antwort wird gesucht
@@ -400,7 +394,7 @@ If a new mail has	Wenn eine neue Mail Folgendes hat
 Then	Dann
 Add	Hinzufügen
 New filter	Neuer Filter
-Write new mail with	Neue Mails schreiben mit
+Default account	Standardkonto
 Loading 1 logo…	1 Logo wird geladen…
 {host}, port {port}	{host}, Port {port}
 Accepted certificates	Akzeptierte Zertifikate
@@ -415,7 +409,7 @@ Language	Sprache
 Play	Abspielen
 Opening animation	Startanimation
 Log folder	Protokollordner
-Licenses of the libraries	Lizenzen der Bibliotheken
+Libraries	Bibliotheken
 Show	Zeigen
 Logos and websites	Logos und Webseiten
 Licenses	Lizenzen
@@ -427,18 +421,17 @@ Choose…	Wählen…
 Signature logo	Logo der Signatur
 Windows did not take Barre as a mail app.	Windows hat Barre nicht als Mail-App angenommen.
 Choose in Windows	In Windows wählen
-App for mail links and .eml files	App für Mail-Links und .eml-Dateien
+Default mail app	Standard-Mail-App
 Accounts	Konten
 General	Allgemein
 AI	KI
 Privacy	Datenschutz
 About	Über
-Back to mail	Zurück zu den Mails
 Sections	Bereiche
 All accounts	Alle Konten
 Looking through your mail…	Deine Mails werden durchsucht…
-No newsletters. Mail that offers to unsubscribe shows up here.	Keine Newsletter. Mails mit Abbestell-Möglichkeit erscheinen hier.
-Nothing is sent until you click. Senders can take some days to stop.	Nichts wird gesendet, bevor du klickst. Bis Absender aufhören, kann es ein paar Tage dauern.
+No newsletters yet.	Noch keine Newsletter.
+Unsubscribing can take a few days.	Abbestellen kann ein paar Tage dauern.
 latest {date}	zuletzt {date}
 {n} mails	{n} Mail|{n} Mails
 Notifications	Benachrichtigungen
@@ -446,7 +439,7 @@ Senders	Absender
 Filters	Filter
 Security	Sicherheit
 Shortcuts	Tastenkürzel
-Move to another computer	Auf anderen Computer umziehen
+Transfer	Umzug
 Start over	Neu beginnen
 Theme	Design
 System	System
@@ -474,9 +467,9 @@ Off	Aus
 5 seconds	5 Sekunden
 10 seconds	10 Sekunden
 30 seconds	30 Sekunden
-Show sender, subject and text	Absender, Betreff und Text zeigen
+Show preview	Vorschau zeigen
 Sound	Ton
-Keep running when closed	Nach dem Schließen weiterlaufen
+Run in background	Im Hintergrund laufen
 Stays next to the clock.	Bleibt neben der Uhr.
 Stays in the Dock.	Bleibt im Dock.
 Start with Windows	Mit Windows starten
@@ -501,7 +494,7 @@ Lock after	Sperren nach
 1 hour	1 Stunde
 Hide from screen capture	Vor Bildschirmaufnahmen verbergen
 Blocked	Blockiert
-Images load	Bilder werden geladen
+Images load	Mit Bildern
 No blocked or trusted senders	Keine blockierten oder vertrauten Absender
 Give the snippet a name.	Gib dem Textbaustein einen Namen.
 Use one word as the name.	Nimm ein Wort als Namen.
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} ist bereit
 Check for updates	Nach Updates suchen
 Download	Herunterladen
 What's new	Was ist neu
-Restart to update	Zum Aktualisieren neu starten
 Barre did not find the mail servers of {domain}. Enter them above.	Barre hat die Mailserver von {domain} nicht gefunden. Trage sie oben ein.
 Sign in with Google	Mit Google anmelden
 Sign in with Microsoft	Mit Microsoft anmelden
@@ -560,7 +552,7 @@ Outgoing	Ausgang
 User name	Benutzername
 Your email address	Deine E-Mail-Adresse
 Continue	Weiter
-Add your email	Füge deine E-Mail hinzu
+Add email	E-Mail hinzufügen
 Your mail goes straight from your provider to you.	Deine Mails kommen direkt vom Anbieter zu dir.
 Not now	Jetzt nicht
 Open mail links with Barre?	Mail-Links mit Barre öffnen?
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	Ein Klick auf eine Mailadre
 Protect Barre with a passphrase	Barre mit einem Kennwort schützen
 Sign in	Anmelden
 Server settings	Servereinstellungen
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Um die Mailserver zu finden, fragt Barre {domain} und eine öffentliche Liste von Mozilla. Sie sehen die Domain, nicht deine Adresse.
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Für die Server fragt Barre {domain} und Mozilla. Sie sehen die Domain, nicht deine Adresse.
 Delete this mail for good?	Diese Mail endgültig löschen?
 Also deleted at your mail provider. There is no undo.	Sie wird auch beim Mailanbieter gelöscht. Das lässt sich nicht rückgängig machen.
 You can take them back from there.	Du kannst sie von dort zurückholen.
@@ -593,7 +585,7 @@ A scheduled mail is only sent while Barre runs.	Eine geplante Mail wird nur gese
 Later	Später
 Restart	Neu starten
 , {n} unread	, {n} ungelesen
-Mark all as read	Alle als gelesen markieren
+Mark all as read	Alle gelesen
 Empty trash	Papierkorb leeren
 Empty spam	Spam leeren
 Rename folder	Ordner umbenennen
@@ -611,7 +603,7 @@ Today, 18:00	Heute, 18:00
 Tomorrow, 8:00	Morgen, 8:00
 Saturday, 8:00	Samstag, 8:00
 Monday, 8:00	Montag, 8:00
-Back to inbox	Zurück in den Posteingang
+Back to inbox	In den Posteingang
 Remind me	Erinnern
 {name} needs you to sign in again.	{name}: Du musst dich neu anmelden.
 {name} gets no mail. This version of Barre cannot sign in there with the browser.	{name} bekommt keine Mails. Diese Version von Barre kann sich dort nicht über den Browser anmelden.
@@ -655,12 +647,12 @@ It is no longer in the message.	Sie ist nicht mehr in der Nachricht.
 Barre is still busy with other files. Try again in a moment.	Barre ist noch mit anderen Dateien beschäftigt. Versuche es gleich noch einmal.
 This mail is not on this computer. Open it and try again.	Diese Mail ist nicht auf diesem Computer. Öffne sie und versuche es erneut.
 Saved {}.	{} gespeichert.
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} gespeichert. Dieses Laufwerk kann sie nicht als Download markieren, dein Computer warnt dich also nicht.
+Saved {}. Your computer will not warn you about it.	{} gespeichert. Dein Computer warnt dich bei ihr nicht.
 {} was not saved. {}	{} wurde nicht gespeichert. {}
 No file was saved. {}	Keine Datei wurde gespeichert. {}
 A file was not saved. {}	Eine Datei wurde nicht gespeichert. {}
 Saved {} of {}. {}	{} von {} gespeichert. {}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	{} gespeichert. Dieses Laufwerk kann sie nicht als Downloads markieren, dein Computer warnt dich also nicht.
+Saved {}. Your computer will not warn you about them.	{} gespeichert. Dein Computer warnt dich bei ihnen nicht.
 {} files	{} Dateien
 The message is not on this computer.	Die Nachricht ist nicht auf diesem Computer.
 The file was not opened. {}	Die Datei wurde nicht geöffnet. {}
@@ -672,11 +664,11 @@ The sign-in has expired.	Die Anmeldung ist abgelaufen.
 You signed in as {}. Try again and choose {} in the browser.	Du hast dich als {} angemeldet. Versuche es erneut und wähle im Browser {}.
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft hat dich hereingelassen, der Mailserver aber nicht. Öffne auf outlook.com Einstellungen, E-Mail, Weiterleitung und IMAP und schalte IMAP ein.
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} hat dich hereingelassen, der Mailserver aber nicht. IMAP oder SMTP ist für dieses Konto vielleicht ausgeschaltet.
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	{} konnte nicht mitgeteilt werden, dass du dich abgemeldet hast. Du kannst Barre in den Einstellungen deines Kontos dort entfernen.
+{} was not told that you signed out. Remove Barre in your account there.	{} weiß nichts von der Abmeldung. Entferne Barre dort in deinem Konto.
 Moved	Verschoben
 Archived	Archiviert
 Deleted	Gelöscht
-Moved to trash	In den Papierkorb verschoben
+Moved to trash	Im Papierkorb
 It is in the trash already. Delete it there.	Sie ist schon im Papierkorb. Lösche sie dort.
 Folders can only be changed while the account is connected.	Ordner lassen sich nur ändern, wenn das Konto verbunden ist.
 This account has no archive folder.	Dieses Konto hat keinen Archivordner.
@@ -691,7 +683,7 @@ Add an account to keep drafts.	Füge ein Konto hinzu, um Entwürfe zu behalten.
 Snoozed	Zurückgestellt
 The draft was not saved. {}	Der Entwurf wurde nicht gespeichert. {}
 Not searched, because {}: {}.	Nicht durchsucht, weil {}: {}.
-An attachment is not on this computer. Open the message it comes from and try again.	Ein Anhang ist nicht auf diesem Computer. Öffne die Nachricht, aus der er stammt, und versuche es erneut.
+An attachment is missing. Open its message and try again.	Ein Anhang fehlt. Öffne seine Nachricht und versuche es erneut.
 The mail on this computer cannot be opened.	Die Mails auf diesem Computer lassen sich nicht öffnen.
 Barre is locked.	Barre ist gesperrt.
 This message is not on this computer yet, and the mail server cannot be reached.	Diese Nachricht ist noch nicht auf diesem Computer, und der Mailserver ist nicht erreichbar.

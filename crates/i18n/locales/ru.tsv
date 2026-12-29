@@ -2,19 +2,18 @@ New mail	Новое письмо
 Reply	Ответить
 Reply all	Ответить всем
 Forward	Переслать
-Print or save as PDF	Печать или сохранить в PDF
+Print	Печать
 Ctrl P	Ctrl P
 Archive	В архив
 Delete	Удалить
 Del	Del
 Move to spam	В спам
 Pin	Закрепить сверху
-Mark as read or unread	Отметить прочитанным или непрочитанным
+Read or unread	Прочитано/нет
 Look for new mail	Проверить почту
 Settings	Настройки
 Ctrl ,	Ctrl ,
 Newsletters	Рассылки
-Play the opening animation	Посмотреть заставку снова
 Lock	Заблокировать
 Ctrl L	Ctrl L
 Remind me today, 18:00	Напомнить сегодня в 18:00
@@ -73,7 +72,6 @@ Write with AI	Написать с ИИ
 What should it write or change?	Что написать или изменить?
 What the AI should write	Что должен написать ИИ
 Write	Написать
-Close the writing help	Закрыть помощника
 Use this text	Использовать этот текст
 Choose a time that is still to come.	Выберите время в будущем.
 Send in 1 hour	Отправить через час
@@ -102,7 +100,7 @@ Send	Отправить
 More ways to send	Другие способы отправки
 Send later or remind me	Отправить позже или напоминание
 Send later	Отправить позже
-Remind me if no reply	Напомнить, если не ответят
+Remind if no reply	Напомнить без ответа
 Show original message	Перейти к исходному письму
 Image	Изображение
 Image {n}	Изображение {n}
@@ -123,7 +121,7 @@ Discard	Удалить
 The files are still being attached. Send again in a moment.	Файлы ещё добавляются. Отправьте через мгновение.
 Send anyway	Всё равно отправить
 Snippets	Шаблоны
-People you wrote to	Кому вы писали
+Contacts	Контакты
 The draft was not saved. {reason}	Черновик не сохранён. {reason}
 1 mail	1 письмо
 Barre is updated. Close it and open it again.	Barre обновлён. Закройте и откройте его снова.
@@ -187,8 +185,7 @@ Kind	Тип
 (No subject)	(Без темы)
 {name}, {size}, from {from}, {subject}, {date}	{name}, {size}, от {from}, {subject}, {date}
 No attachments	Нет вложений
-Only mail that is stored on this computer is listed.	Показаны только письма, сохранённые на этом компьютере.
-Close search	Закрыть поиск
+Only mail on this computer.	Только письма на этом компьютере.
 {title}, offline. Choose a folder	{title}, нет сети. Выбрать папку
 {title}. Choose a folder	{title}. Выбрать папку
 Offline	Нет сети
@@ -238,11 +235,11 @@ Save {name}, {detail}	Сохранить {name}, {detail}
 Open {name}, {detail}	Открыть {name}, {detail}
 Save	Сохранить
 Save {name}?	Сохранить {name}?
-Opening this kind of file can run a program. Save it only if you expected it.	Открытие такого файла может запустить программу. Сохраняйте, только если ждали его.
+This file can run a program. Save only if you expected it.	Этот файл может запустить программу. Сохраняйте, только если ждали его.
 Downloads	Загрузки
 {n} pages	{n} страница|{n} страницы|{n} страниц
 This message may not come from the address it shows.	Это письмо, возможно, пришло не с показанного адреса.
-Opened from a file. It is not in your mailbox, and nobody checked who sent it.	Открыто из файла. Его нет в вашей почте, отправителя никто не проверял.
+Opened from a file. The sender is not checked.	Открыто из файла. Отправитель не проверен.
 Loading images tells the sender that you read this.	Загрузив картинки, вы сообщите отправителю, что прочли письмо.
 The sender also sees your IP address	Отправитель увидит и ваш IP-адрес
 First message from this sender.	Первое письмо от этого отправителя.
@@ -273,10 +270,8 @@ Not found	Не найдено
 {n} more	Ещё {n}
 Reply to	Отвечать на
 Date	Дата
-Back to the list	Назад к списку
 More	Ещё
-Print or save as PDF…	Печать или сохранить в PDF…
-Edit as new mail	Изменить как новое письмо
+Edit as new mail	Изменить как новое
 Save as file…	Сохранить в файл…
 Show design	Показать оформление
 Show as text	Показать как текст
@@ -305,14 +300,14 @@ Barre does not open this link	Barre не открывает эту ссылку
 It does not lead to a web page.	Она ведёт не на веб-страницу.
 Open {host}?	Открыть {host}?
 Open	Открыть
-Filter mail from sender…	Фильтровать письма отправителя…
-All mail from sender	Все письма отправителя
+Filter sender…	Фильтр отправителя…
+All from sender	Всё от отправителя
 Write a mail	Написать письмо
 Copy address	Копировать адрес
 Open link	Открыть ссылку
 Copy link	Копировать ссылку
 Save as…	Сохранить как…
-Copy all text	Копировать весь текст
+Copy all text	Копировать всё
 Loading this message…	Загрузка письма…
 {name}, page {page} of {count}	{name}, страница {page} из {count}
 Show page 2	Показать страницу 2
@@ -336,7 +331,6 @@ Save here	Сохранить здесь
 Save all {n} files?	Сохранить {n} файл?|Сохранить все {n} файла?|Сохранить все {n} файлов?
 Summarize	Кратко
 Ask about this mail	Спросить о письме
-Close the summary	Закрыть сводку
 Summary	Сводка
 Reading the mail	Читаю письмо
 Looking for the answer	Ищу ответ
@@ -400,7 +394,7 @@ If a new mail has	Если в новом письме
 Then	То
 Add	Добавить
 New filter	Новый фильтр
-Write new mail with	Писать новые письма от
+Default account	Основной аккаунт
 Loading 1 logo…	Загрузка 1 логотипа…
 {host}, port {port}	{host}, порт {port}
 Accepted certificates	Доверенные сертификаты
@@ -415,7 +409,7 @@ Language	Язык
 Play	Чтение
 Opening animation	Заставка
 Log folder	Папка журналов
-Licenses of the libraries	Лицензии библиотек
+Libraries	Библиотеки
 Show	Показать
 Logos and websites	Логотипы и сайты
 Licenses	Лицензии
@@ -427,18 +421,17 @@ Choose…	Выбрать…
 Signature logo	Логотип подписи
 Windows did not take Barre as a mail app.	Windows не приняла Barre как почтовое приложение.
 Choose in Windows	Выбрать в Windows
-App for mail links and .eml files	Приложение для почтовых ссылок и файлов .eml
+Default mail app	Почтовое приложение
 Accounts	Аккаунты
 General	Общие
 AI	ИИ
 Privacy	Приватность
 About	О программе
-Back to mail	Назад к письмам
 Sections	Разделы
 All accounts	Все аккаунты
 Looking through your mail…	Просматриваю почту…
-No newsletters. Mail that offers to unsubscribe shows up here.	Рассылок нет. Здесь появятся письма, от которых можно отписаться.
-Nothing is sent until you click. Senders can take some days to stop.	Ничего не отправляется без вашего нажатия. Отправителям может понадобиться несколько дней.
+No newsletters yet.	Рассылок пока нет.
+Unsubscribing can take a few days.	Отписка может занять несколько дней.
 latest {date}	последнее {date}
 {n} mails	{n} письмо|{n} письма|{n} писем
 Notifications	Уведомления
@@ -446,7 +439,7 @@ Senders	Отправители
 Filters	Фильтры
 Security	Безопасность
 Shortcuts	Горячие клавиши
-Move to another computer	Перенос на другой компьютер
+Transfer	Перенос
 Start over	Начать заново
 Theme	Тема
 System	Системная
@@ -474,9 +467,9 @@ Off	Выкл.
 5 seconds	5 секунд
 10 seconds	10 секунд
 30 seconds	30 секунд
-Show sender, subject and text	Показывать отправителя, тему и текст
+Show preview	Показывать превью
 Sound	Звук
-Keep running when closed	Работать после закрытия
+Run in background	Работать в фоне
 Stays next to the clock.	Остаётся возле часов.
 Stays in the Dock.	Остаётся в Dock.
 Start with Windows	Запускать вместе с Windows
@@ -501,7 +494,7 @@ Lock after	Блокировать через
 1 hour	1 час
 Hide from screen capture	Скрывать на снимках экрана
 Blocked	Заблокированные
-Images load	Картинки загружаются
+Images load	С картинками
 No blocked or trusted senders	Нет заблокированных и доверенных отправителей
 Give the snippet a name.	Дайте шаблону имя.
 Use one word as the name.	Имя — одним словом.
@@ -529,7 +522,6 @@ Barre {version} is ready	Barre {version} готов
 Check for updates	Проверить обновления
 Download	Скачать
 What's new	Что нового
-Restart to update	Перезапустить для обновления
 Barre did not find the mail servers of {domain}. Enter them above.	Barre не нашёл почтовые серверы для {domain}. Введите их выше.
 Sign in with Google	Войти через Google
 Sign in with Microsoft	Войти через Microsoft
@@ -560,7 +552,7 @@ Outgoing	Исходящие
 User name	Имя пользователя
 Your email address	Ваш адрес почты
 Continue	Далее
-Add your email	Добавьте свой адрес
+Add email	Добавьте почту
 Your mail goes straight from your provider to you.	Письма идут прямо от провайдера к вам.
 Not now	Не сейчас
 Open mail links with Barre?	Открывать почтовые ссылки в Barre?
@@ -568,7 +560,7 @@ A click on an email address then writes a mail here.	Щелчок по адре�
 Protect Barre with a passphrase	Защитите Barre кодовой фразой
 Sign in	Войти
 Server settings	Настройки сервера
-To find the mail servers, Barre asks {domain} and a public list by Mozilla. They see the domain, not your address.	Чтобы найти серверы, Barre спрашивает {domain} и открытый список Mozilla. Они видят домен, но не ваш адрес.
+To find the servers, Barre asks {domain} and Mozilla. They see the domain, not your address.	Чтобы найти серверы, Barre спрашивает {domain} и Mozilla. Они видят домен, а не ваш адрес.
 Delete this mail for good?	Удалить письмо навсегда?
 Also deleted at your mail provider. There is no undo.	Оно удалится и у провайдера. Это нельзя отменить.
 You can take them back from there.	Оттуда их можно вернуть.
@@ -593,7 +585,7 @@ A scheduled mail is only sent while Barre runs.	Запланированное �
 Later	Позже
 Restart	Перезапустить
 , {n} unread	, {n} непрочитанных
-Mark all as read	Отметить всё прочитанным
+Mark all as read	Прочитать всё
 Empty trash	Очистить корзину
 Empty spam	Очистить спам
 Rename folder	Переименовать папку
@@ -655,12 +647,12 @@ It is no longer in the message.	Его больше нет в письме.
 Barre is still busy with other files. Try again in a moment.	Barre ещё занят другими файлами. Повторите через мгновение.
 This mail is not on this computer. Open it and try again.	Этого письма нет на компьютере. Откройте его и повторите.
 Saved {}.	{} сохранён.
-Saved {}. This disk cannot mark it as a download, so your computer will not warn you.	{} сохранён. Этот диск не может пометить файл как скачанный, поэтому компьютер не предупредит.
+Saved {}. Your computer will not warn you about it.	{} сохранён. Компьютер не предупредит о нём.
 {} was not saved. {}	{} не сохранён. {}
 No file was saved. {}	Ни один файл не сохранён. {}
 A file was not saved. {}	Один файл не сохранён. {}
 Saved {} of {}. {}	Сохранено {} из {}. {}
-Saved {}. This disk cannot mark them as downloads, so your computer will not warn you.	Сохранено: {}. Этот диск не может пометить их как скачанные, поэтому компьютер не предупредит.
+Saved {}. Your computer will not warn you about them.	{} сохранены. Компьютер не предупредит о них.
 {} files	Файлов: {}
 The message is not on this computer.	Письма нет на этом компьютере.
 The file was not opened. {}	Файл не открыт. {}
@@ -672,11 +664,11 @@ The sign-in has expired.	Вход истёк.
 You signed in as {}. Try again and choose {} in the browser.	Вы вошли как {}. Повторите и выберите в браузере {}.
 Microsoft let you in, but its mail server did not. On outlook.com, open Settings, Mail, Forwarding and IMAP, and switch on IMAP.	Microsoft впустила вас, а почтовый сервер — нет. На outlook.com откройте «Параметры», «Почта», «Пересылка и IMAP» и включите IMAP.
 {} let you in, but its mail server did not. IMAP or SMTP may be switched off for this account.	{} впустил вас, а почтовый сервер — нет. Возможно, для аккаунта выключен IMAP или SMTP.
-{} could not be told that you signed out. You can remove Barre in the settings of your account there.	Не удалось сообщить {} о выходе. Barre можно убрать в настройках аккаунта.
+{} was not told that you signed out. Remove Barre in your account there.	{} не знает о выходе. Удалите Barre в своём аккаунте там.
 Moved	Перемещено
 Archived	В архиве
 Deleted	Удалено
-Moved to trash	Перемещено в корзину
+Moved to trash	В корзине
 It is in the trash already. Delete it there.	Уже в корзине. Удалите там.
 Folders can only be changed while the account is connected.	Папки можно менять, только когда аккаунт подключён.
 This account has no archive folder.	У этого аккаунта нет папки архива.
@@ -691,7 +683,7 @@ Add an account to keep drafts.	Добавьте аккаунт, чтобы хр�
 Snoozed	Отложено
 The draft was not saved. {}	Черновик не сохранён. {}
 Not searched, because {}: {}.	Поиска нет, потому что {}: {}.
-An attachment is not on this computer. Open the message it comes from and try again.	Одного вложения нет на компьютере. Откройте исходное письмо и повторите.
+An attachment is missing. Open its message and try again.	Нет вложения. Откройте его письмо и повторите.
 The mail on this computer cannot be opened.	Не удалось открыть почту на этом компьютере.
 Barre is locked.	Barre заблокирован.
 This message is not on this computer yet, and the mail server cannot be reached.	Письма ещё нет на компьютере, а почтовый сервер недоступен.

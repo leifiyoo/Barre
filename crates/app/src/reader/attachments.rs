@@ -283,7 +283,7 @@ impl ReaderPane {
                 .confirm()
                 .title(tf("Save {name}?", &[("name", &name)]))
                 .description(t(
-                    "Opening this kind of file can run a program. Save it only if you expected it.",
+                    "This file can run a program. Save only if you expected it.",
                 ))
                 .ok_text(t("Save"))
                 .ok_variant(ButtonVariant::Danger)

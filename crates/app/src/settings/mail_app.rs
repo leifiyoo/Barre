@@ -44,5 +44,5 @@ pub fn row(model: &Entity<Model>, cx: &App) -> AnyElement {
     let model = model.clone();
     let button = plain_button("mail-app", t("Choose in Windows"))
         .on_click(move |_, _, cx| choose(&model, cx));
-    page::row(t("App for mail links and .eml files"), button, cx).into_any_element()
+    page::row(t("Default mail app"), button, cx).into_any_element()
 }

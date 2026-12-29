@@ -384,7 +384,7 @@ fn signing_out_tells_the_service() {
     run.state(|state| *state == AccountState::Ready);
     setup.to.page.lock().unwrap().refuse = Some(OAuthError::Unreachable);
     run.engine.send(Command::RemoveAccount(account.id));
-    assert!(run.error().contains("Google could not be told"));
+    assert!(run.error().contains("Google was not told"));
     setup.until("removed", |setup| {
         setup.store().accounts().unwrap().is_empty()
     });
