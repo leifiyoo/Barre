@@ -19,6 +19,7 @@ mod overlay;
 pub mod pages;
 mod placed;
 mod quit;
+mod statistics;
 #[cfg(test)]
 pub mod tests;
 mod undo;
@@ -41,7 +42,6 @@ use gpui::{
     ParentElement, Render, Role, StatefulInteractiveElement, Styled, Subscription, Task, Window,
     div, px,
 };
-use gpui_component::WindowExt as _;
 
 use gpui_component::v_flex;
 
@@ -66,6 +66,7 @@ use compose::Writing;
 pub use notices::APP_ID;
 use notices::Notices;
 use pages::{Page, sheet};
+use statistics::Statistics;
 use update::Updates;
 
 pub struct Shell {
@@ -118,6 +119,7 @@ pub struct Shell {
     /// `None` for invented mail and in tests.
     placed: Option<placed::Placed>,
     updates: Updates,
+    statistics: Statistics,
     /// The mail that was closed last, for the button that goes forward.
     left: Option<barre_core::protocol::MessageId>,
     /// What Windows wants opened, until mail is on screen.
@@ -152,6 +154,7 @@ impl Shell {
         let asked = engine.clone();
         Faces::begin(Rc::new(move |site| asked.send(Command::Face(site))), cx);
         let updates = Updates::new(&args, cx);
+        let statistics = Statistics::new(&args, &model, cx);
         let (notices, clicks) = Notices::start(!args.demo && !cfg!(test));
         let real = !args.demo && !cfg!(test);
         let (background, choices) = Background::start(real, args.background);
@@ -185,6 +188,7 @@ impl Shell {
             background,
             placed: None,
             updates,
+            statistics,
             asked: None,
             _asks: Self::wait_for_asks(asks, window, cx),
             _clicks: Self::wait_for_clicks(clicks, window, cx),
@@ -238,24 +242,6 @@ impl Shell {
         });
         shell.keep_on_quit(engine, cx);
         shell
-    }
-
-    /// Actions start where the focus is. A row that had it can leave with its
-    /// panel, and then no key and no button would do anything.
-    fn regain_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        // A dialog looks after its own.
-        if !window.has_active_dialog(cx) {
-            window.focus(&self.focus, cx);
-        }
-    }
-
-    /// The window is about to close.
-    fn leave(&mut self, cx: &mut Context<Self>) {
-        self.keep_writing(cx);
-        self.save_place();
-        self.update_on_the_way_out(cx);
-        self.notices.end();
-        self.background.end();
     }
 
     fn reading(&self, cx: &Context<Self>) -> bool {
@@ -495,6 +481,7 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
             .children(self.update_card(window, cx))
+            .children(self.statistics_card(window, cx))
             .children(self.error_pill(window, cx))
             .children(pointer_menu(window, cx));
         self.side_buttons(pane, cx)

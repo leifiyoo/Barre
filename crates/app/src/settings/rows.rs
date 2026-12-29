@@ -146,6 +146,16 @@ pub const PRIVACY: &[Row] = &[
     ]),
 ];
 
+/// Only in builds that know where to report.
+pub const STATISTICS: &[Row] = &[Row {
+    title: key("Anonymous statistics"),
+    note: key("Version, system, language and country, once a day."),
+    control: Control::Switch {
+        get: |settings| settings.share_statistics == Some(true),
+        set: |settings, on| settings.share_statistics = Some(on),
+    },
+}];
+
 /// The app lock itself needs a passphrase, so it is not in the table.
 pub const SECURITY: &[Row] = &[
     pick!(key("Lock after"), lock_after, [
@@ -162,7 +172,14 @@ pub const SECURITY: &[Row] = &[
 mod tests {
     use super::*;
 
-    const ALL: [&[Row]; 5] = [APPEARANCE, MAIL, NOTIFICATIONS, PRIVACY, SECURITY];
+    const ALL: [&[Row]; 6] = [
+        APPEARANCE,
+        MAIL,
+        NOTIFICATIONS,
+        PRIVACY,
+        SECURITY,
+        STATISTICS,
+    ];
 
     /// The names of the fields that differ.
     fn changed(settings: &Settings) -> Vec<String> {

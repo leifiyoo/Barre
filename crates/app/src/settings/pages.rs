@@ -47,7 +47,11 @@ impl SettingsPane {
             Section::Newsletters => parts.push(newsletters::page(model, window, cx)),
             Section::Ai => parts.extend(self.ai.clone().map(IntoElement::into_any_element)),
             Section::Privacy => {
-                parts.push(page::rows(rows::PRIVACY, model, cx));
+                let mut privacy = page::lines(rows::PRIVACY, model, cx);
+                if model.read(cx).statistics {
+                    privacy.extend(page::lines(rows::STATISTICS, model, cx));
+                }
+                parts.push(page::group(privacy, cx));
                 parts.extend(lists::logos_loading(model, cx));
                 let mut all = vec![lists::app_lock(model, cx)];
                 all.extend(page::lines(rows::SECURITY, model, cx));

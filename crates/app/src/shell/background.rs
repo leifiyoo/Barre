@@ -139,6 +139,7 @@ impl Shell {
     /// The settings arrived or changed.
     pub(super) fn follow_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.follow_language(window, cx);
+        self.report_statistics(cx);
         let settings = &self.model.read(cx).settings;
         let (keep, start) = (settings.keep_running, settings.start_with_windows);
         let background = &mut self.background;

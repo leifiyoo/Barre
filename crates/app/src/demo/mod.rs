@@ -42,12 +42,14 @@ pub enum DemoState {
     CannotOpen,
     /// A newer version is there.
     Update,
+    /// The question about anonymous statistics.
+    Statistics,
     /// 100,000 messages, to check the speed of the list.
     Many,
 }
 
 impl DemoState {
-    pub const ALL: [(&str, Self); 14] = [
+    pub const ALL: [(&str, Self); 15] = [
         ("normal", Self::Normal),
         ("first-sync", Self::FirstSync),
         ("empty", Self::Empty),
@@ -61,6 +63,7 @@ impl DemoState {
         ("mailbox-full", Self::MailboxFull),
         ("cannot-open", Self::CannotOpen),
         ("update", Self::Update),
+        ("statistics", Self::Statistics),
         ("many", Self::Many),
     ];
 }

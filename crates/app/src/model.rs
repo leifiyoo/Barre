@@ -112,6 +112,8 @@ pub struct Model {
     /// `None` if nothing is being connected.
     pub connecting: Option<Connecting>,
     pub update: Update,
+    /// This build knows where to report that it is used.
+    pub statistics: bool,
 }
 
 /// Why the lock screen is still there.
@@ -172,6 +174,7 @@ impl Model {
             summary: None,
             connecting: None,
             update: Update::Unchecked,
+            statistics: false,
         }
     }
 

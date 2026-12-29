@@ -888,3 +888,9 @@ later	나중에
 at {time}	{time} 이후에
 on {date} at {time}	{date} {time} 이후에
 System language	시스템 언어
+Anonymous statistics	익명 통계
+Version, system, language and country, once a day.	버전, 시스템, 언어, 국가를 하루에 한 번 보냅니다.
+Share anonymous statistics?	익명 통계를 공유할까요?
+Version, system, language and country. No mail, no ID.	버전, 시스템, 언어, 국가만 보냅니다. 메일도 ID도 없습니다.
+No thanks	괜찮습니다
+Share	공유

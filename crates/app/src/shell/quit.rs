@@ -10,6 +10,24 @@ use gpui_component::WindowExt;
 use super::Shell;
 
 impl Shell {
+    /// Actions start where the focus is. A row that had it can leave with its
+    /// panel, and then no key and no button would do anything.
+    pub(super) fn regain_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // A dialog looks after its own.
+        if !window.has_active_dialog(cx) {
+            window.focus(&self.focus, cx);
+        }
+    }
+
+    /// The window is about to close.
+    pub(super) fn leave(&mut self, cx: &mut Context<Self>) {
+        self.keep_writing(cx);
+        self.save_place();
+        self.update_on_the_way_out(cx);
+        self.notices.end();
+        self.background.end();
+    }
+
     /// macOS quits from the Dock or at sign-out, and Windows ends at sign-out,
     /// without asking the window. The process is gone right after, so the mail
     /// that is being written has to be on disk before.
