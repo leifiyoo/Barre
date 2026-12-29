@@ -362,25 +362,36 @@ fn quad_sdf(point: vec2<f32>, bounds: Bounds, corner_radii: Corners) -> f32 {
     let center_to_point = point - center;
     let corner_radius = pick_corner_radius(center_to_point, corner_radii);
     let corner_to_point = abs(center_to_point) - half_size;
-    let corner_center_to_point = corner_to_point + corner_radius;
-    return quad_sdf_impl(corner_center_to_point, corner_radius);
+    return quad_sdf_impl(corner_to_point, corner_radius, half_size);
 }
 
-fn quad_sdf_impl(corner_center_to_point: vec2<f32>, corner_radius: f32) -> f32 {
-    if (corner_radius == 0.0) {
-        // Fast path for unrounded corners.
-        return max(corner_center_to_point.x, corner_center_to_point.y);
-    } else {
-        // Signed distance of the point from a quad that is inset by corner_radius.
-        // It is negative inside this quad, and positive outside.
-        let signed_distance_to_inset_quad =
-            // 0 inside the inset quad, and positive outside.
-            length(max(vec2<f32>(0.0), corner_center_to_point)) +
-            // 0 outside the inset quad, and negative inside.
-            min(0.0, max(corner_center_to_point.x, corner_center_to_point.y));
+// Changed for Barre: corners are squircles with continuous curvature, the curve of
+// Lisse (https://corne.rs) and Figma at 60 % smoothing. It eases in from 1.6 radii
+// before the corner. Where a side is too short for that, the corner turns into that of
+// a circle, so dots and pills stay round. `shaders.hlsl` and `shaders.metal` draw the same.
+const SMOOTH_EXTENT: f32 = 1.6;
 
-        return signed_distance_to_inset_quad - corner_radius;
+// Signed distance to the outline, negative inside. `corner_to_point` goes from the
+// corner of the bounds to the point, mirrored into the bottom right quadrant.
+fn quad_sdf_impl(corner_to_point: vec2<f32>, corner_radius: f32, half_size: vec2<f32>) -> f32 {
+    let extent = corner_radius * SMOOTH_EXTENT;
+    let u = max(vec2<f32>(0.0), corner_to_point + extent) / max(extent, 1e-6);
+    let high = max(u.x, u.y);
+    let low = min(u.x, u.y);
+    if (low <= 0.0) {
+        // Beside a straight side, or far inside.
+        return max(corner_to_point.x, corner_to_point.y);
     }
+
+    let t = low / high;
+    let ease = (((-0.8768672 * t + 3.0313808) * t - 3.4910781) * t + 1.1273430) * t + 0.3432912;
+    let along = length(u);
+    let eased = along + 1.0 - 1.0 / (1.0 - t * t * saturate(2.0 * along) * ease);
+    let round_one = length(max(SMOOTH_EXTENT * u - (SMOOTH_EXTENT - 1.0), vec2<f32>(0.0))) / SMOOTH_EXTENT
+        + 1.0 - 1.0 / SMOOTH_EXTENT;
+    let circle = saturate(
+        (SMOOTH_EXTENT - min(half_size.x, half_size.y) / corner_radius) / (SMOOTH_EXTENT - 1.0));
+    return extent * (mix(eased, round_one, circle) - 1.0);
 }
 
 // Abstract away the final color transformation based on the
@@ -643,10 +654,15 @@ fn fs_quad(input: QuadVarying) -> @location(0) vec4<f32> {
     // mirrored into bottom right quadrant.
     let corner_center_to_point = corner_to_point + corner_radius;
 
-    // Whether the nearest point on the border is rounded
+    // Whether the nearest point on the border is rounded. A squircle starts to
+    // bend further out than its radius.
+    let extent_to_point = corner_to_point + corner_radius * SMOOTH_EXTENT;
     let is_near_rounded_corner =
-            corner_center_to_point.x >= 0 &&
-            corner_center_to_point.y >= 0;
+            extent_to_point.x >= 0 &&
+            extent_to_point.y >= 0;
+
+    // Whether the point lies beside the circle that dashes are laid along.
+    let is_on_arc = corner_center_to_point.x >= 0 && corner_center_to_point.y >= 0;
 
     // Vector from straight border inner corner to point.
     let straight_border_inner_corner_to_point = corner_to_point + reduced_border;
@@ -674,7 +690,7 @@ fn fs_quad(input: QuadVarying) -> @location(0) vec4<f32> {
 
     // Signed distance of the point to the outside edge of the quad's border. It
     // is positive outside this edge, and negative inside.
-    let outer_sdf = quad_sdf_impl(corner_center_to_point, corner_radius);
+    let outer_sdf = quad_sdf_impl(corner_to_point, corner_radius, half_size);
 
     // Approximate signed distance of the point to the inside edge of the quad's
     // border. It is negative outside this edge (within the border), and
@@ -685,7 +701,7 @@ fn fs_quad(input: QuadVarying) -> @location(0) vec4<f32> {
     //   nearest-point-on-ellipse.
     // * When it is quickly known to be outside the edge, -1.0 is used.
     var inner_sdf = 0.0;
-    if (corner_center_to_point.x <= 0 || corner_center_to_point.y <= 0) {
+    if (!is_near_rounded_corner) {
         // Fast paths for straight borders.
         inner_sdf = -max(straight_border_inner_corner_to_point.x,
                          straight_border_inner_corner_to_point.y);
@@ -695,6 +711,9 @@ fn fs_quad(input: QuadVarying) -> @location(0) vec4<f32> {
     } else if (reduced_border.x == reduced_border.y) {
         // Fast path for circular inner edge.
         inner_sdf = -(outer_sdf + reduced_border.x);
+    } else if (!is_on_arc) {
+        inner_sdf = -max(straight_border_inner_corner_to_point.x,
+                         straight_border_inner_corner_to_point.y);
     } else {
         let ellipse_radii = max(vec2<f32>(0.0), corner_radius - reduced_border);
         inner_sdf = quarter_ellipse_sdf(corner_center_to_point, ellipse_radii);
@@ -810,7 +829,7 @@ fn fs_quad(input: QuadVarying) -> @location(0) vec4<f32> {
                 let upto_tl = upto_l + s_l;
                 max_t = upto_tl + c_tl;
 
-                if (is_near_rounded_corner) {
+                if (is_on_arc) {
                     let radians = atan2(corner_center_to_point.y,
                                         corner_center_to_point.x);
                     let corner_t = radians * corner_radius;
