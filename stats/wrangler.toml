@@ -1,0 +1,24 @@
+# The counter of Barre's usage statistics. See README.md in this folder.
+name = "barre-stats"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# Nothing about a request is kept.
+[observability]
+enabled = false
+
+[[durable_objects.bindings]]
+name = "STATS"
+class_name = "Stats"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Stats"]
+
+# Against made-up numbers. Cloudflare counts by address and forgets after a minute.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
