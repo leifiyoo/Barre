@@ -334,10 +334,27 @@ of every step a quiet button names the language and opens the list of all of the
      there too, because a company can have its mail at one of them.
    - A server that nobody vouches for: "Trust this server?" with its
      fingerprint.
-3. First account only: "Protect Barre with a passphrase". "Set passphrase" or
-   "Not now".
-4. Once: "Open mail links with Barre?". "Choose in Windows" or "Not now".
-5. The inbox fills while syncing.
+3. The inbox fills while syncing. After the first account the questions follow.
+
+## Questions
+
+After the first account, the colors of the opening fill the window again. One question
+at a time, large and bottom left, with its two answers below it. Both answers look the
+same. Beside them a small picture drawn from shapes shows what the answer under the
+pointer would do. Below 780 px the picture goes.
+
+1. "Another mailbox?" "Add one" opens "Add account" and comes back.
+2. "Lock Barre?" "Yes" shows the two passphrase fields in place.
+3. "Start with your computer?"
+4. "Show pictures in mail?" "Always" or "Ask first".
+5. Windows only: "Open mail links with Barre?"
+6. "Share anonymous statistics?" Only in builds with a counter.
+7. "All set." with "Open my inbox". The page lifts away from the mail.
+
+Dots at the top right count them, an arrow beside them and `Esc` go back. Each answer
+applies at once. A question that has its answer is left out. Whoever used Barre before
+and never answered about statistics gets that one alone. "Set up again" under "About"
+and in the command search shows all of them.
 
 ## Settings
 
@@ -359,8 +376,8 @@ snippet show only after "Add".
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, default mail app. Senders: blocked and trusted in one list, each with a button to remove it. Filters: "If a new mail has" sender, recipient, subject, "Then" move to inbox, archive, trash or a folder, mark as read, pin. "Filter sender…" in the menu of a mail opens that form with the address filled in. Snippets: ";name" and its text. Both forms unfold |
 | Newsletters | every sender that offers to unsubscribe, the latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once, also one that opens a web page. The sender comes back with a short error if it could not be told. A mail that unsubscribes leaves without the time to undo. Spam is left out |
 | AI | one AI (none), its model |
-| Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only), anonymous statistics (only in builds with a counter; asked once by a card at the bottom right, "No thanks" or "Share"). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates |
-| About | version, "Check for updates" with how it went, a newer version with "What's new" and "Restart" or with "Download", licenses, open log folder. Shortcuts: list of all shortcuts. "Transfer": save and load filters, snippets, signatures and settings as a file, without passwords and mail. A loaded file never changes security settings. "Reset Barre" at the very end |
+| Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only), anonymous statistics (only in builds with a counter; asked once in the questions, "Share" or "No thanks"). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates |
+| About | version, "Set up again", "Check for updates" with how it went, a newer version with "What's new" and "Restart" or with "Download", licenses, open log folder. Shortcuts: list of all shortcuts. "Transfer": save and load filters, snippets, signatures and settings as a file, without passwords and mail. A loaded file never changes security settings. "Reset Barre" at the very end |
 
 ## Updates
 
