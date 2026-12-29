@@ -212,6 +212,12 @@ pub fn welcome(cx: &App) -> AnyElement {
     row(t("Opening animation"), show, cx).into_any_element()
 }
 
+pub fn questions(cx: &App) -> AnyElement {
+    let start = plain_button("set-up-again", t("Start"))
+        .on_click(|_, window, cx| window.dispatch_action(Box::new(keys::SetUp), cx));
+    row(t("Set up again"), start, cx).into_any_element()
+}
+
 /// `None` if there is no log, as in the demo.
 pub fn log_folder(cx: &App) -> Option<AnyElement> {
     let folder = places::log().filter(|folder| folder.is_dir())?;
