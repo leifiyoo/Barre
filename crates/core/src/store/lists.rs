@@ -4,7 +4,7 @@ use barre_mime::Unsubscribe;
 use rusqlite::{Connection, params};
 
 use super::accounts::to_json;
-use super::{Store, StoreError};
+use super::{Store, StoreError, important};
 use crate::protocol::{AccountId, MailingList, MessageId};
 
 /// More than anybody goes through.
@@ -32,6 +32,7 @@ impl Store {
     }
 
     /// Spam is left out: asking to be taken off tells its sender who reads it.
+    /// So are senders of mail that matters.
     pub fn mailing_lists(&self) -> Result<Vec<MailingList>, StoreError> {
         // With `max`, the other columns are those of the latest mail. The mails
         // are counted only for the senders that are shown, and by their address:
@@ -60,13 +61,17 @@ impl Store {
             let Ok(way) = serde_json::from_str(&row.get::<_, String>(6)?) else {
                 continue;
             };
+            let address: String = row.get(3)?;
+            if important::matters(&self.db, &address)? {
+                continue;
+            }
             let latest: i64 = row.get(5)?;
             let left: Option<i64> = row.get(7)?;
             lists.push(MailingList {
                 id: MessageId(row.get(0)?),
                 account: AccountId(row.get(1)?),
                 name: row.get(2)?,
-                address: row.get(3)?,
+                address,
                 mails: row.get(4)?,
                 latest,
                 way,

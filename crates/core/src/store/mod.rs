@@ -13,6 +13,7 @@ mod filters;
 mod folders;
 mod followup;
 mod gone;
+mod important;
 mod key;
 mod line;
 mod lists;

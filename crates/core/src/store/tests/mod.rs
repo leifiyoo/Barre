@@ -2,6 +2,7 @@ mod accounts;
 mod actions;
 mod attachments;
 mod followup;
+mod lists;
 pub(crate) mod messages;
 mod outgoing;
 mod people;
