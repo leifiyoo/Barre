@@ -96,7 +96,7 @@ struct Glass {
 @group(0) @binding(2) var smooth_sampler: sampler;
 
 const LUMA = vec3<f32>(0.2126, 0.7152, 0.0722);
-const EXPANSION: f32 = 1.516390;
+const EXPANSION: f32 = 1.6;
 
 // ---- One level of the blur: a 13 tap diamond over the level above ----
 
@@ -135,12 +135,12 @@ fn rows(matrix_rows: array<vec4<f32>, 3>, c: vec3<f32>) -> vec3<f32> {
     return vec3<f32>(dot(matrix_rows[0], v), dot(matrix_rows[1], v), dot(matrix_rows[2], v));
 }
 
-// A corner whose curvature eases into the straight sides, as Apple draws them. On an axis
-// too short for the ease, the corner turns into that of a circle.
+// A corner whose curvature eases into the straight sides, the same curve as the quads
+// of `shaders` draw. Where a side is too short for the ease, it turns into that of a circle.
 fn corner_field(p: vec2<f32>, half_size: vec2<f32>) -> vec3<f32> {
     let r = max(u.radius, 0.001);
     let extent = r * EXPANSION;
-    let circle = saturate((vec2<f32>(EXPANSION) - half_size / r) / (EXPANSION - 1.0));
+    let circle = vec2<f32>(saturate((EXPANSION - min(half_size.x, half_size.y) / r) / (EXPANSION - 1.0)));
     let inset = mix(extent, u.radius, max(circle.x, circle.y));
     let q = p - half_size + inset;
     let v = max(vec2<f32>(0.0), (p - half_size + extent) / extent);
@@ -150,7 +150,7 @@ fn corner_field(p: vec2<f32>, half_size: vec2<f32>) -> vec3<f32> {
     if (high > 0.0) {
         t = min(v.x, v.y) / high;
     }
-    let ease = (((-0.5398552 * t + 1.8142069) * t - 1.9336953) * t + 0.3369532) * t + 0.4460091;
+    let ease = (((-0.8768672 * t + 3.0313808) * t - 3.4910781) * t + 1.1273430) * t + 0.3432912;
     let eased = along + 1.0 - 1.0 / (1.0 - t * t * saturate(along) * ease);
     let round_one = length(max(EXPANSION * v - (EXPANSION - 1.0), vec2<f32>(0.0))) / EXPANSION
         + 1.0 - 1.0 / EXPANSION;

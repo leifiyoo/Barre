@@ -102,7 +102,7 @@ struct Glass {
 
 constexpr sampler smooth_sampler(filter::linear, mip_filter::linear, address::clamp_to_edge);
 constant float3 LUMA = float3(0.2126, 0.7152, 0.0722);
-constant float EXPANSION = 1.516390;
+constant float EXPANSION = 1.6;
 
 static inline float4 corner_of(uint id) {
     float2 corner = float2(float(id & 1u), 0.5 * float(id & 2u));
@@ -167,19 +167,19 @@ float3 rows(constant float4* matrix_rows, float3 c) const {
     return float3(dot(matrix_rows[0], v), dot(matrix_rows[1], v), dot(matrix_rows[2], v));
 }
 
-// A corner whose curvature eases into the straight sides, as Apple draws them. On an axis
-// too short for the ease, the corner turns into that of a circle.
+// A corner whose curvature eases into the straight sides, the same curve as the quads
+// of `shaders` draw. Where a side is too short for the ease, it turns into that of a circle.
 float3 corner_field(float2 p, float2 half_size) const {
     float r = max(radius, 0.001);
     float extent = r * EXPANSION;
-    float2 circle = saturate((EXPANSION - half_size / r) / (EXPANSION - 1.0));
+    float2 circle = float2(saturate((EXPANSION - min(half_size.x, half_size.y) / r) / (EXPANSION - 1.0)));
     float inset = lerp(extent, radius, max(circle.x, circle.y));
     float2 q = p - half_size + inset;
     float2 u = max(float2(0.0), (p - half_size + extent) / extent);
     float along = length(u);
     float high = max(u.x, u.y);
     float t = high > 0.0 ? min(u.x, u.y) / high : 0.0;
-    float ease = (((-0.5398552 * t + 1.8142069) * t - 1.9336953) * t + 0.3369532) * t + 0.4460091;
+    float ease = (((-0.8768672 * t + 3.0313808) * t - 3.4910781) * t + 1.1273430) * t + 0.3432912;
     float eased = along + 1.0 - 1.0 / (1.0 - t * t * saturate(along) * ease);
     float round_one = length(max(EXPANSION * u - (EXPANSION - 1.0), float2(0.0))) / EXPANSION
         + 1.0 - 1.0 / EXPANSION;
