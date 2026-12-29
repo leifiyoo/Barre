@@ -80,9 +80,9 @@ you click, or for the summaries that you turn on yourself:
 - "Summarize" sends the text of that mail, its subject and the name of the sender. A question
   about it sends the same again, with your question and the answers so far.
 - "Write with AI" sends what you ask for, your text and the mail you are answering.
-- "Summaries in the list" is off until you turn it on. Then Barre sends new unread mail of
-  the inbox on its own, at most 30 a day and no newsletters: the text, the subject and the
-  name of the sender.
+- The summaries in the list are off until you turn them on. Then Barre sends new unread mail of
+  the inbox on its own, no newsletters: the text, the subject and the name of the sender.
+  You choose how many a day, or no limit.
 
 The data goes directly from your computer to the service you chose: Anthropic, OpenAI,
 OpenRouter or Google. Its privacy policy and the settings of your account there count. Barre

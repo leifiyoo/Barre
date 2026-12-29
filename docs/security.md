@@ -56,7 +56,7 @@ Barre connects only to:
   asks, not which mail or address. It may name an icon on another server.
 - the AI that the user connected: to connect it, for a click on "Summarize" or
   "Write with AI" or a question about a summary, and for each new mail while the user
-  has "Summaries in the list" on. One of `api.anthropic.com`, `api.openai.com` with
+  has the summaries in the list on. One of `api.anthropic.com`, `api.openai.com` with
   `auth.openai.com` for the sign-in, `openrouter.ai`,
   `generativelanguage.googleapis.com`, or Ollama at `127.0.0.1:11434`. Only this last
   one is without encryption, and it does not leave the computer.
@@ -270,10 +270,10 @@ so. Barre sends it a mail only after that.
   unchanged `claude.exe` from the folder of its installer or from `PATH`, without tools
   and without the user's own setup. The mail goes in through its input: other programs
   can read arguments. Barre never touches its sign-in.
-- One request for each click. "Summaries in the list" asks without one, so it is off at
-  first, goes off with "Disconnect", and takes only unread inbox mail of the last three
-  days that is no newsletter and has 500 to 12,000 characters, at most 30 in 24 hours.
-  After a failure it waits an hour.
+- One request for each click. The summaries in the list ask without one, so they are off
+  at first and go off with "Disconnect". They take only unread inbox mail of the last three
+  days that is no newsletter and has 500 to 12,000 characters, at most as many in 24 hours
+  as the user chose (no limit at first). After a failure they wait an hour.
 - No request has tools, so an answer cannot do anything. No
   redirect is followed, and size and time are limited.
 - The AI is told that the mail comes from somebody else, between marks that the mail
