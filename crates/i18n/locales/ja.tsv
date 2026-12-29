@@ -288,11 +288,8 @@ You answered maybe.	仮承諾と返信しました。
 Decline	辞退
 You declined.	辞退しました。
 , all day	、終日
-Unsubscribing…	配信停止中…
 Unsubscribe on the web	ウェブで配信停止
 Unsubscribe	配信停止
-Send a mail to unsubscribe?	配信停止のメールを送りますか?
-It goes to {to} and shows them your address.	{to} に送信され、あなたのアドレスが相手に伝わります。
 The text of the link names another site.	リンクの文字は別のサイトを示しています。
 The address imitates another one with similar letters.	アドレスが似た文字で別のサイトを装っています。
 The link leads to a number instead of a name.	リンク先は名前ではなく数字のアドレスです。
@@ -707,12 +704,9 @@ The disk is full.	ディスクがいっぱいです。
 This folder does not exist.	そのフォルダはありません。
 The system could not mark it as a download.	システムがダウンロードの印を付けられませんでした。
 The disk did not take it.	ディスクが受け付けませんでした。
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	{} に配信停止の依頼を送りました。送信済みにあります。数日かかることがあります。
 You are still subscribed. The mail could not be sent.	まだ登録されたままです。メールを送信できませんでした。
 This message names no way to unsubscribe from here.	このメッセージにはここから配信停止する方法がありません。
 Barre is still leaving other lists. Try again in a moment.	Barre は別のリストを配信停止中です。少し待ってからお試しください。
-Unsubscribed from {}. It can take a few days.	{} の配信を停止しました。数日かかることがあります。
-Unsubscribed. It can take a few days.	配信を停止しました。数日かかることがあります。
 You are still subscribed. {}	まだ登録されたままです。{}
 Too many wrong passphrases.	パスフレーズの失敗が多すぎます。
 E-mail password	メールパスワード

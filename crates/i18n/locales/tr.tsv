@@ -288,11 +288,8 @@ You answered maybe.	Belki dediniz.
 Decline	Reddet
 You declined.	Reddettiniz.
 , all day	, tüm gün
-Unsubscribing…	Abonelikten çıkılıyor…
 Unsubscribe on the web	Web’de abonelikten çık
 Unsubscribe	Abonelikten çık
-Send a mail to unsubscribe?	Abonelikten çıkmak için e-posta gönderilsin mi?
-It goes to {to} and shows them your address.	{to} adresine gider ve adresinizi gösterir.
 The text of the link names another site.	Bağlantı metni başka bir siteyi söylüyor.
 The address imitates another one with similar letters.	Adres benzer harflerle başka bir adresi taklit ediyor.
 The link leads to a number instead of a name.	Bağlantı bir ad yerine bir sayıya gidiyor.
@@ -707,12 +704,9 @@ The disk is full.	Disk dolu.
 This folder does not exist.	O klasör yok.
 The system could not mark it as a download.	Sistem onu indirme olarak işaretleyemedi.
 The disk did not take it.	Disk kabul etmedi.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	{} adresine sizi çıkarmaları için e-posta gitti. Gönderilenler’de. Birkaç gün sürebilir.
 You are still subscribed. The mail could not be sent.	Hâlâ abonesiniz. E-posta gönderilemedi.
 This message names no way to unsubscribe from here.	Bu iletide buradan abonelikten çıkma yolu yok.
 Barre is still leaving other lists. Try again in a moment.	Barre hâlâ başka listelerden çıkıyor. Biraz sonra yeniden deneyin.
-Unsubscribed from {}. It can take a few days.	{} aboneliği iptal edildi. Birkaç gün sürebilir.
-Unsubscribed. It can take a few days.	Abonelik iptal edildi. Birkaç gün sürebilir.
 You are still subscribed. {}	Hâlâ abonesiniz. {}
 Too many wrong passphrases.	Çok fazla yanlış parola ifadesi.
 E-mail password	E-posta parolası

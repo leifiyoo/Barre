@@ -288,11 +288,8 @@ You answered maybe.	Je hebt misschien geantwoord.
 Decline	Afwijzen
 You declined.	Je hebt afgewezen.
 , all day	, hele dag
-Unsubscribing…	Uitschrijven…
 Unsubscribe on the web	Uitschrijven op het web
 Unsubscribe	Uitschrijven
-Send a mail to unsubscribe?	Een e-mail sturen om je uit te schrijven?
-It goes to {to} and shows them your address.	Die gaat naar {to} en laat hen je adres zien.
 The text of the link names another site.	De linktekst noemt een andere website.
 The address imitates another one with similar letters.	Het adres bootst een ander na met gelijkende letters.
 The link leads to a number instead of a name.	De link gaat naar een nummer in plaats van een naam.
@@ -707,12 +704,9 @@ The disk is full.	De schijf is vol.
 This folder does not exist.	Die map bestaat niet.
 The system could not mark it as a download.	Het systeem kon het niet als download markeren.
 The disk did not take it.	De schijf accepteerde het niet.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Een e-mail aan {} vraagt om je te verwijderen. Je vindt hem bij Verzonden. Het kan een paar dagen duren.
 You are still subscribed. The mail could not be sent.	Je bent nog ingeschreven. De e-mail kon niet weg.
 This message names no way to unsubscribe from here.	Dit bericht biedt geen manier om je van hieruit uit te schrijven.
 Barre is still leaving other lists. Try again in a moment.	Barre schrijft je nog uit van andere lijsten. Probeer het zo opnieuw.
-Unsubscribed from {}. It can take a few days.	Uitgeschreven bij {}. Het kan een paar dagen duren.
-Unsubscribed. It can take a few days.	Uitgeschreven. Het kan een paar dagen duren.
 You are still subscribed. {}	Je bent nog ingeschreven. {}
 Too many wrong passphrases.	Te veel foute wachtzinnen.
 E-mail password	E-mailwachtwoord

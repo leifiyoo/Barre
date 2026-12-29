@@ -288,11 +288,8 @@ You answered maybe.	Odpowiedź: może.
 Decline	Odrzuć
 You declined.	Odrzucono.
 , all day	, cały dzień
-Unsubscribing…	Wypisywanie…
 Unsubscribe on the web	Wypisz się w sieci
 Unsubscribe	Wypisz się
-Send a mail to unsubscribe?	Wysłać wiadomość, aby się wypisać?
-It goes to {to} and shows them your address.	Trafi do {to} i pokaże im Twój adres.
 The text of the link names another site.	Tekst linku wskazuje inną stronę.
 The address imitates another one with similar letters.	Adres udaje inny dzięki podobnym literom.
 The link leads to a number instead of a name.	Link prowadzi do numeru zamiast nazwy.
@@ -707,12 +704,9 @@ The disk is full.	Dysk jest pełny.
 This folder does not exist.	Takiego folderu nie ma.
 The system could not mark it as a download.	System nie mógł oznaczyć pliku jako pobranego.
 The disk did not take it.	Dysk go nie przyjął.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Wiadomość do {} prosi o usunięcie z listy. Jest w wysłanych. Może to potrwać kilka dni.
 You are still subscribed. The mail could not be sent.	Subskrypcja nadal trwa. Wiadomość nie wyszła.
 This message names no way to unsubscribe from here.	Ta wiadomość nie daje sposobu, by wypisać się stąd.
 Barre is still leaving other lists. Try again in a moment.	Barre wciąż wypisuje z innych list. Spróbuj za chwilę.
-Unsubscribed from {}. It can take a few days.	Wypisano z {}. Może to potrwać kilka dni.
-Unsubscribed. It can take a few days.	Wypisano. Może to potrwać kilka dni.
 You are still subscribed. {}	Subskrypcja nadal trwa. {}
 Too many wrong passphrases.	Zbyt wiele błędnych haseł.
 E-mail password	Hasło do poczty

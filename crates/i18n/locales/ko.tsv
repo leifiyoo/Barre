@@ -288,11 +288,8 @@ You answered maybe.	미정으로 답했습니다.
 Decline	거절
 You declined.	거절했습니다.
 , all day	, 하루 종일
-Unsubscribing…	수신 거부 중…
 Unsubscribe on the web	웹에서 수신 거부
 Unsubscribe	수신 거부
-Send a mail to unsubscribe?	수신 거부 메일을 보낼까요?
-It goes to {to} and shows them your address.	{to}(으)로 보내지며 내 주소가 상대에게 보입니다.
 The text of the link names another site.	링크 글자는 다른 사이트를 가리킵니다.
 The address imitates another one with similar letters.	주소가 비슷한 글자로 다른 주소를 흉내 냅니다.
 The link leads to a number instead of a name.	링크가 이름이 아니라 숫자 주소로 이동합니다.
@@ -707,12 +704,9 @@ The disk is full.	디스크가 가득 찼습니다.
 This folder does not exist.	그 폴더가 없습니다.
 The system could not mark it as a download.	시스템이 내려받은 파일 표시를 할 수 없습니다.
 The disk did not take it.	디스크가 받아들이지 않았습니다.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	{}(으)로 제거를 요청하는 메일을 보냈습니다. 보낸편지함에 있습니다. 며칠 걸릴 수 있습니다.
 You are still subscribed. The mail could not be sent.	아직 구독 중입니다. 메일을 보내지 못했습니다.
 This message names no way to unsubscribe from here.	이 메시지에는 여기에서 수신 거부하는 방법이 없습니다.
 Barre is still leaving other lists. Try again in a moment.	Barre가 다른 목록의 수신 거부를 처리 중입니다. 잠시 후 다시 시도하세요.
-Unsubscribed from {}. It can take a few days.	{} 수신을 거부했습니다. 며칠 걸릴 수 있습니다.
-Unsubscribed. It can take a few days.	수신을 거부했습니다. 며칠 걸릴 수 있습니다.
 You are still subscribed. {}	아직 구독 중입니다. {}
 Too many wrong passphrases.	틀린 암호 문구가 너무 많습니다.
 E-mail password	이메일 암호

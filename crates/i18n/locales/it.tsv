@@ -288,11 +288,8 @@ You answered maybe.	Hai risposto forse.
 Decline	Rifiuta
 You declined.	Hai rifiutato.
 , all day	, tutto il giorno
-Unsubscribing…	Disiscrizione…
 Unsubscribe on the web	Disiscriviti sul web
 Unsubscribe	Disiscriviti
-Send a mail to unsubscribe?	Inviare un’email per disiscriverti?
-It goes to {to} and shows them your address.	Viene inviata a {to} e gli mostra il tuo indirizzo.
 The text of the link names another site.	Il testo del link nomina un altro sito.
 The address imitates another one with similar letters.	L’indirizzo ne imita un altro con lettere simili.
 The link leads to a number instead of a name.	Il link porta a un numero invece che a un nome.
@@ -707,12 +704,9 @@ The disk is full.	Il disco è pieno.
 This folder does not exist.	La cartella non esiste.
 The system could not mark it as a download.	Il sistema non ha potuto segnarlo come scaricato.
 The disk did not take it.	Il disco non l’ha accettato.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Un’email a {} chiede di rimuoverti. La trovi in Inviate. Può richiedere qualche giorno.
 You are still subscribed. The mail could not be sent.	Sei ancora iscritto. L’email non è partita.
 This message names no way to unsubscribe from here.	Questo messaggio non offre modo di disiscriversi da qui.
 Barre is still leaving other lists. Try again in a moment.	Barre sta ancora disiscrivendo da altre liste. Riprova tra un attimo.
-Unsubscribed from {}. It can take a few days.	Disiscrizione da {} eseguita. Può richiedere qualche giorno.
-Unsubscribed. It can take a few days.	Disiscrizione eseguita. Può richiedere qualche giorno.
 You are still subscribed. {}	Sei ancora iscritto. {}
 Too many wrong passphrases.	Troppe frasi segrete errate.
 E-mail password	Password email

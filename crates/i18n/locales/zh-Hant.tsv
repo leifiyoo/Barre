@@ -288,11 +288,8 @@ You answered maybe.	你回覆了暫定。
 Decline	拒絕
 You declined.	你已拒絕。
 , all day	，全天
-Unsubscribing…	正在退訂…
 Unsubscribe on the web	在網頁上退訂
 Unsubscribe	退訂
-Send a mail to unsubscribe?	傳送郵件來退訂嗎？
-It goes to {to} and shows them your address.	郵件會發給 {to}，對方會看到你的地址。
 The text of the link names another site.	連結文字寫的是另一個網站。
 The address imitates another one with similar letters.	該地址用形似的字母冒充另一個地址。
 The link leads to a number instead of a name.	連結指向的是數字地址，不是名稱。
@@ -707,12 +704,9 @@ The disk is full.	磁碟已滿。
 This folder does not exist.	沒有那個資料夾。
 The system could not mark it as a download.	系統無法將其標記為下載檔案。
 The disk did not take it.	磁碟沒有接受它。
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	已向 {} 傳送退訂郵件，可在「寄件備份」中檢視。可能需要幾天。
 You are still subscribed. The mail could not be sent.	你仍在訂閱中。郵件沒有發出。
 This message names no way to unsubscribe from here.	這封郵件沒有可從這裡退訂的方式。
 Barre is still leaving other lists. Try again in a moment.	Barre 還在退訂其他列表。請稍後再試。
-Unsubscribed from {}. It can take a few days.	已退訂 {}。可能需要幾天。
-Unsubscribed. It can take a few days.	已退訂。可能需要幾天。
 You are still subscribed. {}	你仍在訂閱中。{}
 Too many wrong passphrases.	錯誤密語次數太多。
 E-mail password	郵箱密碼

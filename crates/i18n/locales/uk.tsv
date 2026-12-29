@@ -288,11 +288,8 @@ You answered maybe.	Ви відповіли «можливо».
 Decline	Відхилити
 You declined.	Ви відхилили.
 , all day	, увесь день
-Unsubscribing…	Відписка…
 Unsubscribe on the web	Відписатися на сайті
 Unsubscribe	Відписатися
-Send a mail to unsubscribe?	Надіслати лист, щоб відписатися?
-It goes to {to} and shows them your address.	Він піде на {to} і покаже вашу адресу.
 The text of the link names another site.	Текст посилання називає інший сайт.
 The address imitates another one with similar letters.	Адреса схожими літерами підробляє іншу.
 The link leads to a number instead of a name.	Посилання веде на число замість назви.
@@ -707,12 +704,9 @@ The disk is full.	Диск заповнений.
 This folder does not exist.	Такої теки немає.
 The system could not mark it as a download.	Система не змогла позначити файл як завантажений.
 The disk did not take it.	Диск не прийняв його.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Лист на {} з проханням відписати вас. Він у «Надісланих». Це може тривати кілька днів.
 You are still subscribed. The mail could not be sent.	Ви досі підписані. Лист не пішов.
 This message names no way to unsubscribe from here.	У цьому листі немає способу відписатися звідси.
 Barre is still leaving other lists. Try again in a moment.	Barre ще відписує від інших списків. Повторіть за мить.
-Unsubscribed from {}. It can take a few days.	Ви відписалися від {}. Це може тривати кілька днів.
-Unsubscribed. It can take a few days.	Ви відписалися. Це може тривати кілька днів.
 You are still subscribed. {}	Ви досі підписані. {}
 Too many wrong passphrases.	Забагато невірних фраз.
 E-mail password	Пароль пошти

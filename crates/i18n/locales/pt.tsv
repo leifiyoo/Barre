@@ -288,11 +288,8 @@ You answered maybe.	Você respondeu talvez.
 Decline	Recusar
 You declined.	Você recusou.
 , all day	, o dia todo
-Unsubscribing…	Cancelando inscrição…
 Unsubscribe on the web	Cancelar inscrição na web
 Unsubscribe	Cancelar inscrição
-Send a mail to unsubscribe?	Enviar um e-mail para cancelar a inscrição?
-It goes to {to} and shows them your address.	Vai para {to} e mostra seu endereço.
 The text of the link names another site.	O texto do link menciona outro site.
 The address imitates another one with similar letters.	O endereço imita outro com letras parecidas.
 The link leads to a number instead of a name.	O link leva a um número em vez de um nome.
@@ -707,12 +704,9 @@ The disk is full.	O disco está cheio.
 This folder does not exist.	Essa pasta não existe.
 The system could not mark it as a download.	O sistema não conseguiu marcá-lo como download.
 The disk did not take it.	O disco não aceitou.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Um e-mail para {} pede para remover você. Está em Enviados. Pode levar alguns dias.
 You are still subscribed. The mail could not be sent.	Você continua inscrito. O e-mail não saiu.
 This message names no way to unsubscribe from here.	Esta mensagem não oferece como cancelar a inscrição daqui.
 Barre is still leaving other lists. Try again in a moment.	O Barre ainda está cancelando outras listas. Tente em um instante.
-Unsubscribed from {}. It can take a few days.	Inscrição em {} cancelada. Pode levar alguns dias.
-Unsubscribed. It can take a few days.	Inscrição cancelada. Pode levar alguns dias.
 You are still subscribed. {}	Você continua inscrito. {}
 Too many wrong passphrases.	Muitas frases secretas erradas.
 E-mail password	Senha de e-mail

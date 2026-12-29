@@ -1,10 +1,9 @@
 //! Leaves a mailing list.
 
 use barre_core::mime::{Unsubscribe, page_link};
-use barre_core::protocol::{ConfirmLinks, MessageId};
-use barre_i18n::{t, tf};
+use barre_core::protocol::MessageId;
+use barre_i18n::t;
 use gpui::{App, Entity, Window};
-use gpui_component::WindowExt;
 use gpui_component::menu::PopupMenuItem;
 
 use super::click_link;
@@ -18,17 +17,8 @@ pub(super) fn leave_list(
     list: &Unsubscribe,
 ) -> PopupMenuItem {
     let (model, list) = (model.clone(), list.clone());
-    menu_item(leave_label(&list), Some(IconName::Close)).on_click(move |_, window, cx| {
-        // Here nothing on screen goes away, so say that the click counted.
-        if matches!(list, Unsubscribe::OneClick(_)) {
-            model.update(cx, |model, cx| {
-                model.news = Some(t("Unsubscribing…").into());
-                model.error = None;
-                cx.notify();
-            });
-        }
-        leave(&model, id, &list, window, cx);
-    })
+    menu_item(leave_label(&list), Some(IconName::Close))
+        .on_click(move |_, window, cx| leave(&model, id, &list, window, cx))
 }
 
 pub fn leave_label(list: &Unsubscribe) -> &'static str {
@@ -38,8 +28,8 @@ pub fn leave_label(list: &Unsubscribe) -> &'static str {
     }
 }
 
-/// The sender chose the address, so everything but the request that is made for
-/// this asks first and names it.
+/// The click says enough, so nothing asks again. A web page is opened like any
+/// other link, with the questions that the settings ask.
 pub fn leave(
     model: &Entity<Model>,
     id: MessageId,
@@ -47,39 +37,16 @@ pub fn leave(
     window: &mut Window,
     cx: &mut App,
 ) {
-    match list {
-        Unsubscribe::OneClick(_) => start(model, id, cx),
-        Unsubscribe::Mail { to, .. } => ask(model.clone(), id, to, window, cx),
-        Unsubscribe::Page(url) => {
-            if let Some(link) = page_link(url) {
-                click_link(&link, ConfirmLinks::Always, window, cx);
-            }
-        }
+    if let Unsubscribe::Page(url) = list {
+        let Some(link) = page_link(url) else {
+            return;
+        };
+        let confirm = model.read(cx).settings.confirm_links;
+        click_link(&link, confirm, window, cx);
     }
-}
-
-fn start(model: &Entity<Model>, id: MessageId, cx: &mut App) {
+    // Also for a page: the sender is noted as left and does not come back.
     model.update(cx, |model, cx| {
         model.leave_list(id);
         cx.notify();
-    });
-}
-
-fn ask(model: Entity<Model>, id: MessageId, to: &str, window: &mut Window, cx: &mut App) {
-    let to = to.to_owned();
-    window.open_alert_dialog(cx, move |dialog, _, _| {
-        let model = model.clone();
-        dialog
-            .confirm()
-            .title(t("Send a mail to unsubscribe?"))
-            .description(tf(
-                "It goes to {to} and shows them your address.",
-                &[("to", &to)],
-            ))
-            .ok_text(t("Send"))
-            .on_ok(move |_, _, cx| {
-                start(&model, id, cx);
-                true
-            })
     });
 }

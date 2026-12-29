@@ -288,11 +288,8 @@ You answered maybe.	Du hast mit „vielleicht“ geantwortet.
 Decline	Ablehnen
 You declined.	Du hast abgelehnt.
 , all day	, ganztägig
-Unsubscribing…	Wird abbestellt…
 Unsubscribe on the web	Im Web abbestellen
 Unsubscribe	Abbestellen
-Send a mail to unsubscribe?	Mail zum Abbestellen senden?
-It goes to {to} and shows them your address.	Sie geht an {to} und zeigt deine Adresse.
 The text of the link names another site.	Der Text des Links nennt eine andere Seite.
 The address imitates another one with similar letters.	Die Adresse ahmt eine andere mit ähnlichen Buchstaben nach.
 The link leads to a number instead of a name.	Der Link führt zu einer Zahl statt zu einem Namen.
@@ -707,12 +704,9 @@ The disk is full.	Das Laufwerk ist voll.
 This folder does not exist.	Diesen Ordner gibt es nicht.
 The system could not mark it as a download.	Das System konnte sie nicht als Download markieren.
 The disk did not take it.	Das Laufwerk hat sie nicht angenommen.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Eine Mail an {} bittet darum, dich abzumelden. Du findest sie unter Gesendet. Es kann ein paar Tage dauern.
 You are still subscribed. The mail could not be sent.	Du bist noch angemeldet. Die Mail konnte nicht gesendet werden.
 This message names no way to unsubscribe from here.	Diese Nachricht nennt keinen Weg, sich von hier abzumelden.
 Barre is still leaving other lists. Try again in a moment.	Barre bestellt noch andere Listen ab. Versuche es gleich noch einmal.
-Unsubscribed from {}. It can take a few days.	{} abbestellt. Es kann ein paar Tage dauern.
-Unsubscribed. It can take a few days.	Abbestellt. Es kann ein paar Tage dauern.
 You are still subscribed. {}	Du bist noch angemeldet. {}
 Too many wrong passphrases.	Zu viele falsche Kennwörter.
 E-mail password	E-Mail-Passwort

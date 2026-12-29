@@ -288,11 +288,8 @@ You answered maybe.	आपने शायद कहा।
 Decline	अस्वीकार करें
 You declined.	आपने अस्वीकार किया।
 , all day	, पूरा दिन
-Unsubscribing…	सदस्यता रद्द हो रही है…
 Unsubscribe on the web	वेब पर सदस्यता रद्द करें
 Unsubscribe	सदस्यता रद्द करें
-Send a mail to unsubscribe?	सदस्यता रद्द करने के लिए ईमेल भेजें?
-It goes to {to} and shows them your address.	यह {to} को जाता है और आपका पता दिखाता है।
 The text of the link names another site.	लिंक का लेख किसी और वेबसाइट का नाम लेता है।
 The address imitates another one with similar letters.	पता मिलते-जुलते अक्षरों से किसी और की नकल करता है।
 The link leads to a number instead of a name.	लिंक नाम की जगह एक संख्या पर जाता है।
@@ -707,12 +704,9 @@ The disk is full.	डिस्क भरी है।
 This folder does not exist.	वह फ़ोल्डर नहीं है।
 The system could not mark it as a download.	सिस्टम इसे डाउनलोड के रूप में चिह्नित नहीं कर सका।
 The disk did not take it.	डिस्क ने इसे नहीं लिया।
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	{} को आपको हटाने के लिए ईमेल गया है। वह भेजे गए में है। कुछ दिन लग सकते हैं।
 You are still subscribed. The mail could not be sent.	आप अब भी सदस्य हैं। ईमेल नहीं जा सका।
 This message names no way to unsubscribe from here.	इस संदेश से यहाँ से सदस्यता रद्द करने का कोई तरीका नहीं।
 Barre is still leaving other lists. Try again in a moment.	Barre अभी दूसरी सूचियों से सदस्यता रद्द कर रहा है। थोड़ी देर में कोशिश करें।
-Unsubscribed from {}. It can take a few days.	{} की सदस्यता रद्द हुई। कुछ दिन लग सकते हैं।
-Unsubscribed. It can take a few days.	सदस्यता रद्द हुई। कुछ दिन लग सकते हैं।
 You are still subscribed. {}	आप अब भी सदस्य हैं। {}
 Too many wrong passphrases.	बहुत सारे गलत पासफ़्रेज़।
 E-mail password	ईमेल पासवर्ड

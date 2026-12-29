@@ -288,11 +288,8 @@ You answered maybe.	Anda menjawab mungkin.
 Decline	Tolak
 You declined.	Anda menolak.
 , all day	, sepanjang hari
-Unsubscribing…	Berhenti berlangganan…
 Unsubscribe on the web	Berhenti berlangganan di web
 Unsubscribe	Berhenti langganan
-Send a mail to unsubscribe?	Kirim email untuk berhenti berlangganan?
-It goes to {to} and shows them your address.	Dikirim ke {to} dan menampilkan alamat Anda.
 The text of the link names another site.	Teks tautan menyebut situs lain.
 The address imitates another one with similar letters.	Alamat ini meniru alamat lain dengan huruf mirip.
 The link leads to a number instead of a name.	Tautan menuju angka, bukan nama.
@@ -707,12 +704,9 @@ The disk is full.	Disk penuh.
 This folder does not exist.	Folder itu tidak ada.
 The system could not mark it as a download.	Sistem tidak dapat menandainya sebagai unduhan.
 The disk did not take it.	Disk tidak menerimanya.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Email ke {} meminta agar Anda dikeluarkan. Ada di Terkirim. Bisa perlu beberapa hari.
 You are still subscribed. The mail could not be sent.	Anda masih berlangganan. Email tidak dapat dikirim.
 This message names no way to unsubscribe from here.	Pesan ini tidak memberi cara berhenti berlangganan dari sini.
 Barre is still leaving other lists. Try again in a moment.	Barre masih berhenti berlangganan dari daftar lain. Coba sebentar lagi.
-Unsubscribed from {}. It can take a few days.	Berhenti berlangganan dari {}. Bisa perlu beberapa hari.
-Unsubscribed. It can take a few days.	Sudah berhenti berlangganan. Bisa perlu beberapa hari.
 You are still subscribed. {}	Anda masih berlangganan. {}
 Too many wrong passphrases.	Terlalu banyak frasa sandi salah.
 E-mail password	Kata sandi email

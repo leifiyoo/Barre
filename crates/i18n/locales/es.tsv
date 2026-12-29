@@ -288,11 +288,8 @@ You answered maybe.	Respondiste quizá.
 Decline	Rechazar
 You declined.	Rechazaste.
 , all day	, todo el día
-Unsubscribing…	Cancelando suscripción…
 Unsubscribe on the web	Cancelar en la web
 Unsubscribe	Darse de baja
-Send a mail to unsubscribe?	¿Enviar un correo para darte de baja?
-It goes to {to} and shows them your address.	Va a {to} y le muestra tu dirección.
 The text of the link names another site.	El texto del enlace nombra otro sitio.
 The address imitates another one with similar letters.	La dirección imita a otra con letras parecidas.
 The link leads to a number instead of a name.	El enlace lleva a un número en vez de a un nombre.
@@ -707,12 +704,9 @@ The disk is full.	El disco está lleno.
 This folder does not exist.	Esta carpeta no existe.
 The system could not mark it as a download.	El sistema no pudo marcarlo como descarga.
 The disk did not take it.	El disco no lo aceptó.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Un correo a {} pide que te den de baja. Lo tienes en Enviados. Puede tardar unos días.
 You are still subscribed. The mail could not be sent.	Sigues suscrito. No se pudo enviar el correo.
 This message names no way to unsubscribe from here.	Este mensaje no indica cómo darse de baja desde aquí.
 Barre is still leaving other lists. Try again in a moment.	Barre aún está cancelando otras listas. Inténtalo en un momento.
-Unsubscribed from {}. It can take a few days.	Suscripción a {} cancelada. Puede tardar unos días.
-Unsubscribed. It can take a few days.	Suscripción cancelada. Puede tardar unos días.
 You are still subscribed. {}	Sigues suscrito. {}
 Too many wrong passphrases.	Demasiadas frases de paso incorrectas.
 E-mail password	Contraseña de correo

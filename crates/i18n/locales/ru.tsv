@@ -288,11 +288,8 @@ You answered maybe.	Вы ответили «возможно».
 Decline	Отклонить
 You declined.	Вы отклонили.
 , all day	, весь день
-Unsubscribing…	Отписка…
 Unsubscribe on the web	Отписаться на сайте
 Unsubscribe	Отписаться
-Send a mail to unsubscribe?	Отправить письмо, чтобы отписаться?
-It goes to {to} and shows them your address.	Оно уйдёт на {to} и покажет ваш адрес.
 The text of the link names another site.	Текст ссылки называет другой сайт.
 The address imitates another one with similar letters.	Адрес похожими буквами подделывает другой.
 The link leads to a number instead of a name.	Ссылка ведёт на число вместо имени.
@@ -707,12 +704,9 @@ The disk is full.	Диск заполнен.
 This folder does not exist.	Такой папки нет.
 The system could not mark it as a download.	Система не смогла пометить файл как скачанный.
 The disk did not take it.	Диск не принял его.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Письмо на {} с просьбой отписать вас. Оно в «Отправленных». Это может занять несколько дней.
 You are still subscribed. The mail could not be sent.	Вы всё ещё подписаны. Письмо не ушло.
 This message names no way to unsubscribe from here.	В этом письме нет способа отписаться отсюда.
 Barre is still leaving other lists. Try again in a moment.	Barre ещё отписывает от других списков. Повторите через мгновение.
-Unsubscribed from {}. It can take a few days.	Вы отписаны от {}. Это может занять несколько дней.
-Unsubscribed. It can take a few days.	Вы отписаны. Это может занять несколько дней.
 You are still subscribed. {}	Вы всё ещё подписаны. {}
 Too many wrong passphrases.	Слишком много неверных фраз.
 E-mail password	Пароль почты

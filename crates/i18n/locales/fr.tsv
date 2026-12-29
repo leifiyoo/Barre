@@ -288,11 +288,8 @@ You answered maybe.	Vous avez répondu peut-être.
 Decline	Refuser
 You declined.	Vous avez refusé.
 , all day	, toute la journée
-Unsubscribing…	Désabonnement…
 Unsubscribe on the web	Se désabonner sur le web
 Unsubscribe	Se désabonner
-Send a mail to unsubscribe?	Envoyer un mail pour vous désabonner ?
-It goes to {to} and shows them your address.	Il part à {to} et lui montre votre adresse.
 The text of the link names another site.	Le texte du lien nomme un autre site.
 The address imitates another one with similar letters.	L’adresse en imite une autre avec des lettres semblables.
 The link leads to a number instead of a name.	Le lien mène à un numéro au lieu d’un nom.
@@ -707,12 +704,9 @@ The disk is full.	Le disque est plein.
 This folder does not exist.	Ce dossier n’existe pas.
 The system could not mark it as a download.	Le système n’a pas pu le marquer comme téléchargement.
 The disk did not take it.	Le disque ne l’a pas accepté.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Un mail à {} demande votre retrait. Vous le trouverez dans Envoyés. Cela peut prendre quelques jours.
 You are still subscribed. The mail could not be sent.	Vous êtes toujours abonné. Le mail n’a pas pu partir.
 This message names no way to unsubscribe from here.	Ce message n’indique aucun moyen de se désabonner d’ici.
 Barre is still leaving other lists. Try again in a moment.	Barre désabonne encore d’autres listes. Réessayez dans un instant.
-Unsubscribed from {}. It can take a few days.	Désabonnement de {} effectué. Cela peut prendre quelques jours.
-Unsubscribed. It can take a few days.	Désabonnement effectué. Cela peut prendre quelques jours.
 You are still subscribed. {}	Vous êtes toujours abonné. {}
 Too many wrong passphrases.	Trop de phrases secrètes erronées.
 E-mail password	Mot de passe e-mail

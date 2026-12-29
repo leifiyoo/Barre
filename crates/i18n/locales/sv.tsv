@@ -288,11 +288,8 @@ You answered maybe.	Du har svarat kanske.
 Decline	Tacka nej
 You declined.	Du har tackat nej.
 , all day	, hela dagen
-Unsubscribing…	Avprenumererar…
 Unsubscribe on the web	Avprenumerera på webben
 Unsubscribe	Avprenumerera
-Send a mail to unsubscribe?	Skicka ett mejl för att avprenumerera?
-It goes to {to} and shows them your address.	Det går till {to} och visar din adress.
 The text of the link names another site.	Länktexten nämner en annan webbplats.
 The address imitates another one with similar letters.	Adressen härmar en annan med liknande bokstäver.
 The link leads to a number instead of a name.	Länken går till ett nummer i stället för ett namn.
@@ -707,12 +704,9 @@ The disk is full.	Disken är full.
 This folder does not exist.	Mappen finns inte.
 The system could not mark it as a download.	Systemet kunde inte märka filen som hämtad.
 The disk did not take it.	Disken tog inte emot den.
-A mail to {} asks to take you off. You find it in Sent. It can take a few days.	Ett mejl till {} ber dem ta bort dig. Du hittar det i Skickat. Det kan ta några dagar.
 You are still subscribed. The mail could not be sent.	Du prenumererar fortfarande. Mejlet kunde inte skickas.
 This message names no way to unsubscribe from here.	Meddelandet har inget sätt att avprenumerera härifrån.
 Barre is still leaving other lists. Try again in a moment.	Barre avprenumererar fortfarande från andra listor. Försök igen om en stund.
-Unsubscribed from {}. It can take a few days.	Avprenumererad från {}. Det kan ta några dagar.
-Unsubscribed. It can take a few days.	Avprenumererad. Det kan ta några dagar.
 You are still subscribed. {}	Du prenumererar fortfarande. {}
 Too many wrong passphrases.	För många felaktiga lösenfraser.
 E-mail password	E-postlösenord
