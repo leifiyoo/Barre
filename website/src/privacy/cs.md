@@ -46,7 +46,7 @@ AI je vypnutá, dokud sám nepřipojíš službu. I potom Barre něco odesílá 
 
 - Při shrnutí dostane služba text e-mailu, jeho předmět a jméno odesílatele. Dotaz k e-mailu odešle totéž ještě jednou, spolu s vaším dotazem a dosavadními odpověďmi.
 - Při psaní s AI dostane služba vaše zadání, váš text a e-mail, na který odpovídáte.
-- Shrnutí v seznamu jsou vypnutá, dokud je nezapneš. Pak Barre sám posílá službě nové nepřečtené e-maily z doručené pošty, nejvýš 30 denně, bez newsletterů: text, předmět a jméno odesílatele.
+- Shrnutí v seznamu jsou vypnutá, dokud je nezapneš. Pak Barre sám posílá službě nové nepřečtené e-maily z doručené pošty, bez newsletterů: text, předmět a jméno odesílatele. Kolik denně, nebo bez omezení, si vybíráš ty.
 
 Data jdou přímo z vašeho počítače službě, kterou jste si vybrali: Anthropic, OpenAI, OpenRouter nebo Google. Platí její zásady ochrany osobních údajů a nastavení vašeho účtu u ní. Barre dává OpenAI pokyn, aby odpověď neukládala. OpenRouteru dává pokyn, aby používal jen firmy, které neshromažďují, co dostanou. S programem Ollama zůstává všechno ve vašem počítači.
 

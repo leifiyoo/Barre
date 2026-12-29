@@ -46,7 +46,7 @@ L’IA est désactivée tant que tu n’as pas toi-même connecté un service. E
 
 - Pour un résumé, le texte de l’e-mail, son objet et le nom de l’expéditeur sont envoyés au service. Une question à ce sujet envoie de nouveau les mêmes éléments, avec votre question et les réponses précédentes.
 - Pour la rédaction avec l’IA, votre demande, votre texte et l’e-mail auquel vous répondez sont envoyés au service.
-- Les résumés dans la liste sont désactivés tant que tu ne les actives pas. Barre envoie alors de lui-même au service les nouveaux e-mails non lus de la boîte de réception, 30 par jour au maximum et sans les newsletters : le texte, l’objet et le nom de l’expéditeur.
+- Les résumés dans la liste sont désactivés tant que tu ne les actives pas. Barre envoie alors de lui-même au service les nouveaux e-mails non lus de la boîte de réception et sans les newsletters : le texte, l’objet et le nom de l’expéditeur. Tu choisis combien par jour, ou sans limite.
 
 Les données vont directement de votre ordinateur au service que vous avez choisi : Anthropic, OpenAI, OpenRouter ou Google. Sa politique de confidentialité et les paramètres de votre compte chez lui s’appliquent. Barre demande à OpenAI de ne pas conserver la réponse. Il demande à OpenRouter de n’utiliser que des entreprises qui ne collectent pas ce qu’elles reçoivent. Avec Ollama, tout reste sur votre ordinateur.
 

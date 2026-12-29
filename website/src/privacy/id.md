@@ -46,7 +46,7 @@ AI mati sampai kamu sendiri menghubungkan sebuah layanan. Setelah itu pun Barre 
 
 - Saat meringkas, teks email, subjeknya, dan nama pengirim dikirim ke layanan. Pertanyaan tentang email itu mengirim hal yang sama sekali lagi, bersama pertanyaan Anda dan jawaban-jawaban sebelumnya.
 - Saat menulis dengan AI, permintaan Anda, teks Anda, dan email yang Anda balas dikirim ke layanan.
-- Ringkasan di daftar mati sampai kamu menyalakannya. Lalu Barre mengirim sendiri email baru yang belum dibaca di kotak masuk ke layanan, paling banyak 30 sehari dan tanpa buletin: teks, subjek, dan nama pengirim.
+- Ringkasan di daftar mati sampai kamu menyalakannya. Lalu Barre mengirim sendiri email baru yang belum dibaca di kotak masuk ke layanan dan tanpa buletin: teks, subjek, dan nama pengirim. Kamu yang memilih berapa sehari, atau tanpa batas.
 
 Data dikirim langsung dari komputer Anda ke layanan yang Anda pilih: Anthropic, OpenAI, OpenRouter, atau Google. Yang berlaku adalah kebijakan privasi layanan itu dan pengaturan akun Anda di sana. Barre meminta OpenAI untuk tidak menyimpan jawabannya. Barre meminta OpenRouter untuk hanya memakai perusahaan yang tidak mengumpulkan apa yang mereka terima. Dengan Ollama, semuanya tetap di komputer Anda.
 

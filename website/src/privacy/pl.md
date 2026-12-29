@@ -46,7 +46,7 @@ AI jest wyłączona, dopóki samodzielnie nie podłączysz usługi. Także potem
 
 - Przy streszczaniu do usługi trafiają tekst wiadomości, jej temat i nazwa nadawcy. Pytanie o wiadomość wysyła to samo jeszcze raz, razem z tym pytaniem i dotychczasowymi odpowiedziami.
 - Przy pisaniu z AI do usługi trafiają Twoje polecenie, Twój tekst i wiadomość, na którą odpowiadasz.
-- Streszczenia na liście są wyłączone, dopóki ich nie włączysz. Wtedy Barre sam wysyła do usługi nowe nieprzeczytane wiadomości ze skrzynki odbiorczej, najwyżej 30 dziennie i bez newsletterów: treść, temat i nazwę nadawcy.
+- Streszczenia na liście są wyłączone, dopóki ich nie włączysz. Wtedy Barre sam wysyła do usługi nowe nieprzeczytane wiadomości ze skrzynki odbiorczej i bez newsletterów: treść, temat i nazwę nadawcy. Ile dziennie, albo bez limitu, wybierasz sam.
 
 Dane idą bezpośrednio z Twojego komputera do wybranej przez Ciebie usługi: Anthropic, OpenAI, OpenRouter lub Google. Obowiązują jej polityka prywatności i ustawienia Twojego konta w tej usłudze. Barre nakazuje OpenAI, żeby nie zapisywała odpowiedzi. OpenRouter dostaje polecenie, żeby korzystać tylko z firm, które nie gromadzą tego, co otrzymują. Z programem Ollama wszystko zostaje na Twoim komputerze.
 

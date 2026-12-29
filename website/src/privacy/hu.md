@@ -46,7 +46,7 @@ Az MI ki van kapcsolva, amíg magad nem csatlakoztatsz egy szolgáltatást. Utá
 
 - Összefoglaláskor a levél szövege, tárgya és a feladó neve kerül a szolgáltatáshoz. Ha kérdez róla, a Barre ugyanezt még egyszer elküldi, a kérdésével és az addigi válaszokkal együtt.
 - Az MI-vel való íráskor a kérése, a szövege és az a levél kerül a szolgáltatáshoz, amelyre válaszol.
-- A lista összefoglalói ki vannak kapcsolva, amíg be nem kapcsolod őket. Ekkor a Barre magától elküldi a szolgáltatásnak a beérkezett új, olvasatlan leveleket, naponta legfeljebb 30-at, hírlevelek nélkül: a szöveget, a tárgyat és a feladó nevét.
+- A lista összefoglalói ki vannak kapcsolva, amíg be nem kapcsolod őket. Ekkor a Barre magától elküldi a szolgáltatásnak a beérkezett új, olvasatlan leveleket, hírlevelek nélkül: a szöveget, a tárgyat és a feladó nevét. Te választod ki, naponta mennyit, vagy korlát nélkül.
 
 Az adatok közvetlenül a számítógépéről jutnak az Ön által választott szolgáltatáshoz: Anthropic, OpenAI, OpenRouter vagy Google. Ennek adatvédelmi nyilatkozata és az ottani fiókjának beállításai érvényesek. A Barre arra utasítja az OpenAI-t, hogy ne tárolja a választ. Az OpenRoutert arra utasítja, hogy csak olyan cégeket használjon, amelyek nem gyűjtik, amit kapnak. Az Ollama használatakor minden a számítógépén marad.
 

@@ -46,7 +46,7 @@ IA este oprită până când conectezi chiar tu un serviciu. Și după aceea, Ba
 
 - La rezumare, textul e-mailului, subiectul lui și numele expeditorului ajung la serviciu. O întrebare despre e-mail trimite din nou aceleași lucruri, împreună cu întrebarea ta și cu răspunsurile de până atunci.
 - La scrierea cu IA, cererea ta, textul tău și e-mailul la care răspunzi ajung la serviciu.
-- Rezumatele din listă sunt oprite până când le pornești. Atunci Barre trimite singur serviciului e-mailurile noi necitite din inbox, cel mult 30 pe zi și fără buletine informative: textul, subiectul și numele expeditorului.
+- Rezumatele din listă sunt oprite până când le pornești. Atunci Barre trimite singur serviciului e-mailurile noi necitite din inbox și fără buletine informative: textul, subiectul și numele expeditorului. Tu alegi câte pe zi sau fără limită.
 
 Datele merg direct de pe computerul tău la serviciul pe care l-ai ales: Anthropic, OpenAI, OpenRouter sau Google. Se aplică politica lui de confidențialitate și setările contului tău de acolo. Barre îi cere lui OpenAI să nu păstreze răspunsul. Lui OpenRouter îi cere să folosească doar companii care nu colectează ce primesc. Cu Ollama, totul rămâne pe computerul tău.
 

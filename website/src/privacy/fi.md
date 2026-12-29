@@ -46,7 +46,7 @@ Tekoäly on pois päältä, kunnes itse yhdistät palvelun. Senkin jälkeen Barr
 
 - Kun teet yhteenvedon, palveluun lähetetään viestin teksti, sen aihe ja lähettäjän nimi. Jos kysyt siitä jotain, samat tiedot lähetetään uudelleen yhdessä kysymyksesi ja aiempien vastausten kanssa.
 - Kun kirjoitat tekoälyn avulla, palveluun lähetetään toiveesi, tekstisi ja viesti, johon vastaat.
-- Tiivistelmät luettelossa ovat pois päältä, kunnes otat ne käyttöön. Silloin Barre lähettää saapuneiden uudet lukemattomat viestit palveluun itsestään, enintään 30 päivässä ja ilman uutiskirjeitä: tekstin, aiheen ja lähettäjän nimen.
+- Tiivistelmät luettelossa ovat pois päältä, kunnes otat ne käyttöön. Silloin Barre lähettää saapuneiden uudet lukemattomat viestit palveluun itsestään ja ilman uutiskirjeitä: tekstin, aiheen ja lähettäjän nimen. Itse valitset, montako päivässä, tai ei rajaa.
 
 Tiedot kulkevat suoraan tietokoneeltasi valitsemaasi palveluun: Anthropic, OpenAI, OpenRouter tai Google. Niihin sovelletaan kyseisen palvelun tietosuojaselostetta ja siellä olevan tilisi asetuksia. Barre ohjeistaa OpenAI:ta olemaan tallentamatta vastausta. OpenRouteria se ohjeistaa käyttämään vain yrityksiä, jotka eivät kerää saamiaan tietoja. Ollamaa käytettäessä kaikki pysyy tietokoneellasi.
 

@@ -46,7 +46,7 @@ MI ir izslēgts, līdz pats pievieno kādu pakalpojumu. Arī pēc tam Barre kaut
 
 - Veidojot kopsavilkumu, pakalpojumam tiek nosūtīts vēstules teksts, tās temats un sūtītāja vārds. Uzdodot par to jautājumu, tas pats tiek nosūtīts vēlreiz kopā ar jūsu jautājumu un līdzšinējām atbildēm.
 - Rakstot ar MI, pakalpojumam tiek nosūtīta jūsu vēlme, jūsu teksts un vēstule, uz kuru atbildat.
-- Kopsavilkumi sarakstā ir izslēgti, līdz tos ieslēdz. Tad Barre pats sūta pakalpojumam jaunās neizlasītās saņemtās vēstules, ne vairāk kā 30 dienā un bez biļeteniem: tekstu, tematu un sūtītāja vārdu.
+- Kopsavilkumi sarakstā ir izslēgti, līdz tos ieslēdz. Tad Barre pats sūta pakalpojumam jaunās neizlasītās saņemtās vēstules un bez biļeteniem: tekstu, tematu un sūtītāja vārdu. Cik dienā vai bez ierobežojuma, izvēlies pats.
 
 Dati no jūsu datora nonāk tieši jūsu izvēlētajā pakalpojumā: Anthropic, OpenAI, OpenRouter vai Google. Ir spēkā šī pakalpojuma privātuma politika un jūsu tur esošā konta iestatījumi. Barre dod OpenAI norādījumu atbildi neglabāt. OpenRouter tā dod norādījumu izmantot tikai uzņēmumus, kas nevāc to, ko saņem. Ar Ollama viss paliek jūsu datorā.
 

@@ -46,7 +46,7 @@ AI tắt cho đến khi bạn tự kết nối một dịch vụ. Sau đó, Barr
 
 - Khi tóm tắt, nội dung thư, tiêu đề và tên người gửi được gửi đến dịch vụ. Nếu bạn đặt câu hỏi về thư đó, những thông tin này được gửi lại một lần nữa, cùng với câu hỏi của bạn và các câu trả lời trước đó.
 - Khi viết bằng AI, yêu cầu của bạn, văn bản của bạn và thư mà bạn đang trả lời được gửi đến dịch vụ.
-- Tóm tắt trong danh sách tắt cho đến khi bạn bật. Khi đó Barre tự gửi thư mới chưa đọc trong hộp thư đến cho dịch vụ, nhiều nhất 30 thư một ngày và không gồm bản tin: nội dung, tiêu đề và tên người gửi.
+- Tóm tắt trong danh sách tắt cho đến khi bạn bật. Khi đó Barre tự gửi thư mới chưa đọc trong hộp thư đến cho dịch vụ và không gồm bản tin: nội dung, tiêu đề và tên người gửi. Bạn chọn bao nhiêu thư một ngày, hoặc không giới hạn.
 
 Dữ liệu đi thẳng từ máy tính của bạn đến dịch vụ bạn đã chọn: Anthropic, OpenAI, OpenRouter hoặc Google. Chính sách quyền riêng tư của dịch vụ đó và phần cài đặt tài khoản của bạn ở đó được áp dụng. Barre yêu cầu OpenAI không lưu câu trả lời. Barre yêu cầu OpenRouter chỉ dùng những công ty không thu thập những gì họ nhận được. Với Ollama, mọi thứ ở lại trên máy tính của bạn.
 

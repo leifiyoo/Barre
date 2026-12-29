@@ -46,7 +46,7 @@ AI dimatikan sehingga anda sendiri menyambungkan perkhidmatan. Selepas itu pun B
 
 - Semasa meringkaskan, teks e-mel, subjeknya dan nama pengirim dihantar kepada perkhidmatan itu. Soalan tentang e-mel itu menghantar perkara yang sama sekali lagi, bersama soalan anda dan jawapan yang terdahulu.
 - Semasa menulis dengan AI, permintaan anda, teks anda dan e-mel yang anda balas dihantar kepada perkhidmatan itu.
-- Ringkasan dalam senarai dimatikan sehingga anda menghidupkannya. Kemudian Barre menghantar sendiri e-mel baharu yang belum dibaca dalam peti masuk kepada perkhidmatan, paling banyak 30 sehari dan tanpa surat berita: teks, subjek dan nama penghantar.
+- Ringkasan dalam senarai dimatikan sehingga anda menghidupkannya. Kemudian Barre menghantar sendiri e-mel baharu yang belum dibaca dalam peti masuk kepada perkhidmatan dan tanpa surat berita: teks, subjek dan nama penghantar. Anda memilih berapa banyak sehari, atau tanpa had.
 
 Data dihantar terus dari komputer anda kepada perkhidmatan yang anda pilih: Anthropic, OpenAI, OpenRouter atau Google. Dasar privasi perkhidmatan itu dan tetapan akaun anda di sana terpakai. Barre mengarahkan OpenAI supaya tidak menyimpan jawapan. Barre mengarahkan OpenRouter supaya hanya menggunakan syarikat yang tidak mengumpul apa yang diterima. Dengan Ollama, semuanya kekal pada komputer anda.
 

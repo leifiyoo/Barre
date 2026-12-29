@@ -46,7 +46,7 @@ AI staat uit totdat je zelf een dienst verbindt. Ook daarna stuurt Barre alleen 
 
 - Bij het samenvatten gaan de tekst van de mail, het onderwerp en de naam van de afzender naar de dienst. Een vraag daarover verstuurt hetzelfde nog een keer, samen met je vraag en de antwoorden tot dan toe.
 - Bij het schrijven met AI gaan je wens, je tekst en de mail die je beantwoordt naar de dienst.
-- Samenvattingen in de lijst staan uit totdat je ze aanzet. Dan stuurt Barre nieuwe ongelezen e-mails uit je inbox vanzelf naar de dienst, hooguit 30 per dag en zonder nieuwsbrieven: de tekst, het onderwerp en de naam van de afzender.
+- Samenvattingen in de lijst staan uit totdat je ze aanzet. Dan stuurt Barre nieuwe ongelezen e-mails uit je inbox vanzelf naar de dienst en zonder nieuwsbrieven: de tekst, het onderwerp en de naam van de afzender. Jij kiest hoeveel per dag, of geen limiet.
 
 De gegevens gaan rechtstreeks van je computer naar de dienst die je hebt gekozen: Anthropic, OpenAI, OpenRouter of Google. Daarvoor gelden de privacyverklaring van die dienst en de instellingen van je account daar. Barre draagt OpenAI op het antwoord niet te bewaren. OpenRouter draagt het op alleen bedrijven te gebruiken die niet verzamelen wat ze krijgen. Met Ollama blijft alles op je computer.
 

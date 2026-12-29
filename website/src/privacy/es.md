@@ -46,7 +46,7 @@ La IA está apagada hasta que tú mismo conectas un servicio. También después,
 
 - Al resumir, se envían al servicio el texto del correo, su asunto y el nombre del remitente. Una pregunta sobre el correo vuelve a enviar lo mismo, junto con tu pregunta y las respuestas anteriores.
 - Al escribir con IA, se envían al servicio lo que pides, tu texto y el correo al que respondes.
-- Los resúmenes en la lista están apagados hasta que los activas. Entonces Barre envía por sí solo al servicio los correos nuevos sin leer de la bandeja de entrada, como máximo 30 al día y sin boletines: el texto, el asunto y el nombre del remitente.
+- Los resúmenes en la lista están apagados hasta que los activas. Entonces Barre envía por sí solo al servicio los correos nuevos sin leer de la bandeja de entrada y sin boletines: el texto, el asunto y el nombre del remitente. Tú eliges cuántos al día, o sin límite.
 
 Los datos van directamente de tu ordenador al servicio que has elegido: Anthropic, OpenAI, OpenRouter o Google. Se aplican su política de privacidad y los ajustes de tu cuenta en ese servicio. Barre indica a OpenAI que no guarde la respuesta. A OpenRouter le indica que solo use empresas que no recopilen lo que reciben. Con Ollama, todo se queda en tu ordenador.
 

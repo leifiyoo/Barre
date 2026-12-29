@@ -46,7 +46,7 @@ AI är avstängd tills du själv ansluter en tjänst. Även därefter skickar Ba
 
 - När du sammanfattar skickas mejlets text, dess ämne och avsändarens namn till tjänsten. En fråga om det skickar samma sak en gång till, tillsammans med din fråga och svaren hittills.
 - När du skriver med AI skickas din önskan, din text och mejlet du svarar på till tjänsten.
-- Sammanfattningar i listan är avstängda tills du slår på dem. Då skickar Barre själv nya olästa mejl i inkorgen till tjänsten, högst 30 om dagen och utan nyhetsbrev: texten, ämnet och avsändarens namn.
+- Sammanfattningar i listan är avstängda tills du slår på dem. Då skickar Barre själv nya olästa mejl i inkorgen till tjänsten och utan nyhetsbrev: texten, ämnet och avsändarens namn. Du väljer hur många om dagen, eller ingen gräns.
 
 Uppgifterna går direkt från din dator till den tjänst du har valt: Anthropic, OpenAI, OpenRouter eller Google. Då gäller tjänstens integritetspolicy och inställningarna för ditt konto där. Barre instruerar OpenAI att inte spara svaret. OpenRouter instrueras att bara använda företag som inte samlar in det de får. Med Ollama stannar allt på din dator.
 

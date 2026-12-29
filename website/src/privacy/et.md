@@ -46,7 +46,7 @@ TI on väljas, kuni ühendad ise teenuse. Ka pärast seda saadab Barre midagi ai
 
 - Kokkuvõtte tegemisel saadetakse teenusele kirja tekst, selle teema ja saatja nimi. Kui küsid selle kohta midagi, saadetakse sama veel kord koos sinu küsimuse ja seniste vastustega.
 - TI-ga kirjutamisel saadetakse teenusele sinu soov, sinu tekst ja kiri, millele vastad.
-- Kokkuvõtted loendis on väljas, kuni need sisse lülitad. Siis saadab Barre ise teenusele postkasti uued lugemata kirjad, kuni 30 päevas ja ilma uudiskirjadeta: teksti, teema ja saatja nime.
+- Kokkuvõtted loendis on väljas, kuni need sisse lülitad. Siis saadab Barre ise teenusele postkasti uued lugemata kirjad ja ilma uudiskirjadeta: teksti, teema ja saatja nime. Sina valid, mitu päevas, või ilma piiranguta.
 
 Andmed liiguvad sinu arvutist otse teenusesse, mille oled valinud: Anthropic, OpenAI, OpenRouter või Google. Kehtivad selle teenuse privaatsuspoliitika ja sinu sealse konto seaded. Barre annab OpenAI-le korralduse vastust mitte salvestada. OpenRouterile annab see korralduse kasutada ainult ettevõtteid, kes ei kogu seda, mida nad saavad. Ollamaga jääb kõik sinu arvutisse.
 

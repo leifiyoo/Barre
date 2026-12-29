@@ -46,7 +46,7 @@ AI je isključen dok sam ne povežeš uslugu. I nakon toga Barre nešto šalje s
 
 - Pri sažimanju usluga dobiva tekst poruke, njezin predmet i ime pošiljatelja. Pitanje o poruci šalje isto još jednom, zajedno s vašim pitanjem i dosadašnjim odgovorima.
 - Pri pisanju uz AI usluga dobiva vašu želju, vaš tekst i poruku na koju odgovarate.
-- Sažeci na popisu isključeni su dok ih ne uključiš. Tada Barre sam šalje usluzi nove nepročitane poruke iz ulazne pošte, najviše 30 na dan i bez newslettera: tekst, predmet i ime pošiljatelja.
+- Sažeci na popisu isključeni su dok ih ne uključiš. Tada Barre sam šalje usluzi nove nepročitane poruke iz ulazne pošte i bez newslettera: tekst, predmet i ime pošiljatelja. Ti biraš koliko na dan ili bez ograničenja.
 
 Podaci idu izravno s vašeg računala usluzi koju ste odabrali: Anthropic, OpenAI, OpenRouter ili Google. Vrijede njezina pravila o privatnosti i postavke vašeg računa ondje. Barre nalaže OpenAI-ju da ne sprema odgovor. OpenRouteru nalaže da koristi samo tvrtke koje ne prikupljaju ono što dobiju. Uz program Ollama sve ostaje na vašem računalu.
 
