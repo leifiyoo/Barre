@@ -2,9 +2,10 @@ use barre_core::mime::{Block, ImageRef, login_code};
 use barre_core::protocol::{Command, Opened, RemoteImages};
 use barre_i18n::{key, t, tf, translate};
 use gpui::{
-    AnyElement, ClipboardItem, Context, InteractiveElement, IntoElement, ParentElement, Styled,
-    div, px,
+    AnyElement, App, ClipboardItem, Context, Div, InteractiveElement, IntoElement, ParentElement,
+    Role, SharedString, Stateful, StatefulInteractiveElement, Styled, div, px, rems,
 };
+use gpui_component::button::Button;
 use gpui_component::{Icon, h_flex};
 use jiff::tz::TimeZone;
 
@@ -12,7 +13,6 @@ use super::ReaderPane;
 use super::elsewhere::replies_elsewhere;
 use crate::list::long_date;
 use crate::model::Design;
-use crate::states::notice;
 use crate::theme::{ActiveLook, IconName};
 use crate::ui::plain_button;
 
@@ -46,52 +46,21 @@ pub fn has_remote_images(blocks: &[Block]) -> bool {
 }
 
 impl ReaderPane {
-    /// Quiet rows above the body.
-    pub(super) fn banners(&self, opened: &Opened, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    /// Small chips above the body, side by side. Only what is a danger has a color.
+    pub(super) fn banners(&self, opened: &Opened, cx: &mut Context<Self>) -> Option<AnyElement> {
         let look = *cx.look();
-        let row = || {
-            h_flex()
-                .w_full()
-                .min_h(look.size(36.0))
-                // The button goes below the text where both do not fit.
-                .flex_wrap()
-                .pl_3()
-                .pr_1p5()
-                .py_1p5()
-                .gap_2()
-                .rounded(px(8.0))
-                .bg(look.hover)
-                .text_size(look.text())
-        };
-        let mut rows = Vec::new();
+        let mut chips = Vec::new();
         // Anybody can write a file, so there is nothing to say about its sender.
         let warning = match self.shows_file(cx) {
             true => Some(t(FROM_FILE)),
             false => sender_warning(opened),
         };
         if let Some(warning) = warning {
-            let serious = warning == t(FORGED);
-            let color = if serious {
-                look.negative
-            } else {
-                look.ink_secondary
+            let chip = match warning == t(FORGED) {
+                true => danger(IconName::Warning, warning, cx),
+                false => chip(IconName::Info, warning, cx),
             };
-            let icon = if serious {
-                IconName::Warning
-            } else {
-                IconName::Info
-            };
-            rows.push(
-                row()
-                    .child(
-                        Icon::new(icon)
-                            .size(look.size(16.0))
-                            .flex_none()
-                            .text_color(color),
-                    )
-                    .child(div().flex_1().min_w_0().child(warning))
-                    .into_any_element(),
-            );
+            chips.push(chip.into_any_element());
         }
         let elsewhere = (!opened.draft)
             .then(|| replies_elsewhere(&opened.message.headers))
@@ -101,56 +70,48 @@ impl ReaderPane {
                 "Replies go to {address}, not to the sender.",
                 &[("address", address)],
             );
-            rows.push(notice(text, cx).into_any_element());
+            chips.push(danger(IconName::Warning, text, cx).into_any_element());
         }
         let code = (!opened.draft)
             .then(|| login_code(&opened.message.headers.subject, &opened.message.text))
             .flatten();
         if let Some(code) = code {
-            let label = match self.copied {
+            let action = match self.copied {
                 true => t("Copied"),
                 false => t("Copy"),
             };
             let text = tf("Code {code}", &[("code", &code)]);
-            rows.push(
-                row()
-                    .debug_selector(|| "login-code".into())
-                    .child(
-                        Icon::new(IconName::Lock)
-                            .size(look.size(16.0))
-                            .flex_none()
-                            .text_color(look.ink_secondary),
-                    )
-                    .child(div().flex_1().min_w_0().child(text))
-                    .child(
-                        plain_button("copy-code", label)
-                            .debug_selector(|| "copy-code".into())
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                cx.write_to_clipboard(ClipboardItem::new_string(code.clone()));
-                                this.copied = true;
-                                cx.notify();
-                            })),
-                    )
-                    .into_any_element(),
-            );
+            let copy = small("copy-code", format!("{text} · {action}"))
+                .icon(Icon::new(IconName::Copy))
+                .debug_selector(|| "copy-code".into())
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    cx.write_to_clipboard(ClipboardItem::new_string(code.clone()));
+                    this.copied = true;
+                    cx.notify();
+                }));
+            let place = div().debug_selector(|| "login-code".into()).child(copy);
+            chips.push(place.into_any_element());
         }
         let model = self.model.read(cx);
         let failed = model
             .open
             .and_then(|id| Some((id, model.failures.get(&id)?)));
         if let Some((id, reason)) = failed {
-            let retry =
-                plain_button("retry", t("Retry")).on_click(cx.listener(move |this, _, _, cx| {
-                    this.model.update(cx, |model, cx| {
-                        model.retry(id);
-                        cx.notify();
-                    });
-                }));
+            let retry = small("retry", t("Retry")).on_click(cx.listener(move |this, _, _, cx| {
+                this.model.update(cx, |model, cx| {
+                    model.retry(id);
+                    cx.notify();
+                });
+            }));
             let text = tf(
                 "Not sent. {reason}",
                 &[("reason", &translate(&crate::list::one_line(reason)))],
             );
-            rows.push(notice(text, cx).child(retry).into_any_element());
+            chips.push(
+                danger(IconName::Warning, text, cx)
+                    .child(retry)
+                    .into_any_element(),
+            );
         }
         let planned = model
             .open
@@ -167,26 +128,19 @@ impl ReaderPane {
                 t("Waiting to be sent.").to_owned()
             };
             let button = |name: &'static str, label: &'static str, edit: bool| {
-                plain_button(name, label).on_click(cx.listener(move |this, _, _, cx| {
+                small(name, label).on_click(cx.listener(move |this, _, _, cx| {
                     this.model.update(cx, |model, _| model.unschedule(id, edit));
                 }))
             };
-            rows.push(
-                row()
-                    .child(
-                        Icon::new(IconName::Clock)
-                            .size(look.size(16.0))
-                            .flex_none()
-                            .text_color(look.ink_secondary),
-                    )
-                    .child(div().flex_1().min_w(look.size(140.0)).child(text))
+            chips.push(
+                chip(IconName::Clock, text, cx)
                     .child(button("edit-scheduled", t("Edit"), true))
                     .child(button("cancel-scheduled", t("Cancel sending"), false))
                     .into_any_element(),
             );
         }
         if let Some(id) = model.unanswered() {
-            let dismiss = plain_button("dismiss-reminder", t("Dismiss")).on_click(cx.listener(
+            let dismiss = small("dismiss-reminder", t("Dismiss")).on_click(cx.listener(
                 move |this, _, _, cx| {
                     this.model.update(cx, |model, cx| {
                         model.send(Command::DismissReminder(vec![id]));
@@ -194,8 +148,8 @@ impl ReaderPane {
                     });
                 },
             ));
-            rows.push(
-                notice(t("No answer yet."), cx)
+            chips.push(
+                chip(IconName::Clock, t("No answer yet."), cx)
                     .child(dismiss)
                     .into_any_element(),
             );
@@ -206,30 +160,61 @@ impl ReaderPane {
         // Only the page knows the pictures behind its text.
         let incomplete = matches!(&model.design, Design::Drawn(sheet) if sheet.incomplete);
         if blocked && (incomplete || has_remote_images(&opened.message.body)) {
-            rows.push(
-                row()
-                    .debug_selector(|| "load-images".into())
-                    .child(
-                        Icon::new(IconName::Image)
-                            .size(look.size(16.0))
-                            .flex_none()
-                            .text_color(look.ink_secondary),
-                    )
-                    .child(div().flex_1().min_w(look.size(140.0)).child(t(BLOCKED)))
-                    .child(
-                        plain_button("load-images", t("Load images"))
-                            .tooltip(t(ADDRESS))
-                            .accessibility_label(tf(
-                                "Load images. {address}.",
-                                &[("address", t(ADDRESS))],
-                            ))
-                            .on_click(cx.listener(|this, _, _, cx| this.load_images(cx))),
-                    )
-                    .into_any_element(),
-            );
+            // What it costs is said on the way to the click.
+            let cost = format!("{} {}.", t(BLOCKED), t(ADDRESS));
+            let load = small("load-images", t("Load images"))
+                .icon(Icon::new(IconName::Image))
+                .tooltip(cost.clone())
+                .accessibility_label(tf("Load images. {address}.", &[("address", t(ADDRESS))]))
+                .on_click(cx.listener(|this, _, _, cx| this.load_images(cx)));
+            let place = div().debug_selector(|| "load-images".into()).child(load);
+            chips.push(place.into_any_element());
         }
-        rows
+        let row = h_flex()
+            .w_full()
+            .flex_wrap()
+            .gap_2()
+            .text_size(look.text_small());
+        (!chips.is_empty()).then(|| row.children(chips).into_any_element())
     }
+}
+
+/// A button of the size of a chip.
+fn small(id: &'static str, label: impl Into<SharedString>) -> Button {
+    plain_button(id, label).h(rems(1.75)).rounded_full()
+}
+
+/// What is good to know, with room for buttons.
+fn chip(icon: IconName, text: impl Into<SharedString>, cx: &App) -> Stateful<Div> {
+    let ink = cx.look().ink_secondary;
+    pill(icon, text.into(), cx).text_color(ink)
+}
+
+/// What can cost the reader something.
+fn danger(icon: IconName, text: impl Into<SharedString>, cx: &App) -> Stateful<Div> {
+    let red = cx.look().negative;
+    pill(icon, text.into(), cx)
+        .role(Role::Alert)
+        .bg(red.opacity(0.1))
+        .text_color(red)
+}
+
+fn pill(icon: IconName, text: SharedString, cx: &App) -> Stateful<Div> {
+    let look = cx.look();
+    h_flex()
+        .id(text.clone())
+        .role(Role::Status)
+        .aria_label(text.clone())
+        .min_h(rems(1.75))
+        .max_w_full()
+        .flex_wrap()
+        .gap_1p5()
+        .pl_2p5()
+        .pr_2p5()
+        .rounded(px(14.0))
+        .bg(look.hover)
+        .child(Icon::new(icon).size(look.size(14.0)).flex_none())
+        .child(div().min_w_0().child(text))
 }
 
 #[cfg(test)]
