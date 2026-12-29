@@ -67,7 +67,7 @@ type Entry = (
     fn() -> Box<dyn Action>,
 );
 
-const ACTIONS: [Entry; 20] = [
+const ACTIONS: [Entry; 19] = [
     (key("New mail"), "C", IconName::Write, false, || {
         Box::new(keys::Write)
     }),

@@ -7,7 +7,7 @@ use std::time::Instant;
 use gpui::{App, IntoElement, ParentElement, Pixels, RenderImage, Size, Styled, Window, div, px};
 
 use crate::ui::glow::{Color, Glow, color};
-use crate::welcome::{grain, surface};
+use crate::ui::grain::{grain, surface};
 
 /// Above the light.
 pub const NIGHT: u32 = 0x04060F;

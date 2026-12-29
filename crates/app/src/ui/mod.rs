@@ -10,6 +10,7 @@ mod floating;
 mod glide;
 pub mod glow;
 mod gradient;
+pub mod grain;
 mod host;
 mod keyboard;
 mod language;

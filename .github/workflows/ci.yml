@@ -42,7 +42,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
-            libx11-xcb-dev libxcb1-dev libasound2-dev libfontconfig-dev libfreetype-dev \
+            libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev \
             fonts-liberation fonts-noto-color-emoji
       - name: Install the pinned toolchain
         run: rustup show active-toolchain || rustup toolchain install

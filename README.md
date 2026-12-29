@@ -80,7 +80,7 @@ and on Ubuntu these libraries:
 
 ```sh
 sudo apt install build-essential libxkbcommon-dev libxkbcommon-x11-dev \
-  libwayland-dev libx11-xcb-dev libxcb1-dev libasound2-dev libfontconfig-dev \
+  libwayland-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev \
   libfreetype-dev
 cargo install cargo-about --version 0.9.3 --locked --features cli
 ./packaging/unix/build.sh

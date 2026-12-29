@@ -41,11 +41,6 @@ pub fn update() -> Option<PathBuf> {
     Some(data()?.join("update"))
 }
 
-/// Holds all mail. It is there once Barre ran.
-pub fn database() -> Option<PathBuf> {
-    Some(data()?.join("mail.db"))
-}
-
 /// The picture of Barre for the notifications of Windows.
 pub fn notification_icon() -> Option<PathBuf> {
     Some(data()?.join("notification.png"))

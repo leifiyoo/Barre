@@ -534,8 +534,6 @@ Turkish, Russian, Ukrainian, Hindi, Indonesian, Japanese, Korean and Chinese
 it has none of these. A choice takes effect at once. Each language is listed by its
 own name. Arabic and Hebrew wait until the layout can be mirrored.
 
-The large words of the opening are sized to their longer line.
-
 ## Copy
 
 Short and specific. Sentence case. "Archive", "Load images", "Add account".
