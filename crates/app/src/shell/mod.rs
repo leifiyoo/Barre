@@ -20,6 +20,7 @@ pub mod pages;
 mod placed;
 mod quit;
 mod statistics;
+mod status;
 #[cfg(test)]
 pub mod tests;
 mod undo;
@@ -286,7 +287,6 @@ impl Shell {
             list.width = room;
         });
         let covered = alone && part >= 1.0;
-        let undo = self.undo_pill(window, cx);
         let rail = (!covered).then(|| self.rail(window, cx));
         let row = div()
             .size_full()
@@ -329,8 +329,7 @@ impl Shell {
                     .child(sheet(cx).child(shown)),
             )
             .children((!alone && part >= 1.0).then(|| self.divider(side + list, cx)))
-            .children(self.folder_panel(window, cx))
-            .children(undo);
+            .children(self.folder_panel(window, cx));
         self.follow_divider(row, cx).into_any_element()
     }
 
@@ -481,7 +480,7 @@ impl Render for Shell {
             .on_action(cx.listener(Self::on_sign_in_again))
             .child(content)
             .children(self.statistics_card(window, cx))
-            .children(self.error_pill(window, cx))
+            .children(self.status(window, cx))
             .children(pointer_menu(window, cx));
         self.side_buttons(pane, cx)
     }

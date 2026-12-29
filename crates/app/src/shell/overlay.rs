@@ -1,22 +1,18 @@
 //! What lies over the mail for a while.
 
-use barre_i18n::{t, translate};
 use std::time::Duration;
 
 use barre_glass::Bend;
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Context, InteractiveElement, IntoElement, MouseButton, ParentElement, Role,
-    StatefulInteractiveElement, Styled, Window, div, point, px,
+    Context, InteractiveElement, IntoElement, MouseButton, ParentElement, Styled, Window, div,
+    point, px,
 };
-use gpui_component::{Sizable, h_flex};
 
 use super::Shell;
 use crate::layout::{BAR, GAP, Panes, panes, sidebar_width};
-use crate::list::one_line;
 use crate::motion;
-use crate::theme::{ActiveLook, IconName};
-use crate::ui::icon_button;
+use crate::theme::ActiveLook;
 use crate::ui::moving::{self, Still};
 use crate::{keys, sidebar};
 
@@ -121,55 +117,6 @@ impl Shell {
             model.news = None;
         });
         cx.notify();
-    }
-
-    /// Something went wrong, or worked, that belongs to no place on screen.
-    pub(super) fn error_pill(
-        &self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Option<impl IntoElement + use<>> {
-        if self.lock.is_some() {
-            return None;
-        }
-        let look = *cx.look();
-        let model = self.model.read(cx);
-        let failed = model.error.is_some();
-        let text = model.error.as_ref().or(model.news.as_ref());
-        // Some come from below the app, in English.
-        let now = text.map(|text| (one_line(&translate(text)), failed));
-        let ((text, failed), part) = motion::staying("error-pill-here", now, window, cx)?;
-        let hide = icon_button("hide-error", IconName::Close, t("Close"))
-            .small()
-            .on_click(cx.listener(|this, _, _, cx| this.hide_error(cx)));
-        let pill = h_flex()
-            .id("error-pill")
-            .role(match failed {
-                true => Role::Alert,
-                false => Role::Status,
-            })
-            .aria_label(text.clone())
-            .occlude()
-            .max_w(look.size(440.0))
-            .gap_3()
-            .pl_4()
-            .pr_1p5()
-            .py_1p5()
-            .rounded(px(20.0))
-            .border_1()
-            .border_color(look.ring())
-            .bg(look.pane())
-            .shadow(look.lift())
-            .text_size(look.text())
-            .text_color(match failed {
-                true => look.negative,
-                false => look.ink,
-            })
-            .child(div().flex_1().min_w_0().child(text))
-            .child(hide);
-        // Above the place of the undo pill, which may be there too.
-        let place = h_flex().absolute().bottom(look.size(136.0)).right(px(16.0));
-        Some(place.child(motion::risen(pill, part)))
     }
 }
 

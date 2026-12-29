@@ -1,15 +1,6 @@
-use barre_i18n::t;
-use gpui::{
-    Context, InteractiveElement, IntoElement, ParentElement, Role, StatefulInteractiveElement,
-    Styled, Window, div, px,
-};
-use gpui_component::h_flex;
+use gpui::Context;
 
 use super::Shell;
-use crate::keys;
-use crate::motion;
-use crate::theme::ActiveLook;
-use crate::ui::by_keyboard;
 
 impl Shell {
     /// Undo is offered for as long as a sent message waits.
@@ -30,59 +21,5 @@ impl Shell {
         self.undo_start = None;
         self.model.update(cx, |model, _| model.undoable = None);
         cx.notify();
-    }
-
-    /// Says what just happened and takes it back on a click.
-    pub(super) fn undo_pill(
-        &self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Option<impl IntoElement + use<>> {
-        let look = *cx.look();
-        let what = self.model.read(cx).undoable.clone();
-        let (what, part) = motion::staying("undo-pill-here", what, window, cx)?;
-        Some(
-            h_flex()
-                .absolute()
-                // Above "Send" and the line that starts an answer.
-                .bottom(look.size(84.0))
-                .right(px(16.0))
-                .child(motion::risen(
-                    h_flex()
-                        .id("undo-pill")
-                        .role(Role::Status)
-                        .aria_label(what.clone())
-                        .occlude()
-                        .gap_3()
-                        .pl_4()
-                        .pr_1p5()
-                        .py_1p5()
-                        .rounded_full()
-                        // Dark on light, so that it is seen above any mail.
-                        .bg(look.ink)
-                        .text_color(look.canvas)
-                        .text_size(look.text())
-                        .child(div().child(what))
-                        .child(
-                            // Our buttons are tints of ink, which this pill already is.
-                            by_keyboard(div().id("undo"), &look)
-                                .role(Role::Button)
-                                .aria_label(t("Undo"))
-                                .h(look.size(32.0))
-                                .px_3p5()
-                                .flex()
-                                .items_center()
-                                .rounded_full()
-                                .bg(look.canvas.opacity(0.16))
-                                .hover(|undo| undo.bg(look.canvas.opacity(0.24)))
-                                .active(|undo| undo.bg(look.canvas.opacity(0.3)))
-                                .on_click(|_, window, cx| {
-                                    window.dispatch_action(Box::new(keys::Undo), cx);
-                                })
-                                .child(t("Undo")),
-                        ),
-                    part,
-                )),
-        )
     }
 }
