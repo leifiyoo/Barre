@@ -61,6 +61,7 @@ impl SettingsPane {
             Section::About => {
                 let mut all = update::part(model, cx);
                 all.push(lists::welcome(cx));
+                all.push(lists::questions(cx));
                 all.push(lists::licenses(cx));
                 all.extend(lists::libraries(cx));
                 all.extend(lists::log_folder(cx));
