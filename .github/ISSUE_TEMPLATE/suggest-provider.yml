@@ -1,0 +1,44 @@
+name: Suggest a mail provider
+description: Barre does not know the servers of your provider yet.
+labels: [provider]
+body:
+  - type: markdown
+    attributes:
+      value: This is public. Never post your password, app password or address.
+  - type: input
+    attributes:
+      label: Provider
+      description: Its name and website.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Addresses
+      description: What follows the @. Write "own domains" if users bring their own.
+      placeholder: example.com, example.de
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Help page
+      description: The provider's page that names the IMAP and SMTP servers.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Servers
+      description: Server, port and TLS or STARTTLS.
+      placeholder: |
+        IMAP imap.example.com 993 TLS
+        SMTP smtp.example.com 465 TLS
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What to do before signing in
+      description: For example, create an app password or switch IMAP on.
+  - type: checkboxes
+    attributes:
+      label: Your link to the provider
+      options:
+        - label: I work for this provider.
