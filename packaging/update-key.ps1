@@ -32,7 +32,8 @@ if (-not (Test-Path $secret)) {
     if ((Get-Item $public).Length -gt 0) {
         throw "There is a key already, but $secret is gone. Put your copy there."
     }
-    & $minisign -G -W -p $public -s $secret
+    # -f: the empty update.pub is already there, which minisign would refuse to write.
+    & $minisign -G -f -W -p $public -s $secret
     if ($LASTEXITCODE -ne 0) { throw 'minisign failed.' }
 }
 
