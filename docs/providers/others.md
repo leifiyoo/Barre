@@ -68,7 +68,6 @@ to the help of the provider. The servers are in
 | [Forpsi](https://support.forpsi.com/kb/a3992/securing-sending-and-recieving-emails.aspx) | Own domains. |
 | [Forward Email](https://forwardemail.net/en/faq) | Create an app password. Only paid plans have IMAP. Own domains. |
 | [Free](https://assistance.free.fr/articles/609) | SMTP authentication has to be switched on in the Free account. A new address can take up to two hours to work. |
-| [Free Custom Domain Email](https://freecustomdomain.email/) | Create an app password. Own domains. |
 | [Freedom Internet](https://freedom.nl/page/servers) | Nothing. Use your password |
 | [Freemail](https://accounts.freemail.hu/a/help/faq/clients) | Switch on IMAP. Fetching mail from abroad needs a request to Freemail support first. |
 | [freenet](https://kundenservice.freenet.de/faq/e-mail-client-mail/einstellungen-serverdaten-fuer-alle-e-mail-programme/) | Switch on IMAP. |
