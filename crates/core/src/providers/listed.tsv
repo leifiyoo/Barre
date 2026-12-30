@@ -74,6 +74,7 @@ fastweb	Fastweb	fastwebnet.it	imap.fastwebnet.it:993	smtp.fastwebnet.it:465				h
 forpsi	Forpsi		imap.forpsi.com:993	smtp.forpsi.com:465				https://support.forpsi.com/kb/a3992/securing-sending-and-recieving-emails.aspx
 forward-email	Forward Email		imap.forwardemail.net:993	smtp.forwardemail.net:465	app plan	Generated password		https://forwardemail.net/en/faq
 free	Free	free.fr	imap.free.fr:993	smtp.free.fr:465	rules			https://assistance.free.fr/articles/609
+freecustomdomain	Free Custom Domain Email		mail.freecustomdomain.email:993	mail.freecustomdomain.email:465	app	Mail app password	Mail apps	https://freecustomdomain.email/
 freedom	Freedom Internet	freedom.nl	imap.freedom.nl:993	smtp.freedom.nl:465				https://freedom.nl/page/servers
 freemail-hu	Freemail	freemail.hu	imap.freemail.hu:993	smtp.freemail.hu:587+	switch rules		Beállítások > Levelezés	https://accounts.freemail.hu/a/help/faq/clients
 freenet	freenet	freenet.de	mx.freenet.de:993	mx.freenet.de:587+	switch		Einstellungen > POP3/IMAP/SMTP	https://kundenservice.freenet.de/faq/e-mail-client-mail/einstellungen-serverdaten-fuer-alle-e-mail-programme/
