@@ -95,12 +95,32 @@ async fn a_busy_provider_is_no_wrong_password() {
 /// Every mailbox has an inbox. Barre would delete all stored mail otherwise.
 #[tokio::test]
 async fn a_folder_list_without_an_inbox_is_an_error() {
-    for list in ["", "* LIST () \"/\" \"Sent\"\n"] {
+    for list in [
+        "",
+        "* LIST () \"/\" \"Sent\"\n",
+        "* LIST (\\Noselect) \"/\" \"INBOX\"\n",
+        "* LIST (\\NonExistent) \"/\" \"INBOX\"\n",
+    ] {
         let script = Script::new().on("LIST", &format!("{list}{{tag}} OK done\n"));
         let (_fake, mut session) = session(script).await;
         let error = session.folders().await.unwrap_err();
         assert!(matches!(error, NetError::Odd(_)));
     }
+}
+
+/// A partial snapshot must not be used to reconcile the local store.
+#[tokio::test]
+async fn the_folder_limit_is_all_or_nothing() {
+    let mut list = String::from("* LIST () \"/\" \"INBOX\"\n");
+    for i in 1..2_000 {
+        list.push_str(&format!("* LIST () \"/\" \"Folder {i}\"\n"));
+    }
+    let script = |list: &str| Script::new().on("LIST", &format!("{list}{{tag}} OK done\n"));
+    let (_fake, mut exact) = session(script(&list)).await;
+    assert_eq!(exact.folders().await.unwrap().len(), 2_000);
+    list.push_str("* LIST () \"/\" \"One more\"\n");
+    let (_fake, mut more) = session(script(&list)).await;
+    assert!(matches!(more.folders().await, Err(NetError::Odd(_))));
 }
 
 const SELECT: &str = "* 4 EXISTS\n* OK [UIDVALIDITY 7] ok\n* OK [UIDNEXT 9] ok\n{tag} OK done\n";
@@ -149,6 +169,10 @@ async fn a_large_message_comes_in_parts() {
         .on(
             "UID FETCH 8 ",
             "* 1 FETCH (UID 8 BODY[]<9> {2}\nab)\n{tag} OK done\n",
+        )
+        .on(
+            "UID FETCH 10 ",
+            "* 1 FETCH (UID 10 BODY[] {2}\nab)\n{tag} OK done\n",
         );
     let (_fake, mut session) = session(script).await;
     let first = session.body_part(5, 0, 4).await.unwrap();
@@ -164,6 +188,10 @@ async fn a_large_message_comes_in_parts() {
     // Not the part that was asked for.
     let other = session.body_part(8, 0, 4).await.map(drop).unwrap_err();
     assert!(matches!(other, NetError::Odd(_)));
+    // If a nonempty whole body arrives for a later piece, do not append
+    // the beginning of the message a second time.
+    let again = session.body_part(10, 4, 4).await.map(drop);
+    assert!(matches!(again, Err(NetError::Odd(_))));
     let gone = session.body_part(9, 0, 4).await.map(drop);
     assert_eq!(gone, Err(NetError::Gone));
 }
@@ -197,4 +225,59 @@ async fn messages_outside_of_the_question_are_ignored() {
     let (_fake, mut session) = session(script).await;
     session.select("INBOX").await.unwrap();
     assert_eq!(session.uids().await.unwrap(), [4, 120_000, 400_000]);
+}
+
+/// Deletions can leave very few messages spread across most of the UID space.
+#[tokio::test]
+async fn a_sparse_snapshot_costs_one_search_per_message_page() {
+    let select =
+        "* 100001 EXISTS\n* OK [UIDVALIDITY 7] ok\n* OK [UIDNEXT 3000000001] ok\n{tag} OK done\n";
+    let mut first = String::from("* SEARCH");
+    for id in 1..=100000 {
+        first.push_str(&format!(" {id}"));
+    }
+    first.push_str("\n{tag} OK done\n");
+    let script = Script::new()
+        .on("SELECT", select)
+        .on("UID SEARCH 1:100000", &first)
+        .on(
+            "UID SEARCH 100001:100001",
+            "* SEARCH 3000000000\n{tag} OK done\n",
+        )
+        .on(
+            "UID SEARCH UID 3000000001:*",
+            "* SEARCH 3000000000 3000000002\n{tag} OK done\n",
+        );
+    let (fake, mut session) = session(script).await;
+    session.select("INBOX").await.unwrap();
+    let ids = session.uids().await.unwrap();
+    assert_eq!(ids.len(), 100002);
+    assert_eq!(
+        ids.get(99999..),
+        Some([100000, 3000000000, 3000000002].as_slice())
+    );
+    assert_eq!(
+        fake.seen()
+            .iter()
+            .filter(|line| line.starts_with("UID SEARCH"))
+            .count(),
+        3
+    );
+}
+
+#[tokio::test]
+async fn a_changed_or_incomplete_sequence_page_cannot_prune_the_cache() {
+    let select =
+        "* 100001 EXISTS\n* OK [UIDVALIDITY 7] ok\n* OK [UIDNEXT 3000000001] ok\n{tag} OK done\n";
+    for answer in [
+        "* SEARCH 1 2\n{tag} OK done\n",
+        "* 2 EXPUNGE\n* SEARCH 1\n{tag} OK done\n",
+    ] {
+        let script = Script::new()
+            .on("SELECT", select)
+            .on("UID SEARCH 1:100000", answer);
+        let (_fake, mut session) = session(script).await;
+        session.select("INBOX").await.unwrap();
+        assert_eq!(session.uids().await, Err(NetError::Busy));
+    }
 }

@@ -41,13 +41,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: List the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "$GITHUB_REF_NAME" --dir dist --pattern 'barre-*'
           ./packaging/release-list.sh "${GITHUB_REF_NAME#v}" dist >release.txt
@@ -58,6 +59,7 @@ jobs:
           npm install --global @usebach/cli@0.12.0
       - name: Sign and publish
         env:
+          GH_TOKEN: ${{ github.token }}
           SECRET_KEY: ${{ secrets.BARRE_UPDATE_SECRET_KEY }}
         run: |
           if [ -z "$SECRET_KEY" ]; then
@@ -65,11 +67,12 @@ jobs:
             exit 0
           fi
           key="$RUNNER_TEMP/key"
+          trap 'rm -f -- "$key"' EXIT
           (umask 077 && printf '%s\n' "$SECRET_KEY" >"$key")
           minisign -S -s "$key" -m release.txt </dev/null
           # Windows: the updater of the installer reads latest.json instead.
           ./packaging/feed.sh "$key" "dist/barre-${GITHUB_REF_NAME#v}-setup.exe"
-          rm "$key"
+          rm -f -- "$key"
           # A key that Barre does not know would shut everybody out of updates.
           minisign -V -p packaging/update.pub -m release.txt
           gh release upload "$GITHUB_REF_NAME" release.txt.minisig dist/latest.json --clobber

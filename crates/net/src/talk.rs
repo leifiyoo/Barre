@@ -43,11 +43,13 @@ impl<'a, S: AsyncRead + AsyncWrite + Unpin> Talk<'a, S> {
                 let line: Vec<u8> = self.unread.drain(..=end).collect();
                 return Ok(String::from_utf8_lossy(&line).trim_end().to_owned());
             }
-            if self.total > MOST {
+            let left = MOST - self.total;
+            if left == 0 {
                 return Err(NetError::TooLarge);
             }
             let mut chunk = [0; 1024];
-            let count = self.stream.read(&mut chunk).await?;
+            let fits = left.min(chunk.len());
+            let count = self.stream.read(&mut chunk[..fits]).await?;
             if count == 0 {
                 return Err(NetError::Unreachable);
             }
@@ -59,13 +61,25 @@ impl<'a, S: AsyncRead + AsyncWrite + Unpin> Talk<'a, S> {
     /// Reads up to the line that has no `-` after its code.
     pub async fn reply(&mut self) -> Result<Reply, NetError> {
         let mut lines = Vec::new();
+        let mut first = None;
         loop {
             let line = self.line().await?;
-            let (code, rest) = line.split_at_checked(3).ok_or(NetError::Protocol)?;
-            let code = code.parse().map_err(|_| NetError::Protocol)?;
-            let more = rest.starts_with('-');
-            lines.push(rest.get(1..).unwrap_or_default().to_owned());
-            if !more {
+            let (digits, rest) = line.split_at_checked(3).ok_or(NetError::Protocol)?;
+            if !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+                return Err(NetError::Protocol);
+            }
+            let code = digits.parse().map_err(|_| NetError::Protocol)?;
+            if first.replace(code).is_some_and(|previous| previous != code) {
+                return Err(NetError::Protocol);
+            }
+            if let Some(text) = rest.strip_prefix('-') {
+                lines.push(text.to_owned());
+            } else {
+                let text = match rest {
+                    "" => "",
+                    _ => rest.strip_prefix(' ').ok_or(NetError::Protocol)?,
+                };
+                lines.push(text.to_owned());
                 return Ok(Reply { code, lines });
             }
         }
@@ -77,6 +91,28 @@ impl<'a, S: AsyncRead + AsyncWrite + Unpin> Talk<'a, S> {
         match self.unread.is_empty() {
             true => Ok(()),
             false => Err(NetError::Protocol),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::duplex;
+
+    #[tokio::test]
+    async fn a_multiline_reply_has_one_code_and_valid_separators() {
+        for (text, works) in [
+            ("250-server\r\n250 SIZE 20\r\n", true),
+            ("220\r\n", true),
+            ("250-server\r\n220 ready\r\n", false),
+            ("220xready\r\n", false),
+            ("+20 no\r\n", false),
+        ] {
+            let (mut client, mut server) = duplex(128);
+            server.write_all(text.as_bytes()).await.unwrap();
+            server.shutdown().await.unwrap();
+            assert_eq!(Talk::new(&mut client).reply().await.is_ok(), works);
         }
     }
 }

@@ -12,49 +12,6 @@ const LINES: &str = "DATE FROM TO CC BCC SUBJECT MESSAGE-ID IN-REPLY-TO REFERENC
 /// then the headers of 200 messages would not fit in one answer.
 const LONGEST: u32 = 64 * 1024;
 
-/// So many UIDs fit in one line without trouble.
-const PART: u32 = 100_000;
-
-pub(super) async fn all_uids(session: &mut ImapSession) -> Result<Vec<u32>, NetError> {
-    let folder = session.folder;
-    if folder.exists <= PART || folder.uid_next == 0 {
-        return uids(session, "UID SEARCH ALL").await;
-    }
-    let mut all = Vec::new();
-    let mut first = 1_u32;
-    while first < folder.uid_next {
-        let last = first.saturating_add(PART - 1);
-        let mut part = uids(session, &format!("UID SEARCH UID {first}:{last}")).await?;
-        // More would only fill the memory.
-        part.retain(|uid| (first..=last).contains(uid));
-        all.append(&mut part);
-        first = last.saturating_add(1);
-    }
-    // What arrived since the folder was opened.
-    let mut new = uids(session, &format!("UID SEARCH UID {}:*", folder.uid_next)).await?;
-    new.retain(|uid| all.last().is_none_or(|last| uid > last));
-    all.append(&mut new);
-    Ok(all)
-}
-
-async fn uids(session: &mut ImapSession, command: &str) -> Result<Vec<u32>, NetError> {
-    let mut found = Vec::new();
-    let mut answered = false;
-    session
-        .run(command, Limit::LIST, &mut |answer| {
-            answered |= take_uids(answer, &mut found);
-        })
-        .await?;
-    if !answered && !session.empty {
-        // Most servers send an empty list for an empty folder. From others, silence
-        // counts only if they said before that nothing is in it.
-        return Err(NetError::Odd("search: no list".into()));
-    }
-    found.sort_unstable();
-    found.dedup();
-    Ok(found)
-}
-
 /// True if this was the list of a search.
 pub(super) fn take_uids(answer: &Response<'_>, found: &mut Vec<u32>) -> bool {
     match answer {
@@ -163,7 +120,10 @@ pub(super) async fn body_part(
         None => return Err(NetError::Gone),
     };
     let whole = index.is_none() && start == 0;
-    let fits = index.is_none_or(|index| index == start) && bytes.len() <= length as usize;
+    // No origin means the whole body, not the next piece. An empty
+    // response past the end is harmless even without an origin.
+    let right_start = index == Some(start) || (index.is_none() && bytes.is_empty());
+    let fits = right_start && bytes.len() <= length as usize;
     if !whole && !fits {
         return Err(NetError::Odd("a message: another part".into()));
     }

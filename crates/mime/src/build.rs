@@ -133,7 +133,8 @@ fn address(one: &Address) -> Result<EmailAddress<'_>, BuildError> {
     let bad = || BuildError::BadAddress(one.email.clone());
     let (user, host) = one.email.split_once('@').ok_or_else(bad)?;
     let fits = |c: char| c.is_ascii_alphanumeric() || "!#$%&'*+-/=?^_`{|}~.".contains(c);
-    if user.is_empty() || !user.chars().all(fits) {
+    // Barre supports unquoted local parts. Each dot separates two atoms.
+    if user.len() > 64 || user.split('.').any(str::is_empty) || !user.chars().all(fits) {
         return Err(bad());
     }
     // Turns `bücher.example` into the form that every server knows.
@@ -161,7 +162,8 @@ fn kind(mime: &str) -> &str {
     }
     let fits = |c: char| c.is_ascii_alphanumeric() || "/.+-_".contains(c);
     let whole = mime.split('/').filter(|part| !part.is_empty()).count() == 2;
-    let container = mime.starts_with("multipart/") || mime.starts_with("message/");
+    let top = mime.split_once('/').map_or("", |(top, _)| top);
+    let container = top.eq_ignore_ascii_case("multipart") || top.eq_ignore_ascii_case("message");
     if whole && !container && mime.matches('/').count() == 1 && mime.chars().all(fits) {
         mime
     } else {

@@ -145,6 +145,9 @@ fn an_unfinished_address_is_an_error() {
         "mia@example.com, b@example.com",
         "mia@example.com\r\nBcc: x@y.example",
         "mi a@example.com",
+        ".mia@example.com",
+        "mia.@example.com",
+        "mia..b@example.com",
         "mia@exa mple.com",
         "mia@@example.com",
         "müller@example.com",
@@ -222,4 +225,21 @@ fn a_new_date_changes_the_header_and_nothing_else() {
         "{dated}"
     );
     assert!(dated.ends_with("\r\n\r\nDate: 5 May\r\n"), "{dated}");
+}
+
+#[test]
+fn attachments_cannot_choose_a_container_type_in_mixed_case() {
+    for mime in ["Message/RFC822", "Multipart/Alternative"] {
+        let mail = Draft {
+            files: vec![DraftFile {
+                name: "notes.txt".into(),
+                mime: mime.into(),
+                bytes: b"Meeting notes".to_vec(),
+            }],
+            ..draft()
+        };
+        let raw = written(&mail);
+        assert!(raw.contains("application/octet-stream"));
+        assert!(!raw.contains(mime));
+    }
 }

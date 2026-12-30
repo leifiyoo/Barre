@@ -44,6 +44,9 @@ pub enum When {
 pub fn find(mail: &mail_parser::Message<'_>) -> Option<Invite> {
     let mut files = mail.parts().filter(|part| is_calendar(part));
     files.find_map(|part| {
+        if part.decoded_len() > MOST_FILE {
+            return None;
+        }
         let text = match (part.kind(), charset::text(&part)) {
             (PartKind::Text | PartKind::Html, Some(text)) => text,
             _ => String::from_utf8_lossy(&part.decoded()).into_owned().into(),

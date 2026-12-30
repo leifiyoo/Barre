@@ -51,7 +51,8 @@ impl Drawing {
             marks.highlights = all::whole(text, self.all);
             return marks;
         };
-        for range in matches::in_text(text, &finder.needle) {
+        let room = matches::MOST.saturating_sub(finder.total.get());
+        for range in matches::in_text(text, &finder.needle, room) {
             let number = finder.total.get();
             finder.total.set(number + 1);
             let tint = match number == finder.current {

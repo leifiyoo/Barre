@@ -98,3 +98,11 @@ fn a_hostile_text_ends_at_a_limit() {
         assert!(of_text(&text).chars().count() <= 300);
     }
 }
+
+#[test]
+fn the_preview_stops_even_when_a_word_ends_exactly_at_the_limit() {
+    for length in [MOST_LETTERS - 1, MOST_LETTERS] {
+        let start = "ü".repeat(length);
+        assert_eq!(of_text(&format!("{start} next paragraph")), start);
+    }
+}

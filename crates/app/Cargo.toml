@@ -23,6 +23,9 @@ image = { version = "0.25.10", default-features = false, features = ["bmp", "png
 jiff = "1.1.1"
 raw-window-handle = "0.6.2"
 
+[target.'cfg(unix)'.dependencies]
+tempfile = "3.27.0"
+
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
 

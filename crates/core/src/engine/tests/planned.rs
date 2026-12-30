@@ -88,24 +88,13 @@ fn an_unscheduled_mail_is_a_draft_and_is_not_sent() {
 /// Its new date cannot be written, as on a full disk.
 #[test]
 fn a_planned_mail_that_cannot_be_dated_waits_again() {
-    fn block(folder: &std::path::Path) {
-        for entry in std::fs::read_dir(folder).unwrap() {
-            let path = entry.unwrap().path();
-            if path.is_dir() {
-                block(&path);
-            } else {
-                // A new file is written under this name first.
-                let _ = std::fs::create_dir(path.with_extension("new"));
-            }
-        }
-    }
     let setup = Setup::new(0);
     let run = setup.ready();
     run.engine
         .send(Command::Send(Ticket(1), at("Later", now() + 3600)));
     let (id, _) = run.scheduled();
-    block(setup.dir.path());
     let store = setup.store();
+    store.reject_date_changes();
     store
         .send_later(id, 0, crate::store::Delay::Network)
         .unwrap();

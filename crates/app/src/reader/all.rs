@@ -6,13 +6,16 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
+use barre_core::protocol::Opened;
 use gpui::{
-    App, Context, HighlightStyle, HitboxBehavior, Hsla, IntoElement, Styled, Window, canvas,
+    App, Context, HighlightStyle, HitboxBehavior, Hsla, IntoElement, SharedString, Styled, Window,
+    canvas,
 };
 use gpui_base::{TextSelection, TextSelectionHandle, TextSelectionRegistration};
 
 use super::ReaderPane;
 use super::head_text::details;
+use crate::model::Design;
 use crate::theme::Look;
 
 /// The same as behind text that was marked with the pointer.
@@ -50,7 +53,43 @@ pub fn whole(text: &str, tint: Option<Hsla>) -> Vec<(std::ops::Range<usize>, Hig
         .collect()
 }
 
+/// Copy the part the reader displayed. A separate plain-text MIME alternative
+/// can have completely different words from the HTML shown to the user.
+pub(super) enum CopyBody {
+    Page(SharedString),
+    Blocks(Rc<Opened>),
+    Loading,
+}
+
+impl CopyBody {
+    pub(super) fn words(&self) -> String {
+        match self {
+            Self::Page(words) => words.to_string(),
+            Self::Blocks(opened) => barre_core::mime::from_blocks(&opened.message.body),
+            Self::Loading => String::new(),
+        }
+    }
+}
+
 impl ReaderPane {
+    pub(super) fn copy_body(&self, opened: Rc<Opened>, cx: &Context<Self>) -> CopyBody {
+        let model = self.model.read(cx);
+        if !model.as_text {
+            match &model.design {
+                Design::Drawn(sheet) => {
+                    return self
+                        .page_text
+                        .as_ref()
+                        .filter(|text| text.is_of(&sheet.lines))
+                        .map_or(CopyBody::Loading, |text| CopyBody::Page(text.words.clone()));
+                }
+                Design::Coming => return CopyBody::Loading,
+                Design::None => {}
+            }
+        }
+        CopyBody::Blocks(opened)
+    }
+
     pub fn select_all(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(opened) = self.model.read(cx).opened.clone() else {
             return;
@@ -62,7 +101,7 @@ impl ReaderPane {
             copied.push_str(&format!("\n{label}: {}", value.replace('\n', ", ")));
         }
         copied.push_str("\n\n");
-        copied.push_str(opened.message.text.trim());
+        copied.push_str(self.copy_body(opened, cx).words().trim());
         let handle = TextSelectionHandle::new(copied, cx);
         let marked = self.all.marked.clone();
         handle.clear_with(

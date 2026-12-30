@@ -36,7 +36,7 @@ test("a ping adds to sums and nothing else", async () => {
   const stats = new Counters(sql());
   assert.equal((await ask(stats, `/ping?${good}`)).status, 204);
   assert.equal((await ask(stats, `/ping?${good}`, { country: "AT" })).status, 204);
-  const rows = stats.all();
+  const rows = stats.dashboard("2026-12-29");
   const n = (kind, value = "") => rows.find((r) => r.kind === kind && r.value === value)?.n;
   assert.equal(n("day"), 2);
   assert.equal(n("first"), 2);
@@ -60,7 +60,7 @@ test("anything that Barre does not send is refused", async () => {
     assert.equal((await ask(stats, `/ping?${bad}`)).status, 400, bad);
   }
   assert.equal((await ask(stats, `/ping?${good}`, { method: "POST" })).status, 405);
-  assert.deepEqual(stats.all(), []);
+  assert.deepEqual(stats.dashboard("2026-12-29"), []);
 });
 
 test("the numbers need the password", async () => {
@@ -97,7 +97,7 @@ test("browsers and other programs are not counted", async () => {
   ]) {
     assert.equal((await ask(stats, `/ping?${good}`, { headers })).status, 403);
   }
-  assert.deepEqual(stats.all(), []);
+  assert.deepEqual(stats.dashboard("2026-12-29"), []);
 });
 
 test("one IPv6 network counts as one address", () => {
@@ -109,4 +109,27 @@ test("one IPv6 network counts as one address", () => {
 test("every language of Barre is known", () => {
   const files = readdirSync(new URL("../crates/i18n/locales/", import.meta.url));
   assert.deepEqual([...LANGUAGES].sort(), files.map((file) => file.replace(".tsv", "")).sort());
+});
+
+test("credentials can use UTF-8 and a colon in the password", async () => {
+  const request = new Request("https://stats.example/", {
+    headers: { authorization: `Basic ${Buffer.from("x:grün:groß").toString("base64")}` },
+  });
+  const result = await handle(request, { PASSWORD: "grün:groß" }, new Counters(sql()), now);
+  assert.equal(result.status, 200);
+});
+
+test("the dashboard only transports visible intervals and the latest reported versions", () => {
+  const stats = new Counters(sql());
+  const common = [["day", ""], ["week", ""], ["month", ""], ["country", "DE"], ["version", "1.0.0"]];
+  for (const date of ["2024-01-01", "2026-01-01", "2026-11-08", "2026-11-09", "2026-11-29", "2026-11-30", "2026-12-01"]) {
+    stats.add(date, common);
+  }
+  const visible = stats.dashboard("2026-12-29");
+  const dates = (kind) => visible.filter((row) => row.kind === kind).map((row) => row.day).sort();
+  assert.deepEqual(dates("country"), ["2026-12-01"]);
+  assert.deepEqual(dates("day"), ["2026-11-30", "2026-12-01"]);
+  assert.equal(dates("week")[0], "2026-11-09");
+  assert.equal(dates("month")[0], "2026-01-01");
+  assert.deepEqual(dates("version"), ["2026-12-01"]);
 });

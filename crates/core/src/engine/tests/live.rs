@@ -152,6 +152,17 @@ fn locking_closes_the_database_and_ends_every_task() {
     run.rows(2);
     run.engine.send(Command::Lock);
     run.locked();
+    // Lock hides the UI immediately, before the queued shutdown completes.
+    // A late command gets nothing out of it.
+    setup.to.fake.deliver("INBOX", raw(3));
+    run.engine.send(Command::Show(View::AllInboxes));
+    run.engine.send(Command::Unlock(secret("wrong")));
+    run.wait("an answer", |event| {
+        assert!(!matches!(event, Event::Rows(..) | Event::Accounts(_)));
+        matches!(event, Event::Notice(Notice::UnlockFailed { .. })).then_some(())
+    });
+    // The failed unlock is processed only after shutdown. On Unix a rename
+    // succeeds even while SQLite is open, so the rename is not a barrier.
     // Nothing holds the file any more, so Windows lets it be renamed.
     let (file, moved) = (database(setup.dir.path()), setup.dir.path().join("moved"));
     let end = Instant::now() + Duration::from_secs(5);
@@ -161,15 +172,6 @@ fn locking_closes_the_database_and_ends_every_task() {
     }
     std::fs::rename(&moved, &file).unwrap();
     assert_eq!(setup.to.open.load(Ordering::SeqCst), 0);
-
-    // A late command gets nothing out of it.
-    setup.to.fake.deliver("INBOX", raw(3));
-    run.engine.send(Command::Show(View::AllInboxes));
-    run.engine.send(Command::Unlock(secret("wrong")));
-    run.wait("an answer", |event| {
-        assert!(!matches!(event, Event::Rows(..) | Event::Accounts(_)));
-        matches!(event, Event::Notice(Notice::UnlockFailed { .. })).then_some(())
-    });
     run.unlock();
     run.rows(3);
 }

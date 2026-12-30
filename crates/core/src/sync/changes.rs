@@ -146,9 +146,9 @@ impl<S: MailSession> Mailbox<S> {
         let raw = self
             .vault
             .run(move |vault| vault.files.read(id).map_err(|_| SyncError::Unreadable));
-        let Some(raw) = raw.await? else {
-            return Ok(());
-        };
+        // A missing file was not appended. Keep the pending draft and let
+        // the user know, just as when the file is damaged.
+        let raw = raw.await?.ok_or(SyncError::Unreadable)?;
         let flags = Flags {
             seen: true,
             draft: waiting.folder.role == Some(Role::Drafts),

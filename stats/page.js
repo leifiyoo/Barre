@@ -51,7 +51,7 @@ export function page(rows, today) {
     table("Systems this month", shares("system", (s) => s)),
     table("Languages this month", shares("language", (l) => names(l, "language"))),
     table(
-      `Versions on ${lastDay ?? today}`,
+      `Versions on ${lastDay ?? today} (top 100)`,
       largest(summed(of("version").filter((row) => row.day === lastDay), (row) => row.value)),
     ),
   ];

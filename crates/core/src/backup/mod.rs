@@ -133,7 +133,8 @@ pub fn load(
     settings.mark_read = theirs.mark_read;
     settings.conversations = theirs.conversations;
     settings.undo_send = theirs.undo_send;
-    settings.notification_details = theirs.notification_details;
+    // Import may hide mail previews, but never turn them back on.
+    settings.notification_details &= theirs.notification_details;
     settings.sound = theirs.sound;
     settings.keep_running = theirs.keep_running;
     settings.start_with_windows = theirs.start_with_windows;
@@ -233,7 +234,8 @@ fn take_over(account: &mut Account, saved: Saved) {
         }
     }
     account.keep_offline = saved.keep_offline;
-    account.notify = saved.notify;
+    // Do not re-enable a muted account when merging an older backup.
+    account.notify &= saved.notify;
 }
 
 /// Enough to keep line breaks and other text out of a mail header.

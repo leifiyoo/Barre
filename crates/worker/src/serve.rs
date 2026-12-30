@@ -5,7 +5,7 @@ use barre_mime::{ParseError, attachment, decode_face, decode_image, parse, site_
 use barre_page::{Part, document, draw, pdf};
 
 use crate::protocol::{read, write_up_to};
-use crate::{FrameError, LARGEST_FRAME, LARGEST_MESSAGE, Request, Response};
+use crate::{FrameError, LARGEST_FRAME, LARGEST_ICONS, LARGEST_MESSAGE, Request, Response};
 
 /// Answers requests until Barre closes the pipe.
 ///
@@ -16,6 +16,7 @@ pub fn serve(mut input: impl Read, mut output: impl Write) -> Result<(), FrameEr
         let response = answer(request);
         let most = match response {
             Response::Message(_) => LARGEST_MESSAGE,
+            Response::Icons(_) => LARGEST_ICONS,
             _ => LARGEST_FRAME,
         };
         match write_up_to(&mut output, &response, most) {

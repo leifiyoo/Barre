@@ -85,17 +85,27 @@ pub async fn send(
     let name = ClientId::Ipv4(Ipv4Addr::LOCALHOST);
     let connection = AsyncSmtpConnection::connect_with_transport(stream, &name);
     let mut connection = step(STEP, connection).await?;
-    step(STEP, connection.command(Mail::new(Some(from), Vec::new()))).await?;
+    let envelope = step(STEP, connection.command(Mail::new(Some(from), Vec::new()))).await?;
+    if !envelope.has_code(250) {
+        return Err(NetError::Protocol.into());
+    }
     for to in recipients {
         let name = to.to_string();
         let asked = step(STEP, connection.command(Rcpt::new(to, Vec::new()))).await;
-        asked.map_err(|error| match error {
+        let accepted = asked.map_err(|error| match error {
             SendError::Refused(reason) => SendError::Recipient {
                 address: name,
                 reason,
             },
             other => other,
         })?;
+        // A continuation is not acceptance of this recipient.
+        if ![250, 251, 252]
+            .into_iter()
+            .any(|code| accepted.has_code(code))
+        {
+            return Err(NetError::Protocol.into());
+        }
     }
     if !begin.await {
         return Err(SendError::Stopped);

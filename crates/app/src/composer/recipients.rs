@@ -19,12 +19,17 @@ pub fn format_recipients(people: &[Address]) -> String {
         .iter()
         .map(|person| match &person.name {
             Some(name) if !name.trim().is_empty() => {
-                let name = name.replace(['"', '\\'], "");
+                let name: String = name
+                    .chars()
+                    .filter(|c| !c.is_control() && !is_bidi_control(*c))
+                    .collect();
                 // Marks only where the name could be taken for something else.
                 let plain = |c: char| c.is_alphanumeric() || " .'’-".contains(c);
-                match name.chars().all(plain) {
-                    true => format!("{name} <{}>", person.email),
-                    false => format!("\"{name}\" <{}>", person.email),
+                if name.chars().all(plain) {
+                    format!("{name} <{}>", person.email)
+                } else {
+                    let escaped = name.replace('\\', "\\\\").replace('"', "\\\"");
+                    format!("\"{escaped}\" <{}>", person.email)
                 }
             }
             _ => person.email.clone(),
@@ -35,14 +40,11 @@ pub fn format_recipients(people: &[Address]) -> String {
 
 /// The entry that is being typed: where it starts, and its words.
 pub(super) fn last_entry(text: &str) -> (usize, &str) {
-    let (mut start, mut quoted, mut bracketed) = (0, false, false);
+    let mut syntax = AddressSyntax::default();
+    let mut start = 0;
     for (at, c) in text.char_indices() {
-        match c {
-            '"' => quoted = !quoted,
-            '<' if !quoted => bracketed = true,
-            '>' if !quoted => bracketed = false,
-            ',' | ';' if !quoted && !bracketed => start = at + 1,
-            _ => {}
+        if syntax.separator(c) {
+            start = at + c.len_utf8();
         }
     }
     let entry = text.get(start..).unwrap_or_default();
@@ -50,30 +52,46 @@ pub(super) fn last_entry(text: &str) -> (usize, &str) {
     (start + spaces, entry.trim())
 }
 
+#[derive(Default)]
+struct AddressSyntax {
+    quoted: bool,
+    escaped: bool,
+    bracketed: bool,
+}
+
+impl AddressSyntax {
+    fn separator(&mut self, c: char) -> bool {
+        if matches!(c, '\n' | '\r') {
+            // A line break ends an entry even if a quote was left open.
+            *self = Self::default();
+            return true;
+        }
+        if self.escaped {
+            self.escaped = false;
+        } else {
+            match c {
+                '\\' if self.quoted => self.escaped = true,
+                '"' => self.quoted = !self.quoted,
+                '<' if !self.quoted => self.bracketed = true,
+                '>' if !self.quoted => self.bracketed = false,
+                ',' | ';' if !self.quoted && !self.bracketed => return true,
+                _ => {}
+            }
+        }
+        false
+    }
+}
+
 /// Splits at separators, but not inside quotes or angle brackets.
 fn split(text: &str) -> Vec<String> {
-    let mut entries = vec![String::new()];
-    let (mut quoted, mut bracketed) = (false, false);
-    for c in text.chars() {
-        match c {
-            '"' => quoted = !quoted,
-            '<' if !quoted => bracketed = true,
-            '>' if !quoted => bracketed = false,
-            _ => {}
-        }
-        let separates = matches!(c, ',' | ';') && !quoted && !bracketed;
-        if separates || matches!(c, '\n' | '\r') {
-            // A line break ends an entry even if a quote was left open.
-            (quoted, bracketed) = (false, false);
-            entries.push(String::new());
-        } else if !c.is_control()
-            && !is_bidi_control(c)
-            && let Some(entry) = entries.last_mut()
-        {
-            entry.push(c);
-        }
-    }
-    entries
+    let mut syntax = AddressSyntax::default();
+    text.split(|c| syntax.separator(c))
+        .map(|part| {
+            part.chars()
+                .filter(|c| !c.is_control() && !is_bidi_control(*c))
+                .collect()
+        })
+        .collect()
 }
 
 /// What to say about an entry that is no address.
@@ -83,18 +101,39 @@ pub fn not_an_address(entry: &str) -> String {
 
 fn parse(entry: &str) -> Result<Address, String> {
     let error = || entry.to_owned();
-    let (name, email) = match entry.split_once('<') {
+    let (name, email) = match entry.rsplit_once('<') {
         Some((name, rest)) => {
             let email = rest.trim().strip_suffix('>').ok_or_else(error)?;
-            (name.trim().trim_matches('"').trim(), email.trim())
+            let name = name.trim();
+            let name = if name.starts_with('"') {
+                let inside = name
+                    .strip_prefix('"')
+                    .and_then(|s| s.strip_suffix('"'))
+                    .ok_or_else(error)?;
+                let mut chars = inside.chars();
+                let mut name = String::new();
+                while let Some(c) = chars.next() {
+                    match c {
+                        '\\' => name.push(chars.next().ok_or_else(error)?),
+                        '"' => return Err(error()),
+                        _ => name.push(c),
+                    }
+                }
+                name
+            } else if name.contains(['<', '>', '"']) {
+                return Err(error());
+            } else {
+                name.to_owned()
+            };
+            (name, email.trim())
         }
-        None => ("", entry),
+        None => (String::new(), entry),
     };
     if !is_address(email) {
         return Err(error());
     }
     Ok(Address {
-        name: (!name.is_empty()).then(|| name.to_owned()),
+        name: (!name.is_empty()).then_some(name),
         email: email.to_owned(),
     })
 }
@@ -185,6 +224,22 @@ mod tests {
                 assert!(!one.name.unwrap_or_default().contains(['\r', '\n']));
             }
         }
+    }
+
+    #[test]
+    fn punctuation_in_display_names_survives_reply_and_draft_round_trips() {
+        let people = [
+            person(Some(r#"Mia "Ops", A\B <Support>"#), "m@example.com"),
+            person(None, "next@example.com"),
+        ];
+        let written = format_recipients(&people);
+        let got = parse_recipients(&written)
+            .into_iter()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        assert_eq!(got, people);
+        assert_eq!(last_entry(&written).1, "next@example.com");
+        assert_eq!(last_entry("m@example.com\r\n  nex"), (17, "nex"));
     }
 
     #[test]

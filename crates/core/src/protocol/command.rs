@@ -116,6 +116,8 @@ pub enum Command {
     AnswerInvite {
         id: MessageId,
         answer: Answer,
+        /// One receipt when the reply is saved in the outbox, not when it reaches the organizer.
+        queued: async_channel::Sender<()>,
     },
     /// Answered by `Event::Lists`, again whenever more old mail was looked at.
     ShowLists,

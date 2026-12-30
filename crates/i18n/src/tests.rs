@@ -85,6 +85,8 @@ fn a_locale_names_its_language() {
     assert_eq!(of("zh-CN"), Some(Language::ChineseSimplified));
     assert_eq!(of("zh_TW"), Some(Language::ChineseTraditional));
     assert_eq!(of("zh-Hant-HK"), Some(Language::ChineseTraditional));
+    assert_eq!(of("zh-Hans-TW"), Some(Language::ChineseSimplified));
+    assert_eq!(of("zh-Hant-CN"), Some(Language::ChineseTraditional));
     assert_eq!(of("in_ID"), Some(Language::Indonesian));
     assert_eq!(of("ar-EG"), None);
     assert_eq!(of(""), None);

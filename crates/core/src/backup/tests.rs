@@ -97,6 +97,7 @@ fn a_file_cannot_lower_protection() {
     let file = save(&careless, &[], &HashMap::new()).unwrap();
     let now = Settings {
         app_lock: true,
+        notification_details: false,
         ..Settings::default()
     };
     let loaded = load(file.as_bytes(), &now, &[], &HashMap::new()).unwrap();
@@ -131,4 +132,24 @@ fn hostile_files_are_refused_or_cleaned() {
     let account = &loaded.accounts[0];
     assert!(!account.sender_name.contains(['\r', '\n']));
     assert!(account.aliases.is_empty() && account.logo.is_none());
+}
+
+#[test]
+fn importing_a_backup_keeps_a_muted_account_quiet() {
+    let mut local = account(1, "local@example.com");
+    let file = save(
+        &Settings::default(),
+        std::slice::from_ref(&local),
+        &HashMap::new(),
+    )
+    .unwrap();
+    local.notify = false;
+    let loaded = load(
+        file.as_bytes(),
+        &Settings::default(),
+        &[local],
+        &HashMap::new(),
+    )
+    .unwrap();
+    assert!(loaded.accounts.is_empty());
 }

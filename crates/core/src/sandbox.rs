@@ -12,7 +12,8 @@ use barre_mime::{Bitmap, FACE, ImageError, Message, Page, ParseError, ParseOptio
 use barre_platform::sandbox::{Pipes, Sandboxed};
 pub use barre_worker::Look;
 use barre_worker::{
-    FrameError, LARGEST_FRAME, LARGEST_MESSAGE, PageError, Request, Response, read, write,
+    FrameError, LARGEST_FRAME, LARGEST_ICONS, LARGEST_MESSAGE, PageError, Request, Response, read,
+    write,
 };
 use thiserror::Error;
 
@@ -251,6 +252,7 @@ fn talk(pipes: Pipes, request: Request) -> Result<Response, FrameError> {
     let Pipes { input, mut output } = pipes;
     let most = match request {
         Request::Parse { .. } => LARGEST_MESSAGE,
+        Request::Icons(_) => LARGEST_ICONS,
         _ => LARGEST_FRAME,
     };
     write(&mut BufWriter::new(input), &request)?;

@@ -60,9 +60,11 @@ async fn a_server_without_starttls_is_refused() {
 #[tokio::test]
 async fn a_server_that_refuses_to_encrypt_is_refused() {
     let certificate = Certificate::new();
-    let port = start(&certificate, "IMAP4rev1 STARTTLS", b" NO not now\r\n").await;
-    let server = server(port, Security::StartTls, Some(certificate.fingerprint));
-    assert_eq!(open(&server).await.unwrap_err(), NetError::NoEncryption);
+    for status in [b" NO not now\r\n".as_slice(), b" OKAY go\r\n"] {
+        let port = start(&certificate, "IMAP4rev1 STARTTLS", status).await;
+        let server = server(port, Security::StartTls, Some(certificate.fingerprint));
+        assert_eq!(open(&server).await.unwrap_err(), NetError::NoEncryption);
+    }
 }
 
 /// Such bytes would look like the first answer inside the encryption.

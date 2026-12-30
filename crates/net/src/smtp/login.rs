@@ -32,7 +32,9 @@ pub(super) async fn sign_in(
     let answer = authenticate(&mut talk, login, &hello).await?;
     match (answer.code, login) {
         (235, _) => {}
-        (400..500, _) => return Err(refused(&answer)),
+        // The reply follows credentials. It can repeat them; never copy
+        // its text into a failure that the app keeps or shows.
+        (400..500, _) => return Err(NetError::Busy.into()),
         (_, Login::OAuth { .. }) => return Err(NetError::SignInExpired.into()),
         (_, Login::Password { .. }) => return Err(NetError::SignInRejected.into()),
     }

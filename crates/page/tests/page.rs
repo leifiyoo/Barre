@@ -72,6 +72,15 @@ fn a_background_is_asked_for_too() {
 }
 
 #[test]
+fn the_same_missing_picture_is_only_listed_once() {
+    let page = page(
+        r#"<div style="height:40px;background-image:url('https://a.example/b.png'),url('https://a.example/b.png')">x</div>
+        <img src='https://a.example/b.png' width=30 height=30>"#,
+    );
+    assert_eq!(page.missing, ["https://a.example/b.png"]);
+}
+
+#[test]
 fn nobody_hears_of_pictures_that_only_report() {
     let page = page(
         "<p>Hi</p><img src='https://t.example/1' width=1 height=1>

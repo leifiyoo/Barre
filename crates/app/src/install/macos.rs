@@ -70,39 +70,54 @@ impl Package {
 
 /// Copies the app out of `image` beside `app`, then swaps the two.
 fn swap(image: &Path, app: &Path) -> io::Result<()> {
-    let beside = app.with_file_name(".barre-update");
-    let mount = image.with_file_name("image");
-    remove(&beside)?;
-    fs::create_dir(&beside)?;
-    fs::create_dir_all(&mount)?;
-    let done = (|| {
-        run(Command::new("/usr/bin/hdiutil")
-            .args([
-                "attach",
-                "-nobrowse",
-                "-readonly",
-                "-noautoopen",
-                "-mountpoint",
-            ])
-            .arg(&mount)
-            .arg(image))?;
-        let new = beside.join("Barre.app");
-        let copied = run(Command::new("/usr/bin/ditto")
-            .arg(mount.join("Barre.app"))
-            .arg(&new));
-        // Left mounted it only takes up a line in the Finder until the restart.
-        let _ = run(Command::new("/usr/bin/hdiutil").arg("detach").arg(&mount));
-        copied?;
-        let old = beside.join("old.app");
-        fs::rename(app, &old)?;
-        fs::rename(&new, app).inspect_err(|_| {
-            // Back to how it was. The first error says more.
-            let _ = fs::rename(&old, app);
-        })
-    })();
-    // The next update removes it as well.
-    let _ = remove(&beside);
-    done
+    let parent = app.parent().ok_or(io::ErrorKind::InvalidInput)?;
+    // The app itself changes inode when it is replaced.
+    let install = fs::File::open(parent)?;
+    install.try_lock()?;
+    let beside = tempfile::Builder::new()
+        .prefix(".barre-update-")
+        .tempdir_in(parent)?;
+    let mount = tempfile::Builder::new()
+        .prefix("image-")
+        .tempdir_in(image.parent().ok_or(io::ErrorKind::InvalidInput)?)?;
+    run(Command::new("/usr/bin/hdiutil")
+        .args([
+            "attach",
+            "-nobrowse",
+            "-readonly",
+            "-noautoopen",
+            "-mountpoint",
+        ])
+        .arg(mount.path())
+        .arg(image))?;
+    let new = beside.path().join("Barre.app");
+    let copied = run(Command::new("/usr/bin/ditto")
+        .arg(mount.path().join("Barre.app"))
+        .arg(&new));
+    if run(Command::new("/usr/bin/hdiutil")
+        .arg("detach")
+        .arg(mount.path()))
+    .is_err()
+    {
+        // Never try to remove a directory while the image is still mounted there.
+        let _ = mount.keep();
+    }
+    copied?;
+    if !new.join("Contents/MacOS/barre").is_file()
+        || !new.join("Contents/MacOS/barre-worker").is_file()
+    {
+        return Err(io::Error::other(t("The archive is not complete.")));
+    }
+    let old = beside.path().join("old.app");
+    fs::rename(app, &old)?;
+    if let Err(error) = fs::rename(&new, app) {
+        if fs::rename(&old, app).is_err() {
+            // The old application is the only recoverable copy.
+            let _ = beside.keep();
+        }
+        return Err(error);
+    }
+    Ok(())
 }
 
 fn run(command: &mut Command) -> io::Result<()> {
@@ -113,13 +128,6 @@ fn run(command: &mut Command) -> io::Result<()> {
     }
 }
 
-fn remove(folder: &Path) -> io::Result<()> {
-    match fs::remove_dir_all(folder) {
-        Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
-        _ => Ok(()),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -127,6 +135,7 @@ mod tests {
     fn app(at: &Path, text: &str) {
         fs::create_dir_all(at.join("Contents/MacOS")).unwrap();
         fs::write(at.join("Contents/MacOS/barre"), text).unwrap();
+        fs::write(at.join("Contents/MacOS/barre-worker"), text).unwrap();
     }
 
     #[test]
@@ -141,6 +150,8 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let ours = folder.path().join("Barre.app");
         app(&ours, "old");
+        fs::create_dir(folder.path().join(".barre-update")).unwrap();
+        fs::write(folder.path().join(".barre-update/note"), "mine").unwrap();
         app(&folder.path().join("dmg/Barre.app"), "new");
         let image = folder.path().join("barre.dmg");
         run(Command::new("/usr/bin/hdiutil")
@@ -158,7 +169,10 @@ mod tests {
         swap(&image, &ours).unwrap();
         let program = ours.join("Contents/MacOS/barre");
         assert_eq!(fs::read_to_string(&program).unwrap(), "new");
-        assert!(!folder.path().join(".barre-update").exists());
+        assert_eq!(
+            fs::read_to_string(folder.path().join(".barre-update/note")).unwrap(),
+            "mine"
+        );
         fs::write(&image, "broken").unwrap();
         assert!(swap(&image, &ours).is_err());
         assert_eq!(fs::read_to_string(&program).unwrap(), "new");

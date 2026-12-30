@@ -22,6 +22,8 @@ pub mod notify;
 /// The other systems have no print dialog that Barre could use.
 #[cfg(windows)]
 pub mod print;
+#[cfg(any(windows, test))]
+mod print_rows;
 #[cfg_attr(unix, path = "unix/process.rs")]
 pub mod process;
 #[cfg_attr(unix, path = "unix/sandbox.rs")]

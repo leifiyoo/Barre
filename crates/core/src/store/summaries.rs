@@ -2,13 +2,11 @@
 //! user, so this also says which mails are worth it and whether the limit that the
 //! user chose is used up.
 
-use std::collections::HashMap;
-
 use rusqlite::{OptionalExtension, params};
 
 use super::accounts::to_json;
 use super::{Store, StoreError};
-use crate::protocol::{MessageId, Role, Row};
+use crate::protocol::{MessageId, Role};
 
 /// Older mail is not summed up, so that turning it on costs little.
 const RECENT: i64 = 3 * 24 * 60 * 60;
@@ -46,28 +44,6 @@ impl Store {
         self.db
             .prepare_cached("UPDATE message SET summary = ?2, summarized = ?3 WHERE id = ?1")?
             .execute(params![id.0, line, asked])?;
-        Ok(())
-    }
-
-    /// Puts the lines in place of how the mails begin, if the user wants that.
-    pub(super) fn set_summaries<'a>(
-        &self,
-        rows: impl Iterator<Item = &'a mut Row>,
-    ) -> Result<(), StoreError> {
-        if !self.settings()?.list_summaries {
-            return Ok(());
-        }
-        let mut all = self
-            .db
-            .prepare_cached("SELECT id, summary FROM message WHERE summarized IS NOT NULL")?;
-        let lines = all.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?;
-        let lines: HashMap<i64, String> = lines.collect::<Result<_, _>>()?;
-        for row in rows {
-            if let Some(line) = lines.get(&row.id.0) {
-                row.preview.clone_from(line);
-                row.summarized = true;
-            }
-        }
         Ok(())
     }
 }

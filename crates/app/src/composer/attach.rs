@@ -1,4 +1,6 @@
 use barre_i18n::{key, t, tf};
+use std::fs::File;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use barre_core::mime::DraftFile;
@@ -23,12 +25,16 @@ pub fn read_files(paths: &[PathBuf], mut used: u64) -> Result<Vec<DraftFile>, St
                 &[("name", &name)],
             ));
         }
-        // Before reading, so that a huge file never gets into memory.
-        used = used.saturating_add(about.len());
-        if used > MOST_BYTES {
+        if !about.is_file() {
+            return Err(unreadable(&name));
+        }
+        let remaining = MOST_BYTES.saturating_sub(used);
+        if used > MOST_BYTES || about.len() > remaining {
             return Err(t(TOO_LARGE).into());
         }
-        let bytes = std::fs::read(path).map_err(|_| unreadable(&name))?;
+        let file = File::open(path).map_err(|_| unreadable(&name))?;
+        let bytes = read_bounded(file, remaining, &name)?;
+        used += bytes.len() as u64;
         files.push(DraftFile {
             mime: mime_of(path).into(),
             name,
@@ -36,6 +42,19 @@ pub fn read_files(paths: &[PathBuf], mut used: u64) -> Result<Vec<DraftFile>, St
         });
     }
     Ok(files)
+}
+
+/// The source can grow, or its filesystem can report zero before a read.
+fn read_bounded(source: impl Read, remaining: u64, name: &str) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    source
+        .take(remaining + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| unreadable(name))?;
+    if bytes.len() as u64 > remaining {
+        return Err(t(TOO_LARGE).into());
+    }
+    Ok(bytes)
 }
 
 fn unreadable(name: &str) -> String {
@@ -68,6 +87,15 @@ fn mime_of(path: &Path) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn actual_bytes_must_fit_even_if_the_file_size_changed() {
+        let mut source = &b"abcdef"[..];
+        assert!(read_bounded(&mut source, 2, "notes.txt").is_err());
+        assert_eq!(source, b"def");
+        assert_eq!(read_bounded(source, 3, "notes.txt").unwrap(), b"def");
+        assert!(read_bounded(&b""[..], 0, "empty.txt").unwrap().is_empty());
+    }
 
     #[test]
     fn files_are_read_with_name_and_type() {

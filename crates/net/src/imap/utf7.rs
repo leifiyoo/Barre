@@ -83,6 +83,11 @@ fn decode_part(coded: &str) -> Option<String> {
             bits &= (1 << count) - 1;
         }
     }
+    // Only the padding of the final six-bit group may be left. Do not
+    // silently remove a broken part from a displayed folder name.
+    if units.is_empty() || count >= 6 || bits != 0 {
+        return None;
+    }
     String::from_utf16(&units).ok()
 }
 
@@ -117,7 +122,15 @@ mod tests {
 
     #[test]
     fn broken_names_stay_as_they_are() {
-        for name in ["a&b", "a&!!-", "&2D0-", "Bücher & Co"] {
+        for name in [
+            "a&b",
+            "a&!!-",
+            "&2D0-",
+            "Bücher & Co",
+            "a&A-b",
+            "&APx-",
+            "&APwA-",
+        ] {
             assert_eq!(decode(name), name);
         }
     }

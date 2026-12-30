@@ -22,7 +22,7 @@ pub fn lock_in() -> io::Result<()> {
         maximum: Some(0),
     };
     setrlimit(Resource::Core, none)?;
-    close_the_rest();
+    close_the_rest()?;
     let mut error = std::ptr::null_mut();
     // SAFETY: the profile ends with a zero, and `error` is valid for writing. The
     // message stays in memory, as the process ends on failure.
@@ -34,11 +34,28 @@ pub fn lock_in() -> io::Result<()> {
 }
 
 /// A file that the parent forgot to close would stay readable.
-fn close_the_rest() {
-    // SAFETY: it only reads a limit.
-    let most = unsafe { libc::getdtablesize() };
-    for file in 3..most.min(65_536) {
-        // SAFETY: nothing in this process holds a file above standard error yet.
-        unsafe { libc::close(file) };
+fn close_the_rest() -> io::Result<()> {
+    // Enumerate actual descriptors instead of using a guessed upper bound.
+    // Finish iterating first: the directory stream has its own descriptor.
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir("/dev/fd")? {
+        let name = entry?.file_name();
+        if let Some(fd) = name.to_str().and_then(|name| name.parse::<c_int>().ok())
+            && fd > libc::STDERR_FILENO
+        {
+            files.push(fd);
+        }
     }
+    for fd in files {
+        // SAFETY: this is called before other threads are created. No owner in
+        // the worker uses these descriptors, and no new descriptors are opened.
+        if unsafe { libc::close(fd) } < 0 {
+            let error = io::Error::last_os_error();
+            // The directory stream is already closed.
+            if error.raw_os_error() != Some(libc::EBADF) {
+                return Err(error);
+            }
+        }
+    }
+    Ok(())
 }

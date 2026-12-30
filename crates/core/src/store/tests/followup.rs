@@ -22,8 +22,19 @@ fn send(store: &mut Store, account: AccountId, copy: Copy) -> MessageId {
     let id = store
         .add_written(account, &headers, 100, &people, NOW)
         .unwrap();
-    store.queue(id, "me@example.com", NOW, None, None).unwrap();
-    store.remind_after(id, 3).unwrap();
+    store
+        .queue_with(
+            id,
+            "me@example.com",
+            NOW,
+            None,
+            None,
+            SendOptions {
+                planned: false,
+                remind: Some(3),
+            },
+        )
+        .unwrap();
     store.begin_sending(id).unwrap().unwrap();
     store.sent(id, copy).unwrap();
     id

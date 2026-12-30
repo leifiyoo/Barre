@@ -48,9 +48,10 @@ else
         install -Dm644 packaging/unix/barre-$size.png "$root/usr/share/icons/hicolor/${size}x$size/apps/barre.png"
     done
     install -Dm644 "$licenses" "$root/usr/share/doc/barre/licenses.txt"
+    deb_version=$(bash packaging/unix/deb-version.sh "$version" "${BARRE_RELEASE:-}")
     cat >"$root/DEBIAN/control" <<CONTROL
 Package: barre
-Version: $version
+Version: $deb_version
 Section: mail
 Priority: optional
 Architecture: $(dpkg --print-architecture)

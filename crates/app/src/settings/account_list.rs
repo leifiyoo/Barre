@@ -14,32 +14,33 @@ use crate::ui::{avatar, by_keyboard, plain_button};
 impl SettingsPane {
     pub(super) fn accounts(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let look = *cx.look();
-        let accounts = self.model.read(cx).accounts.clone();
+        // The list shows no signatures or logos. Leave their bytes in the model.
+        let accounts: Vec<_> = self
+            .model
+            .read(cx)
+            .accounts
+            .iter()
+            .map(|account| (account.id, account.name.clone(), account.address.clone()))
+            .collect();
         let rows: Vec<_> = accounts
             .into_iter()
-            .map(|account| {
-                let id = account.id;
+            .map(|(id, name, address)| {
                 by_keyboard(h_flex().id(("account", id.0 as usize)), &look)
                     .role(Role::Button)
-                    .aria_label(format!("{}, {}", account.name, account.address))
+                    .aria_label(format!("{name}, {address}"))
                     .h(look.size(64.0))
                     .mx(px(-12.0))
                     .px_3()
                     .gap_3()
                     .rounded(concentric(page::ROUND, 4.0))
                     .hover(|row| row.bg(look.ink.opacity(0.08)))
-                    .child(avatar(&account.address, false, look.size(40.0), cx))
+                    .child(avatar(&address, false, look.size(40.0), cx))
                     .child(
                         v_flex()
                             .flex_1()
                             .min_w_0()
-                            .child(
-                                div()
-                                    .truncate()
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .child(account.name),
-                            )
-                            .child(page::quiet(account.address, cx).truncate()),
+                            .child(div().truncate().font_weight(FontWeight::MEDIUM).child(name))
+                            .child(page::quiet(address, cx).truncate()),
                     )
                     .child(
                         Icon::new(IconName::CaretRight)

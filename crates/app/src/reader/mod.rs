@@ -104,6 +104,8 @@ pub struct ReaderPane {
     saving: Option<Task<()>>,
     /// The invitation that was answered last, and what was said.
     answered: Option<(MessageId, &'static str)>,
+    /// Keeps repeated clicks from sending another reply before the first is queued.
+    invite_reply: Option<Task<()>>,
     /// Waits for the pictures of the message and then for the print dialog.
     printing: Option<Task<()>>,
     /// The link or file under the pointer.
@@ -146,6 +148,7 @@ impl ReaderPane {
             copied: false,
             saving: None,
             answered: None,
+            invite_reply: None,
             printing: None,
             pointed: Pointed::default(),
             question: None,
@@ -379,7 +382,7 @@ impl Render for ReaderPane {
                                 h_flex().w_full().justify_center().child(text),
                                 ("message", self.turn.arrived),
                             ))
-                            .right_click(self.message_menu(&opened, cx)),
+                            .right_click(self.message_menu(opened.clone(), cx)),
                     )
                     .relative()
                     .child(glide("mail-glide", &self.scroll).fade({

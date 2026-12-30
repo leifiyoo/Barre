@@ -13,6 +13,8 @@ use thiserror::Error;
 pub const LARGEST_FRAME: usize = 64 * 1024 * 1024;
 /// A mail that was read has no files in it any more, so it is much smaller.
 pub const LARGEST_MESSAGE: usize = 16 * 1024 * 1024;
+/// Three icon addresses of at most 2,000 bytes, plus their postcard lengths and tag.
+pub const LARGEST_ICONS: usize = 8 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum Request {
@@ -65,7 +67,7 @@ pub enum Response {
     Page(Box<Page>),
     PageFailed(PageError),
     Sheet(Sheet),
-    Icons(Vec<String>),
+    Icons(#[serde(deserialize_with = "barre_mime::read_icon_addresses")] Vec<String>),
 }
 
 #[derive(Debug, Error)]
@@ -83,16 +85,50 @@ pub fn write(output: &mut impl Write, value: &impl Serialize) -> Result<(), Fram
     write_up_to(output, value, LARGEST_FRAME)
 }
 
+/// Stops serialization before copying a piece that cannot go through the pipe.
+struct Payload {
+    bytes: Vec<u8>,
+    most: usize,
+}
+
+impl postcard::ser_flavors::Flavor for Payload {
+    type Output = Vec<u8>;
+
+    fn try_push(&mut self, byte: u8) -> postcard::Result<()> {
+        if self.bytes.len() == self.most {
+            return Err(postcard::Error::SerializeBufferFull);
+        }
+        self.bytes.push(byte);
+        Ok(())
+    }
+
+    fn try_extend(&mut self, data: &[u8]) -> postcard::Result<()> {
+        if data.len() > self.most - self.bytes.len() {
+            return Err(postcard::Error::SerializeBufferFull);
+        }
+        self.bytes.extend_from_slice(data);
+        Ok(())
+    }
+
+    fn finalize(self) -> postcard::Result<Vec<u8>> {
+        Ok(self.bytes)
+    }
+}
+
 /// Writes nothing at all if the value is larger than `most` bytes.
 pub(crate) fn write_up_to(
     output: &mut impl Write,
     value: &impl Serialize,
     most: usize,
 ) -> Result<(), FrameError> {
-    let bytes = postcard::to_stdvec(value).map_err(|_| FrameError::Damaged)?;
-    if bytes.len() > most {
-        return Err(FrameError::TooLarge);
-    }
+    let payload = Payload {
+        bytes: Vec::new(),
+        most,
+    };
+    let bytes = postcard::serialize_with_flavor(value, payload).map_err(|error| match error {
+        postcard::Error::SerializeBufferFull => FrameError::TooLarge,
+        _ => FrameError::Damaged,
+    })?;
     let length = u32::try_from(bytes.len()).map_err(|_| FrameError::TooLarge)?;
     output.write_all(&length.to_le_bytes())?;
     output.write_all(&bytes)?;
@@ -123,5 +159,24 @@ pub fn read<T: DeserializeOwned>(
     match postcard::take_from_bytes(&bytes) {
         Ok((value, [])) => Ok(Some(value)),
         _ => Err(FrameError::Damaged),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn size_limit_is_inclusive_and_never_partly_writes_a_frame() {
+        let file = Response::File(vec![1, 2, 3]);
+        let encoded = postcard::to_stdvec(&file).unwrap();
+        let mut output = Vec::new();
+        assert!(matches!(
+            write_up_to(&mut output, &file, encoded.len() - 1),
+            Err(FrameError::TooLarge)
+        ));
+        assert!(output.is_empty());
+        write_up_to(&mut output, &file, encoded.len()).unwrap();
+        assert_eq!(output.get(4..), Some(encoded.as_slice()));
     }
 }

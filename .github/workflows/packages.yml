@@ -26,7 +26,6 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
   TAG: ${{ inputs.tag }}
   # Barre knows by this which release it is, betas too.
@@ -48,6 +47,7 @@ jobs:
           persist-credentials: false
       - name: Begin a draft, or go on with one that failed
         env:
+          GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ inputs.release == true }}
         run: |
           state=$(gh release view "$TAG" --json isDraft --jq .isDraft || echo none)
@@ -86,6 +86,8 @@ jobs:
         env:
           BARRE_GOOGLE_CLIENT_SECRET: ${{ secrets.BARRE_GOOGLE_CLIENT_SECRET }}
       - name: Put it into the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $setup = Get-ChildItem dist\barre-*-setup.exe | ForEach-Object FullName
           gh release upload $env:TAG $setup --clobber
@@ -130,6 +132,8 @@ jobs:
         env:
           BARRE_GOOGLE_CLIENT_SECRET: ${{ secrets.BARRE_GOOGLE_CLIENT_SECRET }}
       - name: Put them into the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: gh release upload "$TAG" dist/barre-* --clobber
 
   publish:
@@ -139,3 +143,5 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: gh release edit "$TAG" --draft=false --prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}

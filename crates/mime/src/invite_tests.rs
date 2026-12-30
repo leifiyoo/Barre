@@ -116,3 +116,18 @@ fn an_attached_file_is_found_by_its_name() {
     let message = parse(mail.as_bytes(), &ParseOptions::default()).unwrap();
     assert_eq!(message.invite.map(|one| one.start), Some(When::At(NOON)));
 }
+
+#[test]
+fn only_a_real_leap_second_rounds_down() {
+    let last = invite(&event("DTSTART:20261231T235959Z")).unwrap();
+    let leap = invite(&event("DTSTART:20261231T235960Z")).unwrap();
+    assert_eq!(last.start, leap.start);
+    assert_eq!(invite(&event("DTSTART:20261231T235961Z")), None);
+}
+
+#[test]
+fn an_oversized_calendar_stays_an_attachment_not_a_partial_invitation() {
+    let mut calendar = event("DTSTART:20261231T140000Z");
+    calendar.push_str(&" ".repeat(MOST_FILE));
+    assert_eq!(invite(&calendar), None);
+}

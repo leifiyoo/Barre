@@ -28,6 +28,43 @@ fn send(store: &mut Store, account: AccountId, subject: &str) -> MessageId {
     id
 }
 
+#[test]
+fn a_failed_reminder_write_does_not_queue_the_mail() {
+    let (_dir, mut store, account, _) = with_drafts();
+    let id = write(&mut store, account, "Later");
+    store
+        .db
+        .execute_batch(
+            "CREATE TEMP TRIGGER fail_reminder BEFORE INSERT ON followup BEGIN
+            SELECT RAISE(ABORT, 'test write failure'); END",
+        )
+        .unwrap();
+    let schedule = |store: &mut Store| {
+        store.queue_with(
+            id,
+            "me@example.com",
+            NOW,
+            None,
+            None,
+            SendOptions {
+                planned: true,
+                remind: Some(2),
+            },
+        )
+    };
+    assert!(schedule(&mut store).is_err());
+    assert_eq!(store.next_outgoing(account).unwrap(), None);
+    assert!(store.planned().unwrap().is_empty());
+
+    store
+        .db
+        .execute_batch("DROP TRIGGER fail_reminder")
+        .unwrap();
+    schedule(&mut store).unwrap();
+    assert_eq!(store.next_outgoing(account).unwrap(), Some((id, NOW)));
+    assert_eq!(store.planned().unwrap(), [(id, NOW)]);
+}
+
 fn subjects(store: &Store, view: &View) -> Vec<String> {
     let rows = store.rows(view, 10, 0).unwrap();
     rows.into_iter().map(|row| row.subject).collect()

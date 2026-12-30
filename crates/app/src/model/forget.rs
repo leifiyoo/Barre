@@ -10,6 +10,8 @@ impl Model {
             unused: std::mem::take(&mut self.unused),
             // A late answer must not match a new mail.
             tickets: self.tickets,
+            // A build capability, not a choice stored with the mail.
+            statistics: self.statistics,
             update: std::mem::take(&mut self.update),
             ..Self::new(self.engine.clone(), self.real)
         };
@@ -33,6 +35,8 @@ impl Model {
             scheduled: std::mem::take(&mut self.scheduled),
             // Nobody else has these. They are not shown until it is unlocked.
             unsaved: std::mem::take(&mut self.unsaved),
+            // A build capability, not a choice stored with the mail.
+            statistics: self.statistics,
             update: std::mem::take(&mut self.update),
             ..Self::new(engine, self.real)
         };

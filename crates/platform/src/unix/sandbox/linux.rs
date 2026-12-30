@@ -149,6 +149,14 @@ fn filters() -> Result<[BpfProgram; 2], Failed> {
         thread,
     )?;
     rules.insert(libc::SYS_clone, vec![SeccompRule::new(vec![only_threads])?]);
+    // The runtime can signal one of its own threads, never another program.
+    let own_group = SeccompCondition::new(
+        0,
+        SeccompCmpArgLen::Dword,
+        SeccompCmpOp::Eq,
+        rustix::process::getpid().as_raw_nonzero().get() as u64,
+    )?;
+    rules.insert(libc::SYS_tgkill, vec![SeccompRule::new(vec![own_group])?]);
     let allowed = SeccompFilter::new(
         rules,
         SeccompAction::Errno(libc::EPERM as u32),

@@ -92,9 +92,14 @@ fn with_password(deb: &Path) -> Result<(), String> {
 
 /// Unpacks beside the old files, so that each one can be swapped in one step.
 fn unpack(archive: &Path, folder: &Path) -> Result<(), String> {
-    let new = folder.join(".barre-update");
     let done = (|| {
-        remove(&new)?;
+        // A quiet updater and a newly opened Barre can target the same install.
+        let install = fs::File::open(folder)?;
+        install.try_lock()?;
+        let stage = tempfile::Builder::new()
+            .prefix(".barre-update-")
+            .tempdir_in(folder)?;
+        let new = stage.path().join("new");
         fs::create_dir(&new)?;
         let status = Command::new("tar")
             .arg("-xzf")
@@ -104,13 +109,24 @@ fn unpack(archive: &Path, folder: &Path) -> Result<(), String> {
             // The one folder inside is named after the version.
             .arg("--strip-components=1")
             .status()?;
-        if !status.success() || !new.join("lib/barre/barre").is_file() {
+        if !status.success()
+            || !new.join("lib/barre/barre").is_file()
+            || !new.join("lib/barre/barre-worker").is_file()
+            || fs::read_link(new.join("bin/barre")).ok().as_deref()
+                != Some(Path::new("../lib/barre/barre"))
+        {
             return Err(io::Error::other(t("The archive is not complete.")));
         }
-        move_over(&new, folder)
+        let mut changes = Vec::new();
+        if let Err(error) = move_over(&new, folder, stage.path(), &mut changes) {
+            if rollback(changes).is_err() {
+                // Leave the previous files for recovery even if the disk failed again.
+                let _ = stage.keep();
+            }
+            return Err(error);
+        }
+        Ok(())
     })();
-    // The next update removes it as well.
-    let _ = remove(&new);
     done.map_err(|error| {
         tf(
             "Barre could not replace its files: {error}",
@@ -119,26 +135,60 @@ fn unpack(archive: &Path, folder: &Path) -> Result<(), String> {
     })
 }
 
-/// Renames each file of `from` to the same place in `to`.
-fn move_over(from: &Path, to: &Path) -> io::Result<()> {
+enum Change {
+    Directory(PathBuf),
+    File(PathBuf, Option<PathBuf>),
+}
+
+/// Keep the old file before replacing it. The rename itself remains atomic.
+fn move_over(from: &Path, to: &Path, backup: &Path, changes: &mut Vec<Change>) -> io::Result<()> {
     for entry in fs::read_dir(from)? {
         let entry = entry?;
         let target = to.join(entry.file_name());
+        let existing = match target.symlink_metadata() {
+            Ok(metadata) => Some(metadata.file_type()),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+            Err(error) => return Err(error),
+        };
         if entry.file_type()?.is_dir() {
-            fs::create_dir_all(&target)?;
-            move_over(&entry.path(), &target)?;
+            if existing.is_none() {
+                fs::create_dir(&target)?;
+                changes.push(Change::Directory(target.clone()));
+            } else if !existing.is_some_and(|kind| kind.is_dir()) {
+                return Err(io::ErrorKind::NotADirectory.into());
+            }
+            move_over(&entry.path(), &target, backup, changes)?;
         } else {
-            fs::rename(entry.path(), target)?;
+            let previous = if let Some(kind) = existing {
+                if kind.is_dir() {
+                    return Err(io::ErrorKind::IsADirectory.into());
+                }
+                let previous = backup.join(format!("old-{}", changes.len()));
+                fs::hard_link(&target, &previous)?;
+                Some(previous)
+            } else {
+                None
+            };
+            fs::rename(entry.path(), &target)?;
+            changes.push(Change::File(target, previous));
         }
     }
     Ok(())
 }
 
-fn remove(folder: &Path) -> io::Result<()> {
-    match fs::remove_dir_all(folder) {
-        Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
-        _ => Ok(()),
+fn rollback(changes: Vec<Change>) -> io::Result<()> {
+    let mut result = Ok(());
+    for change in changes.into_iter().rev() {
+        let restored = match change {
+            Change::Directory(path) => fs::remove_dir(path),
+            Change::File(path, Some(previous)) => fs::rename(previous, path),
+            Change::File(path, None) => fs::remove_file(path),
+        };
+        if restored.is_err() {
+            result = restored;
+        }
     }
+    result
 }
 
 #[cfg(test)]
@@ -168,11 +218,36 @@ mod tests {
     }
 
     #[test]
+    fn a_failed_file_swap_can_restore_every_previous_change() {
+        let temp = tempfile::tempdir().unwrap();
+        let to = temp.path().join("install");
+        let from = temp.path().join("first");
+        let next = temp.path().join("second");
+        for folder in [&to, &from, &next] {
+            fs::create_dir(folder).unwrap();
+        }
+        fs::write(to.join("program"), "old").unwrap();
+        fs::write(from.join("program"), "new").unwrap();
+        fs::write(from.join("added"), "new").unwrap();
+        fs::create_dir(to.join("conflict")).unwrap();
+        fs::write(next.join("conflict"), "not a directory").unwrap();
+        let mut changes = Vec::new();
+        move_over(&from, &to, temp.path(), &mut changes).unwrap();
+        assert!(move_over(&next, &to, temp.path(), &mut changes).is_err());
+        rollback(changes).unwrap();
+        assert_eq!(fs::read_to_string(to.join("program")).unwrap(), "old");
+        assert!(!to.join("added").exists());
+        assert!(to.join("conflict").is_dir());
+    }
+
+    #[test]
     fn the_files_of_the_archive_replace_the_old_ones() {
         let folder = tempfile::tempdir().unwrap();
         let ours = folder.path().join("ours");
         unpacked(&ours, "old");
         fs::write(ours.join("notes"), "mine").unwrap();
+        fs::create_dir(ours.join(".barre-update")).unwrap();
+        fs::write(ours.join(".barre-update/notes"), "mine").unwrap();
         unpacked(&folder.path().join("build/barre-9.0.0"), "new");
         let archive = folder.path().join("barre.tar.gz");
         let status = Command::new("tar")
@@ -188,7 +263,14 @@ mod tests {
             assert_eq!(fs::read_to_string(ours.join(file)).unwrap(), "new");
         }
         assert_eq!(fs::read_to_string(ours.join("notes")).unwrap(), "mine");
-        assert!(!ours.join(".barre-update").exists());
+        assert_eq!(
+            fs::read_to_string(ours.join(".barre-update/notes")).unwrap(),
+            "mine"
+        );
+        let lock = fs::File::open(&ours).unwrap();
+        lock.try_lock().unwrap();
+        assert!(unpack(&archive, &ours).is_err());
+        drop(lock);
         fs::write(&archive, "broken").unwrap();
         assert!(unpack(&archive, &ours).is_err());
         assert_eq!(fs::read_to_string(ours.join("bin/barre")).unwrap(), "new");

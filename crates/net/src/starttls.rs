@@ -10,33 +10,49 @@ use crate::talk::{HELLO, Talk};
 /// handshake.
 pub(crate) async fn imap(stream: &mut TcpStream) -> Result<(), NetError> {
     let mut talk = Talk::new(stream);
-    if !talk.line().await?.starts_with("* OK") {
+    if !reply_is(&talk.line().await?, "*", "OK") {
         return Err(NetError::Protocol);
     }
     talk.say("a CAPABILITY\r\n").await?;
     let mut offered = false;
     loop {
         let line = talk.line().await?;
-        if line.starts_with("a ") {
-            break;
-        }
         let mut words = line.split_ascii_whitespace();
-        offered |= words.any(|word| word.eq_ignore_ascii_case("STARTTLS"));
+        match words.next() {
+            Some("a") if reply_is(&line, "a", "OK") => break,
+            Some("a") => return Err(NetError::NoEncryption),
+            Some("*")
+                if words
+                    .next()
+                    .is_some_and(|s| s.eq_ignore_ascii_case("CAPABILITY")) =>
+            {
+                offered |= words.any(|word| word.eq_ignore_ascii_case("STARTTLS"));
+            }
+            _ => {}
+        }
     }
     if !offered {
         return Err(NetError::NoEncryption);
     }
     talk.say("b STARTTLS\r\n").await?;
-    let answer = loop {
+    loop {
         let line = talk.line().await?;
-        if line.starts_with("b ") {
-            break line;
+        if line.split_ascii_whitespace().next() == Some("b") {
+            if !reply_is(&line, "b", "OK") {
+                return Err(NetError::NoEncryption);
+            }
+            break;
         }
-    };
-    if !answer.to_ascii_uppercase().starts_with("B OK") {
-        return Err(NetError::NoEncryption);
     }
     talk.expect_silence()
+}
+
+fn reply_is(line: &str, tag: &str, status: &str) -> bool {
+    let mut words = line.split_ascii_whitespace();
+    words.next() == Some(tag)
+        && words
+            .next()
+            .is_some_and(|word| word.eq_ignore_ascii_case(status))
 }
 
 /// The same for an SMTP server.

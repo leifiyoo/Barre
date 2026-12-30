@@ -73,21 +73,27 @@ fn is_device(name: &str) -> bool {
 fn shorten(name: &str) -> String {
     const MOST: usize = 120;
     const LONGEST_ENDING: usize = 16;
-    if name.chars().count() <= MOST {
+    // Common Unix filesystems count UTF-8 bytes, not letters. Keep room for
+    // the suffix that Save All adds when two attachments have the same name.
+    const MOST_BYTES: usize = 240;
+    let prefix = |text: &str, chars: usize, bytes: usize| -> String {
+        text.get(..text.floor_char_boundary(bytes))
+            .unwrap_or_default()
+            .chars()
+            .take(chars)
+            .collect()
+    };
+    if name.len() <= MOST_BYTES && name.chars().count() <= MOST {
         return name.to_owned();
     }
     match name.rsplit_once('.') {
         Some((stem, ending)) if ending.chars().count() < LONGEST_ENDING => {
             let room = MOST - ending.chars().count() - 1;
-            let stem: String = stem.chars().take(room).collect();
+            let stem = prefix(stem, room, MOST_BYTES - ending.len() - 1);
             format!("{stem}.{ending}")
         }
         // The cut could leave `.exe` at the end of a name that had none.
-        _ => name
-            .chars()
-            .take(MOST)
-            .map(|c| if c == '.' { '_' } else { c })
-            .collect(),
+        _ => prefix(name, MOST, MOST_BYTES).replace('.', "_"),
     }
 }
 
@@ -132,6 +138,17 @@ mod tests {
         assert!(name.chars().count() <= 120);
         let no_ending = safe_file_name(&format!("a.{}", "b".repeat(500)));
         assert!(no_ending.chars().count() <= 120);
+    }
+
+    #[test]
+    fn a_unicode_name_fits_on_disk_with_a_duplicate_suffix() {
+        for letter in ["日", "🌿"] {
+            let original = format!("{}.pdf", letter.repeat(110));
+            let name = safe_file_name(&original);
+            assert!(name.ends_with(".pdf"));
+            assert!(name.len() + " (999)".len() <= 255);
+            assert_eq!(safe_file_name(&name), name);
+        }
     }
 
     #[test]

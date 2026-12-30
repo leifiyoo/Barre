@@ -73,14 +73,24 @@ struct Incomplete {
 fn answer(body: &[u8]) -> Result<String, AiError> {
     let body = std::str::from_utf8(body).map_err(|_| AiError::Unclear)?;
     let mut text = String::new();
-    let pieces = body.lines().filter_map(|line| line.strip_prefix("data:"));
-    for piece in pieces {
-        // New kinds of pieces can come at any time.
-        let Ok(piece) = serde_json::from_str::<Piece>(piece.trim()) else {
+    let mut event = String::new();
+    for line in body.lines().chain([""]) {
+        if let Some(data) = line.strip_prefix("data:") {
+            if !event.is_empty() {
+                event.push('\n');
+            }
+            event.push_str(data.strip_prefix(' ').unwrap_or(data));
             continue;
-        };
+        }
+        // Comments and fields such as event: and id: are not payloads.
+        if !line.is_empty() || event.is_empty() {
+            continue;
+        }
+        // Do not show a partial answer with a missing word as complete.
+        let piece: Piece = serde_json::from_str(&event).map_err(|_| AiError::Unclear)?;
+        event.clear();
         match piece.kind.as_str() {
-            "response.output_text.delta" => text += piece.delta.as_str().unwrap_or_default(),
+            "response.output_text.delta" => text += piece.delta.as_str().ok_or(AiError::Unclear)?,
             "response.refusal.delta" => return Err(AiError::Declined),
             "response.completed" => return said(&text),
             "response.incomplete" => {
@@ -121,6 +131,24 @@ mod tests {
     const HI: &str = r#"{"type":"response.output_text.delta","delta":" Hi "}"#;
     const YOU: &str = r#"{"type":"response.output_text.delta","delta":"you\n"}"#;
     const DONE: &str = r#"{"type":"response.completed","response":{"error":null}}"#;
+
+    #[test]
+    fn one_event_may_have_multiple_data_lines() {
+        let response = concat!(
+            ": keepalive\r\n\r\n",
+            "event: change\r\ndata: {\"type\":\"response.output_text.delta\",\r\n",
+            "data: \"delta\":\"Hi\"}\r\n\r\n",
+            "data: {\"type\":\"response.completed\"}\r\n\r\n",
+        );
+        assert_eq!(answer(response.as_bytes()).as_deref(), Ok("Hi"));
+    }
+
+    #[test]
+    fn a_damaged_delta_never_looks_like_a_finished_answer() {
+        for broken in ["{", r#"{"type":"response.output_text.delta","delta":3}"#] {
+            assert_eq!(read(&[HI, broken, DONE]), Err(AiError::Unclear));
+        }
+    }
 
     #[test]
     fn only_a_finished_answer_counts() {

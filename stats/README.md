@@ -16,3 +16,7 @@ Test it with `node --test stats/test.mjs`.
    that ask whether to share.
 
 The numbers are at the root of the same address. Any name, the password above.
+
+The dashboard reads 30 calendar days, 8 weeks and 12 months. Countries, systems
+and languages cover the current UTC month. The version table lists up to 100
+versions from the most recent reporting day. Older aggregate counts stay in storage.

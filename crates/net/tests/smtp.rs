@@ -97,9 +97,9 @@ async fn a_wrong_password_is_not_a_broken_network() {
     let result = send_to(&fake(wrong).await, &["jonas@example.com"]).await;
     assert_eq!(result, Err(SendError::Net(NetError::SignInRejected)));
 
-    let busy = Script::default().on("AUTH", "454 4.7.0 try later\r\n");
+    let busy = Script::default().on("AUTH", "454 4.7.0 internal login details\r\n");
     let result = send_to(&fake(busy).await, &["jonas@example.com"]).await;
-    assert!(matches!(result, Err(SendError::Later(_))));
+    assert_eq!(result, Err(SendError::Net(NetError::Busy)));
 
     // The server tells why in a question and expects an empty answer.
     let expired = Script::default()
@@ -143,6 +143,22 @@ async fn one_refused_recipient_stops_the_mail_and_is_named() {
     let reason = "5.1.1 No such".into();
     assert_eq!(result, Err(SendError::Recipient { address, reason }));
     assert!(!fake.saw("DATA"));
+}
+
+#[tokio::test]
+async fn the_envelope_must_be_accepted_before_the_mail_is_sent() {
+    for command in ["MAIL", "RCPT"] {
+        let fake = fake(Script::default().on(command, "354 continue\r\n")).await;
+        assert_eq!(
+            send_to(&fake, &["jonas@example.com"]).await,
+            Err(SendError::Net(NetError::Protocol))
+        );
+        assert!(!fake.saw("DATA"));
+    }
+    for accepted in ["251 forwarded\r\n", "252 accepted\r\n"] {
+        let fake = fake(Script::default().on("RCPT", accepted)).await;
+        send_to(&fake, &["jonas@example.com"]).await.unwrap();
+    }
 }
 
 #[tokio::test]

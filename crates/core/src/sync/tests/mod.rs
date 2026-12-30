@@ -272,6 +272,23 @@ async fn condstore_asks_only_for_changes() {
 }
 
 #[tokio::test]
+async fn renumbering_an_empty_inbox_notifies_the_list() {
+    let setup = Setup::new();
+    setup.fake.deliver("INBOX", raw(1));
+    let mut mailbox = setup.mailbox();
+    mailbox.sync_all(&nothing).await.unwrap();
+    {
+        let mut server = setup.fake.lock();
+        let inbox = server.folders.get_mut("INBOX").unwrap();
+        inbox.validity += 1;
+        inbox.mails.clear();
+    }
+    let changes = mailbox.glance_inbox(&nothing).await.unwrap();
+    assert!(changes.any);
+    assert!(setup.rows().is_empty());
+}
+
+#[tokio::test]
 async fn a_new_uid_validity_reads_the_folder_again() {
     let setup = Setup::new();
     for n in 1..=3 {

@@ -151,10 +151,13 @@ pub struct Page {
     /// The size in the units of the page. The bitmap is sharper than that.
     pub width: f32,
     pub height: f32,
+    #[serde(deserialize_with = "bounded::at_most::<_, _, 2_000>")]
     pub links: Vec<PageLink>,
     /// Pictures on servers that the page wants and did not get.
+    #[serde(deserialize_with = "bounded::at_most::<_, _, 200>")]
     pub missing: Vec<String>,
     /// What can be marked and copied, in the order in which it is read.
+    #[serde(deserialize_with = "bounded::at_most::<_, _, MOST_PAGE_LETTERS>")]
     pub lines: Vec<PageLine>,
 }
 
@@ -169,6 +172,7 @@ pub struct PageLine {
     pub height: f32,
     /// As they follow each other in the text. On the page a part of them can run from
     /// right to left.
+    #[serde(deserialize_with = "bounded::at_most::<_, _, MOST_PAGE_LETTERS>")]
     pub letters: Vec<PageLetter>,
     /// The sentence goes on in the next line.
     pub goes_on: bool,
@@ -194,6 +198,7 @@ pub struct Place {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PageLink {
     /// One for each line or box.
+    #[serde(deserialize_with = "bounded::at_most::<_, _, 2_000>")]
     pub places: Vec<Place>,
     /// What stands there, for screen readers.
     pub text: String,

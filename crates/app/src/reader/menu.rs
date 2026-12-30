@@ -92,14 +92,14 @@ impl ReaderPane {
     /// Builds the menu when it opens: the selection is gone after the click.
     pub(super) fn message_menu(
         &self,
-        opened: &Opened,
+        opened: Rc<Opened>,
         cx: &Context<Self>,
     ) -> impl Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu + use<> {
         let model = self.model.read(cx);
         let confirm = model.settings.confirm_links;
         let id = model.open;
         let designed = !matches!(model.design, Design::None) && !model.as_text;
-        let text = opened.message.text.trim().to_owned();
+        let body = self.copy_body(opened, cx);
         let pointed = self.pointed.clone();
         let this = cx.entity().downgrade();
         move |menu, window, cx| {
@@ -157,10 +157,11 @@ impl ReaderPane {
             } else {
                 menu
             };
+            let text = body.words();
             menu.item(
                 item(t("Copy all text"), IconName::List)
                     .disabled(text.is_empty())
-                    .on_click(copy(text.clone())),
+                    .on_click(copy(text)),
             )
             .separator()
             .item(menu_item(t("Reply"), Some(IconName::Reply)).action(Box::new(keys::Reply)))

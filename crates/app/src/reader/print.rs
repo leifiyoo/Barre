@@ -4,7 +4,7 @@ use barre_i18n::{t, tf, translate};
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use barre_core::mime::{Address, Bitmap, ROOM, Slice, safe_file_name, sheets};
+use barre_core::mime::{Address, Bitmap, ROOM, Slice, from_blocks, safe_file_name, sheets};
 use barre_core::protocol::{Command, Opened, Paper, Printed, Printing, Saving};
 #[cfg(windows)]
 use barre_platform::print::{Part, Picture, print};
@@ -121,7 +121,8 @@ impl ReaderPane {
         model.send(Command::Print(Printing {
             id,
             head,
-            text: opened.message.text.clone(),
+            // The same blocks as the text view, not a separate MIME alternative.
+            text: from_blocks(&opened.message.body),
             designed: !matches!(model.design, Design::None) && !model.as_text,
             done,
         }));

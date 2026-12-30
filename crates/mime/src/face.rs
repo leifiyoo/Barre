@@ -17,6 +17,17 @@ const MOST_READ: usize = 512 * 1024;
 const MOST_ICONS: usize = 3;
 const LONGEST_ADDRESS: usize = 2_000;
 
+/// Reads the same number of addresses that `site_icons` can return.
+pub fn read_icon_addresses<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Vec<String>, D::Error> {
+    let addresses = crate::bounded::at_most::<_, String, MOST_ICONS>(deserializer)?;
+    if addresses.iter().any(|url| url.len() > LONGEST_ADDRESS) {
+        return Err(serde::de::Error::custom("the icon address is too long"));
+    }
+    Ok(addresses)
+}
+
 /// Where a page says its icons are, best first. The addresses are as they stand
 /// in the page.
 pub fn site_icons(page: &[u8]) -> Vec<String> {

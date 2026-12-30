@@ -15,24 +15,29 @@ pub fn cut_note() -> Block {
 /// new line anywhere later, and without those that turn text around.
 pub fn one_line(text: &str) -> String {
     let mut line = String::new();
-    for word in text.split(|c: char| c.is_control() || c.is_whitespace()) {
-        let word: String = word.chars().filter(|c| !is_invisible(*c)).collect();
-        if word.is_empty() {
+    let mut left = LONGEST_LINE;
+    let mut gap = false;
+    for c in text.chars() {
+        if c.is_control() || c.is_whitespace() {
+            gap = !line.is_empty();
             continue;
         }
-        if !line.is_empty() {
+        if is_invisible(c) {
+            continue;
+        }
+        if gap && left > 0 {
             line.push(' ');
+            left -= 1;
         }
-        line.push_str(&word);
-    }
-    match line.char_indices().nth(LONGEST_LINE) {
-        Some((end, _)) => {
-            line.truncate(end);
+        if left == 0 {
             line.push('…');
-            line
+            break;
         }
-        None => line,
+        line.push(c);
+        left -= 1;
+        gap = false;
     }
+    line
 }
 
 /// One paragraph while it is collected.
@@ -153,6 +158,9 @@ mod tests {
     fn a_line_stays_one_line_and_short() {
         assert_eq!(one_line(" a\r\n\tb\0c  "), "a b c");
         assert_eq!(one_line(&"ü".repeat(5_000)).chars().count(), 1_001);
+        let full = "界".repeat(LONGEST_LINE);
+        assert_eq!(one_line(&format!("{full}  ")), full);
+        assert_eq!(one_line(&format!("{full}  z")), format!("{full}…"));
         // Text that is turned around would show another address.
         assert_eq!(one_line("a\u{202E}b\u{2066}c \u{2069} d\u{200B}"), "abc d");
     }
