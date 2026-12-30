@@ -11,11 +11,20 @@ $secret = Join-Path $env:USERPROFILE 'barre-update-key.txt'
 $public = 'packaging\update.pub'
 $repository = 'leifiyoo/Barre'
 
-if (-not (Get-Command minisign -ErrorAction SilentlyContinue)) {
-    winget install --exact --id jedisct1.minisign --accept-source-agreements --accept-package-agreements
-    # winget changes the path for new windows only.
-    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
-        [Environment]::GetEnvironmentVariable('Path', 'User')
+$minisign = (Get-Command minisign -ErrorAction SilentlyContinue).Source
+if (-not $minisign) {
+    # Not every Windows has winget, so the signed release is taken as it is.
+    $folder = Join-Path $env:TEMP 'barre-minisign'
+    $zip = "$folder.zip"
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Invoke-WebRequest -UseBasicParsing -OutFile $zip `
+        -Uri 'https://github.com/jedisct1/minisign/releases/download/0.12/minisign-0.12-win64.zip'
+    $sum = '37b600344e20c19314b2e82813db2bfdcc408b77b876f7727889dbd46d539479'
+    if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne $sum) {
+        throw 'The download of minisign is not the expected file.'
+    }
+    Expand-Archive -Force -Path $zip -DestinationPath $folder
+    $minisign = Join-Path $folder 'minisign-win64\x86_64\minisign.exe'
 }
 
 # A second key would shut out every Barre that knows the first one.
@@ -23,7 +32,7 @@ if (-not (Test-Path $secret)) {
     if ((Get-Item $public).Length -gt 0) {
         throw "There is a key already, but $secret is gone. Put your copy there."
     }
-    minisign -G -W -p $public -s $secret
+    & $minisign -G -W -p $public -s $secret
     if ($LASTEXITCODE -ne 0) { throw 'minisign failed.' }
 }
 
