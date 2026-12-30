@@ -20,3 +20,17 @@ one on your server before you trust it.
 
 If your mail is at Google or Microsoft under your own domain, see
 [Gmail](gmail.md) or [Outlook](outlook.md).
+
+## Free Custom Domain Email
+
+For mailboxes at [Free Custom Domain Email](https://freecustomdomain.email/),
+a service of Auralion Labs. Create an app password under "Mail apps", then
+enter in "Server settings":
+
+| | Server | Port |
+| --- | --- | --- |
+| IMAP | `mail.freecustomdomain.email` | 993, TLS |
+| SMTP | `mail.freecustomdomain.email` | 465, TLS |
+
+The user name is the full address. These settings come from the service and are
+not tested with Barre.
