@@ -46,7 +46,7 @@ DI išjungtas, kol pats neprijungi paslaugos. Ir po to Barre ką nors siunčia t
 
 - Kuriant santrauką, paslaugai siunčiamas laiško tekstas, jo tema ir siuntėjo vardas. Uždavus klausimą apie laišką, tas pats siunčiama dar kartą kartu su jūsų klausimu ir ankstesniais atsakymais.
 - Rašant su DI, paslaugai siunčiamas jūsų pageidavimas, jūsų tekstas ir laiškas, į kurį atsakote.
-- Santraukos sąraše išjungtos, kol jų neįjungi. Tada Barre pats siunčia paslaugai naujus neskaitytus gautus laiškus ir be naujienlaiškių: tekstą, temą ir siuntėjo vardą. Kiek per dieną arba be ribos, pasirenki pats. Jei pasirinksite „Visi“, Barre siunčia kiekvieną gautų laiškų aplanko laišką, taip pat perskaitytus, senus ir naujienlaiškius. Įjungus atvertų laiškų santraukas, siunčiamas kiekvienas jūsų atveriamas laiškas.
+- Santraukos sąraše išjungtos, kol jų neįjungi. Tada Barre pats siunčia paslaugai naujus neskaitytus gautus laiškus ir be naujienlaiškių: tekstą, temą ir siuntėjo vardą. Kiek per dieną arba be ribos, pasirenki pats. Jei pasirinksi „Visi“, Barre siunčia kiekvieną gautų laiškų aplanko laišką, taip pat perskaitytus, senus ir naujienlaiškius. Įjungus atvertų laiškų santraukas, siunčiamas kiekvienas tavo atveriamas laiškas.
 
 Duomenys iš jūsų kompiuterio keliauja tiesiai į jūsų pasirinktą paslaugą: „Anthropic“, „OpenAI“, „OpenRouter“ arba „Google“. Taikoma jos privatumo politika ir jūsų paskyros joje nustatymai. „Barre“ nurodo „OpenAI“ atsakymo nesaugoti. „OpenRouter“ ji nurodo naudoti tik tas įmones, kurios nerenka to, ką gauna. Su „Ollama“ viskas lieka jūsų kompiuteryje.
 

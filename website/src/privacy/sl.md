@@ -46,7 +46,7 @@ UI je izklopljena, dokler sam ne povežeš storitve. Tudi potem Barre kaj pošlj
 
 - Pri povzemanju storitev dobi besedilo sporočila, zadevo in ime pošiljatelja. Vprašanje o tem pošlje isto še enkrat, skupaj z vašim vprašanjem in dosedanjimi odgovori.
 - Pri pisanju z UI storitev dobi vašo željo, vaše besedilo in sporočilo, na katero odgovarjate.
-- Povzetki na seznamu so izklopljeni, dokler jih ne vklopiš. Takrat Barre sam pošilja storitvi nova neprebrana sporočila iz prejete pošte in brez e-novic: besedilo, zadevo in ime pošiljatelja. Koliko na dan ali brez omejitve, izbereš sam. Če izberete »Vse«, pošlje vsako sporočilo iz prejete pošte, tudi prebrana, stara in novičnike. Če vklopite povzetke odprtih sporočil, se pošlje vsako sporočilo, ki ga odprete.
+- Povzetki na seznamu so izklopljeni, dokler jih ne vklopiš. Takrat Barre sam pošilja storitvi nova neprebrana sporočila iz prejete pošte in brez e-novic: besedilo, zadevo in ime pošiljatelja. Koliko na dan ali brez omejitve, izbereš sam. Če izbereš »Vse«, pošlje vsako sporočilo iz prejete pošte, tudi prebrana, stara in novičnike. Če vklopiš povzetke odprtih sporočil, se pošlje vsako sporočilo, ki ga odpreš.
 
 Podatki gredo neposredno iz vašega računalnika k storitvi, ki ste jo izbrali: Anthropic, OpenAI, OpenRouter ali Google. Veljajo njen pravilnik o zasebnosti in nastavitve vašega računa tam. Barre naroči OpenAI, naj odgovora ne shrani. OpenRouter naroči, naj uporablja samo podjetja, ki ne zbirajo tega, kar dobijo. Z Ollama vse ostane v vašem računalniku.
 
