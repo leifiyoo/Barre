@@ -4,7 +4,8 @@
 use std::io::Cursor;
 
 use ammonia::{Builder, UrlRelative};
-use image::{ImageFormat, ImageReader};
+use image::codecs::gif::GifDecoder;
+use image::{AnimationDecoder, ImageFormat, ImageReader};
 
 use crate::DraftFile;
 use crate::rich::{self, FORWARDED};
@@ -37,6 +38,25 @@ impl Logo {
     pub fn widths(&self) -> (u32, u32) {
         let most = self.natural.0.clamp(1, WIDEST_LOGO);
         (NARROWEST_LOGO.min(most), most)
+    }
+
+    /// Whether all frames together have at most `most` pixels. A small GIF can
+    /// hold so many that drawing it takes all the memory.
+    pub fn draws_within(&self, most: u64) -> bool {
+        let pixels = u64::from(self.natural.0) * u64::from(self.natural.1);
+        if pixels > most {
+            return false;
+        }
+        if self.file.mime != "image/gif" {
+            return true;
+        }
+        let Ok(gif) = GifDecoder::new(Cursor::new(&self.file.bytes)) else {
+            return false;
+        };
+        // One frame after the other, and no more than would be too many.
+        let enough = usize::try_from(most / pixels.max(1)).unwrap_or(usize::MAX);
+        let frames = gif.into_frames().take(enough.saturating_add(1)).count();
+        frames <= enough
     }
 
     /// `chosen` kept within [`Self::widths`], or else the usual width. The

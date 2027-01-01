@@ -107,3 +107,19 @@ fn a_logo_travels_in_the_mail_and_is_no_attachment() {
         assert_eq!(mail.attachments.len(), files, "{:?}", mail.attachments);
     }
 }
+
+#[test]
+fn a_long_animation_is_too_much_to_draw() {
+    use image::codecs::gif::GifEncoder;
+    let mut bytes = Vec::new();
+    let mut gif = GifEncoder::new(&mut bytes);
+    for _ in 0..5 {
+        gif.encode_frame(image::Frame::new(image::RgbaImage::new(10, 10)))
+            .unwrap();
+    }
+    drop(gif);
+    let logo = logo(&bytes).unwrap();
+    assert!(logo.draws_within(500));
+    assert!(!logo.draws_within(499));
+    assert!(!logo.draws_within(99));
+}

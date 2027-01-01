@@ -66,12 +66,11 @@ impl LogoSize {
             "image/jpeg" => ImageFormat::Jpeg,
             _ => ImageFormat::Gif,
         };
-        let pixels = u64::from(read.natural.0) * u64::from(read.natural.1);
+        let shows = read.draws_within(LARGEST_SHOWN);
         Some(Self {
             chosen,
             shown,
-            preview: (pixels <= LARGEST_SHOWN)
-                .then(|| Arc::new(Image::from_bytes(format, read.file.bytes))),
+            preview: shows.then(|| Arc::new(Image::from_bytes(format, read.file.bytes))),
             slider,
             _moved: moved,
         })
