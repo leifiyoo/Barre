@@ -26,8 +26,11 @@ pub fn start(
 ) {
     // Invented mail has no icon by the clock to bring the window back.
     let quiet = args.background && !args.demo;
-    // Linux cannot open a window that is not shown, and macOS has no icon by the clock.
-    let shown = !quiet || !cfg!(windows);
+    // Windows shows a window before anything is drawn in it: a frame around nothing.
+    // There it is shown and brought to the front once it has its content, see
+    // `Window::open`. Linux cannot open a window that is not shown, and macOS has
+    // no icon by the clock.
+    let shown = !cfg!(windows);
     // Invented mail leaves nothing on the computer.
     let remembered = places::window().filter(|_| !args.demo);
     let saved = remembered.as_deref().and_then(window_place::read);
@@ -89,8 +92,9 @@ struct Window {
 impl Window {
     fn open(self, options: WindowOptions, failed: Arc<AtomicBool>, cx: &mut App) -> Task<()> {
         let window = cx.open_window(options, move |window, cx| {
-            // Windows only places the window. It may stay minimized or behind others,
-            // if the start took long or whoever started Barre asked for that.
+            // On Windows this shows the window, after its first frame. Elsewhere it
+            // may stay behind others, if the start took long.
+            // It also restores a window that whoever started Barre wanted minimized.
             if !self.quiet {
                 window.activate_window();
             }
