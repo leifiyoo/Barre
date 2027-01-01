@@ -139,14 +139,18 @@ fn date_time(text: &str) -> Option<DateTime> {
         return None;
     }
     let small = |from| i8::try_from(digits(from, from + 2)?).ok();
+    let seconds = match small(13)? {
+        60 => 59, // The nearest representable time for a leap second.
+        seconds @ 0..=59 => seconds,
+        _ => return None,
+    };
     DateTime::new(
         i16::try_from(digits(0, 4)?).ok()?,
         small(4)?,
         small(6)?,
         small(9)?,
         small(11)?,
-        // A leap second.
-        small(13)?.min(59),
+        seconds,
         0,
     )
     .ok()

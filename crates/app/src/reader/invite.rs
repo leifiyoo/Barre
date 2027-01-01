@@ -8,7 +8,7 @@ use gpui::{
     AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, Styled, div,
     px,
 };
-use gpui_component::{Icon, h_flex, v_flex};
+use gpui_component::{Disableable, Icon, h_flex, v_flex};
 use jiff::tz::TimeZone;
 use jiff::{Timestamp, ZonedDateTime};
 
@@ -133,15 +133,17 @@ impl ReaderPane {
                 div()
                     .pt_1()
                     .text_color(color)
-                    .child(told)
+                    .child(t(told))
                     .into_any_element(),
             );
         }
         let buttons = ANSWERS.iter().map(|(answer, name, told)| {
-            let (answer, told) = (*answer, t(told));
-            let button = plain_button(*name, t(name)).on_click(
-                cx.listener(move |this, _, _, cx| this.answer_invite(id, answer, told, cx)),
-            );
+            let (answer, told) = (*answer, *told);
+            let button = plain_button(*name, t(name))
+                .disabled(self.invite_reply.is_some())
+                .on_click(
+                    cx.listener(move |this, _, _, cx| this.answer_invite(id, answer, told, cx)),
+                );
             let name = *name;
             div()
                 .debug_selector(move || format!("invite-{name}"))
@@ -157,10 +159,42 @@ impl ReaderPane {
         told: &'static str,
         cx: &mut Context<Self>,
     ) {
+        if self.invite_reply.is_some()
+            || self.answered.is_some_and(|(previous, _)| previous == id)
+            || self.model.read(cx).open != Some(id)
+        {
+            return;
+        }
+        let (queued, receipt) = async_channel::bounded(1);
+        self.wait_for_invite(id, told, receipt, cx);
         self.model
             .read(cx)
-            .send(Command::AnswerInvite { id, answer });
-        self.answered = Some((id, told));
+            .send(Command::AnswerInvite { id, answer, queued });
+    }
+
+    /// A new database may reuse the same numeric message IDs.
+    pub(crate) fn forget_invites(&mut self) {
+        self.invite_reply = None;
+        self.answered = None;
+    }
+
+    fn wait_for_invite(
+        &mut self,
+        id: MessageId,
+        told: &'static str,
+        receipt: async_channel::Receiver<()>,
+        cx: &mut Context<Self>,
+    ) {
+        self.invite_reply = Some(cx.spawn(async move |this, cx| {
+            let queued = receipt.recv().await.is_ok();
+            let _ = this.update(cx, |this, cx| {
+                this.invite_reply = None;
+                if queued {
+                    this.answered = Some((id, told));
+                }
+                cx.notify();
+            });
+        }));
         cx.notify();
     }
 }
@@ -211,6 +245,64 @@ mod tests {
             "Thu, 31 Dec 2026 – Fri, 1 Jan 2027"
         );
         assert_eq!(told(When::At(i64::MAX), None, ""), "");
+    }
+
+    #[gpui::test]
+    fn a_failed_reply_can_be_retried_and_only_its_receipt_shows_success(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        let (shell, cx) = crate::shell::tests::open(crate::demo::DemoState::Normal, cx);
+        let reader = shell.read_with(cx, |shell, _| shell.reader().clone());
+        let id = MessageId(42);
+        for accepted in [false, true] {
+            let (queued, receipt) = async_channel::bounded(1);
+            reader.update(cx, |reader, cx| {
+                reader.wait_for_invite(id, "You accepted.", receipt, cx)
+            });
+            reader.read_with(cx, |reader, _| {
+                assert!(reader.invite_reply.is_some());
+                assert!(reader.answered.is_none());
+            });
+            if accepted {
+                queued.try_send(()).unwrap();
+            }
+            drop(queued);
+            cx.run_until_parked();
+            reader.read_with(cx, |reader, _| {
+                assert!(reader.invite_reply.is_none());
+                assert_eq!(reader.answered.map(|(id, _)| id), accepted.then_some(id));
+            });
+        }
+    }
+
+    #[gpui::test]
+    fn resetting_discards_answers_and_late_receipts_for_reused_ids(cx: &mut gpui::TestAppContext) {
+        use barre_core::protocol::Event;
+        let (shell, cx) = crate::shell::tests::open(crate::demo::DemoState::Normal, cx);
+        let reader = shell.read_with(cx, |shell, _| shell.reader().clone());
+        let id = MessageId(42);
+        let (old, pending) = async_channel::bounded(1);
+        reader.update(cx, |reader, cx| {
+            reader.answered = Some((id, "You accepted."));
+            reader.wait_for_invite(MessageId(43), "You declined.", pending, cx);
+        });
+        cx.update(|window, cx| {
+            shell.update(cx, |shell, cx| {
+                shell.take(Event::StartedOver, None, window, cx)
+            })
+        });
+        cx.run_until_parked();
+        assert!(old.try_send(()).is_err());
+        let (new, pending) = async_channel::bounded(1);
+        reader.update(cx, |reader, cx| {
+            assert!(reader.answered.is_none() && reader.invite_reply.is_none());
+            reader.wait_for_invite(id, "You declined.", pending, cx);
+        });
+        new.try_send(()).unwrap();
+        cx.run_until_parked();
+        reader.read_with(cx, |reader, _| {
+            assert_eq!(reader.answered, Some((id, "You declined.")))
+        });
     }
 
     #[gpui::test]

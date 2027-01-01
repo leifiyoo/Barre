@@ -9,7 +9,12 @@ use crate::protocol::{MessageId, Outgoing};
 use crate::sync::changes::now;
 
 impl<C: Connect> Core<C> {
-    pub async fn answer_invite(&mut self, id: MessageId, answer: Answer) {
+    pub async fn answer_invite(
+        &mut self,
+        id: MessageId,
+        answer: Answer,
+        queued: async_channel::Sender<()>,
+    ) {
         let read = self.views.run(move |views| {
             let (accounts, facts) = {
                 let store = views.store();
@@ -50,6 +55,9 @@ impl<C: Connect> Core<C> {
             ..Outgoing::default()
         };
         // A failure says why on its own.
-        self.send_mail(TICKET, mail).await;
+        if self.send_mail(TICKET, mail).await {
+            // The reader may already be gone.
+            let _ = queued.try_send(());
+        }
     }
 }

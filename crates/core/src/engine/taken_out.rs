@@ -26,7 +26,14 @@ pub(super) fn save(to: &Path, bytes: &[u8]) -> io::Result<Mark> {
     half.push(format!(".{:08x}.part", random()? as u32));
     let half = PathBuf::from(half);
     // Fails if there is one with this name. Only what is ours is removed below.
-    let file = File::create_new(&half)?;
+    let mut options = File::options();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let file = options.open(&half)?;
     let written = fill(file, &half, bytes).and_then(|mark| {
         fs::rename(&half, to)?;
         Ok(mark)
@@ -145,8 +152,18 @@ impl TakenOut {
             return Ok(None);
         }
         // A folder for each, because two files can have the same name.
+        let mut directories = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            directories.mode(0o700);
+        }
+        directories.recursive(true).create(&self.folder)?;
+        if !crate::local_files::plain_directory(&self.folder)? {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
         let folder = self.folder.join(format!("{:016x}", random()?));
-        fs::create_dir_all(&folder)?;
+        directories.recursive(false).create(&folder)?;
         let path = folder.join(name);
         if save(&path, bytes)? == Mark::Missing {
             // The other program would trust it like a file of the user.
@@ -177,12 +194,15 @@ pub(super) fn clear(data: &Path) {
 
 /// Leaves what another program still holds. The next start tries again.
 fn empty(folder: &Path) {
+    if !crate::local_files::plain_directory(folder).unwrap_or(false) {
+        return;
+    }
     let Ok(entries) = fs::read_dir(folder) else {
         return;
     };
     for one in entries.flatten() {
         // A link would lead out of the folder.
-        if one.file_type().is_ok_and(|kind| kind.is_dir()) {
+        if crate::local_files::plain_directory(&one.path()).unwrap_or(false) {
             for file in fs::read_dir(one.path()).into_iter().flatten().flatten() {
                 remove(&file.path());
             }
@@ -194,7 +214,12 @@ fn empty(folder: &Path) {
 }
 
 fn remove(file: &Path) {
-    if let Ok(found) = fs::symlink_metadata(file) {
+    // Unix unlinks a read-only file without changing its mode. In
+    // particular, never change the permissions of another file through a link.
+    #[cfg(windows)]
+    if let Ok(found) = fs::symlink_metadata(file)
+        && found.is_file()
+    {
         let mut rights = found.permissions();
         #[allow(clippy::permissions_set_readonly_false)]
         rights.set_readonly(false);
@@ -208,6 +233,20 @@ fn remove(file: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn an_open_attachment_is_private_before_and_after_use() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let taken = TakenOut::new(dir.path());
+        let path = taken.add("letter.txt", b"fixture").unwrap().unwrap();
+        for entry in [&path, &path.parent().unwrap().to_path_buf()] {
+            assert_eq!(fs::metadata(entry).unwrap().permissions().mode() & 0o077, 0);
+        }
+        taken.close();
+        assert!(!path.exists());
+    }
 
     #[test]
     fn a_file_that_is_there_stays() {

@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use barre_net::{AiAccess, AiConnection, AiError, AiProvider, Question};
 use serde::Deserialize;
-use tokio::io::AsyncWriteExt;
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio::process::Command;
 use tokio::time::timeout;
 
@@ -114,22 +114,36 @@ async fn run(
     command.creation_flags(CREATE_NO_WINDOW);
     let mut child = command.spawn().map_err(|_| AiError::NoClaudeCode)?;
     let mut into = child.stdin.take().ok_or(AiError::Unreachable)?;
+    let stdout = child.stdout.take().ok_or(AiError::Unreachable)?;
     let talk = async {
         let write = async {
             // It may end early, and then its answer says why.
             let _ = into.write_all(input.as_bytes()).await;
             drop(into);
+            Ok::<(), AiError>(())
         };
-        let ((), output) = tokio::join!(write, child.wait_with_output());
-        output.map_err(|_| AiError::Unreachable)
+        let wait = async { child.wait().await.map_err(|_| AiError::Unreachable) };
+        let (_, output, _) = tokio::try_join!(write, bounded_output(stdout), wait)?;
+        Ok(output)
     };
-    let output = timeout(patience, talk)
+    timeout(patience, talk)
         .await
-        .map_err(|_| AiError::Unreachable)??;
-    match output.stdout.len() <= LONGEST {
-        true => Ok(output.stdout),
-        false => Err(AiError::Unclear),
+        .map_err(|_| AiError::Unreachable)?
+}
+
+async fn bounded_output(stdout: impl AsyncRead + Unpin) -> Result<Vec<u8>, AiError> {
+    let mut bytes = Vec::new();
+    stdout
+        .take(LONGEST as u64 + 1)
+        .read_to_end(&mut bytes)
+        .await
+        .map_err(|_| AiError::Unreachable)?;
+    // Returning before EOF also drops the child, rather than waiting on a
+    // process whose pipe Barre no longer reads.
+    if bytes.len() > LONGEST {
+        return Err(AiError::Unclear);
     }
+    Ok(bytes)
 }
 
 fn answer(printed: &[u8]) -> Result<String, AiError> {
@@ -168,6 +182,18 @@ fn answer(printed: &[u8]) -> Result<String, AiError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn output_is_bounded_while_the_process_is_writing() {
+        let bytes = vec![b'x'; LONGEST + 2];
+        let mut reader = &bytes[..];
+        assert_eq!(bounded_output(&mut reader).await, Err(AiError::Unclear));
+        assert_eq!(reader.len(), 1);
+        assert_eq!(
+            bounded_output(&bytes[..LONGEST]).await.unwrap().len(),
+            LONGEST
+        );
+    }
 
     #[test]
     fn only_a_finished_answer_counts() {

@@ -1,8 +1,9 @@
 //! What somebody would see of a page. A mail must not show one thing and have
 //! another one judged.
 
+use std::collections::HashSet;
+
 use blitz_dom::{BaseDocument, CopyStyleGetters, Node, NodeData, NodeId};
-use blitz_traits::net::Url;
 use style::computed_values::visibility::T as Visibility;
 use style::properties::ComputedValues;
 use style::url::ComputedUrl;
@@ -121,24 +122,34 @@ pub fn is_pixel(document: &BaseDocument, id: NodeId) -> bool {
 }
 
 /// The pictures behind the content that can be seen.
-pub fn backgrounds(document: &BaseDocument) -> Vec<String> {
+pub fn backgrounds(document: &BaseDocument, missing: &mut HashSet<String>) -> Vec<String> {
     let mut found = Vec::new();
+    if missing.is_empty() {
+        return found;
+    }
     for id in document.query_selector_all("*").unwrap_or_default() {
         let Some(style) = document.get_node(id).and_then(|node| node.primary_styles()) else {
             continue;
         };
-        let images = style.get_background().background_image.0.iter();
-        let urls = images.filter_map(|image| match image {
-            Image::Url(ComputedUrl::Valid(url)) => Some(String::from(Url::clone(url))),
-            _ => None,
-        });
-        let urls: Vec<String> = urls.filter(|url| !found.contains(url)).collect();
-        if urls.is_empty() || is_pixel(document, id) || !is_shown(document, id) {
+        let images = &style.get_background().background_image.0;
+        let addresses = || {
+            images.iter().filter_map(|image| match image {
+                Image::Url(ComputedUrl::Valid(url)) => Some(url.as_str()),
+                _ => None,
+            })
+        };
+        if !addresses().any(|url| missing.contains(url))
+            || is_pixel(document, id)
+            || !is_shown(document, id)
+        {
             continue;
         }
         let place = document.get_client_bounding_rect(id);
         if place.is_some_and(|place| place.width >= 1.0 && place.height >= 1.0) {
-            found.extend(urls);
+            found.extend(addresses().filter_map(|url| missing.take(url)));
+            if missing.is_empty() {
+                break;
+            }
         }
     }
     found

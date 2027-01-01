@@ -37,22 +37,40 @@ pub fn picture_for_page(bytes: Vec<u8>) -> Result<(Vec<u8>, u64), ImageError> {
     let (width, height) = decoder.dimensions();
     let pixels = u64::from(width) * u64::from(height);
     let turn = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-    drop(decoder);
     if pixels <= MOST_PIXELS_IN_PAGE && turn == Orientation::NoTransforms {
+        drop(decoder);
         return Ok((bytes, pixels));
     }
-    let small = decode_image(&bytes)?;
+    let picture = oriented(decoder, turn)?;
+    let (width, height) = page_dimensions(picture.width(), picture.height());
+    let small = if (width, height) == (picture.width(), picture.height()) {
+        picture
+    } else {
+        picture.thumbnail_exact(width, height)
+    }
+    .into_rgba8();
     let mut file = Vec::new();
     // Nobody stores it, so it does not have to be small.
     image::codecs::bmp::BmpEncoder::new(&mut Cursor::new(&mut file))
         .encode(
-            &small.rgba,
-            small.width,
-            small.height,
+            small.as_raw(),
+            small.width(),
+            small.height(),
             image::ExtendedColorType::Rgba8,
         )
         .map_err(|_| ImageError::Damaged)?;
-    Ok((file, u64::from(small.width) * u64::from(small.height)))
+    Ok((file, u64::from(width) * u64::from(height)))
+}
+
+/// Applies the per-picture budget to area, not only to side lengths.
+fn page_dimensions(width: u32, height: u32) -> (u32, u32) {
+    let area = u64::from(width) * u64::from(height);
+    if area <= MOST_PIXELS_IN_PAGE {
+        return (width, height);
+    }
+    let scale = (MOST_PIXELS_IN_PAGE as f64 / area as f64).sqrt();
+    let side = |length| ((f64::from(length) * scale).floor() as u32).max(1);
+    (side(width), side(height))
 }
 
 /// Reads PNG, JPEG, GIF, WebP and BMP. Of a moving picture only the first frame
@@ -61,15 +79,19 @@ pub fn decode_image(bytes: &[u8]) -> Result<Bitmap, ImageError> {
     let mut decoder = open(bytes)?;
     // Phones store photos as the sensor saw them, with a note how to turn them.
     let turn = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-    let picture = DynamicImage::from_decoder(decoder).map_err(|error| explain(&error))?;
-    let mut picture = shrink(picture);
-    picture.apply_orientation(turn);
-    let pixels = shrink(picture).into_rgba8();
+    let pixels = oriented(decoder, turn)?.into_rgba8();
     Ok(Bitmap {
         width: pixels.width(),
         height: pixels.height(),
         rgba: pixels.into_raw(),
     })
+}
+
+fn oriented(decoder: impl ImageDecoder, turn: Orientation) -> Result<DynamicImage, ImageError> {
+    let picture = DynamicImage::from_decoder(decoder).map_err(|error| explain(&error))?;
+    let mut picture = shrink(picture);
+    picture.apply_orientation(turn);
+    Ok(shrink(picture))
 }
 
 /// Looks at the size before anything is decoded.
@@ -138,6 +160,18 @@ mod tests {
         assert_eq!((bitmap.width, bitmap.height), (2_000, 500));
         let tall = decode_image(&picture(10, 20_000, ImageFormat::Png)).unwrap();
         assert_eq!((tall.width, tall.height), (4, 8_000));
+    }
+
+    #[test]
+    fn inline_photos_respect_their_pixel_budget() {
+        let photo = picture(1_600, 3_000, ImageFormat::Bmp);
+        let (file, pixels) = picture_for_page(photo).unwrap();
+        let image = open(&file).unwrap();
+        let (width, height) = image.dimensions();
+        assert_eq!(pixels, u64::from(width) * u64::from(height));
+        assert!(pixels <= MOST_PIXELS_IN_PAGE);
+        assert!(width < 1_600 && height < 3_000);
+        assert_eq!(page_dimensions(200, 300), (200, 300));
     }
 
     /// The file is small, the picture it describes is not.

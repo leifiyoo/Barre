@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
 use barre_mime::picture_for_page;
@@ -12,7 +12,7 @@ const MOST_MISSING: usize = 100;
 /// page. For everything else it only writes down the address.
 pub struct Pictures {
     here: HashMap<String, Bytes>,
-    refused: Mutex<Vec<String>>,
+    refused: Mutex<HashSet<String>>,
 }
 
 impl Pictures {
@@ -44,14 +44,12 @@ impl Pictures {
         refused.contains(&url).then_some(url)
     }
 
-    /// Those that lie on a server and were not here.
-    pub fn refused_among(&self, urls: Vec<String>) -> Vec<String> {
-        let mut urls = urls;
-        match self.refused.lock() {
-            Ok(refused) => urls.retain(|url| refused.contains(url)),
-            Err(_) => urls.clear(),
-        }
-        urls
+    /// Only these addresses can become visible missing images.
+    pub fn refused_urls(&self) -> HashSet<String> {
+        self.refused
+            .lock()
+            .map(|urls| urls.clone())
+            .unwrap_or_default()
     }
 }
 
@@ -65,9 +63,8 @@ impl NetProvider for Pictures {
             None if on_server => {
                 if let Ok(mut refused) = self.refused.lock()
                     && refused.len() < MOST_MISSING
-                    && !refused.contains(&url)
                 {
-                    refused.push(url.clone());
+                    refused.insert(url.clone());
                 }
             }
             None => {}

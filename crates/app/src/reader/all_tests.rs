@@ -24,3 +24,33 @@ fn ctrl_a_takes_the_whole_mail_and_a_press_lets_it_go(cx: &mut TestAppContext) {
     click("recipients", cx);
     assert_eq!(copied(cx), "");
 }
+
+#[gpui::test]
+fn copying_all_uses_the_body_that_is_on_screen(cx: &mut TestAppContext) {
+    use super::{page_tests::sheet, tests::change};
+    use barre_core::mime::{Block, Span};
+
+    let (shell, cx) = open(DemoState::Normal, cx);
+    let id = open_row(&shell, cx, |_| true);
+    change(&shell, cx, |model| {
+        let opened = std::rc::Rc::make_mut(model.opened.as_mut().unwrap());
+        opened.message.text = "Plain-text alternative".into();
+        opened.message.body = vec![Block::Paragraph(vec![Span::plain("Visible paragraph")])];
+        model.add_page(id, Some(sheet(None)));
+    });
+    let copy_all = |cx: &mut gpui::VisualTestContext| {
+        cx.simulate_keystrokes("ctrl-a");
+        cx.run_until_parked();
+        cx.simulate_keystrokes("ctrl-c");
+        cx.read_from_clipboard()
+            .and_then(|item| item.text())
+            .unwrap_or_default()
+    };
+    let drawn = copy_all(cx);
+    assert!(drawn.contains("Two words"));
+    assert!(!drawn.contains("Plain-text alternative"));
+    change(&shell, cx, |model| model.as_text = true);
+    let text = copy_all(cx);
+    assert!(text.contains("Visible paragraph"));
+    assert!(!text.contains("Plain-text alternative"));
+}

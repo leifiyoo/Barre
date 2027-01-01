@@ -65,6 +65,23 @@ fn ctrl_f_counts_the_places_in_a_text_mail(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn ctrl_f_limits_highlights_across_the_whole_mail(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    open_row(&shell, cx, |_| true);
+    change(&shell, cx, |model| {
+        let mut opened = (**model.opened.as_ref().unwrap()).clone();
+        opened.message.body = vec![
+            Block::Code("x ".repeat(super::matches::MOST - 1)),
+            Block::Code("x x x".into()),
+        ];
+        model.opened = Some(std::rc::Rc::new(opened));
+        model.as_text = true;
+    });
+    type_in("x", cx);
+    assert_eq!(count(&shell, cx), (1, super::matches::MOST));
+}
+
+#[gpui::test]
 fn ctrl_and_the_wheel_make_the_mail_larger(cx: &mut TestAppContext) {
     let (shell, cx) = open(DemoState::Normal, cx);
     let id = open_row(&shell, cx, |_| true);

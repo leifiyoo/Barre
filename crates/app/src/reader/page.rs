@@ -57,7 +57,7 @@ impl ReaderPane {
         });
         self.page_text = Some(marks.clone());
         let (width, height) = (sheet.width.max(1.0), sheet.height.max(1.0));
-        let text = opened.message.text.clone();
+        let text = marks.words.clone();
         let places = sheet.links.iter();
         let places = places.flat_map(|link| link.places.iter().map(move |place| (link, *place)));
         let links: Vec<_> = places

@@ -51,6 +51,7 @@ pub use filters::Arrived;
 pub use folders::{FolderPlace, SyncState};
 pub use key::DbKey;
 pub use messages::{MessageKey, NewMessage};
+pub(crate) use outgoing::SendOptions;
 pub use outgoing::{Copy, Delay, Envelope};
 pub use waiting::{Affected, Change, Waiting};
 pub use written::People;

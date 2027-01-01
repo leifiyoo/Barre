@@ -9,6 +9,7 @@ mod login;
 mod manage;
 mod search;
 mod shape;
+mod uids;
 mod utf7;
 
 pub(crate) use command::reason;
@@ -80,7 +81,7 @@ impl MailSession for ImapSession {
     }
 
     async fn uids(&mut self) -> Result<Vec<u32>, NetError> {
-        fetch::all_uids(self).await
+        uids::all(self).await
     }
 
     async fn headers(&mut self, uids: UidRange) -> Result<Vec<RemoteHeader>, NetError> {

@@ -15,8 +15,8 @@ export class Stats extends DurableObject {
     this.counters.add(day, pairs);
   }
 
-  all() {
-    return this.counters.all();
+  dashboard(day) {
+    return this.counters.dashboard(day);
   }
 }
 

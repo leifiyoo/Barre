@@ -5,7 +5,8 @@ use std::io::Cursor;
 
 use barre_mime::{Address, Bitmap, Block, ImageError, Message, ParseError, ParseOptions, Span};
 use barre_worker::{
-    FrameError, LARGEST_FRAME, LARGEST_MESSAGE, Request, Response, read, serve, write,
+    FrameError, LARGEST_FRAME, LARGEST_ICONS, LARGEST_MESSAGE, Request, Response, read, serve,
+    write,
 };
 
 fn frame(value: &impl serde::Serialize) -> Vec<u8> {
@@ -62,6 +63,55 @@ fn every_frame_survives_the_pipe() {
         let mut pipe = Cursor::new(frame(&response));
         assert!(read(&mut pipe, LARGEST_FRAME).unwrap() == Some(response));
     }
+}
+
+#[test]
+fn the_icon_reply_matches_the_number_the_reader_offers() {
+    let icons: Vec<_> = (0..3)
+        .map(|id| format!("/{id}{}", "a".repeat(1_998)))
+        .collect();
+    let reply = Response::Icons(icons.clone());
+    assert!(
+        matches!(read::<Response>(&mut frame(&reply).as_slice(), LARGEST_ICONS),
+        Ok(Some(Response::Icons(found))) if found == icons)
+    );
+    let mut extra = icons;
+    extra.push("/fourth.png".into());
+    let bytes = frame(&Response::Icons(extra));
+    assert!(matches!(
+        read::<Response>(&mut bytes.as_slice(), LARGEST_ICONS),
+        Err(FrameError::Damaged)
+    ));
+}
+
+#[test]
+fn missing_pictures_are_bounded_while_reading_a_page() {
+    fn page(count: usize) -> Response {
+        Response::Page(Box::new(barre_mime::Page {
+            bitmap: Bitmap {
+                width: 1,
+                height: 1,
+                rgba: vec![0; 4],
+            },
+            width: 1.0,
+            height: 1.0,
+            links: Vec::new(),
+            lines: Vec::new(),
+            missing: (0..count)
+                .map(|id| format!("https://example.test/{id}"))
+                .collect(),
+        }))
+    }
+    let accepted = frame(&page(200));
+    assert!(matches!(
+        read::<Response>(&mut accepted.as_slice(), LARGEST_FRAME),
+        Ok(Some(Response::Page(_)))
+    ));
+    let extra = frame(&page(201));
+    assert!(matches!(
+        read::<Response>(&mut extra.as_slice(), LARGEST_FRAME),
+        Err(FrameError::Damaged)
+    ));
 }
 
 #[test]

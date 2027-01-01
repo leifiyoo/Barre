@@ -17,12 +17,20 @@ pub fn enable(program: &Path, argument: &str) -> io::Result<()> {
         return Err(io::ErrorKind::Unsupported.into());
     }
     let program = program.to_str().ok_or(io::ErrorKind::InvalidFilename)?;
+    if !valid_word(program) || !valid_word(argument) || !Path::new(program).is_absolute() {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
     let entry = entry(program, argument);
     // macOS tells the user of every new one, so it is only written if it changed.
     if fs::read_to_string(&file).is_ok_and(|there| there == entry) {
         return Ok(());
     }
     fs::write(file, entry)
+}
+
+/// A desktop entry or a launch agent cannot faithfully store a path with line breaks.
+fn valid_word(word: &str) -> bool {
+    !word.is_empty() && !word.chars().any(char::is_control)
 }
 
 /// True if `program` runs from a place that is gone at the next sign-in: the copy
@@ -119,16 +127,19 @@ fn file() -> io::Result<PathBuf> {
 
 #[cfg(not(target_os = "macos"))]
 fn entry(program: &str, argument: &str) -> String {
-    // Quoting of the `Exec` key: these four get a backslash, `%` is doubled.
+    // First the desktop-entry parser unescapes a string, then Exec unquotes it.
+    // The literal backslash therefore needs four backslashes on disk.
     let mut quoted = String::new();
     for one in program.chars() {
         match one {
-            '"' | '`' | '$' | '\\' => quoted.push_str("\\\\"),
-            '%' => quoted.push('%'),
-            '\n' => continue,
-            _ => {}
+            '\\' => quoted.push_str(r"\\\\"),
+            '"' | '`' | '$' => {
+                quoted.push_str(r"\\");
+                quoted.push(one);
+            }
+            '%' => quoted.push_str("%%"),
+            _ => quoted.push(one),
         }
-        quoted.push(one);
     }
     format!("[Desktop Entry]\nType=Application\nName=Barre\nExec=\"{quoted}\" {argument}\n")
 }
@@ -138,11 +149,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_path_cannot_add_lines_or_arguments() {
-        let entry = entry("/a b/\"x\"\n%f", "--background");
-        assert!(
-            entry.ends_with("Exec=\"/a b/\\\\\"x\\\\\"%%f\" --background\n"),
-            "{entry}"
-        );
+    fn a_path_keeps_its_literal_characters() {
+        let path = "/a b/\"x\"\\b%f";
+        let built = entry(path, "--background");
+        let exec = built.lines().find(|line| line.starts_with("Exec="));
+        assert_eq!(exec, Some(r#"Exec="/a b/\\"x\\"\\\\b%%f" --background"#));
+        assert!(!valid_word("/a\nb"));
+        assert!(!valid_word("/a\rb"));
     }
 }

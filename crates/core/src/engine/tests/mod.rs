@@ -23,6 +23,7 @@ mod outbox_pins;
 mod pages;
 mod passwords;
 mod planned;
+mod rsvp;
 mod signed;
 mod snooze;
 mod speed;

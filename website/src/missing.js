@@ -3,7 +3,7 @@
 const inside = location.pathname.slice(BASE.length)
 if (inside !== inside.toLowerCase()) location.replace(BASE + inside.toLowerCase())
 const asked = inside.split('/')[0].toLowerCase()
-const code = asked in paths ? asked : pick()
+const code = Object.hasOwn(paths, asked) ? asked : pick()
 const [lang, dir, title, guides, privacy] = WORDS[code]
 const front = BASE + paths[code]
 Object.assign(document.documentElement, { lang, dir })

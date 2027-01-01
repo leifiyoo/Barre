@@ -4,6 +4,7 @@ pub mod backup;
 mod claude_code;
 pub mod engine;
 pub mod faces;
+mod local_files;
 pub mod lock;
 pub mod log;
 mod logos;

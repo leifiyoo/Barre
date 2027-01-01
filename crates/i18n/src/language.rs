@@ -102,12 +102,18 @@ impl Language {
         let mut parts = lower.split(['-', '_', '.', '@']);
         let first = parts.next()?;
         if first == "zh" {
-            let traditional = parts.any(|part| matches!(part, "hant" | "tw" | "hk" | "mo"));
-            return Some(if traditional {
-                ChineseTraditional
-            } else {
-                ChineseSimplified
-            });
+            // An explicit script wins over the region. A user in Taiwan
+            // can still choose Simplified Chinese.
+            let mut regional = ChineseSimplified;
+            for part in parts {
+                match part {
+                    "hant" => return Some(ChineseTraditional),
+                    "hans" => return Some(ChineseSimplified),
+                    "tw" | "hk" | "mo" => regional = ChineseTraditional,
+                    _ => {}
+                }
+            }
+            return Some(regional);
         }
         // Old names that some systems still use.
         let first = match first {

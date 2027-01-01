@@ -226,8 +226,11 @@ pub(crate) fn reason(text: &str) -> String {
         None => text,
     };
     let words = text.split(|c: char| c.is_whitespace() || c.is_control());
-    let words: Vec<_> = words.filter(|word| !word.is_empty()).collect();
-    let line: String = words.join(" ").chars().take(LONGEST).collect();
+    let words = words.filter(|word| !word.is_empty());
+    let chars = words
+        .enumerate()
+        .flat_map(|(index, word)| (index > 0).then_some(' ').into_iter().chain(word.chars()));
+    let line: String = chars.take(LONGEST).collect();
     match line.as_str() {
         "" => "no reason given".into(),
         _ => line,

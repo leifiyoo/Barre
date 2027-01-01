@@ -77,4 +77,11 @@ fn the_list_shows_the_line_only_while_it_is_turned_on() {
     store.set_settings(&settings).unwrap();
     assert_eq!(row(&store).preview, "Lunch on Friday");
     assert!(row(&store).summarized);
+    assert_eq!(
+        store.conversation(ids[0]).unwrap()[0].preview,
+        "Lunch on Friday"
+    );
+    let notified = store.worth_announcing(&ids, false).unwrap();
+    assert!(!notified[0].summarized);
+    assert_ne!(notified[0].preview, "Lunch on Friday");
 }

@@ -50,6 +50,13 @@ pub enum Copy {
     Theirs,
 }
 
+/// The optional parts of queuing mail, committed with the envelope.
+#[derive(Default)]
+pub(crate) struct SendOptions {
+    pub planned: bool,
+    pub remind: Option<u16>,
+}
+
 impl Store {
     /// Hands a written mail to the outbox.
     pub fn queue(
@@ -60,14 +67,42 @@ impl Store {
         replaces: Option<MessageId>,
         answers: Option<&str>,
     ) -> Result<(), StoreError> {
-        self.db.execute(
-            "INSERT INTO outgoing(message, state, sender, due, replaces, answers)
+        self.queue_with(id, from, due, replaces, answers, SendOptions::default())
+    }
+
+    pub(crate) fn queue_with(
+        &mut self,
+        id: MessageId,
+        from: &str,
+        due: i64,
+        replaces: Option<MessageId>,
+        answers: Option<&str>,
+        options: SendOptions,
+    ) -> Result<(), StoreError> {
+        // If any write fails, the composer reports that the mail was not
+        // queued. The outbox must never pick it up after that.
+        let step = self.db.transaction()?;
+        step.execute(
+            "INSERT INTO outgoing(message, state, sender, due, replaces, answers, planned)
             SELECT ?1, 'Waiting', ?2, ?3, (SELECT id FROM message WHERE id = ?4),
                 (SELECT max(m.id) FROM message m WHERE m.message_id = ?5
-                    AND m.account = (SELECT account FROM message WHERE id = ?1))",
-            params![id.0, from, due, replaces.map(|id| id.0), answers],
+                    AND m.account = (SELECT account FROM message WHERE id = ?1)), ?6",
+            params![
+                id.0,
+                from,
+                due,
+                replaces.map(|id| id.0),
+                answers,
+                if options.planned { due } else { 0 }
+            ],
         )?;
-        Ok(())
+        if let Some(days) = options.remind {
+            step.execute(
+                "INSERT INTO followup(message, days) VALUES (?1, ?2)",
+                params![id.0, days],
+            )?;
+        }
+        Ok(step.commit()?)
     }
 
     /// The next mail of an account, and when it is due.

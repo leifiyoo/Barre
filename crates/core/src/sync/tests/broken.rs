@@ -124,6 +124,30 @@ async fn a_mail_that_cannot_be_read_here_does_not_stop_the_sync() {
 }
 
 #[tokio::test]
+async fn a_missing_draft_file_is_not_marked_as_uploaded() {
+    let setup = Setup::new();
+    setup.mailbox().sync_all(&nothing).await.unwrap();
+    let draft = setup.draft();
+    setup.vault.files.remove(draft);
+
+    let changes = setup.mailbox().sync_all(&nothing).await.unwrap();
+    assert_eq!(changes.refused.len(), 1);
+    assert!(changes.refused[0].contains("cannot be read"));
+    assert_eq!(setup.fake.asked("append"), 0);
+    for _ in 0..2 {
+        setup.mailbox().sync_all(&nothing).await.unwrap();
+    }
+    let store = setup.vault.store();
+    assert!(store.has_message(draft).unwrap());
+    assert!(
+        store
+            .next_change_at(setup.account)
+            .unwrap()
+            .is_some_and(|at| at > now())
+    );
+}
+
+#[tokio::test]
 async fn an_account_with_only_an_inbox_tells_the_server_too() {
     let setup = Setup::new();
     setup.fake.deliver("INBOX", raw(1));

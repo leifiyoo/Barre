@@ -31,6 +31,16 @@ impl Shell {
     pub(super) fn answer(&mut self, kind: Kind, window: &mut Window, cx: &mut Context<Self>) {
         // As in other mail apps, an answer to marked text quotes only that.
         let marked = TextSelection::selected_text(window, cx).trim().to_owned();
+        self.answer_with_selection(kind, marked, window, cx);
+    }
+
+    fn answer_with_selection(
+        &mut self,
+        kind: Kind,
+        marked: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let model = self.model.read(cx);
         let Some(id) = model.open else { return };
         let Some(opened) = model.opened.clone() else {
@@ -42,7 +52,7 @@ impl Shell {
         let drafts =
             !model.settings.conversations || model.conversation.iter().any(|row| row.draft);
         if matches!(kind, Kind::Reply | Kind::ReplyAll) && drafts {
-            self.finding_draft = Some((id, kind));
+            self.finding_draft = Some((id, kind, marked));
             self.model
                 .update(cx, |model, _| model.send(Command::FindDraft(id)));
             return;
@@ -63,7 +73,7 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let Some((_, kind)) = self.finding_draft.take_if(|(id, _)| *id == to) else {
+        let Some((_, kind, marked)) = self.finding_draft.take_if(|(id, _, _)| *id == to) else {
             return;
         };
         let model = self.model.read(cx);
@@ -88,7 +98,7 @@ impl Shell {
                     writing.below = true;
                 }
             }
-            None => self.compose(kind, to, opened, String::new(), window, cx),
+            None => self.compose(kind, to, opened, marked, window, cx),
         }
     }
 
@@ -156,4 +166,33 @@ fn me_and_date(model: &Model, opened: &Opened) -> (Me, String) {
         all: model.own_addresses(),
     };
     (me, long_date(date, &TimeZone::system()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::demo::DemoState;
+    use crate::reader::tests::{click, open_row};
+    use crate::shell::tests::open;
+    use gpui::TestAppContext;
+
+    #[gpui::test]
+    fn finding_no_saved_reply_preserves_the_selected_quote(cx: &mut TestAppContext) {
+        let (shell, cx) = open(DemoState::Normal, cx);
+        open_row(&shell, cx, |row| row.subject == "Train tickets");
+        shell.update_in(cx, |shell, window, cx| {
+            shell
+                .model
+                .update(cx, |model, _| model.settings.conversations = false);
+            shell.answer_with_selection(Kind::Reply, "tickets".into(), window, cx);
+            assert!(shell.finding_draft.is_some());
+        });
+        cx.run_until_parked();
+        click("original", cx);
+        let text = shell.read_with(cx, |shell, cx| {
+            shell.composer().unwrap().read(cx).shown_text(cx)
+        });
+        assert!(text.ends_with("> tickets"), "{text}");
+        assert!(!text.contains("> The tickets"));
+    }
 }

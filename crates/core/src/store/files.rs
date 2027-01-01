@@ -1,5 +1,5 @@
-use std::fs::{self, File};
-use std::io::{self, Write};
+use std::fs;
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -15,6 +15,8 @@ use crate::protocol::MessageId;
 /// First byte of a file, so a later format can be told apart.
 const VERSION: u8 = 1;
 const NONCE: usize = 24;
+/// The version, nonce and authentication tag surround one whole message.
+const MAX_FILE: u64 = (1 + NONCE + 16 + barre_mime::LARGEST_MAIL) as u64;
 const ENDING: &str = "mail";
 const HOUR: Duration = Duration::from_secs(60 * 60);
 
@@ -36,6 +38,7 @@ impl MailFiles {
         let cipher = XChaCha20Poly1305::new_from_slice(own.as_slice())
             .map_err(|_| StoreError::FileDamaged)?;
         fs::create_dir_all(&folder)?;
+        require_directory(&folder)?;
         Ok(Self { folder, cipher })
     }
 
@@ -44,6 +47,17 @@ impl MailFiles {
     }
 
     pub fn write(&self, id: MessageId, raw: &[u8]) -> Result<(), StoreError> {
+        if raw.len() > barre_mime::LARGEST_MAIL {
+            return Err(StoreError::FileDamaged);
+        }
+        let path = self.path(id);
+        require_directory(&self.folder)?;
+        let folder = path.parent().ok_or(StoreError::FileDamaged)?;
+        match fs::create_dir(folder) {
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+            result => result?,
+        }
+        require_directory(folder)?;
         let mut nonce = [0; NONCE];
         getrandom::fill(&mut nonce).map_err(|_| StoreError::Random)?;
         let payload = Payload {
@@ -54,32 +68,44 @@ impl MailFiles {
             .cipher
             .encrypt(&XNonce::from(nonce), payload)
             .map_err(|_| StoreError::FileDamaged)?;
-        let path = self.path(id);
-        if let Some(folder) = path.parent() {
-            fs::create_dir_all(folder)?;
-        }
-        // A crash leaves the old file or the new one, never half of it.
-        let half = path.with_extension("new");
-        let written = File::create(&half).and_then(|mut file| {
-            file.write_all(&[VERSION])?;
-            file.write_all(&nonce)?;
-            file.write_all(&sealed)?;
-            file.sync_all()
-        });
-        let written = written.and_then(|()| fs::rename(&half, &path));
-        if written.is_err() {
-            // On a full disk, every byte counts.
-            let _ = fs::remove_file(&half);
-        }
-        Ok(written?)
+        // The views and the sync each have a connection. Concurrent writers
+        // must never truncate the same temporary file.
+        let mut half = tempfile::Builder::new()
+            .prefix("barre-")
+            .suffix(".new")
+            .tempfile_in(folder)?;
+        half.write_all(&[VERSION])?;
+        half.write_all(&nonce)?;
+        half.write_all(&sealed)?;
+        half.as_file().sync_all()?;
+        half.persist(path).map_err(|error| error.error)?;
+        Ok(())
     }
 
     /// `None` if there is no file.
     pub fn read(&self, id: MessageId) -> Result<Option<Vec<u8>>, StoreError> {
-        let bytes = match fs::read(self.path(id)) {
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
-            bytes => bytes?,
+        let open = || {
+            let path = self.checked_path(id)?;
+            let entry = fs::symlink_metadata(&path)?;
+            if !entry.is_file() || !crate::local_files::plain_entry(&entry) {
+                return Err(io::ErrorKind::InvalidInput.into());
+            }
+            crate::local_files::open_regular(&path)
         };
+        let (file, meta) = match open() {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+            file => file?,
+        };
+        let length = meta.len();
+        if length > MAX_FILE {
+            return Err(StoreError::FileDamaged);
+        }
+        let mut bytes =
+            Vec::with_capacity(usize::try_from(length).map_err(|_| StoreError::FileDamaged)?);
+        file.take(MAX_FILE + 1).read_to_end(&mut bytes)?;
+        if bytes.len() as u64 > MAX_FILE {
+            return Err(StoreError::FileDamaged);
+        }
         let Some((&[VERSION], rest)) = bytes.split_first_chunk() else {
             return Err(StoreError::FileDamaged);
         };
@@ -99,7 +125,9 @@ impl MailFiles {
     /// Deletes the file of a message. One that is in use right now is deleted by
     /// a later `sweep`.
     pub fn remove(&self, id: MessageId) {
-        let _ = fs::remove_file(self.path(id));
+        if let Ok(path) = self.checked_path(id) {
+            let _ = fs::remove_file(path);
+        }
     }
 
     /// Deletes all files whose message is gone, and those a crash left half
@@ -109,23 +137,30 @@ impl MailFiles {
         &self,
         exists: impl Fn(MessageId) -> Result<bool, StoreError>,
     ) -> Result<usize, StoreError> {
+        require_directory(&self.folder)?;
         let mut stuck = 0;
         for shard in fs::read_dir(&self.folder)? {
-            let shard = shard?.path();
-            if !shard.is_dir() {
+            let shard = shard?;
+            // Do not follow a link to a folder outside the cache.
+            if !crate::local_files::plain_directory(&shard.path())?
+                || !shard.file_name().to_str().is_some_and(|name| {
+                    name.len() == 2 && name.bytes().all(|byte| byte.is_ascii_hexdigit())
+                })
+            {
                 continue;
             }
-            for file in fs::read_dir(&shard)? {
+            for file in fs::read_dir(shard.path())? {
                 let file = file?;
                 let path = file.path();
                 let kept = match id_of(&path) {
                     Some(id) => exists(id)?,
                     // It may be on its way right now.
-                    None => file
+                    None if is_partial(&path) && file.file_type()?.is_file() => !file
                         .metadata()?
                         .modified()?
                         .elapsed()
-                        .is_ok_and(|age| age < HOUR),
+                        .is_ok_and(|age| age >= HOUR),
+                    None => true,
                 };
                 if !kept {
                     stuck += usize::from(fs::remove_file(&path).is_err());
@@ -133,6 +168,14 @@ impl MailFiles {
             }
         }
         Ok(stuck)
+    }
+
+    /// Do not traverse an existing link at either cache directory.
+    fn checked_path(&self, id: MessageId) -> io::Result<PathBuf> {
+        require_directory(&self.folder)?;
+        let path = self.path(id);
+        require_directory(path.parent().ok_or(io::ErrorKind::InvalidInput)?)?;
+        Ok(path)
     }
 
     /// A folder with 100,000 files is slow to open, so there are 256.
@@ -143,9 +186,25 @@ impl MailFiles {
     }
 }
 
+fn require_directory(path: &Path) -> io::Result<()> {
+    if !crate::local_files::plain_directory(path)? {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    Ok(())
+}
+
 /// Part of what is authenticated: two files that change places are damaged.
 fn bound_to(id: MessageId) -> [u8; 8] {
     id.0.to_le_bytes()
+}
+
+/// Older versions used the message number; new writers have distinct names.
+fn is_partial(path: &Path) -> bool {
+    path.extension().is_some_and(|ext| ext == "new")
+        && path
+            .file_stem()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.parse::<i64>().is_ok() || name.starts_with("barre-"))
 }
 
 fn id_of(path: &Path) -> Option<MessageId> {
@@ -156,67 +215,4 @@ fn id_of(path: &Path) -> Option<MessageId> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    const MAIL: &[u8] = b"Subject: The meeting is in room 17\r\n\r\nBring the keys.";
-
-    fn files(folder: &Path, key: u8) -> MailFiles {
-        MailFiles::new(folder.into(), &DbKey::from_bytes(&[key; 32])).unwrap()
-    }
-
-    #[test]
-    fn a_message_that_cannot_be_written_leaves_nothing_behind() {
-        let dir = tempfile::tempdir().unwrap();
-        let files = files(dir.path(), 1);
-        // No file can take the place of a folder.
-        fs::create_dir_all(files.path(MessageId(7))).unwrap();
-        files.write(MessageId(7), MAIL).unwrap_err();
-        assert!(!files.path(MessageId(7)).with_extension("new").exists());
-    }
-
-    #[test]
-    fn a_message_comes_back_and_is_not_readable_on_disk() {
-        let dir = tempfile::tempdir().unwrap();
-        let files = files(dir.path(), 1);
-        files.write(MessageId(7), b"old").unwrap();
-        files.write(MessageId(7), MAIL).unwrap();
-        assert_eq!(files.read(MessageId(7)).unwrap().unwrap(), MAIL);
-        assert!(files.read(MessageId(8)).unwrap().is_none());
-        let on_disk = fs::read(files.path(MessageId(7))).unwrap();
-        for word in [&b"meeting"[..], b"keys", b"Subject"] {
-            assert!(!on_disk.windows(word.len()).any(|part| part == word));
-        }
-    }
-
-    #[test]
-    fn a_changed_byte_is_an_error() {
-        let dir = tempfile::tempdir().unwrap();
-        let files = files(dir.path(), 1);
-        files.write(MessageId(7), MAIL).unwrap();
-        let path = files.path(MessageId(7));
-        let good = fs::read(&path).unwrap();
-        for at in [0, 5, 40, good.len() - 1] {
-            let mut bad = good.clone();
-            bad[at] ^= 1;
-            fs::write(&path, bad).unwrap();
-            let error = files.read(MessageId(7)).unwrap_err();
-            assert!(matches!(error, StoreError::FileDamaged), "byte {at}");
-        }
-        for length in [0, 1, 20, 30] {
-            fs::write(&path, &good[..length]).unwrap();
-            assert!(files.read(MessageId(7)).is_err(), "length {length}");
-        }
-    }
-
-    #[test]
-    fn a_file_belongs_to_one_message_and_one_key() {
-        let dir = tempfile::tempdir().unwrap();
-        let mine = files(dir.path(), 1);
-        mine.write(MessageId(7), MAIL).unwrap();
-        fs::create_dir_all(mine.path(MessageId(8)).parent().unwrap()).unwrap();
-        fs::copy(mine.path(MessageId(7)), mine.path(MessageId(8))).unwrap();
-        assert!(mine.read(MessageId(8)).is_err());
-        assert!(files(dir.path(), 2).read(MessageId(7)).is_err());
-    }
-}
+mod tests;

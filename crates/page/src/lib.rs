@@ -116,11 +116,11 @@ fn ready(html: &str, pictures: HashMap<String, Vec<u8>>, look: Look) -> Result<R
         document = source.lay_out(size)?;
     }
     let missing = missing::pictures(&document, &source.pictures);
-    let backgrounds = shown::backgrounds(&document);
-    let mut urls = source.pictures.refused_among(backgrounds);
+    let mut wanted = source.pictures.refused_urls();
+    let mut urls = shown::backgrounds(&document, &mut wanted);
     for (_, url) in &missing {
-        if !urls.contains(url) {
-            urls.push(url.clone());
+        if let Some(url) = wanted.take(url) {
+            urls.push(url);
         }
     }
     if missing::show_frames(&mut document, &missing) {

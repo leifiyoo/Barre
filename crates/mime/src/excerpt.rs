@@ -91,6 +91,10 @@ fn readable(text: &str) -> String {
     for source in new.lines() {
         for word in words_of(source) {
             if !line.is_empty() {
+                // A separator without the next letter would be a trailing space.
+                if letters + 1 >= MOST_LETTERS {
+                    return line;
+                }
                 line.push(' ');
                 letters += 1;
             }

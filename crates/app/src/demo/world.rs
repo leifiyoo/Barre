@@ -286,7 +286,10 @@ impl World {
                 self.emit(Event::Left(id));
             }
             Command::ShowLists => self.show_lists(),
-            Command::StopAdding | Command::AnswerInvite { .. } => {}
+            Command::StopAdding => {}
+            Command::AnswerInvite { queued, .. } => {
+                let _ = queued.try_send(());
+            }
             Command::Refresh => self.emit(Event::Refreshed),
             Command::OpenMail(_) => {
                 let none = "The demo opens no files.";

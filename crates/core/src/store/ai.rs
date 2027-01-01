@@ -3,7 +3,7 @@
 
 use barre_net::{AiAccess, AiConnection, AiModel, AiProvider, ChatGptApp, Renewal};
 use secrecy::{ExposeSecret, SecretString};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use zeroize::Zeroizing;
 
 use super::accounts::to_json;
@@ -17,7 +17,7 @@ const OLD_KEY: &str = "ai_key";
 #[derive(Serialize, Deserialize)]
 struct Kept {
     provider: AiProvider,
-    secret: Option<String>,
+    secret: Option<SavedSecret>,
     renewal: Option<KeptRenewal>,
     account: Option<String>,
     models: Vec<AiModel>,
@@ -27,8 +27,24 @@ struct Kept {
 #[derive(Serialize, Deserialize)]
 struct KeptRenewal {
     client_id: String,
-    token: String,
+    token: SavedSecret,
     expires_at: u64,
+}
+
+/// Only the encrypted store serializes these. Keep their buffers wipeable
+/// even if serializing or deserializing the rest of the record fails.
+struct SavedSecret(SecretString);
+
+impl Serialize for SavedSecret {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.0.expose_secret())
+    }
+}
+
+impl<'de> Deserialize<'de> for SavedSecret {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        String::deserialize(deserializer).map(|value| Self(value.into()))
+    }
 }
 
 impl Store {
@@ -42,13 +58,12 @@ impl Store {
 
     pub fn set_ai(&self, ai: &AiConnection) -> Result<(), StoreError> {
         let access = &ai.access;
-        let plain = |secret: &SecretString| secret.expose_secret().to_owned();
         let kept = Kept {
             provider: access.provider,
-            secret: access.secret.as_ref().map(plain),
+            secret: access.secret.clone().map(SavedSecret),
             renewal: access.renewal.as_ref().map(|renewal| KeptRenewal {
                 client_id: renewal.client_id.clone(),
-                token: plain(&renewal.token),
+                token: SavedSecret(renewal.token.clone()),
                 expires_at: renewal.expires_at,
             }),
             account: access.account.clone(),
@@ -92,10 +107,10 @@ fn open(kept: Kept) -> AiConnection {
     AiConnection {
         access: AiAccess {
             provider: kept.provider,
-            secret: kept.secret.map(SecretString::from),
+            secret: kept.secret.map(|secret| secret.0),
             renewal: kept.renewal.map(|renewal| Renewal {
                 client_id: renewal.client_id,
-                token: renewal.token.into(),
+                token: renewal.token.0,
                 expires_at: renewal.expires_at,
             }),
             account: kept.account,

@@ -1,6 +1,6 @@
 use barre_net::Service;
 use rusqlite::types::Type;
-use rusqlite::{OptionalExtension, Row, params};
+use rusqlite::{Connection, OptionalExtension, Row, params};
 use secrecy::{ExposeSecret, SecretString};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -69,8 +69,8 @@ impl Store {
             ],
         )?;
         let id = AccountId(step.last_insert_rowid());
+        save_login(&step, id, &new.login)?;
         step.commit()?;
-        self.set_login(id, Some(&new.login))?;
         Ok(id)
     }
 
@@ -180,26 +180,14 @@ impl Store {
 
     /// `None` signs the account out.
     pub fn set_login(&self, id: AccountId, login: Option<&StoredLogin>) -> Result<(), StoreError> {
-        let (kind, user, secret) = match login {
-            Some(StoredLogin::Password { user, password }) => (PASSWORD, user, password),
-            Some(StoredLogin::Browser {
-                user,
-                service,
-                refresh,
-            }) => (kind(*service), user, refresh),
+        match login {
+            Some(login) => save_login(&self.db, id, login),
             None => {
                 self.db
                     .execute("DELETE FROM login WHERE account = ?1", [id.0])?;
-                return Ok(());
+                Ok(())
             }
-        };
-        self.db.execute(
-            "INSERT INTO login(account, kind, user, secret) VALUES (?1, ?2, ?3, ?4)
-            ON CONFLICT(account) DO UPDATE
-                SET kind = excluded.kind, user = excluded.user, secret = excluded.secret",
-            params![id.0, kind, user, secret.expose_secret().as_bytes()],
-        )?;
-        Ok(())
+        }
     }
 
     /// Keeps a newer refresh token. Does nothing if the user signed out or in
@@ -238,14 +226,39 @@ impl Store {
                     service,
                     refresh: secret,
                 },
-                None => StoredLogin::Password {
+                None if name == PASSWORD => StoredLogin::Password {
                     user,
                     password: secret,
                 },
+                None => {
+                    return Err(rusqlite::Error::FromSqlConversionFailure(
+                        2,
+                        Type::Text,
+                        "unknown stored login method".into(),
+                    ));
+                }
             })
         });
         Ok(found.optional()?)
     }
+}
+
+fn save_login(db: &Connection, id: AccountId, login: &StoredLogin) -> Result<(), StoreError> {
+    let (kind, user, secret) = match login {
+        StoredLogin::Password { user, password } => (PASSWORD, user, password),
+        StoredLogin::Browser {
+            user,
+            service,
+            refresh,
+        } => (kind(*service), user, refresh),
+    };
+    db.execute(
+        "INSERT INTO login(account, kind, user, secret) VALUES (?1, ?2, ?3, ?4)
+        ON CONFLICT(account) DO UPDATE
+            SET kind = excluded.kind, user = excluded.user, secret = excluded.secret",
+        params![id.0, kind, user, secret.expose_secret().as_bytes()],
+    )?;
+    Ok(())
 }
 
 pub(super) fn to_json(value: &impl Serialize) -> Result<String, StoreError> {

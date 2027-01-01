@@ -282,3 +282,5 @@ fn a_message_that_did_not_open_can_be_asked_for_again() {
     model.apply(failed(MessageId(-99)));
     assert!(model.not_opened.is_none());
 }
+
+mod lifecycle;

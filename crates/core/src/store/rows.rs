@@ -85,22 +85,23 @@ impl Store {
             "SELECT m.id, m.from_name, m.from_address, m.subject, m.preview, max(p.date),
                 min(p.seen), max(p.flagged), m.attachments, 1, {PROVEN}, {MUTED}, m.account,
                 EXISTS (SELECT 1 FROM placement d JOIN folder f ON f.id = d.folder
-                    WHERE d.message = m.id AND d.deleted = 0 AND f.role = ?3)
+                    WHERE d.message = m.id AND d.deleted = 0 AND f.role = ?3),
+                CASE WHEN m.summarized IS NOT NULL THEN m.summary END
             FROM message m JOIN placement p ON p.message = m.id
             WHERE m.thread = (SELECT thread FROM message WHERE id = ?1)
                 AND p.deleted = 0 AND (m.id = ?1 OR p.folder NOT IN ({GONE}))
             GROUP BY m.id ORDER BY max(p.date) DESC, m.id DESC LIMIT ?2"
         ))?;
         let drafts = to_json(&Role::Drafts)?;
+        let summarize = self.settings()?.list_summaries;
         let rows = all.query_map(params![id.0, MOST_TOGETHER, drafts], |row| {
             let draft = row.get(13)?;
-            line(row).map(|line| Row { draft, ..line })
+            line(row, summarize).map(|line| Row { draft, ..line })
         })?;
         let mut rows = rows.collect::<Result<Vec<_>, _>>()?;
         rows.reverse();
         self.drop_copies(&mut rows, id)?;
         self.set_unanswered(rows.iter_mut())?;
-        self.set_summaries(rows.iter_mut())?;
         Ok(rows)
     }
 
@@ -277,21 +278,22 @@ impl Store {
                     FROM message o WHERE o.thread = m.thread
                     AND EXISTS (SELECT 1 FROM placement WHERE message = o.id AND deleted = 0
                         AND folder NOT IN ({GONE})))),
-                {PROVEN}, {MUTED}, m.account, m.thread
+                {PROVEN}, {MUTED}, m.account, m.thread,
+                CASE WHEN m.summarized IS NOT NULL THEN m.summary END
             FROM (SELECT *, {pinned} AS pinned FROM ({from})
                 ORDER BY pinned DESC, sort DESC, message DESC LIMIT ?1 OFFSET ?2) p
             JOIN message m ON m.id = p.message
             ORDER BY p.pinned DESC, p.sort DESC, m.id DESC"
         ))?;
         let edges: [Box<dyn ToSql>; 2] = [Box::new(limit), Box::new(offset)];
+        let summarize = self.settings()?.list_summaries;
         let rows = all.query_map(params_from_iter(edges.into_iter().chain(values)), |row| {
-            Ok((line(row)?, row.get(13)?))
+            Ok((line(row, summarize)?, row.get(13)?))
         })?;
         let mut rows: Vec<(Row, i64)> = rows.collect::<Result<_, _>>()?;
         let mut seen = HashSet::new();
         rows.retain(|(row, _)| seen.insert(row.id));
         self.set_unanswered(rows.iter_mut().map(|(row, _)| row))?;
-        self.set_summaries(rows.iter_mut().map(|(row, _)| row))?;
         if *view == View::Snoozed {
             self.set_wake_times(rows.iter_mut().map(|(row, _)| row))?;
         }
@@ -323,7 +325,7 @@ impl Store {
         let mut rows = Vec::new();
         for id in ids {
             rows.extend(
-                one.query_row(params![id.0, inbox, reminder], line)
+                one.query_row(params![id.0, inbox, reminder], |row| line(row, false))
                     .optional()?,
             );
         }
@@ -331,15 +333,23 @@ impl Store {
     }
 }
 
-fn line(row: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
+fn line(row: &rusqlite::Row<'_>, summarize: bool) -> rusqlite::Result<Row> {
     let id = MessageId(row.get(0)?);
+    // Only list and conversation queries include this column. Notifications
+    // use the actual preview; they never fetch the summary.
+    let summary: Option<String> = if summarize { row.get(14)? } else { None };
+    let summarized = summary.is_some();
+    let preview = match summary {
+        Some(text) => text,
+        None => row.get(4)?,
+    };
     Ok(Row {
         id,
         account: AccountId(row.get(12)?),
         from: row.get(1)?,
         address: row.get(2)?,
         subject: row.get(3)?,
-        preview: row.get(4)?,
+        preview,
         date: row.get(5)?,
         unread: !row.get::<_, bool>(6)?,
         flagged: row.get(7)?,
@@ -352,7 +362,7 @@ fn line(row: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
         wakes: None,
         unanswered: false,
         draft: false,
-        summarized: false,
+        summarized,
     })
 }
 

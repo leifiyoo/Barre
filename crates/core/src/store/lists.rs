@@ -19,9 +19,9 @@ impl Store {
         let mut all = self.db.prepare_cached(&format!(
             "SELECT m.id, max(m.date) FROM message m
             JOIN body b ON b.message = m.id AND b.problem IS NULL
-            WHERE m.from_address <> '' AND m.from_address NOT IN
-                (SELECT from_address FROM message WHERE list IS NOT NULL)
-            GROUP BY m.from_address ORDER BY 2 DESC LIMIT {MOST}"
+            WHERE m.from_address <> '' AND (m.account, m.from_address) NOT IN
+                (SELECT account, from_address FROM message WHERE list IS NOT NULL)
+            GROUP BY m.account, m.from_address ORDER BY 2 DESC LIMIT {MOST}"
         ))?;
         let all = all.query_map([], |row| Ok(MessageId(row.get(0)?)))?;
         Ok(all.collect::<Result<_, _>>()?)

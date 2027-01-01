@@ -5,8 +5,10 @@
 //! few thousand bytes nest blocks until the stack overflows.
 
 use std::cell::Cell;
+use std::fmt;
+use std::marker::PhantomData;
 
-use serde::de::{Deserialize, Deserializer, Error};
+use serde::de::{Deserialize, Deserializer, Error, SeqAccess, Visitor};
 
 /// The parser stays far below this, with addresses, blocks and runs of text
 /// counted together.
@@ -89,4 +91,39 @@ where
     let rows: Vec<Few<Few<T>>> = few(deserializer)?;
     let cells = |row: Few<Few<T>>| row.0.into_iter().map(|cell| cell.0).collect();
     Ok(rows.into_iter().map(cells).collect())
+}
+
+/// Rejects an overlong list before reserving space for untrusted entries.
+/// Readers that don't know the length up front are bounded as well.
+pub fn at_most<'de, D, T, const MAX: usize>(deserializer: D) -> Result<Vec<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    struct Entries<T, const MAX: usize>(PhantomData<T>);
+
+    impl<'de, T: Deserialize<'de>, const MAX: usize> Visitor<'de> for Entries<T, MAX> {
+        type Value = Vec<T>;
+
+        fn expecting(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+            write!(out, "at most {MAX} entries")
+        }
+
+        fn visit_seq<A: SeqAccess<'de>>(self, mut entries: A) -> Result<Self::Value, A::Error> {
+            if entries.size_hint().is_some_and(|size| size > MAX) {
+                return Err(A::Error::custom("the list is too long"));
+            }
+            // An announced length is not evidence that the entries exist.
+            let mut list = Vec::new();
+            while let Some(entry) = entries.next_element()? {
+                if list.len() == MAX {
+                    return Err(A::Error::custom("the list is too long"));
+                }
+                list.push(entry);
+            }
+            Ok(list)
+        }
+    }
+
+    deserializer.deserialize_seq(Entries::<T, MAX>(PhantomData))
 }

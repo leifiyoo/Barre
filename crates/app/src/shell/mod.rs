@@ -83,7 +83,7 @@ pub struct Shell {
     /// An answer to a message whose content is still on its way.
     answer_later: Option<(MessageId, Kind)>,
     /// An answer that waits to hear whether a draft of it exists.
-    finding_draft: Option<(MessageId, Kind)>,
+    finding_draft: Option<(MessageId, Kind, String)>,
     /// The mail that undo brings back.
     undo_start: Option<(Ticket, Box<Start>)>,
     /// Mails that the engine has not answered yet.

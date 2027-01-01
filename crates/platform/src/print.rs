@@ -200,11 +200,9 @@ fn draw(
     part: &Part,
     [x, y, width, height]: [i32; 4],
 ) -> Result<(), PrintError> {
-    let line = picture.width as usize * 4;
-    let start = part.from as usize * line;
-    let length = part.rows as usize * line;
-    let rows = picture.rgba.get(start..start.saturating_add(length));
-    let mut pixels = rows.ok_or(PrintError::Printer)?.to_vec();
+    let rows = crate::print_rows::checked(picture.rgba, picture.width, part.from, part.rows)
+        .ok_or(PrintError::Printer)?;
+    let mut pixels = rows.rgba.to_vec();
     // Windows wants blue first.
     for pixel in pixels.as_chunks_mut::<4>().0 {
         pixel.swap(0, 2);
@@ -212,9 +210,9 @@ fn draw(
     let info = BITMAPINFO {
         bmiHeader: BITMAPINFOHEADER {
             biSize: size_of::<BITMAPINFOHEADER>() as u32,
-            biWidth: picture.width as i32,
+            biWidth: rows.width,
             // Negative: the first row is the top one.
-            biHeight: -(part.rows as i32),
+            biHeight: -rows.height,
             biPlanes: 1,
             biBitCount: 32,
             biCompression: BI_RGB.0,
@@ -233,8 +231,8 @@ fn draw(
             height,
             0,
             0,
-            picture.width as i32,
-            part.rows as i32,
+            rows.width,
+            rows.height,
             Some(pixels.as_ptr().cast()),
             &info,
             DIB_RGB_COLORS,

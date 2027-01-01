@@ -244,6 +244,7 @@ impl Shell {
 
     /// Everything is being deleted. Nothing of it may come back.
     pub(super) fn start_over(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.reader.update(cx, |reader, _| reader.forget_invites());
         self.notices.clear();
         TextSelection::clear(window, cx);
         window.close_all_dialogs(cx);

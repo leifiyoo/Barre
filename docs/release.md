@@ -38,7 +38,8 @@ theirs. With one for Windows, `packaging/build.ps1` calls the program in
 
 The workflow "Packages" takes a new tag such as `v0.1.0-beta.2`, builds Barre for Windows,
 macOS and Linux and publishes one pre-release with all files. Its text is in
-`packaging/pre-release.md`. Installed copies of Barre do not see pre-releases.
+`packaging/pre-release.md`. Installed copies of Barre do not see pre-releases. On Debian the package uses the release
+tag with a tilde before the beta number, so that apt orders beta builds before the stable version.
 
 ## Each time
 

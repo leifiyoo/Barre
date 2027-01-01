@@ -26,6 +26,26 @@ impl Store {
         Ok(())
     }
 
+    /// The new IMAP numbering and the removal of the old mappings must
+    /// survive (or roll back) together. Local drafts have negative UIDs.
+    pub(crate) fn reset_uid_validity(
+        &mut self,
+        folder: FolderId,
+        validity: u32,
+    ) -> Result<bool, StoreError> {
+        let step = self.db.transaction()?;
+        let discarded = step.execute(
+            "DELETE FROM placement WHERE folder = ?1 AND uid > 0",
+            [folder.0],
+        )?;
+        step.execute(
+            "UPDATE folder SET uid_validity = ?2, uid_next = 0, modseq = NULL WHERE id = ?1",
+            params![folder.0, validity],
+        )?;
+        step.commit()?;
+        Ok(discarded > 0)
+    }
+
     pub fn has_message(&self, id: MessageId) -> Result<bool, StoreError> {
         let mut one = self
             .db

@@ -1,6 +1,5 @@
 //! Opens a mail from a file, such as one that was saved from another program.
 
-use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
@@ -60,12 +59,11 @@ impl<C: Connect> Opening<C> {
 /// The error is a sentence.
 fn read(path: &Path) -> Result<Vec<u8>, &'static str> {
     const UNREADABLE: &str = "This file could not be read.";
-    let file = File::open(path).map_err(|_| UNREADABLE)?;
-    // Devices have names like files, and reading from one may never end.
-    if !file.metadata().is_ok_and(|about| about.is_file()) {
-        return Err(UNREADABLE);
-    }
+    let (file, meta) = crate::local_files::open_regular(path).map_err(|_| UNREADABLE)?;
     let most = LARGEST_MAIL as u64;
+    if meta.len() > most {
+        return Err("This file is too large for a mail.");
+    }
     let mut raw = Vec::new();
     let mut file = file.take(most + 1);
     file.read_to_end(&mut raw).map_err(|_| UNREADABLE)?;

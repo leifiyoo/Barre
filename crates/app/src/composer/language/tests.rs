@@ -136,3 +136,26 @@ fn without_a_word_list_nothing_is_wrong() {
     assert!(languages.wrong("anything").is_empty());
     assert!(languages.suggest("anything").is_empty());
 }
+
+#[test]
+fn the_cache_limits_previous_text_as_well_as_line_count() {
+    let line = Line {
+        language: 0,
+        wrong: std::iter::once(0..2).collect(),
+    };
+    let allowed = size_of::<(String, Line)>() + size_of_val(line.wrong.as_slice()) + 8;
+    let mut cache = Cache::default();
+    cache.insert("first", &line, 500, allowed);
+    cache.insert("second", &line, 500, allowed);
+    assert!(!cache.lines.contains_key("first"));
+    assert!(cache.lines.contains_key("second") && cache.bytes <= allowed);
+    cache.insert("too long to retain", &line, 500, allowed);
+    assert!(!cache.lines.contains_key("too long to retain"));
+}
+
+#[test]
+fn a_long_url_is_ignored_without_losing_the_word_after_it() {
+    let (languages, _) = german_and_english();
+    let text = format!("Hallo https://example.com/{} morgn", "a-b/".repeat(300));
+    assert_eq!(words(&text, &languages.wrong(&text)), ["morgn"]);
+}

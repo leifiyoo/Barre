@@ -120,13 +120,17 @@ impl<C: Connect> Core<C> {
             };
             let id = store(views, finished)?;
             let mut store = views.store();
-            store.queue(id, &from, due, replaces, answers.as_deref())?;
-            if at.is_some() {
-                store.plan(id)?;
-            }
-            if let Some(days) = mail.remind {
-                store.remind_after(id, days)?;
-            }
+            store.queue_with(
+                id,
+                &from,
+                due,
+                replaces,
+                answers.as_deref(),
+                crate::store::SendOptions {
+                    planned: at.is_some(),
+                    remind: mail.remind,
+                },
+            )?;
             Ok(Ok(id))
         });
         let reason = match queued.await {

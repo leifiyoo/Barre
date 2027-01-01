@@ -276,9 +276,18 @@ fn files_go_with_their_message() {
         files.write(*id, b"mail").unwrap();
     }
     let half = fs::File::create(dir.path().join("mail/01/1.new")).unwrap();
+    let shard = dir.path().join("mail/01");
+    for name in ["barre-fixture.new", "unrelated-fixture.txt"] {
+        fs::File::create(shard.join(name))
+            .unwrap()
+            .set_modified(std::time::SystemTime::now() - Duration::from_secs(4_000))
+            .unwrap();
+    }
     let sweep = |store: &Store| files.sweep(|id| store.has_message(id)).unwrap();
     assert_eq!(sweep(&store), 0);
     assert!(dir.path().join("mail/01/1.new").exists());
+    assert!(!shard.join("barre-fixture.new").exists());
+    assert!(shard.join("unrelated-fixture.txt").exists());
     half.set_modified(std::time::SystemTime::now() - Duration::from_secs(4_000))
         .unwrap();
     drop(half);

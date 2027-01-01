@@ -1,6 +1,8 @@
 //! Which messages an action applies to.
 
-use barre_core::protocol::{Command, Flag, MessageId, Row};
+use std::collections::{HashMap, HashSet};
+
+use barre_core::protocol::{Command, Flag, MessageId, Row, View};
 
 use super::Model;
 
@@ -67,27 +69,57 @@ impl Model {
 
     /// With the older messages of the conversations that the lines stand for.
     pub fn whole(&self, lines: &[MessageId]) -> Vec<MessageId> {
-        let mut all = Vec::new();
+        if lines.is_empty() {
+            return Vec::new();
+        }
+        if let [id] = lines {
+            let line = self.rows.iter().find(|row| row.id == *id);
+            return std::iter::once(*id)
+                .chain(line.into_iter().flat_map(|row| row.others.iter().copied()))
+                .collect();
+        }
+        let by_id: HashMap<_, _> = self.rows.iter().map(|row| (row.id, &row.others)).collect();
+        let mut all = Vec::with_capacity(lines.len());
         for id in lines {
             all.push(*id);
-            let line = self.rows.iter().find(|row| row.id == *id);
-            all.extend(line.iter().flat_map(|row| &row.others));
+            if let Some(others) = by_id.get(id) {
+                all.extend(others.iter().copied());
+            }
         }
         all
     }
 
     /// One message of each line: the open one, or else the newest.
     pub(crate) fn single(&self, lines: &[MessageId]) -> Vec<MessageId> {
-        // The open one can lie in another folder, and then no line knows it.
-        let shown = |id| self.conversation.iter().any(|row| row.id == id);
-        let one = |id: &MessageId| {
-            let line = self.rows.iter().find(|row| row.id == *id);
-            let below = |open: &MessageId| line.is_some_and(|line| line.others.contains(open));
-            let open = self.open;
-            open.filter(|open| below(open) || (shown(*open) && shown(*id)))
-                .unwrap_or(*id)
+        if lines.is_empty() {
+            return Vec::new();
+        }
+        let Some(open) = self.open else {
+            return lines.to_vec();
         };
-        lines.iter().map(one).collect()
+        // Separate rows are separate targets, even when they share a thread.
+        if lines.len() > 1 && (!self.settings.conversations || matches!(self.view, View::Search(_)))
+        {
+            return lines.to_vec();
+        }
+        let parent = self.line_of(open).map(|row| row.id);
+        // A message in another folder can have no line in this view.
+        let visible: HashSet<_> = if parent.is_none() {
+            self.conversation.iter().map(|row| row.id).collect()
+        } else {
+            HashSet::new()
+        };
+        let open_in_thread = visible.contains(&open);
+        lines
+            .iter()
+            .map(|id| {
+                if Some(*id) == parent || (open_in_thread && visible.contains(id)) {
+                    open
+                } else {
+                    *id
+                }
+            })
+            .collect()
     }
 
     /// Marks one more row, or with `range` all up to it. Closes the open
@@ -182,10 +214,15 @@ impl Model {
         if ids.is_empty() {
             return;
         }
-        let line = |id: &MessageId| self.rows.iter().find(|row| row.id == *id);
-        let on = !ids
-            .iter()
-            .all(|id| line(id).or(self.row(*id)).is_some_and(has));
+        let on = if let [id] = ids.as_slice() {
+            let row = self.rows.iter().find(|row| row.id == *id);
+            !row.or_else(|| self.row(*id)).is_some_and(has)
+        } else {
+            // Multiple targets come from the selection, hence all are visible rows.
+            self.rows
+                .iter()
+                .any(|row| self.selection.contains(row.id) && !has(row))
+        };
         self.set_targets(flag, on);
     }
 

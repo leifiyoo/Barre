@@ -40,6 +40,16 @@ impl Store {
         self.db.execute_batch("PRAGMA synchronous = OFF").unwrap();
     }
 
+    /// Simulates a write failure when the outbox dates a scheduled message.
+    pub(crate) fn reject_date_changes(&self) {
+        self.db
+            .execute_batch(
+                "CREATE TRIGGER reject_dates BEFORE UPDATE OF date ON message BEGIN
+                SELECT RAISE(ABORT, 'test write failure'); END",
+            )
+            .unwrap();
+    }
+
     /// Nothing in the file is damaged, neither for SQLite nor for SQLCipher.
     pub(crate) fn is_whole(&self) -> bool {
         let answer: String = self

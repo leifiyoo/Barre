@@ -8,8 +8,8 @@ use std::sync::Arc;
 
 use barre_core::mime::{PageLine, Place};
 use gpui::{
-    App, Bounds, CursorStyle, Hitbox, MouseButton, MouseDownEvent, Pixels, Point, Subscription,
-    Window, fill, point, px, size,
+    App, Bounds, CursorStyle, Hitbox, MouseButton, MouseDownEvent, Pixels, Point, SharedString,
+    Subscription, Window, fill, point, px, size,
 };
 use gpui_base::{
     TextSelectionCoverage, TextSelectionEndpoint, TextSelectionHandle, TextSelectionRegistration,
@@ -25,6 +25,8 @@ const TINT: f32 = 0.28;
 #[derive(Clone)]
 pub struct PageText {
     lines: Arc<[PageLine]>,
+    /// The rendered glyphs, shared by accessibility and whole-message copy.
+    pub words: SharedString,
     /// Where the lines lie. A long mail has too many letters to measure in every frame.
     extents: Rc<[Place]>,
     handle: TextSelectionHandle,
@@ -108,6 +110,10 @@ impl PageText {
         handle.clear_with(move |_| *cleared.borrow_mut() = None, cx);
         let changes = handle.refresh_window_on_change(window, cx);
         Self {
+            words: marked::all(&lines)
+                .map(|range| marked::text(&lines, &range))
+                .unwrap_or_default()
+                .into(),
             extents: lines.iter().map(marked::extent).collect(),
             lines,
             handle,

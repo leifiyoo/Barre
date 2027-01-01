@@ -81,6 +81,10 @@ fn a_damaged_pdf_is_an_error() {
 fn a_text_is_one_page() {
     let sheet = document("Grüße\n<b>1</b>".into(), 0, LOOK).unwrap();
     assert_eq!((sheet.pages, sheet.bitmap.width), (1, 600));
+    assert_eq!(
+        document("Grüße".into(), 1, LOOK).err(),
+        Some(PageError::Empty)
+    );
     assert!(sheet.bitmap.rgba.iter().any(|part| *part < 100));
     assert_eq!(
         document(b"PK\x03\x04\0".to_vec(), 0, LOOK).err(),

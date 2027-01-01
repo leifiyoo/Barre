@@ -12,6 +12,8 @@ use std::ops::Range;
 /// were, and they need not be checked again. A longer text keeps twice as many
 /// as it has, or each key would check all of them again.
 const REMEMBERED: usize = 500;
+/// Previous versions of a long paragraph must not keep growing with each key.
+const CACHE_BYTES: usize = 4 * 1024 * 1024;
 
 /// Words that nearly every sentence has, and that the other language does not.
 const COMMON: [(&str, &str); 2] = [
@@ -49,7 +51,30 @@ struct Line {
 /// The word lists, the preferred one first.
 pub struct Languages<D> {
     dictionaries: Vec<D>,
-    lines: RefCell<HashMap<String, Line>>,
+    lines: RefCell<Cache>,
+}
+
+#[derive(Default)]
+struct Cache {
+    lines: HashMap<String, Line>,
+    bytes: usize,
+}
+
+impl Cache {
+    fn insert(&mut self, text: &str, line: &Line, room: usize, budget: usize) {
+        let cost = size_of::<(String, Line)>()
+            .saturating_add(text.len())
+            .saturating_add(size_of_val(line.wrong.as_slice()));
+        if cost > budget {
+            return;
+        }
+        if self.lines.len() >= room || self.bytes > budget - cost {
+            self.lines.clear();
+            self.bytes = 0;
+        }
+        self.lines.insert(text.to_owned(), line.clone());
+        self.bytes += cost;
+    }
 }
 
 impl<D: Dictionary> Languages<D> {
@@ -76,17 +101,24 @@ impl<D: Dictionary> Languages<D> {
     /// The word list with the fewest unknown words wins, the preferred one if
     /// two know as many.
     fn line(&self, text: &str, room: usize) -> Line {
-        if let Some(line) = self.lines.borrow().get(text) {
+        if let Some(line) = self.lines.borrow().lines.get(text) {
             return line.clone();
         }
         let mut best: Option<Line> = None;
         let known = self.has_the_language_of(text);
+        let addresses = address_ranges(text);
         for (language, dictionary) in self.dictionaries.iter().enumerate() {
             if !known {
                 break;
             }
             let mut wrong = dictionary.check(text);
-            wrong.retain(|range| !in_address(text, range) && !is_prefix(text, range));
+            wrong.retain(|range| {
+                let next = addresses.partition_point(|token| token.end <= range.start);
+                let in_address = addresses
+                    .get(next)
+                    .is_some_and(|token| token.contains(&range.start));
+                !in_address && !is_prefix(text, range)
+            });
             if best
                 .as_ref()
                 .is_none_or(|best| wrong.len() < best.wrong.len())
@@ -101,11 +133,9 @@ impl<D: Dictionary> Languages<D> {
             language: 0,
             wrong: Vec::new(),
         });
-        let mut lines = self.lines.borrow_mut();
-        if lines.len() >= room {
-            lines.clear();
-        }
-        lines.insert(text.to_owned(), line.clone());
+        self.lines
+            .borrow_mut()
+            .insert(text, &line, room, CACHE_BYTES);
         line
     }
 
@@ -135,7 +165,7 @@ impl<D: Dictionary> Languages<D> {
 
     /// From the word list of the line in which `word` was found to be wrong.
     pub fn suggest(&self, word: &str) -> Vec<String> {
-        let language = self.lines.borrow().iter().find_map(|(text, line)| {
+        let language = self.lines.borrow().lines.iter().find_map(|(text, line)| {
             let found = (line.wrong.iter()).any(|range| text.get(range.clone()) == Some(word));
             found.then_some(line.language)
         });
@@ -150,7 +180,7 @@ impl<D: Dictionary> Languages<D> {
         for dictionary in &self.dictionaries {
             dictionary.add(word);
         }
-        self.lines.borrow_mut().clear();
+        *self.lines.borrow_mut() = Cache::default();
     }
 }
 
@@ -167,18 +197,15 @@ fn is_prefix(text: &str, range: &Range<usize>) -> bool {
 }
 
 /// Parts of a mail address or a link are no words.
-fn in_address(text: &str, range: &Range<usize>) -> bool {
-    let before = text.get(..range.start).unwrap_or_default();
-    let start = before.len()
-        - before
-            .chars()
-            .rev()
-            .take_while(|c| !c.is_whitespace())
-            .map(char::len_utf8)
-            .sum::<usize>();
-    let around = text.get(start..).unwrap_or_default();
-    let around = around.split_whitespace().next().unwrap_or_default();
-    around.contains('@') || around.contains("://") || around.contains("www.")
+fn address_ranges(text: &str) -> Vec<Range<usize>> {
+    text.split_whitespace()
+        .filter(|token| token.contains('@') || token.contains("://") || token.contains("www."))
+        .map(|token| {
+            // split_whitespace returns slices of this very string.
+            let start = token.as_ptr().addr() - text.as_ptr().addr();
+            start..start + token.len()
+        })
+        .collect()
 }
 
 #[cfg(test)]

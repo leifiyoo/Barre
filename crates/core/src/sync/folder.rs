@@ -17,7 +17,7 @@ impl<S: MailSession> Mailbox<S> {
         progress: Progress<'_>,
     ) -> Result<(), SyncError> {
         let folder = place.id;
-        let (now, before, here) = self.look_at(place).await?;
+        let (now, before, here) = self.look_at(place, progress).await?;
         let mut changed = false;
         if !here.is_empty() {
             changed |= self.sync_flags(place, before, now, &here).await?;
@@ -36,7 +36,8 @@ impl<S: MailSession> Mailbox<S> {
         let mut missing = Vec::new();
         if before.uid_next == 0 || !few || here.len() + news.len() != now.exists as usize {
             missing = self.compare(place, &mut changed).await?;
-            missing.retain(|uid| !news.iter().any(|one| one.uid == *uid));
+            let fetched: HashSet<_> = news.iter().map(|one| one.uid).collect();
+            missing.retain(|uid| !fetched.contains(uid));
         }
         self.store_headers(place, news, &mut changed).await?;
         self.fetch_headers(place, missing, &mut changed, progress)
@@ -71,26 +72,34 @@ impl<S: MailSession> Mailbox<S> {
     async fn look_at(
         &mut self,
         place: &FolderPlace,
+        progress: Progress<'_>,
     ) -> Result<(FolderState, SyncState, Vec<u32>), SyncError> {
         let now = self.select(&place.path).await?;
         let folder = place.id;
-        self.vault
+        let (before, here, discarded) = self
+            .vault
             .run(move |vault| {
-                let store = vault.store();
+                let mut store = vault.store();
                 let mut before = store.sync_state(folder)?;
+                let mut discarded = false;
                 if before.uid_validity != now.uid_validity {
-                    store.clear_folder(folder)?;
-                    // Saved right away. If the connection drops, the next try
-                    // goes on where this one stopped.
+                    discarded = store.reset_uid_validity(folder, now.uid_validity)?;
                     before = SyncState {
                         uid_validity: now.uid_validity,
                         ..SyncState::default()
                     };
-                    store.set_sync_state(folder, before)?;
                 }
-                Ok((now, before, store.uids(folder)?))
+                Ok((before, store.uids(folder)?, discarded))
             })
-            .await
+            .await?;
+        if discarded {
+            // Even an empty replacement mailbox has changed. Tell the UI
+            // before a later network error can interrupt this pass.
+            self.found.any = true;
+            self.background.start_over();
+            progress();
+        }
+        Ok((now, before, here))
     }
 
     /// The newest messages of a folder that was never read whole, so that it
@@ -108,11 +117,13 @@ impl<S: MailSession> Mailbox<S> {
         if known.uid_next > 0 {
             return Ok(());
         }
-        let (_, _, here) = self.look_at(place).await?;
+        let (_, _, here) = self.look_at(place, progress).await?;
         let mut newest = self.session.uids().await?;
         newest.sort_unstable();
         newest.drain(..newest.len().saturating_sub(BATCH));
-        newest.retain(|uid| !here.contains(uid));
+        // The store returns sorted UIDs, so a large partial mailbox does
+        // not need a full scan for each of the newest headers.
+        newest.retain(|uid| here.binary_search(uid).is_err());
         if newest.is_empty() {
             return Ok(());
         }

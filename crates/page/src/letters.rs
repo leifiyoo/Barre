@@ -101,16 +101,23 @@ fn is_drawn(
     [left, top, right, bottom]: [f32; 4],
     pixels_left: &mut usize,
 ) -> bool {
-    // A number below zero becomes zero.
-    let columns = left as usize..(right.ceil() as usize).min(picture.width as usize);
-    let rows = top as usize..(bottom.ceil() as usize).min(picture.height as usize);
+    // Clip both edges before converting a row offset to bytes. A box can lie
+    // entirely outside the bitmap.
+    let width = picture.width as usize;
+    let height = picture.height as usize;
+    let columns = (left as usize).min(width)..(right.ceil() as usize).min(width);
+    let rows = (top as usize).min(height)..(bottom.ceil() as usize).min(height);
+    if columns.is_empty() || rows.is_empty() {
+        return false;
+    }
     for row in rows {
-        *pixels_left = pixels_left.saturating_sub(columns.len());
-        if *pixels_left == 0 {
+        let Some(rest) = pixels_left.checked_sub(columns.len()) else {
+            *pixels_left = 0;
             return false;
-        }
-        let start = row * picture.width as usize;
-        let bytes = (start + columns.start) * 4..(start + columns.end.max(columns.start)) * 4;
+        };
+        *pixels_left = rest;
+        let start = row * width;
+        let bytes = (start + columns.start) * 4..(start + columns.end) * 4;
         let with = picture.rgba.get(bytes.clone()).unwrap_or_default();
         let without = bare.rgba.get(bytes).unwrap_or_default();
         if with
@@ -211,4 +218,33 @@ pub fn lines(
         }
     });
     lines
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_visible_region_spends_the_pixel_budget() {
+        let picture = Bitmap {
+            width: 1,
+            height: 1,
+            rgba: vec![255; 4],
+        };
+        let bare = Bitmap {
+            width: 1,
+            height: 1,
+            rgba: vec![0; 4],
+        };
+        let mut budget = 1;
+        assert!(!is_drawn(
+            &picture,
+            &bare,
+            [2.0, 0.0, 3.0, 1.0],
+            &mut budget
+        ));
+        assert_eq!(budget, 1);
+        assert!(is_drawn(&picture, &bare, [0.0, 0.0, 1.0, 1.0], &mut budget));
+        assert_eq!(budget, 0);
+    }
 }

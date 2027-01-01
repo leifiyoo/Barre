@@ -29,6 +29,9 @@ pub fn document(file: Vec<u8>, number: u32, look: Look) -> Result<Sheet, PageErr
         return pdf(file, number, look);
     }
     let html = page_of_text(&file).ok_or(PageError::Unknown)?;
+    if number != 0 {
+        return Err(PageError::Empty);
+    }
     let page = draw(&html, HashMap::new(), look)?;
     Ok(Sheet {
         bitmap: page.bitmap,

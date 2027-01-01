@@ -41,7 +41,7 @@ pub use body::{
 pub use build::{BuildError, build, build_with_logo, mailbox, redate};
 pub use code::login_code;
 pub use draft::{Draft, DraftFile};
-pub use face::{FACE, decode_face, site_icons};
+pub use face::{FACE, decode_face, read_icon_addresses, site_icons};
 pub use headers::{Address, AuthResults, Headers, Unsubscribe, Verdict};
 pub use html::links::{link, page as page_link};
 pub use html::page::is_pixel;
@@ -52,6 +52,7 @@ pub use mailto::{Mailto, mailto};
 pub use name::{is_bidi_control, name_risk, safe_file_name};
 pub use paper::{ROOM, Slice, sheets};
 pub use parse::{LARGEST_MAIL, ParseError, ParseOptions, attachment, parse};
+pub use plain::from_blocks;
 pub use preview::{Preview, Sheet, preview};
 pub use relay::relayed_domain;
 pub use rich::{FORWARDED, Look, shown, to_html};

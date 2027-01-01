@@ -14,13 +14,17 @@ pub(super) fn store() -> (TempDir, Store) {
 }
 
 pub(super) fn add(store: &mut Store, address: &str) -> AccountId {
+    store.add_account(&new_account(address)).unwrap()
+}
+
+fn new_account(address: &str) -> NewStoredAccount {
     let server = |host: &str| ServerAddress {
         host: host.into(),
         port: 993,
         start_tls: false,
         user: None,
     };
-    let new = NewStoredAccount {
+    NewStoredAccount {
         address: address.into(),
         name: address.into(),
         servers: Servers {
@@ -28,8 +32,7 @@ pub(super) fn add(store: &mut Store, address: &str) -> AccountId {
             smtp: server("smtp.example.com"),
         },
         login: password("first"),
-    };
-    store.add_account(&new).unwrap()
+    }
 }
 
 fn password(password: &str) -> StoredLogin {
@@ -79,6 +82,20 @@ fn an_account_is_kept_as_it_was_changed() {
 }
 
 #[test]
+fn a_failed_login_write_does_not_leave_an_account() {
+    let (_dir, mut store) = store();
+    store
+        .db
+        .execute_batch(
+            "CREATE TEMP TRIGGER fail_login BEFORE INSERT ON login BEGIN
+            SELECT RAISE(ABORT, 'test write failure'); END",
+        )
+        .unwrap();
+    assert!(store.add_account(&new_account("mia@example.com")).is_err());
+    assert!(store.accounts().unwrap().is_empty());
+}
+
+#[test]
 fn the_login_can_be_replaced_and_forgotten() {
     let (_dir, mut store) = store();
     let id = add(&mut store, "mia@example.com");
@@ -90,6 +107,20 @@ fn the_login_can_be_replaced_and_forgotten() {
     store.set_login(id, None).unwrap();
     assert!(store.login(id).unwrap().is_none());
     assert_eq!(store.accounts().unwrap().len(), 1);
+}
+
+#[test]
+fn an_unknown_login_kind_is_not_used_as_a_password() {
+    let (_dir, mut store) = store();
+    let id = add(&mut store, "mia@example.com");
+    store
+        .db
+        .execute(
+            "UPDATE login SET kind = 'unrecognized' WHERE account = ?1",
+            [id.0],
+        )
+        .unwrap();
+    assert!(matches!(store.login(id), Err(StoreError::Database(_))));
 }
 
 #[test]

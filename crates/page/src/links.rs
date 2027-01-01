@@ -13,11 +13,18 @@ const DEEPEST: usize = 200;
 /// Every link that can be seen, in the order of the page. `None` if one of them
 /// goes too deep to be judged.
 pub fn all(document: &BaseDocument, strip: bool) -> Option<Vec<PageLink>> {
+    let ids = document.query_selector_all("a[href]").unwrap_or_default();
+    if ids.is_empty() {
+        return Some(Vec::new());
+    }
     let texts = texts(document)?;
     let mut letters = Letters::of(document);
     let mut found = Vec::new();
     let mut room = MOST;
-    for id in document.query_selector_all("a[href]").unwrap_or_default() {
+    for id in ids {
+        if room == 0 {
+            break;
+        }
         if !is_shown(document, id) {
             continue;
         }

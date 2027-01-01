@@ -102,6 +102,9 @@ impl Default for Web {
 impl Http for Web {
     fn get(&self, url: &str) -> Option<Vec<u8>> {
         let mut answer = self.0.get(url).call().ok()?;
+        if answer.status().as_u16() != 200 {
+            return None;
+        }
         let body = answer.body_mut().with_config().limit(LARGEST);
         body.read_to_vec().ok()
     }
@@ -114,6 +117,11 @@ impl Download for Web {
         let Ok(mut answer) = request.call() else {
             return false;
         };
+        // We did not ask for a byte range. A complete HTTP reply carrying
+        // only part of the file is not a complete download.
+        if answer.status().as_u16() != 200 {
+            return false;
+        }
         let body = answer.body_mut().with_config().limit(most);
         io::copy(&mut body.reader(), to).is_ok()
     }
@@ -275,6 +283,9 @@ pub(crate) mod tests {
         for answer in [
             (|_: &str, _: u16| file(&"a".repeat(300 * 1024))) as fn(&str, u16) -> String,
             |_, _| "HTTP/1.1 404 Not Found\r\nContent-Length: 1\r\n\r\nx".into(),
+            |_, _| {
+                "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes 0-0/5\r\nContent-Length: 1\r\n\r\nx".into()
+            },
         ] {
             let (web, port, _) = serve(answer).await;
             assert_eq!(get(web, format!("https://127.0.0.1:{port}/a")).await, None);
@@ -290,6 +301,11 @@ pub(crate) mod tests {
             (file(&whole), 400 * 1024, true),
             (file(&whole), 400 * 1024 - 1, false),
             (cut_off.to_owned(), 100, false),
+            (
+                "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes 0-3/9\r\nContent-Length: 4\r\nConnection: close\r\n\r\nhalf".into(),
+                100,
+                false,
+            ),
             (missing.to_owned(), 100, false),
         ] {
             let (web, port, _) = serve(move |_, _| answer.clone()).await;

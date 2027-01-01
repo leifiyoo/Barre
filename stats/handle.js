@@ -17,12 +17,14 @@ async function signedIn(request, password) {
   if (scheme !== "Basic" || !coded) return false;
   let text;
   try {
-    text = atob(coded);
+    const bytes = Uint8Array.from(atob(coded), (byte) => byte.charCodeAt(0));
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
     return false;
   }
   // Any name will do.
-  return same(text.slice(text.indexOf(":") + 1), password);
+  const colon = text.indexOf(":");
+  return colon >= 0 && same(text.slice(colon + 1), password);
 }
 
 /** One home or office: IPv6 hands each of them a whole /64 to change addresses in. */
@@ -66,9 +68,9 @@ export async function handle(request, env, stats, now) {
   // Without a password set, nobody sees the numbers.
   if (!env.PASSWORD) return answer(503, "Set the secret PASSWORD for this Worker.");
   if (!(await signedIn(request, env.PASSWORD))) {
-    return answer(401, "Password needed.", { "www-authenticate": 'Basic realm="Barre"' });
+    return answer(401, "Password needed.", { "www-authenticate": 'Basic realm="Barre", charset="UTF-8"' });
   }
-  return answer(200, page(await stats.all(), day), {
+  return answer(200, page(await stats.dashboard(day), day), {
     "content-type": "text/html; charset=utf-8",
     "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'",
   });
