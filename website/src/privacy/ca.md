@@ -2,7 +2,7 @@
 
 Barre és un programa de correu que funciona al teu ordinador. No té comptes d’usuari, els teus correus no passen mai per un servidor nostre i no rebem res de l’aplicació si no acceptes les estadístiques anònimes. Aquesta pàgina descriu amb detall què fan amb les dades l’aplicació i aquest lloc web, qui més hi intervé i què pots decidir tu.
 
-Última modificació: 29 de desembre de 2026.
+Última modificació: 1 de gener de 2027.
 
 ## Els teus correus
 
@@ -46,7 +46,7 @@ La IA està desactivada fins que tu mateix connectes un servei. També després,
 
 - En resumir, s’envien al servei el text del correu, l’assumpte i el nom del remitent. Una pregunta sobre el correu torna a enviar el mateix, juntament amb la teva pregunta i les respostes anteriors.
 - En escriure amb IA, s’envien al servei el que demanes, el teu text i el correu que respons.
-- Els resums a la llista estan desactivats fins que els actives. Llavors Barre envia tot sol al servei els correus nous no llegits de la safata d’entrada, sense butlletins: el text, l’assumpte i el nom del remitent. Tu tries quants al dia, o cap límit.
+- Els resums a la llista estan desactivats fins que els actives. Llavors Barre envia tot sol al servei els correus nous no llegits de la safata d’entrada, sense butlletins: el text, l’assumpte i el nom del remitent. Tu tries quants al dia, o cap límit. Si tries «Tot», envia tots els correus de la safata d'entrada, també els llegits, els antics i els butlletins. Si actives els resums dels correus oberts, cada correu que obres s'envia.
 
 Les dades van directament del teu ordinador al servei que has triat: Anthropic, OpenAI, OpenRouter o Google. S’hi apliquen la seva política de privadesa i la configuració del teu compte en aquell servei. Barre indica a OpenAI que no desi la resposta. A OpenRouter li indica que només faci servir empreses que no recopilin el que reben. Amb Ollama, tot es queda al teu ordinador.
 

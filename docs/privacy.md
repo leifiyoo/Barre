@@ -2,7 +2,7 @@
 
 Barre is an email app that runs on your computer. It has no user accounts, your mail never passes through a server of ours, and we receive nothing from the app unless you agree to anonymous statistics. This page describes in detail what the app and this website do with data, who else is involved and what you can decide yourself.
 
-Last changed on 29 December 2026.
+Last changed on 1 January 2027.
 
 ## Your mail
 
@@ -83,6 +83,8 @@ you click, or for the summaries that you turn on yourself:
 - The summaries in the list are off until you turn them on. Then Barre sends new unread mail of
   the inbox on its own, no newsletters: the text, the subject and the name of the sender.
   You choose how many a day, or no limit.
+  If you choose "All", it sends every mail of the inbox, also read, old and list mail.
+  If you turn on summaries for opened mail, each mail that you open is sent.
 
 The data goes directly from your computer to the service you chose: Anthropic, OpenAI,
 OpenRouter or Google. Its privacy policy and the settings of your account there count. Barre

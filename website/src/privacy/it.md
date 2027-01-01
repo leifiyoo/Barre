@@ -2,7 +2,7 @@
 
 Barre è un programma email che funziona sul tuo computer. Non ha account utente, le tue e-mail non passano mai da un nostro server e dall’app non riceviamo nulla, a meno che tu non accetti le statistiche anonime. Questa pagina descrive in dettaglio che cosa fanno con i dati l’app e questo sito web, chi altro è coinvolto e che cosa puoi decidere tu.
 
-Ultima modifica: 29 dicembre 2026.
+Ultima modifica: 1 gennaio 2027.
 
 ## Le tue e-mail
 
@@ -46,7 +46,7 @@ L’IA è spenta finché non colleghi tu un servizio. Anche dopo, Barre invia qu
 
 - Per un riassunto vengono inviati al servizio il testo dell’e-mail, il suo oggetto e il nome del mittente. Una domanda sull’e-mail invia di nuovo le stesse cose, insieme alla tua domanda e alle risposte precedenti.
 - Per scrivere con l’IA vengono inviati al servizio la tua richiesta, il tuo testo e l’e-mail a cui rispondi.
-- I riassunti nell’elenco sono spenti finché non li attivi. Allora Barre invia da solo al servizio le nuove email non lette della posta in arrivo e senza newsletter: il testo, l’oggetto e il nome del mittente. Scegli tu quante al giorno, o nessun limite.
+- I riassunti nell’elenco sono spenti finché non li attivi. Allora Barre invia da solo al servizio le nuove email non lette della posta in arrivo e senza newsletter: il testo, l’oggetto e il nome del mittente. Scegli tu quante al giorno, o nessun limite. Se scegli «Tutti», invia tutte le email della posta in arrivo, anche quelle lette, vecchie e le newsletter. Se attivi i riassunti delle email aperte, ogni email che apri viene inviata.
 
 I dati vanno direttamente dal tuo computer al servizio che hai scelto: Anthropic, OpenAI, OpenRouter o Google. Valgono la sua informativa sulla privacy e le impostazioni del tuo account presso quel servizio. Barre indica a OpenAI di non conservare la risposta. A OpenRouter indica di usare solo aziende che non raccolgono ciò che ricevono. Con Ollama tutto resta sul tuo computer.
 

@@ -2,7 +2,7 @@
 
 Barre on sähköpostiohjelma, joka toimii tietokoneellasi. Sillä ei ole käyttäjätilejä, viestisi eivät koskaan kulje meidän palvelimemme kautta, emmekä saa sovelluksesta mitään, ellet hyväksy nimettömiä tilastoja. Tällä sivulla kerrotaan tarkasti, mitä sovellus ja tämä sivusto tekevät tiedoilla, keitä muita asiaan liittyy ja mistä voit itse päättää.
 
-Viimeksi muutettu 29. joulukuuta 2026.
+Muutettu viimeksi 1. tammikuuta 2027.
 
 ## Sähköpostisi
 
@@ -46,7 +46,7 @@ Tekoäly on pois päältä, kunnes itse yhdistät palvelun. Senkin jälkeen Barr
 
 - Kun teet yhteenvedon, palveluun lähetetään viestin teksti, sen aihe ja lähettäjän nimi. Jos kysyt siitä jotain, samat tiedot lähetetään uudelleen yhdessä kysymyksesi ja aiempien vastausten kanssa.
 - Kun kirjoitat tekoälyn avulla, palveluun lähetetään toiveesi, tekstisi ja viesti, johon vastaat.
-- Tiivistelmät luettelossa ovat pois päältä, kunnes otat ne käyttöön. Silloin Barre lähettää saapuneiden uudet lukemattomat viestit palveluun itsestään ja ilman uutiskirjeitä: tekstin, aiheen ja lähettäjän nimen. Itse valitset, montako päivässä, tai ei rajaa.
+- Tiivistelmät luettelossa ovat pois päältä, kunnes otat ne käyttöön. Silloin Barre lähettää saapuneiden uudet lukemattomat viestit palveluun itsestään ja ilman uutiskirjeitä: tekstin, aiheen ja lähettäjän nimen. Itse valitset, montako päivässä, tai ei rajaa. Jos valitset ”Kaikki”, Barre lähettää jokaisen saapuneiden viestin, myös luetut, vanhat ja uutiskirjeet. Jos otat avattujen viestien tiivistelmät käyttöön, jokainen avaamasi viesti lähetetään.
 
 Tiedot kulkevat suoraan tietokoneeltasi valitsemaasi palveluun: Anthropic, OpenAI, OpenRouter tai Google. Niihin sovelletaan kyseisen palvelun tietosuojaselostetta ja siellä olevan tilisi asetuksia. Barre ohjeistaa OpenAI:ta olemaan tallentamatta vastausta. OpenRouteria se ohjeistaa käyttämään vain yrityksiä, jotka eivät kerää saamiaan tietoja. Ollamaa käytettäessä kaikki pysyy tietokoneellasi.
 

@@ -2,7 +2,7 @@
 
 Barre est un logiciel de messagerie qui fonctionne sur votre ordinateur. Il n’a pas de comptes utilisateur, vos e-mails ne passent jamais par un serveur à nous et nous ne recevons rien de l’application, sauf si vous acceptez les statistiques anonymes. Cette page décrit en détail ce que l’application et ce site web font des données, qui d’autre intervient et ce que vous pouvez décider vous-même.
 
-Dernière modification le 29 décembre 2026.
+Dernière modification le 1er janvier 2027.
 
 ## Vos e-mails
 
@@ -46,7 +46,7 @@ L’IA est désactivée tant que tu n’as pas toi-même connecté un service. E
 
 - Pour un résumé, le texte de l’e-mail, son objet et le nom de l’expéditeur sont envoyés au service. Une question à ce sujet envoie de nouveau les mêmes éléments, avec votre question et les réponses précédentes.
 - Pour la rédaction avec l’IA, votre demande, votre texte et l’e-mail auquel vous répondez sont envoyés au service.
-- Les résumés dans la liste sont désactivés tant que tu ne les actives pas. Barre envoie alors de lui-même au service les nouveaux e-mails non lus de la boîte de réception et sans les newsletters : le texte, l’objet et le nom de l’expéditeur. Tu choisis combien par jour, ou sans limite.
+- Les résumés dans la liste sont désactivés tant que tu ne les actives pas. Barre envoie alors de lui-même au service les nouveaux e-mails non lus de la boîte de réception et sans les newsletters : le texte, l’objet et le nom de l’expéditeur. Tu choisis combien par jour, ou sans limite. Si vous choisissez « Tout », il envoie tous les e-mails de la boîte de réception, y compris les e-mails lus, anciens et les lettres d'information. Si vous activez les résumés des e-mails ouverts, chaque e-mail que vous ouvrez est envoyé.
 
 Les données vont directement de votre ordinateur au service que vous avez choisi : Anthropic, OpenAI, OpenRouter ou Google. Sa politique de confidentialité et les paramètres de votre compte chez lui s’appliquent. Barre demande à OpenAI de ne pas conserver la réponse. Il demande à OpenRouter de n’utiliser que des entreprises qui ne collectent pas ce qu’elles reçoivent. Avec Ollama, tout reste sur votre ordinateur.
 

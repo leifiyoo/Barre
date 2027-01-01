@@ -2,7 +2,7 @@
 
 A Barre egy levelezőprogram, amely az Ön számítógépén fut. Nincsenek felhasználói fiókjai, a levelei soha nem mennek át a mi szerverünkön, és az alkalmazásból semmit sem kapunk, hacsak nem járul hozzá a névtelen statisztikához. Ez az oldal részletesen leírja, mit tesz az alkalmazás és ez a webhely az adatokkal, ki vesz még részt ebben, és miről dönthet Ön.
 
-Utolsó módosítás: 2026. december 29.
+Utolsó módosítás: 2027. január 1.
 
 ## A levelei
 
@@ -46,7 +46,7 @@ Az MI ki van kapcsolva, amíg magad nem csatlakoztatsz egy szolgáltatást. Utá
 
 - Összefoglaláskor a levél szövege, tárgya és a feladó neve kerül a szolgáltatáshoz. Ha kérdez róla, a Barre ugyanezt még egyszer elküldi, a kérdésével és az addigi válaszokkal együtt.
 - Az MI-vel való íráskor a kérése, a szövege és az a levél kerül a szolgáltatáshoz, amelyre válaszol.
-- A lista összefoglalói ki vannak kapcsolva, amíg be nem kapcsolod őket. Ekkor a Barre magától elküldi a szolgáltatásnak a beérkezett új, olvasatlan leveleket, hírlevelek nélkül: a szöveget, a tárgyat és a feladó nevét. Te választod ki, naponta mennyit, vagy korlát nélkül.
+- A lista összefoglalói ki vannak kapcsolva, amíg be nem kapcsolod őket. Ekkor a Barre magától elküldi a szolgáltatásnak a beérkezett új, olvasatlan leveleket, hírlevelek nélkül: a szöveget, a tárgyat és a feladó nevét. Te választod ki, naponta mennyit, vagy korlát nélkül. Ha az „Összes” lehetőséget választja, a Barre a beérkezett üzenetek mindegyikét elküldi, az olvasottakat, a régieket és a hírleveleket is. Ha bekapcsolja a megnyitott levelek összefoglalását, minden megnyitott levél elküldésre kerül.
 
 Az adatok közvetlenül a számítógépéről jutnak az Ön által választott szolgáltatáshoz: Anthropic, OpenAI, OpenRouter vagy Google. Ennek adatvédelmi nyilatkozata és az ottani fiókjának beállításai érvényesek. A Barre arra utasítja az OpenAI-t, hogy ne tárolja a választ. Az OpenRoutert arra utasítja, hogy csak olyan cégeket használjon, amelyek nem gyűjtik, amit kapnak. Az Ollama használatakor minden a számítógépén marad.
 

@@ -2,7 +2,7 @@
 
 Barre je e-poštni program, ki deluje v vašem računalniku. Nima uporabniških računov, vaša pošta nikoli ne gre prek našega strežnika in iz aplikacije ne dobimo ničesar, razen če privolite v anonimno statistiko. Ta stran podrobno opisuje, kaj aplikacija in to spletno mesto počneta s podatki, kdo je še udeležen in o čem lahko odločate sami.
 
-Zadnja sprememba: 29. december 2026.
+Nazadnje spremenjeno 1. januarja 2027.
 
 ## Vaša pošta
 
@@ -46,7 +46,7 @@ UI je izklopljena, dokler sam ne povežeš storitve. Tudi potem Barre kaj pošlj
 
 - Pri povzemanju storitev dobi besedilo sporočila, zadevo in ime pošiljatelja. Vprašanje o tem pošlje isto še enkrat, skupaj z vašim vprašanjem in dosedanjimi odgovori.
 - Pri pisanju z UI storitev dobi vašo željo, vaše besedilo in sporočilo, na katero odgovarjate.
-- Povzetki na seznamu so izklopljeni, dokler jih ne vklopiš. Takrat Barre sam pošilja storitvi nova neprebrana sporočila iz prejete pošte in brez e-novic: besedilo, zadevo in ime pošiljatelja. Koliko na dan ali brez omejitve, izbereš sam.
+- Povzetki na seznamu so izklopljeni, dokler jih ne vklopiš. Takrat Barre sam pošilja storitvi nova neprebrana sporočila iz prejete pošte in brez e-novic: besedilo, zadevo in ime pošiljatelja. Koliko na dan ali brez omejitve, izbereš sam. Če izberete »Vse«, pošlje vsako sporočilo iz prejete pošte, tudi prebrana, stara in novičnike. Če vklopite povzetke odprtih sporočil, se pošlje vsako sporočilo, ki ga odprete.
 
 Podatki gredo neposredno iz vašega računalnika k storitvi, ki ste jo izbrali: Anthropic, OpenAI, OpenRouter ali Google. Veljajo njen pravilnik o zasebnosti in nastavitve vašega računa tam. Barre naroči OpenAI, naj odgovora ne shrani. OpenRouter naroči, naj uporablja samo podjetja, ki ne zbirajo tega, kar dobijo. Z Ollama vse ostane v vašem računalniku.
 

@@ -2,7 +2,7 @@
 
 Barre este un program de e-mail care rulează pe computerul tău. Nu are conturi de utilizator, e-mailurile tale nu trec niciodată printr-un server al nostru și nu primim nimic de la aplicație decât dacă accepți statisticile anonime. Această pagină descrie în detaliu ce fac aplicația și acest site cu datele, cine mai este implicat și ce poți hotărî tu.
 
-Ultima modificare: 29 decembrie 2026.
+Ultima modificare: 1 ianuarie 2027.
 
 ## E-mailurile tale
 
@@ -46,7 +46,7 @@ IA este oprită până când conectezi chiar tu un serviciu. Și după aceea, Ba
 
 - La rezumare, textul e-mailului, subiectul lui și numele expeditorului ajung la serviciu. O întrebare despre e-mail trimite din nou aceleași lucruri, împreună cu întrebarea ta și cu răspunsurile de până atunci.
 - La scrierea cu IA, cererea ta, textul tău și e-mailul la care răspunzi ajung la serviciu.
-- Rezumatele din listă sunt oprite până când le pornești. Atunci Barre trimite singur serviciului e-mailurile noi necitite din inbox și fără buletine informative: textul, subiectul și numele expeditorului. Tu alegi câte pe zi sau fără limită.
+- Rezumatele din listă sunt oprite până când le pornești. Atunci Barre trimite singur serviciului e-mailurile noi necitite din inbox și fără buletine informative: textul, subiectul și numele expeditorului. Tu alegi câte pe zi sau fără limită. Dacă alegi „Toate”, trimite fiecare e-mail din mesajele primite, și pe cele citite, vechi și buletinele. Dacă activezi rezumatele pentru e-mailurile deschise, fiecare e-mail pe care îl deschizi este trimis.
 
 Datele merg direct de pe computerul tău la serviciul pe care l-ai ales: Anthropic, OpenAI, OpenRouter sau Google. Se aplică politica lui de confidențialitate și setările contului tău de acolo. Barre îi cere lui OpenAI să nu păstreze răspunsul. Lui OpenRouter îi cere să folosească doar companii care nu colectează ce primesc. Cu Ollama, totul rămâne pe computerul tău.
 

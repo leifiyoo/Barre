@@ -2,7 +2,7 @@
 
 O Barre é um programa de e-mail que funciona no seu computador. Ele não tem contas de usuário, seus e-mails nunca passam por um servidor nosso e não recebemos nada do aplicativo, a menos que você aceite as estatísticas anônimas. Esta página descreve em detalhes o que o aplicativo e este site fazem com os dados, quem mais está envolvido e o que você mesmo pode decidir.
 
-Última alteração em 29 de dezembro de 2026.
+Última alteração a 1 de janeiro de 2027.
 
 ## Seus e-mails
 
@@ -46,7 +46,7 @@ A IA fica desligada até ligares tu um serviço. Mesmo depois, o Barre só envia
 
 - Ao resumir, o texto do e-mail, o assunto e o nome do remetente vão para o serviço. Uma pergunta sobre o e-mail envia tudo isso de novo, junto com a sua pergunta e as respostas anteriores.
 - Ao escrever com IA, o seu pedido, o seu texto e o e-mail que você está respondendo vão para o serviço.
-- Os resumos na lista ficam desligados até os ativares. Então o Barre envia sozinho ao serviço os e-mails novos não lidos da caixa de entrada e sem newsletters: o texto, o assunto e o nome do remetente. Tu escolhes quantos por dia, ou sem limite.
+- Os resumos na lista ficam desligados até os ativares. Então o Barre envia sozinho ao serviço os e-mails novos não lidos da caixa de entrada e sem newsletters: o texto, o assunto e o nome do remetente. Tu escolhes quantos por dia, ou sem limite. Se escolheres «Todos», envia todas as mensagens da caixa de entrada, também as lidas, as antigas e os boletins. Se ligares os resumos das mensagens abertas, cada mensagem que abrires é enviada.
 
 Os dados vão diretamente do seu computador para o serviço que você escolheu: Anthropic, OpenAI, OpenRouter ou Google. Valem a política de privacidade dele e as configurações da sua conta lá. O Barre instrui a OpenAI a não guardar a resposta. Instrui o OpenRouter a usar apenas empresas que não coletam o que recebem. Com o Ollama, tudo fica no seu computador.
 
