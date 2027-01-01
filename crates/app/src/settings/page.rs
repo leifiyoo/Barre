@@ -91,13 +91,19 @@ pub fn row(title: impl Into<SharedString>, value: impl IntoElement, cx: &App) ->
     h_flex()
         .w_full()
         .min_h(cx.look().size(52.0))
+        // Only in a narrow window does the value go below, still on the right.
         .flex_wrap()
         .py_2()
         .gap_x_4()
         .gap_y_2()
-        .justify_between()
-        .child(div().min_w_0().child(title.into()))
-        .child(div().flex_none().child(value))
+        // A long title breaks into lines and leaves the value beside it.
+        .child(
+            div()
+                .flex_1()
+                .min_w(cx.look().size(120.0))
+                .child(title.into()),
+        )
+        .child(div().flex_none().ml_auto().child(value))
 }
 
 pub fn heading(text: &'static str, cx: &App) -> Div {
