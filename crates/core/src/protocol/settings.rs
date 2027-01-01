@@ -64,6 +64,10 @@ pub struct Settings {
     /// so it is off until they ask for it.
     pub list_summaries: bool,
     pub summaries_a_day: SummaryLimit,
+    /// Every mail of the inbox gets a line, also read, old, short and list mail.
+    pub summarize_all: bool,
+    /// An opened mail is summed up without a click.
+    pub summarize_opened: bool,
     /// The app that the user registered at Microsoft, or empty. It is not a
     /// secret.
     pub microsoft_client_id: String,
@@ -108,6 +112,8 @@ impl Default for Settings {
             ai: None,
             list_summaries: false,
             summaries_a_day: SummaryLimit::default(),
+            summarize_all: false,
+            summarize_opened: false,
             microsoft_client_id: String::new(),
             share_statistics: None,
             statistics_sent: String::new(),

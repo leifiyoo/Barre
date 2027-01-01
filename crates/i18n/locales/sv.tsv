@@ -871,5 +871,8 @@ No limit	Ingen gräns
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai} sammanfattar nya mejl
+{ai} summarizes mail in the list	{ai} sammanfattar e-post i listan
+{ai} summarizes opened mail	{ai} sammanfattar öppnad e-post
+Which mail	Vilken e-post
+New	Ny
 Move Barre to Applications to start it at sign-in	Flytta Barre till Program för att starta vid inloggning

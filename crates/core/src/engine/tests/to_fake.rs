@@ -119,6 +119,8 @@ pub struct Ai {
     pub asked: Vec<String>,
     /// It never answers.
     pub silent: bool,
+    /// It refuses a text with these words.
+    pub refuses: Option<&'static str>,
     /// When the sign-ins ended that were renewed.
     pub renewed: Vec<u64>,
     pub revoked: usize,
@@ -390,11 +392,17 @@ impl Connect for ToFake {
         question: Question,
     ) -> Result<String, AiError> {
         self.visit("ai.example");
-        let silent = {
+        let (silent, refused) = {
             let mut ai = self.ai.lock().unwrap();
+            let refused = ai
+                .refuses
+                .is_some_and(|words| question.text.contains(words));
             ai.asked.push(question.text);
-            ai.silent
+            (ai.silent, refused)
         };
+        if refused {
+            return Err(AiError::Key);
+        }
         if silent {
             std::future::pending::<()>().await;
         }

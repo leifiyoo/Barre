@@ -22,8 +22,12 @@ const SHORTEST: usize = 500;
 const LONGEST: usize = 12_000;
 /// What the list can show.
 const LINE: usize = 160;
-/// After an answer that was none, nothing is asked for this long.
-const PAUSE: Duration = Duration::from_secs(60 * 60);
+/// After this many mails in a row got no answer, the AI is likely not there.
+const FAILURES: usize = 3;
+/// Then nothing is asked for this long.
+const PAUSE: Duration = Duration::from_secs(10 * 60);
+/// So many mails without an answer are left out before it pauses as well.
+const SKIPPED: usize = 50;
 
 const TASK: &str = "\
 You write one line about an e-mail for a list of e-mails.
@@ -47,12 +51,24 @@ impl<C: Connect> Core<C> {
         self.asking.list.spawn(async move {
             let mut ai = None;
             let mut opened = Some(opened);
+            // Mails without an answer. One that the AI refuses must not keep
+            // all the others without a line.
+            let (mut skip, mut failed) = (Vec::new(), 0);
             loop {
-                let next = views.run(|views| Ok(views.store().next_to_summarize(now())?));
-                let Ok(Some(id)) = next.await else {
+                let without = skip.clone();
+                let next = views.run(move |views| {
+                    let store = views.store();
+                    let shortest = match store.settings()?.summarize_all {
+                        true => 1,
+                        false => SHORTEST,
+                    };
+                    let next = store.next_to_summarize(now(), &without)?;
+                    Ok((next, shortest))
+                });
+                let Ok((Some(id), shortest)) = next.await else {
                     return;
                 };
-                let text = read(&views, id).await;
+                let text = read(&views, id, shortest).await;
                 let line = match text {
                     Some(text) => {
                         if let Some(opened) = opened.take() {
@@ -63,10 +79,16 @@ impl<C: Connect> Core<C> {
                             None => None,
                         };
                         let Some(answer) = answer else {
-                            // Holding on keeps the next try away.
-                            tokio::time::sleep(PAUSE).await;
-                            return;
+                            skip.push(id);
+                            failed += 1;
+                            if failed >= FAILURES || skip.len() >= SKIPPED {
+                                // Holding on keeps the next try away.
+                                tokio::time::sleep(PAUSE).await;
+                                return;
+                            }
+                            continue;
                         };
+                        failed = 0;
                         answer
                     }
                     None => String::new(),
@@ -85,11 +107,11 @@ impl<C: Connect> Core<C> {
 }
 
 /// What goes to the AI, if the mail is worth it.
-async fn read(views: &Arc<Vault>, id: MessageId) -> Option<String> {
+async fn read(views: &Arc<Vault>, id: MessageId, shortest: usize) -> Option<String> {
     let message = views.run(move |views| views.read_body(id, ParseOptions::default()));
     let message = message.await.ok()??.ok()?;
     let length = message.text.trim().len();
-    if !(SHORTEST..=LONGEST).contains(&length) {
+    if !(shortest..=LONGEST).contains(&length) {
         return None;
     }
     let from = message.headers.from.first();

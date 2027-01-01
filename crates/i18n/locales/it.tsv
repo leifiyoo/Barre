@@ -871,5 +871,8 @@ No limit	Nessun limite
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai} riassume le nuove email
+{ai} summarizes mail in the list	{ai} riassume le email nell’elenco
+{ai} summarizes opened mail	{ai} riassume le email aperte
+Which mail	Quali email
+New	Nuove
 Move Barre to Applications to start it at sign-in	Sposta Barre in Applicazioni per avviarlo all’accesso

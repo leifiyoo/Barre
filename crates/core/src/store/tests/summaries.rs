@@ -33,9 +33,39 @@ fn only_new_unread_mail_of_people_is_summed_up() {
     let way = Unsubscribe::Page("https://news.example/u".into());
     store.set_list(ids[0], Some(&way)).unwrap();
     stored(&mut store, archive, &[new(5, "filed")]);
-    assert_eq!(store.next_to_summarize(NOW).unwrap(), Some(ids[3]));
+    assert_eq!(store.next_to_summarize(NOW, &[]).unwrap(), Some(ids[3]));
     store.set_summary(ids[3], "Lunch on Friday", NOW).unwrap();
-    assert_eq!(store.next_to_summarize(NOW).unwrap(), None);
+    assert_eq!(store.next_to_summarize(NOW, &[]).unwrap(), None);
+}
+
+#[test]
+fn with_all_mail_also_read_old_and_list_mail_is_summed_up() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let mut read = new(1, "read");
+    read.flags.seen = true;
+    let mut old = new(2, "old");
+    old.received = NOW - 10 * 24 * 60 * 60;
+    let ids = stored(&mut store, inbox, &[read, old]);
+    assert_eq!(store.next_to_summarize(NOW, &[]).unwrap(), None);
+    let settings = Settings {
+        summarize_all: true,
+        ..store.settings().unwrap()
+    };
+    store.set_settings(&settings).unwrap();
+    assert_eq!(store.next_to_summarize(NOW, &[]).unwrap(), Some(ids[0]));
+    // One without an answer is passed over.
+    assert_eq!(
+        store.next_to_summarize(NOW, &ids[..1]).unwrap(),
+        Some(ids[1])
+    );
+    // One that got no line is looked at again under other rules.
+    store.set_summary(ids[0], "", NOW).unwrap();
+    assert_eq!(store.next_to_summarize(NOW, &ids[1..]).unwrap(), None);
+    store.forget_skipped_summaries().unwrap();
+    assert_eq!(
+        store.next_to_summarize(NOW, &ids[1..]).unwrap(),
+        Some(ids[0])
+    );
 }
 
 #[test]
@@ -49,18 +79,18 @@ fn a_day_has_the_limit_that_the_user_chose() {
     };
     store.set_settings(&settings).unwrap();
     for _ in 0..10 {
-        let id = store.next_to_summarize(NOW).unwrap().unwrap();
+        let id = store.next_to_summarize(NOW, &[]).unwrap().unwrap();
         store.set_summary(id, "A line", NOW).unwrap();
     }
-    assert_eq!(store.next_to_summarize(NOW).unwrap(), None);
+    assert_eq!(store.next_to_summarize(NOW, &[]).unwrap(), None);
     let tomorrow = NOW + 25 * 60 * 60;
-    assert!(store.next_to_summarize(tomorrow).unwrap().is_some());
+    assert!(store.next_to_summarize(tomorrow, &[]).unwrap().is_some());
     let settings = Settings {
         summaries_a_day: SummaryLimit::NoLimit,
         ..settings
     };
     store.set_settings(&settings).unwrap();
-    assert!(store.next_to_summarize(NOW).unwrap().is_some());
+    assert!(store.next_to_summarize(NOW, &[]).unwrap().is_some());
 }
 
 #[test]

@@ -12,10 +12,16 @@ use crate::protocol::{MessageId, Role};
 const RECENT: i64 = 3 * 24 * 60 * 60;
 
 impl Store {
-    /// The newest unread mail in an inbox that is stored here and has no line
-    /// yet. Newsletters are left out. `None` once the user's limit is reached.
-    pub fn next_to_summarize(&self, now: i64) -> Result<Option<MessageId>, StoreError> {
-        if let Some(most) = self.settings()?.summaries_a_day.most() {
+    /// The newest mail in an inbox that is stored here and has no line yet,
+    /// without those in `skip`. Unless the user wants all, only unread mail of
+    /// the last days that is no newsletter. `None` once the limit is reached.
+    pub fn next_to_summarize(
+        &self,
+        now: i64,
+        skip: &[MessageId],
+    ) -> Result<Option<MessageId>, StoreError> {
+        let settings = self.settings()?;
+        if let Some(most) = settings.summaries_a_day.most() {
             let used: i64 = self
                 .db
                 .prepare_cached("SELECT count(*) FROM message WHERE summarized > ?1")?
@@ -29,12 +35,15 @@ impl Store {
                 JOIN folder f ON f.id = p.folder
                 JOIN message m ON m.id = p.message
                 JOIN body b ON b.message = m.id AND b.problem IS NULL
-            WHERE f.role = ?1 AND p.deleted = 0 AND p.seen = 0 AND p.date > ?2
-                AND m.summary IS NULL AND coalesce(m.list, '') = ''
+            WHERE f.role = ?1 AND p.deleted = 0 AND m.summary IS NULL
+                AND (?3 OR (p.seen = 0 AND p.date > ?2 AND coalesce(m.list, '') = ''))
+                AND m.id NOT IN (SELECT value FROM json_each(?4))
             ORDER BY p.date DESC LIMIT 1",
         )?;
         let inbox = to_json(&Role::Inbox)?;
-        let id = next.query_row(params![inbox, now - RECENT], |row| row.get(0));
+        let skip: Vec<i64> = skip.iter().map(|id| id.0).collect();
+        let values = params![inbox, now - RECENT, settings.summarize_all, to_json(&skip)?];
+        let id = next.query_row(values, |row| row.get(0));
         Ok(id.optional()?.map(MessageId))
     }
 
@@ -44,6 +53,17 @@ impl Store {
         self.db
             .prepare_cached("UPDATE message SET summary = ?2, summarized = ?3 WHERE id = ?1")?
             .execute(params![id.0, line, asked])?;
+        Ok(())
+    }
+
+    /// Looks again at the mails that got no line, because other rules count now.
+    pub fn forget_skipped_summaries(&self) -> Result<(), StoreError> {
+        self.db
+            .prepare_cached(
+                "UPDATE message SET summary = NULL
+                WHERE summary = '' AND summarized IS NULL",
+            )?
+            .execute([])?;
         Ok(())
     }
 }

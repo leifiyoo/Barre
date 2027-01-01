@@ -871,5 +871,8 @@ No limit	Geen limiet
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai} vat nieuwe e-mails samen
+{ai} summarizes mail in the list	{ai} vat mail in de lijst samen
+{ai} summarizes opened mail	{ai} vat geopende mail samen
+Which mail	Welke mail
+New	Nieuwe
 Move Barre to Applications to start it at sign-in	Zet Barre in Apps om het bij het inloggen te starten

@@ -871,5 +871,8 @@ No limit	제한 없음
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai}이(가) 새 메일 요약
+{ai} summarizes mail in the list	{ai}가 목록의 메일 요약
+{ai} summarizes opened mail	{ai}가 연 메일 요약
+Which mail	대상 메일
+New	새 메일
 Move Barre to Applications to start it at sign-in	로그인 시 시작하려면 Barre를 응용 프로그램으로 옮기기

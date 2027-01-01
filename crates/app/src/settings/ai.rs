@@ -1,6 +1,8 @@
 //! The AI: pick one, and it is on. Nothing here explains what it does. The buttons
 //! at a mail do.
 
+use std::rc::Rc;
+
 use barre_core::protocol::{Ai, AiLogin, AiProvider, Command, SummaryLimit};
 use barre_core::secrecy::SecretString;
 use barre_i18n::{key, t, tf};
@@ -17,10 +19,12 @@ use super::page::{change, group, picker, row, row_with_note};
 use crate::model::{AiWay, Model};
 use crate::motion;
 use crate::theme::ActiveLook;
-use crate::ui::{field, plain_button, quiet_button, switch};
+use crate::ui::{field, plain_button, quiet_button, segments, switch};
 
 const USAGE: &str = "https://chatgpt.com/settings/usage";
 const SOME_KEY: &str = key("API key from Claude, OpenAI or Gemini");
+/// The summaries in the list are about new mail, or about all of it.
+const WHICH: [&str; 2] = [key("New"), key("All")];
 const LIMITS: [(SummaryLimit, &str); 4] = [
     (SummaryLimit::Ten, key("10")),
     (SummaryLimit::Thirty, key("30")),
@@ -232,18 +236,27 @@ impl AiPane {
         group(rows, cx)
     }
 
-    /// The switch says which AI reads, because it reads without a click. While it
-    /// is on, how many mails a day.
+    /// Each switch says which AI reads, because it reads without a click.
     fn summaries(&self, ai: &str, cx: &App) -> Vec<Div> {
         let settings = &self.model.read(cx).settings;
-        let (on, limit) = (settings.list_summaries, settings.summaries_a_day);
+        let (listed, all) = (settings.list_summaries, settings.summarize_all);
+        let (opened, limit) = (settings.summarize_opened, settings.summaries_a_day);
         let model = self.model.clone();
-        let title = tf("{ai} summarizes new mail", &[("ai", ai)]);
-        let value = switch(title.clone(), on, move |on, _, cx| {
+        let title = tf("{ai} summarizes mail in the list", &[("ai", ai)]);
+        let value = switch(title.clone(), listed, move |on, _, cx| {
             change(&model, cx, |settings| settings.list_summaries = on);
         });
         let mut rows = vec![row(title, value, cx)];
-        if on {
+        if listed {
+            let names: Vec<_> = WHICH.iter().map(|name| t(name).into()).collect();
+            let model = self.model.clone();
+            let title = t("Which mail");
+            let set = Rc::new(move |place: usize, cx: &mut App| {
+                change(&model, cx, |settings| settings.summarize_all = place == 1);
+            });
+            let value = segments(&title.into(), &names, usize::from(all), &set, cx);
+            rows.push(row(title, value, cx));
+
             let names = LIMITS.iter().map(|(_, name)| t(name).into()).collect();
             let chosen = LIMITS.iter().position(|(one, _)| *one == limit);
             let model = self.model.clone();
@@ -255,6 +268,12 @@ impl AiPane {
             });
             rows.push(row(title, picker, cx));
         }
+        let model = self.model.clone();
+        let title = tf("{ai} summarizes opened mail", &[("ai", ai)]);
+        let value = switch(title.clone(), opened, move |on, _, cx| {
+            change(&model, cx, |settings| settings.summarize_opened = on);
+        });
+        rows.push(row(title, value, cx));
         rows
     }
 }

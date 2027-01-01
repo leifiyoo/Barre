@@ -72,7 +72,8 @@ pub struct Connecting {
 }
 
 impl Model {
-    /// Sends the open message to the AI. Only a click may lead here.
+    /// Sends the open message to the AI. Only a click may lead here, or opening
+    /// it while the user has that turned on.
     pub fn summarize(&mut self) {
         let (Some(id), Some(opened)) = (self.open, &self.opened) else {
             return;
