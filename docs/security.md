@@ -274,9 +274,10 @@ so. Barre sends it a mail only after that.
   one, so they are off at first and go off with "Disconnect". In the list they take only
   unread inbox mail of the last three days that is no newsletter and has 500 to 12,000
   characters, or with "All" every inbox mail of up to 12,000 characters, at most as many
-  in 24 hours as the user chose (no limit at first). A mail without an answer is passed
-  over, and after three in a row they wait ten minutes. An opened mail is asked about
-  once, like a click on "Summarize".
+  in 24 hours as the user chose (no limit at first). A mail without an answer counts as
+  well and is tried again a day later at the earliest, and after three in a row they wait
+  ten minutes. An opened mail is asked about once each time it is opened, like a click on
+  "Summarize".
 - No request has tools, so an answer cannot do anything. No
   redirect is followed, and size and time are limited.
 - The AI is told that the mail comes from somebody else, between marks that the mail
