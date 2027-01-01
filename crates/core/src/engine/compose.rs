@@ -109,7 +109,7 @@ impl<C: Connect> Core<C> {
                 Err(error) => return Ok(Err(error.to_string())),
             };
             let logo = account.logo.as_deref().and_then(logo);
-            let width = logo.as_ref().map(|logo| logo.width);
+            let width = logo.as_ref().map(|logo| logo.width_for(account.logo_width));
             if let Some(html) = signed_html(&draft.text, &account.signature, width) {
                 draft.html = Some(html);
             }

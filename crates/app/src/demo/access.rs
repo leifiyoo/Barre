@@ -48,6 +48,7 @@ impl World {
             sender_name: String::new(),
             signature: String::new(),
             logo: None,
+            logo_width: None,
             aliases: Vec::new(),
             keep_offline: KeepOffline::Year,
             only_here: 0,

@@ -62,6 +62,19 @@ fn only_small_pictures_are_a_logo() {
 }
 
 #[test]
+fn a_chosen_width_stays_within_the_picture() {
+    let Some(logo) = logo(&picture()) else {
+        panic!("no logo");
+    };
+    let (least, most) = logo.widths();
+    assert_eq!(logo.width_for(None), logo.width);
+    assert_eq!(logo.width_for(Some(100)), 100);
+    assert_eq!(logo.width_for(Some(1)), least);
+    assert_eq!(logo.width_for(Some(u32::MAX)), most);
+    assert!(most <= logo.natural.0.min(WIDEST_LOGO));
+}
+
+#[test]
 fn a_logo_travels_in_the_mail_and_is_no_attachment() {
     let Some(logo) = logo(&picture()) else {
         panic!("no logo");

@@ -16,14 +16,35 @@ pub(crate) const LOGO_ID: &str = "logo";
 /// The room the logo gets under a mail, in pixels.
 const WIDEST: u32 = 240;
 const TALLEST: u32 = 80;
+/// The widths a user may choose for the logo, in pixels. Never wider than the
+/// picture itself, which would blur it.
+pub const NARROWEST_LOGO: u32 = 24;
+pub const WIDEST_LOGO: u32 = 480;
 /// Stands for a signature without words, so that there is something to delete.
 const BARE: &str = "--";
 
 /// A picture for the signature.
 pub struct Logo {
     pub file: DraftFile,
-    /// How wide it is shown.
+    /// How wide it is shown, unless the user chose otherwise.
     pub width: u32,
+    /// The size of the picture itself, in pixels.
+    pub natural: (u32, u32),
+}
+
+impl Logo {
+    /// The narrowest and the widest the user may show it.
+    pub fn widths(&self) -> (u32, u32) {
+        let most = self.natural.0.clamp(1, WIDEST_LOGO);
+        (NARROWEST_LOGO.min(most), most)
+    }
+
+    /// `chosen` kept within [`Self::widths`], or else the usual width. The
+    /// height always follows, so the picture keeps its shape.
+    pub fn width_for(&self, chosen: Option<u32>) -> u32 {
+        let (least, most) = self.widths();
+        chosen.map_or(self.width, |width| width.clamp(least, most))
+    }
 }
 
 /// `None` if `bytes` are no PNG, JPEG or GIF of at most [`LARGEST_LOGO`].
@@ -39,7 +60,8 @@ pub fn logo(bytes: &[u8]) -> Option<Logo> {
         _ => return None,
     };
     let reader = ImageReader::with_format(Cursor::new(bytes), format);
-    let (width, height) = reader.into_dimensions().ok()?;
+    let natural = reader.into_dimensions().ok()?;
+    let (width, height) = natural;
     if width == 0 || height == 0 {
         return None;
     }
@@ -54,6 +76,7 @@ pub fn logo(bytes: &[u8]) -> Option<Logo> {
             bytes: bytes.to_vec(),
         },
         width: width.max(1),
+        natural,
     })
 }
 

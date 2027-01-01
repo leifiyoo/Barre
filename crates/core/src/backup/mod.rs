@@ -32,6 +32,7 @@ struct Saved {
     sender_name: String,
     signature: String,
     logo: Option<Vec<u8>>,
+    logo_width: Option<u32>,
     aliases: Vec<String>,
     keep_offline: KeepOffline,
     notify: bool,
@@ -77,6 +78,7 @@ pub fn save(
         sender_name: one.sender_name.clone(),
         signature: one.signature.clone(),
         logo: one.logo.clone(),
+        logo_width: one.logo_width,
         aliases: one.aliases.clone(),
         keep_offline: one.keep_offline,
         notify: one.notify,
@@ -221,6 +223,7 @@ fn take_over(account: &mut Account, saved: Saved) {
     account.sender_name = line(saved.sender_name);
     account.signature = saved.signature;
     if let Some(picture) = saved.logo.as_deref().and_then(barre_mime::logo) {
+        account.logo_width = saved.logo_width.map(|width| picture.width_for(Some(width)));
         account.logo = Some(picture.file.bytes);
     }
     for alias in saved.aliases {
