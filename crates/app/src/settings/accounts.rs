@@ -9,6 +9,7 @@ use gpui_component::button::ButtonVariant;
 use gpui_component::input::{InputEvent, InputState, Textarea, TextareaState};
 use gpui_component::{WindowExt, h_flex, v_flex};
 
+use super::logo::LogoSize;
 use super::page::{group, heading, picker, quiet, row};
 use crate::composer::{not_an_address, parse_recipients};
 use crate::model::Model;
@@ -35,6 +36,7 @@ pub struct AccountForm {
     signature: Entity<TextareaState>,
     keep_offline: KeepOffline,
     pub(super) logo: Option<Vec<u8>>,
+    pub(super) logo_size: Option<LogoSize>,
     pub(super) logo_error: Option<&'static str>,
     pub(super) choosing: Option<Task<()>>,
     error: Option<String>,
@@ -93,6 +95,10 @@ impl AccountForm {
             keep_offline: account.keep_offline,
             logo: account.logo.clone(),
             logo_error: None,
+            logo_size: account
+                .logo
+                .as_deref()
+                .and_then(|picture| LogoSize::new(picture, account.logo_width, cx)),
             choosing: None,
             error: None,
         }
@@ -113,6 +119,7 @@ impl AccountForm {
         account.signature = self.signature.read(cx).value().to_string();
         account.keep_offline = self.keep_offline;
         account.logo = self.logo.clone();
+        account.logo_width = self.logo_size.as_ref().and_then(|size| size.chosen);
         self.error = match read_aliases(&self.aliases.read(cx).value()) {
             Ok(aliases) => {
                 account.aliases = aliases;

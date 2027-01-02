@@ -112,6 +112,9 @@ pub struct ReaderPane {
     pointed: Pointed,
     /// Where the user asks about the summary.
     question: Option<summary::Field>,
+    /// The open mail once it was summed up, so that it is asked about only once
+    /// each time it is opened.
+    summed_up: Option<MessageId>,
     /// The answer is being written below the message.
     pub answering: bool,
     zoom: zoom::Zoom,
@@ -129,10 +132,11 @@ pub struct ReaderPane {
 }
 
 impl ReaderPane {
-    pub fn new(model: Entity<Model>, cx: &mut Context<Self>) -> Self {
+    pub fn new(model: Entity<Model>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         Self {
-            _model: cx.observe(&model, |this, _, cx| {
+            _model: cx.observe_in(&model, window, |this, _, window, cx| {
                 this.follow(cx);
+                this.summarize_opened(window, cx);
                 cx.notify();
             }),
             model,
@@ -152,6 +156,7 @@ impl ReaderPane {
             printing: None,
             pointed: Pointed::default(),
             question: None,
+            summed_up: None,
             answering: false,
             zoom: zoom::Zoom::default(),
             sideways: ScrollHandle::new(),
@@ -166,6 +171,9 @@ impl ReaderPane {
     /// Starts over when another message was opened.
     fn follow(&mut self, cx: &mut Context<Self>) {
         let model = self.model.read(cx);
+        if self.summed_up != model.open {
+            self.summed_up = None;
+        }
         if model.opened.is_none() {
             let waited_for = model.open.filter(|_| model.not_opened.is_none());
             if self.awaited != waited_for {

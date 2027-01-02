@@ -2,7 +2,7 @@
 
 Barre là ứng dụng email chạy trên máy tính của bạn. Ứng dụng không có tài khoản người dùng, thư của bạn không bao giờ đi qua máy chủ của chúng tôi và chúng tôi không nhận được gì từ ứng dụng trừ khi bạn đồng ý gửi số liệu ẩn danh. Trang này mô tả chi tiết ứng dụng và trang web này làm gì với dữ liệu, còn ai khác tham gia và bạn có thể tự quyết định những gì.
 
-Thay đổi lần cuối vào ngày 29 tháng 12 năm 2026.
+Thay đổi lần cuối ngày 1 tháng 1 năm 2027.
 
 ## Thư của bạn
 
@@ -46,7 +46,7 @@ AI tắt cho đến khi bạn tự kết nối một dịch vụ. Sau đó, Barr
 
 - Khi tóm tắt, nội dung thư, tiêu đề và tên người gửi được gửi đến dịch vụ. Nếu bạn đặt câu hỏi về thư đó, những thông tin này được gửi lại một lần nữa, cùng với câu hỏi của bạn và các câu trả lời trước đó.
 - Khi viết bằng AI, yêu cầu của bạn, văn bản của bạn và thư mà bạn đang trả lời được gửi đến dịch vụ.
-- Tóm tắt trong danh sách tắt cho đến khi bạn bật. Khi đó Barre tự gửi thư mới chưa đọc trong hộp thư đến cho dịch vụ và không gồm bản tin: nội dung, tiêu đề và tên người gửi. Bạn chọn bao nhiêu thư một ngày, hoặc không giới hạn.
+- Tóm tắt trong danh sách tắt cho đến khi bạn bật. Khi đó Barre tự gửi thư mới chưa đọc trong hộp thư đến cho dịch vụ và không gồm bản tin: nội dung, tiêu đề và tên người gửi. Bạn chọn bao nhiêu thư một ngày, hoặc không giới hạn. Nếu bạn chọn “Tất cả”, Barre gửi mọi thư trong hộp thư đến, kể cả thư đã đọc, thư cũ và bản tin. Nếu bạn bật tóm tắt cho thư đã mở, mỗi thư bạn mở đều được gửi.
 
 Dữ liệu đi thẳng từ máy tính của bạn đến dịch vụ bạn đã chọn: Anthropic, OpenAI, OpenRouter hoặc Google. Chính sách quyền riêng tư của dịch vụ đó và phần cài đặt tài khoản của bạn ở đó được áp dụng. Barre yêu cầu OpenAI không lưu câu trả lời. Barre yêu cầu OpenRouter chỉ dùng những công ty không thu thập những gì họ nhận được. Với Ollama, mọi thứ ở lại trên máy tính của bạn.
 

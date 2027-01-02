@@ -64,3 +64,16 @@ fn a_question_is_answered_below_the_summary(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(asked(cx).len(), 1);
 }
+
+#[gpui::test]
+fn an_opened_mail_is_summed_up_only_while_that_is_on(cx: &mut TestAppContext) {
+    let (shell, cx) = open(DemoState::Normal, cx);
+    open_row(&shell, cx, |row| row.subject == "Train tickets");
+    assert!(cx.debug_bounds("summary").is_none());
+    change(&shell, cx, |model| {
+        model.settings.summarize_opened = true;
+        model.send(Command::SetSettings(Box::new(model.settings.clone())));
+    });
+    open_row(&shell, cx, |row| row.subject != "Train tickets");
+    assert!(cx.debug_bounds("summary").is_some());
+}

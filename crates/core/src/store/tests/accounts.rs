@@ -62,6 +62,7 @@ fn an_account_is_kept_as_it_was_changed() {
         sender_name: "Mia Berger".into(),
         signature: "<b>Mia</b>".into(),
         logo: Some(vec![1, 2, 3]),
+        logo_width: Some(120),
         aliases: vec!["m@example.com".into()],
         keep_offline: KeepOffline::Month,
         only_here: 0,

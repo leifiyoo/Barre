@@ -154,7 +154,7 @@ impl Shell {
         let (background, choices) = Background::start(real, args.background);
         let shell = Self {
             list: cx.new(|cx| ListPane::new(model.clone(), focus.clone(), cx)),
-            reader: cx.new(|cx| ReaderPane::new(model.clone(), cx)),
+            reader: cx.new(|cx| ReaderPane::new(model.clone(), window, cx)),
             focus,
             page: Page::Mail,
             lock: None,

@@ -407,6 +407,7 @@ Choose a PNG, JPEG or GIF picture of at most 200 KB.	Escolha uma imagem PNG, JPE
 Use	Usar
 Change	Alterar
 Choose…	Escolher…
+Logo size	Tamanho do logótipo
 Signature logo	Logotipo da assinatura
 Windows did not take Barre as a mail app.	O Windows não aceitou o Barre como aplicativo de e-mail.
 Choose in Windows	Escolher no Windows
@@ -870,5 +871,8 @@ No limit	Sem limite
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai} resume os e-mails novos
+{ai} summarizes mail in the list	{ai} resume o correio na lista
+{ai} summarizes opened mail	{ai} resume o correio aberto
+Which mail	Que mensagens
+New	Novas
 Move Barre to Applications to start it at sign-in	Mova o Barre para Aplicações para abrir ao iniciar sessão

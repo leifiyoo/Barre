@@ -407,6 +407,7 @@ Choose a PNG, JPEG or GIF picture of at most 200 KB.
 Use
 Change
 Choose…
+Logo size
 Signature logo
 Windows did not take Barre as a mail app.
 Choose in Windows
@@ -870,5 +871,8 @@ No limit
 10
 30
 100
-{ai} summarizes new mail
+{ai} summarizes mail in the list
+{ai} summarizes opened mail
+Which mail
+New
 Move Barre to Applications to start it at sign-in

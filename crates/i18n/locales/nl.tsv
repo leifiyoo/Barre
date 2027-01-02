@@ -407,6 +407,7 @@ Choose a PNG, JPEG or GIF picture of at most 200 KB.	Kies een PNG-, JPEG- of GIF
 Use	Gebruiken
 Change	Wijzigen
 Choose…	Kiezen…
+Logo size	Logogrootte
 Signature logo	Logo van handtekening
 Windows did not take Barre as a mail app.	Windows accepteerde Barre niet als e-mailapp.
 Choose in Windows	Kiezen in Windows
@@ -870,5 +871,8 @@ No limit	Geen limiet
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai} vat nieuwe e-mails samen
+{ai} summarizes mail in the list	{ai} vat mail in de lijst samen
+{ai} summarizes opened mail	{ai} vat geopende mail samen
+Which mail	Welke mail
+New	Nieuwe
 Move Barre to Applications to start it at sign-in	Zet Barre in Apps om het bij het inloggen te starten

@@ -2,7 +2,7 @@
 
 Barre on meiliprogramm, mis töötab sinu arvutis. Sellel ei ole kasutajakontosid, sinu kirjad ei liigu kunagi läbi meie serveri ja me ei saa rakenduselt midagi, kui sa anonüümse statistikaga ei nõustu. See leht kirjeldab üksikasjalikult, mida rakendus ja see veebisait andmetega teevad, kes veel on asjaga seotud ja mida saad ise otsustada.
 
-Viimati muudetud 29. detsembril 2026.
+Viimati muudetud 1. jaanuaril 2027.
 
 ## Sinu e-post
 
@@ -46,7 +46,7 @@ TI on väljas, kuni ühendad ise teenuse. Ka pärast seda saadab Barre midagi ai
 
 - Kokkuvõtte tegemisel saadetakse teenusele kirja tekst, selle teema ja saatja nimi. Kui küsid selle kohta midagi, saadetakse sama veel kord koos sinu küsimuse ja seniste vastustega.
 - TI-ga kirjutamisel saadetakse teenusele sinu soov, sinu tekst ja kiri, millele vastad.
-- Kokkuvõtted loendis on väljas, kuni need sisse lülitad. Siis saadab Barre ise teenusele postkasti uued lugemata kirjad ja ilma uudiskirjadeta: teksti, teema ja saatja nime. Sina valid, mitu päevas, või ilma piiranguta.
+- Kokkuvõtted loendis on väljas, kuni need sisse lülitad. Siis saadab Barre ise teenusele postkasti uued lugemata kirjad ja ilma uudiskirjadeta: teksti, teema ja saatja nime. Sina valid, mitu päevas, või ilma piiranguta. Kui valid „Kõik“, saadab Barre iga postkasti kirja, ka loetud, vanad ja uudiskirjad. Kui lülitad sisse avatud kirjade kokkuvõtted, saadetakse iga kiri, mille avad.
 
 Andmed liiguvad sinu arvutist otse teenusesse, mille oled valinud: Anthropic, OpenAI, OpenRouter või Google. Kehtivad selle teenuse privaatsuspoliitika ja sinu sealse konto seaded. Barre annab OpenAI-le korralduse vastust mitte salvestada. OpenRouterile annab see korralduse kasutada ainult ettevõtteid, kes ei kogu seda, mida nad saavad. Ollamaga jääb kõik sinu arvutisse.
 

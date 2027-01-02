@@ -83,6 +83,7 @@ impl<C: Connect> Core<C> {
             // Another AI is not allowed to read mail until the user says so.
             let mut off = self.settings.clone();
             off.list_summaries = false;
+            off.summarize_opened = false;
             self.set_settings(off).await;
         }
         self.emit(Event::Settings(Box::new(self.settings.clone())));

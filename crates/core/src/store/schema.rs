@@ -28,6 +28,7 @@ pub(super) const VERSIONS: &[&str] = &[
     RELAYED,
     PREVIEWS,
     SUMMARIES,
+    LOGO_WIDTH,
 ];
 
 /// The line of the AI for the list, and when it was asked for.
@@ -322,6 +323,9 @@ CREATE TABLE followup(
 
 /// The picture of a signature.
 const LOGO: &str = "ALTER TABLE account ADD COLUMN logo BLOB;";
+
+/// How wide the user wants it, or nothing for the usual width.
+const LOGO_WIDTH: &str = "ALTER TABLE account ADD COLUMN logo_width INTEGER;";
 
 /// A signature of the sender counts now too, so the mails that had no proof are
 /// looked at again.

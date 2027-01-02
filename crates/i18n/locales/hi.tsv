@@ -407,6 +407,7 @@ Choose a PNG, JPEG or GIF picture of at most 200 KB.	200 KB तक का PNG, J
 Use	इस्तेमाल करें
 Change	बदलें
 Choose…	चुनें…
+Logo size	लोगो का आकार
 Signature logo	हस्ताक्षर का लोगो
 Windows did not take Barre as a mail app.	Windows ने Barre को मेल ऐप के रूप में नहीं लिया।
 Choose in Windows	Windows में चुनें
@@ -870,5 +871,8 @@ No limit	कोई सीमा नहीं
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai} नए ईमेल का सारांश बनाता है
+{ai} summarizes mail in the list	{ai} सूची के मेल का सार लिखता है
+{ai} summarizes opened mail	{ai} खोले गए मेल का सार लिखता है
+Which mail	कौन से मेल
+New	नए
 Move Barre to Applications to start it at sign-in	साइन इन पर शुरू करने के लिए Barre को Applications में ले जाएँ

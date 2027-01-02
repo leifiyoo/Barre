@@ -2,7 +2,7 @@
 
 Barre adalah aplikasi email yang berjalan di komputer Anda. Barre tidak punya akun pengguna, email Anda tidak pernah lewat server kami, dan kami tidak menerima apa pun dari aplikasi ini kecuali Anda menyetujui statistik anonim. Halaman ini menjelaskan secara rinci apa yang dilakukan aplikasi dan situs web ini dengan data, siapa lagi yang terlibat, dan apa yang bisa Anda putuskan sendiri.
 
-Terakhir diubah pada 29 Desember 2026.
+Terakhir diubah pada 1 Januari 2027.
 
 ## Email Anda
 
@@ -46,7 +46,7 @@ AI mati sampai kamu sendiri menghubungkan sebuah layanan. Setelah itu pun Barre 
 
 - Saat meringkas, teks email, subjeknya, dan nama pengirim dikirim ke layanan. Pertanyaan tentang email itu mengirim hal yang sama sekali lagi, bersama pertanyaan Anda dan jawaban-jawaban sebelumnya.
 - Saat menulis dengan AI, permintaan Anda, teks Anda, dan email yang Anda balas dikirim ke layanan.
-- Ringkasan di daftar mati sampai kamu menyalakannya. Lalu Barre mengirim sendiri email baru yang belum dibaca di kotak masuk ke layanan dan tanpa buletin: teks, subjek, dan nama pengirim. Kamu yang memilih berapa sehari, atau tanpa batas.
+- Ringkasan di daftar mati sampai kamu menyalakannya. Lalu Barre mengirim sendiri email baru yang belum dibaca di kotak masuk ke layanan dan tanpa buletin: teks, subjek, dan nama pengirim. Kamu yang memilih berapa sehari, atau tanpa batas. Jika kamu memilih “Semua”, Barre mengirim setiap email di kotak masuk, juga yang sudah dibaca, yang lama, dan buletin. Jika kamu menyalakan ringkasan untuk email yang dibuka, setiap email yang kamu buka akan dikirim.
 
 Data dikirim langsung dari komputer Anda ke layanan yang Anda pilih: Anthropic, OpenAI, OpenRouter, atau Google. Yang berlaku adalah kebijakan privasi layanan itu dan pengaturan akun Anda di sana. Barre meminta OpenAI untuk tidak menyimpan jawabannya. Barre meminta OpenRouter untuk hanya memakai perusahaan yang tidak mengumpulkan apa yang mereka terima. Dengan Ollama, semuanya tetap di komputer Anda.
 

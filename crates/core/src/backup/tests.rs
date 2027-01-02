@@ -9,6 +9,7 @@ fn account(id: i64, address: &str) -> Account {
         sender_name: String::new(),
         signature: String::new(),
         logo: None,
+        logo_width: None,
         aliases: Vec::new(),
         keep_offline: KeepOffline::default(),
         notify: true,

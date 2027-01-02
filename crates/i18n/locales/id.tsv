@@ -407,6 +407,7 @@ Choose a PNG, JPEG or GIF picture of at most 200 KB.	Pilih gambar PNG, JPEG, ata
 Use	Pakai
 Change	Ubah
 Choose…	Pilih…
+Logo size	Ukuran logo
 Signature logo	Logo tanda tangan
 Windows did not take Barre as a mail app.	Windows tidak menerima Barre sebagai aplikasi email.
 Choose in Windows	Pilih di Windows
@@ -870,5 +871,8 @@ No limit	Tanpa batas
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai} merangkum email baru
+{ai} summarizes mail in the list	{ai} meringkas email di daftar
+{ai} summarizes opened mail	{ai} meringkas email yang dibuka
+Which mail	Email yang mana
+New	Baru
 Move Barre to Applications to start it at sign-in	Pindahkan Barre ke Aplikasi agar mulai saat masuk

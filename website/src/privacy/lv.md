@@ -2,7 +2,7 @@
 
 Barre ir e-pasta programma, kas darbojas jūsu datorā. Tai nav lietotāju kontu, jūsu vēstules nekad neiet caur mūsu serveri, un mēs no lietotnes nesaņemam neko, ja vien nepiekrītat anonīmai statistikai. Šajā lapā sīki aprakstīts, ko lietotne un šī vietne dara ar datiem, kas vēl ir iesaistīts un ko varat izlemt jūs paši.
 
-Pēdējo reizi mainīts 2026. gada 29. decembrī.
+Pēdējoreiz mainīts 2027. gada 1. janvārī.
 
 ## Jūsu pasts
 
@@ -46,7 +46,7 @@ MI ir izslēgts, līdz pats pievieno kādu pakalpojumu. Arī pēc tam Barre kaut
 
 - Veidojot kopsavilkumu, pakalpojumam tiek nosūtīts vēstules teksts, tās temats un sūtītāja vārds. Uzdodot par to jautājumu, tas pats tiek nosūtīts vēlreiz kopā ar jūsu jautājumu un līdzšinējām atbildēm.
 - Rakstot ar MI, pakalpojumam tiek nosūtīta jūsu vēlme, jūsu teksts un vēstule, uz kuru atbildat.
-- Kopsavilkumi sarakstā ir izslēgti, līdz tos ieslēdz. Tad Barre pats sūta pakalpojumam jaunās neizlasītās saņemtās vēstules un bez biļeteniem: tekstu, tematu un sūtītāja vārdu. Cik dienā vai bez ierobežojuma, izvēlies pats.
+- Kopsavilkumi sarakstā ir izslēgti, līdz tos ieslēdz. Tad Barre pats sūta pakalpojumam jaunās neizlasītās saņemtās vēstules un bez biļeteniem: tekstu, tematu un sūtītāja vārdu. Cik dienā vai bez ierobežojuma, izvēlies pats. Ja izvēlies “Visi”, Barre sūta katru iesūtnes vēstuli, arī izlasītās, vecās un jaunumu vēstules. Ja ieslēdz atvērto vēstuļu kopsavilkumus, tiek nosūtīta katra vēstule, ko atver.
 
 Dati no jūsu datora nonāk tieši jūsu izvēlētajā pakalpojumā: Anthropic, OpenAI, OpenRouter vai Google. Ir spēkā šī pakalpojuma privātuma politika un jūsu tur esošā konta iestatījumi. Barre dod OpenAI norādījumu atbildi neglabāt. OpenRouter tā dod norādījumu izmantot tikai uzņēmumus, kas nevāc to, ko saņem. Ar Ollama viss paliek jūsu datorā.
 

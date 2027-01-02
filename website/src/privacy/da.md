@@ -2,7 +2,7 @@
 
 Barre er et mailprogram, der kører på din computer. Det har ingen brugerkonti, dine mails går aldrig gennem en server hos os, og vi får intet fra appen, medmindre du siger ja til anonym statistik. Denne side beskriver udførligt, hvad appen og dette websted gør med data, hvem der ellers er involveret, og hvad du selv kan bestemme.
 
-Senest ændret den 29. december 2026.
+Sidst ændret den 1. januar 2027.
 
 ## Din mail
 
@@ -46,7 +46,7 @@ AI er slået fra, indtil du selv forbinder en tjeneste. Også derefter sender Ba
 
 - Når du laver et resumé, bliver mailens tekst, dens emne og afsenderens navn sendt til tjenesten. Et spørgsmål til det sender det samme igen sammen med dit spørgsmål og de hidtidige svar.
 - Når du skriver med AI, bliver dit ønske, din tekst og den mail, du svarer på, sendt til tjenesten.
-- Resuméer i listen er slået fra, indtil du slår dem til. Så sender Barre selv nye ulæste mails fra indbakken til tjenesten, uden nyhedsbreve: teksten, emnet og afsenderens navn. Du vælger selv, hvor mange om dagen, eller ingen grænse.
+- Resuméer i listen er slået fra, indtil du slår dem til. Så sender Barre selv nye ulæste mails fra indbakken til tjenesten, uden nyhedsbreve: teksten, emnet og afsenderens navn. Du vælger selv, hvor mange om dagen, eller ingen grænse. Vælger du »Alle«, sender Barre alle mails i indbakken, også læste, gamle og nyhedsbreve. Slår du resuméer af åbnede mails til, sendes hver mail, du åbner.
 
 Dataene går direkte fra din computer til den tjeneste, du har valgt: Anthropic, OpenAI, OpenRouter eller Google. Her gælder tjenestens privatlivspolitik og indstillingerne for din konto der. Barre giver OpenAI besked på ikke at gemme svaret. OpenRouter får besked på kun at bruge virksomheder, der ikke indsamler det, de får. Med Ollama bliver alt på din computer.
 

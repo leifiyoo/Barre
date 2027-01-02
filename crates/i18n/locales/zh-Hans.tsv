@@ -407,6 +407,7 @@ Choose a PNG, JPEG or GIF picture of at most 200 KB.	请选择不超过 200 KB �
 Use	使用
 Change	更改
 Choose…	选择…
+Logo size	徽标大小
 Signature logo	签名标志
 Windows did not take Barre as a mail app.	Windows 没有接受 Barre 作为邮件应用。
 Choose in Windows	在 Windows 中选择
@@ -870,5 +871,8 @@ No limit	不限
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai} 总结新邮件
+{ai} summarizes mail in the list	{ai} 总结列表中的邮件
+{ai} summarizes opened mail	{ai} 总结打开的邮件
+Which mail	哪些邮件
+New	新邮件
 Move Barre to Applications to start it at sign-in	将 Barre 移到“应用程序”即可登录时启动

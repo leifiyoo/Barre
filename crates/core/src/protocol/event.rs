@@ -222,6 +222,8 @@ pub struct Account {
     pub signature: String,
     /// The picture under the signature, as the file of the user.
     pub logo: Option<Vec<u8>>,
+    /// How wide the logo is shown, if the user chose it.
+    pub logo_width: Option<u32>,
     pub aliases: Vec<String>,
     pub keep_offline: KeepOffline,
     pub notify: bool,
@@ -374,6 +376,7 @@ mod tests {
             sender_name: String::new(),
             signature: String::new(),
             logo: None,
+            logo_width: None,
             aliases: aliases.iter().map(|&alias| alias.to_owned()).collect(),
             keep_offline: KeepOffline::Month,
             notify: true,

@@ -2,7 +2,7 @@
 
 Barre je e-mailový program, který běží ve vašem počítači. Nemá uživatelské účty, vaše e-maily nikdy neprocházejí naším serverem a z aplikace nedostáváme nic, pokud nesouhlasíte s anonymními statistikami. Tato stránka podrobně popisuje, co aplikace a tento web dělají s daty, kdo další se na tom podílí a o čem můžete rozhodnout sami.
 
-Naposledy změněno 29. prosince 2026.
+Naposledy změněno 1. ledna 2027.
 
 ## Vaše e-maily
 
@@ -46,7 +46,7 @@ AI je vypnutá, dokud sám nepřipojíš službu. I potom Barre něco odesílá 
 
 - Při shrnutí dostane služba text e-mailu, jeho předmět a jméno odesílatele. Dotaz k e-mailu odešle totéž ještě jednou, spolu s vaším dotazem a dosavadními odpověďmi.
 - Při psaní s AI dostane služba vaše zadání, váš text a e-mail, na který odpovídáte.
-- Shrnutí v seznamu jsou vypnutá, dokud je nezapneš. Pak Barre sám posílá službě nové nepřečtené e-maily z doručené pošty, bez newsletterů: text, předmět a jméno odesílatele. Kolik denně, nebo bez omezení, si vybíráš ty.
+- Shrnutí v seznamu jsou vypnutá, dokud je nezapneš. Pak Barre sám posílá službě nové nepřečtené e-maily z doručené pošty, bez newsletterů: text, předmět a jméno odesílatele. Kolik denně, nebo bez omezení, si vybíráš ty. Když zvolíš „Vše“, odesílá Barre každý e-mail z doručené pošty, i přečtené, staré a newslettery. Když zapneš shrnutí otevřených e-mailů, odešle se každý e-mail, který otevřeš.
 
 Data jdou přímo z vašeho počítače službě, kterou jste si vybrali: Anthropic, OpenAI, OpenRouter nebo Google. Platí její zásady ochrany osobních údajů a nastavení vašeho účtu u ní. Barre dává OpenAI pokyn, aby odpověď neukládala. OpenRouteru dává pokyn, aby používal jen firmy, které neshromažďují, co dostanou. S programem Ollama zůstává všechno ve vašem počítači.
 

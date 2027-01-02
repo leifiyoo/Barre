@@ -62,6 +62,19 @@ fn only_small_pictures_are_a_logo() {
 }
 
 #[test]
+fn a_chosen_width_stays_within_the_picture() {
+    let Some(logo) = logo(&picture()) else {
+        panic!("no logo");
+    };
+    let (least, most) = logo.widths();
+    assert_eq!(logo.width_for(None), logo.width);
+    assert_eq!(logo.width_for(Some(100)), 100);
+    assert_eq!(logo.width_for(Some(1)), least);
+    assert_eq!(logo.width_for(Some(u32::MAX)), most);
+    assert!(most <= logo.natural.0.min(WIDEST_LOGO));
+}
+
+#[test]
 fn a_logo_travels_in_the_mail_and_is_no_attachment() {
     let Some(logo) = logo(&picture()) else {
         panic!("no logo");
@@ -93,4 +106,20 @@ fn a_logo_travels_in_the_mail_and_is_no_attachment() {
         assert_eq!(mail.text.trim(), "Hi\n\n--");
         assert_eq!(mail.attachments.len(), files, "{:?}", mail.attachments);
     }
+}
+
+#[test]
+fn a_long_animation_is_too_much_to_draw() {
+    use image::codecs::gif::GifEncoder;
+    let mut bytes = Vec::new();
+    let mut gif = GifEncoder::new(&mut bytes);
+    for _ in 0..5 {
+        gif.encode_frame(image::Frame::new(image::RgbaImage::new(10, 10)))
+            .unwrap();
+    }
+    drop(gif);
+    let logo = logo(&bytes).unwrap();
+    assert!(logo.draws_within(500));
+    assert!(!logo.draws_within(499));
+    assert!(!logo.draws_within(99));
 }

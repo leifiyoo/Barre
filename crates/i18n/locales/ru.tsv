@@ -407,6 +407,7 @@ Choose a PNG, JPEG or GIF picture of at most 200 KB.	Выберите PNG, JPEG 
 Use	Использовать
 Change	Изменить
 Choose…	Выбрать…
+Logo size	Размер логотипа
 Signature logo	Логотип подписи
 Windows did not take Barre as a mail app.	Windows не приняла Barre как почтовое приложение.
 Choose in Windows	Выбрать в Windows
@@ -870,5 +871,8 @@ No limit	Без ограничения
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai} кратко пересказывает новые письма
+{ai} summarizes mail in the list	{ai} кратко пересказывает письма в списке
+{ai} summarizes opened mail	{ai} кратко пересказывает открытые письма
+Which mail	Какие письма
+New	Новые
 Move Barre to Applications to start it at sign-in	Переместите Barre в «Программы», чтобы запускать при входе

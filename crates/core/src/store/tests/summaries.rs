@@ -39,6 +39,33 @@ fn only_new_unread_mail_of_people_is_summed_up() {
 }
 
 #[test]
+fn with_all_mail_also_read_old_and_list_mail_is_summed_up() {
+    let (_dir, mut store, _, [inbox, ..]) = mailbox();
+    let mut read = new(1, "read");
+    read.flags.seen = true;
+    let mut old = new(2, "old");
+    old.received = NOW - 10 * 24 * 60 * 60;
+    let ids = stored(&mut store, inbox, &[read, old]);
+    assert_eq!(store.next_to_summarize(NOW).unwrap(), None);
+    let settings = Settings {
+        summarize_all: true,
+        ..store.settings().unwrap()
+    };
+    store.set_settings(&settings).unwrap();
+    assert_eq!(store.next_to_summarize(NOW).unwrap(), Some(ids[0]));
+    // One without an answer is passed over for a day.
+    store.set_summary_unanswered(ids[0], NOW).unwrap();
+    assert_eq!(store.next_to_summarize(NOW).unwrap(), Some(ids[1]));
+    let tomorrow = NOW + 25 * 60 * 60;
+    assert_eq!(store.next_to_summarize(tomorrow).unwrap(), Some(ids[0]));
+    // One that got no line is looked at again under other rules.
+    store.set_summary(ids[1], "", NOW).unwrap();
+    assert_eq!(store.next_to_summarize(NOW).unwrap(), None);
+    store.forget_skipped_summaries().unwrap();
+    assert_eq!(store.next_to_summarize(NOW).unwrap(), Some(ids[1]));
+}
+
+#[test]
 fn a_day_has_the_limit_that_the_user_chose() {
     let (_dir, mut store, _, [inbox, ..]) = mailbox();
     let mails: Vec<_> = (1..=11).map(|n| new(n, "hello")).collect();
@@ -48,7 +75,10 @@ fn a_day_has_the_limit_that_the_user_chose() {
         ..store.settings().unwrap()
     };
     store.set_settings(&settings).unwrap();
-    for _ in 0..10 {
+    // One without an answer went out as well.
+    let id = store.next_to_summarize(NOW).unwrap().unwrap();
+    store.set_summary_unanswered(id, NOW).unwrap();
+    for _ in 0..9 {
         let id = store.next_to_summarize(NOW).unwrap().unwrap();
         store.set_summary(id, "A line", NOW).unwrap();
     }

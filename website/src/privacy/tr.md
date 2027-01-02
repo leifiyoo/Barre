@@ -2,7 +2,7 @@
 
 Barre, bilgisayarında çalışan bir e-posta programıdır. Kullanıcı hesabı yoktur, e-postaların hiçbir zaman bizim bir sunucumuzdan geçmez ve anonim istatistikleri kabul etmediğin sürece uygulamadan bize hiçbir şey gelmez. Bu sayfa, uygulamanın ve bu web sitesinin verilerle ne yaptığını, başka kimlerin işin içinde olduğunu ve senin neye karar verebileceğini ayrıntılı olarak anlatır.
 
-Son değişiklik: 29 Aralık 2026.
+Son değişiklik: 1 Ocak 2027.
 
 ## E-postaların
 
@@ -46,7 +46,7 @@ Yapay zekâ, sen kendin bir hizmet bağlayana kadar kapalıdır. Bundan sonra da
 
 - Özetlerken e-postanın metni, konusu ve gönderenin adı hizmete gider. Bununla ilgili bir soru, aynı şeyleri sorunla ve o ana kadarki yanıtlarla birlikte bir kez daha gönderir.
 - Yapay zekâ ile yazarken isteğin, metnin ve yanıtladığın e-posta hizmete gider.
-- Listedeki özetler sen açana kadar kapalıdır. Açınca Barre, gelen kutusundaki yeni okunmamış e-postaları hizmete kendiliğinden gönderir; bültenler hariç: metni, konuyu ve gönderenin adını. Günde kaç tane olacağını ya da sınırsız olmasını sen seçersin.
+- Listedeki özetler sen açana kadar kapalıdır. Açınca Barre, gelen kutusundaki yeni okunmamış e-postaları hizmete kendiliğinden gönderir; bültenler hariç: metni, konuyu ve gönderenin adını. Günde kaç tane olacağını ya da sınırsız olmasını sen seçersin. “Tümü”nü seçersen, okunmuş, eski ve bülten e-postaları dahil gelen kutusundaki her e-posta gönderilir. Açılan e-postaların özetlerini açarsan, açtığın her e-posta gönderilir.
 
 Veriler bilgisayarından doğrudan seçtiğin hizmete gider: Anthropic, OpenAI, OpenRouter veya Google. O hizmetin gizlilik politikası ve oradaki hesabının ayarları geçerlidir. Barre, OpenAI’dan yanıtı saklamamasını ister. OpenRouter’dan da yalnızca aldıklarını toplamayan şirketleri kullanmasını ister. Ollama ile her şey bilgisayarında kalır.
 

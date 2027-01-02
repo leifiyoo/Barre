@@ -57,5 +57,7 @@ pub use preview::{Preview, Sheet, preview};
 pub use relay::relayed_domain;
 pub use rich::{FORWARDED, Look, shown, to_html};
 pub use rsvp::{Answer, Rsvp, reply_file};
-pub use signature::{LARGEST_LOGO, Logo, logo, signature_text, signed_html};
+pub use signature::{
+    LARGEST_LOGO, Logo, NARROWEST_LOGO, WIDEST_LOGO, logo, signature_text, signed_html,
+};
 pub use text::{is_invisible, one_line};

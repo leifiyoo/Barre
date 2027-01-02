@@ -407,6 +407,7 @@ Choose a PNG, JPEG or GIF picture of at most 200 KB.	200 KB 以下の PNG、JPEG
 Use	使う
 Change	変更
 Choose…	選ぶ…
+Logo size	ロゴの大きさ
 Signature logo	署名のロゴ
 Windows did not take Barre as a mail app.	Windows が Barre をメールアプリとして受け付けませんでした。
 Choose in Windows	Windows で選ぶ
@@ -870,5 +871,8 @@ No limit	制限なし
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai} が新着メールを要約
+{ai} summarizes mail in the list	{ai}が一覧のメールを要約する
+{ai} summarizes opened mail	{ai}が開いたメールを要約する
+Which mail	対象のメール
+New	新着
 Move Barre to Applications to start it at sign-in	ログイン時に起動するにはBarreを「アプリケーション」に移動

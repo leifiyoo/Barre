@@ -2,7 +2,7 @@
 
 Barre ialah aplikasi e-mel yang berjalan pada komputer anda. Barre tidak mempunyai akaun pengguna, e-mel anda tidak pernah melalui pelayan kami, dan kami tidak menerima apa-apa daripada aplikasi ini melainkan anda bersetuju dengan statistik tanpa nama. Halaman ini menerangkan dengan terperinci apa yang dilakukan oleh aplikasi dan laman web ini dengan data, siapa lagi yang terlibat dan apa yang boleh anda putuskan sendiri.
 
-Kali terakhir diubah pada 29 Disember 2026.
+Kali terakhir diubah pada 1 Januari 2027.
 
 ## E-mel anda
 
@@ -46,7 +46,7 @@ AI dimatikan sehingga anda sendiri menyambungkan perkhidmatan. Selepas itu pun B
 
 - Semasa meringkaskan, teks e-mel, subjeknya dan nama pengirim dihantar kepada perkhidmatan itu. Soalan tentang e-mel itu menghantar perkara yang sama sekali lagi, bersama soalan anda dan jawapan yang terdahulu.
 - Semasa menulis dengan AI, permintaan anda, teks anda dan e-mel yang anda balas dihantar kepada perkhidmatan itu.
-- Ringkasan dalam senarai dimatikan sehingga anda menghidupkannya. Kemudian Barre menghantar sendiri e-mel baharu yang belum dibaca dalam peti masuk kepada perkhidmatan dan tanpa surat berita: teks, subjek dan nama penghantar. Anda memilih berapa banyak sehari, atau tanpa had.
+- Ringkasan dalam senarai dimatikan sehingga anda menghidupkannya. Kemudian Barre menghantar sendiri e-mel baharu yang belum dibaca dalam peti masuk kepada perkhidmatan dan tanpa surat berita: teks, subjek dan nama penghantar. Anda memilih berapa banyak sehari, atau tanpa had. Jika anda memilih “Semua”, Barre menghantar setiap mel dalam peti masuk, termasuk yang sudah dibaca, yang lama dan surat berita. Jika anda menghidupkan ringkasan untuk mel yang dibuka, setiap mel yang anda buka dihantar.
 
 Data dihantar terus dari komputer anda kepada perkhidmatan yang anda pilih: Anthropic, OpenAI, OpenRouter atau Google. Dasar privasi perkhidmatan itu dan tetapan akaun anda di sana terpakai. Barre mengarahkan OpenAI supaya tidak menyimpan jawapan. Barre mengarahkan OpenRouter supaya hanya menggunakan syarikat yang tidak mengumpul apa yang diterima. Dengan Ollama, semuanya kekal pada komputer anda.
 

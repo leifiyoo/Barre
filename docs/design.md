@@ -84,8 +84,8 @@ boxes and lines.
 - A mail in the list has the picture of the sender and two lines: sender and
   date, then the subject. Unread is a dot below the date and dark text. No
   preview beside an open mail. Compact is one line without the picture.
-- With summaries turned on, a new unread mail shows one line of the AI in place of
-  how it begins, behind a sparkle. Where only the subject fits, the line replaces it.
+- With summaries turned on, a new unread mail, or every mail with "All", shows one line
+  of the AI in place of how it begins, behind a sparkle. Where only the subject fits, the line replaces it.
 - With an AI connected, "Summarize" is above the mail. The summary is a card between
   the sender and the text, with a button to close it. While it is made, a light wanders
   over the words "Reading the mail". It is written in very easy words, in the language of
@@ -263,8 +263,9 @@ Nothing on this page explains what the AI does. The buttons at a mail do.
 - Not connected: ChatGPT, Claude, OpenRouter and Ollama, each with one button, and one
   field for a key. The key says itself whether it is from Claude, OpenAI, Gemini or
   OpenRouter. While the browser is open there is "Cancel". An error is below its row.
-- Connected: the name and the account with "Disconnect", "… summarizes new mail" with the name of the AI (off),
-  while on "Summaries a day" (10, 30, 100 or No limit),
+- Connected: the name and the account with "Disconnect", "… summarizes mail in the list" with the name of the AI (off),
+  while on "Which mail" (New or All) and "Summaries a day" (10, 30, 100 or No limit),
+  "… summarizes opened mail" (off),
   the model, and for ChatGPT
   "Manage usage", which OpenAI asks for. OpenAI also sets the words "Continue with
   ChatGPT".
@@ -337,11 +338,11 @@ snippet show only after "Add".
 
 | Section | Rows (default) |
 | --- | --- |
-| Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature (text with marks, or HTML code) with a logo (PNG, JPEG or GIF up to 200 KB), remove |
+| Accounts | add; per account: name, sender name, other addresses, mail on this computer (last year), Hide My Email (iCloud only, opens the page of Apple), signature (text with marks, or HTML code) with a logo (PNG, JPEG or GIF up to 200 KB) whose width is set on a slider, remove |
 | General | language (system language), theme (System), text size, density (Comfortable), reduce motion (System), glass (on). Notifications: per account (on), show preview (on), sound (on), run in background (on), start with Windows (off) |
 | Mail | mark as read (after 2 s), conversations (on), undo send (10 s), default account, default mail app. Senders: blocked and trusted in one list, each with a button to remove it. Filters: "If a new mail has" sender, recipient, subject, "Then" move to inbox, archive, trash or a folder, mark as read, pin. "Filter sender…" in the menu of a mail opens that form with the address filled in. Snippets: ";name" and its text. Both forms unfold |
 | Newsletters | every sender that offers to unsubscribe, except those the user wrote to, pinned, got a PDF from or whose subjects or address speak of bills, passwords, codes or orders. The latest first: name, address, how many mails, and "Unsubscribe" or "Unsubscribe on the web". A click takes the sender off the page at once, also one that opens a web page. The sender comes back with a short error if it could not be told. A mail that unsubscribes leaves without the time to undo. One who writes on after that is marked. Spam is left out |
-| AI | one AI (none), its model, summaries in the list (off), how many a day (no limit) |
+| AI | one AI (none), its model, summaries in the list (off), of new or all mail (new), how many a day (no limit), of opened mail (off) |
 | Privacy | remote images (Ask), logos of companies (Well-known), strip tracking from links (on), ask before opening links (Risky only), anonymous statistics (only in builds with a counter; asked once in the questions, "Share" or "No thanks"). Security: app lock (off; turning it off asks for the passphrase), lock after (5 min), hide from screen capture (off), pinned certificates |
 | About | version, "Set up again", "Check for updates" with how it went, a newer version with "What's new" and "Restart" or with "Download", licenses, open log folder. Shortcuts: list of all shortcuts. "Transfer": save and load filters, snippets, signatures and settings as a file, without passwords and mail. A loaded file never changes security settings. "Reset Barre" at the very end |
 

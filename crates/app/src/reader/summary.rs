@@ -1,5 +1,5 @@
 //! What the AI says about the open message. Only there once one is connected, and
-//! only after a click.
+//! only after a click, or on opening if the user turned that on.
 
 use barre_i18n::t;
 use gpui::prelude::FluentBuilder;
@@ -43,7 +43,22 @@ impl ReaderPane {
         Some(pressable("summarize-press", button).into_any_element())
     }
 
+    /// Sums up a mail that was just opened, if the user wants that.
+    pub(super) fn summarize_opened(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let model = self.model.read(cx);
+        let settings = &model.settings;
+        let wanted = settings.summarize_opened && settings.ai.is_some();
+        let opened = model.opened.as_ref();
+        // A draft is the user's own, and an empty mail says nothing.
+        let worth = opened.is_some_and(|mail| !mail.draft && !mail.message.text.trim().is_empty());
+        if wanted && worth && model.summary.is_none() && self.summed_up != model.open {
+            self.summarize(window, cx);
+        }
+    }
+
     fn summarize(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // Closing the card keeps it closed until the mail is opened again.
+        self.summed_up = self.model.read(cx).open;
         // The card stands above the text.
         self.scroll.set_offset(point(px(0.0), px(0.0)));
         let input = cx.new(|cx| InputState::new(window, cx).placeholder(t("Ask about this mail")));

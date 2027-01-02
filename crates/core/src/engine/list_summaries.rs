@@ -22,8 +22,10 @@ const SHORTEST: usize = 500;
 const LONGEST: usize = 12_000;
 /// What the list can show.
 const LINE: usize = 160;
-/// After an answer that was none, nothing is asked for this long.
-const PAUSE: Duration = Duration::from_secs(60 * 60);
+/// After this many mails in a row got no answer, the AI is likely not there.
+const FAILURES: usize = 3;
+/// Then nothing is asked for this long.
+const PAUSE: Duration = Duration::from_secs(10 * 60);
 
 const TASK: &str = "\
 You write one line about an e-mail for a list of e-mails.
@@ -47,34 +49,51 @@ impl<C: Connect> Core<C> {
         self.asking.list.spawn(async move {
             let mut ai = None;
             let mut opened = Some(opened);
+            let mut failed = 0;
             loop {
-                let next = views.run(|views| Ok(views.store().next_to_summarize(now())?));
-                let Ok(Some(id)) = next.await else {
+                let next = views.run(move |views| {
+                    let store = views.store();
+                    let every = store.settings()?.summarize_all;
+                    Ok((store.next_to_summarize(now())?, every))
+                });
+                let Ok((Some(id), every)) = next.await else {
                     return;
                 };
-                let text = read(&views, id).await;
-                let line = match text {
+                let shortest = if every { 1 } else { SHORTEST };
+                let line = match read(&views, id, shortest).await {
                     Some(text) => {
                         if let Some(opened) = opened.take() {
                             ai = opened.await.ok();
                         }
-                        let answer = match &ai {
-                            Some(ai) => ask(&connect, ai, text).await,
-                            None => None,
-                        };
-                        let Some(answer) = answer else {
-                            // Holding on keeps the next try away.
+                        let Some(ai) = &ai else {
+                            // Nothing went out. Holding on keeps the next try away.
                             tokio::time::sleep(PAUSE).await;
                             return;
                         };
+                        let answer = ask(&connect, ai, text).await;
+                        failed = if answer.is_some() { 0 } else { failed + 1 };
                         answer
                     }
-                    None => String::new(),
+                    None => Some(String::new()),
                 };
-                let kept =
-                    views.run(move |views| Ok(views.store().set_summary(id, &line, now())?));
+                let kept = views.run(move |views| {
+                    let store = views.store();
+                    match line {
+                        // Other rules count since it was found too short or too
+                        // long, so it is looked at again.
+                        Some(line)
+                            if line.is_empty() && store.settings()?.summarize_all != every => {}
+                        Some(line) => store.set_summary(id, &line, now())?,
+                        None => store.set_summary_unanswered(id, now())?,
+                    }
+                    Ok(())
+                });
                 if let Err(error) = kept.await {
                     log::note(&format!("keeping a summary: {error}"));
+                    return;
+                }
+                if failed >= FAILURES {
+                    tokio::time::sleep(PAUSE).await;
                     return;
                 }
                 // Fails only while Barre ends.
@@ -85,11 +104,11 @@ impl<C: Connect> Core<C> {
 }
 
 /// What goes to the AI, if the mail is worth it.
-async fn read(views: &Arc<Vault>, id: MessageId) -> Option<String> {
+async fn read(views: &Arc<Vault>, id: MessageId, shortest: usize) -> Option<String> {
     let message = views.run(move |views| views.read_body(id, ParseOptions::default()));
     let message = message.await.ok()??.ok()?;
-    let length = message.text.trim().len();
-    if !(SHORTEST..=LONGEST).contains(&length) {
+    let length = message.text.trim().chars().count();
+    if !(shortest..=LONGEST).contains(&length) {
         return None;
     }
     let from = message.headers.from.first();

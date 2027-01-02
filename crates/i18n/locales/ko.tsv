@@ -407,6 +407,7 @@ Choose a PNG, JPEG or GIF picture of at most 200 KB.	200 KB 이하의 PNG, JPEG 
 Use	사용
 Change	변경
 Choose…	선택…
+Logo size	로고 크기
 Signature logo	서명 로고
 Windows did not take Barre as a mail app.	Windows가 Barre를 메일 앱으로 받아들이지 않았습니다.
 Choose in Windows	Windows에서 선택
@@ -870,5 +871,8 @@ No limit	제한 없음
 10	10
 30	30
 100	100
-{ai} summarizes new mail	{ai}이(가) 새 메일 요약
+{ai} summarizes mail in the list	{ai}가 목록의 메일 요약
+{ai} summarizes opened mail	{ai}가 연 메일 요약
+Which mail	대상 메일
+New	새 메일
 Move Barre to Applications to start it at sign-in	로그인 시 시작하려면 Barre를 응용 프로그램으로 옮기기
