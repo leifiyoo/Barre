@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隱私權: Barre 沒有伺服器</title>
+<meta name="description" content="Barre 沒有伺服器. 你的郵件: 加密儲存在你的電腦上，從不經過我們。 密碼: 保留在你的電腦上，只有你的服務商會收到。">
+<meta name="robots" content="noindex">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Barre">
+<meta property="og:title" content="隱私權: Barre 沒有伺服器">
+<meta property="og:description" content="Barre 沒有伺服器. 你的郵件: 加密儲存在你的電腦上，從不經過我們。 密碼: 保留在你的電腦上，只有你的服務商會收到。">
+<meta property="og:url" content="https://leifiyoo.github.io/Barre/zh-hant/privacy/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="https://leifiyoo.github.io/Barre/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Barre">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04060f">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../../img/icon-180.png">
+<link rel="preload" href="../../fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css?e133a0ff">
+
+</head>
+<body>
+<div class="text"><canvas aria-hidden="true"></canvas>
+<header class="bar"><a class="brand" href="../../zh-hant/"><img src="../../img/mark.svg" alt="" width="30" height="30">Barre</a>
+<nav aria-label="Barre"><a href="../../zh-hant/guides/">指南</a><a href="../../zh-hant/privacy/">隱私權</a><a href="https://github.com/leifiyoo/Barre">GitHub</a></nav></header>
+<main><article class="long"><h1>隱私權</h1>
+<p>Barre 是一款在你的電腦上執行的郵件 App。它沒有使用者帳戶，你的郵件從不經過我們的伺服器；除非你同意匿名統計，否則我們不會從 App 收到任何東西。本頁詳細說明 App 和本網站如何處理資料、還有誰參與其中，以及你自己可以決定什麼。</p>
+<p>最後修改日期：2027 年 1 月 1 日。</p>
+<h2>你的郵件</h2>
+<p>Barre 直接連線到你的郵件服務商的伺服器。它透過 IMAP 接收郵件，透過 SMTP 傳送郵件。這些連線一律加密，Barre 會拒絕不加密的伺服器。任何郵件都不會經過我們的伺服器。</p>
+<p>Barre 會在你的電腦上儲存一份副本，讓你可以快速閱讀和搜尋。預設儲存最近一年的郵件。你可以為每個帳戶變更這段期間。資料庫和附件都經過加密。在你登入期間，能使用你電腦的人也能開啟 Barre，除非你開啟了以密語保護的 App 鎖定。</p>
+<p>你的服務商也會儲存你的郵件。這部分適用服務商自己的隱私權政策。你在 Barre 中的操作，例如封存、刪除或標為已讀，也會在服務商那裡生效。</p>
+<h2>附件、列印和儲存的檔案</h2>
+<p>圖片、PDF 和文字檔由 Barre 自己顯示，在一個無法存取網路的獨立處理程序中進行。如果你用其他程式開啟附件，Barre 會在自己的資料夾中存放一份未加密的副本。Barre 鎖定、結束或重新啟動時，會刪除這份副本。你自己儲存或列印成 PDF 的檔案沒有加密，會一直保留到你刪除為止。</p>
+<h2>密碼和登入</h2>
+<p>密碼儲存在你電腦上的加密資料庫中。資料庫的金鑰存放在系統的密碼儲存區：Windows 上是認證管理員，macOS 上是鑰匙圈，Linux 上是 GNOME Keyring 或 KWallet。Barre 只會把密碼提供給該帳戶的郵件伺服器。</p>
+<p>如果你用 Google 或 Microsoft 登入，登入會在你的瀏覽器中、在它們的頁面上進行。Barre 永遠看不到這組密碼。它會收到所謂的權杖，並且只用來閱讀、傳送和整理你的郵件。長期有效的權杖儲存在加密資料庫中。如果你移除帳戶，Barre 會刪除權杖，並告知 Google 這些權杖不再有效。這樣，你其他電腦上的 Barre 也會登出。Microsoft 沒有為此提供途徑。你可以在 Microsoft 帳戶的設定中移除 Barre。</p>
+<p>對於來自 Google 介面的資料，Barre 遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>，包括其中關於限制使用（「Limited Use」）的規定。</p>
+<h2>尋找伺服器</h2>
+<p>Barre 知道許多服務商的伺服器。如果它不認識你地址的網域，就會詢問該網域，以及 Mozilla 在 autoconfig.thunderbird.net 上的公開清單。兩者都會得知該網域和你的 IP 位址，但不會得知你的電子郵件地址和密碼。</p>
+<h2>郵件中的圖片</h2>
+<p>開啟郵件時，不會從網際網路載入任何內容。許多郵件包含存放在寄件者伺服器上的圖片。如果載入這些圖片，寄件者就會得知你的 IP 位址，以及你開啟了這封郵件。如果是電子報，寄件者還會得知你的視窗有多大、螢幕有多清晰。因此 Barre 會先詢問你。你可以允許個別寄件者的圖片，也可以一律允許。載入時，Barre 不傳送 Cookie，也不透露你來自哪個頁面。</p>
+<p>只有在你點按時，連結才會在瀏覽器中開啟。Barre 會先移除已知的追蹤參數。取消訂閱電子報也只在你點按時進行。寄件者隨後會得知你已取消訂閱。</p>
+<h2>公司標誌</h2>
+<p>Barre 只為經你的服務商驗證的寄件者顯示標誌。許多標誌隨 Barre 內附，顯示它們不需要詢問任何人。其他標誌由 Barre 從各公司自己的網站取得，大約每月一次。預設情況下，這只包括知名公司和你信任的寄件者。網站會看到你的 IP 位址，以及是一個郵件 App 在請求。它不會得知你有哪些郵件，也不會得知你的地址。</p>
+<p>如果你選擇顯示所有公司的標誌，Barre 會立即向最多 200 家曾寄郵件給你的公司請求標誌。你也可以在「隱私」中完全關閉標誌。</p>
+<h2>AI</h2>
+<p>在你自己連接服務之前，AI 是關閉的。連接之後，Barre 也只在你點擊時，或為了你自己開啟的摘要，才傳送內容：</p>
+<ul><li>摘要時，郵件的內文、主旨和寄件者的名稱會傳送給該服務。就此提問時，會再次傳送同樣的內容，並附上你的問題和先前的回答。</li><li>用 AI 撰寫時，你的要求、你的文字和你正在回覆的郵件會傳送給該服務。</li><li>清單摘要在你開啟之前是關閉的。開啟後，Barre 會自行把收件匣中新的未讀郵件傳送給該服務，不含電子報：內文、主旨和寄件者姓名。每天幾封或不限，由你選擇。如果選擇「全部」，收件匣中的每封郵件都會傳送，包括已讀郵件、舊郵件和電子報。如果開啟已開啟郵件的摘要，你開啟的每封郵件都會傳送。</li></ul>
+<p>資料從你的電腦直接傳送到你選擇的服務：Anthropic、OpenAI、OpenRouter 或 Google。這部分適用該服務的隱私權政策以及你在那裡的帳戶設定。Barre 會要求 OpenAI 不儲存回答。它會要求 OpenRouter 只使用不蒐集所收到內容的公司。使用 Ollama 時，一切都留在你的電腦上。</p>
+<p>如果使用 Claude 訂閱方案，Barre 會啟動你電腦上安裝的 Claude Code。它從 Barre 只得到文字，並且不得使用任何工具。它會自行向 Anthropic 告知一些有關你電腦的資訊，例如系統版本和它執行所在資料夾的名稱。</p>
+<p>金鑰和登入資訊儲存在加密資料庫中。中斷連接時，Barre 會將其刪除，並告知 ChatGPT 該登入不再有效。ChatGPT 透過一組隨機編號識別這台電腦上的 Barre。該編號會一直保留到你重設 Barre 為止。</p>
+<h2>更新</h2>
+<p>Barre 會在啟動時、你關閉或重新開啟視窗時、結束時以及每四小時尋找一次新版本。為此，它會詢問 GitHub 或你所用版本的更新伺服器。在 Windows 上，安裝程式建立的工作也可以在 Barre 關閉時進行檢查。你可以在安裝程式中取消勾選此項。伺服器會看到你的 IP 位址，以及是 Barre 在請求。Barre 不會傳送版本號碼，不會傳送能識別你的代碼，也不會傳送任何與你的郵件有關的資訊。</p>
+<h2>匿名統計</h2>
+<p>Barre 的部分版本會詢問一次你是否願意被計數。未經你同意不會傳送任何內容，你可以在「隱私權」中關閉。之後 Barre 每天最多傳送一次：它的版本、你的系統、App 語言，以及這是否是你的首次、本週首次或本月首次回報。不傳送任何識別碼、地址或與郵件有關的內容。</p>
+<p>回報會傳到我們在美國 Cloudflare 上的一個小型計數器。Cloudflare 會看到你的 IP 位址並據此判斷國家/地區。計數器只保存總數，不保存位址，也不保存回報。<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 隱私權政策</a>。</p>
+<h2>通知和拼字檢查</h2>
+<p>通知會顯示寄件者、主旨和郵件的開頭。你的系統可能會在鎖定畫面上顯示通知。你可以在通知設定中加以限制或關閉。Barre 鎖定或結束時會收回通知。</p>
+<p>拼字檢查在你的電腦上進行：由 Windows、macOS 完成，在 Linux 上則由 Barre 自己完成。你加入的字詞會存入系統的字典，在 Linux 上則存入 Barre 的一個檔案。兩者都沒有加密。</p>
+<h2>記錄和當機</h2>
+<p>Barre 會在你的電腦上寫入記錄。記錄不含郵件內容、地址或密碼。Barre 不傳送當機報告。</p>
+<h2>本網站</h2>
+<p>本網站不設定 Cookie，不統計訪客，也不從其他公司載入任何內容。字型和圖片都由網站自己提供。在首頁上，一個小型指令碼會讀取你裝置的語言，並開啟相應的頁面。它不儲存也不傳送任何內容。</p>
+<p>本網站架設在 GitHub Pages 上，這是美國 GitHub, Inc. 提供的服務。基於安全理由，GitHub 會記錄並儲存訪客的 IP 位址。下載檔案也來自 GitHub。我們看不到這些 IP 位址。更多資訊請見 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 的隱私權聲明</a>。</p>
+<p>如果你在 GitHub 上留言給我們，例如在 Issue 中，內容是公開的。請不要在那裡發布密碼或私人郵件。</p>
+<h2>刪除你的資料</h2>
+<p>如果你在 Barre 中移除一個帳戶，它的郵件和登入資訊會從這台電腦上消失。如果你重設 Barre，資料庫、所有檔案、金鑰和權杖都會被移除。在這兩種情況下，你的郵件都會保留在服務商那裡。在 Windows 上解除安裝時，你會被詢問是否也要刪除郵件。</p>
+<p>我們沒有從 App 取得任何關於你的資料。因此，沒有什麼是我們可以向你提供、更正或刪除的。對於你的郵件服務商、GitHub 或 AI 服務所持有的資料，請直接與它們聯絡。</p>
+<h2>責任</h2>
+<p>Barre 是免費的開源軟體。它按現狀提供，不附帶任何明示或默示的保證。沒有人承諾它沒有錯誤、安全可靠、隨時可用或適合某一特定用途。沒有獨立機構檢查過它的安全性。你無權要求獲得支援、錯誤修正或更新，也無權要求 Barre 或本網站繼續存在。</p>
+<p>你使用 Barre 和本網站的風險完全由你自己承擔。備份你的郵件、保護你的電腦和密碼的安全，以及檢查重要郵件是否真的已傳送或收到，均由你獨自負責。如果出錯可能造成損害，請不要只依賴 Barre。</p>
+<p>在法律允許的範圍內，營運者和所有參與 Barre 工作的人的一切責任均予排除，無論基於何種法律依據。這尤其適用於：</p>
+<ul><li>遺失、損壞、延遲、誤寄或未寄出的郵件，以及遺失的資料；</li><li>錯過的期限、利潤損失、工作中斷和其他間接損害；</li><li>攻擊、惡意軟體、偽造的郵件和他人的存取；</li><li>AI 的錯誤或不完整的回答，以及指南、翻譯和其他內容中的錯誤；</li><li>郵件服務商、GitHub、AI 服務和其他第三方的故障、變更、費用和規則；</li><li>Barre 或本網站連結到或連線到的第三方網站。</li></ul>
+<p>僅保留依法不得排除的責任，例如因故意、重大過失或對生命、身體或健康造成損害而產生的責任。如果本節的某一部分無效，其他部分仍然適用。完整條款見 <a href="https://github.com/leifiyoo/Barre/blob/main/LICENSE-MIT">MIT</a> 和 <a href="https://github.com/leifiyoo/Barre/blob/main/LICENSE-APACHE">Apache-2.0</a> 授權條款。</p>
+<h2>聯絡方式</h2>
+<p>你可以透過電子郵件聯絡本網站的營運者，但僅限重要事項：隱私權、法律問題和安全性問題。有關隱私權的請求會得到回覆。所有其他訊息都不會得到回覆。我們不透過電子郵件提供支援，不協助設定或使用 Barre，也不回覆廣告、推銷或建議。</p>
+<p>如果你來信，營運者會收到你的地址和你的訊息。由於聯絡地址屬於 iCloud，Apple 會傳輸並儲存這些資訊。它們只用於處理你的事項。聯絡地址在本頁的最末端。</p>
+<h2>變更和技術細節</h2>
+<p>如果 Barre 有變化，本頁也會隨之變更。所有先前的版本都在 <a href="https://github.com/leifiyoo/Barre/commits/main/docs/privacy.md">GitHub</a> 上公開。Barre 建立的每一個連線及其保護方式，都在 <a href="https://github.com/leifiyoo/Barre/blob/main/docs/security.md">security.md</a> 中以英文列出。原始碼是公開的，任何人都可以查證。</p>
+<p class="operator">營運者: Leif Weber, <a href="mailto:scheinbar-schalen-1g@icloud.com">scheinbar-schalen-1g@icloud.com</a></p></article></main></div>
+<script type="module" src="../../silk.js?e133a0ff"></script>
+</body>
+</html>

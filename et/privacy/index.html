@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privaatsus: Barrel pole serverit</title>
+<meta name="description" content="Barrel pole serverit. Sinu e-post: Krüptitult sinu arvutis. See ei liigu kunagi meie kaudu. Paroolid: Jäävad sinu arvutisse. Need saab ainult sinu teenusepakkuja.">
+<meta name="robots" content="noindex">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Barre">
+<meta property="og:title" content="Privaatsus: Barrel pole serverit">
+<meta property="og:description" content="Barrel pole serverit. Sinu e-post: Krüptitult sinu arvutis. See ei liigu kunagi meie kaudu. Paroolid: Jäävad sinu arvutisse. Need saab ainult sinu teenusepakkuja.">
+<meta property="og:url" content="https://leifiyoo.github.io/Barre/et/privacy/">
+<meta property="og:locale" content="et_EE">
+<meta property="og:image" content="https://leifiyoo.github.io/Barre/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Barre">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04060f">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../../img/icon-180.png">
+<link rel="preload" href="../../fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css?e133a0ff">
+
+</head>
+<body>
+<div class="text"><canvas aria-hidden="true"></canvas>
+<header class="bar"><a class="brand" href="../../et/"><img src="../../img/mark.svg" alt="" width="30" height="30">Barre</a>
+<nav aria-label="Barre"><a href="../../et/guides/">Juhendid</a><a href="../../et/privacy/">Privaatsus</a><a href="https://github.com/leifiyoo/Barre">GitHub</a></nav></header>
+<main><article class="long"><h1>Privaatsus</h1>
+<p>Barre on meiliprogramm, mis töötab sinu arvutis. Sellel ei ole kasutajakontosid, sinu kirjad ei liigu kunagi läbi meie serveri ja me ei saa rakenduselt midagi, kui sa anonüümse statistikaga ei nõustu. See leht kirjeldab üksikasjalikult, mida rakendus ja see veebisait andmetega teevad, kes veel on asjaga seotud ja mida saad ise otsustada.</p>
+<p>Viimati muudetud 1. jaanuaril 2027.</p>
+<h2>Sinu e-post</h2>
+<p>Barre loob ühenduse otse sinu e-posti teenusepakkuja serveritega. See võtab kirju vastu IMAP-i kaudu ja saadab neid SMTP kaudu. Need ühendused on alati krüptitud, krüptimiseta serveritest Barre keeldub. Ükski kiri ei liigu kunagi läbi meie serveri.</p>
+<p>Barre salvestab sinu arvutisse koopia, et saaksid kiiresti lugeda ja otsida. Vaikimisi on need viimase aasta kirjad. Seda ajavahemikku saad iga konto jaoks muuta. Andmebaas ja manused on krüptitud. Igaüks, kes saab sinu arvutit kasutada, kui oled sisse logitud, saab avada ka Barre, välja arvatud juhul, kui lülitad sisse paroolifraasiga rakenduseluku.</p>
+<p>Ka sinu teenusepakkuja salvestab sinu kirju. Selle kohta kehtib tema enda privaatsuspoliitika. See, mida sa Barres teed, näiteks arhiveerid, kustutad või märgid loetuks, toimub ka teenusepakkuja juures.</p>
+<h2>Manused, printimine ja salvestatud failid</h2>
+<p>Pilte, PDF-e ja tekstifaile näitab Barre ise, eraldi protsessis, millel puudub võrguühendus. Kui avad manuse mõnes teises programmis, paneb Barre krüptimata koopia oma kausta. Selle koopia kustutab Barre siis, kui see lukustatakse, suletakse või uuesti käivitatakse. Failid, mille sa ise salvestad või PDF-ina prindid, ei ole krüptitud ja jäävad alles, kuni sa need kustutad.</p>
+<h2>Paroolid ja sisselogimine</h2>
+<p>Paroolid on sinu arvutis krüptitud andmebaasis. Selle võti on sinu süsteemi paroolihoidlas: Windowsis identimisteabe halduris, macOS-is Keychainis ja Linuxis GNOME Keyringis või KWalletis. Barre näitab parooli ainult selle konto meiliserveritele.</p>
+<p>Kui logid sisse Google’i või Microsofti kaudu, toimub see sinu brauseris nende lehel. Barre ei näe seda parooli kunagi. See saab nn tõendid (token) ja kasutab neid ainult sinu kirjade lugemiseks, saatmiseks ja korrastamiseks. Püsiv tõend on krüptitud andmebaasis. Kui eemaldad konto, kustutab Barre tõendid ja teatab Google’ile, et need enam ei kehti. Sellega logitakse Barre välja ka sinu teistes arvutites. Microsoft selleks võimalust ei paku. Saad Barre eemaldada oma Microsofti konto seadetes.</p>
+<p>Google’i liidestest saadud andmete puhul järgib Barre dokumenti <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, sealhulgas piiratud kasutuse reegleid („Limited Use“).</p>
+<h2>Serverite leidmine</h2>
+<p>Barre tunneb paljude teenusepakkujate servereid. Kui see ei tunne sinu aadressi domeeni, küsib see andmeid sellelt domeenilt ja Mozilla avalikust loendist aadressil autoconfig.thunderbird.net. Mõlemad saavad teada domeeni ja sinu IP-aadressi, kuid mitte sinu e-posti aadressi ega parooli.</p>
+<h2>Pildid kirjades</h2>
+<p>Kirja avamisel ei laadita internetist midagi. Paljud kirjad sisaldavad pilte, mis asuvad saatja serveris. Kui need laaditakse, saab saatja teada sinu IP-aadressi ja selle, et oled kirja avanud. Uudiskirja puhul saab ta teada ka seda, kui suur on sinu aken ja kui terav on sinu ekraan. Seepärast küsib Barre enne. Saad lubada pildid üksikutele saatjatele või alati. Barre ei saada seejuures küpsiseid ega avalda, milliselt lehelt sa tuled.</p>
+<p>Lingid avanevad sinu brauseris ainult siis, kui klõpsad. Barre eemaldab enne teadaolevad lingilisandid, millega sind jälgitakse. Ka uudiskirjast loobumine toimub ainult siis, kui klõpsad. Saatja saab siis teada, et oled sellest loobunud.</p>
+<h2>Ettevõtete logod</h2>
+<p>Barre näitab logosid ainult saatjatel, keda sinu teenusepakkuja on kontrollinud. Paljud logod on Barrega kaasas, nende jaoks ei küsita kelleltki midagi. Ülejäänud toob Barre ettevõtete endi veebisaitidelt, umbes kord kuus. Vaikimisi on need ainult tuntud ettevõtted ja saatjad, keda sa usaldad. Veebisait näeb sinu IP-aadressi ja seda, et küsijaks on meiliprogramm. See ei saa teada, millised kirjad sul on, ega ka sinu aadressi.</p>
+<p>Kui valid logod kõigi ettevõtete jaoks, küsib Barre neid kohe kuni 200 ettevõttelt, kellelt sul on kirju. Jaotises „Privacy“ saad logod ka täielikult välja lülitada.</p>
+<h2>TI</h2>
+<p>TI on väljas, kuni ühendad ise teenuse. Ka pärast seda saadab Barre midagi ainult siis, kui sa klõpsad, või kokkuvõtete jaoks, mille ise sisse lülitad:</p>
+<ul><li>Kokkuvõtte tegemisel saadetakse teenusele kirja tekst, selle teema ja saatja nimi. Kui küsid selle kohta midagi, saadetakse sama veel kord koos sinu küsimuse ja seniste vastustega.</li><li>TI-ga kirjutamisel saadetakse teenusele sinu soov, sinu tekst ja kiri, millele vastad.</li><li>Kokkuvõtted loendis on väljas, kuni need sisse lülitad. Siis saadab Barre ise teenusele postkasti uued lugemata kirjad ja ilma uudiskirjadeta: teksti, teema ja saatja nime. Sina valid, mitu päevas, või ilma piiranguta. Kui valid „Kõik“, saadab Barre iga postkasti kirja, ka loetud, vanad ja uudiskirjad. Kui lülitad sisse avatud kirjade kokkuvõtted, saadetakse iga kiri, mille avad.</li></ul>
+<p>Andmed liiguvad sinu arvutist otse teenusesse, mille oled valinud: Anthropic, OpenAI, OpenRouter või Google. Kehtivad selle teenuse privaatsuspoliitika ja sinu sealse konto seaded. Barre annab OpenAI-le korralduse vastust mitte salvestada. OpenRouterile annab see korralduse kasutada ainult ettevõtteid, kes ei kogu seda, mida nad saavad. Ollamaga jääb kõik sinu arvutisse.</p>
+<p>Claude’i tellimuse jaoks käivitab Barre sinu arvutisse installitud Claude Code’i. See saab Barrelt ainult teksti ega tohi kasutada tööriistu. Omalt poolt edastab see Anthropicule mõned andmed sinu arvuti kohta, näiteks süsteemi versiooni ja selle kausta nime, milles see töötab.</p>
+<p>Võtmed ja sisselogimised on krüptitud andmebaasis. Ühenduse katkestamisel kustutab Barre need ja teatab ChatGPT-le, et sisselogimine enam ei kehti. ChatGPT tunneb selle arvuti Barre ära juhusliku numbri järgi. See jääb alles, kuni sa Barre lähtestad.</p>
+<h2>Uuendused</h2>
+<p>Barre otsib uut versiooni, kui see käivitub, kui sulged akna või avad selle uuesti, kui see lõpetab töö ja iga nelja tunni järel. Selleks küsib see GitHubilt või sinu versiooni uuendusserverilt. Windowsis võib seda teha ka installiprogrammi loodud toiming, kui Barre on suletud. Installiprogrammis saad selle linnukese eemaldada. Server näeb sinu IP-aadressi ja seda, et Barre küsib. Barre ei saada versiooninumbrit, sinu tunnust ega midagi sinu kirjade kohta.</p>
+<h2>Anonüümne statistika</h2>
+<p>Mõned Barre versioonid küsivad ühe korra, kas soovid, et sind loendataks. Ilma sinu nõusolekuta ei saadeta midagi ja selle saab privaatsuse all välja lülitada. Siis saadab Barre kõige rohkem kord päevas oma versiooni, sinu süsteemi, oma keele ja selle, kas see on sinu esimene teade üldse, sel nädalal või kuul. Ta ei saada tunnust, aadressi ega midagi sinu kirjade kohta.</p>
+<p>Teade läheb meie väikesele loendurile Cloudflare’is USA-s. Cloudflare näeb sinu IP-aadressi ja tuletab sellest riigi. Loendur hoiab ainult summasid, mitte aadressi ega teadet. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’i privaatsuspoliitika</a>.</p>
+<h2>Teavitused ja õigekiri</h2>
+<p>Teavitus näitab saatjat, teemat ja kirja algust. Sinu süsteem võib seda näidata lukustuskuval. Teavituste seadetes saad seda piirata või selle välja lülitada. Barre võtab teavitused tagasi, kui see lukustatakse või suletakse.</p>
+<p>Õigekirja kontrollitakse sinu arvutis: seda teeb Windows, macOS või Linuxis Barre ise. Sõna, mille sa lisad, läheb sinu süsteemi sõnastikku, Linuxis Barre faili. Kumbki ei ole krüptitud.</p>
+<h2>Logid ja krahhid</h2>
+<p>Barre kirjutab sinu arvutisse logi. Selles ei ole kirjade sisu, aadresse ega paroole. Barre ei saada krahhiaruandeid.</p>
+<h2>See veebisait</h2>
+<p>See veebisait ei kasuta küpsiseid, ei loenda külastajaid ega laadi midagi teistelt ettevõtetelt. Fondid ja pildid on veebisaidil endal kaasas. Avalehel loeb väike skript sinu seadme keelt ja avab sobiva lehe. See ei salvesta ega saada midagi.</p>
+<p>Veebisait asub GitHub Pagesis, mis on USA ettevõtte GitHub, Inc. teenus. GitHub logib külastajate IP-aadressid ja säilitab neid turvakaalutlustel. Ka allalaaditavad failid tulevad GitHubist. Meie neid IP-aadresse ei näe. Lähemalt saad selle kohta lugeda <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHubi privaatsusavaldusest</a>.</p>
+<p>Kui kirjutad meile GitHubis, näiteks teemas (issue), on see avalik. Palun ära avalda seal paroole ega erakirju.</p>
+<h2>Sinu andmete kustutamine</h2>
+<p>Kui eemaldad Barres konto, kaovad selle kirjad ja sisselogimine sellest arvutist. Kui lähtestad Barre, eemaldatakse andmebaas ning kõik failid, võtmed ja tõendid. Mõlemal juhul jäävad sinu kirjad teenusepakkuja juurde alles. Windowsis desinstallimisel küsitakse sinult, kas kustutada ka kirjad.</p>
+<p>Meil ei ole rakendusest sinu kohta mingeid andmeid. Seepärast ei ole meil midagi, mida saaksime sulle väljastada, parandada või kustutada. Kui küsimus puudutab andmeid, mis on sinu e-posti teenusepakkujal, GitHubil või TI-teenusel, pöördu palun nende poole.</p>
+<h2>Vastutus</h2>
+<p>Barre on tasuta avatud lähtekoodiga tarkvara. Saad selle sellisena, nagu see on, ilma igasuguse otsese või kaudse garantiita. Keegi ei luba, et see on veatu või turvaline, töötab alati või sobib kindlaks otstarbeks. Ükski sõltumatu asutus ei ole selle turvalisust kontrollinud. Kellelgi ei ole õigust nõuda tuge, vigade parandamist, uuendusi ega seda, et Barre või see veebisait ka edaspidi olemas oleks.</p>
+<p>Kasutad Barret ja seda veebisaiti üksnes omal vastutusel. Ainult sina vastutad oma kirjade varukoopiate, oma arvuti ja paroolide turvalisuse ning selle kontrollimise eest, kas oluline kiri on tõesti saadetud või kätte saadud. Ära looda ainult Barrele, kui viga võiks tekitada kahju.</p>
+<p>Seadusega lubatud ulatuses on haldaja ja kõigi Barre kallal töötavate inimeste igasugune vastutus välistatud, olenemata õiguslikust alusest. Eelkõige kehtib see järgmise kohta:</p>
+<ul><li>kadunud, kahjustatud, hilinenud, valesti saadetud või saatmata kirjad ja kadunud andmed,</li><li>möödalastud tähtajad, saamata jäänud tulu, töökatkestused ja muu kaudne kahju,</li><li>ründed, pahavara, võltsitud kirjad ja teiste ligipääs,</li><li>TI valed või puudulikud vastused ning vead juhendites, tõlgetes ja muus sisus,</li><li>e-posti teenusepakkujate, GitHubi, TI-teenuste ja teiste katkestused, muudatused, kulud ja reeglid,</li><li>teiste veebisaidid, millele Barre või see veebisait viitab või millega need ühenduse loovad.</li></ul>
+<p>Alles jääb ainult vastutus, mida seaduse järgi välistada ei saa, näiteks tahtluse, raske hooletuse või elu, keha või tervise kahjustamise korral. Kui mõni selle jaotise osa on kehtetu, kehtivad ülejäänud osad sellegipoolest. Täielikud tingimused on litsentsides <a href="https://github.com/leifiyoo/Barre/blob/main/LICENSE-MIT">MIT</a> ja <a href="https://github.com/leifiyoo/Barre/blob/main/LICENSE-APACHE">Apache-2.0</a>.</p>
+<h2>Kontakt</h2>
+<p>Selle veebisaidi haldajaga saab ühendust võtta e-posti teel, kuid ainult olulistes asjades: privaatsus, õigusküsimused ja turvaprobleemid. Privaatsust puudutavatele pöördumistele vastatakse. Muudele kirjadele ei vastata. E-posti teel ei pakuta tuge ega abi Barre seadistamisel või kasutamisel ning reklaamile, pakkumistele ja soovidele ei vastata.</p>
+<p>Kui kirjutad, saab haldaja sinu aadressi ja kirja. Apple edastab ja salvestab need, sest aadress on iCloudis. Neid kasutatakse ainult sinu pöördumise käsitlemiseks. Aadress on päris selle lehe lõpus.</p>
+<h2>Muudatused ja tehnilised üksikasjad</h2>
+<p>Kui Barre muutub, muutub ka see leht. Kõik varasemad versioonid on avalikult <a href="https://github.com/leifiyoo/Barre/commits/main/docs/privacy.md">GitHubis</a>. Kõik ühendused, mida Barre loob, ja nende kaitse on inglise keeles kirjas failis <a href="https://github.com/leifiyoo/Barre/blob/main/docs/security.md">security.md</a>. Lähtekood on avatud, igaüks saab seda kontrollida.</p>
+<p class="operator">Haldaja: Leif Weber, <a href="mailto:scheinbar-schalen-1g@icloud.com">scheinbar-schalen-1g@icloud.com</a></p></article></main></div>
+<script type="module" src="../../silk.js?e133a0ff"></script>
+</body>
+</html>

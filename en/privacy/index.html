@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: what Barre connects to, and when</title>
+<meta name="description" content="Your mail never passes through a server of ours. Usage is counted only if you agree. Everything Barre connects to, in detail.">
+<meta name="robots" content="noindex">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Barre">
+<meta property="og:title" content="Privacy: what Barre connects to, and when">
+<meta property="og:description" content="Your mail never passes through a server of ours. Usage is counted only if you agree. Everything Barre connects to, in detail.">
+<meta property="og:url" content="https://leifiyoo.github.io/Barre/en/privacy/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://leifiyoo.github.io/Barre/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Barre">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04060f">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../../img/icon-180.png">
+<link rel="preload" href="../../fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css?e133a0ff">
+
+</head>
+<body>
+<div class="text"><canvas aria-hidden="true"></canvas>
+<header class="bar"><a class="brand" href="../../en/"><img src="../../img/mark.svg" alt="" width="30" height="30">Barre</a>
+<nav aria-label="Barre"><a href="../../en/guides/">Guides</a><a href="../../en/privacy/">Privacy</a><a href="https://github.com/leifiyoo/Barre">GitHub</a></nav></header>
+<main><article class="long"><h1>Privacy</h1>
+<p>Barre is an email app that runs on your computer. It has no user accounts, your mail never passes through a server of ours, and we receive nothing from the app unless you agree to anonymous statistics. This page describes in detail what the app and this website do with data, who else is involved and what you can decide yourself.</p>
+<p>Last changed on 1 January 2027.</p>
+<h2>Your mail</h2>
+<p>Barre connects directly to the servers of your mail provider. It receives mail over IMAP and sends it over SMTP. These connections are always encrypted, and Barre refuses servers without encryption. No mail ever passes through a server of ours.</p>
+<p>Barre keeps a copy on your computer so that you can read and search quickly, by default the mail of the last year. You can change this period for each account. The database and the attachments are encrypted. Whoever can use your computer while you are signed in can open Barre too, unless you turn on the app lock with a passphrase.</p>
+<p>Your provider also stores your mail. For that, its own privacy policy counts. What you do in Barre, such as archiving, deleting or marking as read, happens at the provider too.</p>
+<h2>Attachments, printing and saved files</h2>
+<p>Barre shows pictures, PDFs and text files itself, in a separate process without network access. If you open an attachment in another program, Barre writes an unencrypted copy into its own folder. It deletes this copy when it locks, ends or starts again. Files that you save yourself or print as a PDF are not encrypted and stay until you delete them.</p>
+<h2>Passwords and sign-in</h2>
+<p>Passwords are in the encrypted database on your computer. The key to it is in the password store of your system: the Credential Manager on Windows, the Keychain on macOS, and GNOME Keyring or KWallet on Linux. Barre shows a password only to the mail servers of that account.</p>
+<p>If you sign in with Google or Microsoft, this happens in your browser, on their page. Barre never sees that password. It receives tokens, which it uses only to read, send and organize your mail. The lasting token is in the encrypted database. If you remove the account, Barre deletes the tokens and tells Google that they no longer count. This also signs out Barre on your other computers. Microsoft offers no such way. You can remove Barre in the settings of your Microsoft account.</p>
+<p>Barre's use of data from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>Finding the servers</h2>
+<p>Barre knows the servers of many providers. If it does not know the domain of your address, it asks that domain and Mozilla's public list at autoconfig.thunderbird.net. Both learn the domain and your IP address, but not your mail address or your password.</p>
+<h2>Images in mail</h2>
+<p>Opening a mail loads nothing from the internet. Many mails contain images that lie on a server of the sender. If they are loaded, the sender learns your IP address and that you opened the mail, and from a newsletter also how large your window is and how sharp your screen. So Barre asks first. You can allow images for a single sender or always. Barre sends no cookies and does not say which page you came from.</p>
+<p>Links open in your browser only when you click. Barre removes known tracking parameters first. &quot;Unsubscribe&quot; also runs only when you click. The sender of the newsletter then learns that you unsubscribed.</p>
+<h2>Company logos</h2>
+<p>Barre shows logos only for senders that your provider has checked. Many come with Barre, and showing them asks nobody. Barre gets the others from the companies' own websites, about once a month each. By default these are only well-known companies and senders you trust. The website sees your IP address and that a mail app is asking. It does not learn which mail you have or your address.</p>
+<p>If you choose logos for all companies, Barre asks right away for up to 200 companies whose mail you have. You can also turn logos off under Privacy.</p>
+<h2>AI</h2>
+<p>AI is off until you connect a service yourself. After that, Barre sends something only when you click, or for the summaries that you turn on yourself:</p>
+<ul><li>&quot;Summarize&quot; sends the text of that mail, its subject and the name of the sender. A question about it sends the same again, with your question and the answers so far.</li><li>&quot;Write with AI&quot; sends what you ask for, your text and the mail you are answering.</li><li>The summaries in the list are off until you turn them on. Then Barre sends new unread mail of the inbox on its own, no newsletters: the text, the subject and the name of the sender. You choose how many a day, or no limit. If you choose &quot;All&quot;, it sends every mail of the inbox, also read, old and list mail. If you turn on summaries for opened mail, each mail that you open is sent.</li></ul>
+<p>The data goes directly from your computer to the service you chose: Anthropic, OpenAI, OpenRouter or Google. Its privacy policy and the settings of your account there count. Barre tells OpenAI not to store the answer. It tells OpenRouter to use only companies that do not collect what they receive. With Ollama everything stays on your computer.</p>
+<p>For a Claude subscription, Barre starts the Claude Code that is installed on your computer. It gets the text and nothing else from Barre, and may not use any tools. By itself it tells Anthropic some things about your computer, such as the version of the system and the name of the folder it runs in.</p>
+<p>Keys and sign-ins are in the encrypted database. &quot;Disconnect&quot; deletes them and tells ChatGPT that its sign-in no longer counts. ChatGPT knows Barre on this computer by a random number, which stays until you reset Barre.</p>
+<h2>Updates</h2>
+<p>Barre looks for a new version when it starts, when you close or reopen the window, when it ends and every four hours. For this it asks GitHub or the update server of your build. On Windows a task of the installer can also do this while Barre is closed. You can untick that in the installer. The server sees your IP address and that Barre is asking. Barre sends no version, no identifier of yours and nothing about your mail.</p>
+<h2>Anonymous statistics</h2>
+<p>Some versions of Barre ask once whether you want to be counted. Nothing is sent unless you say yes, and you can turn it off under Privacy. Then Barre sends at most once a day its version, your system, its language and whether this is your first report ever, this week or this month. It sends no identifier, no address and nothing about your mail.</p>
+<p>The report goes to a small counter of ours at Cloudflare in the USA. Cloudflare sees your IP address and derives the country from it. The counter only keeps sums, neither the address nor the report. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</p>
+<h2>Notifications and spelling</h2>
+<p>A notification shows the sender, the subject and how the mail starts. Your system may show it on the lock screen. You can limit or turn this off under Notifications. Barre takes notifications back when it locks or ends.</p>
+<p>Spelling is checked on your computer: by Windows, by macOS, or on Linux by Barre itself. A word that you add goes into the dictionary of your system, on Linux into a file of Barre. Neither is encrypted.</p>
+<h2>Logs and crashes</h2>
+<p>Barre writes a log on your computer. It contains no mail content, no addresses and no passwords. Barre sends no crash reports.</p>
+<h2>This website</h2>
+<p>This website sets no cookies, counts no visitors and loads nothing from other companies. The fonts and pictures come with it. On the front page a small script reads the language of your device and opens the matching page. It stores and sends nothing.</p>
+<p>The website is hosted by GitHub Pages, a service of GitHub, Inc. in the USA. GitHub logs the IP address of visitors and stores it for security purposes. The downloads also come from GitHub. We do not get to see these IP addresses. More about this is in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</p>
+<p>If you write to us on GitHub, for example in an issue, what you write is public. Please do not post passwords or private mails there.</p>
+<h2>Deleting your data</h2>
+<p>If you remove an account in Barre, its mail and its sign-in disappear from this computer. &quot;Reset Barre&quot; removes the database, all files, keys and tokens. Your mail at the provider stays in both cases. When you uninstall Barre on Windows, it asks whether to delete the mail as well.</p>
+<p>We hold no data from the app about you, so there is nothing that we could give you, correct or delete. For data at your mail provider, at GitHub or at an AI service, please ask them.</p>
+<h2>Liability</h2>
+<p>Barre is free open source software. You get it as it is, without warranty of any kind, neither express nor implied. Nobody promises that it has no errors, is secure, is always available or suits a purpose. No independent body has checked its security. Nobody has a right to support, bug fixes, updates or the continued existence of Barre or this website.</p>
+<p>You use Barre and this website only at your own risk. You alone are responsible for backups of your mail, for the security of your computer and your passwords, and for checking whether an important mail was really sent or received. Do not rely on Barre alone where a mistake could cause damage.</p>
+<p>As far as the law allows, all liability of the operator and of everyone who works on Barre is excluded, whatever the legal reason. This applies in particular to:</p>
+<ul><li>lost, damaged, late, wrongly sent or unsent mail, and lost data,</li><li>missed deadlines, lost profit, interrupted work and other indirect damage,</li><li>attacks, malware, forged mail and access by others,</li><li>wrong or incomplete answers of an AI, and errors in guides, translations and other content,</li><li>failures, changes, costs and rules of mail providers, GitHub, AI services and others,</li><li>websites of others that Barre or this website links to or connects to.</li></ul>
+<p>Only liability that the law does not allow anyone to exclude remains, for example for intent, gross negligence, or injury to life, body or health. If one part of this section is not valid, the other parts still apply. The full terms are in the licenses, <a href="https://github.com/leifiyoo/Barre/blob/main/LICENSE-MIT">MIT</a> and <a href="https://github.com/leifiyoo/Barre/blob/main/LICENSE-APACHE">Apache-2.0</a>.</p>
+<h2>Contact</h2>
+<p>The operator of this website can be reached by mail, but only for important matters: privacy, legal matters and security problems. Requests about privacy are answered. All other messages are not answered. There is no support by mail, no help with setting up or using Barre, and no answer to advertising, offers or wishes.</p>
+<p>If you write, the operator receives your address and your message. Apple transports and stores them, because the address is at iCloud. They are used only to deal with your request. The address is at the very end of the <a href="https://leifiyoo.github.io/Barre/en/privacy/">privacy page of the website</a>.</p>
+<h2>Changes and technical details</h2>
+<p>If Barre changes, this page changes too. All earlier versions are public on <a href="https://github.com/leifiyoo/Barre/commits/main/docs/privacy.md">GitHub</a>. Every connection that Barre makes and how it is protected is listed in <a href="https://github.com/leifiyoo/Barre/blob/main/docs/security.md">security.md</a>. The source code is open, so anyone can check this.</p>
+<p class="operator">Operator: Leif Weber, <a href="mailto:scheinbar-schalen-1g@icloud.com">scheinbar-schalen-1g@icloud.com</a></p></article></main></div>
+<script type="module" src="../../silk.js?e133a0ff"></script>
+</body>
+</html>

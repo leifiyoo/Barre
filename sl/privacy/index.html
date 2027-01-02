@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zasebnost: Barre nima strežnika</title>
+<meta name="description" content="Barre nima strežnika. Vaša pošta: Šifrirana v vašem računalniku. Nikoli ne gre prek nas. Gesla: Ostanejo v vašem računalniku. Dobi jih samo vaš ponudnik.">
+<meta name="robots" content="noindex">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Barre">
+<meta property="og:title" content="Zasebnost: Barre nima strežnika">
+<meta property="og:description" content="Barre nima strežnika. Vaša pošta: Šifrirana v vašem računalniku. Nikoli ne gre prek nas. Gesla: Ostanejo v vašem računalniku. Dobi jih samo vaš ponudnik.">
+<meta property="og:url" content="https://leifiyoo.github.io/Barre/sl/privacy/">
+<meta property="og:locale" content="sl_SI">
+<meta property="og:image" content="https://leifiyoo.github.io/Barre/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Barre">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04060f">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../../img/icon-180.png">
+<link rel="preload" href="../../fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css?e133a0ff">
+
+</head>
+<body>
+<div class="text"><canvas aria-hidden="true"></canvas>
+<header class="bar"><a class="brand" href="../../sl/"><img src="../../img/mark.svg" alt="" width="30" height="30">Barre</a>
+<nav aria-label="Barre"><a href="../../sl/guides/">Vodniki</a><a href="../../sl/privacy/">Zasebnost</a><a href="https://github.com/leifiyoo/Barre">GitHub</a></nav></header>
+<main><article class="long"><h1>Zasebnost</h1>
+<p>Barre je e-poštni program, ki deluje v vašem računalniku. Nima uporabniških računov, vaša pošta nikoli ne gre prek našega strežnika in iz aplikacije ne dobimo ničesar, razen če privolite v anonimno statistiko. Ta stran podrobno opisuje, kaj aplikacija in to spletno mesto počneta s podatki, kdo je še udeležen in o čem lahko odločate sami.</p>
+<p>Nazadnje spremenjeno 1. januarja 2027.</p>
+<h2>Vaša pošta</h2>
+<p>Barre se poveže neposredno s strežniki vašega ponudnika e-pošte. Pošto prejema prek IMAP in jo pošilja prek SMTP. Te povezave so vedno šifrirane, strežnike brez šifriranja Barre zavrne. Nobeno sporočilo nikoli ne gre prek našega strežnika.</p>
+<p>Barre hrani kopijo v vašem računalniku, da lahko hitro berete in iščete. Privzeto je to pošta zadnjega leta. To obdobje lahko spremenite za vsak račun. Zbirka podatkov in priloge so šifrirane. Kdor lahko uporablja vaš računalnik, medtem ko ste prijavljeni, lahko odpre tudi Barre, razen če vklopite zaklep aplikacije z geslom.</p>
+<p>Tudi vaš ponudnik hrani vašo pošto. Za to velja njegov pravilnik o zasebnosti. Kar naredite v Barre, na primer arhiviranje, brisanje ali označevanje kot prebrano, se zgodi tudi pri ponudniku.</p>
+<h2>Priloge, tiskanje in shranjene datoteke</h2>
+<p>Slike, datoteke PDF in besedilne datoteke Barre prikaže sam, v ločenem procesu brez dostopa do omrežja. Če prilogo odprete v drugem programu, Barre v svojo mapo shrani nešifrirano kopijo. To kopijo izbriše, ko se zaklene, konča ali znova zažene. Datoteke, ki jih shranite sami ali natisnete kot PDF, niso šifrirane in ostanejo, dokler jih ne izbrišete.</p>
+<h2>Gesla in prijava</h2>
+<p>Gesla so v šifrirani zbirki podatkov v vašem računalniku. Ključ zanjo je v shrambi gesel vašega sistema: v sistemu Windows v Upravitelju poverilnic, v sistemu macOS v Keychain, v sistemu Linux pa v GNOME Keyring ali KWallet. Barre pokaže geslo samo poštnim strežnikom tega računa.</p>
+<p>Če se prijavite z Google ali Microsoft, se to zgodi v vašem brskalniku, na njihovi strani. Barre tega gesla nikoli ne vidi. Dobi tako imenovane žetone in jih uporablja samo za branje, pošiljanje in urejanje vaše pošte. Trajni žeton je v šifrirani zbirki podatkov. Če račun odstranite, Barre žetone izbriše in Googlu sporoči, da ne veljajo več. S tem se Barre odjavi tudi v vaših drugih računalnikih. Microsoft za to ne ponuja nobene poti. Barre lahko odstranite v nastavitvah svojega računa Microsoft.</p>
+<p>Barre pri podatkih iz Googlovih vmesnikov upošteva <a href="https://developers.google.com/terms/api-services-user-data-policy">pravilnik o uporabniških podatkih za storitve Google API</a>, vključno s pravili o omejeni uporabi (»Limited Use«).</p>
+<h2>Iskanje strežnikov</h2>
+<p>Barre pozna strežnike številnih ponudnikov. Če ne pozna domene vašega naslova, vpraša to domeno in javni seznam organizacije Mozilla na autoconfig.thunderbird.net. Oba izvesta domeno in vaš naslov IP, ne pa vašega e-poštnega naslova in gesla.</p>
+<h2>Slike v sporočilih</h2>
+<p>Ko odprete sporočilo, se iz interneta ne naloži nič. Številna sporočila vsebujejo slike, ki so na strežniku pošiljatelja. Če se naložijo, pošiljatelj izve vaš naslov IP in da ste sporočilo odprli. Pri e-novicah izve tudi, kako veliko je vaše okno in kako oster je vaš zaslon. Zato Barre najprej vpraša. Slike lahko dovolite za posamezne pošiljatelje ali vedno. Barre pri tem ne pošilja piškotkov in ne razkrije, s katere strani prihajate.</p>
+<p>Povezave se v vašem brskalniku odprejo samo, ko kliknete. Barre prej odstrani znane dodatke, ki vam sledijo. Tudi odjava od e-novic se zgodi samo, ko kliknete. Pošiljatelj takrat izve, da ste se odjavili.</p>
+<h2>Logotipi podjetij</h2>
+<p>Barre prikaže logotipe samo pri pošiljateljih, ki jih je preveril vaš ponudnik. Veliko logotipov je že v Barre, zanje ne vpraša nikogar. Druge prenese s spletnih mest samih podjetij, približno enkrat na mesec. Privzeto so to samo znana podjetja in pošiljatelji, ki jim zaupate. Spletno mesto vidi vaš naslov IP in da sprašuje e-poštni program. Ne izve, katero pošto imate, in tudi ne vašega naslova.</p>
+<p>Če izberete logotipe za vsa podjetja, Barre takoj vpraša do 200 podjetij, od katerih imate pošto. V razdelku »Privacy« lahko logotipe tudi povsem izklopite.</p>
+<h2>UI</h2>
+<p>UI je izklopljena, dokler sam ne povežeš storitve. Tudi potem Barre kaj pošlje le, ko klikneš, ali za povzetke, ki jih sam vklopiš:</p>
+<ul><li>Pri povzemanju storitev dobi besedilo sporočila, zadevo in ime pošiljatelja. Vprašanje o tem pošlje isto še enkrat, skupaj z vašim vprašanjem in dosedanjimi odgovori.</li><li>Pri pisanju z UI storitev dobi vašo željo, vaše besedilo in sporočilo, na katero odgovarjate.</li><li>Povzetki na seznamu so izklopljeni, dokler jih ne vklopiš. Takrat Barre sam pošilja storitvi nova neprebrana sporočila iz prejete pošte in brez e-novic: besedilo, zadevo in ime pošiljatelja. Koliko na dan ali brez omejitve, izbereš sam. Če izbereš »Vse«, pošlje vsako sporočilo iz prejete pošte, tudi prebrana, stara in novičnike. Če vklopiš povzetke odprtih sporočil, se pošlje vsako sporočilo, ki ga odpreš.</li></ul>
+<p>Podatki gredo neposredno iz vašega računalnika k storitvi, ki ste jo izbrali: Anthropic, OpenAI, OpenRouter ali Google. Veljajo njen pravilnik o zasebnosti in nastavitve vašega računa tam. Barre naroči OpenAI, naj odgovora ne shrani. OpenRouter naroči, naj uporablja samo podjetja, ki ne zbirajo tega, kar dobijo. Z Ollama vse ostane v vašem računalniku.</p>
+<p>Za naročnino na Claude Barre zažene Claude Code, ki je nameščen v vašem računalniku. Ta od Barre dobi samo besedilo in ne sme uporabljati nobenih orodij. Sam od sebe pa Anthropic sporoči nekaj stvari o vašem računalniku, na primer različico sistema in ime mape, v kateri teče.</p>
+<p>Ključi in prijave so v šifrirani zbirki podatkov. Ko prekinete povezavo, jih Barre izbriše in ChatGPT sporoči, da prijava ne velja več. ChatGPT prepozna Barre v tem računalniku po naključni številki. Ta ostane, dokler Barre ne ponastavite.</p>
+<h2>Posodobitve</h2>
+<p>Barre išče novo različico ob zagonu, ko okno zaprete ali znova odprete, ob koncu in vsake štiri ure. Za to vpraša GitHub ali strežnik za posodobitve vaše različice. V sistemu Windows lahko to naredi tudi opravilo namestitvenega programa, medtem ko je Barre zaprt. V namestitvenem programu lahko to kljukico odstranite. Strežnik vidi vaš naslov IP in da sprašuje Barre. Barre ne pošlje številke različice, vašega identifikatorja in ničesar o vaši pošti.</p>
+<h2>Anonimna statistika</h2>
+<p>Nekatere različice Barre enkrat vprašajo, ali želite biti šteti. Brez vaše privolitve se nič ne pošlje, to pa lahko izklopite pod Zasebnost. Barre nato največ enkrat na dan pošlje svojo različico, vaš sistem, svoj jezik in ali je to vaše prvo poročilo sploh, ta teden ali ta mesec. Ne pošlje identifikatorja, naslova ali česar koli o vaši pošti.</p>
+<p>Poročilo gre v naš majhen števec pri Cloudflare v ZDA. Cloudflare vidi vaš naslov IP in iz njega določi državo. Števec hrani le vsote, ne naslova ne poročila. <a href="https://www.cloudflare.com/privacypolicy/">Pravilnik o zasebnosti Cloudflare</a>.</p>
+<h2>Obvestila in črkovanje</h2>
+<p>Obvestilo prikaže pošiljatelja, zadevo in začetek sporočila. Vaš sistem ga lahko prikaže na zaklenjenem zaslonu. V nastavitvah obvestil lahko to omejite ali izklopite. Barre obvestila umakne, ko se zaklene ali konča.</p>
+<p>Črkovanje se preverja v vašem računalniku: preverja ga Windows, macOS ali v sistemu Linux Barre sam. Beseda, ki jo dodate, se shrani v slovar vašega sistema, v sistemu Linux pa v datoteko programa Barre. Nobeno od obojega ni šifrirano.</p>
+<h2>Dnevniki in sesutja</h2>
+<p>Barre piše dnevnik v vašem računalniku. V njem ni vsebine sporočil, naslovov in gesel. Barre ne pošilja poročil o sesutjih.</p>
+<h2>To spletno mesto</h2>
+<p>To spletno mesto ne nastavlja piškotkov, ne šteje obiskovalcev in ne nalaga ničesar od drugih podjetij. Pisave in slike ima svoje. Na začetni strani majhen skript prebere jezik vaše naprave in odpre ustrezno stran. Ničesar ne shrani in ne pošlje.</p>
+<p>Spletno mesto gostuje pri GitHub Pages, storitvi podjetja GitHub, Inc. v ZDA. GitHub beleži naslov IP obiskovalcev in ga hrani iz varnostnih razlogov. Tudi prenosi prihajajo z GitHuba. Mi teh naslovov IP ne vidimo. Več o tem piše v <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">izjavi o zasebnosti podjetja GitHub</a>.</p>
+<p>Če nam pišete na GitHubu, na primer v zadevi (issue), je to javno. Prosimo, da tam ne objavljate gesel in zasebne pošte.</p>
+<h2>Brisanje vaših podatkov</h2>
+<p>Če v Barre odstranite račun, njegova pošta in prijava izgineta iz tega računalnika. Če Barre ponastavite, se odstranijo zbirka podatkov, vse datoteke, ključi in žetoni. V obeh primerih vaša pošta ostane pri ponudniku. Pri odstranitvi programa v sistemu Windows ste vprašani, ali naj se izbriše tudi pošta.</p>
+<p>Iz aplikacije nimamo nobenih podatkov o vas. Zato ni ničesar, kar bi vam lahko izročili, popravili ali izbrisali. Glede podatkov, ki jih ima vaš ponudnik e-pošte, GitHub ali storitev UI, se obrnite nanje.</p>
+<h2>Odgovornost</h2>
+<p>Barre je brezplačna programska oprema odprte kode. Dobite jo takšno, kakršna je, brez kakršnega koli izrecnega ali implicitnega jamstva. Nihče ne obljublja, da je brez napak ali varna, da vedno deluje ali da ustreza določenemu namenu. Njene varnosti ni preveril noben neodvisen organ. Nihče nima pravice do podpore, odpravljanja napak, posodobitev ali do tega, da bosta Barre ali to spletno mesto obstajala še naprej.</p>
+<p>Barre in to spletno mesto uporabljate izključno na lastno odgovornost. Samo vi ste odgovorni za varnostne kopije svoje pošte, za varnost svojega računalnika in gesel ter za to, da preverite, ali je bilo pomembno sporočilo res poslano ali prejeto. Ne zanašajte se samo na Barre, če bi napaka lahko povzročila škodo.</p>
+<p>V obsegu, ki ga dovoljuje zakon, je vsa odgovornost upravljavca in vseh, ki sodelujejo pri Barre, izključena, ne glede na pravno podlago. To velja zlasti za:</p>
+<ul><li>izgubljena, poškodovana, zapoznela, napačno poslana ali neposlana sporočila in izgubljene podatke,</li><li>zamujene roke, izgubljeni dobiček, izpad dela in drugo posredno škodo,</li><li>napade, zlonamerno programsko opremo, ponarejena sporočila in dostop drugih,</li><li>napačne ali nepopolne odgovore UI ter napake v vodnikih, prevodih in drugih vsebinah,</li><li>izpade, spremembe, stroške in pravila ponudnikov e-pošte, GitHuba, storitev UI in drugih,</li><li>spletna mesta drugih, na katera Barre ali to spletno mesto vsebuje povezave ali s katerimi se poveže.</li></ul>
+<p>Ostane samo odgovornost, ki je po zakonu ni mogoče izključiti, na primer pri naklepu, hudi malomarnosti ali škodi za življenje, telo ali zdravje. Če je del tega razdelka neveljaven, drugi deli kljub temu veljajo. Celotni pogoji so v licencah <a href="https://github.com/leifiyoo/Barre/blob/main/LICENSE-MIT">MIT</a> in <a href="https://github.com/leifiyoo/Barre/blob/main/LICENSE-APACHE">Apache-2.0</a>.</p>
+<h2>Stik</h2>
+<p>Upravljavec tega spletnega mesta je dosegljiv po e-pošti, vendar samo za pomembne zadeve: zasebnost, pravna vprašanja in varnostne težave. Na zahteve v zvezi z zasebnostjo odgovarjamo. Na vsa druga sporočila ne odgovarjamo. Po e-pošti ni podpore, ni pomoči pri nastavitvi ali uporabi Barre in ni odgovorov na oglase, ponudbe ali želje.</p>
+<p>Če pišete, upravljavec dobi vaš naslov in vaše sporočilo. Apple ju prenese in shrani, ker je naslov pri iCloud. Uporabita se samo za obravnavo vaše zadeve. Naslov je čisto na koncu te strani.</p>
+<h2>Spremembe in tehnične podrobnosti</h2>
+<p>Če se Barre spremeni, se spremeni tudi ta stran. Vse prejšnje različice so javno na voljo na <a href="https://github.com/leifiyoo/Barre/commits/main/docs/privacy.md">GitHubu</a>. Vsaka povezava, ki jo Barre vzpostavi, in njena zaščita sta v angleščini opisani v <a href="https://github.com/leifiyoo/Barre/blob/main/docs/security.md">security.md</a>. Izvorna koda je odprta, to lahko preveri vsak.</p>
+<p class="operator">Upravljavec: Leif Weber, <a href="mailto:scheinbar-schalen-1g@icloud.com">scheinbar-schalen-1g@icloud.com</a></p></article></main></div>
+<script type="module" src="../../silk.js?e133a0ff"></script>
+</body>
+</html>

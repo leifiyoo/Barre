@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privasi: Barre tiada pelayan</title>
+<meta name="description" content="Barre tiada pelayan. E-mel anda: Disulitkan pada komputer anda. Ia tidak pernah melalui kami. Kata laluan: Kekal pada komputer anda. Hanya penyedia anda menerimanya.">
+<meta name="robots" content="noindex">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Barre">
+<meta property="og:title" content="Privasi: Barre tiada pelayan">
+<meta property="og:description" content="Barre tiada pelayan. E-mel anda: Disulitkan pada komputer anda. Ia tidak pernah melalui kami. Kata laluan: Kekal pada komputer anda. Hanya penyedia anda menerimanya.">
+<meta property="og:url" content="https://leifiyoo.github.io/Barre/ms/privacy/">
+<meta property="og:locale" content="ms_MY">
+<meta property="og:image" content="https://leifiyoo.github.io/Barre/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Barre">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04060f">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../../img/icon-180.png">
+<link rel="preload" href="../../fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css?e133a0ff">
+
+</head>
+<body>
+<div class="text"><canvas aria-hidden="true"></canvas>
+<header class="bar"><a class="brand" href="../../ms/"><img src="../../img/mark.svg" alt="" width="30" height="30">Barre</a>
+<nav aria-label="Barre"><a href="../../ms/guides/">Panduan</a><a href="../../ms/privacy/">Privasi</a><a href="https://github.com/leifiyoo/Barre">GitHub</a></nav></header>
+<main><article class="long"><h1>Privasi</h1>
+<p>Barre ialah aplikasi e-mel yang berjalan pada komputer anda. Barre tidak mempunyai akaun pengguna, e-mel anda tidak pernah melalui pelayan kami, dan kami tidak menerima apa-apa daripada aplikasi ini melainkan anda bersetuju dengan statistik tanpa nama. Halaman ini menerangkan dengan terperinci apa yang dilakukan oleh aplikasi dan laman web ini dengan data, siapa lagi yang terlibat dan apa yang boleh anda putuskan sendiri.</p>
+<p>Kali terakhir diubah pada 1 Januari 2027.</p>
+<h2>E-mel anda</h2>
+<p>Barre bersambung terus ke pelayan penyedia e-mel anda. Barre menerima e-mel melalui IMAP dan menghantarnya melalui SMTP. Sambungan ini sentiasa disulitkan, dan Barre menolak pelayan tanpa penyulitan. Tiada e-mel yang pernah melalui pelayan kami.</p>
+<p>Barre menyimpan satu salinan pada komputer anda supaya anda boleh membaca dan mencari dengan cepat. Secara lalai, yang disimpan ialah e-mel bagi setahun yang lalu. Anda boleh mengubah tempoh ini untuk setiap akaun. Pangkalan data dan lampiran disulitkan. Sesiapa yang boleh menggunakan komputer anda semasa anda log masuk juga boleh membuka Barre, kecuali anda menghidupkan kunci aplikasi dengan frasa laluan.</p>
+<p>Penyedia anda juga menyimpan e-mel anda. Untuk itu, dasar privasi mereka sendiri terpakai. Apa yang anda lakukan dalam Barre, misalnya mengarkibkan, memadam atau menandakan sebagai sudah dibaca, turut berlaku di pihak penyedia.</p>
+<h2>Lampiran, cetakan dan fail yang disimpan</h2>
+<p>Barre memaparkan sendiri gambar, PDF dan fail teks, dalam proses berasingan tanpa akses rangkaian. Jika anda membuka lampiran dalam program lain, Barre meletakkan salinan yang tidak disulitkan dalam foldernya sendiri. Barre memadam salinan ini apabila ia dikunci, ditutup atau dimulakan semula. Fail yang anda simpan sendiri atau cetak sebagai PDF tidak disulitkan dan kekal sehingga anda memadamnya.</p>
+<h2>Kata laluan dan log masuk</h2>
+<p>Kata laluan berada dalam pangkalan data yang disulitkan pada komputer anda. Kuncinya berada dalam storan kata laluan sistem anda: Pengurus Kelayakan pada Windows, Rantai Kunci pada macOS, dan GNOME Keyring atau KWallet pada Linux. Barre hanya memberikan kata laluan kepada pelayan e-mel akaun yang berkenaan.</p>
+<p>Jika anda log masuk dengan Google atau Microsoft, prosesnya berlaku dalam pelayar anda, di halaman mereka. Barre tidak pernah melihat kata laluan itu. Barre menerima apa yang dipanggil token dan hanya menggunakannya untuk membaca, menghantar dan menyusun e-mel anda. Token jangka panjang berada dalam pangkalan data yang disulitkan. Jika anda mengalih keluar akaun itu, Barre memadam token dan memberitahu Google bahawa token itu tidak lagi sah. Dengan itu, Barre pada komputer anda yang lain juga dilog keluar. Microsoft tidak menyediakan cara untuk ini. Anda boleh mengalih keluar Barre dalam tetapan akaun Microsoft anda.</p>
+<p>Bagi data daripada API Google, Barre mematuhi <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, termasuk peraturan penggunaan terhad (“Limited Use”).</p>
+<h2>Mencari pelayan</h2>
+<p>Barre mengenali pelayan banyak penyedia. Jika tidak mengenali domain alamat anda, Barre bertanya kepada domain itu dan senarai awam Mozilla di autoconfig.thunderbird.net. Kedua-duanya mengetahui domain itu dan alamat IP anda, tetapi tidak mengetahui alamat e-mel atau kata laluan anda.</p>
+<h2>Imej dalam e-mel</h2>
+<p>Apabila anda membuka e-mel, tiada apa-apa dimuatkan dari internet. Banyak e-mel mengandungi imej yang terletak pada pelayan pengirim. Jika imej itu dimuatkan, pengirim mengetahui alamat IP anda dan bahawa anda telah membuka e-mel itu. Bagi surat berita, pengirim juga mengetahui sebesar mana tetingkap anda dan setajam mana skrin anda. Oleh itu, Barre bertanya dahulu. Anda boleh membenarkan imej untuk pengirim tertentu atau sentiasa. Semasa memuatkannya, Barre tidak menghantar kuki dan tidak mendedahkan dari halaman mana anda datang.</p>
+<p>Pautan hanya dibuka dalam pelayar apabila anda klik. Sebelum itu, Barre membuang parameter penjejakan yang diketahui. Berhenti melanggan surat berita juga hanya berlaku apabila anda klik. Pengirim kemudian mengetahui bahawa anda telah berhenti melanggan.</p>
+<h2>Logo syarikat</h2>
+<p>Barre hanya memaparkan logo bagi pengirim yang telah disemak oleh penyedia anda. Banyak logo sudah disertakan dalam Barre, dan untuk memaparkannya tiada sesiapa yang ditanya. Logo yang lain diambil oleh Barre dari laman web syarikat itu sendiri, kira-kira sebulan sekali. Secara lalai, ini hanya melibatkan syarikat terkenal dan pengirim yang anda percayai. Laman web itu melihat alamat IP anda dan bahawa sebuah aplikasi e-mel sedang bertanya. Laman itu tidak mengetahui e-mel yang anda miliki, dan juga tidak mengetahui alamat anda.</p>
+<p>Jika anda memilih logo untuk semua syarikat, Barre terus bertanya kepada sehingga 200 syarikat yang e-melnya ada pada anda. Di bawah “Privacy”, anda juga boleh mematikan logo sepenuhnya.</p>
+<h2>AI</h2>
+<p>AI dimatikan sehingga anda sendiri menyambungkan perkhidmatan. Selepas itu pun Barre hanya menghantar sesuatu apabila anda mengklik, atau untuk ringkasan yang anda hidupkan sendiri:</p>
+<ul><li>Semasa meringkaskan, teks e-mel, subjeknya dan nama pengirim dihantar kepada perkhidmatan itu. Soalan tentang e-mel itu menghantar perkara yang sama sekali lagi, bersama soalan anda dan jawapan yang terdahulu.</li><li>Semasa menulis dengan AI, permintaan anda, teks anda dan e-mel yang anda balas dihantar kepada perkhidmatan itu.</li><li>Ringkasan dalam senarai dimatikan sehingga anda menghidupkannya. Kemudian Barre menghantar sendiri e-mel baharu yang belum dibaca dalam peti masuk kepada perkhidmatan dan tanpa surat berita: teks, subjek dan nama penghantar. Anda memilih berapa banyak sehari, atau tanpa had. Jika anda memilih “Semua”, Barre menghantar setiap mel dalam peti masuk, termasuk yang sudah dibaca, yang lama dan surat berita. Jika anda menghidupkan ringkasan untuk mel yang dibuka, setiap mel yang anda buka dihantar.</li></ul>
+<p>Data dihantar terus dari komputer anda kepada perkhidmatan yang anda pilih: Anthropic, OpenAI, OpenRouter atau Google. Dasar privasi perkhidmatan itu dan tetapan akaun anda di sana terpakai. Barre mengarahkan OpenAI supaya tidak menyimpan jawapan. Barre mengarahkan OpenRouter supaya hanya menggunakan syarikat yang tidak mengumpul apa yang diterima. Dengan Ollama, semuanya kekal pada komputer anda.</p>
+<p>Untuk langganan Claude, Barre memulakan Claude Code yang dipasang pada komputer anda. Claude Code hanya menerima teks daripada Barre dan tidak dibenarkan menggunakan sebarang alat. Dengan sendirinya, Claude Code memberitahu Anthropic beberapa perkara tentang komputer anda, misalnya versi sistem dan nama folder tempat ia berjalan.</p>
+<p>Kunci dan maklumat log masuk berada dalam pangkalan data yang disulitkan. Apabila anda memutuskan sambungan, Barre memadamnya dan memberitahu ChatGPT bahawa log masuk itu tidak lagi sah. ChatGPT mengenali Barre pada komputer ini melalui nombor rawak. Nombor itu kekal sehingga anda menetapkan semula Barre.</p>
+<h2>Kemas kini</h2>
+<p>Barre mencari versi baharu apabila dimulakan, apabila anda menutup atau membuka semula tetingkapnya, apabila ditutup dan setiap empat jam. Untuk itu, Barre bertanya kepada GitHub atau pelayan kemas kini bagi versi anda. Pada Windows, tugas yang dibuat oleh pemasang juga boleh melakukannya semasa Barre ditutup. Anda boleh membuang tanda pilihannya dalam pemasang. Pelayan melihat alamat IP anda dan bahawa Barre sedang bertanya. Barre tidak menghantar nombor versi, pengecam diri anda atau apa-apa tentang e-mel anda.</p>
+<h2>Statistik tanpa nama</h2>
+<p>Sesetengah versi Barre bertanya sekali sama ada anda mahu dikira. Tiada apa yang dihantar tanpa persetujuan anda, dan anda boleh mematikannya di bawah Privasi. Kemudian Barre menghantar paling banyak sekali sehari versinya, sistem anda, bahasanya dan sama ada ini laporan pertama anda, pertama minggu ini atau pertama bulan ini. Ia tidak menghantar pengecam, alamat atau apa-apa tentang e-mel anda.</p>
+<p>Laporan itu pergi ke pembilang kecil kami di Cloudflare di Amerika Syarikat. Cloudflare melihat alamat IP anda dan menentukan negara daripadanya. Pembilang hanya menyimpan jumlah, bukan alamat atau laporan. <a href="https://www.cloudflare.com/privacypolicy/">Dasar privasi Cloudflare</a>.</p>
+<h2>Pemberitahuan dan semakan ejaan</h2>
+<p>Pemberitahuan memaparkan pengirim, subjek dan permulaan e-mel. Sistem anda boleh memaparkannya pada skrin kunci. Dalam tetapan pemberitahuan, anda boleh mengehadkan atau mematikannya. Barre menarik balik pemberitahuan apabila ia dikunci atau ditutup.</p>
+<p>Ejaan disemak pada komputer anda: oleh Windows, oleh macOS, atau oleh Barre sendiri pada Linux. Perkataan yang anda tambah masuk ke dalam kamus sistem anda, atau ke dalam fail Barre pada Linux. Kedua-duanya tidak disulitkan.</p>
+<h2>Log dan ranap</h2>
+<p>Barre menulis log pada komputer anda. Log itu tidak mengandungi isi e-mel, alamat atau kata laluan. Barre tidak menghantar laporan ranap.</p>
+<h2>Laman web ini</h2>
+<p>Laman web ini tidak menetapkan kuki, tidak mengira pelawat dan tidak memuatkan apa-apa daripada syarikat lain. Fon dan imej disediakan oleh laman ini sendiri. Di halaman utama, sebuah skrip kecil membaca bahasa peranti anda dan membuka halaman yang sesuai. Skrip itu tidak menyimpan dan tidak menghantar apa-apa.</p>
+<p>Laman web ini berada di GitHub Pages, perkhidmatan GitHub, Inc. di Amerika Syarikat. GitHub merekodkan alamat IP pelawat dan menyimpannya atas sebab keselamatan. Muat turun juga datang dari GitHub. Kami tidak dapat melihat alamat IP ini. Maklumat lanjut ada dalam <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">penyata privasi GitHub</a>.</p>
+<p>Jika anda menulis kepada kami di GitHub, misalnya dalam sebuah issue, tulisan itu terbuka kepada umum. Sila jangan siarkan kata laluan atau e-mel peribadi di sana.</p>
+<h2>Memadam data anda</h2>
+<p>Jika anda mengalih keluar akaun daripada Barre, e-mel dan maklumat log masuknya hilang dari komputer ini. Jika anda menetapkan semula Barre, pangkalan data, semua fail, kunci dan token akan dibuang. Dalam kedua-dua keadaan, e-mel anda kekal pada penyedia. Semasa menyahpasang pada Windows, anda akan ditanya sama ada e-mel juga perlu dipadam.</p>
+<p>Kami tidak mempunyai data tentang anda daripada aplikasi ini. Oleh itu, tiada apa-apa yang boleh kami serahkan, betulkan atau padam untuk anda. Bagi data yang ada pada penyedia e-mel anda, GitHub atau perkhidmatan AI, sila hubungi mereka.</p>
+<h2>Liabiliti</h2>
+<p>Barre ialah perisian percuma dan sumber terbuka. Anda menerimanya seadanya, tanpa sebarang waranti, sama ada nyata atau tersirat. Tiada sesiapa menjanjikan bahawa Barre bebas daripada ralat, selamat, sentiasa berfungsi atau sesuai untuk tujuan tertentu. Tiada badan bebas yang telah memeriksa keselamatannya. Tiada hak untuk menuntut sokongan, pembaikan ralat, kemas kini atau kewujudan berterusan Barre mahupun laman web ini.</p>
+<p>Anda menggunakan Barre dan laman web ini atas risiko anda sendiri sepenuhnya. Anda seorang yang bertanggungjawab terhadap sandaran e-mel anda, keselamatan komputer dan kata laluan anda, serta untuk memeriksa sama ada e-mel penting benar-benar telah dihantar atau diterima. Jangan bergantung pada Barre sahaja jika sesuatu ralat boleh menyebabkan kerugian.</p>
+<p>Setakat yang dibenarkan undang-undang, semua liabiliti pengendali dan semua orang yang mengusahakan Barre dikecualikan, tanpa mengira asas undang-undangnya. Ini terpakai khususnya bagi:</p>
+<ul><li>e-mel yang hilang, rosak, lewat, tersalah hantar atau tidak dihantar, serta data yang hilang,</li><li>tarikh akhir yang terlepas, kehilangan keuntungan, gangguan kerja dan kerugian tidak langsung yang lain,</li><li>serangan, perisian hasad, e-mel palsu dan akses oleh orang lain,</li><li>jawapan AI yang salah atau tidak lengkap, serta ralat dalam panduan, terjemahan dan kandungan lain,</li><li>gangguan, perubahan, kos dan peraturan penyedia e-mel, GitHub, perkhidmatan AI dan pihak lain,</li><li>laman web pihak lain yang dipautkan atau disambungkan oleh Barre atau laman web ini.</li></ul>
+<p>Yang kekal hanyalah liabiliti yang tidak boleh dikecualikan di sisi undang-undang, misalnya bagi perbuatan sengaja, kecuaian melampau atau kemudaratan kepada nyawa, tubuh badan atau kesihatan. Jika sebahagian daripada bahagian ini tidak sah, bahagian yang lain tetap terpakai. Terma penuh terdapat dalam lesen <a href="https://github.com/leifiyoo/Barre/blob/main/LICENSE-MIT">MIT</a> dan <a href="https://github.com/leifiyoo/Barre/blob/main/LICENSE-APACHE">Apache-2.0</a>.</p>
+<h2>Hubungi</h2>
+<p>Pengendali laman web ini boleh dihubungi melalui e-mel, tetapi hanya untuk perkara penting: privasi, hal undang-undang dan masalah keselamatan. Permintaan tentang privasi akan dijawab. Semua mesej lain tidak akan dijawab. Tiada sokongan melalui e-mel, tiada bantuan untuk menyediakan atau menggunakan Barre, dan tiada jawapan kepada iklan, tawaran atau cadangan.</p>
+<p>Jika anda menulis, pengendali menerima alamat dan mesej anda. Apple menghantar dan menyimpannya, kerana alamat untuk dihubungi itu berada di iCloud. Maklumat itu hanya digunakan untuk mengendalikan urusan anda. Alamat itu terdapat di bahagian paling akhir halaman ini.</p>
+<h2>Perubahan dan butiran teknikal</h2>
+<p>Jika Barre berubah, halaman ini juga berubah. Semua versi terdahulu terbuka kepada umum di <a href="https://github.com/leifiyoo/Barre/commits/main/docs/privacy.md">GitHub</a>. Setiap sambungan yang dibuat oleh Barre dan cara ia dilindungi disenaraikan dalam bahasa Inggeris di <a href="https://github.com/leifiyoo/Barre/blob/main/docs/security.md">security.md</a>. Kod sumbernya terbuka, jadi sesiapa sahaja boleh menyemaknya.</p>
+<p class="operator">Pengendali: Leif Weber, <a href="mailto:scheinbar-schalen-1g@icloud.com">scheinbar-schalen-1g@icloud.com</a></p></article></main></div>
+<script type="module" src="../../silk.js?e133a0ff"></script>
+</body>
+</html>

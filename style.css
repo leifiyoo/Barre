@@ -1,0 +1,86 @@
+/* The night side of the page is one color. Everything that glows comes from silk.js. */
+@font-face { font-family: Funnel; src: url(fonts/funnel-sans.woff2) format('woff2'); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: Funnel; src: url(fonts/funnel-sans-ext.woff2) format('woff2'); font-weight: 300 800; font-display: swap; unicode-range: U+100-130, U+132-151, U+154-17F, U+192, U+218-21B, U+237, U+2C7, U+2DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF3; }
+
+:root { --night: #04060f; --text: #fff; --dim: #a9b1c6; --edge: clamp(20px, 3vw, 44px); --face: Funnel, system-ui, sans-serif; color-scheme: dark; }
+/* These scripts are not in Funnel. A mix of two typefaces in one word looks broken. */
+:is(:lang(vi), :lang(el), :lang(bg), :lang(sr), :lang(ru), :lang(uk)) { --face: system-ui, sans-serif; }
+*, ::before, ::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--night); color: var(--text); font: 400 17px/1.5 var(--face); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul { margin: 0; }
+img, svg { display: block; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 6px; }
+
+.bar { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px 26px; padding: 20px var(--edge); font-size: 16px; font-weight: 500; }
+.brand { display: flex; align-items: center; gap: 8px; margin-inline-end: auto; font-size: 21px; font-weight: 600; letter-spacing: -.02em; text-decoration: none; }
+.bar nav { display: flex; gap: 26px; }
+.bar nav a { padding: 6px 0; text-decoration: none; }
+.bar nav a:hover { text-decoration: underline; }
+
+/* Front page */
+.stage { position: relative; min-height: 100svh; overflow: hidden; background: url(img/silk.webp) 50% 100% / cover; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage main { position: relative; display: flex; flex-direction: column; align-items: center; padding: clamp(10px, 3.5svh, 44px) var(--edge) 9svh; }
+.stage h1 { font-size: clamp(27px, 3.1vw, 46px); font-weight: 500; line-height: 1.12; letter-spacing: -.03em; text-align: center; text-wrap: balance; }
+:is(:lang(ar), :lang(fa), :lang(he), :lang(hi), :lang(bn), :lang(th)) h1 { letter-spacing: 0; line-height: 1.35; }
+
+.get { display: flex; margin: clamp(16px, 2.6svh, 26px) 0 clamp(30px, 5.5svh, 56px); padding: 3px; list-style: none; border-radius: 99px; background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff24; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.get a { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 18px; border-radius: 99px; font-size: 15px; font-weight: 400; text-decoration: none; color: #ffffffd9; transition: background-color .2s, color .2s; }
+.get svg { width: 16px; height: 16px; }
+.get a:hover { background: #ffffff14; color: #fff; }
+/* Safari repeats the mask in the last row of pixels, which showed as a dark line. */
+.window { width: min(1060px, 100%, 122svh); height: auto; border-radius: 14px 14px 0 0; clip-path: inset(0 0 2px); -webkit-mask: linear-gradient(#000 60%, transparent 97%) no-repeat; mask: linear-gradient(#000 60%, transparent 97%) no-repeat; }
+
+/* Guides and privacy: words on the night, with the light far below them */
+.text { position: relative; min-height: 100svh; padding-bottom: 38svh; background: linear-gradient(var(--night) 15%, transparent 70%) 0 100% / 100% 34svh no-repeat, url(img/silk.webp) 50% 100% / 100% 34svh no-repeat; }
+.text canvas { position: absolute; inset: auto 0 0; width: 100%; height: 34svh; -webkit-mask: linear-gradient(transparent, #000 50%) no-repeat; mask: linear-gradient(transparent, #000 50%) no-repeat; }
+.text main { width: min(640px, 100% - 2 * var(--edge)); margin-inline: auto; padding-top: clamp(28px, 9svh, 96px); font-size: 18px; }
+.text h1 { margin-bottom: clamp(26px, 4.5svh, 44px); font-size: min(56px, max(4.2vw, min(34px, 8.4vw))); font-weight: 500; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+.text :is(ol, ul, dl, dd) { margin: 0; padding: 0; list-style: none; }
+.names { font-size: clamp(19px, 1.7vw, 22px); letter-spacing: -.015em; }
+.names section { display: grid; grid-template-columns: 2.2em 1fr; align-items: start; margin-bottom: 30px; }
+.names b { position: sticky; top: 0; padding: 7px 0; line-height: 1.35; color: var(--dim); font-weight: 400; }
+.names ul { grid-column: 2; }
+.names a { display: block; padding: 7px 0; line-height: 1.35; text-decoration: none; transition: color .2s; }
+.names a:hover { color: var(--dim); }
+.lead { font-size: clamp(22px, 2.1vw, 28px); line-height: 1.3; letter-spacing: -.02em; }
+.text h2 { margin: 48px 0 14px; font-size: clamp(22px, 2.1vw, 28px); font-weight: 500; line-height: 1.25; letter-spacing: -.02em; }
+.text ol { counter-reset: step; }
+.text ol li { display: grid; grid-template-columns: 1.2em 1fr; gap: 14px; margin-bottom: 16px; counter-increment: step; }
+.text ol li::before { content: counter(step); color: var(--dim); }
+.domains { display: flex; flex-wrap: wrap; gap: 0 1.2em; margin-bottom: 34px; color: var(--dim); }
+.text h1:has(+ .domains) { margin-bottom: 14px; }
+[dir=rtl] .domains { justify-content: flex-end; }
+.text small { display: block; margin-top: 4px; color: var(--dim); font-size: 16px; }
+.servers { display: grid; grid-template-columns: 4em 1fr; gap: 8px 0; }
+.text .servers dt { margin: 0; }
+.servers + :is(.domains, .servers) { margin-top: 30px; }
+.domains:has(+ .servers) { margin-bottom: 10px; }
+[dir=rtl] .text small { text-align: right; }
+.text ol bdi { font-weight: 500; }
+.text dt { margin-top: 24px; font-weight: 500; }
+.text dd { color: var(--dim); }
+.text code { font: 500 .88em/1.4 ui-monospace, monospace; color: var(--dim); overflow-wrap: anywhere; }
+.long { color: #d5daea; line-height: 1.65; }
+.long :is(h1, h2) { color: var(--text); }
+.long :is(p, li) { margin-bottom: 14px; overflow-wrap: break-word; }
+.long .operator { margin-top: 48px; font-size: 14px; color: var(--dim); }
+.text .long ul { padding-inline-start: 1.2em; list-style: disc; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 34px; }
+.text main a { text-decoration-color: #ffffff59; text-decoration-thickness: 1px; }
+.text main a:hover { text-decoration-color: currentColor; }
+
+@media (max-width: 760px) {
+  .bar { padding-block: 14px; }
+  .bar nav { flex-wrap: wrap; justify-content: flex-end; gap: 0 14px; font-size: 14px; }
+  .stage main { padding-bottom: 60px; }
+  .get a { gap: 6px; padding: 0 11px; font-size: 14px; }
+  .get svg { width: 14px; height: 14px; }
+  .window { align-self: flex-start; width: 780px; max-width: none; }
+  [dir=rtl] .window { align-self: flex-end; }
+}
+@media (max-width: 420px) { .bar nav a:last-child { display: none; } }
+@media (max-width: 370px) { .get a { gap: 4px; padding: 0 7px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .get a, .names a { transition: none; } }
